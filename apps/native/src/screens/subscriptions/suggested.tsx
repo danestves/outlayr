@@ -58,7 +58,8 @@ export function SuggestedSubscriptions() {
     const track = useAtomAction(trackSubscriptionsCommand, {
         onFailure: () => notifyFailure({ body: t("subscriptions.failedBody"), title: t("subscriptions.failedTitle") }),
         onSettled: () => setTracking(false),
-        onSuccess: () => setDone(true),
+        // A charge a sync changed mid-write stays listed, so the sheet stays open for a retry.
+        onSuccess: (untracked) => setDone(untracked === 0),
     });
 
     useLeaveWhenGone(done || (!tracking && suggestions.length === 0), () => router.back());

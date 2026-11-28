@@ -18,6 +18,7 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
         return 0;
     }
     const now = yield* DateTime.nowAsDate;
+    let skipped = 0;
     for (const detection of input.detections) {
         const started = yield* startSchedule(
             input.db,
@@ -32,6 +33,7 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
             now
         );
         if (!started) {
+            skipped += 1;
             continue;
         }
         captureEntrySaved({
@@ -42,7 +44,7 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
         });
     }
     yield* syncSubscriptionReminders(input.db);
-    return input.detections.length;
+    return skipped;
 });
 
 const dismissSubscription = Effect.fn("Subscriptions.dismiss")(function* dismissSubscription(input: {
