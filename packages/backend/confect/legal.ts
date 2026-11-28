@@ -1606,7 +1606,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         },
         document: "privacy",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 10, 29),
+        postedAtMs: Date.UTC(2026, 11, 1),
     },
     {
         changes: {

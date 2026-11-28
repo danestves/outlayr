@@ -101,6 +101,9 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
             // One client's mutations run in order, so this clear lands after the set it undoes.
             if (removals !== started) {
                 yield* clearTarget(deviceId);
+                // The cache may still name this address, which would skip the next pass's set.
+                store.remove(BUDGET_PUSH_KEY);
+                store.remove(BUDGET_PUSH_DEVICE_KEY);
                 return;
             }
             store.set(BUDGET_PUSH_KEY, address);

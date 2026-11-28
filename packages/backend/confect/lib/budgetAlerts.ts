@@ -204,7 +204,7 @@ export function alertLevelFor(spent: number, effectiveLimit: number, currency: s
     }
     const spentMinor = toMinor(spent, currency);
     const limitMinor = toMinor(effectiveLimit, currency);
-    if (spentMinor >= limitMinor) {
+    if (spentMinor > limitMinor) {
         return 100;
     }
     return spentMinor * 5 >= limitMinor * 4 ? 80 : 0;
@@ -385,7 +385,6 @@ export async function budgetAlertRequest(
             body: JSON.stringify(payload),
             headers: {
                 authorization: `bearer ${await providerToken(credentials, nowSeconds)}`,
-                "apns-collapse-id": `budget-${alert.budgetId}`,
                 "apns-expiration": String(nowSeconds + PUSH_EXPIRY_SECONDS),
                 "apns-priority": "10",
                 "apns-push-type": "alert",

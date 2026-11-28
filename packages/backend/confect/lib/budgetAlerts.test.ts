@@ -61,7 +61,8 @@ describe("alert levels", () => {
     it("reaches an exact 80% only after rounding to minor units", () => {
         expect(alertLevelFor(0.36, 0.45, "USD")).toBe(80);
         expect(alertLevelFor(0.35, 0.45, "USD")).toBe(0);
-        expect(alertLevelFor(0.45, 0.45, "USD")).toBe(100);
+        expect(alertLevelFor(0.45, 0.45, "USD")).toBe(80);
+        expect(alertLevelFor(0.46, 0.45, "USD")).toBe(100);
     });
 
     it("treats any spending as over budget when rollover debt zeroes the limit", () => {

@@ -293,7 +293,12 @@ const push = FunctionImpl.make(
                 movedCells.push(...cellInstants(row, existing));
                 nextSeq += 1;
                 accepted += 1;
-                if (row.table === "transactions" || row.table === "budgets" || row.table === "mainBudget") {
+                if (
+                    row.table === "transactions" ||
+                    row.table === "budgets" ||
+                    row.table === "mainBudget" ||
+                    row.table === "categories"
+                ) {
                     budgetTouched = true;
                 }
                 if (row.table === "profiles" && row.deletedAt !== null && args.profileId === undefined) {
