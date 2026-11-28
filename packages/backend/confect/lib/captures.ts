@@ -1,6 +1,6 @@
 import type { RateLimitConfig, RateLimitError } from "@convex-dev/rate-limiter";
 import { DAY, isRateLimitError, RateLimiter } from "@convex-dev/rate-limiter";
-import { FREE_CAPTURES, PRO_CAPTURES } from "@outlayr/money/capture-allowance";
+import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
 import type { UserIdentity } from "convex/server";
 import { ConvexError } from "convex/values";
 import * as Effect from "effect/Effect";
@@ -18,15 +18,9 @@ export const FREE_CAPTURE_CONFIG: RateLimitConfig = {
     period: CAPTURE_WINDOW_MS,
     rate: FREE_CAPTURES,
 };
-export const PRO_CAPTURE_CONFIG: RateLimitConfig = {
-    kind: "fixed window",
-    period: CAPTURE_WINDOW_MS,
-    rate: PRO_CAPTURES,
-};
 
 export const captureLimiter = new RateLimiter(components.rateLimiter, {
     capturesFree: FREE_CAPTURE_CONFIG,
-    capturesPro: PRO_CAPTURE_CONFIG,
 });
 
 export const admitCapture = Effect.fn("Captures.admitCapture")(function* admitCapture(
@@ -35,11 +29,13 @@ export const admitCapture = Effect.fn("Captures.admitCapture")(function* admitCa
     admitGlobal: Effect.Effect<{ ok: boolean; retryAfter?: number }>
 ) {
     const pro = yield* isPro(ctx, identity.subject);
-    const taken = yield* Effect.promise(() =>
-        captureLimiter.limit(ctx, pro ? "capturesPro" : "capturesFree", { key: identity.tokenIdentifier })
-    );
-    if (!taken.ok) {
-        return pro ? ("quotaExceeded" as const) : ("notEntitled" as const);
+    if (!pro) {
+        const taken = yield* Effect.promise(() =>
+            captureLimiter.limit(ctx, "capturesFree", { key: identity.tokenIdentifier })
+        );
+        if (!taken.ok) {
+            return "notEntitled" as const;
+        }
     }
     const global = yield* admitGlobal;
     if (!global.ok) {

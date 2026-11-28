@@ -175,8 +175,6 @@ function ScanFlow({ account, photos }: { account: Account; photos: readonly Scan
             message = isLimitRefusal(phase.reason) ? null : t(FAILURES[phase.reason]);
             if (phase.reason === "notEntitled" && !entitled) {
                 primary = { label: t("pro.action.see"), onPress: () => router.push(paywallHref("captures")) };
-            } else if (phase.reason === "quotaExceeded") {
-                primary = null;
             } else if (phase.photo !== null && (phase.reason === "notEntitled" || RETRYABLE.has(phase.reason))) {
                 primary = { label: t("receipt.action.retry"), onPress: retry };
                 secondary = choose;

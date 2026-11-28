@@ -167,7 +167,6 @@ export function ScanDialog({
         notEntitled: scan.failed.notEntitled,
         ok: scan.failed.unclear,
         providerError: scan.failed.provider,
-        quotaExceeded: scan.failed.quotaExceeded,
         rateLimited: scan.failed.rateLimited,
         unauthenticated: scan.failed.unauthenticated,
         unclear: scan.failed.unclear,

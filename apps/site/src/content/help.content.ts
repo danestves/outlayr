@@ -306,8 +306,8 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro 500.",
-                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro 500.",
+                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro has no monthly limit.",
+                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({
@@ -351,8 +351,8 @@ const help = {
             },
             "how-do-i-scan-a-receipt": {
                 lead: t({
-                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro 500.",
-                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro 500.",
+                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro has no monthly limit.",
+                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({

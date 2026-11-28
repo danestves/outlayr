@@ -36,7 +36,6 @@ export type ScanFailure =
     | "unauthenticated"
     | "rateLimited"
     | "notEntitled"
-    | "quotaExceeded"
     | "provider";
 
 type ScanSource = "camera" | "library";
@@ -97,7 +96,6 @@ const FAILURE_FOR = {
     notConfigured: "notConfigured",
     notEntitled: "notEntitled",
     providerError: "provider",
-    quotaExceeded: "quotaExceeded",
     rateLimited: "rateLimited",
     unauthenticated: "unauthenticated",
     unclear: "unclear",

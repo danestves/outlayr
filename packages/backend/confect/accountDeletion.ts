@@ -21,6 +21,7 @@ export const usage = new RateLimiter(components.rateLimiter);
 
 export const USAGE_BY_TOKEN = [
     "capturesFree",
+    // Legacy Pro windows from before Pro became unlimited still need clearing.
     "capturesPro",
     "csvImportPerUser",
     "enrichmentBackground",

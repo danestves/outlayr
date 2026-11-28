@@ -37,7 +37,7 @@ function Line({ children, label }: { children: ReactNode; label: ReactNode }) {
     );
 }
 
-const LINKED_FAILURE = { notEntitled: "/settings/plan", quotaExceeded: "/settings/usage" } as const;
+const LINKED_FAILURE = { notEntitled: "/settings/plan" } as const;
 
 function Consent({ onAllow, onClose }: { onAllow: () => void; onClose: () => void }) {
     const voice = useIntlayer("dashboard-voice");
@@ -266,12 +266,12 @@ function VoiceBody({ onClose }: { onClose: () => void }) {
         case "failed": {
             status = failure(phase.reason);
             body = phase.heard ? <p className="text-muted-foreground text-app-label">“{phase.heard}”</p> : null;
-            const linked = phase.reason === "notEntitled" || phase.reason === "quotaExceeded" ? phase.reason : null;
+            const linked = phase.reason === "notEntitled" ? phase.reason : null;
             foot = (
                 <>
                     {linked ? (
                         <Button render={<Link onClick={onClose} to={LINKED_FAILURE[linked]} />} variant="outline">
-                            {linked === "notEntitled" ? voice.action.plan : voice.action.usage}
+                            {voice.action.plan}
                         </Button>
                     ) : null}
                     {retry}

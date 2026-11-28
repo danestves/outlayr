@@ -11,14 +11,7 @@ import { isPro } from "../revenuecat";
 import { traceModel } from "./aiTracing";
 import { isGuest, liveIdentity } from "./auth";
 
-export const AiRefusal = Schema.Literals([
-    "unauthenticated",
-    "notConfigured",
-    "invalid",
-    "notEntitled",
-    "quotaExceeded",
-    "rateLimited",
-]);
+export const AiRefusal = Schema.Literals(["unauthenticated", "notConfigured", "invalid", "notEntitled", "rateLimited"]);
 
 export type AiRefusal = typeof AiRefusal.Type;
 

@@ -1,4 +1,4 @@
-import { FREE_CAPTURES, PRO_CAPTURES } from "@outlayr/money/capture-allowance";
+import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
@@ -277,7 +277,7 @@ const home = {
                     pt: "Capturas a cada 30 dias",
                     fr: "Captures tous les 30 jours",
                 }),
-                pro: String(PRO_CAPTURES),
+                pro: t({ en: "unlimited", de: "unbegrenzt", es: "sin límite", pt: "sem limite", fr: "illimité" }),
             },
             {
                 free: "3",

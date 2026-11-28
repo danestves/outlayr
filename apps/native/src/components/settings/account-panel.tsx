@@ -21,7 +21,7 @@ import type { AccountState } from "@/domain/account";
 import { accountInitials } from "@/domain/account-initials";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { syncedAgo, syncPaused, syncStatusLabel } from "@/domain/sync-status";
-import { projectLimit } from "@/domain/usage-limits";
+import { captureAllowance, projectLimit } from "@/domain/usage-limits";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useTickingNow, useUsageLimits } from "@/hooks/use-usage-limits";
@@ -254,14 +254,21 @@ function CapturesCell({ stacked }: { stacked: boolean }) {
     const limits = useUsageLimits();
     const now = useTickingNow(false);
     const label = t("settings.panel.capturesLeft");
-    const captures = limits ? projectLimit(limits.captures, now) : null;
+    const pro = limits?.pro ?? false;
+    const allowance = limits ? captureAllowance(limits) : null;
+    const captures = allowance ? projectLimit(allowance, now) : null;
+    const spoken = captures
+        ? `${label}, ${captures.left}, ${t("settings.usage.captures", { count: captures.capacity })}`
+        : `${label}, ${t("pro.value.unlimited")}`;
+    let shown = "–";
+    if (captures) {
+        shown = String(captures.left);
+    } else if (pro) {
+        shown = "\u221E";
+    }
     return (
         <Cell
-            accessibilityLabel={
-                captures
-                    ? `${label}, ${captures.left}, ${t("settings.usage.captures", { count: captures.capacity })}`
-                    : label
-            }
+            accessibilityLabel={captures !== null || pro ? spoken : label}
             divided
             label={label}
             onPress={() => router.push("/settings/usage")}
@@ -273,7 +280,7 @@ function CapturesCell({ stacked }: { stacked: boolean }) {
                     captures ? panelClasses.foreground : panelClasses.muted
                 )}
             >
-                {captures ? captures.left : "–"}
+                {shown}
                 {captures ? (
                     <Text
                         className={cn("text-subtitle font-sans", panelClasses.muted)}

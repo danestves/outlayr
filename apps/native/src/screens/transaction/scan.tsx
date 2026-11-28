@@ -80,7 +80,6 @@ export const FAILURE_KEY = {
     notEntitled: "receipt.failed.notEntitled",
     offline: "receipt.failed.offline",
     provider: "receipt.failed.provider",
-    quotaExceeded: "receipt.failed.quotaExceeded",
     rateLimited: "receipt.failed.rateLimited",
     timeout: "receipt.failed.timeout",
     unauthenticated: "receipt.failed.unauthenticated",
@@ -665,8 +664,6 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         } else if (phase.reason === "notEntitled") {
             primary = phase.photo === null ? cameraAction : { label: t("receipt.action.retry"), onPress: retry };
             secondary = libraryAction;
-        } else if (phase.reason === "quotaExceeded") {
-            primary = limitFallback ?? null;
         } else if (phase.reason === "denied") {
             primary = { label: t("receipt.action.settings"), onPress: () => runFlow(openAppSettings) };
             secondary = libraryAction;

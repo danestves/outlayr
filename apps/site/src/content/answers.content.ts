@@ -3657,8 +3657,8 @@ const answers = {
                     {
                         label: t({ en: "Free plan", es: "Plan gratis" }),
                         text: t({
-                            en: "Typing has no limit. 30 voice or receipt captures every 30 days, 500 with Pro",
-                            es: "Escribir no tiene límite. 30 capturas de voz o de recibos cada 30 días, 500 con Pro",
+                            en: "Typing has no limit. 30 voice or receipt captures every 30 days, and Pro has no monthly limit",
+                            es: "Escribir no tiene límite. 30 capturas de voz o de recibos cada 30 días, y Pro no tiene límite mensual",
                         }),
                     },
                     {
@@ -3699,8 +3699,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "30 captures every 30 days, shared with receipt scans, and each clip is one. Outlayr Pro raises that to 500. Typing has no limit.",
-                            es: "30 capturas cada 30 días, compartidas con el escaneo de recibos, y cada grabación es una. Outlayr Pro lo sube a 500. Escribir no tiene límite.",
+                            en: "30 captures every 30 days, shared with receipt scans, and each clip is one. Outlayr Pro has no monthly limit. Typing has no limit.",
+                            es: "30 capturas cada 30 días, compartidas con el escaneo de recibos, y cada grabación es una. Outlayr Pro no tiene límite mensual. Escribir no tiene límite.",
                         }),
                         question: t({
                             en: "How many voice entries are free?",
@@ -3929,8 +3929,8 @@ const answers = {
                         es: "En Outlayr, la IA lee lo que dices o el recibo que fotografías y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda para que los revises.",
                     }),
                     t({
-                        en: "Typing has no limit and works offline. Voice and receipts share 30 captures every 30 days on the free plan, 500 with Pro.",
-                        es: "Escribir no tiene límite y funciona sin conexión. La voz y los recibos comparten 30 capturas cada 30 días en el plan gratis, 500 con Pro.",
+                        en: "Typing has no limit and works offline. Voice and receipts share 30 captures every 30 days on the free plan; Pro has no monthly limit.",
+                        es: "Escribir no tiene límite y funciona sin conexión. La voz y los recibos comparten 30 capturas cada 30 días en el plan gratis; Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Speak in English, Spanish, Portuguese, French, or German, up to 45 seconds a clip, and say what changed to fix only that part.",
@@ -12429,8 +12429,8 @@ const answers = {
                     {
                         label: "Pro",
                         text: t({
-                            en: "500 captures every 30 days, and receipt photo backup",
-                            es: "500 capturas cada 30 días y respaldo de las fotos de tus recibos",
+                            en: "Unlimited captures, and receipt photo backup",
+                            es: "Capturas sin límite y respaldo de las fotos de tus recibos",
                         }),
                     },
                     {
@@ -12448,8 +12448,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes, up to a limit. The free plan includes 30 captures every 30 days, and a capture is one receipt scan or one voice entry. Outlayr Pro raises that to 500.",
-                            es: "Sí, hasta un límite. El plan gratis incluye 30 capturas cada 30 días, y una captura es un escaneo de recibo o un registro por voz. Outlayr Pro lo sube a 500.",
+                            en: "Yes, up to a limit. The free plan includes 30 captures every 30 days, and a capture is one receipt scan or one voice entry. Outlayr Pro has no monthly limit.",
+                            es: "Sí, hasta un límite. El plan gratis incluye 30 capturas cada 30 días, y una captura es un escaneo de recibo o un registro por voz. Outlayr Pro no tiene límite mensual.",
                         }),
                         question: t({ en: "Is receipt scanning free?", es: "¿Escanear recibos es gratis?" }),
                     },
@@ -12530,8 +12530,8 @@ const answers = {
                     {
                         body: [
                             t({
-                                en: "Scanning needs an account or Pro, a connection, and your OK to send the photo to an AI provider. The photo is read by Anthropic's Claude, and it isn't stored after the scan. Each scan counts as one capture: 30 every 30 days on the free plan, shared with voice entry, and 500 with Outlayr Pro, which also backs up the receipt photo once you sign in and turn on sync.",
-                                es: "Para escanear necesitas una cuenta o Pro, conexión y aceptar que la foto se envíe a un proveedor de IA. La foto la lee Claude, de Anthropic, y no se guarda después del escaneo. Cada escaneo cuenta como una captura: 30 cada 30 días en el plan gratis, compartidas con el registro por voz, y 500 con Outlayr Pro, que además respalda la foto del recibo si inicias sesión y activas la sincronización.",
+                                en: "Scanning needs an account or Pro, a connection, and your OK to send the photo to an AI provider. The photo is read by Anthropic's Claude, and it isn't stored after the scan. Each scan counts as one capture: 30 every 30 days on the free plan, shared with voice entry, and no monthly limit with Outlayr Pro, which also backs up the receipt photo once you sign in and turn on sync.",
+                                es: "Para escanear necesitas una cuenta o Pro, conexión y aceptar que la foto se envíe a un proveedor de IA. La foto la lee Claude, de Anthropic, y no se guarda después del escaneo. Cada escaneo cuenta como una captura: 30 cada 30 días en el plan gratis, compartidas con el registro por voz, y sin límite mensual con Outlayr Pro, que además respalda la foto del recibo si inicias sesión y activas la sincronización.",
                             }),
                             t({
                                 en: "Typing works with no signal, so when you're offline you can type the purchase as one sentence and scan the next receipt later.",
@@ -12598,8 +12598,8 @@ const answers = {
                         es: "Lee hasta 60 líneas con su cantidad y su precio, y deja los nombres de la tienda y de los productos como están impresos.",
                     }),
                     t({
-                        en: "The free plan includes 30 captures every 30 days, shared with voice entry. Outlayr Pro raises that to 500.",
-                        es: "El plan gratis incluye 30 capturas cada 30 días, compartidas con la entrada por voz. Outlayr Pro las sube a 500.",
+                        en: "The free plan includes 30 captures every 30 days, shared with voice entry. Outlayr Pro has no monthly limit.",
+                        es: "El plan gratis incluye 30 capturas cada 30 días, compartidas con la entrada por voz. Outlayr Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Scanning needs an account or Pro, and a connection. Anthropic's Claude reads the photo and doesn't keep it. With Outlayr Pro and sync on, receipt photo backup keeps it with the entry.",
@@ -14041,7 +14041,7 @@ const answers = {
                     },
                     {
                         label: "Pro",
-                        text: t({ en: "500 captures every 30 days", es: "500 capturas cada 30 días" }),
+                        text: t({ en: "Unlimited captures", es: "Capturas sin límite" }),
                     },
                     {
                         label: t({ en: "Needs", es: "Requiere" }),
@@ -14061,8 +14061,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes, up to a limit. The free plan includes 30 captures every 30 days, shared with receipt scans, and each clip you say is one capture. Outlayr Pro raises that to 500.",
-                            es: "Sí, hasta un límite. El plan gratis incluye 30 capturas cada 30 días, compartidas con el escaneo de recibos, y cada grabación que dictas es una captura. Outlayr Pro lo sube a 500.",
+                            en: "Yes, up to a limit. The free plan includes 30 captures every 30 days, shared with receipt scans, and each clip you say is one capture. Outlayr Pro has no monthly limit.",
+                            es: "Sí, hasta un límite. El plan gratis incluye 30 capturas cada 30 días, compartidas con el escaneo de recibos, y cada grabación que dictas es una captura. Outlayr Pro no tiene límite mensual.",
                         }),
                         question: t({ en: "Is voice entry free?", es: "¿Registrar por voz es gratis?" }),
                     },
@@ -14143,8 +14143,8 @@ const answers = {
                         es: "Habla en inglés, español, portugués, francés o alemán, sin importar el idioma de la app.",
                     }),
                     t({
-                        en: "The free plan includes 30 captures every 30 days, shared with receipt scans. Outlayr Pro raises that to 500.",
-                        es: "El plan gratis incluye 30 capturas cada 30 días, compartidas con el escaneo de recibos. Outlayr Pro las sube a 500.",
+                        en: "The free plan includes 30 captures every 30 days, shared with receipt scans. Outlayr Pro has no monthly limit.",
+                        es: "El plan gratis incluye 30 capturas cada 30 días, compartidas con el escaneo de recibos. Outlayr Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Speaking an entry needs an account or Pro, and a connection. Typing works with no signal.",

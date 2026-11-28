@@ -468,11 +468,11 @@ const pro = {
             "pt-PT": "Cada alerta do banco regista-se sozinho",
         }),
         "pro.feature.captures": t({
-            en: "500 captures a month",
-            de: "500 Erfassungen im Monat",
-            es: "500 capturas al mes",
-            fr: "500 captures par mois",
-            pt: "500 capturas por mês",
+            en: "Unlimited captures",
+            de: "Unbegrenzte Erfassungen",
+            es: "Capturas sin límite",
+            fr: "Captures illimitées",
+            pt: "Capturas sem limite",
         }),
         "pro.feature.captures.detail": t({
             en: "Snap a receipt or just say it",

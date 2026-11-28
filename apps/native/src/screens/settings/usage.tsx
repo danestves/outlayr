@@ -9,7 +9,7 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useAutologUsage } from "@/data/autolog-cap";
 import { formatSentenceDate } from "@/domain/dates";
 import { paywallHref } from "@/domain/paywall-trigger";
-import { formatWait, projectLimit } from "@/domain/usage-limits";
+import { captureAllowance, formatWait, projectLimit } from "@/domain/usage-limits";
 import type { LimitBucket } from "@/domain/usage-limits";
 import { proSellable, useProLocked } from "@/hooks/use-pro-locked";
 import { useTickingNow, useUsageLimits } from "@/hooks/use-usage-limits";
@@ -35,7 +35,8 @@ function UsageLimitsView() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
 
-    const captures = projectLimit(limits.captures, now);
+    const allowance = captureAllowance(limits);
+    const captures = allowance === null ? null : projectLimit(allowance, now);
     const rows: { bucket: LimitBucket; icon: SettingsIconName; title: TranslationKey }[] = [
         { bucket: limits.receiptScan, icon: "Camera01", title: "settings.usage.receipts" },
         { bucket: limits.voiceEntry, icon: "Mic01", title: "settings.usage.voice" },
@@ -49,14 +50,20 @@ function UsageLimitsView() {
         <SettingsScreen>
             <View className="gap-2 pt-6">
                 <Text className="text-foreground tracking-hero text-hero font-sans tabular-nums">
-                    {captures.left}
-                    <Text className="text-muted text-title font-sans">
-                        {` ${t("settings.usage.captures", { count: captures.capacity })}`}
-                    </Text>
+                    {captures === null ? (
+                        t("pro.value.unlimited")
+                    ) : (
+                        <>
+                            {captures.left}
+                            <Text className="text-muted text-title font-sans">
+                                {` ${t("settings.usage.captures", { count: captures.capacity })}`}
+                            </Text>
+                        </>
+                    )}
                 </Text>
                 <View className="flex-row justify-between gap-4">
                     <Text className="text-muted text-subtitle">{t("settings.usage.capturesKinds")}</Text>
-                    {captures.fullAt === null ? null : (
+                    {captures === null || captures.fullAt === null ? null : (
                         <Text className="text-muted text-subtitle tabular-nums">
                             {t("settings.usage.resets", {
                                 date: formatSentenceDate(new Date(captures.fullAt), language),

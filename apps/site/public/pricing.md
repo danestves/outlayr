@@ -17,7 +17,7 @@ A capture is one voice clip, one receipt photo, or one installment plan import o
 
 | | Free | Pro |
 |---|---|---|
-| Voice, receipt, or payment plan captures | 30 every 30 days | 500 every 30 days |
+| Voice, receipt, or payment plan captures | 30 every 30 days | Unlimited |
 | Auto-logged entries | 30 a month | Unlimited |
 | Accounts | 3 | Unlimited |
 | Installment apps | 2 | Unlimited |

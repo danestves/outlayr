@@ -52,7 +52,7 @@ describe("limits.mine", () => {
         const limits = await authenticatedAs(t, identity).query(api.limits.mine, {});
 
         expect(limits).toMatchObject({
-            captures: { capacity: 500 },
+            captures: { capacity: 500, value: 500 },
             csvImport: { capacity: 10 },
             pro: true,
             receiptScan: { capacity: 50 },

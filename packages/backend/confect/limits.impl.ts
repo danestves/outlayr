@@ -6,11 +6,21 @@ import * as Layer from "effect/Layer";
 import databaseSchema from "./_generated/schema";
 import { QueryCtx } from "./_generated/services";
 import { liveIdentity } from "./lib/auth";
-import { FREE_CAPTURE_CONFIG, PRO_CAPTURE_CONFIG } from "./lib/captures";
+import { FREE_CAPTURE_CONFIG } from "./lib/captures";
 import { fixedBurst, perUserBurst } from "./lib/limits";
 import { reader } from "./limits";
 import spec from "./limits.spec";
 import { isPro } from "./revenuecat";
+
+// Builds from before unlimited Pro read `captures.capacity` unguarded, so Pro still gets a bucket that never drains.
+const LEGACY_PRO_CAPTURES = {
+    capacity: 500,
+    kind: "fixed window",
+    period: FREE_CAPTURE_CONFIG.period,
+    rate: 500,
+    ts: 0,
+    value: 500,
+} as const;
 
 const mine = FunctionImpl.make(
     databaseSchema,
@@ -36,7 +46,7 @@ const mine = FunctionImpl.make(
             );
         const [captures, csvImport, enrichment, receiptScan, voiceEntry] = yield* Effect.all(
             [
-                read(pro ? "capturesPro" : "capturesFree", pro ? PRO_CAPTURE_CONFIG : FREE_CAPTURE_CONFIG),
+                pro ? Effect.succeed(LEGACY_PRO_CAPTURES) : read("capturesFree", FREE_CAPTURE_CONFIG),
                 read("csvImportPerUser", yield* perUserBurst("csvImport", true)),
                 read("enrichmentPerUser", fixedBurst("enrichment", pro)),
                 read("receiptScanPerUser", yield* perUserBurst("receiptScan", pro)),

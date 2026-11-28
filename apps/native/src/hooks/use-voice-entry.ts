@@ -55,7 +55,6 @@ export type VoiceFailure =
     | "unauthenticated"
     | "rateLimited"
     | "notEntitled"
-    | "quotaExceeded"
     | "provider";
 
 export type VoicePhase<Context = unknown> =
@@ -95,7 +94,6 @@ const FAILURE_FOR = {
     notConfigured: "notConfigured",
     notEntitled: "notEntitled",
     providerError: "provider",
-    quotaExceeded: "quotaExceeded",
     rateLimited: "rateLimited",
     unauthenticated: "unauthenticated",
     unclear: "silent",

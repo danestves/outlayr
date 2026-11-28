@@ -140,7 +140,6 @@ export function ReceiptDialog({
         notEntitled: words.failed.notEntitled,
         offline: words.failed.offline,
         providerError: words.failed.provider,
-        quotaExceeded: words.failed.quotaExceeded,
         rateLimited: words.failed.rateLimited,
         tooBig: words.failed.tooBig,
         unauthenticated: words.failed.unauthenticated,
