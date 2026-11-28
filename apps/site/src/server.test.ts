@@ -141,6 +141,20 @@ it("searches the pages in the visitor's language", async () => {
     expect(markdown).not.toContain("https://tryoutlayr.com/guides/");
 });
 
+it("rebuilds the search index on the next search after a failed build", async () => {
+    const search = () => server.fetch(new Request("https://tryoutlayr.com/.well-known/search?q=budget%20planner"));
+    handlerFetch.mockRejectedValue(new Error("render failed"));
+    await expect(search()).rejects.toThrow();
+
+    handlerFetch.mockImplementation(async (request) => {
+        const { pathname } = new URL(request.url);
+        const html = `<html><head><title>${pathname}</title></head><body><main><h1>${pathname}</h1><p>Read ${pathname.replaceAll(/[/-]/gu, " ")}.</p></main></body></html>`;
+        return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+    });
+
+    expect(await (await search()).text()).toContain("## https://tryoutlayr.com/guides/budget-planner (score:");
+});
+
 it("refuses a search without words", async () => {
     const response = await server.fetch(new Request("https://tryoutlayr.com/.well-known/search?q=%20%3F"));
 

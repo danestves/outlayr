@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { buildIndex, queryTerms, search, splitSections } from "./agent-search";
+import { buildIndex, formatResults, queryTerms, search, splitSections } from "./agent-search";
 
 const BASE = "https://tryoutlayr.com";
 
@@ -57,6 +57,18 @@ it("leaves out link cards and a section repeated across pages, which would outra
     ]);
 
     expect(search(index, "budgets", 10).map((hit) => [hit.url, hit.heading])).toEqual([[`${BASE}/guides/b`, "B"]]);
+});
+
+it("finds a word past the excerpt length but clips the excerpt it returns", () => {
+    const filler = "Track every expense.\n".repeat(100);
+    const hits = search(
+        buildIndex(page("/guides/long", "Long", `## Loans\n\n${filler}Pay the mortgage first.`)),
+        "mortgage",
+        10
+    );
+
+    expect(hits.map((hit) => hit.url)).toEqual([`${BASE}/guides/long`]);
+    expect(formatResults("mortgage", hits)).not.toContain("mortgage first");
 });
 
 it("ranks a question by what it asks about, not by its question words", () => {

@@ -8,6 +8,7 @@ import type { Locale } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { defaultLocale, localeDetector, locales } from "intlayer";
@@ -215,7 +216,9 @@ const localeIndex = Effect.fn("Server.localeIndex")(function* localeIndex(locale
     if (cached) {
         return yield* cached;
     }
-    const index = yield* Effect.cachedWithTTL(buildLocaleIndex(locale, opts), INDEX_TTL);
+    const index = yield* Effect.cachedWithTTL(buildLocaleIndex(locale, opts), (exit) =>
+        Exit.isSuccess(exit) ? INDEX_TTL : 0
+    );
     indexes.set(locale, index);
     return yield* index;
 });

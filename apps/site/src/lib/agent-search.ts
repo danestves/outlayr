@@ -100,7 +100,7 @@ export function splitSections(url: string, title: string, markdown: string): Sec
         if (LINK_CARDS.test(text) || terms(`${heading} ${text}`).length === 0) {
             return [];
         }
-        return [{ heading, text: clip(text), title, url }];
+        return [{ heading, text, title, url }];
     });
 }
 
@@ -189,7 +189,7 @@ export function formatResults(query: string, hits: readonly Hit[]): string {
         if (section !== title) {
             lines.push(`Section: ${section}`);
         }
-        return [...lines, "", text].join("\n");
+        return [...lines, "", clip(text)].join("\n");
     });
     return `${heading}\n\n${results.join("\n\n---\n\n")}\n`;
 }
