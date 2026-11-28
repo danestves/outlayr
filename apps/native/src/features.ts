@@ -238,6 +238,12 @@ export const features = {
         says: ["link my bank", "linked banks", "connect my bank account", "bank sign-in expired"],
         steps: [{ see: "Sign in again" }, { press: 'label="Link another bank"' }, { see: "US banks" }],
     },
+    "subscription-detection": {
+        link: "/settings/upcoming",
+        proves: "Detected recurring charges appear under Looks recurring and Track turns one into an upcoming charge.",
+        says: ["find my subscriptions", "track repeating charges", "looks recurring"],
+        steps: [{ see: "Looks recurring" }, { press: 'label="Track"' }],
+    },
 } as const satisfies Record<string, Feature>;
 
 export type FeatureId = keyof typeof features;

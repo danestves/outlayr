@@ -13,6 +13,7 @@ import { useAppSettings, useDisplaySettings } from "@/contexts/display-settings-
 import { useDatabase } from "@/contexts/local-data-context";
 import { goesWithPendingDelete } from "@/data/card-fees-core";
 import { useUpcomingTransactions } from "@/data/log-filtered";
+import { useSubscriptionSuggestions } from "@/data/subscription-suggestions";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import { useValuation } from "@/data/use-valuation";
@@ -21,6 +22,7 @@ import { useTranslation } from "@/i18n/context";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
 import { UpcomingList } from "@/screens/log/components/log-upcoming";
 import { useEntryAuthors } from "@/screens/log/use-entry-authors";
+import { SubscriptionSuggestions } from "@/screens/settings/subscription-suggestions";
 import { setBoolSettingCommand } from "@/state/settings-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { MARK_CEILING } from "@/theme/empty-state-ink";
@@ -64,6 +66,7 @@ export function Upcoming() {
     const showSoon = settings.get("showUpcomingSoon");
     const nowMs = useNow();
     const scheduled = useUpcomingTransactions(db, nowMs, false);
+    const suggestions = useSubscriptionSuggestions(db, nowMs);
     const { pendingId, requestDelete } = useDeferredDelete("row");
     const openRowActions = useTransactionRowActions(nowMs, requestDelete);
     // A row waiting on the undo toast is already gone as far as the figures go,
@@ -102,6 +105,9 @@ export function Upcoming() {
                     />
                 </View>
             )}
+
+            {/* Below the list, so the per-month figure stays attached to what it totals. */}
+            <SubscriptionSuggestions currency={currency} showCents={showCents} suggestions={suggestions} />
 
             <SettingsSection footer={t("settings.upcoming.footer")} title={t("settings.upcoming.section")}>
                 <ToggleRow

@@ -11,6 +11,7 @@ import {
     INSTALLMENT_PAY_DETENT,
     JOIN_DETENT,
     SUBCATEGORY_DETENT,
+    SUBSCRIPTION_SUGGESTIONS_DETENT,
 } from "./sheet-detents";
 
 type Row<Kind extends keyof StackChrome, Fields = unknown> = Fields & {
@@ -172,6 +173,12 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
                 detent: INSTALLMENT_PAY_DETENT,
                 name: "installments/pay",
                 titleKey: "installments.pay.title",
+            },
+            {
+                chrome: "sheet",
+                detent: SUBSCRIPTION_SUGGESTIONS_DETENT,
+                name: "subscriptions/suggested",
+                titleKey: "subscriptions.sheet.title",
             },
             {
                 chrome: "sheet",

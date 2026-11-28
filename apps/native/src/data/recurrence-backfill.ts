@@ -23,7 +23,7 @@ import { localRateLookup } from "./rates";
 type TransactionRow = typeof transactions.$inferSelect;
 type TransactionInsert = typeof transactions.$inferInsert;
 
-const RecurrenceBackfillOperation = Schema.Literals(["backfill", "insert", "repair", "successor"]);
+const RecurrenceBackfillOperation = Schema.Literals(["backfill", "handover", "insert", "repair", "successor"]);
 
 export class RecurrenceBackfillError extends Schema.TaggedError<RecurrenceBackfillError>()("RecurrenceBackfillError", {
     cause: Schema.Defect(),
@@ -211,6 +211,87 @@ export const scheduleSuccessor = Effect.fn("RecurrenceBackfill.scheduleSuccessor
     return yield* canonicalOccurrence(localRateLookup(db), row, display).pipe(Effect.mapError(failedAt("successor")));
 });
 
+/**
+ * Moves a carrier's schedule onto its first charge after today, writes the carrier's own schedule fields, and retires
+ * it. Unlike the backfill this never writes a charge that is already due, and the future row exists at once for the
+ * bank matcher to link the real charge to.
+ */
+export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleForward")(function* handScheduleForward(
+    db: Database,
+    carrier: TransactionRow,
+    now: Date
+) {
+    const successor = yield* scheduleSuccessor(db, carrier, now);
+    const written = yield* transaction(
+        db,
+        Effect.gen(function* write() {
+            // The write waits in the queue, so a sync that touched the row meanwhile makes this snapshot stale.
+            const [current] = yield* query("handover", () =>
+                db
+                    .select({ updatedAt: transactions.updatedAt })
+                    .from(transactions)
+                    .where(eq(transactions.id, carrier.id))
+            );
+            if (current?.updatedAt.getTime() !== carrier.updatedAt.getTime()) {
+                return false;
+            }
+            if (successor != null) {
+                yield* insertOccurrences(db, carrier.id, [successor], now);
+            }
+            // Before the update, which moves `updatedAt` out from under a candidate stamp.
+            yield* refreshLogoCandidate(db, carrier.id, now.getTime());
+            yield* query("handover", () =>
+                db
+                    .update(transactions)
+                    .set({
+                        onceRecurring: carrier.onceRecurring,
+                        recurringAnchorDay: carrier.recurringAnchorDay,
+                        recurringCoefficient: carrier.recurringCoefficient,
+                        recurringEndDate: carrier.recurringEndDate,
+                        recurringType: RECURRING_TYPE.none,
+                        reminderLeadDays: null,
+                        updatedAt: now,
+                    })
+                    .where(eq(transactions.id, carrier.id))
+            );
+            return true;
+        }),
+        failedAt("handover")
+    );
+    return { handed: written && successor != null, written };
+});
+
+/**
+ * Puts a charge already in the ledger on a schedule and hands it to its next charge in one write, so a crash cannot
+ * leave a past-dated carrier the next sweep back-charges. Tombstones and live schedules are left alone.
+ */
+export const startSchedule = Effect.fn("RecurrenceBackfill.startSchedule")(function* startSchedule(
+    db: Database,
+    id: string,
+    schedule: { anchorDay: number | null; coefficient: number; leadDays: number; type: number },
+    now: Date
+) {
+    const row = yield* loadSource(db, id);
+    if (row == null || row.deletedAt != null || row.onceRecurring || row.recurringType > RECURRING_TYPE.none) {
+        return false;
+    }
+    // A charge synced to a later date has no successor yet, so handing it over would retire it unscheduled.
+    if (startOfDay(row.date).getTime() > startOfDay(now).getTime()) {
+        return false;
+    }
+    const carrier: TransactionRow = {
+        ...row,
+        onceRecurring: true,
+        recurringAnchorDay: schedule.anchorDay,
+        recurringCoefficient: schedule.coefficient,
+        recurringEndDate: null,
+        recurringType: schedule.type,
+        reminderLeadDays: schedule.leadDays,
+    };
+    const { written } = yield* handScheduleForward(db, carrier, now);
+    return written;
+});
+
 // One-shot repair for carriers soft-deleted before the delete handover existed; the tombstone still holds the
 // schedule. Other orphaned chains are unrecoverable: no column links a chain's rows.
 export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrphanedRecurrence")(
@@ -233,35 +314,22 @@ export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrph
         );
 
         let reinstated = 0;
+        let skipped = 0;
         // Each carrier is reinstated inside its own write transaction on the one SQLite connection, and overlapping
         // transactions on it would interleave.
         for (const carrier of orphaned) {
-            const successor = yield* scheduleSuccessor(db, carrier, now);
-            yield* transaction(
-                db,
-                Effect.gen(function* write() {
-                    if (successor != null) {
-                        yield* insertOccurrences(db, carrier.id, [successor], now);
-                    }
-                    yield* query("repair", () =>
-                        db
-                            .update(transactions)
-                            .set({
-                                recurringType: RECURRING_TYPE.none,
-                                reminderLeadDays: null,
-                                updatedAt: now,
-                            })
-                            .where(eq(transactions.id, carrier.id))
-                    );
-                }),
-                failedAt("repair")
-            );
-            if (successor != null) {
+            const { handed, written } = yield* handScheduleForward(db, carrier, now);
+            if (handed) {
                 reinstated += 1;
+            }
+            if (!written) {
+                skipped += 1;
             }
         }
 
-        yield* Meta.set(db, "recurrenceRepaired", true);
+        if (skipped === 0) {
+            yield* Meta.set(db, "recurrenceRepaired", true);
+        }
         return reinstated;
     }
 );

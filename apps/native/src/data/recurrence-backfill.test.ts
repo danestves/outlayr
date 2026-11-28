@@ -12,8 +12,10 @@ import { candidateLogoIds, rememberLogoCandidates, rememberLogoDismissal } from 
 import {
     backfillAllRecurring,
     backfillRecurring,
+    handScheduleForward,
     repairOrphanedRecurrence,
     scheduleSuccessor,
+    startSchedule,
 } from "./recurrence-backfill";
 import { transactionsRepo } from "./transactions-core";
 
@@ -184,6 +186,92 @@ describe("scheduleSuccessor", () => {
             exchangeRateType: "eur_reference",
         });
         expect(successor?.date).toStrictEqual(at(2025, 7, 10));
+    });
+});
+
+describe("startSchedule", () => {
+    const MONTHLY_ON_25 = { anchorDay: 25, coefficient: 1, leadDays: 1, type: RECURRING_TYPE.monthly } as const;
+    const TRACKED_AT = new Date(2026, 10, 28, 9, 0);
+
+    it("puts a past charge on its schedule and anchors the next charge in one write", async () => {
+        const db = makeDb();
+        const id = await seedSource(db, {
+            date: at(2026, 10, 25),
+            onceRecurring: false,
+            recurringType: RECURRING_TYPE.none,
+        });
+
+        const started = await Effect.runPromise(startSchedule(db, id, MONTHLY_ON_25, TRACKED_AT));
+
+        expect(started).toBe(true);
+        expect((await everyRow(db)).find((row) => row.id === id)).toMatchObject({
+            onceRecurring: true,
+            recurringType: RECURRING_TYPE.none,
+            reminderLeadDays: null,
+        });
+        const added = (await everyRow(db)).filter((row) => row.id !== id);
+        expect(added).toHaveLength(1);
+        expect(added[0]?.date.getTime()).toBe(at(2026, 12, 25).getTime());
+        expect(added[0]?.recurringType).toBe(RECURRING_TYPE.monthly);
+        expect(added[0]?.reminderLeadDays).toBe(1);
+        expect(added.some((row) => startOfDay(row.date).getTime() <= startOfDay(TRACKED_AT).getTime())).toBe(false);
+    });
+
+    it("leaves a tombstone, a charge that already recurs, and one synced to a later date untouched", async () => {
+        const db = makeDb();
+        const deleted = await seedSource(db, {
+            date: at(2026, 10, 25),
+            deletedAt: TRACKED_AT,
+            onceRecurring: false,
+            recurringType: RECURRING_TYPE.none,
+        });
+        const moved = await seedSource(db, {
+            date: at(2026, 12, 2),
+            id: "moved",
+            onceRecurring: false,
+            recurringType: RECURRING_TYPE.none,
+        });
+        await seedSource(db, {
+            date: at(2026, 10, 25),
+            id: "scheduled",
+            onceRecurring: true,
+            recurringCoefficient: 2,
+            recurringType: RECURRING_TYPE.yearly,
+            reminderLeadDays: 7,
+        });
+        const before = await everyRow(db);
+
+        await expect(Effect.runPromise(startSchedule(db, deleted, MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
+        await expect(Effect.runPromise(startSchedule(db, "scheduled", MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
+        await expect(Effect.runPromise(startSchedule(db, moved, MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
+
+        await expect(everyRow(db)).resolves.toStrictEqual(before);
+    });
+
+    it("writes nothing when a sync touched the charge while its write waited", async () => {
+        const db = makeDb();
+        const id = await seedSource(db, {
+            date: at(2026, 10, 25),
+            onceRecurring: false,
+            recurringType: RECURRING_TYPE.none,
+        });
+        const snapshot = (await everyRow(db)).find((row) => row.id === id);
+        if (snapshot == null) {
+            throw new Error("seeded row missing");
+        }
+        await db.update(transactions).set({ updatedAt: TRACKED_AT }).where(eq(transactions.id, id));
+        const before = await everyRow(db);
+
+        const result = await Effect.runPromise(
+            handScheduleForward(
+                db,
+                { ...snapshot, recurringAnchorDay: 25, recurringType: RECURRING_TYPE.monthly, reminderLeadDays: 1 },
+                TRACKED_AT
+            )
+        );
+
+        expect(result).toStrictEqual({ handed: false, written: false });
+        await expect(everyRow(db)).resolves.toStrictEqual(before);
     });
 });
 
