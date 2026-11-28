@@ -3,6 +3,22 @@ import type { Dictionary } from "intlayer";
 
 const subscriptions = {
     content: {
+        "subscriptions.failedBody": t({
+            en: "Nothing was lost. Try again in a moment.",
+            de: "Nichts ging verloren. Versuch es gleich noch einmal.",
+            es: "No se perdió nada. Inténtalo de nuevo en un momento.",
+            fr: "Rien n'est perdu. Réessayez dans un instant.",
+            pt: "Nada se perdeu. Tente de novo em instantes.",
+            "pt-PT": "Nada se perdeu. Tente novamente dentro de instantes.",
+        }),
+        "subscriptions.failedTitle": t({
+            en: "Couldn't save that",
+            de: "Speichern fehlgeschlagen",
+            es: "No se pudo guardar",
+            fr: "Impossible d'enregistrer",
+            pt: "Não foi possível salvar",
+            "pt-PT": "Não foi possível guardar",
+        }),
         "subscriptions.next": t({
             en: "next {date}",
             de: "nächstes Mal {date}",

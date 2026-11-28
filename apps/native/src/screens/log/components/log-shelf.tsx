@@ -412,7 +412,9 @@ export function LogShelf({
 }: LogShelfProps) {
     const stacked = useAccessibilityTextSize();
     const { width: screen } = useWindowDimensions();
-    const scrolls = !stacked && upcoming.length > 0;
+    // Accounts and Debts always render, so only a third card needs the row to scroll.
+    const cardCount = 2 + (subscriptions.length > 0 ? 1 : 0) + (upcoming.length > 0 ? 1 : 0);
+    const scrolls = !stacked && cardCount > 2;
     let width = (screen - 2 * GUTTER - GAP) / 2;
     if (stacked) {
         width = screen - 2 * GUTTER;

@@ -265,10 +265,24 @@ function detectGroup(group: MerchantGroup, now: Date): DetectedSubscription | nu
     }
     const charges = dedupeSameDay([...group.entries].sort((a, b) => a.date.getTime() - b.date.getTime()));
     const found = runOf(charges);
-    if (!found || !amountsFit(found)) {
+    if (!found) {
         return null;
     }
-    const { cadence, run } = found;
+    const { cadence } = found;
+    // An intro price followed by a steady one is one subscription, so drop only the charges that do not fit.
+    let run: DetectableEntry[] | null = null;
+    let size = found.run.length;
+    while (size >= cadence.minCharges) {
+        const suffix = found.run.slice(-size);
+        if (amountsFit({ cadence, run: suffix })) {
+            run = suffix;
+            break;
+        }
+        size -= 1;
+    }
+    if (!run) {
+        return null;
+    }
     const latest = run.at(-1);
     if (!latest) {
         return null;

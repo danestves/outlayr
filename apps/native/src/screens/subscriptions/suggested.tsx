@@ -1,6 +1,7 @@
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
+import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EditorCta } from "@/components/editor-cta";
@@ -19,6 +20,7 @@ import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { notifyFailure } from "@/lib/notify";
 import { trackSubscriptionsCommand } from "@/state/subscription-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
@@ -41,6 +43,7 @@ function suggestionDetail(
 export function SuggestedSubscriptions() {
     const db = useDatabase();
     const router = useRouter();
+    const navigation = useNavigation();
     const t = useTranslation();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
@@ -53,8 +56,14 @@ export function SuggestedSubscriptions() {
     const [tracking, setTracking] = useState(false);
 
     const track = useAtomAction(trackSubscriptionsCommand, {
+        onFailure: () => notifyFailure({ body: t("subscriptions.failedBody"), title: t("subscriptions.failedTitle") }),
         onSettled: () => setTracking(false),
-        onSuccess: () => router.back(),
+        // A swipe the user made while tracking ran already left this sheet.
+        onSuccess: () => {
+            if (navigation.isFocused()) {
+                router.back();
+            }
+        },
     });
 
     useLeaveWhenGone(!tracking && suggestions.length === 0, () => router.back());
@@ -87,15 +96,20 @@ export function SuggestedSubscriptions() {
                             const { detection } = suggestion;
                             const code = detection.currency ?? displayCurrency;
                             return (
-                                <ChoiceRow
-                                    detail={suggestionDetail(t, suggestion, displayCurrency, showCents, language)}
+                                <Animated.View
+                                    exiting={FadeOut.duration(160)}
                                     key={detection.key}
-                                    label={detection.merchant}
-                                    leading={<SubscriptionSuggestionTile row={suggestion.row} />}
-                                    onPress={() => toggle(detection.key)}
-                                    selected={!skipped.has(detection.key)}
-                                    value={formatAmount(detection.amount, code, showCents, language)}
-                                />
+                                    layout={LinearTransition}
+                                >
+                                    <ChoiceRow
+                                        detail={suggestionDetail(t, suggestion, displayCurrency, showCents, language)}
+                                        label={detection.merchant}
+                                        leading={<SubscriptionSuggestionTile row={suggestion.row} />}
+                                        onPress={() => toggle(detection.key)}
+                                        selected={!skipped.has(detection.key)}
+                                        value={formatAmount(detection.amount, code, showCents, language)}
+                                    />
+                                </Animated.View>
                             );
                         })}
                     </View>

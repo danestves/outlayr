@@ -1,8 +1,11 @@
+import { RegistryContext } from "@effect/atom-react/RegistryContext";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-rounded/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import type { DetectedSubscription } from "@outlayr/money/subscription-detect";
+import { use, useState } from "react";
 import { Pressable, View } from "react-native";
+import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 
 import { SettingsSection } from "@/components/list/list-row";
 import { SubscriptionSuggestionTile } from "@/components/subscription-suggestion-tile";
@@ -18,8 +21,9 @@ import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { notifyFailure } from "@/lib/notify";
 import { dismissSubscriptionCommand, trackSubscriptionsCommand } from "@/state/subscription-commands";
-import { useAtomAction } from "@/state/use-atom-action";
+import { fireAtomCommand } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
 interface SuggestionLine {
@@ -55,13 +59,14 @@ function suggestionLine(
 
 interface SuggestionRowProps {
     currency: string;
+    disabled: boolean;
     onDismiss: () => void;
     onTrack: () => void;
     showCents: boolean;
     suggestion: SubscriptionSuggestion;
 }
 
-function SuggestionRow({ suggestion, currency, showCents, onTrack, onDismiss }: SuggestionRowProps) {
+function SuggestionRow({ suggestion, currency, disabled, showCents, onTrack, onDismiss }: SuggestionRowProps) {
     const t = useTranslation();
     const { language } = useLanguage();
     const colors = useColors();
@@ -93,7 +98,8 @@ function SuggestionRow({ suggestion, currency, showCents, onTrack, onDismiss }: 
             <Pressable
                 accessibilityLabel={t("settings.suggestions.track")}
                 accessibilityRole="button"
-                className="active:opacity-60"
+                className={cn("active:opacity-60", disabled && "opacity-40")}
+                disabled={disabled}
                 hitSlop={8}
                 onPress={onTrack}
             >
@@ -102,7 +108,8 @@ function SuggestionRow({ suggestion, currency, showCents, onTrack, onDismiss }: 
             <Pressable
                 accessibilityLabel={t("settings.suggestions.dismiss")}
                 accessibilityRole="button"
-                className="active:opacity-60"
+                className={cn("active:opacity-60", disabled && "opacity-40")}
+                disabled={disabled}
                 hitSlop={8}
                 onPress={onDismiss}
             >
@@ -123,25 +130,55 @@ export function SubscriptionSuggestions({
 }) {
     const db = useDatabase();
     const t = useTranslation();
-    const track = useAtomAction(trackSubscriptionsCommand);
-    const dismiss = useAtomAction(dismissSubscriptionCommand);
+    const registry = use(RegistryContext);
+    const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set());
 
     if (suggestions.length === 0) {
         return null;
     }
 
+    const failure = () => notifyFailure({ body: t("subscriptions.failedBody"), title: t("subscriptions.failedTitle") });
+    const settle = (key: string) =>
+        setPending((current) => {
+            const next = new Set(current);
+            next.delete(key);
+            return next;
+        });
+    const begin = (key: string) => setPending((current) => new Set(current).add(key));
+
     return (
         <SettingsSection title={t("settings.suggestions.title")}>
-            {suggestions.map((suggestion) => (
-                <SuggestionRow
-                    currency={currency}
-                    key={suggestion.detection.key}
-                    onDismiss={() => dismiss({ db, key: suggestion.detection.key })}
-                    onTrack={() => track({ db, detections: [suggestion.detection] })}
-                    showCents={showCents}
-                    suggestion={suggestion}
-                />
-            ))}
+            {suggestions.map((suggestion) => {
+                const { key } = suggestion.detection;
+                return (
+                    <Animated.View exiting={FadeOut.duration(160)} key={key} layout={LinearTransition}>
+                        <SuggestionRow
+                            currency={currency}
+                            disabled={pending.has(key)}
+                            onDismiss={() => {
+                                begin(key);
+                                fireAtomCommand(
+                                    registry,
+                                    dismissSubscriptionCommand,
+                                    { db, key },
+                                    { onFailure: failure, onSettled: () => settle(key) }
+                                );
+                            }}
+                            onTrack={() => {
+                                begin(key);
+                                fireAtomCommand(
+                                    registry,
+                                    trackSubscriptionsCommand,
+                                    { db, detections: [suggestion.detection] },
+                                    { onFailure: failure, onSettled: () => settle(key) }
+                                );
+                            }}
+                            showCents={showCents}
+                            suggestion={suggestion}
+                        />
+                    </Animated.View>
+                );
+            })}
         </SettingsSection>
     );
 }

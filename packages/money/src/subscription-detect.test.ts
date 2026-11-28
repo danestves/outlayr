@@ -95,6 +95,21 @@ describe("detectSubscriptions", () => {
         expect(detected?.previousAmount).toBe(10.99);
     });
 
+    it("keeps a subscription whose intro price predates the steady one", () => {
+        const charges = [
+            charge("STREAMING", 5, day(2026, 1, 6)),
+            charge("STREAMING", 10, day(2026, 2, 6)),
+            charge("STREAMING", 10, day(2026, 3, 6)),
+            charge("STREAMING", 10, day(2026, 4, 6)),
+        ];
+
+        const [detected] = detectSubscriptions(charges, day(2026, 4, 20));
+
+        expect(detected?.chargeCount).toBe(3);
+        expect(detected?.amount).toBe(10);
+        expect(detected?.previousAmount).toBeNull();
+    });
+
     it("lets a varying utility through without calling the last change a price increase", () => {
         const charges = [
             charge("CITY POWER", 62, day(2026, 1, 12)),

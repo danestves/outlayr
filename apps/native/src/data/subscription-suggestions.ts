@@ -13,8 +13,8 @@ import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
 import { LOG_COLUMNS } from "./transactions-core";
 
-/** Two yearly charges up to 375 days apart, the newer one up to a year old while its renewal is still ahead. */
-const HISTORY_DAYS = 750;
+/** Two yearly charges up to 375 days apart, the newer one still live half a year past its 375-day renewal. */
+const HISTORY_DAYS = 935;
 
 const DETECTOR_COLUMNS = {
     amount: transactions.amount,
