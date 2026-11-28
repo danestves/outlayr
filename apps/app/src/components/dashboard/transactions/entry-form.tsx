@@ -292,7 +292,7 @@ export function useRepeatNames() {
 export function useCategoryOptions(
     ledger: Ledger,
     income: boolean,
-    iconFor?: (category: Doc<"categories">) => ReactNode
+    iconFor?: (category: Ledger["books"]["categories"][number]) => ReactNode
 ): PickOption[] {
     const categoryName = useCategoryName();
     const live = ledger.books.categories
