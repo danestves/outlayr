@@ -22,7 +22,7 @@ interface SavedEntry {
     income: boolean;
     mode: "create" | "edit";
     inApp?: { has_split: boolean; is_subscription: boolean };
-    source: AutologSource | "form" | "onboarding" | "scan" | "voice";
+    source: AutologSource | "form" | "onboarding" | "scan" | "suggestion" | "voice";
 }
 
 export function captureEntrySaved(saved: SavedEntry): void {

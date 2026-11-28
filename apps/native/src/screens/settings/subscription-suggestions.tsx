@@ -18,7 +18,6 @@ import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
-import { posthog } from "@/lib/posthog";
 import { dismissSubscriptionCommand, trackSubscriptionsCommand } from "@/state/subscription-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
@@ -124,12 +123,8 @@ export function SubscriptionSuggestions({
 }) {
     const db = useDatabase();
     const t = useTranslation();
-    const track = useAtomAction(trackSubscriptionsCommand, {
-        onSuccess: (count) => posthog?.capture("subscriptions_tracked", { count, source: "upcoming" }),
-    });
-    const dismiss = useAtomAction(dismissSubscriptionCommand, {
-        onSuccess: () => posthog?.capture("subscription_dismissed"),
-    });
+    const track = useAtomAction(trackSubscriptionsCommand);
+    const dismiss = useAtomAction(dismissSubscriptionCommand);
 
     if (suggestions.length === 0) {
         return null;

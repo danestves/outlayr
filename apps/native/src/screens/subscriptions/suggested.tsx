@@ -19,7 +19,6 @@ import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
-import { posthog } from "@/lib/posthog";
 import { trackSubscriptionsCommand } from "@/state/subscription-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
@@ -55,10 +54,7 @@ export function SuggestedSubscriptions() {
 
     const track = useAtomAction(trackSubscriptionsCommand, {
         onSettled: () => setTracking(false),
-        onSuccess: (count) => {
-            posthog?.capture("subscriptions_tracked", { count, source: "sheet" });
-            router.back();
-        },
+        onSuccess: () => router.back(),
     });
 
     useLeaveWhenGone(!tracking && suggestions.length === 0, () => router.back());

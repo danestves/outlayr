@@ -3,6 +3,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import { Meta } from "@/data/app-meta-core";
+import { captureEntrySaved } from "@/data/entry-filed-core";
 import { backfillRecurring } from "@/data/recurrence-backfill";
 import { transactionsRepo } from "@/data/transactions-core";
 import type { Database } from "@/db/client";
@@ -33,6 +34,12 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
         );
         // What saving a recurring entry does next: a charge already due becomes the row the schedule sits on.
         yield* backfillRecurring(input.db, detection.latestId, now);
+        captureEntrySaved({
+            inApp: { has_split: false, is_subscription: true },
+            income: false,
+            mode: "edit",
+            source: "suggestion",
+        });
     }
     yield* syncSubscriptionReminders(input.db);
     return input.detections.length;
