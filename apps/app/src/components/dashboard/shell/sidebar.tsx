@@ -20,6 +20,7 @@ import { useIntlayer } from "react-intlayer";
 import { ProfileSwitcher } from "@/components/dashboard/profile/switcher";
 
 import { UserMenu } from "./account-menu";
+import { useNotices } from "./notifications";
 import { setPaletteOpen } from "./palette-open";
 import { useReviewCount } from "./review-count";
 import { SidebarAccounts } from "./sidebar-accounts";
@@ -101,6 +102,8 @@ export function Sidebar() {
     const { nav } = useIntlayer("dashboard");
     const { collapsed, mobile, setMobileOpen } = useNavRail();
     const toReview = useReviewCount();
+    const { feed } = useNotices();
+    const due = feed ? feed.notices.filter((notice) => notice.kind === "recurring").length : null;
     const close = () => setMobileOpen(false);
     return (
         <NavRail
@@ -127,7 +130,7 @@ export function Sidebar() {
                 <NavRail.Group label={nav.plan.value}>
                     <Destination icon={PieChartIcon} label={nav.budgets.value} to="/budgets" />
                     <Destination icon={Flag02Icon} label={nav.goals.value} to="/goals" />
-                    <Destination icon={RepeatIcon} label={nav.recurring.value} to="/recurring" />
+                    <Destination count={due} icon={RepeatIcon} label={nav.recurring.value} to="/recurring" />
                     <Destination icon={HandCoinsIcon} label={nav.debts.value} to="/debts" />
                     <Destination icon={CalendarCheckIn01Icon} label={nav.installments.value} to="/installments" />
                 </NavRail.Group>
