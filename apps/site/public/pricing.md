@@ -25,10 +25,10 @@ A capture is one voice clip, one receipt photo, or one installment plan import o
 | Payoff plans | 2 | Unlimited |
 | Category budgets | 2 | Unlimited |
 | Account currencies | 2 | Unlimited |
-| Profiles, each with its own ledger | 1 (Personal) | Unlimited |
+| Profiles you own, each with its own ledger | 1 (Personal) | Unlimited |
 | People you share a profile with | 0 | 5 per profile |
 
-A shared profile runs on its owner's Pro, so the people who join it don't need Pro.
+A shared profile runs on its owner's Pro, so the people who join it don't need Pro. Personal can't be shared.
 
 ## Included in every plan
 

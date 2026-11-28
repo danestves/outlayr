@@ -394,11 +394,11 @@ const home = {
                 fr: "Profils en plus de Personnel",
             }),
             t({
-                en: "Share a profile with up to 5 people",
-                de: "Ein Profil mit bis zu 5 Personen teilen",
-                es: "Compartir un perfil con hasta 5 personas",
-                pt: "Compartilhar um perfil com até 5 pessoas",
-                fr: "Partager un profil avec jusqu'à 5 personnes",
+                en: "Share an extra profile with up to 5 people",
+                de: "Ein weiteres Profil mit bis zu 5 Personen teilen",
+                es: "Compartir un perfil adicional con hasta 5 personas",
+                pt: "Compartilhar um perfil adicional com até 5 pessoas",
+                fr: "Partager un profil supplémentaire avec jusqu'à 5 personnes",
             }),
             t({
                 en: "Web merchant lookup",
