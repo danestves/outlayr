@@ -55,6 +55,18 @@ describe("detectSubscriptions", () => {
         expect(ymd(detected[0]?.nextDate)).toBe("2026-04-05");
     });
 
+    it("dates a late charge's next landing after today, where tracking schedules it", () => {
+        const charges = [
+            charge("Gym Co", 24.99, day(2026, 7, 25)),
+            charge("Gym Co", 24.99, day(2026, 8, 25)),
+            charge("Gym Co", 24.99, day(2026, 9, 25)),
+            charge("Gym Co", 24.99, day(2026, 10, 25)),
+        ];
+
+        expect(ymd(detectSubscriptions(charges, day(2026, 11, 28))[0]?.nextDate)).toBe("2026-12-25");
+        expect(ymd(detectSubscriptions(charges, day(2026, 11, 25))[0]?.nextDate)).toBe("2026-12-25");
+    });
+
     it("keeps a month-end anchor through February and lands on a clamped April 30", () => {
         const charges = [
             charge("RENT", 900, day(2026, 1, 31)),

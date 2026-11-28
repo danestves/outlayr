@@ -280,8 +280,16 @@ function detectGroup(group: MerchantGroup, now: Date): DetectedSubscription | nu
     } else if (cadence.type === RECURRING_TYPE.monthly) {
         anchorDay = anchorOf(run);
     }
-    const next = nextDate(startOfDay(latest.date), cadence.type, cadence.coefficient, anchorDay);
+    let next = nextDate(startOfDay(latest.date), cadence.type, cadence.coefficient, anchorDay);
     if (!next || gapInDays(next, now) > cadence.periodDays / 2) {
+        return null;
+    }
+    // Tracking schedules the first charge after today, so a charge that is merely late is not the next one.
+    const today = startOfDay(now).getTime();
+    while (next && next.getTime() <= today) {
+        next = nextDate(next, cadence.type, cadence.coefficient, anchorDay);
+    }
+    if (!next) {
         return null;
     }
     return {
