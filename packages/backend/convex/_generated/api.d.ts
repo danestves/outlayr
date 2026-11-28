@@ -12,6 +12,7 @@ import type * as accountDeletion from "../accountDeletion.js";
 import type * as banking from "../banking.js";
 import type * as billing from "../billing.js";
 import type * as binance from "../binance.js";
+import type * as budgetAlerts from "../budgetAlerts.js";
 import type * as captureLookup from "../captureLookup.js";
 import type * as cotizave from "../cotizave.js";
 import type * as crons from "../crons.js";
@@ -64,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   banking: typeof banking;
   billing: typeof billing;
   binance: typeof binance;
+  budgetAlerts: typeof budgetAlerts;
   captureLookup: typeof captureLookup;
   cotizave: typeof cotizave;
   crons: typeof crons;

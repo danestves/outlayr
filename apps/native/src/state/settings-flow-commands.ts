@@ -18,6 +18,7 @@ import { requestUnlock } from "@/lib/app-lock";
 import { serializeArchive } from "@/lib/archive";
 import { authClient } from "@/lib/auth-client";
 import { startGuest } from "@/lib/auth-session";
+import { budgetRemovals, setBudgetAlerts, syncBudgetPush } from "@/lib/budget-push";
 import { awaitCloudSession } from "@/lib/convex";
 import { shareFile } from "@/lib/data-transfer";
 import { armLogoBackfill, cancelLogoBackfill } from "@/lib/logo-backfill";
@@ -168,6 +169,32 @@ export const setReviewAlertsCommand = createRuntimeCommand(appRuntime, {
         yield* syncReviewPush();
     }),
     label: "settings:set-review-alerts",
+});
+
+export const setBudgetAlertsCommand = createRuntimeCommand(appRuntime, {
+    execute: Effect.fn("Settings.setBudgetAlerts")(function* saveBudgetAlerts(input: {
+        db: Database;
+        next: boolean;
+        onDenied: () => void;
+    }) {
+        const started = budgetRemovals();
+        if (input.next) {
+            const reminders = yield* Reminders;
+            const existing = yield* reminders.permission();
+            if (enableReminderStep(existing) === "open-settings") {
+                input.onDenied();
+                return;
+            }
+            const granted = existing === "granted" ? existing : yield* reminders.request();
+            // An opt-out or sign-out while the permission prompt was up outranks this enable.
+            if (granted !== "granted" || budgetRemovals() !== started) {
+                return;
+            }
+        }
+        setBudgetAlerts(input.next);
+        yield* syncBudgetPush(input.db);
+    }),
+    label: "settings:set-budget-alerts",
 });
 
 const revenueCatFlow = <W, A, E>(

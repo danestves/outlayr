@@ -1,0 +1,144 @@
+import * as Effect from "effect/Effect";
+import { beforeEach, expect, test, vi } from "vite-plus/test";
+
+import type { Database } from "@/db/client";
+
+import { setBudgetAlerts, syncBudgetPush } from "./budget-push";
+
+const db = {} as Database;
+
+const storeData = vi.hoisted(() => new Map<string, string>());
+
+const cloud = vi.hoisted(() => {
+    const calls: Record<string, unknown>[] = [];
+    const targets = new Map<unknown, string>();
+    const state: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
+    return { calls, state, targets };
+});
+
+const account = vi.hoisted(() => ({ signedIn: true }));
+
+const permission = vi.hoisted(() => ({ granted: true }));
+
+const amounts = vi.hoisted(() => ({ hidden: false }));
+
+const locale = vi.hoisted(() => ({ language: "en" }));
+
+vi.mock("./shared-store", () => ({
+    sharedStore: {
+        get: (key: string) => storeData.get(key) ?? null,
+        remove: (key: string) => {
+            storeData.delete(key);
+        },
+        set: (key: string, value: string) => {
+            storeData.set(key, value);
+        },
+    },
+}));
+
+vi.mock("./capture-lookup", () => ({ captureDeviceLabel: () => "install-1" }));
+
+vi.mock("./convex", () => ({
+    cloudMutation: (_path: unknown, args: Record<string, unknown>) => {
+        cloud.calls.push(args);
+        // The server applies mutations in arrival order, so each one lands when it resolves.
+        const apply = () => {
+            if (typeof args.token === "string") {
+                cloud.targets.set(args.deviceId, `${String(args.environment)}:${args.token}`);
+            } else {
+                cloud.targets.delete(args.deviceId);
+            }
+            return true;
+        };
+        if (cloud.state.hold && cloud.state.release === null) {
+            return Effect.tryPromise(
+                () =>
+                    new Promise<boolean>((resolve) => {
+                        cloud.state.release = () => resolve(apply());
+                    })
+            );
+        }
+        return Effect.sync(apply);
+    },
+    isCloudAccount: () => account.signedIn,
+}));
+
+vi.mock("expo-notifications", () => ({
+    getDevicePushTokenAsync: async () => ({ data: "tok" }),
+    getPermissionsAsync: async () => ({ granted: permission.granted }),
+}));
+
+vi.mock("expo-application", () => ({
+    getIosPushNotificationServiceEnvironmentAsync: async () => "production",
+}));
+
+vi.mock("@/i18n/runtime", () => ({ runtimeLanguage: () => locale.language }));
+
+vi.mock("@/data/app-meta-core", () => ({ Meta: { get: () => Effect.succeed(amounts.hidden) } }));
+
+const sync = () => Effect.runPromise(syncBudgetPush(db));
+
+beforeEach(() => {
+    storeData.clear();
+    cloud.calls.length = 0;
+    cloud.targets.clear();
+    cloud.state.hold = false;
+    cloud.state.release = null;
+    account.signedIn = true;
+    permission.granted = true;
+    amounts.hidden = false;
+    locale.language = "en";
+});
+
+test("clears the target when an opt-out lands while the registration is still pending", async () => {
+    cloud.state.hold = true;
+    const first = sync();
+    await vi.waitFor(() => expect(cloud.calls).toHaveLength(1));
+
+    setBudgetAlerts(false);
+    cloud.state.release?.();
+
+    await first;
+
+    expect(cloud.targets.has("install-1")).toBe(false);
+    expect(storeData.get("budgetPush")).toBeUndefined();
+    expect(storeData.get("budgetPushDevice")).toBeUndefined();
+});
+
+test("registers again when the language or the amount preference changes", async () => {
+    await sync();
+
+    expect(cloud.calls[0]).toMatchObject({ hideAmounts: false, language: "en" });
+    expect(storeData.get("budgetPush")).toBe("production:tok:en:0");
+
+    locale.language = "es";
+    await sync();
+
+    expect(cloud.calls[1]).toMatchObject({ hideAmounts: false, language: "es" });
+    expect(storeData.get("budgetPush")).toBe("production:tok:es:0");
+
+    amounts.hidden = true;
+    await sync();
+
+    expect(cloud.calls[2]).toMatchObject({ hideAmounts: true, language: "es" });
+    expect(storeData.get("budgetPush")).toBe("production:tok:es:1");
+});
+
+test("clears a live target when notifications are off or the account signs out", async () => {
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+
+    permission.granted = false;
+    await sync();
+    expect(cloud.targets.has("install-1")).toBe(false);
+    expect(storeData.get("budgetPush")).toBeUndefined();
+
+    permission.granted = true;
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+
+    account.signedIn = false;
+    await sync();
+    expect(cloud.targets.has("install-1")).toBe(false);
+    expect(storeData.get("budgetPushDevice")).toBeUndefined();
+});

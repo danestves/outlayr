@@ -10,6 +10,7 @@ import { runAccountLifecycle } from "@/lib/account-lifecycle";
 import type { AccountLifecycleAction } from "@/lib/account-lifecycle";
 import { requestUnlock } from "@/lib/app-lock";
 import type { authClient } from "@/lib/auth-client";
+import { forgetBudgetPush } from "@/lib/budget-push";
 import { forgetCaptureLookup } from "@/lib/capture-lookup";
 import type { CloudError } from "@/lib/cloud-error";
 import { cloudAction, cloudMutation, convex } from "@/lib/convex";
@@ -64,6 +65,7 @@ export const signOutCommand = createRuntimeCommand(appRuntime, {
                         signOutToPersonal(
                             forgetCaptureLookup().pipe(
                                 Effect.andThen(forgetReviewPush()),
+                                Effect.andThen(forgetBudgetPush()),
                                 Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
                                 Effect.asVoid
                             )

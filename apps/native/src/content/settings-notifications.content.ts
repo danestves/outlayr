@@ -3,6 +3,24 @@ import type { Dictionary } from "intlayer";
 
 const settingsNotifications = {
     content: {
+        "settings.notifications.budgetFooter": t({
+            en: "Get a notification when a budget reaches 80% and when it goes over.",
+            de: "Erhalte eine Mitteilung, wenn ein Budget 80 % erreicht und wenn es überschritten wird.",
+            es: "Recibe una notificación cuando un presupuesto llegue al 80% y cuando lo superes.",
+            "es-ES": "Recibe una notificación cuando un presupuesto llegue al 80% y cuando lo superes.",
+            fr: "Recevez une notification quand un budget atteint 80 % et quand il est dépassé.",
+            pt: "Receba uma notificação quando um orçamento chegar a 80% e quando for estourado.",
+            "pt-PT": "Receba uma notificação quando um orçamento chegar a 80% e quando for ultrapassado.",
+        }),
+        "settings.notifications.budgetToggle": t({
+            en: "Budget alerts",
+            de: "Budget-Warnungen",
+            es: "Alertas de presupuesto",
+            "es-ES": "Alertas de presupuesto",
+            fr: "Alertes de budget",
+            pt: "Alertas de orçamento",
+            "pt-PT": "Alertas de orçamento",
+        }),
         "settings.notifications.channel": t({
             en: "Reminders",
             de: "Erinnerungen",

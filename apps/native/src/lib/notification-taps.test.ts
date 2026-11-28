@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import { expect, test, vi } from "vite-plus/test";
 
-import { accounts } from "@/db/schema";
+import { accounts, budgets, mainBudget } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 vi.mock("@react-native-async-storage/async-storage", async () => {
@@ -33,4 +33,26 @@ test("a missed Apple Pay tap opens a new entry on the card's account and currenc
         params: { accountId: "chase", currency: "EUR", date: "1760500000000", note: "Blue Bottle" },
         pathname: "/transactions/create",
     });
+});
+
+test("a budget push opens its budget, or the list when this profile does not hold it", async () => {
+    const db = migratedDatabase();
+    const opened = new Date(0);
+    await db.insert(budgets).values({ amount: 100, id: "groceries", type: 0, updatedAt: opened });
+
+    await expect(Effect.runPromise(resolveReminderTap(db, { budget: "groceries", open: "budget" }))).resolves.toBe(
+        "/balances/groceries"
+    );
+    await expect(Effect.runPromise(resolveReminderTap(db, { budget: "gone", open: "budget" }))).resolves.toBe(
+        "/balances"
+    );
+    await expect(Effect.runPromise(resolveReminderTap(db, { budget: "overall", open: "budget" }))).resolves.toBe(
+        "/balances"
+    );
+
+    await db.insert(mainBudget).values({ amount: 900, id: "main", type: 0, updatedAt: opened });
+
+    await expect(Effect.runPromise(resolveReminderTap(db, { budget: "overall", open: "budget" }))).resolves.toBe(
+        "/balances/overall"
+    );
 });

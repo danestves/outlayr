@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type { Href } from "expo-router";
 
+import { liveBudgetExists, OVERALL_BUDGET_ID } from "@/data/budgets-core";
 import { readPlans } from "@/data/installments-core";
 import { dropNotificationDebt, findNotificationDebt } from "@/data/notification-debts";
 import { dismissDeviceWrite, drainDevicePendingWrites } from "@/data/pending-writes";
@@ -30,6 +31,7 @@ const ReminderTap = Schema.Union([
     }),
     Schema.Struct({ open: Schema.Literal("installment"), plan: Schema.String }),
     Schema.Struct({ account: Schema.String, open: Schema.Literal("account") }),
+    Schema.Struct({ budget: Schema.String, open: Schema.Literal("budget") }),
     Schema.Struct({ month: Schema.String, open: Schema.Literal("recap") }),
     Schema.Struct({
         kind: Schema.optional(Schema.Literal("weekly_recap")),
@@ -69,6 +71,14 @@ function installmentTarget(db: Database, planId: string): Href | null {
         : { params: { all: "0", planId }, pathname: "/installments/pay" };
 }
 
+/** A budget from another profile, or one deleted since the push, is not here: the list still has something to show. */
+function budgetTarget(db: Database, budgetId: string): Href {
+    if (!liveBudgetExists(db, budgetId)) {
+        return "/balances";
+    }
+    return budgetId === OVERALL_BUDGET_ID ? "/balances/overall" : `/balances/${budgetId}`;
+}
+
 const createTarget = Effect.fn("NotificationTaps.createTarget")(function* createTarget(
     db: Database,
     { card, date, note }: Extract<ReminderTap, { open: "create" }>
@@ -95,6 +105,8 @@ export const resolveReminderTap = Effect.fn("NotificationTaps.resolveReminder")(
         target = installmentTarget(db, tap.plan);
     } else if (tap.open === "account") {
         target = `/accounts/${tap.account}`;
+    } else if (tap.open === "budget") {
+        target = budgetTarget(db, tap.budget);
     } else if (tap.open === "recap") {
         target = { params: { month: tap.month }, pathname: "/recap" };
     } else if (tap.open === "week_recap") {

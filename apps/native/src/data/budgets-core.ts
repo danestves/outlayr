@@ -59,6 +59,26 @@ const budgetLimit = Effect.fn("Budgets.budgetLimit")(function* budgetLimit(
 // Here, not in `budgets.ts`, so callers that must not load expo-sqlite (widget props, node tests) can import it.
 export const OVERALL_BUDGET_ID = "overall";
 
+/** Synchronous on purpose (`all()` runs on the JS thread), so a tapped push knows its route before the first paint. */
+export function liveBudgetExists(db: Database, id: string): boolean {
+    if (id === OVERALL_BUDGET_ID) {
+        const main = db
+            .select({ id: mainBudget.id })
+            .from(mainBudget)
+            .where(isNull(mainBudget.deletedAt))
+            .limit(1)
+            .all();
+        return main.length > 0;
+    }
+    const rows = db
+        .select({ id: budgets.id })
+        .from(budgets)
+        .where(and(eq(budgets.id, id), isNull(budgets.deletedAt)))
+        .limit(1)
+        .all();
+    return rows.length > 0;
+}
+
 export interface CreateBudgetInput {
     amount: number;
     categoryId: string;

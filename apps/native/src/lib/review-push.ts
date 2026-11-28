@@ -1,11 +1,8 @@
 import { api } from "@outlayr/backend/convex/_generated/api";
-import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
-import { getIosPushNotificationServiceEnvironmentAsync } from "expo-application";
-import { Platform } from "react-native";
 
-import { captureDeviceLabel } from "./capture-lookup";
+import { apnsDeviceId, apnsTarget } from "./apns-target";
 import { cloudMutation, cloudQuery, isCloudAccount } from "./convex";
 import { sharedStore } from "./shared-store";
 
@@ -15,9 +12,6 @@ const REVIEW_PUSH_DEVICE_KEY = "reviewPushDevice";
 
 // The target is this install's APNs token, so the opt-out has to outlive every ledger on the phone.
 const REVIEW_ALERTS_OFF_KEY = "reviewAlertsOff";
-
-// APNs registration never settles on a phone that can't reach Apple.
-const TOKEN_WAIT = Duration.seconds(10);
 
 const clearTarget = (deviceId: string) => cloudMutation(api.reviewPush.clearTarget, { deviceId });
 
@@ -64,8 +58,7 @@ const syncs = Semaphore.makeUnsafe(1);
 export const syncReviewPush = Effect.fn("ReviewPush.sync")(
     function* syncReviewPush() {
         const started = removals;
-        // Per install, not the ledger's sync id: a profile switch must not leave a second target behind.
-        const deviceId = Platform.OS === "ios" ? captureDeviceLabel() : undefined;
+        const deviceId = apnsDeviceId();
         if (sharedStore === null || deviceId === undefined) {
             return;
         }
@@ -89,12 +82,7 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
             yield* clearRegistered(store);
             return;
         }
-        const { data: token } = yield* Effect.tryPromise(() => notifications.getDevicePushTokenAsync()).pipe(
-            Effect.timeout(TOKEN_WAIT)
-        );
-        const environment =
-            (yield* Effect.tryPromise(() => getIosPushNotificationServiceEnvironmentAsync())) ??
-            (__DEV__ ? "development" : "production");
+        const { environment, token } = yield* apnsTarget(() => notifications.getDevicePushTokenAsync());
         const address = `${environment}:${token}`;
         if (!registeredElsewhere(store, address, deviceId) || removals !== started) {
             return;
@@ -125,7 +113,7 @@ export const forgetReviewPush = Effect.fn("ReviewPush.forget")(
         // The keys go first so a later account on this phone registers again instead of inheriting the old target.
         store.remove(REVIEW_PUSH_KEY);
         store.remove(REVIEW_PUSH_DEVICE_KEY);
-        const installId = Platform.OS === "ios" ? captureDeviceLabel() : undefined;
+        const installId = apnsDeviceId();
         for (const deviceId of new Set([cached, installId])) {
             if (deviceId) {
                 yield* clearTarget(deviceId);
