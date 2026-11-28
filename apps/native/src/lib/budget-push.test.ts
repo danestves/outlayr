@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
 
-import { setBudgetAlerts, syncBudgetPush } from "./budget-push";
+import { forgetBudgetPush, setBudgetAlerts, syncBudgetPush } from "./budget-push";
 import { holdPushRegistration } from "./push-gate";
 
 const db = {} as Database;
@@ -17,7 +17,8 @@ const cloud = vi.hoisted(() => {
     const claims: Record<string, unknown>[] = [];
     const targets = new Map<unknown, string>();
     const state: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
-    return { calls, claims, state, targets };
+    const claim: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
+    return { calls, claim, claims, state, targets };
 });
 
 const account = vi.hoisted(() => ({ listeners: new Set<() => void>(), signedIn: true }));
@@ -46,6 +47,15 @@ vi.mock("./convex", () => ({
     cloudMutation: (ref: FunctionReference<"mutation">, args: Record<string, unknown>) => {
         if (getFunctionName(ref).endsWith(":claimDevice")) {
             cloud.claims.push(args);
+            if (cloud.claim.hold) {
+                cloud.claim.hold = false;
+                return Effect.tryPromise(
+                    () =>
+                        new Promise<null>((resolve) => {
+                            cloud.claim.release = () => resolve(null);
+                        })
+                );
+            }
             return Effect.succeed(null);
         }
         cloud.calls.push(args);
@@ -94,6 +104,8 @@ beforeEach(() => {
     storeData.clear();
     cloud.calls.length = 0;
     cloud.claims.length = 0;
+    cloud.claim.hold = false;
+    cloud.claim.release = null;
     cloud.targets.clear();
     cloud.state.hold = false;
     cloud.state.release = null;
@@ -137,6 +149,23 @@ test("claims this install once per session, even for an account with alerts off"
     await sync();
     await sync();
     expect(cloud.claims).toStrictEqual([{ deviceId: "install-1" }]);
+});
+
+test("makes the next account claim again when the last account's claim lands after its sign-out", async () => {
+    account.signedIn = false;
+    await sync();
+    account.signedIn = true;
+    cloud.claim.hold = true;
+    const pending = sync();
+    await vi.waitFor(() => expect(cloud.claims).toHaveLength(1));
+
+    await Effect.runPromise(forgetBudgetPush());
+    cloud.claim.release?.();
+    await pending;
+
+    setBudgetAlerts(false);
+    await sync();
+    expect(cloud.claims).toHaveLength(2);
 });
 
 test("lifts the sign-out hold once the account's session is gone", async () => {

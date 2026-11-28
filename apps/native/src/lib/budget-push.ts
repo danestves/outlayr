@@ -89,6 +89,10 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
         }
         if (!claimed) {
             yield* cloudMutation(api.budgetAlerts.claimDevice, { deviceId });
+            // A claim made by the account now signing out must not stand in for the next account's.
+            if (removals !== started) {
+                return;
+            }
             claimed = true;
         }
         if (!budgetAlertsOn()) {
