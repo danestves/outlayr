@@ -237,6 +237,61 @@ export const purgeUserBatch = Effect.fn("Account.purgeUserBatch")(function* purg
         { concurrency: "unbounded", discard: true }
     );
 
+    const budgetTargets = yield* Effect.promise(() =>
+        ctx.db
+            .query("budgetAlertTargets")
+            .withIndex("by_user_and_device", (q) => q.eq("userId", userId))
+            .collect()
+    );
+    yield* Effect.all(
+        budgetTargets.map((row) => Effect.promise(() => ctx.db.delete(row._id))),
+        { concurrency: "unbounded", discard: true }
+    );
+
+    const budgetMarks = [
+        ...(yield* Effect.promise(() =>
+            ctx.db
+                .query("budgetAlertMarks")
+                .withIndex("by_ledger_and_budget", (q) => q.eq("ledgerKey", userId))
+                .collect()
+        )),
+        ...(yield* Effect.promise(() =>
+            ctx.db
+                .query("budgetAlertMarks")
+                .withIndex("by_ledger_and_budget", (q) => q.gt("ledgerKey", `${userId}:`).lt("ledgerKey", `${userId};`))
+                .take(PURGE_BATCH)
+        )),
+    ];
+    if (budgetMarks.length > 0) {
+        yield* Effect.all(
+            budgetMarks.map((row) => Effect.promise(() => ctx.db.delete(row._id))),
+            { concurrency: "unbounded", discard: true }
+        );
+        return { done: false, removed: budgetMarks.length };
+    }
+
+    const budgetChecks = [
+        ...(yield* Effect.promise(() =>
+            ctx.db
+                .query("budgetAlertChecks")
+                .withIndex("by_ledger", (q) => q.eq("ledgerKey", userId))
+                .collect()
+        )),
+        ...(yield* Effect.promise(() =>
+            ctx.db
+                .query("budgetAlertChecks")
+                .withIndex("by_ledger", (q) => q.gt("ledgerKey", `${userId}:`).lt("ledgerKey", `${userId};`))
+                .take(PURGE_BATCH)
+        )),
+    ];
+    if (budgetChecks.length > 0) {
+        yield* Effect.all(
+            budgetChecks.map((row) => Effect.promise(() => ctx.db.delete(row._id))),
+            { concurrency: "unbounded", discard: true }
+        );
+        return { done: false, removed: budgetChecks.length };
+    }
+
     const pushRows = yield* Effect.promise(() =>
         ctx.db
             .query("webPushSubscriptions")

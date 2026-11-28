@@ -66,6 +66,7 @@ interface Category extends CategorySource {
 interface Budget extends StoredBudget {
     categoryId: string | null;
     deletedAt: number | null;
+    localId: string;
     name: string | null;
 }
 
@@ -446,17 +447,25 @@ export function accountBalances(
     };
 }
 
-export function budgetStatus(
-    books: {
-        budgets: readonly Budget[];
-        categories: readonly Category[];
-        mainBudget: readonly MainBudget[];
-        transactions: readonly Transaction[];
-    },
+export interface BudgetBooks {
+    budgets: readonly Budget[];
+    categories: readonly Category[];
+    mainBudget: readonly MainBudget[];
+    transactions: readonly Transaction[];
+}
+
+interface BudgetContext {
+    categories: Map<string, Category>;
+    clock: { currency: string; now: Date; offsetAt: OffsetAt; rates: RateTable };
+    contributions: ExpenseContribution[];
+}
+
+const budgetContext = (
+    books: BudgetBooks,
     currency: string,
     rates: RateTable,
     { now, offsetAt }: LedgerClock
-) {
+): BudgetContext => {
     const categories = new Map(live(books.categories).map((row) => [row.localId, row]));
     const expenses = happened(books.transactions, now)
         .filter((row) => !row.income)
@@ -472,41 +481,71 @@ export function budgetStatus(
         date: wall(row.date, offsetAt(row.date)),
         parentId: row.categoryId ? (categories.get(row.categoryId)?.parentId ?? null) : null,
     }));
-    const clock = { currency, now: wall(now, offsetAt(now)), offsetAt, rates };
+    return { categories, clock: { currency, now: wall(now, offsetAt(now)), offsetAt, rates }, contributions };
+};
+
+const categoryBudgetStanding = (row: Budget, { categories, clock, contributions }: BudgetContext) => {
+    const { categoryId } = row;
+    return {
+        ...budgetStanding(
+            row,
+            row.rollover && categoryId !== null,
+            (start, last) => (categoryId === null ? 0 : spentForCategory(contributions, categoryId, start, last)),
+            clock
+        ),
+        category: categoryId ? (categories.get(categoryId)?.name ?? null) : null,
+        name: customName(row.name),
+        subcategories: [...categories.values()].flatMap((child) =>
+            categoryId !== null && child.parentId === categoryId && child.name ? [child.name] : []
+        ),
+    };
+};
+
+const overallStanding = (main: MainBudget, { clock, contributions }: BudgetContext) =>
+    budgetStanding(main, main.rollover, (start, last) => spentForMain(contributions, start, last), clock);
+
+const budgetsInOrder = (budgets: readonly Budget[]) =>
+    live(budgets).sort((a, b) => (a.dateCreated ?? 0) - (b.dateCreated ?? 0));
+
+export function budgetStatus(books: BudgetBooks, currency: string, rates: RateTable, ledgerClock: LedgerClock) {
+    const context = budgetContext(books, currency, rates, ledgerClock);
     const main = books.mainBudget.find((row) => row.deletedAt === null);
     return {
-        categories: live(books.budgets)
-            .sort((a, b) => (a.dateCreated ?? 0) - (b.dateCreated ?? 0))
-            .map((row) => {
-                const { categoryId } = row;
-                return {
-                    ...budgetStanding(
-                        row,
-                        row.rollover && categoryId !== null,
-                        (start, last) =>
-                            categoryId === null ? 0 : spentForCategory(contributions, categoryId, start, last),
-                        clock
-                    ),
-                    category: categoryId ? (categories.get(categoryId)?.name ?? null) : null,
-                    name: customName(row.name),
-                    subcategories: [...categories.values()].flatMap((child) =>
-                        categoryId !== null && child.parentId === categoryId && child.name ? [child.name] : []
-                    ),
-                };
-            }),
+        categories: budgetsInOrder(books.budgets).map((row) => categoryBudgetStanding(row, context)),
         currency,
         overall: main
             ? {
-                  ...budgetStanding(
-                      main,
-                      main.rollover,
-                      (start, last) => spentForMain(contributions, start, last),
-                      clock
-                  ),
+                  ...overallStanding(main, context),
                   name: customName(main.name),
               }
             : null,
     };
+}
+
+export function budgetStandings(books: BudgetBooks, currency: string, rates: RateTable, ledgerClock: LedgerClock) {
+    const context = budgetContext(books, currency, rates, ledgerClock);
+    const main = books.mainBudget.find((row) => row.deletedAt === null);
+    return [
+        ...budgetsInOrder(books.budgets).map((row) => {
+            const standing = categoryBudgetStanding(row, context);
+            return {
+                ...standing,
+                id: row.localId,
+                kind: "category" as const,
+                name: standing.name ?? standing.category,
+            };
+        }),
+        ...(main === undefined
+            ? []
+            : [
+                  {
+                      ...overallStanding(main, context),
+                      id: "overall" as const,
+                      kind: "overall" as const,
+                      name: customName(main.name),
+                  },
+              ]),
+    ];
 }
 
 function scheduleOf(
