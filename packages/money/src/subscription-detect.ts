@@ -123,7 +123,16 @@ function monthlySpread(entries: readonly DetectableEntry[]): number {
     return highest - lowest;
 }
 
+function isLastDayOfMonth(date: Date): boolean {
+    const day = startOfDay(date);
+    return new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate() === day.getDate();
+}
+
 function anchorOf(entries: readonly DetectableEntry[]): number {
+    // Billed on the last day of each month: 31 makes the schedule clamp to every month end, not stick to the 30th.
+    if (entries.every((entry) => isLastDayOfMonth(entry.date))) {
+        return 31;
+    }
     const counts = new Map<number, number>();
     for (const entry of entries) {
         const day = dayOfMonth(entry.date);
@@ -264,7 +273,13 @@ function detectGroup(group: MerchantGroup, now: Date): DetectedSubscription | nu
     if (!latest) {
         return null;
     }
-    const anchorDay = cadence.type === RECURRING_TYPE.weekly ? null : anchorOf(run);
+    let anchorDay: number | null = null;
+    // A yearly run has one charge per year, so only the latest one dates the next.
+    if (cadence.type === RECURRING_TYPE.yearly) {
+        anchorDay = dayOfMonth(latest.date);
+    } else if (cadence.type === RECURRING_TYPE.monthly) {
+        anchorDay = anchorOf(run);
+    }
     const next = nextDate(startOfDay(latest.date), cadence.type, cadence.coefficient, anchorDay);
     if (!next || gapInDays(next, now) > cadence.periodDays / 2) {
         return null;

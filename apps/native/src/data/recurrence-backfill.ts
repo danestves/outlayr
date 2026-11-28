@@ -23,7 +23,7 @@ import { localRateLookup } from "./rates";
 type TransactionRow = typeof transactions.$inferSelect;
 type TransactionInsert = typeof transactions.$inferInsert;
 
-const RecurrenceBackfillOperation = Schema.Literals(["backfill", "insert", "repair", "successor"]);
+const RecurrenceBackfillOperation = Schema.Literals(["backfill", "handover", "insert", "repair", "successor"]);
 
 export class RecurrenceBackfillError extends Schema.TaggedError<RecurrenceBackfillError>()("RecurrenceBackfillError", {
     cause: Schema.Defect(),
@@ -211,6 +211,38 @@ export const scheduleSuccessor = Effect.fn("RecurrenceBackfill.scheduleSuccessor
     return yield* canonicalOccurrence(localRateLookup(db), row, display).pipe(Effect.mapError(failedAt("successor")));
 });
 
+/**
+ * Moves a carrier's schedule onto its first charge after today and retires it. Unlike the backfill this never writes a
+ * charge that is already due, and the future row exists at once for the bank matcher to link the real charge to.
+ */
+export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleForward")(function* handScheduleForward(
+    db: Database,
+    carrier: TransactionRow,
+    now: Date
+) {
+    const successor = yield* scheduleSuccessor(db, carrier, now);
+    yield* transaction(
+        db,
+        Effect.gen(function* write() {
+            if (successor != null) {
+                yield* insertOccurrences(db, carrier.id, [successor], now);
+            }
+            yield* query("handover", () =>
+                db
+                    .update(transactions)
+                    .set({
+                        recurringType: RECURRING_TYPE.none,
+                        reminderLeadDays: null,
+                        updatedAt: now,
+                    })
+                    .where(eq(transactions.id, carrier.id))
+            );
+        }),
+        failedAt("handover")
+    );
+    return successor != null;
+});
+
 // One-shot repair for carriers soft-deleted before the delete handover existed; the tombstone still holds the
 // schedule. Other orphaned chains are unrecoverable: no column links a chain's rows.
 export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrphanedRecurrence")(
@@ -236,27 +268,8 @@ export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrph
         // Each carrier is reinstated inside its own write transaction on the one SQLite connection, and overlapping
         // transactions on it would interleave.
         for (const carrier of orphaned) {
-            const successor = yield* scheduleSuccessor(db, carrier, now);
-            yield* transaction(
-                db,
-                Effect.gen(function* write() {
-                    if (successor != null) {
-                        yield* insertOccurrences(db, carrier.id, [successor], now);
-                    }
-                    yield* query("repair", () =>
-                        db
-                            .update(transactions)
-                            .set({
-                                recurringType: RECURRING_TYPE.none,
-                                reminderLeadDays: null,
-                                updatedAt: now,
-                            })
-                            .where(eq(transactions.id, carrier.id))
-                    );
-                }),
-                failedAt("repair")
-            );
-            if (successor != null) {
+            const handed = yield* handScheduleForward(db, carrier, now);
+            if (handed) {
                 reinstated += 1;
             }
         }

@@ -455,12 +455,12 @@ export const transactionsRepo = {
         schedule: { anchorDay: number | null; coefficient: number; leadDays: number; type: number },
         now: Date = new Date()
     ) {
-        yield* transaction(
+        return yield* transaction(
             db,
             Effect.gen(function* write() {
                 const previous = yield* read("startRecurring", () => getTransactionById(db, id));
                 if (previous == null || previous.deletedAt != null || previous.recurringType > RECURRING_TYPE.none) {
-                    return;
+                    return false;
                 }
                 yield* refreshLogoCandidate(db, id, now.getTime());
                 yield* query("startRecurring", () =>
@@ -477,6 +477,7 @@ export const transactionsRepo = {
                         })
                         .where(eq(transactions.id, id))
                 );
+                return true;
             }),
             failedAt("startRecurring")
         );

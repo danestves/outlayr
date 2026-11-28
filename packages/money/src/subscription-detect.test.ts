@@ -109,6 +109,20 @@ describe("detectSubscriptions", () => {
         expect(detectSubscriptions([...coffee, ...daily], day(2026, 4, 12))).toStrictEqual([]);
     });
 
+    it("dates the next charge from billing patterns that drift across month ends", () => {
+        const monthEnd = [day(2026, 4, 30), day(2026, 5, 31), day(2026, 6, 30)].map((date) =>
+            charge("Rent Co", 900, date)
+        );
+        const yearly = [day(2025, 2, 28), day(2026, 3, 1)].map((date) => charge("Domain renew", 12, date));
+
+        const detected = detectSubscriptions([...monthEnd, ...yearly], day(2026, 7, 5));
+
+        expect(detected.map((found) => [found.merchant, ymd(found.nextDate)])).toStrictEqual([
+            ["Rent Co", "2026-07-31"],
+            ["Domain renew", "2027-03-01"],
+        ]);
+    });
+
     it("leaves a weekly grocery run alone but takes a fixed weekly price", () => {
         const groceries = [80, 95, 72, 88].map((amount, index) =>
             charge("Trader Joe's", amount, day(2026, 3, 7 + index * 7))
