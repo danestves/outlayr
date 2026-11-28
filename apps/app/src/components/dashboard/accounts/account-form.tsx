@@ -5,8 +5,11 @@ import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import { toAccountKind } from "@outlayr/money/account-kind";
+import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
+import { decimalsFor } from "@outlayr/money/currency";
 import { resolveInstitutionDomain } from "@outlayr/money/institution-map";
 import { merchantKey } from "@outlayr/money/merchant-key";
+import { roundMoney } from "@outlayr/money/round";
 import { useForm, useStore } from "@tanstack/react-form";
 import { Button } from "panelui-web/button";
 import { ChoiceCards } from "panelui-web/choice-cards";
@@ -27,7 +30,7 @@ import { createdAccount, editedAccount } from "@/lib/account-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
 import { photoSrc } from "@/lib/photo-src";
 
-import { CurrencyField, FlowDialog, focusNode } from "./fields";
+import { FlowDialog, focusNode } from "./fields";
 import { useAccountFlows } from "./flows";
 import type { AccountFlow, AccountType } from "./flows";
 import { Glyph } from "./glyph";
@@ -221,8 +224,14 @@ export function AccountForm({
     const { flows } = useIntlayer("dashboard-accounts");
     const { locale } = useLocale();
     const id = useId();
-    const inUse = useMemo(
-        () => [...new Set([ledger.currency, ...overview.balances.accounts.map((row) => row.currency)])],
+    const codes = useMemo(
+        () => [
+            ...new Set([
+                ledger.currency,
+                ...overview.balances.accounts.map((row) => row.currency),
+                ...PICKABLE_CURRENCY_CODES,
+            ]),
+        ],
         [ledger.currency, overview.balances.accounts]
     );
     const editing = account !== null;
@@ -279,6 +288,13 @@ export function AccountForm({
         if (!form.state.values.identityByHand && form.state.values.identity.imageKey === null) {
             form.setFieldValue("identity", blankIdentity(next));
         }
+    };
+    // Either pill can change the currency, so both amounts are rounded here, not only the one whose pill was used.
+    const pickCurrency = (code: string) => {
+        const rounded = (amount: number | null) => (amount === null ? null : roundMoney(amount, decimalsFor(code)));
+        form.setFieldValue("currency", code);
+        form.setFieldValue("balance", rounded(form.state.values.balance));
+        form.setFieldValue("limit", rounded(form.state.values.limit));
     };
     const onName = (next: string) => {
         form.setFieldValue("name", next);
@@ -341,26 +357,18 @@ export function AccountForm({
                             );
                         }}
                     </form.Field>
-                    <form.Field name="currency">
-                        {(field) => (
-                            <CurrencyField
-                                inUse={inUse}
-                                label={flows.currency}
-                                onPick={field.handleChange}
-                                value={field.state.value}
-                            />
-                        )}
-                    </form.Field>
                     <form.Field name="balance">
                         {(amount) => (
                             <form.Field name="negative">
                                 {(negative) => (
                                     <SignedMoney
                                         amount={amount.state.value}
+                                        codes={codes}
                                         currency={currency}
                                         label={flows.balance}
                                         negative={negative.state.value}
                                         onAmount={amount.handleChange}
+                                        onCurrency={pickCurrency}
                                         onNegative={negative.handleChange}
                                     />
                                 )}
@@ -392,9 +400,13 @@ export function AccountForm({
                                 {(field) => (
                                     <MoneyField
                                         className="max-w-none"
-                                        codes={[currency]}
+                                        codes={codes}
                                         label={flows.creditLimit}
-                                        onValueChange={(next) => field.handleChange(next.amount)}
+                                        onValueChange={(next) =>
+                                            next.code === currency
+                                                ? field.handleChange(next.amount)
+                                                : pickCurrency(next.code)
+                                        }
                                         value={{ amount: field.state.value, code: currency }}
                                     />
                                 )}
