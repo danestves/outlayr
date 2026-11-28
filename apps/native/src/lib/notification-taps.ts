@@ -1,7 +1,7 @@
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import type { NotificationTrigger } from "expo-notifications";
+import type { Notification } from "expo-notifications";
 import type { Href } from "expo-router";
 
 import { liveBudgetExists, OVERALL_BUDGET_ID } from "@/data/budgets-core";
@@ -57,16 +57,8 @@ export type WalletPushTap = typeof WalletPushTap.Type;
 export const decodeReminderTap = Schema.decodeUnknownOption(ReminderTap);
 export const decodeWalletPushTap = Schema.decodeUnknownOption(WalletPushTap);
 
-interface PushNotification {
-    readonly request: { readonly trigger: NotificationTrigger };
-}
-
-export function isBudgetPush(notification: PushNotification): boolean {
-    const { trigger } = notification.request;
-    if (trigger === null || !("type" in trigger) || trigger.type !== "push") {
-        return false;
-    }
-    return trigger.payload?.open === "budget";
+export function isBudgetPush(notification: Notification): boolean {
+    return notification.request.content.data?.open === "budget";
 }
 
 function announcedRowId(db: Database, { charge, subscription }: typeof SubscriptionTap.Type): string | null {

@@ -373,14 +373,16 @@ export async function budgetAlertRequest(
             sound: "default",
             "thread-id": BUDGET_PUSH_THREAD,
         },
-        budget: alert.budgetId,
-        open: "budget",
+        // expo-notifications hands a tap only the `body` key, and the budget id repeats across profiles.
+        body: {
+            budget: alert.budgetId,
+            open: "budget",
+            ...(alert.profile !== undefined && { profile: alert.profile }),
+        },
     };
-    // The budget id repeats across profiles, so a shared push names the profile it belongs to.
-    const withProfile = alert.profile === undefined ? payload : { ...payload, profile: alert.profile };
     return {
         init: {
-            body: JSON.stringify(withProfile),
+            body: JSON.stringify(payload),
             headers: {
                 authorization: `bearer ${await providerToken(credentials, nowSeconds)}`,
                 "apns-collapse-id": `budget-${alert.budgetId}`,

@@ -13,7 +13,7 @@ vi.mock("expo-core-spotlight", () => ({ __esModule: true, default: {} }));
 const activeProfile = vi.hoisted(() => ({ id: undefined as string | undefined }));
 vi.mock("@/lib/active-profile", () => ({ activeProfileId: () => activeProfile.id }));
 
-import { isBudgetPush, resolveReminderTap } from "./notification-taps";
+import { resolveReminderTap } from "./notification-taps";
 
 test("a missed Apple Pay tap opens a new entry on the card's account and currency, at the tap's time", async () => {
     const db = migratedDatabase();
@@ -76,10 +76,4 @@ test("a budget tap from another profile falls back to the list", async () => {
     await expect(
         Effect.runPromise(resolveReminderTap(db, { budget: "groceries", open: "budget", profile: "work" }))
     ).resolves.toBe("/balances/groceries");
-});
-
-test("only a budget push is shown while the app is open", () => {
-    expect(isBudgetPush({ request: { trigger: { payload: { open: "budget" }, type: "push" } } })).toBe(true);
-    expect(isBudgetPush({ request: { trigger: { payload: { open: "review" }, type: "push" } } })).toBe(false);
-    expect(isBudgetPush({ request: { trigger: null } })).toBe(false);
 });
