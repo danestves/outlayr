@@ -9,6 +9,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
+import type { ReviewPushTargetsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, MutationRunner, QueryRunner } from "./_generated/services";
@@ -33,6 +34,32 @@ const targetFor = Effect.fn("ReviewPush.targetFor")(function* targetFor(userId: 
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
 
+// Off keeps a recent stamp on a row without a token, so turning alerts back on can't skip the daily limit.
+const retireTarget = Effect.fn("ReviewPush.retireTarget")(function* retireTarget(row: ReviewPushTargetsDoc) {
+    const writer = yield* DatabaseWriter;
+    const { alertedAt, deviceId, environment, userId } = row;
+    yield* needsReviewAlert(alertedAt, yield* Clock.currentTimeMillis)
+        ? writer.table("reviewPushTargets").delete(row._id)
+        : writer.table("reviewPushTargets").replace(row._id, { alertedAt, deviceId, environment, userId });
+});
+
+// A sign-out whose clear never reached us leaves the old account's row on this token; the next account to register
+// the phone retires it, so one account's alerts never reach a phone another account signed in on.
+const retireOtherAccounts = Effect.fn("ReviewPush.retireOtherAccounts")(function* retireOtherAccounts(
+    userId: string,
+    token: string
+) {
+    const rows = yield* (yield* DatabaseReader)
+        .table("reviewPushTargets")
+        .index("by_token", (q) => q.eq("token", token))
+        .collect();
+    for (const row of rows) {
+        if (row.userId !== userId) {
+            yield* retireTarget(row);
+        }
+    }
+});
+
 const setTarget = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -52,6 +79,7 @@ const setTarget = FunctionImpl.make(
             if (deleting) {
                 return false;
             }
+            yield* retireOtherAccounts(userId, target.token);
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             yield* existing === null
@@ -73,14 +101,9 @@ const clearTarget = FunctionImpl.make(
             const ctx = yield* MutationCtx;
             const userId = yield* requireBillingId(ctx);
             const existing = yield* targetFor(userId, deviceId);
-            if (existing === null) {
-                return null;
+            if (existing !== null) {
+                yield* retireTarget(existing);
             }
-            const writer = yield* DatabaseWriter;
-            const { alertedAt, environment } = existing;
-            yield* needsReviewAlert(alertedAt, yield* Clock.currentTimeMillis)
-                ? writer.table("reviewPushTargets").delete(existing._id)
-                : writer.table("reviewPushTargets").replace(existing._id, { alertedAt, deviceId, environment, userId });
             return null;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),

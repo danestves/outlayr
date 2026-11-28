@@ -4,6 +4,7 @@ import * as Semaphore from "effect/Semaphore";
 
 import { apnsDeviceId, apnsTarget } from "./apns-target";
 import { cloudMutation, cloudQuery, isCloudAccount } from "./convex";
+import { pushRegistrationHeld } from "./push-gate";
 import { sharedStore } from "./shared-store";
 
 const REVIEW_PUSH_KEY = "reviewPush";
@@ -59,7 +60,7 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
     function* syncReviewPush() {
         const started = removals;
         const deviceId = apnsDeviceId();
-        if (sharedStore === null || deviceId === undefined) {
+        if (sharedStore === null || deviceId === undefined || pushRegistrationHeld()) {
             return;
         }
         const store = sharedStore;

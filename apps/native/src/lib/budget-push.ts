@@ -9,6 +9,7 @@ import { runtimeLanguage } from "@/i18n/runtime";
 import { apnsDeviceId, apnsTarget } from "./apns-target";
 import type { ApnsEnvironment } from "./apns-target";
 import { cloudMutation, isCloudAccount } from "./convex";
+import { pushRegistrationHeld } from "./push-gate";
 import { sharedStore } from "./shared-store";
 
 const BUDGET_PUSH_KEY = "budgetPush";
@@ -74,7 +75,7 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
     function* syncBudgetPush(db: Database) {
         const started = removals;
         const deviceId = apnsDeviceId();
-        if (sharedStore === null || deviceId === undefined) {
+        if (sharedStore === null || deviceId === undefined || pushRegistrationHeld()) {
             return;
         }
         const store = sharedStore;

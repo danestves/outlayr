@@ -12,4 +12,6 @@ export default Table.make(() =>
         token: Schema.optional(Schema.String),
         userId: Schema.String,
     })
-).index("by_user_and_device", ["userId", "deviceId"]);
+)
+    .index("by_user_and_device", ["userId", "deviceId"])
+    .index("by_token", ["token"]);

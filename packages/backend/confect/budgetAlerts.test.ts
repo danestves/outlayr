@@ -8,7 +8,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
-import { authenticatedAs, seedProUser } from "./test.helpers";
+import { authenticatedAs, seedAuthUser, seedProUser } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
 
@@ -93,5 +93,28 @@ describe("budget alert checks", () => {
         });
 
         await expect(scheduledChecks(t)).resolves.toHaveLength(0);
+    });
+});
+
+describe("budget alert target", () => {
+    it("drops the last account's target when another account registers the same phone", async () => {
+        const t = convexTest(schema, modules);
+        revenuecatTest.register(t);
+        const previous = await seedAuthUser(t);
+        const next = await seedAuthUser(t);
+        const target = {
+            deviceId: DEVICE,
+            environment: "development",
+            hideAmounts: false,
+            language: "en",
+            token: TOKEN,
+        } as const;
+        await authenticatedAs(t, previous).mutation(api.budgetAlerts.setTarget, target);
+
+        // The previous account's sign-out never cleared its target.
+        await authenticatedAs(t, next).mutation(api.budgetAlerts.setTarget, target);
+
+        const rows = await t.run((ctx) => ctx.db.query("budgetAlertTargets").collect());
+        expect(rows.map((row) => row.userId)).toStrictEqual([next.userId]);
     });
 });

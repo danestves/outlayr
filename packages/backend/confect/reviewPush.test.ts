@@ -142,6 +142,21 @@ describe("review push target", () => {
         expect(rows).toMatchObject([{ alertedAt, token: TOKEN }]);
     });
 
+    it("stops the last account's alerts when another account registers the same phone", async () => {
+        const t = convexTest(schema, modules);
+        revenuecatTest.register(t);
+        const previous = await seedAuthUser(t);
+        const next = await seedAuthUser(t);
+        const target = { deviceId: "phone", environment: "development", token: TOKEN } as const;
+        await authenticatedAs(t, previous).mutation(api.reviewPush.setTarget, target);
+
+        // The previous account's sign-out never cleared its target.
+        await authenticatedAs(t, next).mutation(api.reviewPush.setTarget, target);
+
+        const rows = await t.run((ctx) => ctx.db.query("reviewPushTargets").collect());
+        expect(rows.filter((row) => row.token !== undefined).map((row) => row.userId)).toStrictEqual([next.userId]);
+    });
+
     it("drops only the phone APNs reports gone and keeps sending to the rest", async () => {
         const { keyId, privateKey, teamId } = await credentials();
         vi.stubEnv("APNS_KEY_ID", keyId);

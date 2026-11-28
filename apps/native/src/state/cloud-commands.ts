@@ -26,6 +26,7 @@ import type { DeviceResetMarkerError } from "@/lib/device-data-reset";
 import type { ProviderRevocationError } from "@/lib/provider-revocation";
 import { providerBindingFor } from "@/lib/provider-revocation";
 import { signInWithProvider } from "@/lib/provider-sign-in";
+import { holdPushRegistration } from "@/lib/push-gate";
 import { forgetReviewPush } from "@/lib/review-push";
 import { appRuntime } from "@/lib/runtime";
 import type { SecureStorageError } from "@/lib/secure-storage";
@@ -62,14 +63,17 @@ export const signOutCommand = createRuntimeCommand(appRuntime, {
                     navigateToLedger: input.navigateToLedger,
                     quiesce: quiesce(input.db),
                     signOut: () =>
-                        signOutToPersonal(
-                            forgetCaptureLookup().pipe(
-                                Effect.andThen(forgetReviewPush()),
-                                Effect.andThen(forgetBudgetPush()),
-                                Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
-                                Effect.asVoid
-                            )
-                        ),
+                        Effect.suspend(() => {
+                            const release = holdPushRegistration();
+                            return signOutToPersonal(
+                                forgetCaptureLookup().pipe(
+                                    Effect.andThen(forgetReviewPush()),
+                                    Effect.andThen(forgetBudgetPush()),
+                                    Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
+                                    Effect.asVoid
+                                )
+                            ).pipe(Effect.onError(() => Effect.sync(release)));
+                        }),
                 }).pipe(
                     // A step that fails before the active file moves must leave the drains open for a retry.
                     Effect.onError(() => (ownsDrains ? reopenDrainsIfStillInLedger : Effect.void))

@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vite-plus/test";
 import type { Database } from "@/db/client";
 
 import { setBudgetAlerts, syncBudgetPush } from "./budget-push";
+import { holdPushRegistration } from "./push-gate";
 
 const db = {} as Database;
 
@@ -16,7 +17,7 @@ const cloud = vi.hoisted(() => {
     return { calls, state, targets };
 });
 
-const account = vi.hoisted(() => ({ signedIn: true }));
+const account = vi.hoisted(() => ({ listeners: new Set<() => void>(), signedIn: true }));
 
 const permission = vi.hoisted(() => ({ granted: true }));
 
@@ -61,6 +62,10 @@ vi.mock("./convex", () => ({
         return Effect.sync(apply);
     },
     isCloudAccount: () => account.signedIn,
+    subscribeCloudAuthenticated: (listener: () => void) => {
+        account.listeners.add(listener);
+        return () => account.listeners.delete(listener);
+    },
 }));
 
 vi.mock("expo-notifications", () => ({
@@ -103,6 +108,28 @@ test("clears the target when an opt-out lands while the registration is still pe
     expect(cloud.targets.has("install-1")).toBe(false);
     expect(storeData.get("budgetPush")).toBeUndefined();
     expect(storeData.get("budgetPushDevice")).toBeUndefined();
+});
+
+test("registers nothing while sign-out holds registration, and registers again after a failed sign-out", async () => {
+    const release = holdPushRegistration();
+    await sync();
+    expect(cloud.calls).toStrictEqual([]);
+
+    release();
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+});
+
+test("lifts the sign-out hold once the account's session is gone", async () => {
+    holdPushRegistration();
+    account.signedIn = false;
+    for (const listener of account.listeners) {
+        listener();
+    }
+
+    account.signedIn = true;
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
 });
 
 test("registers again when the language or the amount preference changes", async () => {

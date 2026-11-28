@@ -55,6 +55,24 @@ const targetFor = Effect.fn("BudgetAlerts.targetFor")(function* targetFor(userId
         .pipe(Effect.catchTags(nullOnMissing));
 });
 
+// A sign-out whose clear never reached us leaves the old account's row on this token; the next account to register
+// the phone deletes it, so one account's alerts never reach a phone another account signed in on.
+const deleteOtherAccounts = Effect.fn("BudgetAlerts.deleteOtherAccounts")(function* deleteOtherAccounts(
+    userId: string,
+    token: string
+) {
+    const rows = yield* (yield* DatabaseReader)
+        .table("budgetAlertTargets")
+        .index("by_token", (q) => q.eq("token", token))
+        .collect();
+    const writer = yield* DatabaseWriter;
+    for (const row of rows) {
+        if (row.userId !== userId) {
+            yield* writer.table("budgetAlertTargets").delete(row._id);
+        }
+    }
+});
+
 const setTarget = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -74,6 +92,7 @@ const setTarget = FunctionImpl.make(
             if (deleting) {
                 return false;
             }
+            yield* deleteOtherAccounts(userId, target.token);
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             if (existing !== null) {
