@@ -64,8 +64,21 @@ export function terms(text: string): string[] {
     return text.normalize("NFD").replaceAll(MARKS, "").toLowerCase().match(WORD) ?? [];
 }
 
+// Help pages are headed "How do I...?", so a question's function words would outweigh the word it asks about.
+const STOP_WORDS = new Set(
+    terms(`
+        a an and are can could do does for from how i if in is it me my of on or should the to what when where which who why will with you your
+        al como con cual de del donde el en es la las lo los mi mis para por puedo que se su sus un una y yo
+        as da das do dos e em eu meu minha o os posso um
+        au aux comment des du est et je le les ma mes mon ou pour qui
+        das dem den der des die ein eine einen ich im ist kann mein meine meinen mit oder und was wie wo zu für
+    `)
+);
+
 export function queryTerms(query: string): string[] {
-    return [...new Set(terms(query))].slice(0, MAX_QUERY_TERMS);
+    const all = [...new Set(terms(query))];
+    const meaningful = all.filter((term) => !STOP_WORDS.has(term));
+    return (meaningful.length > 0 ? meaningful : all).slice(0, MAX_QUERY_TERMS);
 }
 
 function clip(text: string): string {

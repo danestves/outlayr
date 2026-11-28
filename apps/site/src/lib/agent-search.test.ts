@@ -58,3 +58,14 @@ it("leaves out link cards and a section repeated across pages, which would outra
 
     expect(search(index, "budgets", 10).map((hit) => [hit.url, hit.heading])).toEqual([[`${BASE}/guides/b`, "B"]]);
 });
+
+it("ranks a question by what it asks about, not by its question words", () => {
+    const index = buildIndex([
+        ...page("/help/voice", "Voice", "## How do I add an expense by voice?\n\nHold the mic and say it."),
+        ...page("/help/scan", "Scan", "## How do I scan a receipt?\n\nPoint the camera at it."),
+        ...page("/delete-account", "Delete", "## Delete your account\n\nIn Settings, tap Delete account."),
+        ...page("/privacy", "Privacy", "## Your rights\n\nYou can ask for a copy of your data."),
+    ]);
+
+    expect(search(index, "How do I delete my account?", 10)[0]?.url).toBe(`${BASE}/delete-account`);
+});

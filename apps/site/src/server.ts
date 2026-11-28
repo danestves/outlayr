@@ -177,6 +177,7 @@ const FRONT_MATTER = /^---\n[\s\S]*?\n---\n+/u;
 const PAGE_HEADING = /^# +(.+)$/mu;
 const SEARCH_LIMIT = 10;
 const SEARCH_RENDERS = 4;
+const INDEX_TTL = "1 hour";
 
 const pageSections = Effect.fn("Server.pageSections")(function* pageSections(url: string, opts: FetchOptions) {
     const response = yield* Effect.promise(async () =>
@@ -208,13 +209,13 @@ const buildLocaleIndex = Effect.fn("Server.buildLocaleIndex")(function* buildLoc
 
 const indexes = new Map<Locale, Effect.Effect<SearchIndex>>();
 
-// Pages only change with a deploy, so a language's first search renders them once for the life of the process.
+// Rebuilt hourly because the rate tools render live quotes; everything else only changes with a deploy.
 const localeIndex = Effect.fn("Server.localeIndex")(function* localeIndex(locale: Locale, opts: FetchOptions) {
     const cached = indexes.get(locale);
     if (cached) {
         return yield* cached;
     }
-    const index = yield* Effect.cached(buildLocaleIndex(locale, opts));
+    const index = yield* Effect.cachedWithTTL(buildLocaleIndex(locale, opts), INDEX_TTL);
     indexes.set(locale, index);
     return yield* index;
 });
