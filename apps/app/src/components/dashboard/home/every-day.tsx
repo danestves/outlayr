@@ -170,7 +170,7 @@ function Days({ days, quiet }: { days: ReturnType<typeof everyDay>; quiet: boole
                 <DayGrid
                     aria-label={copy.title.value}
                     cells={cells}
-                    className={`touch-manipulation ${DOTS} ${NO_TAG}`}
+                    className={`app-days-in touch-manipulation ${DOTS} ${NO_TAG}`}
                     columns={quarter ? undefined : WEEK}
                     offset={days.lead}
                     onPointerLeave={() => setPointed(null)}
