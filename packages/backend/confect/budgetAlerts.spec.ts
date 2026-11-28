@@ -47,6 +47,13 @@ export default GroupSpec.make()
         })
     )
     .addFunction(
+        FunctionSpec.publicMutation({
+            args: () => ({ deviceId: Schema.String }),
+            name: "claimDevice",
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
         FunctionSpec.internalQuery({
             args: () => ({ ids: Schema.Array(Id("budgetAlertTargets")) }),
             name: "targets",

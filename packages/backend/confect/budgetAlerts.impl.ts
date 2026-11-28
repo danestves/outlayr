@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
+import type { BudgetAlertTargetsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
 import {
@@ -55,16 +56,12 @@ const targetFor = Effect.fn("BudgetAlerts.targetFor")(function* targetFor(userId
         .pipe(Effect.catchTags(nullOnMissing));
 });
 
-// A sign-out whose clear never reached us leaves the old account's row on this token; the next account to register
-// the phone deletes it, so one account's alerts never reach a phone another account signed in on.
+// A sign-out whose clear never reached us leaves the old account's row on this phone; the next account on it deletes
+// that row, so one account's alerts never reach a phone another account signed in on.
 const deleteOtherAccounts = Effect.fn("BudgetAlerts.deleteOtherAccounts")(function* deleteOtherAccounts(
     userId: string,
-    token: string
+    rows: readonly BudgetAlertTargetsDoc[]
 ) {
-    const rows = yield* (yield* DatabaseReader)
-        .table("budgetAlertTargets")
-        .index("by_token", (q) => q.eq("token", token))
-        .collect();
     const writer = yield* DatabaseWriter;
     for (const row of rows) {
         if (row.userId !== userId) {
@@ -92,7 +89,14 @@ const setTarget = FunctionImpl.make(
             if (deleting) {
                 return false;
             }
-            yield* deleteOtherAccounts(userId, target.token);
+            const reader = yield* DatabaseReader;
+            yield* deleteOtherAccounts(
+                userId,
+                yield* reader
+                    .table("budgetAlertTargets")
+                    .index("by_token", (q) => q.eq("token", target.token))
+                    .collect()
+            );
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             if (existing !== null) {
@@ -121,6 +125,29 @@ const clearTarget = FunctionImpl.make(
             if (existing !== null) {
                 yield* (yield* DatabaseWriter).table("budgetAlertTargets").delete(existing._id);
             }
+            return null;
+        },
+        Effect.catchTags({ Unauthenticated: dieAsConvexError }),
+        Effect.orDie
+    )
+);
+
+const claimDevice = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "claimDevice",
+    Effect.fn("BudgetAlerts.claimDevice")(
+        function* claimDevice({ deviceId }) {
+            const ctx = yield* MutationCtx;
+            const userId = yield* requireBillingId(ctx);
+            const reader = yield* DatabaseReader;
+            yield* deleteOtherAccounts(
+                userId,
+                yield* reader
+                    .table("budgetAlertTargets")
+                    .index("by_device", (q) => q.eq("deviceId", deviceId))
+                    .collect()
+            );
             return null;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -359,6 +386,7 @@ const deliver = FunctionImpl.make(
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(setTarget),
     Layer.provide(clearTarget),
+    Layer.provide(claimDevice),
     Layer.provide(targets),
     Layer.provide(dropTarget),
     Layer.provide(check),

@@ -9,6 +9,7 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../..
 export default {
 ["setTarget"]: RegisteredConvexFunction.register({ ...definitions["setTarget"], handler: forward(definitions["setTarget"].handler) }),
 ["clearTarget"]: RegisteredConvexFunction.register({ ...definitions["clearTarget"], handler: forward(definitions["clearTarget"].handler) }),
+["claimDevice"]: RegisteredConvexFunction.register({ ...definitions["claimDevice"], handler: forward(definitions["claimDevice"].handler) }),
 ["targets"]: RegisteredConvexFunction.register({ ...definitions["targets"], handler: forward(definitions["targets"].handler) }),
 ["dropTarget"]: RegisteredConvexFunction.register({ ...definitions["dropTarget"], handler: forward(definitions["dropTarget"].handler) }),
 ["check"]: RegisteredConvexFunction.register({ ...definitions["check"], handler: forward(definitions["check"].handler) }),

@@ -157,6 +157,24 @@ describe("review push target", () => {
         expect(rows.filter((row) => row.token !== undefined).map((row) => row.userId)).toStrictEqual([next.userId]);
     });
 
+    it("stops the last account's alerts once the next account on the phone claims it, without registering", async () => {
+        const t = convexTest(schema, modules);
+        revenuecatTest.register(t);
+        const previous = await seedAuthUser(t);
+        const next = await seedAuthUser(t);
+        await authenticatedAs(t, previous).mutation(api.reviewPush.setTarget, {
+            deviceId: "phone",
+            environment: "development",
+            token: TOKEN,
+        });
+
+        // No linked bank, so the next account never calls setTarget.
+        await authenticatedAs(t, next).mutation(api.reviewPush.claimDevice, { deviceId: "phone" });
+
+        const rows = await t.run((ctx) => ctx.db.query("reviewPushTargets").collect());
+        expect(rows.filter((row) => row.token !== undefined)).toHaveLength(0);
+    });
+
     it("drops only the phone APNs reports gone and keeps sending to the rest", async () => {
         const { keyId, privateKey, teamId } = await credentials();
         vi.stubEnv("APNS_KEY_ID", keyId);

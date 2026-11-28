@@ -1,3 +1,5 @@
+import { getFunctionName } from "convex/server";
+import type { FunctionReference } from "convex/server";
 import * as Effect from "effect/Effect";
 import { expect, test, vi } from "vite-plus/test";
 
@@ -7,9 +9,10 @@ const storeData = vi.hoisted(() => new Map<string, string>());
 
 const cloud = vi.hoisted(() => {
     const calls: Record<string, unknown>[] = [];
+    const claims: Record<string, unknown>[] = [];
     const targets = new Map<unknown, string>();
     const state: { release: (() => void) | null } = { release: null };
-    return { calls, state, targets };
+    return { calls, claims, state, targets };
 });
 
 vi.mock("./shared-store", () => ({
@@ -27,7 +30,11 @@ vi.mock("./shared-store", () => ({
 vi.mock("./capture-lookup", () => ({ captureDeviceLabel: () => "install-1" }));
 
 vi.mock("./convex", () => ({
-    cloudMutation: (_ref: unknown, args: Record<string, unknown>) => {
+    cloudMutation: (ref: FunctionReference<"mutation">, args: Record<string, unknown>) => {
+        if (getFunctionName(ref).endsWith(":claimDevice")) {
+            cloud.claims.push(args);
+            return Effect.succeed(null);
+        }
         cloud.calls.push(args);
         // The server applies mutations in arrival order, so each one lands when it resolves.
         const apply = () => {

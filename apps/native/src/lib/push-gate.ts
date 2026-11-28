@@ -21,3 +21,10 @@ export function holdPushRegistration(): () => void {
 }
 
 export const pushRegistrationHeld = (): boolean => held;
+
+/** A sign-out that began with no account session sees no session change, so it would never release on its own. */
+export function releaseIfSignedOut(release: () => void): void {
+    if (!isCloudAccount()) {
+        release();
+    }
+}

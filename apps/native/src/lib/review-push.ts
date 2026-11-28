@@ -49,6 +49,9 @@ const clearRegistered = Effect.fn("ReviewPush.clearRegistered")(function* clearR
     store.remove(REVIEW_PUSH_DEVICE_KEY);
 });
 
+// Once per session: the last account's sign-out clear may never have reached the server, leaving its row here.
+let claimed = false;
+
 // One pass at a time: an older pass's undo clear would otherwise land after a newer pass's set for this install.
 const syncs = Semaphore.makeUnsafe(1);
 
@@ -64,7 +67,16 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
             return;
         }
         const store = sharedStore;
-        if (!(isCloudAccount() && reviewAlertsOn())) {
+        if (!isCloudAccount()) {
+            claimed = false;
+            yield* clearRegistered(store);
+            return;
+        }
+        if (!claimed) {
+            yield* cloudMutation(api.reviewPush.claimDevice, { deviceId });
+            claimed = true;
+        }
+        if (!reviewAlertsOn()) {
             yield* clearRegistered(store);
             return;
         }
@@ -106,6 +118,7 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
 export const forgetReviewPush = Effect.fn("ReviewPush.forget")(
     function* forgetReviewPush() {
         removals += 1;
+        claimed = false;
         const store = sharedStore;
         if (store === null) {
             return;

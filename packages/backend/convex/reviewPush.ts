@@ -1,5 +1,6 @@
 import registeredFunctions from "../confect/_generated/registeredFunctions/reviewPush";
 
+export const claimDevice = registeredFunctions.claimDevice;
 export const clearTarget = registeredFunctions.clearTarget;
 export const deliver = registeredFunctions.deliver;
 export const dropTarget = registeredFunctions.dropTarget;

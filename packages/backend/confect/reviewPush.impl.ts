@@ -43,18 +43,14 @@ const retireTarget = Effect.fn("ReviewPush.retireTarget")(function* retireTarget
         : writer.table("reviewPushTargets").replace(row._id, { alertedAt, deviceId, environment, userId });
 });
 
-// A sign-out whose clear never reached us leaves the old account's row on this token; the next account to register
-// the phone retires it, so one account's alerts never reach a phone another account signed in on.
+// A sign-out whose clear never reached us leaves the old account's row on this phone; the next account on it retires
+// that row, so one account's alerts never reach a phone another account signed in on.
 const retireOtherAccounts = Effect.fn("ReviewPush.retireOtherAccounts")(function* retireOtherAccounts(
     userId: string,
-    token: string
+    rows: readonly ReviewPushTargetsDoc[]
 ) {
-    const rows = yield* (yield* DatabaseReader)
-        .table("reviewPushTargets")
-        .index("by_token", (q) => q.eq("token", token))
-        .collect();
     for (const row of rows) {
-        if (row.userId !== userId) {
+        if (row.userId !== userId && row.token !== undefined) {
             yield* retireTarget(row);
         }
     }
@@ -79,7 +75,14 @@ const setTarget = FunctionImpl.make(
             if (deleting) {
                 return false;
             }
-            yield* retireOtherAccounts(userId, target.token);
+            const reader = yield* DatabaseReader;
+            yield* retireOtherAccounts(
+                userId,
+                yield* reader
+                    .table("reviewPushTargets")
+                    .index("by_token", (q) => q.eq("token", target.token))
+                    .collect()
+            );
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             yield* existing === null
@@ -104,6 +107,29 @@ const clearTarget = FunctionImpl.make(
             if (existing !== null) {
                 yield* retireTarget(existing);
             }
+            return null;
+        },
+        Effect.catchTags({ Unauthenticated: dieAsConvexError }),
+        Effect.orDie
+    )
+);
+
+const claimDevice = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "claimDevice",
+    Effect.fn("ReviewPush.claimDevice")(
+        function* claimDevice({ deviceId }) {
+            const ctx = yield* MutationCtx;
+            const userId = yield* requireBillingId(ctx);
+            const reader = yield* DatabaseReader;
+            yield* retireOtherAccounts(
+                userId,
+                yield* reader
+                    .table("reviewPushTargets")
+                    .index("by_device", (q) => q.eq("deviceId", deviceId))
+                    .collect()
+            );
             return null;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -203,6 +229,7 @@ const deliver = FunctionImpl.make(
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(setTarget),
     Layer.provide(clearTarget),
+    Layer.provide(claimDevice),
     Layer.provide(targets),
     Layer.provide(dropTarget),
     Layer.provide(deliver),

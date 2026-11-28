@@ -64,6 +64,9 @@ const clearRegistered = Effect.fn("BudgetPush.clearRegistered")(function* clearR
     store.remove(BUDGET_PUSH_DEVICE_KEY);
 });
 
+// Once per session: the last account's sign-out clear may never have reached the server, leaving its row here.
+let claimed = false;
+
 // One pass at a time: an older pass's undo clear would otherwise land after a newer pass's set for this install.
 const syncs = Semaphore.makeUnsafe(1);
 
@@ -79,7 +82,16 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
             return;
         }
         const store = sharedStore;
-        if (!(isCloudAccount() && budgetAlertsOn())) {
+        if (!isCloudAccount()) {
+            claimed = false;
+            yield* clearRegistered(store);
+            return;
+        }
+        if (!claimed) {
+            yield* cloudMutation(api.budgetAlerts.claimDevice, { deviceId });
+            claimed = true;
+        }
+        if (!budgetAlertsOn()) {
             yield* clearRegistered(store);
             return;
         }
@@ -119,6 +131,7 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
 export const forgetBudgetPush = Effect.fn("BudgetPush.forget")(
     function* forgetBudgetPush() {
         removals += 1;
+        claimed = false;
         const store = sharedStore;
         if (store === null) {
             return;

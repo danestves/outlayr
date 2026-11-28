@@ -1,3 +1,5 @@
+import { getFunctionName } from "convex/server";
+import type { FunctionReference } from "convex/server";
 import * as Effect from "effect/Effect";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 
@@ -12,9 +14,10 @@ const storeData = vi.hoisted(() => new Map<string, string>());
 
 const cloud = vi.hoisted(() => {
     const calls: Record<string, unknown>[] = [];
+    const claims: Record<string, unknown>[] = [];
     const targets = new Map<unknown, string>();
     const state: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
-    return { calls, state, targets };
+    return { calls, claims, state, targets };
 });
 
 const account = vi.hoisted(() => ({ listeners: new Set<() => void>(), signedIn: true }));
@@ -40,7 +43,11 @@ vi.mock("./shared-store", () => ({
 vi.mock("./capture-lookup", () => ({ captureDeviceLabel: () => "install-1" }));
 
 vi.mock("./convex", () => ({
-    cloudMutation: (_path: unknown, args: Record<string, unknown>) => {
+    cloudMutation: (ref: FunctionReference<"mutation">, args: Record<string, unknown>) => {
+        if (getFunctionName(ref).endsWith(":claimDevice")) {
+            cloud.claims.push(args);
+            return Effect.succeed(null);
+        }
         cloud.calls.push(args);
         // The server applies mutations in arrival order, so each one lands when it resolves.
         const apply = () => {
@@ -86,6 +93,7 @@ const sync = () => Effect.runPromise(syncBudgetPush(db));
 beforeEach(() => {
     storeData.clear();
     cloud.calls.length = 0;
+    cloud.claims.length = 0;
     cloud.targets.clear();
     cloud.state.hold = false;
     cloud.state.release = null;
@@ -118,6 +126,17 @@ test("registers nothing while sign-out holds registration, and registers again a
     release();
     await sync();
     expect(cloud.targets.get("install-1")).toBe("production:tok");
+});
+
+test("claims this install once per session, even for an account with alerts off", async () => {
+    account.signedIn = false;
+    await sync();
+    account.signedIn = true;
+    setBudgetAlerts(false);
+
+    await sync();
+    await sync();
+    expect(cloud.claims).toStrictEqual([{ deviceId: "install-1" }]);
 });
 
 test("lifts the sign-out hold once the account's session is gone", async () => {

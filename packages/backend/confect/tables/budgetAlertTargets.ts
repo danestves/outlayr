@@ -14,4 +14,5 @@ export default Table.make(() =>
     })
 )
     .index("by_user_and_device", ["userId", "deviceId"])
-    .index("by_token", ["token"]);
+    .index("by_token", ["token"])
+    .index("by_device", ["deviceId"]);
