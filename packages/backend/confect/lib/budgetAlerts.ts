@@ -338,9 +338,18 @@ export const seedBudgetAlerts = Effect.fn("BudgetAlerts.seed")(function* seedBud
     for (const row of joined) {
         keys.add(syncOwner(row.ownerId, row.profileId));
     }
+    // A ledger with marks is already watched; checking it now would skip its pending debounce.
     yield* Effect.all(
         [...keys].map((ledgerKey) =>
-            scheduler.runAfter(Duration.zero, refs.internal.budgetAlerts.check, { ledgerKey })
+            Effect.gen(function* seedLedger() {
+                const marked = yield* reader
+                    .table("budgetAlertMarks")
+                    .index("by_ledger_and_budget", (q) => q.eq("ledgerKey", ledgerKey))
+                    .first();
+                if (Option.isNone(marked)) {
+                    yield* scheduler.runAfter(Duration.zero, refs.internal.budgetAlerts.check, { ledgerKey });
+                }
+            })
         ),
         { concurrency: "unbounded", discard: true }
     );
