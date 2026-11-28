@@ -7,8 +7,9 @@ const storeData = vi.hoisted(() => new Map<string, string>());
 
 const cloud = vi.hoisted(() => {
     const calls: Record<string, unknown>[] = [];
+    const targets = new Map<unknown, string>();
     const state: { release: (() => void) | null } = { release: null };
-    return { calls, state };
+    return { calls, state, targets };
 });
 
 vi.mock("./shared-store", () => ({
@@ -28,15 +29,24 @@ vi.mock("./capture-lookup", () => ({ captureDeviceLabel: () => "install-1" }));
 vi.mock("./convex", () => ({
     cloudMutation: (_ref: unknown, args: Record<string, unknown>) => {
         cloud.calls.push(args);
+        // The server applies mutations in arrival order, so each one lands when it resolves.
+        const apply = () => {
+            if (typeof args.token === "string") {
+                cloud.targets.set(args.deviceId, `${String(args.environment)}:${args.token}`);
+            } else {
+                cloud.targets.delete(args.deviceId);
+            }
+            return true;
+        };
         if (cloud.calls.length === 1) {
             return Effect.tryPromise(
                 () =>
                     new Promise<boolean>((resolve) => {
-                        cloud.state.release = () => resolve(true);
+                        cloud.state.release = () => resolve(apply());
                     })
             );
         }
-        return Effect.succeed(true);
+        return Effect.sync(apply);
     },
     cloudQuery: () => Effect.succeed({ accounts: [{}] }),
     isCloudAccount: () => true,
@@ -71,11 +81,7 @@ test("keeps the target set when a pass overlaps an alerts toggle and has to undo
 
     await Promise.all([first, second]);
 
-    expect(cloud.calls).toStrictEqual([
-        { deviceId: "install-1", environment: "production", token: "tok" },
-        { deviceId: "install-1" },
-        { deviceId: "install-1", environment: "production", token: "tok" },
-    ]);
     expect(storeData.get("reviewPush")).toBe("production:tok");
     expect(storeData.get("reviewPushDevice")).toBe("install-1");
+    expect(cloud.targets.get("install-1")).toBe(storeData.get("reviewPush"));
 });
