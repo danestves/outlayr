@@ -8,6 +8,7 @@ import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useAutologUsage } from "@/data/autolog-cap";
 import { formatSentenceDate } from "@/domain/dates";
+import { monthlyResetDate } from "@/domain/free-plan";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { formatWait, projectLimit } from "@/domain/usage-limits";
 import type { LimitBucket } from "@/domain/usage-limits";
@@ -35,7 +36,8 @@ function UsageLimitsView() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
 
-    const captures = projectLimit(limits.captures, now);
+    const poolLeft = Math.max(0, autolog.cap - autolog.used);
+    const reset = monthlyResetDate(now);
     const rows: { bucket: LimitBucket; icon: SettingsIconName; title: TranslationKey }[] = [
         { bucket: limits.receiptScan, icon: "Camera01", title: "settings.usage.receipts" },
         { bucket: limits.voiceEntry, icon: "Mic01", title: "settings.usage.voice" },
@@ -49,20 +51,26 @@ function UsageLimitsView() {
         <SettingsScreen>
             <View className="gap-2 pt-6">
                 <Text className="text-foreground tracking-hero text-hero font-sans tabular-nums">
-                    {captures.left}
-                    <Text className="text-muted text-title font-sans">
-                        {` ${t("settings.usage.captures", { count: captures.capacity })}`}
-                    </Text>
+                    {locked ? (
+                        <>
+                            {poolLeft}
+                            <Text className="text-muted text-title font-sans">
+                                {` ${t("settings.usage.captures", { count: autolog.cap })}`}
+                            </Text>
+                        </>
+                    ) : (
+                        t("pro.value.unlimited")
+                    )}
                 </Text>
                 <View className="flex-row justify-between gap-4">
                     <Text className="text-muted text-subtitle">{t("settings.usage.capturesKinds")}</Text>
-                    {captures.fullAt === null ? null : (
+                    {locked ? (
                         <Text className="text-muted text-subtitle tabular-nums">
                             {t("settings.usage.resets", {
-                                date: formatSentenceDate(new Date(captures.fullAt), language),
+                                date: formatSentenceDate(reset, language),
                             })}
                         </Text>
-                    )}
+                    ) : null}
                 </View>
             </View>
 
@@ -75,16 +83,6 @@ function UsageLimitsView() {
                         value={t("pro.entry.value")}
                     />
                 </View>
-            ) : null}
-
-            {locked ? (
-                <SettingsSection title={t("settings.usage.thisMonth")}>
-                    <LinkRow
-                        icon="Wallet01"
-                        title={t("settings.usage.autolog")}
-                        value={`${autolog.used} / ${autolog.cap}`}
-                    />
-                </SettingsSection>
             ) : null}
 
             <SettingsSection title={t("settings.usage.thisHour")}>

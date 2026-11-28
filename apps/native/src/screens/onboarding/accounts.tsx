@@ -95,7 +95,9 @@ export function OnboardingAccounts() {
     const home = useGlobalCurrency(db);
     // Free limits until Pro is confirmed: a stalled store lookup must not let a Free user past both caps.
     const locked = !useProConfirmed();
-    const held = useAccounts(db).filter((account) => !isPerson(account));
+    // People share the free account cap but never claim a currency, so only they stay out of `heldKeys` and `shown`.
+    const accounts = useAccounts(db);
+    const held = accounts.filter((account) => !isPerson(account));
     const heldKeys = new Set(held.map((account) => accountKey(account.name, account.currency)));
     const isHeld = (pick: AccountPick) => heldKeys.has(accountKey(pick.label, pick.currency));
     const picks = accountPicksFor(region, home, t("onboarding.accounts.cash"));
@@ -106,9 +108,9 @@ export function OnboardingAccounts() {
     const doors = useFirstLineDoors();
 
     const fresh = picks.filter((pick) => picked.has(pick.id) && !isHeld(pick));
-    const { now, waiting } = splitByFreeLimits(fresh, held, locked);
+    const { now, waiting } = splitByFreeLimits(fresh, accounts, locked);
     const shown = [...held.map((account) => account.currency), ...fresh.map((pick) => pick.currency)];
-    const accountCount = held.length + fresh.length;
+    const accountCount = accounts.length + fresh.length;
 
     const next = () => router.push(doors.auto || doors.scan ? "/onboarding/first-line" : "/onboarding/first-entry");
     const createAccounts = useAtomAction(

@@ -9,8 +9,10 @@ import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
+import { countCaptureFill } from "@/data/autolog-cap-core";
 import { judgeSilence, localIsoDate, startSilenceWatch, voiceTurnsOf } from "@/domain/voice-entry";
 import type { SilenceWatch, VoiceTurn } from "@/domain/voice-entry";
+import type { CapturePool } from "@/hooks/use-capture-pool";
 import { useRealtimeTranscript } from "@/hooks/use-realtime-transcript";
 import type { RealtimeStart, RealtimeTranscript, Take } from "@/hooks/use-realtime-transcript";
 import { trackCapturesWall } from "@/hooks/use-usage-limits";
@@ -55,7 +57,6 @@ export type VoiceFailure =
     | "unauthenticated"
     | "rateLimited"
     | "notEntitled"
-    | "quotaExceeded"
     | "provider";
 
 export type VoicePhase<Context = unknown> =
@@ -70,6 +71,7 @@ interface UseVoiceEntryArgs<Context> {
     context: Context;
     /** The subtag Scribe takes as `language_code`, like `es`. */
     language: string;
+    pool?: CapturePool;
     request: Omit<SpeakRequest, "audio" | "threadId" | "today">;
     transport?: VoiceThreadTransport;
 }
@@ -95,7 +97,6 @@ const FAILURE_FOR = {
     notConfigured: "notConfigured",
     notEntitled: "notEntitled",
     providerError: "provider",
-    quotaExceeded: "quotaExceeded",
     rateLimited: "rateLimited",
     unauthenticated: "unauthenticated",
     unclear: "silent",
@@ -169,6 +170,7 @@ interface VoicePorts<Context> {
         context: Context;
         request: UseVoiceEntryArgs<Context>["request"];
     }>;
+    pool: CapturePool | undefined;
     resentRef: RefObject<Take | null>;
     setPhase: (phase: VoicePhase<Context>) => void;
     setSpoke: (spoke: boolean) => void;
@@ -323,6 +325,10 @@ const sendTake: <Context>(ports: VoicePorts<Context>, take: number, said: Take, 
             return;
         }
         if (settled.ok) {
+            if (ports.pool !== undefined) {
+                const at = yield* Clock.currentTimeMillis;
+                yield* countCaptureFill(ports.pool.db, at).pipe(Effect.catchCause(() => Effect.void));
+            }
             const text = said.kind === "transcript" ? said.text : (settled.transcript ?? "");
             setPhase({ context: sentContext, kind: "thinking", order: settled.order, text });
             return;
@@ -421,6 +427,11 @@ function streamFailed<Context>(ports: VoicePorts<Context>, error: TranscriptStre
 const startTake = Effect.fn("VoiceEntry.startTake")(function* startTake<Context>(ports: VoicePorts<Context>) {
     const { setPhase, setSpoke, takeRef, transcriptRef, watchRef } = ports;
     supersedeTake(ports);
+    if (ports.pool?.full) {
+        setPhase({ kind: "failed", reason: "notEntitled", transcript: null });
+        ports.pool.openPaywall();
+        return;
+    }
     const take = takeRef.current;
     setPhase({ kind: "starting" });
     // The mic may open after the stream call failed, and a take the stream lost must not report listening.
@@ -485,6 +496,7 @@ const startTake = Effect.fn("VoiceEntry.startTake")(function* startTake<Context>
 export function useVoiceEntry<Context>({
     context,
     language,
+    pool,
     request,
     transport,
 }: UseVoiceEntryArgs<Context>): UseVoiceEntryResult<Context> {
@@ -525,6 +537,7 @@ export function useVoiceEntry<Context>({
         disposedRef,
         endingRef,
         latest,
+        pool,
         resentRef,
         setPhase,
         setSpoke,

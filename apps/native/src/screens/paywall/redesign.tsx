@@ -31,7 +31,7 @@ import { proTermAtom, UNKNOWN_PRO_TERM } from "@/lib/pro-status";
 import { openWebLink } from "@/lib/web-link";
 import { useColors } from "@/theme/use-colors";
 
-import { useAccountLimit } from "./account-top";
+import { AccountLimitList, useAccountLimit } from "./account-top";
 import type { AccountTrigger } from "./account-top";
 import { BandChrome } from "./band-chrome";
 import { DayWithPro } from "./day-with-pro";
@@ -90,6 +90,11 @@ function AccountBand({ trigger, ...band }: BandCopy & { trigger: AccountTrigger 
     return <ProBand {...band} subtitle={useAccountLimit(trigger).title} />;
 }
 
+function AccountsHero() {
+    const { listed } = useAccountLimit("accounts");
+    return <AccountLimitList listed={listed} trigger="accounts" />;
+}
+
 function PitchBand({
     autolog,
     block,
@@ -145,10 +150,10 @@ function PitchBand({
             );
         }
         case "sync": {
-            return <ProBand subtitle={t("pro.top.sync")} title={t("pro.band.everyPhone")} />;
+            return <ProBand subtitle={t("pro.top.sync")} title={t("pro.top.generic")} />;
         }
         default: {
-            return <ProBand {...band} subtitle={t("pro.subtitle")} title={t("pro.band.day")} />;
+            return <ProBand {...band} subtitle={t("pro.subtitle")} title={t("pro.top.generic")} />;
         }
     }
 }
@@ -333,6 +338,18 @@ export function PaywallRedesign({
         </>
     );
 
+    const hero =
+        flow.block === "accounts" ? (
+            <AccountsHero />
+        ) : (
+            <PitchHero
+                monthLabel={showMonth ? monthLabel : null}
+                now={now}
+                onFollow={follow}
+                trial={flow.block === "onboarding" ? flow.plan : null}
+            />
+        );
+
     const footer = (
         <>
             {flow.isPro ? proFooter : purchaseFooter}
@@ -388,14 +405,7 @@ export function PaywallRedesign({
                         }}
                     >
                         {listsFeatures ? <FeatureRows /> : null}
-                        {listsFeatures ? null : (
-                            <PitchHero
-                                monthLabel={showMonth ? monthLabel : null}
-                                now={now}
-                                onFollow={follow}
-                                trial={flow.block === "onboarding" ? flow.plan : null}
-                            />
-                        )}
+                        {listsFeatures ? null : hero}
                     </View>
                     {largeText ? <View className="bg-background">{footer}</View> : null}
                 </ScrollView>

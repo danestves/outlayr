@@ -21,8 +21,13 @@ const BURSTS = {
     enrichmentBackground: { base: { capacity: 6, rate: 30 } },
     enrichmentQueue: { base: { capacity: 60, rate: 240 } },
     notificationRead: { base: { capacity: 30, rate: 120 } },
-    // A statement costs several model calls, so this refills over a month: 10 a month, written in tokens an hour.
-    pdfImport: { base: { capacity: 10, rate: 10 / (30 * 24) }, env: "PDF_IMPORT_CAPACITY" },
+    // A statement costs several model calls, so free refills over a month: 10 a month, written in tokens an hour.
+    // Pro refills one an hour.
+    pdfImport: {
+        base: { capacity: 10, rate: 10 / (30 * 24) },
+        env: "PDF_IMPORT_CAPACITY",
+        pro: { capacity: 10, rate: 1 },
+    },
     pdfUpload: { base: { capacity: 30, rate: 30 } },
     receiptScan: { base: { capacity: 10, rate: 30 }, env: "RECEIPT_SCAN_CAPACITY", pro: { capacity: 50, rate: 200 } },
     voiceEntry: { base: { capacity: 10, rate: 40 }, env: "VOICE_ENTRY_CAPACITY", pro: { capacity: 60, rate: 240 } },

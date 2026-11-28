@@ -33,14 +33,13 @@ export const ScanStatus = Schema.Literals([
     "notConfigured",
     "rateLimited",
     "notEntitled",
-    "quotaExceeded",
     "invalid",
     "providerError",
     "invalidResponse",
     "unclear",
 ]);
 
-export const CaptureAdmission = Schema.Literals(["ok", "notEntitled", "quotaExceeded"]);
+export const CaptureAdmission = Schema.Literals(["ok", "notEntitled"]);
 
 export const ReceiptItem = Schema.Struct({
     name: Schema.String,

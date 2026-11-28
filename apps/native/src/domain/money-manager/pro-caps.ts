@@ -15,8 +15,10 @@ const FREE = {
     installmentApps: FREE_INSTALLMENT_APPS,
 } as const;
 
-// Mirrors `pro-limits`: people and installment apps sit outside the account and currency caps.
-const capped = (account: { kind: string; name: string }) => !isPerson(account) && !isInstallmentAppAccount(account);
+// Mirrors `pro-limits`: people share the account cap, but never claim a currency. Installment apps sit outside both.
+const countedAccount = (account: { kind: string; name: string }) => !isInstallmentAppAccount(account);
+const countedCurrency = (account: { kind: string; name: string }) =>
+    !isPerson(account) && !isInstallmentAppAccount(account);
 
 /**
  * The free caps this import would push past, with the count it would leave behind. A ledger already over a cap from
@@ -24,19 +26,21 @@ const capped = (account: { kind: string; name: string }) => !isPerson(account) &
  */
 export function importCapsPassed(plan: MmImportPlan, ledger: OutlayrLedgerState) {
     const created = plan.accounts.filter((account) => account.existingId === null);
-    const held = ledger.accounts.filter(capped);
-    const added = created.filter(capped);
+    const held = ledger.accounts.filter(countedAccount);
+    const added = created.filter(countedAccount);
+    const heldCurrency = ledger.accounts.filter(countedCurrency);
+    const addedCurrency = created.filter(countedCurrency);
     const heldApps = ledger.accounts.filter(isInstallmentAppAccount).length;
     const before = {
         accounts: held.length,
         budgets: ledger.budgetCategoryIds.length,
-        currencies: new Set(held.map((account) => account.currency)).size,
+        currencies: new Set(heldCurrency.map((account) => account.currency)).size,
         installmentApps: heldApps,
     };
     const after = {
         accounts: held.length + added.length,
         budgets: before.budgets + plan.budgets.length,
-        currencies: new Set([...held, ...added].map((account) => account.currency)).size,
+        currencies: new Set([...heldCurrency, ...addedCurrency].map((account) => account.currency)).size,
         installmentApps: heldApps + created.filter(isInstallmentAppAccount).length,
     };
     return CAPS.filter((cap) => after[cap] > FREE[cap] && after[cap] > before[cap]).map((cap) => ({

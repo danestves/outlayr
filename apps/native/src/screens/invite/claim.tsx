@@ -110,7 +110,7 @@ function Invite({ code }: { code: string }) {
                 </View>
                 <Text className="text-income text-caption font-mono">{t("referrals.claim.month")}</Text>
             </View>
-            <AlsoRows rows={PRO_ROWS} />
+            <AlsoRows block="generic" rows={PRO_ROWS} />
         </Layout>
     );
 }

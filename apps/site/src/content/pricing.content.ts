@@ -18,11 +18,11 @@ const pricing = {
             fr: "Résiliez quand vous voulez depuis votre boutique d'applications, ou achetez-le une seule fois.",
         }),
         capture: t({
-            en: "A capture is one voice clip, one receipt photo, or one installment plan import of up to 5 screenshots, and needs an account or Pro. Typing a sentence never uses one. The free plan includes 30 captures every 30 days, and Pro includes 500.",
-            de: "Eine Erfassung ist ein Sprachclip, ein Belegfoto oder ein Import von Ratenplänen mit bis zu 5 Screenshots und setzt ein Konto oder Pro voraus. Einen Satz zu tippen verbraucht nie eine. Der Gratis-Plan enthält 30 Erfassungen alle 30 Tage, Pro enthält 500.",
-            es: "Una captura es un clip de voz, una foto de un recibo o una importación de planes de cuotas de hasta 5 capturas de pantalla, y requiere una cuenta o Pro. Escribir una frase nunca gasta una. El plan gratis incluye 30 capturas cada 30 días, y Pro incluye 500.",
-            pt: "Uma captura é um áudio de voz, uma foto de recibo ou uma importação de parcelamentos de até 5 capturas de tela, e exige uma conta ou o Pro. Digitar uma frase nunca gasta uma. O plano grátis inclui 30 capturas a cada 30 dias, e o Pro inclui 500.",
-            fr: "Une capture correspond à un extrait vocal, une photo de ticket ou un import d'échéanciers d'au plus 5 captures d'écran, et nécessite un compte ou Pro. Taper une phrase n'en consomme jamais. La formule gratuite comprend 30 captures tous les 30 jours, et Pro en comprend 500.",
+            en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one. Pro has no monthly limit.",
+            de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Einen Satz zu tippen verbraucht nie eine. Pro hat kein Monatslimit.",
+            es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Escribir una frase nunca gasta una. Pro no tiene límite mensual.",
+            pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. Digitar uma frase nunca gasta uma. O Pro não tem limite mensal.",
+            fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d'échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Taper une phrase n'en consomme jamais. Pro n'a pas de limite mensuelle.",
         }),
         country: t({
             en: "These are US prices. Your app store shows the final price in your country before you buy.",

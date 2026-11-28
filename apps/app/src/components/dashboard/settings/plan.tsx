@@ -32,7 +32,7 @@ import { SettingsCard } from "./parts";
 import { planUsage } from "./plan-usage";
 
 const FREE = {
-    accounts: 3,
+    accounts: 4,
     budgets: 2,
     captures: FREE_CAPTURES,
     currencies: 2,
@@ -376,7 +376,8 @@ function Usage({ endsSoon }: { endsSoon: boolean }) {
     const counts = planUsage(useLedgerBooks());
     const { data: limits } = useQuery(limitsQuery);
     const { data: notion } = useQuery(notionQuery);
-    const captures = limits ? Math.max(0, Math.round(limits.captures.capacity - limits.captures.value)) : null;
+    const captures =
+        limits && !limits.pro ? Math.max(0, Math.round(limits.captures.capacity - limits.captures.value)) : null;
     const counted = [
         { free: FREE.captures, label: use.captures, using: captures },
         { free: FREE.accounts, label: use.accounts, using: counts.accounts },

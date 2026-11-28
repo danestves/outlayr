@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { autologAccessOf, holdsAutolog, withAutologEntry } from "./autolog-cap";
+import { autologAccessOf, filledPoolFull, holdsAutolog, withAutologEntry } from "./autolog-cap";
 import type { AutologUsage } from "./meta-values";
-import { FREE_AUTOLOG_PER_MONTH } from "./pro-limits";
+import { FREE_FILLED_PER_MONTH } from "./pro-limits";
 
 const OCT_31_LATE = new Date("2026-10-31T23:30:00-04:00").getTime();
 const NOV_1_EARLY = new Date("2026-11-01T00:30:00-04:00").getTime();
@@ -17,8 +17,8 @@ function usedIn(at: number, used: number): AutologUsage {
 
 describe("holdsAutolog", () => {
     it("lets the entry that fills the month through and holds the next", () => {
-        const underCap = usedIn(OCT_31_LATE, FREE_AUTOLOG_PER_MONTH - 1);
-        const atCap = usedIn(OCT_31_LATE, FREE_AUTOLOG_PER_MONTH);
+        const underCap = usedIn(OCT_31_LATE, FREE_FILLED_PER_MONTH - 1);
+        const atCap = usedIn(OCT_31_LATE, FREE_FILLED_PER_MONTH);
 
         expect(holdsAutolog(underCap, "free", "wallet", OCT_31_LATE)).toBe(false);
         expect(holdsAutolog(atCap, "free", "wallet", OCT_31_LATE)).toBe(true);
@@ -40,10 +40,21 @@ describe("holdsAutolog", () => {
     });
 
     it("starts a new quota at local midnight, not at UTC midnight", () => {
-        const full = usedIn(OCT_31_LATE, FREE_AUTOLOG_PER_MONTH);
+        const full = usedIn(OCT_31_LATE, FREE_FILLED_PER_MONTH);
 
         expect(holdsAutolog(full, "free", "wallet", OCT_31_LATE)).toBe(true);
         expect(holdsAutolog(full, "free", "wallet", NOV_1_EARLY)).toBe(false);
+    });
+});
+
+describe("captures and autolog sharing the month", () => {
+    it("counts a capture through the same filler, so the next autolog entry is held", () => {
+        const beforeCapture = usedIn(NOV_1_EARLY, FREE_FILLED_PER_MONTH - 1);
+        const afterCapture = withAutologEntry(beforeCapture, NOV_1_EARLY, "applied");
+
+        expect(filledPoolFull(beforeCapture, "free", NOV_1_EARLY)).toBe(false);
+        expect(filledPoolFull(afterCapture, "free", NOV_1_EARLY)).toBe(true);
+        expect(holdsAutolog(afterCapture, "free", "notification", NOV_1_EARLY)).toBe(true);
     });
 });
 

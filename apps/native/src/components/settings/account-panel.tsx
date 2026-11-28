@@ -6,7 +6,6 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
-import { Progress } from "panelui-native/components/progress";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
@@ -21,10 +20,9 @@ import type { AccountState } from "@/domain/account";
 import { accountInitials } from "@/domain/account-initials";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { syncedAgo, syncPaused, syncStatusLabel } from "@/domain/sync-status";
-import { projectLimit } from "@/domain/usage-limits";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useProEntitled } from "@/hooks/use-pro-locked";
-import { useTickingNow, useUsageLimits } from "@/hooks/use-usage-limits";
+import { useTickingNow } from "@/hooks/use-usage-limits";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
 import { authClient, useAuthClientSession } from "@/lib/auth-client";
@@ -69,7 +67,6 @@ function Panel({ provider, state }: { provider: Provider | null; state: AccountS
             {state.kind === "pending" ? null : (
                 <View className={cn("border-y", panelClasses.border, stacked ? "flex-col" : "flex-row")}>
                     <PlanCell signedIn={signedIn} stacked={stacked} />
-                    {signedIn ? <CapturesCell stacked={stacked} /> : null}
                     {signedIn ? <SyncCell stacked={stacked} /> : <SignedOutSyncCell stacked={stacked} />}
                 </View>
             )}
@@ -243,54 +240,6 @@ function PlanCell({ signedIn, stacked }: { signedIn: boolean; stacked: boolean }
                     <Text className={cn("text-subtitle", panelClasses.link)}>{goPro}</Text>
                     <HugeiconsIcon color={icons.link} icon={ArrowUpRight01Icon} size={14} strokeWidth={2.2} />
                 </View>
-            )}
-        </Cell>
-    );
-}
-
-function CapturesCell({ stacked }: { stacked: boolean }) {
-    const router = useRouter();
-    const t = useTranslation();
-    const limits = useUsageLimits();
-    const now = useTickingNow(false);
-    const label = t("settings.panel.capturesLeft");
-    const captures = limits ? projectLimit(limits.captures, now) : null;
-    return (
-        <Cell
-            accessibilityLabel={
-                captures
-                    ? `${label}, ${captures.left}, ${t("settings.usage.captures", { count: captures.capacity })}`
-                    : label
-            }
-            divided
-            label={label}
-            onPress={() => router.push("/settings/usage")}
-            stacked={stacked}
-        >
-            <Text
-                className={cn(
-                    "font-sans-semibold text-callout tabular-nums",
-                    captures ? panelClasses.foreground : panelClasses.muted
-                )}
-            >
-                {captures ? captures.left : "–"}
-                {captures ? (
-                    <Text
-                        className={cn("text-subtitle font-sans", panelClasses.muted)}
-                    >{` / ${captures.capacity}`}</Text>
-                ) : null}
-            </Text>
-            {captures ? (
-                <View className="pt-1">
-                    <Progress
-                        indicatorClassName={panelClasses.progress}
-                        maxValue={captures.capacity}
-                        size="sm"
-                        value={captures.left}
-                    />
-                </View>
-            ) : (
-                <View className="h-2.5" />
             )}
         </Cell>
     );

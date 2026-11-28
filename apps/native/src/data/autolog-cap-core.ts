@@ -44,3 +44,13 @@ export const countAutologEntry = Effect.fn("Autolog.count")(function* countAutol
     yield* Meta.set(db, "autologUsage", next);
     return next;
 });
+
+/** A capture the server charged to the free pool; Pro and unresolved access write nothing. */
+export const countCaptureFill = Effect.fn("Autolog.countCapture")(function* countCaptureFill(db: Database, at: number) {
+    const access = yield* readAutologAccess(db);
+    if (access !== "free") {
+        return null;
+    }
+    const usage = yield* readAutologUsage(db);
+    return yield* countAutologEntry(db, usage, at);
+});

@@ -1,16 +1,16 @@
 import { isPerson } from "@outlayr/money/account-kind";
 import { isInstallmentAppAccount } from "@outlayr/money/institution-map";
 
-export const FREE_ACCOUNTS = 3;
+/** Plain accounts and people share this cap. People never count toward {@link FREE_CURRENCIES}. */
+export const FREE_ACCOUNTS = 4;
 export const FREE_BUDGETS = 2;
 export const FREE_CURRENCIES = 2;
-/** People sit outside every other cap: they never count as accounts, installment apps or currencies. */
-export const FREE_PEOPLE = 3;
 /** Never counts toward {@link FREE_ACCOUNTS} nor uses up a free currency. Cards and loans are plain accounts. */
 export const FREE_INSTALLMENT_APPS = 2;
 /** Live payoff plans: one paid off has ended and no longer counts. */
 export const FREE_PAYOFF_PLANS = 2;
-export const FREE_AUTOLOG_PER_MONTH = 30;
+/** Bank alerts, wallet, voice and receipt entries share this monthly pool. */
+export const FREE_FILLED_PER_MONTH = 30;
 
 interface CappedAccount {
     readonly currency: string;
@@ -37,17 +37,22 @@ export function fullAccountCaps(accounts: readonly Omit<CappedAccount, "currency
     };
 }
 
+// People and plain accounts share the cap; installment apps never take a slot.
 export function freeAccountsUsed(accounts: readonly Omit<CappedAccount, "currency">[], locked: boolean): number | null {
     return locked ? accounts.filter((account) => !isInstallmentAppAccount(account)).length : null;
 }
 
-const uncapped = (account: CappedAccount) => isPerson(account) || isInstallmentAppAccount(account);
+const outsideCaps = (account: CappedAccount) => isPerson(account) || isInstallmentAppAccount(account);
+
+export function countedCurrenciesUsed(accounts: readonly CappedAccount[]): number {
+    return new Set(accounts.filter((account) => !outsideCaps(account)).map((account) => account.currency)).size;
+}
 
 export function blocksNewCurrency(account: CappedAccount, others: readonly CappedAccount[], locked: boolean): boolean {
-    if (!locked || uncapped(account)) {
+    if (!locked || outsideCaps(account)) {
         return false;
     }
-    const distinct = new Set(others.filter((other) => !uncapped(other)).map((other) => other.currency));
+    const distinct = new Set(others.filter((other) => !outsideCaps(other)).map((other) => other.currency));
     return distinct.size >= FREE_CURRENCIES && !distinct.has(account.currency);
 }
 

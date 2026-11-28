@@ -9,6 +9,7 @@ import { LinkRow, PickerRow, SettingsSection, ToggleRow } from "@/components/lis
 import { AccentSwatches } from "@/components/settings/accent-swatches";
 import { AccountPanel } from "@/components/settings/account-panel";
 import { DataActions } from "@/components/settings/data-actions";
+import { FreePlanSection } from "@/components/settings/free-plan-section";
 import { InviteFriendsRow } from "@/components/settings/invite-row";
 import { SegmentedRow } from "@/components/settings/segmented-row";
 import { SettingsFooterLinks } from "@/components/settings/settings-footer-links";
@@ -148,6 +149,7 @@ export function Settings() {
     return (
         <SettingsScreen onScroll={onScroll} scrollRef={scrollRef}>
             <AccountPanel />
+            <FreePlanSection />
             <InviteFriendsRow />
 
             <SettingsSection

@@ -15,7 +15,6 @@ export type VoiceFailure =
     | ScribeFailure
     | "notConfigured"
     | "notEntitled"
-    | "quotaExceeded"
     | "rateLimited"
     | "timeout"
     | "unclear";
@@ -54,7 +53,6 @@ const FAILURE_FOR = {
     notConfigured: "notConfigured",
     notEntitled: "notEntitled",
     providerError: "provider",
-    quotaExceeded: "quotaExceeded",
     rateLimited: "rateLimited",
     unauthenticated: "unauthenticated",
     unclear: "silent",

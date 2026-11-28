@@ -48,13 +48,13 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "A Shortcuts automation logs each Apple Pay purchase in Outlayr with its amount, merchant and card the moment you pay. On the free plan these entries count toward 30 auto-logged entries a month; Pro has no limit.",
-                    es: "Una automatización de Atajos registra cada compra con Apple Pay en Outlayr, con su monto, comercio y tarjeta, en el momento en que pagas. En el plan gratis estos registros cuentan para los 30 registros automáticos al mes; Pro no tiene límite.",
+                    en: "A Shortcuts automation logs each Apple Pay purchase in Outlayr with its amount, merchant and card the moment you pay. On the free plan, bank alerts, voice entries and receipt scans share 30 entries a month; Pro has no limit.",
+                    es: "Una automatización de Atajos registra cada compra con Apple Pay en Outlayr, con su monto, comercio y tarjeta, en el momento en que pagas. En el plan gratis, las alertas del banco, las notas de voz y los recibos comparten 30 registros al mes; Pro no tiene límite.",
                 }),
                 meta: {
                     description: t({
-                        en: "How Outlayr logs Apple Pay purchases with a Shortcuts automation, how to set it up, and the free plan's 30 auto-logged entries.",
-                        es: "Cómo Outlayr registra las compras con Apple Pay con una automatización de Atajos, cómo configurarla y los 30 registros gratis.",
+                        en: "How Outlayr logs Apple Pay purchases with a Shortcuts automation, how to set it up, and the free plan's 30 entries a month.",
+                        es: "Cómo Outlayr registra las compras con Apple Pay con una automatización de Atajos, cómo configurarla y los 30 registros al mes del plan gratis.",
                     }),
                     title: t({
                         en: "How does Apple Pay logging work in Outlayr?",
@@ -65,8 +65,8 @@ const help = {
                     {
                         body: [
                             t({
-                                en: "Apple Pay purchases, bank notifications on iPhone, and notifications and messages on Android all count toward the same 30 auto-logged entries a month on the free plan. The month follows your phone's calendar.",
-                                es: "Las compras con Apple Pay, las notificaciones del banco en iPhone y las notificaciones y mensajes en Android cuentan para los mismos 30 registros automáticos al mes del plan gratis. El mes sigue el calendario de tu celular.",
+                                en: "Apple Pay purchases, bank notifications on iPhone, and notifications and messages on Android all count toward the same 30 entries a month on the free plan, along with voice entries and receipt scans. The month follows your phone's calendar.",
+                                es: "Las compras con Apple Pay, las notificaciones del banco en iPhone y las notificaciones y mensajes en Android cuentan para los mismos 30 registros al mes del plan gratis, junto con las notas de voz y los recibos. El mes sigue el calendario de tu celular.",
                             }),
                             t({
                                 en: "Income doesn't count, and neither does a notification that matches an entry you already logged. Past 30, Outlayr holds new ones instead of logging them. Outlayr Pro has no limit.",
@@ -306,8 +306,8 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro 500.",
-                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro 500.",
+                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice entries a month, shared with bank alerts and receipt scans, and Pro has no monthly limit.",
+                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 notas de voz al mes, compartidas con las alertas del banco y los recibos, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({
@@ -351,8 +351,8 @@ const help = {
             },
             "how-do-i-scan-a-receipt": {
                 lead: t({
-                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 voice, receipt or payment plan captures every 30 days, and Pro 500.",
-                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 capturas por voz, recibo o plan de pagos cada 30 días, y Pro 500.",
+                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 receipt scans a month, shared with bank alerts and voice entries, and Pro has no monthly limit.",
+                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 recibos al mes, compartidos con las alertas del banco y las notas de voz, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({
@@ -537,8 +537,8 @@ const help = {
                     {
                         body: [
                             t({
-                                en: "An order you started before Outlayr can be read from screenshots of its payment plan, up to 5 at a time. Each import uses one of the free plan's 30 captures every 30 days.",
-                                es: "Una orden que empezaste antes de Outlayr se puede leer desde capturas de su plan de pagos, hasta 5 a la vez. Cada importación usa una de las 30 capturas cada 30 días del plan gratis.",
+                                en: "An order you started before Outlayr can be read from screenshots of its payment plan, up to 5 at a time. Each import uses one of the free plan's 30 entries a month.",
+                                es: "Una orden que empezaste antes de Outlayr se puede leer desde capturas de su plan de pagos, hasta 5 a la vez. Cada importación usa uno de los 30 registros al mes del plan gratis.",
                             }),
                         ],
                         id: "existing-orders",

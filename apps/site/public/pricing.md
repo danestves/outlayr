@@ -13,15 +13,13 @@ Prices vary by country. Google Play and the App Store show your price before you
 
 ## Limits
 
-A capture is one voice clip, one receipt photo, or one installment plan import of up to 5 screenshots, and needs an account or Pro. Typing a sentence never uses one.
+Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one.
 
 | | Free | Pro |
 |---|---|---|
-| Voice, receipt, or payment plan captures | 30 every 30 days | 500 every 30 days |
-| Auto-logged entries | 30 a month | Unlimited |
-| Accounts | 3 | Unlimited |
+| Bank alerts, voice entries, receipt scans and plan imports | 30 a month | Unlimited |
+| Accounts and people | 4 | Unlimited |
 | Installment apps | 2 | Unlimited |
-| People you lend to or borrow from | 3 | Unlimited |
 | Payoff plans | 2 | Unlimited |
 | Category budgets | 2 | Unlimited |
 | Account currencies | 2 | Unlimited |

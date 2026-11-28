@@ -3,13 +3,6 @@ import type { Dictionary } from "intlayer";
 
 const settingsAccountPanel = {
     content: {
-        "settings.panel.capturesLeft": t({
-            en: "Captures left",
-            de: "Erfassungen übrig",
-            es: "Capturas restantes",
-            fr: "Captures restantes",
-            pt: "Capturas restantes",
-        }),
         "settings.panel.goPro": t({
             en: "Go Pro",
             de: "Pro holen",

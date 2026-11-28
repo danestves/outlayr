@@ -39,6 +39,7 @@ import type { Conversion, ResolvedReceipt } from "@/domain/receipt-scan";
 import { formatRateFigure, pairQuotedInverse, pairUnitSymbols, quotePairRate } from "@/domain/transaction-entry-rate";
 import { stillCurrent } from "@/domain/voice-entry";
 import { useAiGate } from "@/hooks/use-ai-gate";
+import { useCapturePool } from "@/hooks/use-capture-pool";
 import { useLocaleTag } from "@/hooks/use-locale-tag";
 import { useMerchantMark } from "@/hooks/use-merchant-mark";
 import { useProEntitled } from "@/hooks/use-pro-locked";
@@ -80,7 +81,6 @@ export const FAILURE_KEY = {
     notEntitled: "receipt.failed.notEntitled",
     offline: "receipt.failed.offline",
     provider: "receipt.failed.provider",
-    quotaExceeded: "receipt.failed.quotaExceeded",
     rateLimited: "receipt.failed.rateLimited",
     timeout: "receipt.failed.timeout",
     unauthenticated: "receipt.failed.unauthenticated",
@@ -503,7 +503,8 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         regionCode,
     };
 
-    const { phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({ context, request });
+    const pool = useCapturePool();
+    const { phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({ context, pool, request });
     const limit = useLimitNotice(
         "receiptScan",
         phase.kind === "failed" && isLimitRefusal(phase.reason) ? phase.reason : null
@@ -665,8 +666,6 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         } else if (phase.reason === "notEntitled") {
             primary = phase.photo === null ? cameraAction : { label: t("receipt.action.retry"), onPress: retry };
             secondary = libraryAction;
-        } else if (phase.reason === "quotaExceeded") {
-            primary = limitFallback ?? null;
         } else if (phase.reason === "denied") {
             primary = { label: t("receipt.action.settings"), onPress: () => runFlow(openAppSettings) };
             secondary = libraryAction;

@@ -10,7 +10,7 @@ export type TopBlock =
     | "onboarding"
     | "sync";
 
-export type AlsoRow = "autolog" | "currencies" | "installments" | "sync";
+export type AlsoRow = "accounts" | "autolog" | "currencies" | "installments" | "sync";
 
 const ALSO_ROWS = ["autolog", "currencies", "installments", "sync"] as const satisfies readonly AlsoRow[];
 
@@ -30,6 +30,10 @@ export function topBlockOf(trigger: typeof PaywallTrigger.Type, autologUsed: num
         case "onboarding": {
             return trigger;
         }
+        case "people": {
+            return "accounts";
+        }
+        case "free_plan":
         case "settings":
         case "sync":
         case "unknown":
@@ -54,7 +58,17 @@ const COVERED = {
 } as const satisfies Record<TopBlock, AlsoRow | null>;
 
 export function alsoRowsFor(block: TopBlock): AlsoRow[] {
+    if (block === "first_entry" || block === "generic" || block === "sync") {
+        return ["accounts", "autolog", "currencies", "sync"];
+    }
+    if (block === "accounts") {
+        return ["autolog", "currencies"];
+    }
     return ALSO_ROWS.filter((row) => row !== COVERED[block]).slice(0, ALSO_ROW_LIMIT);
+}
+
+export function alsoHeadingFor(block: TopBlock): "pro.also.all" | "pro.also.gives" {
+    return block === "first_entry" || block === "generic" || block === "sync" ? "pro.also.gives" : "pro.also.all";
 }
 
 /** Filled segments are what was logged, tinted ones what is waiting; each side keeps one segment while it has any. */

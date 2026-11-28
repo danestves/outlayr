@@ -1,4 +1,3 @@
-import { FREE_CAPTURES, PRO_CAPTURES } from "@outlayr/money/capture-allowance";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
@@ -8,9 +7,9 @@ import type { useAutologUsage } from "@/data/autolog-cap";
 import { APP_ICONS } from "@/domain/app-icons";
 import {
     FREE_ACCOUNTS,
-    FREE_AUTOLOG_PER_MONTH,
     FREE_BUDGETS,
     FREE_CURRENCIES,
+    FREE_FILLED_PER_MONTH,
     FREE_INSTALLMENT_APPS,
     FREE_PAYOFF_PLANS,
 } from "@/domain/pro-limits";
@@ -72,8 +71,7 @@ function Comparison() {
                 </MonoLabel>
             </View>
             <View className="border-foreground border-t">
-                <Row free={String(FREE_AUTOLOG_PER_MONTH)} label={t("pro.row.autolog")} pro={UNLIMITED} />
-                <Row free={String(FREE_CAPTURES)} label={t("pro.row.captures")} pro={String(PRO_CAPTURES)} />
+                <Row free={String(FREE_FILLED_PER_MONTH)} label={t("pro.row.autolog")} pro={UNLIMITED} />
                 <Row free={String(FREE_ACCOUNTS)} label={t("pro.row.accounts")} pro={UNLIMITED} />
                 <Row free={String(FREE_INSTALLMENT_APPS)} label={t("pro.row.installmentApps")} pro={UNLIMITED} />
                 <Row free={String(FREE_PAYOFF_PLANS)} label={t("pro.row.payoffPlans")} pro={UNLIMITED} />
@@ -223,7 +221,7 @@ export function Paywall() {
                 {pitches ? (
                     <View className="px-5">
                         <TopBlockView autolog={autolog} block={block} />
-                        <AlsoRows rows={alsoRowsFor(block)} />
+                        <AlsoRows block={block} rows={alsoRowsFor(block)} />
                         <SeeEverything />
                     </View>
                 ) : (

@@ -2,7 +2,13 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQueries } from "convex/react";
 import { useState, useSyncExternalStore } from "react";
 
-import { projectLimit } from "@/domain/usage-limits";
+import { useDatabase } from "@/contexts/local-data-context";
+import { useMeta } from "@/data/app-meta";
+import { useNow } from "@/data/use-now";
+import { filledPoolFull } from "@/domain/autolog-cap";
+import { monthlyResetDate } from "@/domain/free-plan";
+import { FREE_FILLED_PER_MONTH } from "@/domain/pro-limits";
+import { captureAllowance, projectLimit } from "@/domain/usage-limits";
 import type { LimitBucket, UsageLimits } from "@/domain/usage-limits";
 import { useMirror, useTimers } from "@/lib/lifecycle";
 import { posthog } from "@/lib/posthog";
@@ -13,7 +19,7 @@ const USAGE_LIMITS_REQUEST = { limits: { args: {}, query: api.limits.mine } };
 const LAST_NOTICE_MS = 6000;
 
 export type CaptureFeature = "receiptScan" | "voiceEntry";
-export type LimitRefusal = "notEntitled" | "quotaExceeded" | "rateLimited";
+export type LimitRefusal = "notEntitled" | "rateLimited";
 
 interface CapturesNotice {
     capacity: number;
@@ -42,11 +48,11 @@ export function useTickingNow(active: boolean): number {
 }
 
 export function isLimitRefusal(reason: string): reason is LimitRefusal {
-    return reason === "notEntitled" || reason === "quotaExceeded" || reason === "rateLimited";
+    return reason === "notEntitled" || reason === "rateLimited";
 }
 
 export function trackCapturesWall(reason: string): void {
-    if (reason === "notEntitled" || reason === "quotaExceeded") {
+    if (reason === "notEntitled") {
         posthog?.capture("limit_hit", { limit: "captures" });
     }
 }
@@ -60,8 +66,10 @@ function spentLast(before: LimitBucket, after: LimitBucket): boolean {
 }
 
 function lastNotice(feature: CaptureFeature, before: UsageLimits, after: UsageLimits): LimitNotice | null {
-    if (spentLast(before.captures, after.captures)) {
-        return { capacity: after.captures.capacity, kind: "capturesLast", resetsAt: atWrite(after.captures).nextAt };
+    const beforeCaptures = captureAllowance(before);
+    const afterCaptures = captureAllowance(after);
+    if (beforeCaptures !== null && afterCaptures !== null && spentLast(beforeCaptures, afterCaptures)) {
+        return { capacity: afterCaptures.capacity, kind: "capturesLast", resetsAt: atWrite(afterCaptures).nextAt };
     }
     if (spentLast(before[feature], after[feature])) {
         return { kind: "last", nextAt: atWrite(after[feature]).nextAt };
@@ -70,6 +78,10 @@ function lastNotice(feature: CaptureFeature, before: UsageLimits, after: UsageLi
 }
 
 export function useLimitNotice(feature: CaptureFeature, refusal: LimitRefusal | null) {
+    const db = useDatabase();
+    const access = useMeta(db, "autologAccess");
+    const usage = useMeta(db, "autologUsage");
+    const nowMs = useNow();
     const limits = useUsageLimits();
     const [seen, setSeen] = useState(limits);
     const [last, setLast] = useState<LimitNotice | null>(null);
@@ -91,14 +103,17 @@ export function useLimitNotice(feature: CaptureFeature, refusal: LimitRefusal | 
     });
 
     let refused: LimitNotice | null = null;
+    const captures = limits ? captureAllowance(limits) : null;
     if (refusal === "rateLimited") {
         refused = { kind: "paused", nextAt: limits ? atWrite(limits[feature]).nextAt : null };
-    } else if (refusal !== null && limits) {
+    } else if (refusal !== null && filledPoolFull(usage, access, nowMs)) {
         refused = {
-            capacity: limits.captures.capacity,
+            capacity: FREE_FILLED_PER_MONTH,
             kind: "capturesEmpty",
-            resetsAt: atWrite(limits.captures).nextAt,
+            resetsAt: monthlyResetDate(nowMs).getTime(),
         };
+    } else if (refusal !== null && captures !== null) {
+        refused = { capacity: captures.capacity, kind: "capturesEmpty", resetsAt: atWrite(captures).nextAt };
     }
 
     const candidate = refused ?? last;

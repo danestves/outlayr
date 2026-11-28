@@ -15,7 +15,14 @@ import { SectionHead, SettingsCard } from "./parts";
 
 const MONTHS_A_YEAR = 12;
 const DAY_MS = 86_400_000;
-const FREE = { accounts: 3, autoLog: 30, budgets: 2, currencies: 2, installmentApps: 2, payoffPlans: 2, people: 3 };
+const FREE = {
+    accountsAndPeople: 4,
+    autoLog: 30,
+    budgets: 2,
+    currencies: 2,
+    installmentApps: 2,
+    payoffPlans: 2,
+};
 const SAMPLE_BUCKET = { capacity: 1, kind: "token bucket", period: 1, rate: 1, ts: 0, value: 1 } as const;
 const SAMPLE_LIMITS = {
     captures: SAMPLE_BUCKET,
@@ -69,7 +76,7 @@ export function Usage() {
     const { data: referrals, isPending: countingFriends } = useQuery(referralsQuery);
     const now = useSyncExternalStore(subscribeMinute, currentMinute, serverMinute);
     const limits = data ?? SAMPLE_LIMITS;
-    const captures = projectLimit(limits.captures, now);
+    const captures = limits.pro ? null : projectLimit(limits.captures, now);
     const months = earnedThisYear(referrals?.friends ?? [], now);
     const buckets = [
         { bucket: limits.receiptScan, label: text.receipts },
@@ -79,20 +86,19 @@ export function Usage() {
     ];
     const value = (free: number) => (limits.pro ? text.unlimited : String(free));
     const rows: readonly [ReactNode, ReactNode][] = [
-        [text.accounts, value(FREE.accounts)],
+        [text.accounts, value(FREE.accountsAndPeople)],
         [text.budgets, value(FREE.budgets)],
         [text.currencies, limits.pro ? text.everyOne : String(FREE.currencies)],
-        [text.people, value(FREE.people)],
         [text.installmentApps, value(FREE.installmentApps)],
         [text.payoffPlans, value(FREE.payoffPlans)],
         [text.autoLogMonth, value(FREE.autoLog)],
-        [text.capturesMonth, String(captures.capacity)],
         [text.syncBackup, limits.pro ? text.yes : text.no],
     ];
     const resetDay = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
         day: "numeric",
         month: "short",
     });
+    const resetsValue = captures === null || captures.fullAt === null ? text.full : resetDay.format(captures.fullAt);
     return (
         <>
             <SectionHead title={copy.sections.usage} />
@@ -102,20 +108,20 @@ export function Usage() {
                         <Stat
                             label={text.capturesLeft}
                             note={text.capturesKinds}
-                            unit={text.ofCapacity({ count: captures.capacity })}
-                            value={captures.left}
+                            unit={captures === null ? undefined : text.ofCapacity({ count: captures.capacity })}
+                            value={captures === null ? text.unlimited : captures.left}
                         />
                         <Stat
                             label={text.resets}
                             note={
-                                captures.fullAt === null
+                                captures === null || captures.fullAt === null
                                     ? null
                                     : text.inDays({ count: Math.ceil((captures.fullAt - now) / DAY_MS) })
                             }
-                            value={captures.fullAt === null ? text.full : resetDay.format(captures.fullAt)}
+                            value={resetsValue}
                         />
                         <Stat
-                            label={text.autoLog}
+                            label={text.autoLogMonth}
                             note={limits.pro ? text.pro : text.free}
                             value={limits.pro ? text.unlimited : FREE.autoLog}
                         />

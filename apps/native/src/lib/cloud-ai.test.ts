@@ -66,9 +66,9 @@ describe("receiptScanTransport", () => {
     });
 
     it("passes the server's refusal through so the limit wall can show", async () => {
-        reply.mockResolvedValue({ receipt: null, status: "quotaExceeded" });
+        reply.mockResolvedValue({ receipt: null, status: "notEntitled" });
 
-        await expect(scan()).resolves.toStrictEqual({ ok: false, reason: "quotaExceeded" });
+        await expect(scan()).resolves.toStrictEqual({ ok: false, reason: "notEntitled" });
     });
 });
 

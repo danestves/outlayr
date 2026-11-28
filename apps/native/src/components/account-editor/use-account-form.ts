@@ -202,7 +202,13 @@ export function useAccountForm(props: AccountEditorProps) {
                             setFailure(t("accounts.error.saveFailed"));
                         },
                         onSaved: () => {
-                            posthog?.capture("account_saved", { account_kind: input.kind, mode });
+                            if (isPerson(input)) {
+                                if (mode === "create") {
+                                    posthog?.capture("person_saved", { created: true });
+                                }
+                            } else {
+                                posthog?.capture("account_saved", { account_kind: input.kind, mode });
+                            }
                             haptics("success");
                             router.back();
                             if (input.paymentDay !== null && input.statementDay !== null) {

@@ -13,7 +13,6 @@ export const SpeakStatus = Schema.Literals([
     "notConfigured",
     "rateLimited",
     "notEntitled",
-    "quotaExceeded",
     "invalid",
     "providerError",
     /** No words heard; nothing was written to the thread. */

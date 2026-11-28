@@ -2,25 +2,27 @@ import { View } from "react-native";
 
 import { MonoLabel } from "@/components/mono-label";
 import { Text } from "@/components/text";
-import { FREE_AUTOLOG_PER_MONTH, FREE_CURRENCIES, FREE_INSTALLMENT_APPS } from "@/domain/pro-limits";
+import { FREE_ACCOUNTS, FREE_CURRENCIES, FREE_FILLED_PER_MONTH, FREE_INSTALLMENT_APPS } from "@/domain/pro-limits";
 import { useTranslation } from "@/i18n/context";
 
-import type { AlsoRow } from "./top-block";
+import { alsoHeadingFor } from "./top-block";
+import type { AlsoRow, TopBlock } from "./top-block";
 
 const FREE_COUNT = {
-    autolog: FREE_AUTOLOG_PER_MONTH,
+    accounts: FREE_ACCOUNTS,
+    autolog: FREE_FILLED_PER_MONTH,
     currencies: FREE_CURRENCIES,
     installments: FREE_INSTALLMENT_APPS,
     sync: 0,
 } as const satisfies Record<AlsoRow, number>;
 
-const PRO_VALUE = { autolog: "∞", currencies: "∞", installments: "∞", sync: null } as const;
+const UNLIMITED = "\u221E";
 
-export function AlsoRows({ rows }: { rows: readonly AlsoRow[] }) {
+export function AlsoRows({ block, rows }: { block: TopBlock; rows: readonly AlsoRow[] }) {
     const t = useTranslation();
     return (
         <View className="pt-5">
-            <MonoLabel>{t("pro.also")}</MonoLabel>
+            <MonoLabel>{t(alsoHeadingFor(block))}</MonoLabel>
             <View className="border-foreground mt-2 border-t">
                 {rows.map((row) => {
                     const title = t(`pro.also.${row}`);
@@ -36,9 +38,7 @@ export function AlsoRows({ rows }: { rows: readonly AlsoRow[] }) {
                                 <Text className="text-foreground text-subtitle">{title}</Text>
                                 <Text className="text-muted text-footnote">{detail}</Text>
                             </View>
-                            <Text className="text-income text-footnote font-mono">
-                                {PRO_VALUE[row] ?? t("pro.value.on")}
-                            </Text>
+                            <Text className="text-income text-footnote font-mono">{UNLIMITED}</Text>
                         </View>
                     );
                 })}

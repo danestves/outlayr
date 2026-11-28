@@ -97,15 +97,6 @@ const voice = {
             fr: "Impossible de le noter.",
             pt: "Não consegui anotar isso.",
         }),
-        "voice.failed.quotaExceeded": t({
-            en: "The fair-use limit for captures is reached. It resets within 30 days.",
-            de: "Das Fair-Use-Limit für Erfassungen ist erreicht. Es wird innerhalb von 30 Tagen zurückgesetzt.",
-            es: "Llegaste al límite de uso justo de capturas. Se renueva en menos de 30 días.",
-            "es-ES": "Has llegado al límite de uso justo de capturas. Se renueva en menos de 30 días.",
-            fr: "La limite d'utilisation raisonnable des captures est atteinte. Elle se réinitialise sous 30 jours.",
-            pt: "Você atingiu o limite de uso justo de capturas. Ele se renova em até 30 dias.",
-            "pt-PT": "Atingiu o limite de utilização justa de capturas. Renova-se no prazo de 30 dias.",
-        }),
         "voice.failed.rateLimited": t({
             en: "That's a lot of entries at once. Give it a moment.",
             de: "Das sind viele Einträge auf einmal. Gib ihm einen Moment.",

@@ -1,4 +1,4 @@
-import { FREE_CAPTURES, PRO_CAPTURES } from "@outlayr/money/capture-allowance";
+import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
@@ -114,11 +114,11 @@ const home = {
             },
             {
                 answer: t({
-                    en: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 voice or receipt captures every 30 days, 3 accounts, and 2 category budgets. Outlayr Pro raises those limits and adds sync across devices and receipt photo backup.",
-                    de: "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält alle 30 Tage 30 Erfassungen per Sprache oder Beleg, 3 Konten und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
-                    es: "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 capturas de voz o de recibos cada 30 días, 3 cuentas y 2 presupuestos por categoría. Outlayr Pro sube esos límites y agrega la sincronización entre dispositivos y el respaldo de las fotos de tus recibos.",
-                    pt: "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 capturas por voz ou de recibos a cada 30 dias, 3 contas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
-                    fr: "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 captures vocales ou de tickets tous les 30 jours, 3 comptes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
+                    en: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits and adds sync across devices and receipt photo backup.",
+                    de: "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
+                    es: "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites y agrega la sincronización entre dispositivos y el respaldo de las fotos de tus recibos.",
+                    pt: "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
+                    fr: "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
                 }),
                 question: t({
                     en: "Is Outlayr free?",
@@ -178,11 +178,11 @@ const home = {
             },
             {
                 answer: t({
-                    en: "Outlayr reads the store, the date, the total, and every line from a photo of the receipt, then fills in the entry for you to save. Take the photo or pick one from your library. Scanning needs an account or Pro, and each scan counts as one capture.",
-                    de: "Outlayr liest Geschäft, Datum, Summe und jede Zeile aus einem Foto des Belegs und füllt den Eintrag aus, damit du ihn speicherst. Mach das Foto oder wähle eines aus deiner Fotomediathek. Fürs Scannen brauchst du ein Konto oder Pro, und jeder Scan zählt als eine Erfassung.",
-                    es: "Outlayr lee la tienda, la fecha, el total y cada línea de una foto del recibo, y llena el registro para que lo guardes. Toma la foto o elige una de tu galería. Para escanear necesitas una cuenta o Pro, y cada escaneo equivale a una captura.",
-                    pt: "O Outlayr lê o estabelecimento, a data, o total e cada item de uma foto do recibo, e preenche o lançamento para você salvar. Tire a foto ou escolha uma da sua galeria. Para escanear, você precisa de uma conta ou do Pro, e cada escaneamento conta como uma captura.",
-                    fr: "Outlayr lit le commerce, la date, le total et chaque ligne sur une photo du ticket, puis remplit l'opération pour que vous l'enregistriez. Prenez la photo ou choisissez-en une dans votre galerie. Le scan nécessite un compte ou Pro, et chaque scan compte comme une capture.",
+                    en: "Outlayr reads the store, the date, the total, and every line from a photo of the receipt, then fills in the entry for you to save. Take the photo or pick one from your library. Scanning needs an account or Pro, and each scan counts as one of the 30 a month on the free plan.",
+                    de: "Outlayr liest Geschäft, Datum, Summe und jede Zeile aus einem Foto des Belegs und füllt den Eintrag aus, damit du ihn speicherst. Mach das Foto oder wähle eines aus deiner Fotomediathek. Fürs Scannen brauchst du ein Konto oder Pro, und jeder Scan zählt zu den 30 im Monat im Gratis-Plan.",
+                    es: "Outlayr lee la tienda, la fecha, el total y cada línea de una foto del recibo, y llena el registro para que lo guardes. Toma la foto o elige una de tu galería. Para escanear necesitas una cuenta o Pro, y cada escaneo cuenta para las 30 al mes del plan gratis.",
+                    pt: "O Outlayr lê o estabelecimento, a data, o total e cada item de uma foto do recibo, e preenche o lançamento para você salvar. Tire a foto ou escolha uma da sua galeria. Para escanear, você precisa de uma conta ou do Pro, e cada escaneamento conta para as 30 por mês do plano grátis.",
+                    fr: "Outlayr lit le commerce, la date, le total et chaque ligne sur une photo du ticket, puis remplit l'opération pour que vous l'enregistriez. Prenez la photo ou choisissez-en une dans votre galerie. Le scan nécessite un compte ou Pro, et chaque scan compte dans les 30 par mois de la formule gratuite.",
                 }),
                 question: t({
                     en: "How does receipt scanning work?",
@@ -271,17 +271,23 @@ const home = {
             {
                 free: String(FREE_CAPTURES),
                 label: t({
-                    en: "Captures every 30 days",
-                    de: "Erfassungen alle 30 Tage",
-                    es: "Capturas cada 30 días",
-                    pt: "Capturas a cada 30 dias",
-                    fr: "Captures tous les 30 jours",
+                    en: "Bank alerts, voice entries and receipt scans a month",
+                    de: "Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat",
+                    es: "Alertas del banco, notas de voz y recibos al mes",
+                    pt: "Alertas do banco, notas de voz e recibos por mês",
+                    fr: "Alertes bancaires, saisies vocales et scans de tickets par mois",
                 }),
-                pro: String(PRO_CAPTURES),
+                pro: t({ en: "unlimited", de: "unbegrenzt", es: "sin límite", pt: "sem limite", fr: "illimité" }),
             },
             {
-                free: "3",
-                label: t({ en: "Accounts", de: "Konten", es: "Cuentas", pt: "Contas", fr: "Comptes" }),
+                free: "4",
+                label: t({
+                    en: "Accounts and people",
+                    de: "Konten und Personen",
+                    es: "Cuentas y personas",
+                    pt: "Contas e pessoas",
+                    fr: "Comptes et personnes",
+                }),
                 pro: t({ en: "unlimited", de: "unbegrenzt", es: "sin límite", pt: "sem limite", fr: "illimité" }),
             },
             {
@@ -336,11 +342,11 @@ const home = {
         },
         plansCopy: {
             footnote: t({
-                en: "A capture is one voice clip, one receipt photo, or one installment plan import of up to 5 screenshots, and needs an account or Pro. Pro is billed monthly or yearly, or bought once, at the price your app store shows in your country. Bank linking comes with Pro.",
-                de: "Eine Erfassung ist ein Sprachclip, ein Belegfoto oder ein Import von Ratenplänen mit bis zu 5 Screenshots und setzt ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet oder einmalig gekauft, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro.",
-                es: "Una captura es un clip de voz, una foto de un recibo o una importación de planes de cuotas de hasta 5 capturas de pantalla, y requiere una cuenta o Pro. Pro se cobra al mes o al año, o se compra una sola vez, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro.",
-                pt: "Uma captura é um áudio de voz, uma foto de recibo ou uma importação de parcelamentos de até 5 capturas de tela, e exige uma conta ou o Pro. O Pro é cobrado por mês ou por ano, ou comprado uma vez só, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro.",
-                fr: "Une capture correspond à un extrait vocal, une photo de ticket ou un import d’échéanciers d’au plus 5 captures d’écran, et nécessite un compte ou Pro. Pro est facturé au mois ou à l'année, ou acheté en une fois, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro.",
+                en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, or bought once, at the price your app store shows in your country. Bank linking comes with Pro.",
+                de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet oder einmalig gekauft, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro.",
+                es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, o se compra una sola vez, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro.",
+                pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, ou comprado uma vez só, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro.",
+                fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, ou acheté en une fois, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro.",
             }),
             lead: t({
                 en: "The tracker is free. Pro lifts the limits and adds sync.",

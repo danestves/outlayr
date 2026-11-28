@@ -12,7 +12,9 @@ import {
 import type { ImagePickerResult } from "expo-image-picker";
 import { useRef, useState } from "react";
 
+import { countCaptureFill } from "@/data/autolog-cap-core";
 import { localIsoDate } from "@/domain/voice-entry";
+import type { CapturePool } from "@/hooks/use-capture-pool";
 import { trackCapturesWall } from "@/hooks/use-usage-limits";
 import { duringHandoff } from "@/lib/app-handoff";
 import { receiptScanTransport } from "@/lib/cloud-ai";
@@ -36,7 +38,6 @@ export type ScanFailure =
     | "unauthenticated"
     | "rateLimited"
     | "notEntitled"
-    | "quotaExceeded"
     | "provider";
 
 type ScanSource = "camera" | "library";
@@ -72,12 +73,14 @@ interface UseImageScanArgs<Context, Draft> {
     initialPhotos?: readonly ScanPhoto[];
     onReview?: (draft: Draft) => void;
     owner: PickOwner;
+    pool?: CapturePool;
     selectionLimit?: number;
     send: ScanSend<Draft>;
 }
 
 interface UseReceiptScanArgs<Context> {
     context: Context;
+    pool?: CapturePool;
     request: Omit<ScanRequest, "image" | "today">;
     transport?: ReceiptScanFn;
 }
@@ -97,7 +100,6 @@ const FAILURE_FOR = {
     notConfigured: "notConfigured",
     notEntitled: "notEntitled",
     providerError: "provider",
-    quotaExceeded: "quotaExceeded",
     rateLimited: "rateLimited",
     unauthenticated: "unauthenticated",
     unclear: "unclear",
@@ -132,6 +134,7 @@ interface ScanPorts<Context, Draft> {
     isCurrent: (take: number) => boolean;
     latest: () => { context: Context; onReview?: (draft: Draft) => void; send: ScanSend<Draft> };
     owner: PickOwner;
+    pool: CapturePool | undefined;
     scanCommand: ReturnType<typeof timedCaptureCommand<ScanOutcome<Draft>, CloudError>>;
     selectionLimit: number;
     setPhase: (phase: ScanPhase<Context, Draft>) => void;
@@ -143,6 +146,14 @@ const readPhoto = Effect.fn("ReceiptScan.read")(function* readPhoto<Context, Dra
     more: readonly ScanPhoto[],
     take: number
 ) {
+    if (!ports.isCurrent(take)) {
+        return;
+    }
+    if (ports.pool?.full) {
+        ports.setPhase({ kind: "failed", more, photo, reason: "notEntitled" });
+        ports.pool.openPaywall();
+        return;
+    }
     ports.setPhase({ kind: "scanning", more, photo });
     const prepared = yield* Effect.all(
         [photo, ...more].map((each) =>
@@ -181,6 +192,9 @@ const readPhoto = Effect.fn("ReceiptScan.read")(function* readPhoto<Context, Dra
         return;
     }
     if (settled.ok) {
+        if (ports.pool !== undefined) {
+            yield* countCaptureFill(ports.pool.db, today.getTime()).pipe(Effect.catchCause(() => Effect.void));
+        }
         ports.setPhase({ context: sentContext, draft: settled.draft, image: bytes, kind: "review", more, photo });
         ports.latest().onReview?.(settled.draft);
         return;
@@ -242,11 +256,12 @@ const pickPhotoFromLibrary = Effect.fn("ReceiptScan.pickFromLibrary")(function* 
     ports.adopt(result.value, take);
 });
 
-export function useReceiptScan<Context>({ context, request, transport }: UseReceiptScanArgs<Context>) {
+export function useReceiptScan<Context>({ context, pool, request, transport }: UseReceiptScanArgs<Context>) {
     const [api] = useState(() => transport ?? receiptScanTransport());
     return useImageScan<Context, ReceiptDraft>({
         context,
         owner: "receipt-scan",
+        pool,
         send: (image, today) => api({ ...request, image, today }),
     });
 }
@@ -256,6 +271,7 @@ export function useImageScan<Context, Draft>({
     initialPhotos = [],
     onReview,
     owner,
+    pool,
     selectionLimit = 1,
     send,
 }: UseImageScanArgs<Context, Draft>): UseImageScanResult<Context, Draft> {
@@ -302,6 +318,7 @@ export function useImageScan<Context, Draft>({
         isCurrent: (take) => take === takeRef.current,
         latest: () => latest.current,
         owner,
+        pool,
         scanCommand,
         selectionLimit,
         setPhase,

@@ -57,6 +57,7 @@ import type { LiveContext } from "@/domain/voice-live";
 import { overlayLive, sentenceFromLive, sentenceFromResolved, withCorrection } from "@/domain/voice-sentence";
 import type { VoiceSentence } from "@/domain/voice-sentence";
 import { useAiGate } from "@/hooks/use-ai-gate";
+import { useCapturePool } from "@/hooks/use-capture-pool";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { isLimitRefusal, useLimitNotice } from "@/hooks/use-usage-limits";
 import { useVoiceEntry } from "@/hooks/use-voice-entry";
@@ -92,15 +93,12 @@ const FAILURE_KEY = {
     notEntitled: "voice.failed.notEntitled",
     offline: "voice.failed.offline",
     provider: "voice.failed.provider",
-    quotaExceeded: "voice.failed.quotaExceeded",
     rateLimited: "voice.failed.rateLimited",
     silent: "voice.failed.silent",
     timeout: "voice.failed.timeout",
     unauthenticated: "voice.failed.unauthenticated",
     unclear: "voice.failed.unclear",
 } as const satisfies Record<VoiceFailure, string>;
-
-const NO_RETRY_REASONS: ReadonlySet<VoiceFailure> = new Set(["notEntitled", "quotaExceeded"]);
 
 const HANDOFF_HAPTIC: Partial<Record<VoicePhase["kind"], HapticEvent>> = {
     failed: "error",
@@ -454,9 +452,7 @@ function oriActionOf(
                 ? { label: t("voice.action.retry"), onPress: actions.listenAgain }
                 : { label: t("pro.action.see"), onPress: actions.seePro };
         }
-        return NO_RETRY_REASONS.has(phase.reason)
-            ? { label: t(FAILURE_KEY[phase.reason]), onPress: undefined }
-            : { label: t("voice.action.retry"), onPress: actions.listenAgain };
+        return { label: t("voice.action.retry"), onPress: actions.listenAgain };
     }
     return { label: t("voice.mic.finish"), onPress: actions.finish };
 }
@@ -471,9 +467,6 @@ function failedActions(
         return entitled
             ? { primary: { label: t("voice.action.retry"), onPress: handlers.listenAgain }, secondary: null }
             : { primary: { label: t("pro.action.see"), onPress: handlers.seePro }, secondary: null };
-    }
-    if (NO_RETRY_REASONS.has(reason)) {
-        return { primary: null, secondary: null };
     }
     return {
         primary: { label: t("voice.action.retry"), onPress: handlers.listenAgain },
@@ -632,9 +625,11 @@ function VoiceThreadScreen() {
         language,
     };
 
+    const pool = useCapturePool();
     const { cancel, finish, heard, level, listenAgain, partial, phase, spoke, turns } = useVoiceEntry({
         context,
         language: languageSubtag(language),
+        pool,
         request,
     });
     const hint = useVoiceHint();
