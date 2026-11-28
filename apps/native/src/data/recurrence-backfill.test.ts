@@ -217,11 +217,17 @@ describe("startSchedule", () => {
         expect(added.some((row) => startOfDay(row.date).getTime() <= startOfDay(TRACKED_AT).getTime())).toBe(false);
     });
 
-    it("leaves a tombstone and a charge that already recurs untouched", async () => {
+    it("leaves a tombstone, a charge that already recurs, and one synced to a later date untouched", async () => {
         const db = makeDb();
         const deleted = await seedSource(db, {
             date: at(2026, 10, 25),
             deletedAt: TRACKED_AT,
+            onceRecurring: false,
+            recurringType: RECURRING_TYPE.none,
+        });
+        const moved = await seedSource(db, {
+            date: at(2026, 12, 2),
+            id: "moved",
             onceRecurring: false,
             recurringType: RECURRING_TYPE.none,
         });
@@ -237,6 +243,7 @@ describe("startSchedule", () => {
 
         await expect(Effect.runPromise(startSchedule(db, deleted, MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
         await expect(Effect.runPromise(startSchedule(db, "scheduled", MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
+        await expect(Effect.runPromise(startSchedule(db, moved, MONTHLY_ON_25, TRACKED_AT))).resolves.toBe(false);
 
         await expect(everyRow(db)).resolves.toStrictEqual(before);
     });

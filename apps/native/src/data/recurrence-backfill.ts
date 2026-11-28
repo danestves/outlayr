@@ -275,6 +275,10 @@ export const startSchedule = Effect.fn("RecurrenceBackfill.startSchedule")(funct
     if (row == null || row.deletedAt != null || row.onceRecurring || row.recurringType > RECURRING_TYPE.none) {
         return false;
     }
+    // A charge synced to a later date has no successor yet, so handing it over would retire it unscheduled.
+    if (startOfDay(row.date).getTime() > startOfDay(now).getTime()) {
+        return false;
+    }
     const carrier: TransactionRow = {
         ...row,
         onceRecurring: true,
@@ -310,16 +314,22 @@ export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrph
         );
 
         let reinstated = 0;
+        let skipped = 0;
         // Each carrier is reinstated inside its own write transaction on the one SQLite connection, and overlapping
         // transactions on it would interleave.
         for (const carrier of orphaned) {
-            const { handed } = yield* handScheduleForward(db, carrier, now);
+            const { handed, written } = yield* handScheduleForward(db, carrier, now);
             if (handed) {
                 reinstated += 1;
             }
+            if (!written) {
+                skipped += 1;
+            }
         }
 
-        yield* Meta.set(db, "recurrenceRepaired", true);
+        if (skipped === 0) {
+            yield* Meta.set(db, "recurrenceRepaired", true);
+        }
         return reinstated;
     }
 );

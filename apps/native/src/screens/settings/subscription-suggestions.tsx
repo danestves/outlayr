@@ -174,7 +174,15 @@ export function SubscriptionSuggestions({
                                     registry,
                                     trackSubscriptionsCommand,
                                     { db, detections: [suggestion.detection] },
-                                    { onFailure: failure, onSettled: () => settle(key) }
+                                    {
+                                        onFailure: failure,
+                                        onSettled: () => settle(key),
+                                        onSuccess: (untracked) => {
+                                            if (untracked > 0) {
+                                                failure();
+                                            }
+                                        },
+                                    }
                                 );
                             }}
                             showCents={showCents}
