@@ -4,8 +4,10 @@ import { useMemo } from "react";
 import type { CSSProperties } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import type { LedgerCategory } from "@/lib/dashboard-series-ledger";
+import { isCustomKey, rangeKindOf } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
 import { useNumberLocale } from "@/lib/exchange-locale";
 
@@ -102,6 +104,22 @@ export function useRangeTitle() {
         const day = from.slice(0, YEAR_LENGTH) === to.slice(0, YEAR_LENGTH) ? date.day : date.full;
         return copy.rangeLabel({ from: day(from), to: day(to) }).value;
     };
+}
+
+/** The period the page is reading, as the header and the period control both name it. */
+export function usePageTitle() {
+    const { filters, ledger } = useDashboard();
+    const title = usePeriodTitle(ledger.firstDayOfMonth, filters.currentKey);
+    const range = useRangeTitle();
+    return isCustomKey(filters.range.key) ? range(filters.range) : title(filters.period);
+}
+
+/** The heading for the whole range, where `usePageTitle` names only the month a quarter or year ends on. */
+export function usePeriodHeading() {
+    const { filters } = useDashboard();
+    const month = usePageTitle();
+    const range = useRangeTitle();
+    return rangeKindOf(filters.range.key) ? range(filters.range) : month;
 }
 
 export function useMonthYear() {

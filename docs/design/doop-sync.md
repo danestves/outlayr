@@ -16,7 +16,7 @@ Routes are under `apps/app/src/routes/_account/`. `_app.*` routes render inside 
 | Canvas page                 | Page id      | Routes                                                                                                              |
 | --------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Web · Shell                 | `7KupwDA5td` | `_app.tsx` (sidebar, mobile bar, account menu in `components/dashboard/shell/`)                                     |
-| Web · Dashboard             | `HfIDjLuShD` | `_app.index.tsx`                                                                                                    |
+| Web · Dashboard v2 directions | `5RuDErmTZS` | `_app.index.tsx` and the sidebar. Built from "Dashboard v2 · final" `FTP8VW6R-e` (dark) and `Pj6uEkSGUE` (light); directions A, B and C beside them are explorations. |
 | Web · Transactions          | `XO5q1eAfdH` | `_app.transactions.tsx`                                                                                             |
 | Web · Accounts              | `qisCCWc3p7` | `_app.accounts.index`, `_app.accounts.$accountId`, `_app.accounts.net-worth`, `_app.accounts.reorder`               |
 | Web · Insights              | `hlIrwxvsMW` | `_app.insights.tsx`, `.index`, `.breakdown`, `.cash-flow`, `.recap`, `.reports`, `.year`                            |
@@ -142,11 +142,13 @@ The chrome every ledger page shares, from the canvas page `Web · Shell`:
 
 ## Dashboard
 
-From the canvas page `Web · Dashboard`, under `components/dashboard/home`:
+From the canvas page `Web · Dashboard v2 directions`, under `components/dashboard/home`:
+
+- **Layout:** the header (period title, summary line, filter chips, period control, Add entry), the KPI strip, the Spent hero with Every day on its right half, then Transactions beside Budgets and Upcoming. Accounts live in the sidebar (`shell/sidebar-accounts.tsx`), always at today's balance whatever period the page shows.
 
 - **Period:** the top bar's Month, Quarter and Year segments write a `range` search param: `2026-11` for a month, `2026-11/quarter` for the three months ending there, `2026-11/year` for January through it. `filters.range` is what every card reads; `filters.period` stays the month for screens that only know months. Arrows step a quarter by three months and a year by a year.
 - **Ranges per card:** budgets sum each started month's limit and spending (`rangeBudgets`), Every day draws a 7-row grid for a quarter and twelve monthly bars for a year (`everyMonth`).
-- **Setup:** a new ledger shows the setup strip in place of the totals. Only the strip and the card for the current step get a primary button; the cards that fill themselves (Spent of income, Every day) have none.
+- **Setup:** a new ledger shows the setup strip in place of the totals. Only the strip and the card for the current step get a primary button; the cards that fill themselves (the Spent hero, Every day) have none.
 - **Loading:** `home-pending.tsx` draws static `bg-app-fill` blocks in the real layout, with the real labels and column headers.
 - **Empty:** `home/empty.tsx` is the web-app-v2 empty pattern: one icon tile, a title, one line, then the actions. No illustrations.
 

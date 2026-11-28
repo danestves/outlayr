@@ -41,6 +41,10 @@ const SIDE = `${CELL} hidden truncate @2xl:table-cell`;
 const FIGURE = `${CELL} dash-figure whitespace-nowrap @max-sm:overflow-visible`;
 const NAME = `${CELL} max-w-0 @2xl:max-w-none`;
 const SIDE_HEAD = `${HEAD} hidden @2xl:table-cell`;
+// The card fits Date, Merchant, Category and Amount without an Account column until it is this wide.
+const ACCOUNT = `${CELL} hidden truncate @3xl:table-cell`;
+const ACCOUNT_HEAD = `${HEAD} hidden @3xl:table-cell`;
+const DATE = `${SIDE} dash-figure text-muted-foreground whitespace-nowrap`;
 const SECOND_LINE = "dash-figure text-muted-foreground text-app-caption block";
 const ARRIVAL_LINE =
     "dash-figure text-muted-foreground text-app-caption flex justify-end @max-sm:w-0 @max-sm:min-w-full";
@@ -205,14 +209,16 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
                 >
                     <Table.Header className="in-data-[sticky]:bg-card">
                         <Table.Row aria-rowindex={1} className="border-0">
-                            <Table.Head className={`${HEAD} w-full ${showAccount ? "@2xl:w-[33%]" : "@2xl:w-[50%]"}`}>
+                            <Table.Head
+                                className={`${HEAD} w-full ${showAccount ? "@2xl:w-[46%] @3xl:w-[29%]" : "@2xl:w-[46%]"}`}
+                            >
                                 {copy.columns.merchant}
                             </Table.Head>
                             <Table.Head className={`${SIDE_HEAD} w-[19%]`}>{copy.columns.category}</Table.Head>
                             {showAccount ? (
-                                <Table.Head className={`${SIDE_HEAD} w-[17%]`}>{copy.columns.account}</Table.Head>
+                                <Table.Head className={`${ACCOUNT_HEAD} w-[17%]`}>{copy.columns.account}</Table.Head>
                             ) : null}
-                            <Table.Head className={`${SIDE_HEAD} w-[10%]`}>{copy.columns.date}</Table.Head>
+                            <Table.Head className={`${SIDE_HEAD} w-[14%]`}>{copy.columns.date}</Table.Head>
                             <Table.Head align="end" className={`${HEAD} w-px @2xl:w-[21%]`}>
                                 {copy.columns.amount}
                             </Table.Head>
@@ -267,11 +273,9 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
                                             {copy.transfer}
                                         </Table.Cell>
                                         {showAccount ? (
-                                            <Table.Cell aria-label={copy.columns.account.value} className={SIDE} />
+                                            <Table.Cell aria-label={copy.columns.account.value} className={ACCOUNT} />
                                         ) : null}
-                                        <Table.Cell className={`${SIDE} dash-figure text-muted-foreground`}>
-                                            {day}
-                                        </Table.Cell>
+                                        <Table.Cell className={DATE}>{day}</Table.Cell>
                                         <Table.Cell align="end" className={`${FIGURE} text-muted-foreground`}>
                                             {money(figure.amount, ledger.currency)}
                                             {line}
@@ -332,13 +336,11 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
                                         )}
                                     </Table.Cell>
                                     {showAccount ? (
-                                        <Table.Cell className={`${SIDE} text-muted-foreground`}>
+                                        <Table.Cell className={`${ACCOUNT} text-muted-foreground`}>
                                             {row.accountId ? accountName(row.accountId) : copy.noAccount}
                                         </Table.Cell>
                                     ) : null}
-                                    <Table.Cell className={`${SIDE} dash-figure text-muted-foreground`}>
-                                        {day}
-                                    </Table.Cell>
+                                    <Table.Cell className={DATE}>{day}</Table.Cell>
                                     <Table.Cell
                                         align="end"
                                         className={`${FIGURE} ${row.income ? "text-app-income" : ""}`}

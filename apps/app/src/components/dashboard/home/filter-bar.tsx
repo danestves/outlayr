@@ -20,7 +20,7 @@ import { useIntlayer } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import type { Dashboard } from "@/components/dashboard/shell/dashboard";
 import { toggledAccounts } from "@/components/dashboard/shell/filters";
-import { CHIP, TopBar } from "@/components/dashboard/shell/top-bar";
+import { CHIP } from "@/components/dashboard/shell/top-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
@@ -28,7 +28,6 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { useCategoryName } from "./format";
 import { accountBalances, categoryChoices } from "./model";
-import type { SetupState } from "./model";
 
 type LiveAccount = Dashboard["ledger"]["books"]["accounts"][number];
 
@@ -66,6 +65,7 @@ function CheckRow({ children, figure, on, onToggle }: CheckRowProps) {
 
 interface FilterMenuProps {
     children: (matches: (name: string) => boolean) => ReactNode;
+    compact?: boolean;
     count: number;
     icon: IconSvgElement;
     label: ReactNode;
@@ -74,7 +74,16 @@ interface FilterMenuProps {
     width: string;
 }
 
-export function FilterMenu({ children, count, icon, label, onClear, searchLabel, width }: FilterMenuProps) {
+export function FilterMenu({
+    children,
+    compact = false,
+    count,
+    icon,
+    label,
+    onClear,
+    searchLabel,
+    width,
+}: FilterMenuProps) {
     const { filters: copy } = useIntlayer("dashboard");
     const [query, setQuery] = useState("");
     const needle = query.trim().toLocaleLowerCase();
@@ -126,10 +135,10 @@ export function FilterMenu({ children, count, icon, label, onClear, searchLabel,
                 <Menu.Trigger
                     render={
                         <Chip
-                            className={`${CHIP} max-lg:hidden ${NO_CHECK}`}
+                            className={`${CHIP} max-lg:hidden ${NO_CHECK} ${compact ? "text-muted-foreground" : ""}`}
                             data-pressed={count > 0 ? "" : undefined}
                             pressed={count > 0}
-                            size="lg"
+                            size={compact ? "sm" : "lg"}
                         />
                     }
                 >
@@ -150,7 +159,13 @@ export function FilterMenu({ children, count, icon, label, onClear, searchLabel,
             </Menu>
             <Sheet onOpenChange={forget}>
                 <Sheet.Trigger
-                    render={<Chip className={`${CHIP} lg:hidden ${NO_CHECK}`} pressed={count > 0} size="lg" />}
+                    render={
+                        <Chip
+                            className={`${CHIP} lg:hidden ${NO_CHECK} ${compact ? "text-muted-foreground" : ""}`}
+                            pressed={count > 0}
+                            size={compact ? "sm" : "lg"}
+                        />
+                    }
                 >
                     {chip}
                 </Sheet.Trigger>
@@ -210,7 +225,7 @@ function AccountRows({
     );
 }
 
-export function AccountMenu({ quiet }: { quiet: boolean }) {
+export function AccountMenu({ compact = false, quiet }: { compact?: boolean; quiet: boolean }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const accounts = useMemo(() => openAccounts(ledger.books), [ledger.books]);
@@ -219,6 +234,7 @@ export function AccountMenu({ quiet }: { quiet: boolean }) {
     }
     return (
         <FilterMenu
+            compact={compact}
             count={filters.accounts.length}
             icon={CreditCardIcon}
             label={copy.accountsChip}
@@ -277,7 +293,7 @@ function CategoryRows({
     );
 }
 
-export function CategoryMenu() {
+export function CategoryMenu({ compact = false }: { compact?: boolean }) {
     const { filters, ledger, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const categoryName = useCategoryName();
@@ -308,6 +324,7 @@ export function CategoryMenu() {
     };
     return (
         <FilterMenu
+            compact={compact}
             count={filters.categories.length}
             icon={Tag01Icon}
             label={copy.categoryChip}
@@ -328,26 +345,5 @@ export function CategoryMenu() {
                 );
             }}
         </FilterMenu>
-    );
-}
-
-export function FilterBar({
-    categories = true,
-    quiet,
-    setup,
-}: {
-    categories?: boolean;
-    quiet: boolean;
-    setup: SetupState | null;
-}) {
-    return (
-        <TopBar>
-            {setup ? null : (
-                <>
-                    <AccountMenu quiet={quiet} />
-                    {categories ? <CategoryMenu /> : null}
-                </>
-            )}
-        </TopBar>
     );
 }
