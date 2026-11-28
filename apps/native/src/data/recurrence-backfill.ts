@@ -222,9 +222,19 @@ export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleFor
     now: Date
 ) {
     const successor = yield* scheduleSuccessor(db, carrier, now);
-    yield* transaction(
+    const written = yield* transaction(
         db,
         Effect.gen(function* write() {
+            // The write waits in the queue, so a sync that touched the row meanwhile makes this snapshot stale.
+            const [current] = yield* query("handover", () =>
+                db
+                    .select({ updatedAt: transactions.updatedAt })
+                    .from(transactions)
+                    .where(eq(transactions.id, carrier.id))
+            );
+            if (current?.updatedAt.getTime() !== carrier.updatedAt.getTime()) {
+                return false;
+            }
             if (successor != null) {
                 yield* insertOccurrences(db, carrier.id, [successor], now);
             }
@@ -244,10 +254,11 @@ export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleFor
                     })
                     .where(eq(transactions.id, carrier.id))
             );
+            return true;
         }),
         failedAt("handover")
     );
-    return successor != null;
+    return { handed: written && successor != null, written };
 });
 
 /**
@@ -273,8 +284,8 @@ export const startSchedule = Effect.fn("RecurrenceBackfill.startSchedule")(funct
         recurringType: schedule.type,
         reminderLeadDays: schedule.leadDays,
     };
-    yield* handScheduleForward(db, carrier, now);
-    return true;
+    const { written } = yield* handScheduleForward(db, carrier, now);
+    return written;
 });
 
 // One-shot repair for carriers soft-deleted before the delete handover existed; the tombstone still holds the
@@ -302,7 +313,7 @@ export const repairOrphanedRecurrence = Effect.fn("RecurrenceBackfill.repairOrph
         // Each carrier is reinstated inside its own write transaction on the one SQLite connection, and overlapping
         // transactions on it would interleave.
         for (const carrier of orphaned) {
-            const handed = yield* handScheduleForward(db, carrier, now);
+            const { handed } = yield* handScheduleForward(db, carrier, now);
             if (handed) {
                 reinstated += 1;
             }
