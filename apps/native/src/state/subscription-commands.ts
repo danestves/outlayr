@@ -4,8 +4,7 @@ import * as Effect from "effect/Effect";
 
 import { Meta } from "@/data/app-meta-core";
 import { captureEntrySaved } from "@/data/entry-filed-core";
-import { handScheduleForward } from "@/data/recurrence-backfill";
-import { getTransactionById, transactionsRepo } from "@/data/transactions-core";
+import { startSchedule } from "@/data/recurrence-backfill";
 import type { Database } from "@/db/client";
 import { syncSubscriptionReminders } from "@/lib/subscription-reminder-sync";
 
@@ -20,7 +19,7 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
     }
     const now = yield* DateTime.nowAsDate;
     for (const detection of input.detections) {
-        const started = yield* transactionsRepo.startRecurring(
+        const started = yield* startSchedule(
             input.db,
             detection.latestId,
             {
@@ -32,11 +31,9 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
             },
             now
         );
-        const carrier = started ? getTransactionById(input.db, detection.latestId) : null;
-        if (carrier == null) {
+        if (!started) {
             continue;
         }
-        yield* handScheduleForward(input.db, carrier, now);
         captureEntrySaved({
             inApp: { has_split: false, is_subscription: true },
             income: false,

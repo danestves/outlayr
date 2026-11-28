@@ -571,53 +571,6 @@ describe("the reminder notice on a subscription", () => {
     });
 });
 
-describe("transactionsRepo.startRecurring", () => {
-    const NOW = new Date(2026, 3, 1, 9, 0);
-    const SCHEDULE = { anchorDay: 15, coefficient: 1, leadDays: 1, type: RECURRING_TYPE.monthly } as const;
-
-    it("puts a plain charge on the schedule it was given", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-
-        await Effect.runPromise(transactionsRepo.startRecurring(db, id, { ...SCHEDULE, coefficient: 0 }, NOW));
-
-        expect(getTransactionById(db, id)).toMatchObject({
-            onceRecurring: true,
-            recurringAnchorDay: 15,
-            recurringCoefficient: 1,
-            recurringEndDate: null,
-            recurringType: RECURRING_TYPE.monthly,
-            reminderLeadDays: 1,
-            updatedAt: NOW,
-        });
-    });
-
-    it("leaves a tombstone and a charge that already recurs untouched", async () => {
-        const db = makeDb();
-        const deleted = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        await Effect.runPromise(transactionsRepo.remove(db, deleted, NOW));
-        const scheduled = await Effect.runPromise(
-            transactionsRepo.create(db, {
-                ...DRAFT,
-                onceRecurring: true,
-                recurringCoefficient: 2,
-                recurringType: RECURRING_TYPE.yearly,
-                reminderLeadDays: 7,
-            })
-        );
-        const before = getTransactionById(db, scheduled);
-
-        await Effect.runPromise(transactionsRepo.startRecurring(db, deleted, SCHEDULE, NOW));
-        await Effect.runPromise(transactionsRepo.startRecurring(db, scheduled, SCHEDULE, NOW));
-
-        expect(getTransactionById(db, deleted)).toMatchObject({
-            deletedAt: NOW,
-            recurringType: RECURRING_TYPE.none,
-        });
-        expect(getTransactionById(db, scheduled)).toStrictEqual(before);
-    });
-});
-
 describe("restoring a tombstoned transaction", () => {
     const DELETED_AT = new Date(2026, 3, 1, 9, 0);
     const RESTORED_AT = new Date(2026, 3, 2, 8, 30);

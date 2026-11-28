@@ -1007,6 +1007,14 @@ const settings = {
             pt: "{cadence} no dia {day} · {count} cobranças",
             "pt-PT": "{cadence} no dia {day} · {count} cobranças",
         }),
+        "settings.suggestions.monthlyEnd": t({
+            en: "{cadence} at the end of the month · {count} charges",
+            de: "{cadence} am Monatsende · {count} Abbuchungen",
+            es: "{cadence} a fin de mes · {count} cargos",
+            fr: "{cadence} à la fin du mois · {count} prélèvements",
+            pt: "{cadence} no fim do mês · {count} cobranças",
+            "pt-PT": "{cadence} no fim do mês · {count} cobranças",
+        }),
         "settings.suggestions.title": t({
             en: "Looks recurring",
             de: "Sieht wiederkehrend aus",

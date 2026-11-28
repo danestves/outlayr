@@ -42,8 +42,12 @@ function suggestionLine(
     const count = detection.chargeCount;
     let text: string;
     if (detection.recurringType === RECURRING_TYPE.monthly) {
-        const day = ordinalDay(detection.anchorDay ?? detection.nextDate.getDate(), language);
-        text = t("settings.suggestions.monthly", { cadence, count, day });
+        if (detection.anchorDay === 31) {
+            text = t("settings.suggestions.monthlyEnd", { cadence, count });
+        } else {
+            const day = ordinalDay(detection.anchorDay ?? detection.nextDate.getDate(), language);
+            text = t("settings.suggestions.monthly", { cadence, count, day });
+        }
     } else if (detection.recurringType === RECURRING_TYPE.yearly) {
         const date = formatSentenceDate(detection.nextDate, language);
         text = t("settings.suggestions.yearly", { cadence, count, date });

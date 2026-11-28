@@ -212,8 +212,9 @@ export const scheduleSuccessor = Effect.fn("RecurrenceBackfill.scheduleSuccessor
 });
 
 /**
- * Moves a carrier's schedule onto its first charge after today and retires it. Unlike the backfill this never writes a
- * charge that is already due, and the future row exists at once for the bank matcher to link the real charge to.
+ * Moves a carrier's schedule onto its first charge after today, writes the carrier's own schedule fields, and retires
+ * it. Unlike the backfill this never writes a charge that is already due, and the future row exists at once for the
+ * bank matcher to link the real charge to.
  */
 export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleForward")(function* handScheduleForward(
     db: Database,
@@ -227,10 +228,16 @@ export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleFor
             if (successor != null) {
                 yield* insertOccurrences(db, carrier.id, [successor], now);
             }
+            // Before the update, which moves `updatedAt` out from under a candidate stamp.
+            yield* refreshLogoCandidate(db, carrier.id, now.getTime());
             yield* query("handover", () =>
                 db
                     .update(transactions)
                     .set({
+                        onceRecurring: carrier.onceRecurring,
+                        recurringAnchorDay: carrier.recurringAnchorDay,
+                        recurringCoefficient: carrier.recurringCoefficient,
+                        recurringEndDate: carrier.recurringEndDate,
                         recurringType: RECURRING_TYPE.none,
                         reminderLeadDays: null,
                         updatedAt: now,
@@ -241,6 +248,33 @@ export const handScheduleForward = Effect.fn("RecurrenceBackfill.handScheduleFor
         failedAt("handover")
     );
     return successor != null;
+});
+
+/**
+ * Puts a charge already in the ledger on a schedule and hands it to its next charge in one write, so a crash cannot
+ * leave a past-dated carrier the next sweep back-charges. Tombstones and live schedules are left alone.
+ */
+export const startSchedule = Effect.fn("RecurrenceBackfill.startSchedule")(function* startSchedule(
+    db: Database,
+    id: string,
+    schedule: { anchorDay: number | null; coefficient: number; leadDays: number; type: number },
+    now: Date
+) {
+    const row = yield* loadSource(db, id);
+    if (row == null || row.deletedAt != null || row.onceRecurring || row.recurringType > RECURRING_TYPE.none) {
+        return false;
+    }
+    const carrier: TransactionRow = {
+        ...row,
+        onceRecurring: true,
+        recurringAnchorDay: schedule.anchorDay,
+        recurringCoefficient: schedule.coefficient,
+        recurringEndDate: null,
+        recurringType: schedule.type,
+        reminderLeadDays: schedule.leadDays,
+    };
+    yield* handScheduleForward(db, carrier, now);
+    return true;
 });
 
 // One-shot repair for carriers soft-deleted before the delete handover existed; the tombstone still holds the

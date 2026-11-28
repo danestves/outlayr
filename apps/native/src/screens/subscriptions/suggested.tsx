@@ -1,4 +1,4 @@
-import { useNavigation, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
@@ -43,7 +43,6 @@ function suggestionDetail(
 export function SuggestedSubscriptions() {
     const db = useDatabase();
     const router = useRouter();
-    const navigation = useNavigation();
     const t = useTranslation();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
@@ -54,19 +53,15 @@ export function SuggestedSubscriptions() {
     // Unchecked keys, not checked ones, so a suggestion that syncs in while the sheet is open starts selected.
     const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
     const [tracking, setTracking] = useState(false);
+    const [done, setDone] = useState(false);
 
     const track = useAtomAction(trackSubscriptionsCommand, {
         onFailure: () => notifyFailure({ body: t("subscriptions.failedBody"), title: t("subscriptions.failedTitle") }),
         onSettled: () => setTracking(false),
-        // A swipe the user made while tracking ran already left this sheet.
-        onSuccess: () => {
-            if (navigation.isFocused()) {
-                router.back();
-            }
-        },
+        onSuccess: () => setDone(true),
     });
 
-    useLeaveWhenGone(!tracking && suggestions.length === 0, () => router.back());
+    useLeaveWhenGone(done || (!tracking && suggestions.length === 0), () => router.back());
 
     const chosen = suggestions.filter(({ detection }) => !skipped.has(detection.key));
 
