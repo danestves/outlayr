@@ -19,6 +19,7 @@ import { cn } from "@/components/tw";
 import { WIDGET_SIZE } from "@/components/widget-card";
 import type { Account } from "@/data/accounts-core";
 import { DUE_WINDOW_DAYS } from "@/data/debts-due";
+import type { SubscriptionSuggestion } from "@/data/subscription-suggestions";
 import type { TransactionWithCategory } from "@/data/transactions";
 import { formatSignedAmount } from "@/domain/account-display";
 import { formatDueDay } from "@/domain/dates";
@@ -204,6 +205,42 @@ function UpcomingCard({ rows, currency, rates, nowMs, showCents, onOpen, width }
     );
 }
 
+interface RepeatingCardProps {
+    onOpen: () => void;
+    suggestions: readonly SubscriptionSuggestion[];
+    width: number;
+}
+
+function RepeatingCard({ suggestions, onOpen, width }: RepeatingCardProps) {
+    const t = useTranslation();
+    const title = t("log.shelf.repeatingTitle");
+    const unit = t("log.shelf.repeating", { count: suggestions.length });
+    const chips = suggestions.slice(0, CHIPS_SHOWN).map(({ detection, row }) => {
+        const identity = resolveTransactionIdentity(row);
+        return {
+            color: identity.color,
+            emoji: identity.emoji,
+            icon: identity.icon,
+            id: detection.key,
+            imageUri: row.imageUri,
+        };
+    });
+
+    return (
+        <ShelfCard
+            accessibilityHint={t("log.shelf.repeatingHint")}
+            accessibilityLabel={`${title}, ${unit}`}
+            chips={chips}
+            figure={String(suggestions.length)}
+            more={suggestions.length - CHIPS_SHOWN}
+            onPress={onOpen}
+            title={title}
+            unit={unit}
+            width={width}
+        />
+    );
+}
+
 interface AccountsCardProps {
     accounts: readonly Account[];
     currency: string;
@@ -349,10 +386,12 @@ interface LogShelfProps {
     nowMs: number;
     onOpenAccounts: () => void;
     onOpenDebts: () => void;
+    onOpenSubscriptions: () => void;
     onOpenUpcoming: () => void;
     overview: AccountsOverview | null;
     rates: RateTable;
     showCents: boolean;
+    subscriptions: readonly SubscriptionSuggestion[];
     upcoming: readonly TransactionWithCategory[];
 }
 
@@ -365,9 +404,11 @@ export function LogShelf({
     rates,
     showCents,
     nowMs,
+    subscriptions,
     onOpenUpcoming,
     onOpenAccounts,
     onOpenDebts,
+    onOpenSubscriptions,
 }: LogShelfProps) {
     const stacked = useAccessibilityTextSize();
     const { width: screen } = useWindowDimensions();
@@ -381,6 +422,9 @@ export function LogShelf({
 
     const cards = (
         <>
+            {subscriptions.length > 0 ? (
+                <RepeatingCard onOpen={onOpenSubscriptions} suggestions={subscriptions} width={width} />
+            ) : null}
             <AccountsCard
                 accounts={accounts}
                 currency={currency}

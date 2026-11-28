@@ -119,6 +119,7 @@ const BOOKKEEPING = defineMeta({
     csvImport: { default: null, schema: Schema.fromJsonString(FileImportRecord), scope: "device" },
     // `bootstrap` seeds `currency` unconditionally, so only this tells a chosen code from the default.
     currencyChosen: { default: false, schema: BoolText, scope: "synced" },
+    dismissedSubscriptions: { elements: Schema.String, scope: "synced" },
     exitOfferSeen: { default: false, schema: BoolText, scope: "device" },
     notificationDebts: { elements: NotificationDebt, scope: "device" },
     enrichmentOutbox: { elements: Schema.String, scope: "device" },

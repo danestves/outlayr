@@ -30,6 +30,7 @@ import {
 } from "@/data/log-totals";
 import type { LogPeriod } from "@/data/log-totals";
 import { useReviewQueue } from "@/data/review-queue";
+import { useSubscriptionSuggestions } from "@/data/subscription-suggestions";
 import { useLoggedTransactions } from "@/data/transactions";
 import type { TransactionWithCategory } from "@/data/transactions";
 import { LOG_PAGE_DAYS } from "@/data/transactions-core";
@@ -250,6 +251,7 @@ export function Log() {
     // The section renders only under its own filter or the all view's setting, so the scan waits for either.
     const showUpcomingSection = filter === "upcoming" || (listFilter === "all" && showUpcoming);
     const upcoming = useUpcomingTransactions(db, nowMs, showUpcomingSoon, showUpcomingSection);
+    const subscriptions = useSubscriptionSuggestions(db, nowMs);
     const insights = useLogInsights(db, nowMs, period, firstWeekday, currency, rates);
     const previousInsights = usePreviousLogInsights(db, nowMs, period, firstWeekday, currency, rates);
     const mainBudget = useCurrentMainBudget(db, nowMs, period === "month");
@@ -477,7 +479,9 @@ export function Log() {
                                 rates={rates}
                                 showCents={showCents}
                                 nowMs={nowMs}
+                                subscriptions={subscriptions}
                                 onOpenUpcoming={() => router.push("/settings/upcoming")}
+                                onOpenSubscriptions={() => router.push("/subscriptions/suggested")}
                                 onOpenAccounts={() => router.navigate(BALANCES_ACCOUNTS)}
                                 onOpenDebts={() => router.navigate(BALANCES_ACCOUNTS)}
                             />

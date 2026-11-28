@@ -197,6 +197,7 @@ const TransactionsOperation = Schema.Literals([
     "remove",
     "restore",
     "row",
+    "startRecurring",
     "stopRecurring",
     "update",
 ]);
@@ -441,6 +442,43 @@ export const transactionsRepo = {
                 });
             }),
             failedAt("restore")
+        );
+    }),
+
+    /**
+     * Puts a charge already in the ledger on a schedule, as the form would: the row carries it until the back-fill
+     * hands it to the next occurrence. Tombstones and live schedules are left alone, so tracking twice is a no-op.
+     */
+    startRecurring: Effect.fn("Transactions.startRecurring")(function* startRecurring(
+        db: Database,
+        id: string,
+        schedule: { anchorDay: number | null; coefficient: number; leadDays: number; type: number },
+        now: Date = new Date()
+    ) {
+        yield* transaction(
+            db,
+            Effect.gen(function* write() {
+                const previous = yield* read("startRecurring", () => getTransactionById(db, id));
+                if (previous == null || previous.deletedAt != null || previous.recurringType > RECURRING_TYPE.none) {
+                    return;
+                }
+                yield* refreshLogoCandidate(db, id, now.getTime());
+                yield* query("startRecurring", () =>
+                    db
+                        .update(transactions)
+                        .set({
+                            onceRecurring: true,
+                            recurringAnchorDay: schedule.anchorDay,
+                            recurringCoefficient: Math.max(1, schedule.coefficient),
+                            recurringEndDate: null,
+                            recurringType: schedule.type,
+                            reminderLeadDays: schedule.leadDays,
+                            updatedAt: now,
+                        })
+                        .where(eq(transactions.id, id))
+                );
+            }),
+            failedAt("startRecurring")
         );
     }),
 
