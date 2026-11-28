@@ -3,11 +3,28 @@ import type { ElementNode } from "@mdream/js";
 import { clean } from "@mdream/js/clean";
 import { negotiateContent } from "@mdream/js/negotiate";
 import { createPlugin, filterPlugin, frontmatterPlugin, isolateMainPlugin } from "@mdream/js/plugins";
+import { isPublished, pageUrl } from "@outlayr/shared/i18n";
+import type { Locale } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import { defaultLocale, localeDetector, locales } from "intlayer";
+
+import llms from "../public/llms.txt?raw";
+import {
+    SEARCH_PATH,
+    buildIndex,
+    formatResults,
+    queryTerms,
+    search,
+    splitSections,
+    withAgentFrontMatter,
+} from "./lib/agent-search";
+import type { SearchIndex } from "./lib/agent-search";
+import { sitePages } from "./lib/site-pages";
 
 const HIDDEN = [
     "aside",
@@ -141,12 +158,12 @@ function bylineFields(html: string) {
     return fields;
 }
 
-function toMarkdown(html: string): string {
+function toMarkdown(html: string, onExtract?: (frontmatter: Record<string, string>) => void): string {
     return htmlToMarkdown(flattenDefinitions(html), {
         clean: clean(),
         origin: SITE_URL,
         plugins: [
-            frontmatterPlugin({ additionalFields: bylineFields(html) }),
+            frontmatterPlugin({ additionalFields: bylineFields(html), onExtract }),
             isolateMainPlugin(),
             filterPlugin({ exclude: HIDDEN }),
             layoutGaps,
@@ -155,8 +172,110 @@ function toMarkdown(html: string): string {
 }
 
 type ServerEntryFetch = typeof handler.fetch;
+type FetchOptions = Parameters<ServerEntryFetch>[1];
 
-const respond = Effect.fn("Server.respond")(function* respond(request: Request, opts: Parameters<ServerEntryFetch>[1]) {
+const FRONT_MATTER = /^---\n[\s\S]*?\n---\n+/u;
+const PAGE_HEADING = /^# +(.+)$/mu;
+const SEARCH_LIMIT = 10;
+const SEARCH_RENDERS = 4;
+const INDEX_TTL = "1 hour";
+
+const pageSections = Effect.fn("Server.pageSections")(function* pageSections(url: string, opts: FetchOptions) {
+    const response = yield* Effect.promise(async () =>
+        handler.fetch(new Request(url, { headers: { accept: "text/html" } }), opts)
+    );
+    if (!response.ok || !response.headers.get("content-type")?.startsWith("text/html")) {
+        return [];
+    }
+    const html = yield* Effect.promise(() => response.text());
+    let title = "";
+    const body = toMarkdown(html, (frontmatter) => {
+        title = frontmatter.title ?? "";
+    }).replace(FRONT_MATTER, "");
+    return splitSections(url, PAGE_HEADING.exec(body)?.[1]?.trim() ?? title, body);
+});
+
+const buildLocaleIndex = Effect.fn("Server.buildLocaleIndex")(function* buildLocaleIndex(
+    locale: Locale,
+    opts: FetchOptions
+) {
+    const paths = sitePages().flatMap(([path]) => (isPublished(path, locale) ? [path] : []));
+    const pages = yield* Effect.all(
+        paths.map((path) => pageSections(pageUrl(path, locale), opts)),
+        { concurrency: SEARCH_RENDERS }
+    );
+    const facts = locale === defaultLocale ? splitSections(`${SITE_URL}/llms.txt`, "Outlayr", llms) : [];
+    return buildIndex([...facts, ...pages.flat()]);
+});
+
+const indexes = new Map<Locale, Effect.Effect<SearchIndex>>();
+
+// Rebuilt hourly because the rate tools render live quotes; everything else only changes with a deploy.
+const localeIndex = Effect.fn("Server.localeIndex")(function* localeIndex(locale: Locale, opts: FetchOptions) {
+    const cached = indexes.get(locale);
+    if (cached) {
+        return yield* cached;
+    }
+    const index = yield* Effect.cachedWithTTL(buildLocaleIndex(locale, opts), (exit) =>
+        Exit.isSuccess(exit) ? INDEX_TTL : 0
+    );
+    indexes.set(locale, index);
+    return yield* index;
+});
+
+const QueryBody = Schema.fromJsonString(Schema.Struct({ q: Schema.String }));
+const decodeQueryBody = Schema.decodeUnknownOption(QueryBody);
+const MARKDOWN = "text/markdown; charset=utf-8";
+const ACCEPT_QUERY = "text/plain, application/json";
+
+const readQuery = Effect.fn("Server.readQuery")(function* readQuery(request: Request) {
+    if (request.method !== "QUERY") {
+        return new URL(request.url).searchParams.get("q") ?? "";
+    }
+    const body = yield* Effect.promise(() => request.text());
+    if (!request.headers.get("content-type")?.startsWith("application/json")) {
+        return body;
+    }
+    return Option.match(decodeQueryBody(body), { onNone: () => "", onSome: ({ q }) => q });
+});
+
+const answerSearch = Effect.fn("Server.answerSearch")(function* answerSearch(request: Request, opts: FetchOptions) {
+    if (!["GET", "HEAD", "QUERY"].includes(request.method)) {
+        return new Response("Use GET with ?q=, or QUERY with the search text as the body.\n", {
+            headers: { allow: "GET, HEAD, QUERY", "accept-query": ACCEPT_QUERY },
+            status: 405,
+        });
+    }
+    const query = (yield* readQuery(request)).trim();
+    if (queryTerms(query).length === 0) {
+        return new Response(`Pass the search text in q, as in ${SITE_URL}${SEARCH_PATH}?q=budget\n`, {
+            headers: { "accept-query": ACCEPT_QUERY, "content-type": "text/plain; charset=utf-8" },
+            status: 400,
+        });
+    }
+    const pages = sitePages();
+    const locale = localeDetector(
+        { "accept-language": request.headers.get("accept-language") ?? undefined },
+        locales.filter((candidate) => pages.some(([path]) => isPublished(path, candidate))),
+        defaultLocale
+    );
+    const index = yield* localeIndex(locale, opts);
+    return new Response(formatResults(query, search(index, query, SEARCH_LIMIT)), {
+        headers: {
+            "accept-query": ACCEPT_QUERY,
+            "access-control-allow-origin": "*",
+            "cache-control": "private, max-age=3600",
+            "content-language": locale,
+            "content-type": MARKDOWN,
+            vary: "Accept-Language",
+        },
+    });
+});
+
+const respond = Effect.fn("Server.respond")(function* respond(request: Request, opts: FetchOptions) {
+    if (new URL(request.url).pathname === SEARCH_PATH) {
+        return yield* answerSearch(request, opts);
+    }
     const wanted = negotiateContent(request.headers.get("accept") ?? undefined);
     const bodiless = request.method === "GET" || request.method === "HEAD";
     if (wanted !== "markdown" || !bodiless) {
@@ -180,11 +299,11 @@ const respond = Effect.fn("Server.respond")(function* respond(request: Request, 
         return response;
     }
     const headers = new Headers(response.headers);
-    headers.set("content-type", "text/markdown; charset=utf-8");
+    headers.set("content-type", MARKDOWN);
     headers.delete("content-length");
     headers.append("vary", "Accept");
     const html = yield* Effect.promise(() => response.text());
-    return new Response(toMarkdown(html), { headers, status: response.status });
+    return new Response(withAgentFrontMatter(toMarkdown(html)), { headers, status: response.status });
 });
 
 export default createServerEntry({

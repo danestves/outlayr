@@ -9,6 +9,7 @@ const catalog = {
                 { href: `${SITE_URL}/openapi.json`, type: "application/json" },
                 { href: `${SITE_URL}/mcp`, type: "application/json" },
                 { href: `${LEDGER_MCP_ORIGIN}/mcp`, type: "application/json" },
+                { href: `${SITE_URL}/.well-known/search`, type: "text/markdown" },
             ],
             "service-desc": [{ href: `${SITE_URL}/openapi.json`, type: "application/json" }],
             "service-doc": [{ href: `${SITE_URL}/llms.txt`, type: "text/plain" }],
