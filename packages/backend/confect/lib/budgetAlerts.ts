@@ -155,9 +155,13 @@ const amountText = (value: number, tag: string, currency: string) => {
 const daysLeft = (to: string, today: string) =>
     Math.max(1, Math.round((Date.parse(to) - Date.parse(today)) / DAY_MS) + 1);
 
+// Integer minor units: 0.36 * 5 is not exactly 0.45 * 4 as a double, so the threshold and the shown percent agree.
+const toMinor = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
+
 export function budgetAlertText(alert: BudgetAlertPush, language: string, hideAmounts: boolean) {
     const { copy, tag } = copyFor(language);
-    const pct = alert.effectiveLimit > 0 ? Math.floor((alert.spent / alert.effectiveLimit) * 100) : 100;
+    const limitMinor = toMinor(alert.effectiveLimit, alert.currency);
+    const pct = limitMinor > 0 ? Math.floor((toMinor(alert.spent, alert.currency) * 100) / limitMinor) : 100;
     const amounts = {
         limit: amountText(alert.effectiveLimit, tag, alert.currency),
         spent: amountText(alert.spent, tag, alert.currency),
@@ -198,10 +202,8 @@ export function alertLevelFor(spent: number, effectiveLimit: number, currency: s
     if (effectiveLimit <= 0) {
         return spent > 0 ? 100 : 0;
     }
-    // Compare integer minor units: 0.36 * 5 is not exactly 0.45 * 4 as a double.
-    const scale = 10 ** decimalsFor(currency);
-    const spentMinor = Math.round(spent * scale);
-    const limitMinor = Math.round(effectiveLimit * scale);
+    const spentMinor = toMinor(spent, currency);
+    const limitMinor = toMinor(effectiveLimit, currency);
     if (spentMinor >= limitMinor) {
         return 100;
     }

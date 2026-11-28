@@ -97,6 +97,10 @@ describe("budget alert copy", () => {
         expect(budgetAlertText(alert({ level: 100 }), "en", true).body).not.toContain("420");
     });
 
+    it("shows the 80% that triggered the alert, not a float's 79%", () => {
+        expect(budgetAlertText(alert({ effectiveLimit: 5.65, spent: 4.52 }), "en", true).body).toContain("80%");
+    });
+
     it("counts the days left inclusively and names the window's last day", () => {
         expect(budgetAlertText(alert({ to: "2026-03-31", today: "2026-03-31" }), "en", true).body).toContain(
             "Last day"
