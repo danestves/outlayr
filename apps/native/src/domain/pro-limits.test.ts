@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { blocksNewBudget, blocksNewCurrency, blocksSavedCurrency, fillsFullCap, fullAccountCaps } from "./pro-limits";
+import {
+    blocksNewBudget,
+    blocksNewCurrency,
+    blocksSavedCurrency,
+    countedCurrenciesUsed,
+    fillsFullCap,
+    freeAccountsUsed,
+    fullAccountCaps,
+} from "./pro-limits";
 
 describe("blocksNewBudget", () => {
     it("blocks a category that has no budget yet once the cap is reached", () => {
@@ -65,18 +73,26 @@ describe("blocksNewCurrency", () => {
 
 describe("fullAccountCaps", () => {
     const app = (name: string) => ({ kind: "liability", name });
+    const person = (name: string) => ({ currency: "VES", kind: "person", name });
 
     it("blocks a third installment app on a free ledger", () => {
         expect(fullAccountCaps([app("Cashea")], true).installmentApps).toBe(false);
         expect(fullAccountCaps([app("Cashea"), app("Krece")], true).installmentApps).toBe(true);
     });
 
-    it("keeps installment apps out of the three free accounts", () => {
+    it("keeps installment apps out of the four free accounts", () => {
         expect(fullAccountCaps([app("Cashea"), app("Krece"), bank("VES"), bank("USD")], true).accounts).toBe(false);
-        expect(fullAccountCaps([bank("VES"), bank("USD"), app("Visa")], true)).toStrictEqual({
+        expect(fullAccountCaps([bank("VES"), bank("USD"), bank("EUR"), bank("COP"), app("Visa")], true)).toStrictEqual({
             accounts: true,
             installmentApps: false,
         });
+    });
+
+    it("counts people with plain accounts", () => {
+        const full = [bank("VES"), person("Ana"), person("Luis"), person("Eva")];
+        expect(fullAccountCaps(full, true).accounts).toBe(true);
+        expect(freeAccountsUsed(full, true)).toBe(4);
+        expect(countedCurrenciesUsed(full)).toBe(1);
     });
 
     it("blocks nothing while Pro is unlocked or unsellable", () => {
@@ -95,6 +111,8 @@ const bothFull = fullAccountCaps(
         visa,
         cashea,
         { kind: "liability", name: "Klarna" },
+        { kind: "asset", name: "Savings" },
+        { kind: "asset", name: "Wallet" },
     ],
     true
 );

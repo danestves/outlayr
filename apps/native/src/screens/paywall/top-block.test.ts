@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { alsoRowsFor, meterSegments, topBlockOf } from "./top-block";
+import { alsoHeadingFor, alsoRowsFor, meterSegments, topBlockOf } from "./top-block";
 
 describe("topBlockOf", () => {
     it("opens with the limit the person hit", () => {
@@ -18,9 +18,12 @@ describe("topBlockOf", () => {
         expect(topBlockOf("unknown", 12)).toBe("sync");
     });
 
+    it("shows the shared account cap when a person was the one blocked", () => {
+        expect(topBlockOf("people", 0)).toBe("accounts");
+    });
+
     it("keeps a gated feature off the sync lead", () => {
         expect(topBlockOf("webhooks", 0)).toBe("generic");
-        expect(topBlockOf("people", 0)).toBe("generic");
     });
 });
 
@@ -29,7 +32,26 @@ describe("alsoRowsFor", () => {
         expect(alsoRowsFor("currencies")).toStrictEqual(["autolog", "installments", "sync"]);
         expect(alsoRowsFor("autolog")).toStrictEqual(["currencies", "installments", "sync"]);
         expect(alsoRowsFor("installment_apps")).toStrictEqual(["autolog", "currencies", "sync"]);
-        expect(alsoRowsFor("accounts")).toHaveLength(3);
+    });
+
+    it("shows only what the shared account top leaves out", () => {
+        expect(alsoRowsFor("accounts")).toStrictEqual(["autolog", "currencies"]);
+    });
+
+    it("sells the four unlimited rows where no feature opened the paywall", () => {
+        expect(alsoRowsFor("generic")).toStrictEqual(["accounts", "autolog", "currencies", "sync"]);
+        expect(alsoRowsFor("sync")).toStrictEqual(["accounts", "autolog", "currencies", "sync"]);
+        expect(alsoRowsFor("first_entry")).toStrictEqual(["accounts", "autolog", "currencies", "sync"]);
+    });
+});
+
+describe("alsoHeadingFor", () => {
+    it("promises no limits on the generic lead and all unlimited behind a feature", () => {
+        expect(alsoHeadingFor("generic")).toBe("pro.also.gives");
+        expect(alsoHeadingFor("sync")).toBe("pro.also.gives");
+        expect(alsoHeadingFor("first_entry")).toBe("pro.also.gives");
+        expect(alsoHeadingFor("accounts")).toBe("pro.also.all");
+        expect(alsoHeadingFor("autolog")).toBe("pro.also.all");
     });
 });
 

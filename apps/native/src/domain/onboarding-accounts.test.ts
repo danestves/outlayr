@@ -16,10 +16,23 @@ describe("splitByFreeLimits", () => {
         const held = [
             { currency: "USD", kind: "asset", name: "Wallet" },
             { currency: "USD", kind: "asset", name: "Chase" },
+            { currency: "USD", kind: "asset", name: "Savings" },
         ];
         const { now, waiting } = splitByFreeLimits([pick("venmo", "USD"), pick("cash-app", "USD")], held, true);
         expect(now.map((entry) => entry.id)).toStrictEqual(["venmo"]);
         expect(waiting.map((entry) => entry.id)).toStrictEqual(["cash-app"]);
+    });
+
+    it("counts people with accounts against the shared cap", () => {
+        const held = [
+            { currency: "USD", kind: "asset", name: "Chase" },
+            { currency: "VES", kind: "asset", name: "Banesco" },
+            { currency: "VES", kind: "person", name: "Ana" },
+            { currency: "VES", kind: "person", name: "Luis" },
+        ];
+        const { now, waiting } = splitByFreeLimits([pick("venmo", "USD")], held, true);
+        expect(now).toStrictEqual([]);
+        expect(waiting.map((entry) => entry.id)).toStrictEqual(["venmo"]);
     });
 
     it("leaves installment apps out of the account cap", () => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { withAutologEntry } from "@/domain/autolog-cap";
 import type { AutologUsage, PendingWriteLedgerEntry } from "@/domain/meta-values";
-import { FREE_AUTOLOG_PER_MONTH } from "@/domain/pro-limits";
+import { FREE_FILLED_PER_MONTH } from "@/domain/pro-limits";
 import type { PendingWrite } from "@/lib/queue-file";
 
 import {
@@ -254,7 +254,7 @@ describe("a push for a subscription's charge", () => {
 describe("the free autolog cap", () => {
     const fullMonth = () => {
         let usage: AutologUsage = {};
-        for (let entry = 0; entry < FREE_AUTOLOG_PER_MONTH; entry += 1) {
+        for (let entry = 0; entry < FREE_FILLED_PER_MONTH; entry += 1) {
             usage = withAutologEntry(usage, NOW, "applied");
         }
         return usage;

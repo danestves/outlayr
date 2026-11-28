@@ -57,6 +57,7 @@ import type { LiveContext } from "@/domain/voice-live";
 import { overlayLive, sentenceFromLive, sentenceFromResolved, withCorrection } from "@/domain/voice-sentence";
 import type { VoiceSentence } from "@/domain/voice-sentence";
 import { useAiGate } from "@/hooks/use-ai-gate";
+import { useCapturePool } from "@/hooks/use-capture-pool";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { isLimitRefusal, useLimitNotice } from "@/hooks/use-usage-limits";
 import { useVoiceEntry } from "@/hooks/use-voice-entry";
@@ -624,9 +625,11 @@ function VoiceThreadScreen() {
         language,
     };
 
+    const pool = useCapturePool();
     const { cancel, finish, heard, level, listenAgain, partial, phase, spoke, turns } = useVoiceEntry({
         context,
         language: languageSubtag(language),
+        pool,
         request,
     });
     const hint = useVoiceHint();

@@ -15,7 +15,14 @@ import { SectionHead, SettingsCard } from "./parts";
 
 const MONTHS_A_YEAR = 12;
 const DAY_MS = 86_400_000;
-const FREE = { accounts: 3, autoLog: 30, budgets: 2, currencies: 2, installmentApps: 2, payoffPlans: 2, people: 3 };
+const FREE = {
+    accountsAndPeople: 4,
+    autoLog: 30,
+    budgets: 2,
+    currencies: 2,
+    installmentApps: 2,
+    payoffPlans: 2,
+};
 const SAMPLE_BUCKET = { capacity: 1, kind: "token bucket", period: 1, rate: 1, ts: 0, value: 1 } as const;
 const SAMPLE_LIMITS = {
     captures: SAMPLE_BUCKET,
@@ -79,14 +86,12 @@ export function Usage() {
     ];
     const value = (free: number) => (limits.pro ? text.unlimited : String(free));
     const rows: readonly [ReactNode, ReactNode][] = [
-        [text.accounts, value(FREE.accounts)],
+        [text.accounts, value(FREE.accountsAndPeople)],
         [text.budgets, value(FREE.budgets)],
         [text.currencies, limits.pro ? text.everyOne : String(FREE.currencies)],
-        [text.people, value(FREE.people)],
         [text.installmentApps, value(FREE.installmentApps)],
         [text.payoffPlans, value(FREE.payoffPlans)],
         [text.autoLogMonth, value(FREE.autoLog)],
-        [text.capturesMonth, captures === null ? text.unlimited : String(captures.capacity)],
         [text.syncBackup, limits.pro ? text.yes : text.no],
     ];
     const resetDay = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
@@ -116,7 +121,7 @@ export function Usage() {
                             value={resetsValue}
                         />
                         <Stat
-                            label={text.autoLog}
+                            label={text.autoLogMonth}
                             note={limits.pro ? text.pro : text.free}
                             value={limits.pro ? text.unlimited : FREE.autoLog}
                         />

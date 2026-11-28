@@ -242,6 +242,11 @@ export function useBurndowns(
     }, [contributions, budgetList, nowMs]);
 }
 
+export function useCategoryBudgetCount(db: Database): number {
+    return useLiveQuery(budgets, () => db.select({ id: budgets.id }).from(budgets).where(isNull(budgets.deletedAt)))
+        .length;
+}
+
 /** Reads no row before {@link overBudgetReadStart}. */
 export function usePerCategoryBudgets(
     db: Database,

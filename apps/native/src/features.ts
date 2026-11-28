@@ -139,14 +139,14 @@ export const features = {
     },
     "free-accounts": {
         link: "/balances",
-        proves: "A Free ledger shows how many of its 3 free accounts it uses before the paywall.",
+        proves: "A Free ledger shows how many of its 4 free accounts and people it uses before the paywall.",
         says: ["how many free accounts I have", "the free account limit", "accounts left on Free"],
-        steps: [{ see: "3 of 3 free" }],
+        steps: [{ see: "4 of 4 accounts and people" }],
     },
     "last-free-account": {
         link: "/accounts/create",
-        proves: "Creating the third account on Free says it is the last free one before Save.",
-        says: ["my last free account", "adding a third account on Free"],
+        proves: "Creating the fourth account on Free says it is the last free one before Save.",
+        says: ["my last free account", "adding a fourth account on Free"],
         steps: [{ see: "Your last free account. Pro adds more." }],
     },
     "new-debt": {

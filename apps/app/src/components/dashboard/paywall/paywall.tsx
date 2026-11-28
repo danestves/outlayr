@@ -10,7 +10,6 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
-import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
 import type { ProPlan } from "@outlayr/money/pro-prices";
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
@@ -44,8 +43,7 @@ const TRIAL_DAYS = 3;
 const PLANS = ["annual", "monthly", "lifetime"] as const;
 const TABLE = [
     { free: "30", key: "autoLog", pro: "infinity" },
-    { free: String(FREE_CAPTURES), key: "captures", pro: "infinity" },
-    { free: "3", key: "accounts", pro: "infinity" },
+    { free: "4", key: "accounts", pro: "infinity" },
     { free: "2", key: "installmentApps", pro: "infinity" },
     { free: "2", key: "payoffPlans", pro: "infinity" },
     { free: "2", key: "budgets", pro: "infinity" },

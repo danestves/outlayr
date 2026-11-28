@@ -39,6 +39,7 @@ import type { Conversion, ResolvedReceipt } from "@/domain/receipt-scan";
 import { formatRateFigure, pairQuotedInverse, pairUnitSymbols, quotePairRate } from "@/domain/transaction-entry-rate";
 import { stillCurrent } from "@/domain/voice-entry";
 import { useAiGate } from "@/hooks/use-ai-gate";
+import { useCapturePool } from "@/hooks/use-capture-pool";
 import { useLocaleTag } from "@/hooks/use-locale-tag";
 import { useMerchantMark } from "@/hooks/use-merchant-mark";
 import { useProEntitled } from "@/hooks/use-pro-locked";
@@ -502,7 +503,8 @@ export function ScanFlowScreen({ limitFallback, onNeedsForm, onSaved }: ScanFlow
         regionCode,
     };
 
-    const { phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({ context, request });
+    const pool = useCapturePool();
+    const { phase, takePhoto, chooseFromLibrary, retry, reset } = useReceiptScan({ context, pool, request });
     const limit = useLimitNotice(
         "receiptScan",
         phase.kind === "failed" && isLimitRefusal(phase.reason) ? phase.reason : null

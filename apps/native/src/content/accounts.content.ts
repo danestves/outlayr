@@ -458,11 +458,12 @@ const accounts = {
             pt: "Fechamento da fatura",
         }),
         "accounts.freeUsed": t({
-            en: "{used} of {limit} free",
-            de: "{used} von {limit} gratis",
-            es: "{used} de {limit} gratis",
-            fr: "{used} sur {limit} gratuits",
-            pt: "{used} de {limit} grátis",
+            en: "{used} of {limit} accounts and people",
+            de: "{used} von {limit} Konten und Personen",
+            es: "{used} de {limit} cuentas y personas",
+            fr: "{used} sur {limit} comptes et personnes",
+            pt: "{used} de {limit} contas e pessoas",
+            "pt-PT": "{used} de {limit} contas e pessoas",
         }),
         "accounts.installments.progress": t({
             en: "{provider} · {paid} of {total} paid",

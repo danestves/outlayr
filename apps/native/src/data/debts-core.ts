@@ -13,6 +13,7 @@ import type { DebtVerb } from "@/domain/debts";
 import { newId } from "@/domain/ids";
 import { roundToMinorUnits } from "@/domain/money";
 import { translateNow } from "@/i18n/runtime";
+import { posthog } from "@/lib/posthog";
 
 import { accountsRepo } from "./accounts-core";
 import { frozenUsdAmount } from "./frozen-usd";
@@ -37,12 +38,14 @@ export interface PersonInput {
 }
 
 export const createPerson = Effect.fn("Debts.createPerson")(function* createPerson(db: Database, input: PersonInput) {
-    return yield* accountsRepo.create(db, {
+    const id = yield* accountsRepo.create(db, {
         currency: input.currency,
         initialBalance: roundToMinorUnits(input.openingBalance ?? 0, input.currency),
         kind: "person",
         name: input.name.trim(),
     });
+    posthog?.capture("person_saved", { created: true });
+    return id;
 });
 
 export interface DebtLeg {

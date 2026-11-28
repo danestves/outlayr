@@ -2,6 +2,12 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQueries } from "convex/react";
 import { useState, useSyncExternalStore } from "react";
 
+import { useDatabase } from "@/contexts/local-data-context";
+import { useMeta } from "@/data/app-meta";
+import { useNow } from "@/data/use-now";
+import { filledPoolFull } from "@/domain/autolog-cap";
+import { monthlyResetDate } from "@/domain/free-plan";
+import { FREE_FILLED_PER_MONTH } from "@/domain/pro-limits";
 import { captureAllowance, projectLimit } from "@/domain/usage-limits";
 import type { LimitBucket, UsageLimits } from "@/domain/usage-limits";
 import { useMirror, useTimers } from "@/lib/lifecycle";
@@ -72,6 +78,10 @@ function lastNotice(feature: CaptureFeature, before: UsageLimits, after: UsageLi
 }
 
 export function useLimitNotice(feature: CaptureFeature, refusal: LimitRefusal | null) {
+    const db = useDatabase();
+    const access = useMeta(db, "autologAccess");
+    const usage = useMeta(db, "autologUsage");
+    const nowMs = useNow();
     const limits = useUsageLimits();
     const [seen, setSeen] = useState(limits);
     const [last, setLast] = useState<LimitNotice | null>(null);
@@ -96,12 +106,14 @@ export function useLimitNotice(feature: CaptureFeature, refusal: LimitRefusal | 
     const captures = limits ? captureAllowance(limits) : null;
     if (refusal === "rateLimited") {
         refused = { kind: "paused", nextAt: limits ? atWrite(limits[feature]).nextAt : null };
-    } else if (refusal !== null && limits && captures !== null) {
+    } else if (refusal !== null && filledPoolFull(usage, access, nowMs)) {
         refused = {
-            capacity: captures.capacity,
+            capacity: FREE_FILLED_PER_MONTH,
             kind: "capturesEmpty",
-            resetsAt: atWrite(captures).nextAt,
+            resetsAt: monthlyResetDate(nowMs).getTime(),
         };
+    } else if (refusal !== null && captures !== null) {
+        refused = { capacity: captures.capacity, kind: "capturesEmpty", resetsAt: atWrite(captures).nextAt };
     }
 
     const candidate = refused ?? last;

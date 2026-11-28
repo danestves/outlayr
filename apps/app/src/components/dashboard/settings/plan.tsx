@@ -32,7 +32,7 @@ import { SettingsCard } from "./parts";
 import { planUsage } from "./plan-usage";
 
 const FREE = {
-    accounts: 3,
+    accounts: 4,
     budgets: 2,
     captures: FREE_CAPTURES,
     currencies: 2,

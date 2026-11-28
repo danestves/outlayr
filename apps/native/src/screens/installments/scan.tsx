@@ -20,6 +20,7 @@ import { matchedAccount, PLAN_SCREENSHOT_LIMIT, planImport } from "@/domain/inst
 import { paywallHref } from "@/domain/paywall-trigger";
 import { boundedPromptNames } from "@/domain/prompt-budget";
 import { useAiGate } from "@/hooks/use-ai-gate";
+import { useCapturePool } from "@/hooks/use-capture-pool";
 import { useLocaleTag } from "@/hooks/use-locale-tag";
 import { useCreateLiability } from "@/hooks/use-pro-gate";
 import { useProEntitled } from "@/hooks/use-pro-locked";
@@ -75,6 +76,7 @@ function ScanFlow({ account, photos }: { account: Account; photos: readonly Scan
     const regionCode = useRegionCode();
     const stageBox = useStageBox();
     const [api] = useState(installmentScanTransport);
+    const pool = useCapturePool();
     const { chooseFromLibrary, phase, reset, retry } = useImageScan<null, InstallmentScan>({
         context: null,
         initialPhotos: photos,
@@ -95,6 +97,7 @@ function ScanFlow({ account, photos }: { account: Account; photos: readonly Scan
             }
         },
         owner: "installment-scan",
+        pool,
         selectionLimit: PLAN_SCREENSHOT_LIMIT,
         send: (image, today, moreImages) =>
             api({
