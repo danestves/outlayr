@@ -5,6 +5,7 @@ import { GeistMono_400Regular } from "@expo-google-fonts/geist-mono/400Regular";
 import { GeistMono_500Medium } from "@expo-google-fonts/geist-mono/500Medium";
 import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif/400Regular";
 import { useConvexAuth } from "convex/react";
+import { DrizzleQueryError } from "drizzle-orm";
 import { useFonts } from "expo-font";
 import { setNotificationHandler } from "expo-notifications";
 import type { ErrorBoundaryProps, NativeStackNavigationOptions } from "expo-router";
@@ -71,6 +72,14 @@ export const unstable_settings = {
     anchor: "(tabs)",
 };
 
+// Drizzle's message is only the SQL; the SQLite reason lives on `cause`, and support needs it from a screenshot.
+function boundaryMessage(error: Error): string {
+    if (error instanceof DrizzleQueryError && error.cause instanceof Error) {
+        return `${error.cause.message}\n\n${error.message}`;
+    }
+    return error.message;
+}
+
 // Renders in place of the provider tree, so it reads the language off the runtime rather than `useTranslation`.
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     return (
@@ -79,7 +88,9 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
                 {translateNow("error.boundary.title")}
             </Text>
             <Text className="text-muted text-subtitle pb-4 text-center">{translateNow("error.boundary.body")}</Text>
-            <Text className="text-label text-muted pb-6 text-center">{error.message}</Text>
+            <Text className="text-label text-muted pb-6 text-center" selectable>
+                {boundaryMessage(error)}
+            </Text>
             <Pressable
                 accessibilityRole="button"
                 className="bg-accent rounded-full px-6 py-3"
