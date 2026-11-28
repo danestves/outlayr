@@ -11,6 +11,7 @@ export const BudgetAlert = Schema.Struct({
     kind: Schema.Literals(["category", "overall"]),
     level: Schema.Literals([80, 100]),
     name: Schema.NullOr(Schema.String),
+    profile: Schema.optional(Schema.String),
     spent: Schema.Number,
     to: Schema.String,
     today: Schema.String,

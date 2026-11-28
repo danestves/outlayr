@@ -219,6 +219,7 @@ export const features = {
         proves: "A signed-in account on iOS can switch budget alerts at 80% and over budget.",
         says: ["budget alerts", "tell me when I'm close to my budget", "notify me when I go over budget"],
         steps: [
+            { scroll: "down" },
             { see: "Budget alerts" },
             { see: "Get a notification when a budget reaches 80% and when it goes over." },
         ],

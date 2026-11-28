@@ -1,3 +1,4 @@
+import { carryWindows } from "@outlayr/money/budget-rollover";
 import { advanceBudgetWindow } from "@outlayr/money/budget-window";
 import { decimalsFor } from "@outlayr/money/currency";
 import { DAY_MS, fromWall, utcDayStart, wall } from "@outlayr/money/ledger-zone";
@@ -9,11 +10,12 @@ import * as Option from "effect/Option";
 
 import refs from "../_generated/refs";
 import { DatabaseReader, DatabaseWriter, Scheduler } from "../_generated/services";
+import { syncOwner } from "../sync";
 import type { BudgetAlertLevel } from "../tables/budgetAlertMarks";
 import type { ApnsEnvironment } from "../tables/captureKeys";
 import { APNS_HOSTS, APNS_TOPIC, providerToken } from "./apns";
 import type { ApnsCredentials } from "./apns";
-import { activeMembers } from "./profileLedger";
+import { activeMembers, joinedProfiles } from "./profileLedger";
 
 const CHECK_DELAY_MS = 60_000;
 export const TARGETS_PER_ACCOUNT = 20;
@@ -36,6 +38,7 @@ export interface BudgetAlertPush {
     readonly kind: "category" | "overall";
     readonly level: 80 | 100;
     readonly name: string | null;
+    readonly profile?: string;
     readonly spent: number;
     readonly to: string;
     readonly today: string;
@@ -154,7 +157,7 @@ const daysLeft = (to: string, today: string) =>
 
 export function budgetAlertText(alert: BudgetAlertPush, language: string, hideAmounts: boolean) {
     const { copy, tag } = copyFor(language);
-    const pct = Math.floor((alert.spent / alert.effectiveLimit) * 100);
+    const pct = alert.effectiveLimit > 0 ? Math.floor((alert.spent / alert.effectiveLimit) * 100) : 100;
     const amounts = {
         limit: amountText(alert.effectiveLimit, tag, alert.currency),
         spent: amountText(alert.spent, tag, alert.currency),
@@ -190,12 +193,19 @@ export function nextMark(mark: BudgetMark | null, current: BudgetMark) {
     };
 }
 
-export function alertLevelFor(spent: number, effectiveLimit: number): AlertLevel {
-    if (spent >= effectiveLimit) {
+export function alertLevelFor(spent: number, effectiveLimit: number, currency: string): AlertLevel {
+    // Rollover debt can zero the limit, so any spending at all is over budget.
+    if (effectiveLimit <= 0) {
+        return spent > 0 ? 100 : 0;
+    }
+    // Compare integer minor units: 0.36 * 5 is not exactly 0.45 * 4 as a double.
+    const scale = 10 ** decimalsFor(currency);
+    const spentMinor = Math.round(spent * scale);
+    const limitMinor = Math.round(effectiveLimit * scale);
+    if (spentMinor >= limitMinor) {
         return 100;
     }
-    // Cross-multiplied: 0.8 has no exact double, so the literal product can miss an exact 80%.
-    return spent * 5 >= effectiveLimit * 4 ? 80 : 0;
+    return spentMinor * 5 >= limitMinor * 4 ? 80 : 0;
 }
 
 export const ledgerAccountId = (ledgerKey: string) => {
@@ -203,15 +213,22 @@ export const ledgerAccountId = (ledgerKey: string) => {
     return separator === -1 ? ledgerKey : ledgerKey.slice(0, separator);
 };
 
+export const ledgerProfileId = (ledgerKey: string) => {
+    const separator = ledgerKey.indexOf(":");
+    return separator === -1 ? undefined : ledgerKey.slice(separator + 1);
+};
+
 export const budgetAlertRecipients = Effect.fn("BudgetAlerts.recipients")(function* budgetAlertRecipients(
     ledgerKey: string
 ) {
     const accountId = ledgerAccountId(ledgerKey);
-    if (accountId === ledgerKey) {
+    const profileId = ledgerProfileId(ledgerKey);
+    if (profileId === undefined) {
         return [ledgerKey];
     }
-    const members = yield* activeMembers(ledgerKey.slice(accountId.length + 1));
-    return [...new Set([accountId, ...members.map((row) => row.memberId)])];
+    // Profile ids are device-chosen, so members of another owner's profile can share this one.
+    const members = yield* activeMembers(profileId);
+    return [...new Set([accountId, ...members.filter((row) => row.ownerId === accountId).map((row) => row.memberId)])];
 });
 
 interface BudgetWindowRow {
@@ -242,8 +259,16 @@ export function budgetAlertReadFrom(
             true
         );
         const start = fromWall(window.start.getTime(), offsetAt);
-        // A rollover's carry sums every window back to the budget's anchor.
-        const floor = row.rollover && row.dateCreated !== null ? Math.min(row.dateCreated, start) : start;
+        // The carry sums the whole oldest window that overlaps the anchor, so the read starts there.
+        const oldest = row.rollover
+            ? carryWindows({
+                  anchor: row.dateCreated === null ? window.start : wall(row.dateCreated, offsetAt(row.dateCreated)),
+                  current: window,
+                  type: row.type,
+                  wall: true,
+              }).windows.at(-1)
+            : undefined;
+        const floor = oldest === undefined ? start : fromWall(oldest.start.getTime(), offsetAt);
         earliest = earliest === null ? floor : Math.min(earliest, floor);
     }
     // Valuation converts a UTC day as one sum, so the read starts at that day's midnight.
@@ -289,6 +314,36 @@ export const scheduleBudgetAlertCheck = Effect.fn("BudgetAlerts.scheduleCheck")(
     yield* (yield* Scheduler).runAfter(BUDGET_ALERT_CHECK_DELAY, refs.internal.budgetAlerts.check, { ledgerKey });
 });
 
+export const seedBudgetAlerts = Effect.fn("BudgetAlerts.seed")(function* seedBudgetAlerts(userId: string) {
+    const reader = yield* DatabaseReader;
+    const scheduler = yield* Scheduler;
+    const [profiles, joined] = yield* Effect.all(
+        [
+            reader
+                .table("profiles")
+                .index("by_user_and_localId", (q) => q.eq("userId", userId))
+                .collect(),
+            joinedProfiles(userId),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const keys = new Set([userId]);
+    for (const row of profiles) {
+        if (row.deletedAt === null) {
+            keys.add(syncOwner(userId, row.localId));
+        }
+    }
+    for (const row of joined) {
+        keys.add(syncOwner(row.ownerId, row.profileId));
+    }
+    yield* Effect.all(
+        [...keys].map((ledgerKey) =>
+            scheduler.runAfter(Duration.zero, refs.internal.budgetAlerts.check, { ledgerKey })
+        ),
+        { concurrency: "unbounded", discard: true }
+    );
+});
+
 export async function budgetAlertRequest(
     credentials: ApnsCredentials,
     target: {
@@ -310,9 +365,11 @@ export async function budgetAlertRequest(
         budget: alert.budgetId,
         open: "budget",
     };
+    // The budget id repeats across profiles, so a shared push names the profile it belongs to.
+    const withProfile = alert.profile === undefined ? payload : { ...payload, profile: alert.profile };
     return {
         init: {
-            body: JSON.stringify(payload),
+            body: JSON.stringify(withProfile),
             headers: {
                 authorization: `bearer ${await providerToken(credentials, nowSeconds)}`,
                 "apns-collapse-id": `budget-${alert.budgetId}`,

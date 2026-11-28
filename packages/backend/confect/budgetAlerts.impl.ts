@@ -30,8 +30,9 @@ import {
     budgetAlertReadFrom,
     budgetAlertRecipients,
     budgetAlertRequest,
+    ledgerProfileId,
     nextMark,
-    scheduleBudgetAlertCheck,
+    seedBudgetAlerts,
     TARGETS_PER_ACCOUNT,
 } from "./lib/budgetAlerts";
 import { DEVICE_TOKEN, isDeadToken, rejectionReason } from "./lib/capturePush";
@@ -81,7 +82,7 @@ const setTarget = FunctionImpl.make(
             }
             yield* writer.table("budgetAlertTargets").insert({ ...target, deviceId, userId });
             // A budget's first check is silent, so it runs now rather than on the write that crosses a line.
-            yield* scheduleBudgetAlertCheck(userId);
+            yield* seedBudgetAlerts(userId);
             return true;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -209,16 +210,18 @@ const check = FunctionImpl.make(
             }
         }
         const today = isoDay(now, offsetAt(now));
+        const profile = ledgerProfileId(ledgerKey);
         const alerts: (typeof BudgetAlert.Type)[] = [];
         const liveIds = new Set<string>();
         for (const standing of standings) {
             liveIds.add(standing.id);
-            if (standing.effectiveLimit <= 0) {
+            // Only rollover debt may zero a limit; a budget set to nothing has no line to cross.
+            if (standing.limit <= 0) {
                 continue;
             }
             const existing = marksByBudget.get(standing.id) ?? null;
             const { alert, mark } = nextMark(existing, {
-                level: alertLevelFor(standing.spent, standing.effectiveLimit),
+                level: alertLevelFor(standing.spent, standing.effectiveLimit, currency),
                 windowFrom: standing.from,
             });
             if (existing === null) {
@@ -227,7 +230,7 @@ const check = FunctionImpl.make(
                 yield* writer.table("budgetAlertMarks").patch(existing._id, mark);
             }
             if (alert !== null) {
-                alerts.push({
+                const pushed = {
                     budgetId: standing.id,
                     currency,
                     effectiveLimit: standing.effectiveLimit,
@@ -237,7 +240,8 @@ const check = FunctionImpl.make(
                     spent: standing.spent,
                     to: standing.to,
                     today,
-                });
+                };
+                alerts.push(profile === undefined ? pushed : { ...pushed, profile });
             }
         }
         // A budget that is gone cannot carry its mark into a restored one.

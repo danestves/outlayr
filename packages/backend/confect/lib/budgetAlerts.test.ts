@@ -1,6 +1,8 @@
+import { BUDGET_TYPE } from "@outlayr/money/budget-window";
+import { fixedOffset } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
-import { budgetAlertText, nextMark } from "./budgetAlerts";
+import { alertLevelFor, budgetAlertReadFrom, budgetAlertText, nextMark } from "./budgetAlerts";
 import type { BudgetAlertPush } from "./budgetAlerts";
 
 const alert = (overrides: Partial<BudgetAlertPush> = {}): BudgetAlertPush => ({
@@ -52,6 +54,35 @@ describe("budget alert marks", () => {
         const dropped = nextMark({ level: 80, windowFrom: "2026-03-01" }, { level: 0, windowFrom: "2026-03-01" });
         expect(dropped).toStrictEqual({ alert: null, mark: { level: 80, windowFrom: "2026-03-01" } });
         expect(nextMark(dropped.mark, { level: 80, windowFrom: "2026-03-01" }).alert).toBeNull();
+    });
+});
+
+describe("alert levels", () => {
+    it("reaches an exact 80% only after rounding to minor units", () => {
+        expect(alertLevelFor(0.36, 0.45, "USD")).toBe(80);
+        expect(alertLevelFor(0.35, 0.45, "USD")).toBe(0);
+        expect(alertLevelFor(0.45, 0.45, "USD")).toBe(100);
+    });
+
+    it("treats any spending as over budget when rollover debt zeroes the limit", () => {
+        expect(alertLevelFor(1, 0, "USD")).toBe(100);
+        expect(alertLevelFor(0, 0, "USD")).toBe(0);
+    });
+});
+
+describe("budget alert read floor", () => {
+    it("reads a rollover budget from the start of the oldest carried month", () => {
+        const row = {
+            categoryId: "coffee",
+            dateCreated: Date.UTC(2026, 2, 10),
+            deletedAt: null,
+            rollover: true,
+            startDate: Date.UTC(2026, 2, 1),
+            type: BUDGET_TYPE.month,
+        };
+
+        // Old code floored at the mid-March creation, missing the month before the April window.
+        expect(budgetAlertReadFrom([row], null, fixedOffset(0), Date.UTC(2026, 3, 10))).toBe(Date.UTC(2026, 2, 1));
     });
 });
 
