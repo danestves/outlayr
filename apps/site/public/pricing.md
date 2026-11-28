@@ -25,6 +25,10 @@ A capture is one voice clip, one receipt photo, or one installment plan import o
 | Payoff plans | 2 | Unlimited |
 | Category budgets | 2 | Unlimited |
 | Account currencies | 2 | Unlimited |
+| Profiles, each with its own ledger | 1 (Personal) | Unlimited |
+| People you share a profile with | 0 | 5 per profile |
+
+A shared profile runs on its owner's Pro, so the people who join it don't need Pro.
 
 ## Included in every plan
 
@@ -35,8 +39,10 @@ Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscr
 - Sync across devices
 - Receipt photo backup
 - AI matching of category names on CSV import
+- Bank statement PDF import
+- Notion connection (the Notion export zip imports on any plan)
 - Web merchant lookup
-- Bank linking in the US and Canada, with Pro
+- Bank linking in the US and Canada
 - 5 app icons on iPhone
 - The ledger MCP server for AI assistants, which reads what your devices have synced
 
