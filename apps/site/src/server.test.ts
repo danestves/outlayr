@@ -2,8 +2,14 @@ import { beforeEach, expect, it, vi } from "vite-plus/test";
 
 const handlerFetch = vi.fn<(request: Request) => Promise<Response>>();
 
-// CI runs tests before content-collections generates this module; no server test reads a post.
+// CI runs tests before content-collections and intlayer generate their output, which these read.
 vi.mock("content-collections", () => ({ allPosts: [] }));
+vi.mock("@/lib/site-pages", () => ({
+    sitePages: () => [
+        ["/", null],
+        ["/guides/budget-planner", null],
+    ],
+}));
 
 vi.mock("@tanstack/react-start/server-entry", () => ({
     createServerEntry: (entry: unknown) => entry,
