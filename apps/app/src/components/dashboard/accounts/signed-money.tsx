@@ -9,26 +9,30 @@ export function SignedMoney({
     amount,
     autoFocus = false,
     className,
+    codes,
     currency,
     label,
     negative,
     onAmount,
+    onCurrency,
     onNegative,
 }: {
     amount: number | null;
     autoFocus?: boolean;
     className?: string;
+    codes?: readonly string[];
     currency: string;
     label: ReactNode;
     negative: boolean;
     onAmount: (amount: number | null) => void;
+    onCurrency?: (code: string) => void;
     onNegative: (negative: boolean) => void;
 }) {
     const { flows } = useIntlayer("dashboard-accounts");
     return (
         <MoneyField
             className={`max-w-none ${className ?? ""}`}
-            codes={[currency]}
+            codes={codes ?? [currency]}
             detail={
                 <label className="text-app-caption flex items-center gap-2">
                     <Switch checked={negative} onCheckedChange={onNegative} size="xs" />
@@ -36,7 +40,7 @@ export function SignedMoney({
                 </label>
             }
             label={label}
-            onValueChange={(next) => onAmount(next.amount)}
+            onValueChange={(next) => (next.code === currency ? onAmount(next.amount) : onCurrency?.(next.code))}
             ref={autoFocus ? focusAmount : undefined}
             value={{ amount, code: currency }}
         />

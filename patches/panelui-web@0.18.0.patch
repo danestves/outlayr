@@ -1,5 +1,5 @@
 diff --git a/dist/components/currency-input/index.d.ts b/dist/components/currency-input/index.d.ts
-index 2c150ed..15582bd 100644
+index 2c150edcc72be4259f57356d3b99482d3d9c1248..15582bde82f5a0f8c65601a95236855d243e52b5 100644
 --- a/dist/components/currency-input/index.d.ts
 +++ b/dist/components/currency-input/index.d.ts
 @@ -58,6 +58,19 @@ export interface CurrencyValue {
@@ -38,7 +38,7 @@ index 2c150ed..15582bd 100644
      var displayName: string;
  }
 diff --git a/dist/components/currency-input/index.js b/dist/components/currency-input/index.js
-index ec7a062..7c5ca23 100644
+index ec7a062d709b5b4b134729c70db747257994064e..0e7e6f8be882e1fcd433b77cd480c0be3e44689a 100644
 --- a/dist/components/currency-input/index.js
 +++ b/dist/components/currency-input/index.js
 @@ -182,6 +182,13 @@ function useMarkInk(probe, colors) {
@@ -91,7 +91,7 @@ index ec7a062..7c5ca23 100644
                          // The draft is shown while it still says what the value says; a value
                          // replaced from outside, or an edit the owner refused, wins.
                          value: draft === null
-@@ -424,11 +433,11 @@ function CurrencyCardBody({ label, placeholder, detail, }) {
+@@ -424,13 +433,14 @@ function CurrencyCardBody({ label, placeholder, detail, }) {
                              setDraft(value.amount === null ? '' : String(value.amount));
                              const input = event.currentTarget;
                              requestAnimationFrame(() => input.select());
@@ -104,18 +104,63 @@ index ec7a062..7c5ca23 100644
 +    const { picking, setPicking, choose, currencies, value, label, labels, placement, room, shift } = useCurrencyInput('CurrencyInput');
      const slots = currencyInputVariants({ above: placement === 'above' });
      const listRef = useRef(null);
++    const typed = useRef({ text: '', at: 0 });
      const headingId = useId();
-@@ -469,7 +478,7 @@ function CurrencyList() {
+     const open = picking;
+     const selected = value.code;
+@@ -438,6 +448,7 @@ function CurrencyList() {
+     useEffect(() => {
+         if (!open)
+             return;
++        typed.current = { text: '', at: 0 };
+         const items = [...(listRef.current?.querySelectorAll('[role=option]') ?? [])];
+         const current = items.find((item) => item.dataset.selected !== undefined) ?? items[0];
+         current?.scrollIntoView({ block: 'nearest' });
+@@ -446,11 +457,30 @@ function CurrencyList() {
+     const onKeyDown = (event) => {
+         if (event.key === 'Escape') {
+             event.preventDefault();
++            // Closes only the list; an enclosing dialog would otherwise dismiss on the same key.
++            event.stopPropagation();
+             setPicking(false);
+             return;
+         }
+         const items = [...(listRef.current?.querySelectorAll('[role=option]') ?? [])];
+         const index = items.indexOf(document.activeElement);
++        // Typeahead: letters typed within a beat jump to the first code, then name, they start; one letter repeated cycles.
++        if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
++            const recent = event.timeStamp - typed.current.at < 700;
++            const text = (recent ? typed.current.text : '') + event.key.toLowerCase();
++            typed.current = { text, at: event.timeStamp };
++            const starts = (key) => (item) => item.dataset[key]?.toLowerCase().startsWith(text);
++            const repeat = text.length > 1 && [...text].every((char) => char === text[0]);
++            const cycle = repeat ? items.filter((item) => item.dataset.code?.toLowerCase().startsWith(text[0])) : [];
++            const match = cycle.length > 0
++                ? cycle[(cycle.indexOf(document.activeElement) + 1) % cycle.length]
++                : (items.find(starts('code')) ?? items.find(starts('name')));
++            if (match) {
++                event.preventDefault();
++                match.focus();
++            }
++            return;
++        }
+         const next = event.key === 'ArrowDown'
+             ? items[Math.min(index + 1, items.length - 1)]
+             : event.key === 'ArrowUp'
+@@ -469,9 +499,9 @@ function CurrencyList() {
              '--currency-input-room': `${room ?? 288}px`,
              // Pulled back inside the viewport when the card it covers straddles the edge.
              ...(placement === 'above' ? { bottom: shift } : { top: shift }),
 -        }, onKeyDown: onKeyDown, children: [_jsxs("div", { className: slots.listHeader(), children: [_jsx("span", { id: headingId, children: label ?? 'Currency' }), _jsx("button", { type: "button", "aria-label": "Close", className: slots.listClose(), onClick: () => setPicking(false), children: _jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", "aria-hidden": "true", children: _jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) })] }), _jsx(ScrollArea, { fade: true, className: slots.listScroll(), viewportClassName: slots.listViewport(), children: _jsx("div", { ref: listRef, role: "listbox", "aria-labelledby": headingId, className: slots.listItems(), children: currencies.map((currency) => {
 +        }, onKeyDown: onKeyDown, children: [_jsxs("div", { className: slots.listHeader(), children: [_jsx("span", { id: headingId, children: label ?? labels.currency }), _jsx("button", { type: "button", "aria-label": labels.close, className: slots.listClose(), onClick: () => setPicking(false), children: _jsx("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", "aria-hidden": "true", children: _jsx("path", { d: "M18 6 6 18M6 6l12 12" }) }) })] }), _jsx(ScrollArea, { fade: true, className: slots.listScroll(), viewportClassName: slots.listViewport(), children: _jsx("div", { ref: listRef, role: "listbox", "aria-labelledby": headingId, className: slots.listItems(), children: currencies.map((currency) => {
                          const chosen = currency.code === selected;
-                         return (_jsxs("div", { role: "option", "aria-selected": chosen, tabIndex: chosen ? 0 : -1, "data-selected": chosen ? '' : undefined, className: slots.item(), onClick: () => open && choose(currency.code), onKeyDown: (event) => {
+-                        return (_jsxs("div", { role: "option", "aria-selected": chosen, tabIndex: chosen ? 0 : -1, "data-selected": chosen ? '' : undefined, className: slots.item(), onClick: () => open && choose(currency.code), onKeyDown: (event) => {
++                        return (_jsxs("div", { role: "option", "data-code": currency.code, "data-name": currency.name, "aria-selected": chosen, tabIndex: chosen ? 0 : -1, "data-selected": chosen ? '' : undefined, className: slots.item(), onClick: () => open && choose(currency.code), onKeyDown: (event) => {
                                  if ((event.key === 'Enter' || event.key === ' ') && open) {
+                                     event.preventDefault();
+                                     choose(currency.code);
 diff --git a/dist/components/exchange/index.d.ts b/dist/components/exchange/index.d.ts
-index f0ae296..2828ec0 100644
+index f0ae296d49903e7acba922c1071676207a44d9f7..2828ec05ad4906e0719163d7b870f134a018ccb3 100644
 --- a/dist/components/exchange/index.d.ts
 +++ b/dist/components/exchange/index.d.ts
 @@ -37,7 +37,7 @@
@@ -163,7 +208,7 @@ index f0ae296..2828ec0 100644
 -export { ExchangeField, ExchangeSwap, exchangeVariants, parseAmount };
 +export { ExchangeField, ExchangeSwap, decimalMarkOf, exchangeVariants, parseAmount };
 diff --git a/dist/components/exchange/index.js b/dist/components/exchange/index.js
-index c9daaf7..af6263d 100644
+index c9daaf78709d37b0ca9fcdf6ab72a9bcf6bfe63b..af6263d941b882c264444e502c9b337ff359cbba 100644
 --- a/dist/components/exchange/index.js
 +++ b/dist/components/exchange/index.js
 @@ -41,7 +41,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
@@ -271,7 +316,7 @@ index c9daaf7..af6263d 100644
 -export { ExchangeField, ExchangeSwap, exchangeVariants, parseAmount };
 +export { ExchangeField, ExchangeSwap, decimalMarkOf, exchangeVariants, parseAmount };
 diff --git a/dist/components/exchange/parse.d.ts b/dist/components/exchange/parse.d.ts
-index 75fdf34..1d2aadc 100644
+index 75fdf3421eda6e49a9893543b1b1f2884cd9da19..1d2aadc7e54bd954e69fd3d73e3c6b18aed898bd 100644
 --- a/dist/components/exchange/parse.d.ts
 +++ b/dist/components/exchange/parse.d.ts
 @@ -1,5 +1,13 @@
@@ -291,7 +336,7 @@ index 75fdf34..1d2aadc 100644
 +/** The figure as it is typed, read with the locale's decimal mark. */
 +export declare function parseAmount(text: string, decimal?: string, decimals?: number): number | null;
 diff --git a/dist/components/exchange/parse.js b/dist/components/exchange/parse.js
-index 856ccc8..d8e9bcd 100644
+index 856ccc8b5e6887c2eff6f317162f8b9d66fc4c3f..da76abb0c58ef4203998f4180c676ce3b0c3c793 100644
 --- a/dist/components/exchange/parse.js
 +++ b/dist/components/exchange/parse.js
 @@ -1,13 +1,55 @@

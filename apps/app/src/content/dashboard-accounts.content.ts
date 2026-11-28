@@ -1710,17 +1710,6 @@ const dashboardAccounts = {
                 ja: "利用限度額",
                 ko: "신용 한도",
             }),
-            currency: t({
-                en: "Currency",
-                de: "Währung",
-                es: "Moneda",
-                fr: "Devise",
-                pt: "Moeda",
-                it: "Valuta",
-                nl: "Valuta",
-                ja: "通貨",
-                ko: "통화",
-            }),
             currencyAll: t({
                 en: "All",
                 de: "Alle",
