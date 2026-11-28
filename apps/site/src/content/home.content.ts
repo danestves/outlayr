@@ -373,11 +373,32 @@ const home = {
                 fr: "Correspondance IA à l'import",
             }),
             t({
+                en: "Bank statement PDF import",
+                de: "Kontoauszüge als PDF importieren",
+                es: "Importar estados de cuenta en PDF",
+                pt: "Importar extratos em PDF",
+                fr: "Import de relevés bancaires en PDF",
+            }),
+            t({
                 en: "Notion connection",
                 de: "Notion-Verbindung",
                 es: "Conexión con Notion",
                 pt: "Conexão com o Notion",
                 fr: "Connexion à Notion",
+            }),
+            t({
+                en: "Profiles besides Personal",
+                de: "Weitere Profile neben Privat",
+                es: "Perfiles además de Personal",
+                pt: "Perfis além do Pessoal",
+                fr: "Profils en plus de Personnel",
+            }),
+            t({
+                en: "Share an extra profile with up to 5 people",
+                de: "Ein weiteres Profil mit bis zu 5 Personen teilen",
+                es: "Compartir un perfil adicional con hasta 5 personas",
+                pt: "Compartilhar um perfil adicional com até 5 pessoas",
+                fr: "Partager un profil supplémentaire avec jusqu'à 5 personnes",
             }),
             t({
                 en: "Web merchant lookup",
