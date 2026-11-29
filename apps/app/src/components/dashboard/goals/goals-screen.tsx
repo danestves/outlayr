@@ -33,6 +33,11 @@ import type { GoalsSearch, SetGoalsSearch } from "./search";
 const PERCENT = 100;
 const CHART_HEIGHT = 112;
 
+// The Reached row spans all five columns, so narrow widths collapse cells to zero instead of
+// removing them: a removed cell leaves that span an empty column.
+const COLLAPSED =
+    "@max-[43rem]:[&_tr>*:nth-child(2)]:invisible @max-[43rem]:[&_tr>*:nth-child(2)]:w-0 @max-[43rem]:[&_tr>*:nth-child(2)]:p-0 max-sm:[&_tr>*:nth-child(3)]:invisible max-sm:[&_tr>*:nth-child(3)]:w-0 max-sm:[&_tr>*:nth-child(3)]:p-0 max-sm:[&_tr>*:nth-child(4)]:invisible max-sm:[&_tr>*:nth-child(4)]:w-0 max-sm:[&_tr>*:nth-child(4)]:p-0";
+
 const ROW = "group relative hover:bg-app-hover aria-selected:bg-app-tint/10";
 
 /** Back to the row that opened the panel, or the list itself when a direct link has no row to start from. */
@@ -377,12 +382,12 @@ function GoalsTable({
         <Frame className="mt-4 mb-5 min-w-0 flex-1">
             <Frame.Panel className="flex-1 p-0">
                 <div
-                    className="@container flex min-w-0 flex-col [&_table]:table-fixed [&_th:nth-child(2)]:w-44 @min-[50rem]:[&_th:nth-child(2)]:w-52 [&_th:nth-child(3)]:w-32 [&_th:nth-child(4)]:w-40 [&_th:nth-child(5)]:w-32 @max-[43rem]:[&_tr>*:nth-child(2)]:hidden"
+                    className={`@container flex min-w-0 flex-col [&_table]:table-fixed [&_th:nth-child(2)]:w-44 @min-[50rem]:[&_th:nth-child(2)]:w-52 [&_th:nth-child(3)]:w-32 [&_th:nth-child(4)]:w-40 [&_th:nth-child(5)]:w-32 ${COLLAPSED}`}
                     data-goals-list
                     tabIndex={-1}
                     {...rowsEnter}
                 >
-                    <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[3, 4]}>
+                    <DataTable density="comfortable" head={head} numbers={0}>
                         {active.map((view) => (
                             <GoalRow
                                 key={view.id}
