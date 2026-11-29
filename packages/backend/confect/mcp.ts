@@ -60,7 +60,6 @@ function hasRunQuery(ctx: { auth: Auth }): ctx is ActionCtx | MutationCtx | Quer
 }
 
 export const mcp: McpServer = new McpServer(components.mcp, {
-    defaultScopes: [READ, WRITE],
     consentUrl: runEdgeSync(mcpConsentUrl),
     instructions:
         "Read the signed-in user's Outlayr ledger, and, with permission, log entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced.",

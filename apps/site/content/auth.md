@@ -40,7 +40,7 @@ Request the scopes the assistant needs. The consent screen shows each requested 
 - `ledger:manage` creates and updates categories, budgets, goals, and merchant rules. These writes require Outlayr Pro.
 - `ledger:goals:read` reads savings goals and debt payoff plans.
 
-With no `scope`, the request defaults to `ledger:read` and `ledger:write`. Budget writes also require `ledger:read`. Goal writes require both read scopes. Existing tokens retain their granted scopes.
+With no `scope`, the request asks for all four. Budget writes also require `ledger:read`. Goal writes require both read scopes. A connection keeps the scopes it was approved with, including across refreshes. To add a scope, sign in again and approve the new request.
 
 Access tokens last 1 hour. The token response also has a refresh token that lasts 30 days and rotates on every use. Send it with `grant_type=refresh_token`. A token can be revoked at the `revocation_endpoint` (RFC 7009).
 

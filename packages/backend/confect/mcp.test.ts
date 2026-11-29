@@ -55,7 +55,7 @@ describe("the MCP server", () => {
         expect(mcp.lint()).toStrictEqual([]);
     });
 
-    it("keeps default device authorization at the legacy read and log scopes", async () => {
+    it("asks for every advertised scope when a device sign-in names none", async () => {
         const t = setup();
         const response = await t.fetch("/mcp/oauth/device", {
             body: new URLSearchParams({ client_id: "mcp-agent" }).toString(),
@@ -66,7 +66,12 @@ describe("the MCP server", () => {
         const result = (await response.json()) as { verification_uri_complete: string };
         const requestId = new URL(result.verification_uri_complete).searchParams.get("request");
         const request = await t.query(api.mcp.getAuthRequest, { requestId: requestId ?? "" });
-        expect(request?.scopes.map(({ name }) => name)).toStrictEqual(["ledger:read", "ledger:write"]);
+        expect(request?.scopes.map(({ name }) => name).toSorted()).toStrictEqual([
+            "ledger:goals:read",
+            "ledger:manage",
+            "ledger:read",
+            "ledger:write",
+        ]);
     });
 
     it("logs and reads one user's entries over /mcp without leaking them to another user", async () => {
@@ -468,6 +473,38 @@ describe("the MCP server", () => {
         await expect(t.mutation(internal.mcpManagement.createBudget, { ...args, amount: 81 })).rejects.toThrow(
             "different request"
         );
+    });
+
+    it("schedules a budget alert check when an assistant creates a budget", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await t.run((ctx) =>
+            ctx.db.insert("budgetAlertTargets", {
+                deviceId: "phone",
+                environment: "development",
+                hideAmounts: false,
+                language: "en",
+                token: "a".repeat(64),
+                userId: owner.userId,
+            })
+        );
+        const user = { connectionId: "test", scopes: ["ledger:manage", "ledger:read"], userId: owner.userId };
+        await t.mutation(internal.mcpManagement.createBudget, {
+            amount: 100,
+            currency: "USD",
+            idempotencyKey: "overall",
+            period: "month",
+            rollover: false,
+            scope: "overall",
+            user,
+        });
+
+        const checks = await t.run(async (ctx) =>
+            (await ctx.db.system.query("_scheduled_functions").collect()).filter((row) =>
+                row.name.includes("budgetAlerts")
+            )
+        );
+        expect(checks.map((row) => row.args)).toStrictEqual([[{ ledgerKey: owner.userId }]]);
     });
 
     it("prevents making a parent or a different-kind category into a subcategory", async () => {

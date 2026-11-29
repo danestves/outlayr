@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer";
 import type { BudgetsDoc, CategoriesDoc, MainBudgetDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
+import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { createId, handleErrors, managementError, requirePro, validateArtwork, writeRates } from "./lib/mcpManagement";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { seqCounter } from "./lib/syncGuards";
@@ -214,6 +215,7 @@ const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory",
         };
         yield* writer.table("categories").patch(row._id, change);
         yield* counter.advanceTo(counter.nextSeq + 1);
+        yield* scheduleBudgetAlertCheck(userId);
         return categoryView({ ...row, ...change });
     }).pipe(handleErrors, Effect.orDie)
 );
@@ -363,6 +365,7 @@ const createBudget = FunctionImpl.make(databaseSchema, spec, "createBudget", (ar
             ? writer.table("budgets").insert({ ...row, categoryId: categoryId ?? null })
             : writer.table("mainBudget").insert(row);
         yield* counter.advanceTo(counter.nextSeq + 1);
+        yield* scheduleBudgetAlertCheck(userId);
         return yield* savedBudget(userId, id);
     }).pipe(handleErrors, Effect.orDie)
 );
@@ -425,6 +428,7 @@ const updateBudget = FunctionImpl.make(databaseSchema, spec, "updateBudget", (ar
             yield* writer.table("mainBudget").patch(main._id, update);
         }
         yield* counter.advanceTo(counter.nextSeq + 1);
+        yield* scheduleBudgetAlertCheck(userId);
         return yield* savedBudget(userId, budgetId);
     }).pipe(handleErrors, Effect.orDie)
 );
