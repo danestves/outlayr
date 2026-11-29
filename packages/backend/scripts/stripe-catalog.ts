@@ -61,21 +61,19 @@ async function revenueCat<T>(path: string, body?: unknown): Promise<T> {
 }
 
 interface StripePrice {
+    active: boolean;
     id: string;
     lookup_key: string | null;
+    product: string;
 }
 
-async function activePrices() {
-    const prices = new Map<string, string>();
+async function allPrices() {
+    const prices: StripePrice[] = [];
     let after: string | undefined;
     for (;;) {
         const cursor = after ? `&starting_after=${after}` : "";
-        const page = await stripe<{ data: StripePrice[]; has_more: boolean }>(`/prices?active=true&limit=100${cursor}`);
-        for (const price of page.data) {
-            if (price.lookup_key) {
-                prices.set(price.lookup_key, price.id);
-            }
-        }
+        const page = await stripe<{ data: StripePrice[]; has_more: boolean }>(`/prices?limit=100${cursor}`);
+        prices.push(...page.data);
         after = page.data.at(-1)?.id;
         if (!page.has_more) {
             return prices;
@@ -93,6 +91,8 @@ async function pagedRevenueCat<T>(path: string) {
     }
     return items;
 }
+
+const LEGACY_STRIPE_PRODUCT = /^outlayr_pro_/u;
 
 const PRODUCT_NAMES = {
     banking_annual: "Outlayr Bank sync add-on (yearly)",
@@ -136,7 +136,10 @@ const createPrice = (price: OfferPrice) => {
 
 await ensureProducts();
 
-const existing = await activePrices();
+const prices = await allPrices();
+const existing = new Map(
+    prices.flatMap((price) => (price.active && price.lookup_key ? [[price.lookup_key, price.id] as const] : []))
+);
 const failures: string[] = [];
 const wanted = new Map<OfferPrice, string>();
 for (const price of allWebPrices()) {
@@ -195,11 +198,10 @@ const attachedTo = async (lookupKey: Entitlement) =>
         )
     );
 
-// Every web product sold before the split, archived prices included, keeps bank sync like the store products.
-const v2Products = new Set(grants.get("pro"));
-const stripeProducts = new Set(byStoreId.values());
-for (const id of await attachedTo("pro")) {
-    if (stripeProducts.has(id) && !v2Products.has(id)) {
+// Every web price sold before the split, archived ones included, keeps bank sync like the store products.
+for (const price of prices) {
+    const id = LEGACY_STRIPE_PRODUCT.test(price.product) ? byStoreId.get(price.id) : undefined;
+    if (id) {
         grants.get("banking")?.push(id);
     }
 }
