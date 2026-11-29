@@ -20,11 +20,18 @@ import { useBankEntry } from "@/hooks/use-bank-overview";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { translateNow } from "@/i18n/runtime";
+import { budgetAlertsOn } from "@/lib/budget-push";
+import { useCloudAccount } from "@/lib/convex";
 import { openNotificationSettings } from "@/lib/reminders";
 import { reviewAlertsOn } from "@/lib/review-push";
 import { SILENT } from "@/state/atom-command";
 import { setNumberSettingCommand } from "@/state/settings-commands";
-import { setReminderTimeCommand, setRemindersCommand, setReviewAlertsCommand } from "@/state/settings-flow-commands";
+import {
+    setBudgetAlertsCommand,
+    setReminderTimeCommand,
+    setRemindersCommand,
+    setReviewAlertsCommand,
+} from "@/state/settings-flow-commands";
 import { setDueRemindersCommand } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
@@ -66,6 +73,7 @@ function showDeniedAlert(): void {
 export function Notifications() {
     const db = useDatabase();
     const [reviewAlerts, setReviewAlertsValue] = useState(reviewAlertsOn);
+    const [budgetAlerts, setBudgetAlertsValue] = useState(budgetAlertsOn);
     const setReminders = useAtomAction(setRemindersCommand, { onFailure: reportReminderFailure }, SILENT);
     const setNumber = useAtomAction(setNumberSettingCommand, { onFailure: reportReminderFailure }, SILENT);
     const setTime = useAtomAction(setReminderTimeCommand, { onFailure: reportReminderFailure }, SILENT);
@@ -79,12 +87,21 @@ export function Notifications() {
         },
         SILENT
     );
+    const setBudgetAlerts = useAtomAction(
+        setBudgetAlertsCommand,
+        {
+            onFailure: reportReminderFailure,
+            onSuccess: () => setBudgetAlertsValue(budgetAlertsOn()),
+        },
+        SILENT
+    );
 
     const t = useTranslation();
     const { language } = useLanguage();
     const { use24Hour } = useDisplaySettings().state;
     const { state: settings } = useAppSettings();
     const bank = useBankEntry();
+    const cloudAccount = useCloudAccount();
     const enabled = settings.get("showNotifications");
     const subscriptionsEnabled = settings.get("subscriptionReminders");
     const installmentsEnabled = settings.get("installmentReminders");
@@ -93,6 +110,7 @@ export function Notifications() {
     const custom = clampTimeOfDay(settings.get("notificationHour"), settings.get("notificationMinute"));
     const scheduled = reminderTime(option, custom);
     const showReviewAlerts = Platform.OS === "ios" && bank.shown && bank.accounts > 0;
+    const showBudgetAlerts = Platform.OS === "ios" && cloudAccount;
 
     const chooseOption = (next: number) => setNumber({ db, key: "notificationOption", value: next });
 
@@ -180,6 +198,20 @@ export function Notifications() {
                     value={installmentsEnabled}
                 />
             </SettingsSection>
+
+            {showBudgetAlerts ? (
+                <SettingsSection footer={t("settings.notifications.budgetFooter")}>
+                    <ToggleRow
+                        icon="ChartBarIncreasing"
+                        onValueChange={(next) => {
+                            setBudgetAlertsValue(next);
+                            setBudgetAlerts({ db, next, onDenied: showDeniedAlert });
+                        }}
+                        title={t("settings.notifications.budgetToggle")}
+                        value={budgetAlerts}
+                    />
+                </SettingsSection>
+            ) : null}
 
             {showReviewAlerts ? (
                 <SettingsSection footer={t("settings.notifications.reviewFooter")}>

@@ -10,9 +10,11 @@ import { applyEnrichmentAnswer } from "@/data/enrichment-queue-core";
 import type { AnsweredJob } from "@/data/enrichment-queue-core";
 import { drainDevicePendingWrites } from "@/data/pending-writes";
 import type { Database } from "@/db/client";
+import { subscribeRuntimeLanguage } from "@/i18n/runtime";
 import { persistLogo } from "@/lib/persist-logo";
 
 import { appStates, launchAndForegrounds, listen, signals, WatchAppState } from "./app-events";
+import { syncBudgetPush } from "./budget-push";
 import { syncCaptureLookup } from "./capture-lookup";
 import { enrichmentQueueTransport, watchEnrichmentResults } from "./cloud-enrichment-queue";
 import { subscribeCloudAuthenticated } from "./convex";
@@ -112,13 +114,21 @@ export const make = Effect.gen(function* make() {
                         launchAndForegrounds(watchAppState),
                         appStates(watchAppState, "background"),
                         signals(subscribeCloudAuthenticated),
+                        signals(subscribeRuntimeLanguage),
                         signals((listener) =>
-                            subscribeToSettingChanges(db, listener, ["aiConsentV2", "aiEnrichment", "groundedLookup"])
+                            subscribeToSettingChanges(db, listener, [
+                                "aiConsentV2",
+                                "aiEnrichment",
+                                "groundedLookup",
+                                "hideAmounts",
+                            ])
                         ),
                     ],
                     { concurrency: "unbounded" }
                 ).pipe(
-                    Stream.runForEach(() => Effect.all([syncCaptureLookup(db), syncReviewPush()], { discard: true }))
+                    Stream.runForEach(() =>
+                        Effect.all([syncCaptureLookup(db), syncReviewPush(), syncBudgetPush(db)], { discard: true })
+                    )
                 ),
             ],
             { concurrency: "unbounded", discard: true }

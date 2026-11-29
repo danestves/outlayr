@@ -14,6 +14,7 @@ import * as Option from "effect/Option";
 import type { TransactionsDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "./_generated/services";
+import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
@@ -247,6 +248,7 @@ const logEntry = FunctionImpl.make(
                 ],
                 now
             );
+            yield* scheduleBudgetAlertCheck(userId);
             return entry;
         },
         Effect.catchTags({

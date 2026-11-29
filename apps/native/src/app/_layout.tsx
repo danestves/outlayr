@@ -48,6 +48,7 @@ import { setCloudSession } from "@/lib/convex";
 import { DeviceResetRecovery } from "@/lib/device-reset-recovery";
 import { LedgerAdoptionProvider, useLedgerAdoption } from "@/lib/ledger-adoption";
 import { useMirror, useWhen } from "@/lib/lifecycle";
+import { isBudgetPush } from "@/lib/notification-taps";
 import { useScreenTracking } from "@/lib/posthog";
 import { useAnalyticsConsent } from "@/lib/posthog-consent";
 import { usePostHogIdentity } from "@/lib/posthog-identity";
@@ -66,7 +67,13 @@ import { useApplyThemePreference } from "@/theme/use-theme-preference";
 
 preventAutoHideAsync();
 
-setNotificationHandler(null);
+// A budget alert is marked sent server side, so dropping it while the app is open would lose it.
+setNotificationHandler({
+    handleNotification: async (notification) => {
+        const show = isBudgetPush(notification);
+        return { shouldPlaySound: show, shouldSetBadge: false, shouldShowBanner: show, shouldShowList: show };
+    },
+});
 
 export const unstable_settings = {
     anchor: "(tabs)",

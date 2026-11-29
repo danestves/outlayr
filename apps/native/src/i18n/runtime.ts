@@ -7,8 +7,24 @@ import type { TranslationParams } from "./translate";
 
 let current: Language = DEFAULT_LANGUAGE;
 
+const languageListeners = new Set<() => void>();
+
+// Notified only on a change: the provider calls this on every render, and background work needs one signal per switch.
 export function setRuntimeLanguage(language: Language): void {
+    if (language === current) {
+        return;
+    }
     current = language;
+    for (const listener of languageListeners) {
+        listener();
+    }
+}
+
+export function subscribeRuntimeLanguage(listener: () => void): () => void {
+    languageListeners.add(listener);
+    return () => {
+        languageListeners.delete(listener);
+    };
 }
 
 export function runtimeLanguage(): Language {

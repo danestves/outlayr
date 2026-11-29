@@ -9,6 +9,9 @@ import bankEntries from "./tables/bankEntries";
 import bankHolders from "./tables/bankHolders";
 import bankInstitutionSyncs from "./tables/bankInstitutionSyncs";
 import bankInstitutions from "./tables/bankInstitutions";
+import budgetAlertChecks from "./tables/budgetAlertChecks";
+import budgetAlertMarks from "./tables/budgetAlertMarks";
+import budgetAlertTargets from "./tables/budgetAlertTargets";
 import budgetPlans from "./tables/budgetPlans";
 import budgets from "./tables/budgets";
 import captureKeys from "./tables/captureKeys";
@@ -64,6 +67,9 @@ export default $defineSchema({
   bankHolders: $Table.tableDefinition(bankHolders),
   bankInstitutionSyncs: $Table.tableDefinition(bankInstitutionSyncs),
   bankInstitutions: $Table.tableDefinition(bankInstitutions),
+  budgetAlertChecks: $Table.tableDefinition(budgetAlertChecks),
+  budgetAlertMarks: $Table.tableDefinition(budgetAlertMarks),
+  budgetAlertTargets: $Table.tableDefinition(budgetAlertTargets),
   budgetPlans: $Table.tableDefinition(budgetPlans),
   budgets: $Table.tableDefinition(budgets),
   captureKeys: $Table.tableDefinition(captureKeys),

@@ -1,8 +1,10 @@
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import type { Notification } from "expo-notifications";
 import type { Href } from "expo-router";
 
+import { liveBudgetExists, OVERALL_BUDGET_ID } from "@/data/budgets-core";
 import { readPlans } from "@/data/installments-core";
 import { dropNotificationDebt, findNotificationDebt } from "@/data/notification-debts";
 import { dismissDeviceWrite, drainDevicePendingWrites } from "@/data/pending-writes";
@@ -12,6 +14,7 @@ import { getTransactionById, transactionsRepo } from "@/data/transactions-core";
 import { cardAccount, cardStillAsks, fileWaitingPurchases } from "@/data/wallet-state-core";
 import type { Database } from "@/db/client";
 import type { NotificationDebt } from "@/domain/meta-values";
+import { activeProfileId } from "@/lib/active-profile";
 import { trackUsage } from "@/lib/usage-events";
 
 import type { ChargeAction } from "./charge-actions";
@@ -30,6 +33,11 @@ const ReminderTap = Schema.Union([
     }),
     Schema.Struct({ open: Schema.Literal("installment"), plan: Schema.String }),
     Schema.Struct({ account: Schema.String, open: Schema.Literal("account") }),
+    Schema.Struct({
+        budget: Schema.String,
+        open: Schema.Literal("budget"),
+        profile: Schema.optional(Schema.String),
+    }),
     Schema.Struct({ month: Schema.String, open: Schema.Literal("recap") }),
     Schema.Struct({
         kind: Schema.optional(Schema.Literal("weekly_recap")),
@@ -49,6 +57,10 @@ export type WalletPushTap = typeof WalletPushTap.Type;
 export const decodeReminderTap = Schema.decodeUnknownOption(ReminderTap);
 export const decodeWalletPushTap = Schema.decodeUnknownOption(WalletPushTap);
 
+export function isBudgetPush(notification: Notification): boolean {
+    return notification.request.content.data?.open === "budget";
+}
+
 function announcedRowId(db: Database, { charge, subscription }: typeof SubscriptionTap.Type): string | null {
     const landed = getTransactionById(db, charge);
     if (landed !== null && landed.deletedAt === null) {
@@ -67,6 +79,14 @@ function installmentTarget(db: Database, planId: string): Href | null {
     return entry.standing.next === null
         ? { params: { planId }, pathname: "/installments/[planId]" }
         : { params: { all: "0", planId }, pathname: "/installments/pay" };
+}
+
+/** A budget from another profile, or one deleted since the push, is not here: the list still has something to show. */
+function budgetTarget(db: Database, budgetId: string, profile: string | undefined): Href {
+    if (profile !== activeProfileId() || !liveBudgetExists(db, budgetId)) {
+        return "/balances";
+    }
+    return budgetId === OVERALL_BUDGET_ID ? "/balances/overall" : `/balances/${budgetId}`;
 }
 
 const createTarget = Effect.fn("NotificationTaps.createTarget")(function* createTarget(
@@ -95,6 +115,8 @@ export const resolveReminderTap = Effect.fn("NotificationTaps.resolveReminder")(
         target = installmentTarget(db, tap.plan);
     } else if (tap.open === "account") {
         target = `/accounts/${tap.account}`;
+    } else if (tap.open === "budget") {
+        target = budgetTarget(db, tap.budget, tap.profile);
     } else if (tap.open === "recap") {
         target = { params: { month: tap.month }, pathname: "/recap" };
     } else if (tap.open === "week_recap") {

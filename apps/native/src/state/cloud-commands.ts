@@ -10,6 +10,7 @@ import { runAccountLifecycle } from "@/lib/account-lifecycle";
 import type { AccountLifecycleAction } from "@/lib/account-lifecycle";
 import { requestUnlock } from "@/lib/app-lock";
 import type { authClient } from "@/lib/auth-client";
+import { forgetBudgetPush } from "@/lib/budget-push";
 import { forgetCaptureLookup } from "@/lib/capture-lookup";
 import type { CloudError } from "@/lib/cloud-error";
 import { cloudAction, cloudMutation, convex } from "@/lib/convex";
@@ -25,6 +26,7 @@ import type { DeviceResetMarkerError } from "@/lib/device-data-reset";
 import type { ProviderRevocationError } from "@/lib/provider-revocation";
 import { providerBindingFor } from "@/lib/provider-revocation";
 import { signInWithProvider } from "@/lib/provider-sign-in";
+import { holdPushRegistration, releaseIfSignedOut } from "@/lib/push-gate";
 import { forgetReviewPush } from "@/lib/review-push";
 import { appRuntime } from "@/lib/runtime";
 import type { SecureStorageError } from "@/lib/secure-storage";
@@ -61,13 +63,20 @@ export const signOutCommand = createRuntimeCommand(appRuntime, {
                     navigateToLedger: input.navigateToLedger,
                     quiesce: quiesce(input.db),
                     signOut: () =>
-                        signOutToPersonal(
-                            forgetCaptureLookup().pipe(
-                                Effect.andThen(forgetReviewPush()),
-                                Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
-                                Effect.asVoid
-                            )
-                        ),
+                        Effect.suspend(() => {
+                            const release = holdPushRegistration();
+                            return signOutToPersonal(
+                                forgetCaptureLookup().pipe(
+                                    Effect.andThen(forgetReviewPush()),
+                                    Effect.andThen(forgetBudgetPush()),
+                                    Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
+                                    Effect.asVoid
+                                )
+                            ).pipe(
+                                Effect.tap(() => Effect.sync(() => releaseIfSignedOut(release))),
+                                Effect.onError(() => Effect.sync(release))
+                            );
+                        }),
                 }).pipe(
                     // A step that fails before the active file moves must leave the drains open for a retry.
                     Effect.onError(() => (ownsDrains ? reopenDrainsIfStillInLedger : Effect.void))

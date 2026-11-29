@@ -3,6 +3,7 @@ import accountDeletion from "../accountDeletion.spec";
 import banking from "../banking.spec";
 import billing from "../billing.spec";
 import binance from "../binance.spec";
+import budgetAlerts from "../budgetAlerts.spec";
 import captureLookup from "../captureLookup.spec";
 import cotizave from "../cotizave.spec";
 import csvImport from "../csvImport.spec";
@@ -47,6 +48,7 @@ const spec: Spec.Spec<{
   readonly banking: GroupSpec.NamedAt<typeof banking, "banking">;
   readonly billing: GroupSpec.NamedAt<typeof billing, "billing">;
   readonly binance: GroupSpec.NamedAt<typeof binance, "binance">;
+  readonly budgetAlerts: GroupSpec.NamedAt<typeof budgetAlerts, "budgetAlerts">;
   readonly captureLookup: GroupSpec.NamedAt<typeof captureLookup, "captureLookup">;
   readonly cotizave: GroupSpec.NamedAt<typeof cotizave, "cotizave">;
   readonly csvImport: GroupSpec.NamedAt<typeof csvImport, "csvImport">;
@@ -90,6 +92,7 @@ const spec: Spec.Spec<{
   ["banking"]: banking,
   ["billing"]: billing,
   ["binance"]: binance,
+  ["budgetAlerts"]: budgetAlerts,
   ["captureLookup"]: captureLookup,
   ["cotizave"]: cotizave,
   ["csvImport"]: csvImport,

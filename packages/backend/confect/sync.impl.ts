@@ -13,6 +13,7 @@ import type { Id } from "./_generated/id";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
 import { optionalUserId, requireUserId } from "./lib/auth";
+import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { liveRows, MONEY_TABLES, openingBefore, scheduleCellRefresh } from "./lib/ledgerCells";
 import type { MoneyTable } from "./lib/ledgerCells";
@@ -246,6 +247,7 @@ const push = FunctionImpl.make(
             let accepted = 0;
             let skipped = 0;
             let loggedEntry = false;
+            let budgetTouched = false;
             const filed = new Map<string, FiledEntry>();
             const movedCells: number[] = [];
             const reEmittedPolicyWinners = new Set<string>();
@@ -291,6 +293,14 @@ const push = FunctionImpl.make(
                 movedCells.push(...cellInstants(row, existing));
                 nextSeq += 1;
                 accepted += 1;
+                if (
+                    row.table === "transactions" ||
+                    row.table === "budgets" ||
+                    row.table === "mainBudget" ||
+                    row.table === "categories"
+                ) {
+                    budgetTouched = true;
+                }
                 if (row.table === "profiles" && row.deletedAt !== null && args.profileId === undefined) {
                     yield* endSharing(accountId, row.localId, now);
                 }
@@ -314,6 +324,9 @@ const push = FunctionImpl.make(
                 yield* noteLoggedDay(accountId);
             }
             yield* emitEntriesFiled(userId, [...filed.values()], now);
+            if (budgetTouched) {
+                yield* scheduleBudgetAlertCheck(userId);
+            }
 
             return { accepted, nextSeq, skipped };
         },

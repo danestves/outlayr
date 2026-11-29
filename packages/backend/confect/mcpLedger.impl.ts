@@ -50,7 +50,7 @@ export const zoneOffset = Effect.fn("McpLedger.zoneOffset")(function* zoneOffset
     return fixedOffset(Option.match(latest, { onNone: () => 0, onSome: (row) => utcOffsetOf(row.day) }));
 });
 
-const ratesIn = Effect.fn("McpLedger.ratesIn")(function* ratesIn(...codes: string[]) {
+export const ratesIn = Effect.fn("McpLedger.ratesIn")(function* ratesIn(...codes: string[]) {
     const reader = yield* DatabaseReader;
     const quotes = [...new Set(codes)].filter((code) => code !== "USD");
     const rows = yield* Effect.all(

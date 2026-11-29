@@ -9,6 +9,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
+import type { ReviewPushTargetsDoc } from "./_generated/docs";
 import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, MutationRunner, QueryRunner } from "./_generated/services";
@@ -33,6 +34,28 @@ const targetFor = Effect.fn("ReviewPush.targetFor")(function* targetFor(userId: 
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
 });
 
+// Off keeps a recent stamp on a row without a token, so turning alerts back on can't skip the daily limit.
+const retireTarget = Effect.fn("ReviewPush.retireTarget")(function* retireTarget(row: ReviewPushTargetsDoc) {
+    const writer = yield* DatabaseWriter;
+    const { alertedAt, deviceId, environment, userId } = row;
+    yield* needsReviewAlert(alertedAt, yield* Clock.currentTimeMillis)
+        ? writer.table("reviewPushTargets").delete(row._id)
+        : writer.table("reviewPushTargets").replace(row._id, { alertedAt, deviceId, environment, userId });
+});
+
+// A sign-out whose clear never reached us leaves the old account's row on this phone; the next account on it retires
+// that row, so one account's alerts never reach a phone another account signed in on.
+const retireOtherAccounts = Effect.fn("ReviewPush.retireOtherAccounts")(function* retireOtherAccounts(
+    userId: string,
+    rows: readonly ReviewPushTargetsDoc[]
+) {
+    for (const row of rows) {
+        if (row.userId !== userId && row.token !== undefined) {
+            yield* retireTarget(row);
+        }
+    }
+});
+
 const setTarget = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -52,6 +75,14 @@ const setTarget = FunctionImpl.make(
             if (deleting) {
                 return false;
             }
+            const reader = yield* DatabaseReader;
+            yield* retireOtherAccounts(
+                userId,
+                yield* reader
+                    .table("reviewPushTargets")
+                    .index("by_token", (q) => q.eq("token", target.token))
+                    .collect()
+            );
             const existing = yield* targetFor(userId, deviceId);
             const writer = yield* DatabaseWriter;
             yield* existing === null
@@ -73,14 +104,32 @@ const clearTarget = FunctionImpl.make(
             const ctx = yield* MutationCtx;
             const userId = yield* requireBillingId(ctx);
             const existing = yield* targetFor(userId, deviceId);
-            if (existing === null) {
-                return null;
+            if (existing !== null) {
+                yield* retireTarget(existing);
             }
-            const writer = yield* DatabaseWriter;
-            const { alertedAt, environment } = existing;
-            yield* needsReviewAlert(alertedAt, yield* Clock.currentTimeMillis)
-                ? writer.table("reviewPushTargets").delete(existing._id)
-                : writer.table("reviewPushTargets").replace(existing._id, { alertedAt, deviceId, environment, userId });
+            return null;
+        },
+        Effect.catchTags({ Unauthenticated: dieAsConvexError }),
+        Effect.orDie
+    )
+);
+
+const claimDevice = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "claimDevice",
+    Effect.fn("ReviewPush.claimDevice")(
+        function* claimDevice({ deviceId }) {
+            const ctx = yield* MutationCtx;
+            const userId = yield* requireBillingId(ctx);
+            const reader = yield* DatabaseReader;
+            yield* retireOtherAccounts(
+                userId,
+                yield* reader
+                    .table("reviewPushTargets")
+                    .index("by_device", (q) => q.eq("deviceId", deviceId))
+                    .collect()
+            );
             return null;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -180,6 +229,7 @@ const deliver = FunctionImpl.make(
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(setTarget),
     Layer.provide(clearTarget),
+    Layer.provide(claimDevice),
     Layer.provide(targets),
     Layer.provide(dropTarget),
     Layer.provide(deliver),

@@ -9,6 +9,9 @@ export type BankEntriesDoc = Document.Document<typeof schemaDefinition, "bankEnt
 export type BankHoldersDoc = Document.Document<typeof schemaDefinition, "bankHolders">;
 export type BankInstitutionSyncsDoc = Document.Document<typeof schemaDefinition, "bankInstitutionSyncs">;
 export type BankInstitutionsDoc = Document.Document<typeof schemaDefinition, "bankInstitutions">;
+export type BudgetAlertChecksDoc = Document.Document<typeof schemaDefinition, "budgetAlertChecks">;
+export type BudgetAlertMarksDoc = Document.Document<typeof schemaDefinition, "budgetAlertMarks">;
+export type BudgetAlertTargetsDoc = Document.Document<typeof schemaDefinition, "budgetAlertTargets">;
 export type BudgetPlansDoc = Document.Document<typeof schemaDefinition, "budgetPlans">;
 export type BudgetsDoc = Document.Document<typeof schemaDefinition, "budgets">;
 export type CaptureKeysDoc = Document.Document<typeof schemaDefinition, "captureKeys">;
@@ -64,6 +67,9 @@ export interface Docs {
   bankHolders: BankHoldersDoc;
   bankInstitutionSyncs: BankInstitutionSyncsDoc;
   bankInstitutions: BankInstitutionsDoc;
+  budgetAlertChecks: BudgetAlertChecksDoc;
+  budgetAlertMarks: BudgetAlertMarksDoc;
+  budgetAlertTargets: BudgetAlertTargetsDoc;
   budgetPlans: BudgetPlansDoc;
   budgets: BudgetsDoc;
   captureKeys: CaptureKeysDoc;

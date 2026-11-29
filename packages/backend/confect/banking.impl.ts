@@ -38,6 +38,7 @@ import spec from "./banking.spec";
 import { PURGE_BATCH } from "./lib/account";
 import { requireUserId } from "./lib/auth";
 import { authComponent } from "./lib/betterAuth";
+import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { outboundHttp } from "./lib/http";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
@@ -1361,6 +1362,7 @@ const fileTransactions = FunctionImpl.make(
             yield* counter.advanceTo(counter.nextSeq + filing.filed.written);
             yield* scheduleCellRefresh(row.userId, counter.cells, filing.filed.instants);
             yield* emitEntriesFiled(row.userId, filing.filed.entries, filing.now);
+            yield* scheduleBudgetAlertCheck(row.userId);
         }
         if (filing.filed.flagged > 0) {
             yield* alertReviewQueue(row.userId, filing.filed.flagged, filing.now);

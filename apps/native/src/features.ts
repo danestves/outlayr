@@ -214,6 +214,16 @@ export const features = {
         says: ["turn on reminders", "notification settings", "remind me to log", "turn off the weekly recap"],
         steps: [{ see: "Daily reminder" }, { see: "Weekly recap" }],
     },
+    "budget-alerts": {
+        link: "/settings/notifications",
+        proves: "A signed-in account on iOS can switch budget alerts at 80% and over budget.",
+        says: ["budget alerts", "tell me when I'm close to my budget", "notify me when I go over budget"],
+        steps: [
+            { scroll: "down" },
+            { see: "Budget alerts" },
+            { see: "Get a notification when a budget reaches 80% and when it goes over." },
+        ],
+    },
     export: {
         link: "/settings/export",
         proves: "The export screen opens and reports the ledger is ready to export.",
