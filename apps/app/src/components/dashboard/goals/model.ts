@@ -172,9 +172,16 @@ export interface UpcomingGoal {
     view: GoalView;
 }
 
+export interface AccountNeed {
+    account: AccountRow;
+    monthly: number;
+    toGo: number;
+}
+
 export interface GoalsSummary {
     active: GoalView[];
     monthly: number;
+    needs: AccountNeed[];
     next: GoalView | null;
     reached: GoalView[];
     toGo: number;
@@ -183,18 +190,39 @@ export interface GoalsSummary {
 
 /**
  * The amount a month that clears the goal before its date, in whole calendar months.
- * Null with no date, no rate, once reached or past the date, or when no whole month is left.
+ * With less than a whole month left it is the whole remaining amount.
+ * Null with no date, no rate, once reached or past the date.
  */
 export function neededPerMonth(ledger: Ledger, view: GoalView): number | null {
     if (view.targetDay === null || view.targetDay <= ledger.today || view.progress.reached || !view.comparable) {
         return null;
     }
+    const decimals = decimalsFor(ledger.currency);
+    const remaining = minorUnits(view.progress.remaining, decimals);
     const months = wholeMonthsBefore(ledger.today, view.targetDay);
     if (months < 1) {
-        return null;
+        return remaining / 10 ** decimals;
     }
-    const decimals = decimalsFor(ledger.currency);
-    return Math.ceil(minorUnits(view.progress.remaining, decimals) / months) / 10 ** decimals;
+    return Math.ceil(remaining / months) / 10 ** decimals;
+}
+
+/** What each account owes, counted once however many goals share it: the largest remaining and the largest payment. */
+export function accountNeeds(ledger: Ledger, views: readonly GoalView[]): AccountNeed[] {
+    const byAccount = new Map<string, AccountNeed>();
+    for (const view of views) {
+        if (!view.comparable || view.progress.reached) {
+            continue;
+        }
+        const monthly = neededPerMonth(ledger, view) ?? 0;
+        const held = byAccount.get(view.account.id);
+        if (held === undefined) {
+            byAccount.set(view.account.id, { account: view.account, monthly, toGo: view.progress.remaining });
+        } else {
+            held.monthly = Math.max(held.monthly, monthly);
+            held.toGo = Math.max(held.toGo, view.progress.remaining);
+        }
+    }
+    return [...byAccount.values()];
 }
 
 const RISK: Record<Standing["kind"], number> = { behind: 0, onPace: 1, ahead: 2, noRate: 3 };
@@ -213,8 +241,8 @@ export function riskOrder(views: readonly GoalView[]): GoalView[] {
 
 export function goalsSummary(ledger: Ledger, views: readonly GoalView[]): GoalsSummary {
     const active = views.filter((view) => !view.progress.reached);
-    const counted = active.filter((view) => view.comparable);
     const decimals = decimalsFor(ledger.currency);
+    const needs = accountNeeds(ledger, active);
     const upcoming = active
         .flatMap((view): UpcomingGoal[] =>
             view.targetDay === null || view.targetDay < ledger.today ? [] : [{ day: view.targetDay, view }]
@@ -223,13 +251,14 @@ export function goalsSummary(ledger: Ledger, views: readonly GoalView[]): GoalsS
     return {
         active,
         monthly: roundMoney(
-            counted.reduce((sum, view) => sum + (neededPerMonth(ledger, view) ?? 0), 0),
+            needs.reduce((sum, need) => sum + need.monthly, 0),
             decimals
         ),
+        needs,
         next: upcoming[0]?.view ?? null,
         reached: views.filter((view) => view.progress.reached),
         toGo: roundMoney(
-            counted.reduce((sum, view) => sum + view.progress.remaining, 0),
+            needs.reduce((sum, need) => sum + need.toGo, 0),
             decimals
         ),
         upcoming,
@@ -247,6 +276,8 @@ export interface MonthAdded {
     added: number;
     current: boolean;
     month: string;
+    /** The month's signed total before the bar clamps withdrawals away. */
+    net: number;
     /** The goal began partway through this month, so its total here covers only a few days. */
     opening: boolean;
 }
@@ -263,10 +294,12 @@ export function monthlyAdded(ledger: Ledger, view: GoalView): MonthAdded[] {
     const decimals = decimalsFor(view.account.currency);
     return Array.from({ length: monthsApart(first, thisMonth) + 1 }, (_, index) => {
         const month = addMonths(first, index);
+        const net = roundMoney(sums.get(month) ?? 0, decimals);
         return {
-            added: roundMoney(Math.max(0, sums.get(month) ?? 0), decimals),
+            added: Math.max(0, net),
             current: month === thisMonth,
             month,
+            net,
             opening: opening && month === first,
         };
     });
@@ -276,7 +309,7 @@ const fullMonths = (months: readonly MonthAdded[]) => months.filter((month) => !
 
 export function averageAdded(months: readonly MonthAdded[]) {
     const done = fullMonths(months);
-    return done.length === 0 ? 0 : done.reduce((sum, month) => sum + month.added, 0) / done.length;
+    return done.length === 0 ? 0 : done.reduce((sum, month) => sum + month.net, 0) / done.length;
 }
 
 // The current month is still filling up and the opening one may be a few days, so neither says where the goal lands.
@@ -399,7 +432,8 @@ function niceStep(value: number) {
 /** The monthly amounts that would clear a dated goal, from the current average to a few rounded steps. */
 export function pacePlan(ledger: Ledger, view: GoalView): PacePlan | null {
     const needed = neededPerMonth(ledger, view);
-    if (needed === null || view.targetDay === null) {
+    // A goal due inside this month has no whole calendar month for the plan's rows to promise.
+    if (needed === null || view.targetDay === null || wholeMonthsBefore(ledger.today, view.targetDay) < 1) {
         return null;
     }
     const months = monthlyAdded(ledger, view);
@@ -506,7 +540,7 @@ export function goalChart(ledger: Ledger, view: GoalView, projection: string | n
     const targetDay = view.targetDay ?? today;
     const span = Math.max(1, daysBetween(startDay, targetDay));
     const { reached } = view.progress;
-    const limit = addDays(targetDay, span);
+    const limit = addDays(later(targetDay, today), span);
     const capped = projection !== null && projection > limit ? limit : projection;
     const end = reached ? today : [targetDay, today, capped ?? today].reduce(later);
     const total = Math.max(1, daysBetween(startDay, end));

@@ -435,12 +435,9 @@ function SummaryBody({
     const free = Math.max(0, kept - needed);
     const covered = kept >= needed;
     const scale = Math.max(kept, needed, 1);
-    const segments = active.flatMap((view) => {
-        const perMonth = neededPerMonth(ledger, view) ?? 0;
-        return perMonth > 0
-            ? [{ color: view.account.look.color ?? TINT, id: view.id, width: (perMonth / scale) * PERCENT }]
-            : [];
-    });
+    const segments = summary.needs.flatMap(({ account, monthly }) =>
+        monthly > 0 ? [{ color: account.look.color ?? TINT, id: account.id, width: (monthly / scale) * PERCENT }] : []
+    );
     const upcoming = summary.upcoming.slice(0, 4);
     return (
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-2">

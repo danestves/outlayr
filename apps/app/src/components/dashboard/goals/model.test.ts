@@ -10,9 +10,11 @@ import {
     contributions,
     editedGoal,
     goalsSummary,
+    goalChart,
     goalViews,
     monthlyAdded,
     monthsLate,
+    neededPerMonth,
     pacePlan,
     projectedFinish,
     riskOrder,
@@ -247,6 +249,28 @@ describe("projection", () => {
         expect(view ? pacePlan(partial.ledger, view)?.scenarios[0] : undefined).toMatchObject({ finishDay: null });
     });
 
+    it("projects nothing when deposits and withdrawals alternate and leave the balance flat", () => {
+        const alternating = views(
+            [goal("trip")],
+            [
+                deposit("jan-in", "2026-01-01T12:00:00Z", 1000),
+                deposit("feb-out", "2026-02-01T12:00:00Z", 1000, false),
+                deposit("mar-in", "2026-03-01T12:00:00Z", 1000),
+                deposit("apr-out", "2026-04-01T12:00:00Z", 1000, false),
+                deposit("may-in", "2026-05-01T12:00:00Z", 1000),
+                deposit("jun-out", "2026-06-01T12:00:00Z", 1000, false),
+                deposit("jul-in", "2026-07-01T12:00:00Z", 1000),
+                deposit("aug-out", "2026-08-01T12:00:00Z", 1000, false),
+                deposit("sep-in", "2026-09-01T12:00:00Z", 1000),
+                deposit("oct-out", "2026-10-01T12:00:00Z", 1000, false),
+            ]
+        );
+        const [view] = alternating.views;
+        const months = view ? monthlyAdded(alternating.ledger, view) : [];
+        expect(months.find((month) => month.month === "2026-02")).toMatchObject({ added: 0, net: -1000 });
+        expect(view && projectedFinish(alternating.ledger, view)).toBeNull();
+    });
+
     it("names the next upcoming date, not one already past", () => {
         const { ledger, views: found } = views([
             goal("overdue", { targetDate: Date.parse("2026-10-01T12:00:00Z") }),
@@ -297,6 +321,37 @@ describe("projection", () => {
             "steady",
             "early",
             "open",
+        ]);
+    });
+});
+
+describe("summary", () => {
+    it("counts a shared account once, at the pace that meets every goal on it", () => {
+        const shared = views(
+            [
+                goal("short", {
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 1000,
+                    targetAmountUsd: 1000,
+                    targetDate: Date.parse("2027-01-20T12:00:00Z"),
+                }),
+                goal("long", {
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 2000,
+                    targetAmountUsd: 2000,
+                    targetDate: Date.parse("2027-01-20T12:00:00Z"),
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 500 }
+        );
+        const summary = goalsSummary(shared.ledger, shared.views);
+        expect(summary.toGo).toBe(1500);
+        expect(summary.monthly).toBe(750);
+        expect(summary.needs.map(({ monthly, toGo }) => ({ monthly, toGo }))).toStrictEqual([
+            { monthly: 750, toGo: 1500 },
         ]);
     });
 });
@@ -379,6 +434,25 @@ describe("pace plan", () => {
         expect(plan?.scenarios[1]?.finishDay).toBe("2026-08-01");
     });
 
+    it("needs the whole remaining amount inside the final month but offers no pace plan", () => {
+        const soon = views(
+            [
+                goal("soon", {
+                    startAmount: 500,
+                    startAmountUsd: 500,
+                    targetAmount: 1000,
+                    targetAmountUsd: 1000,
+                    targetDate: Date.parse("2026-11-20T12:00:00Z"),
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 500 }
+        );
+        const [view] = soon.views;
+        expect(view && neededPerMonth(soon.ledger, view)).toBe(500);
+        expect(view && pacePlan(soon.ledger, view)).toBeNull();
+    });
+
     it("needs the same calendar-month amount in the summary as in the panel", () => {
         const summer = views(
             [
@@ -455,6 +529,41 @@ describe("pace plan", () => {
         const undated = views([goal("open", { targetDate: null })]);
         const [view] = undated.views;
         expect(view && pacePlan(undated.ledger, view)).toBeNull();
+    });
+});
+
+describe("chart", () => {
+    it("keeps a projection past today when the target date is already behind", () => {
+        const late = views(
+            [
+                goal("late", {
+                    dateCreated: Date.parse("2026-01-01T12:00:00Z"),
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 3000,
+                    targetAmountUsd: 3000,
+                    targetDate: Date.parse("2026-03-15T12:00:00Z"),
+                }),
+            ],
+            [
+                "2026-02-01",
+                "2026-03-01",
+                "2026-04-01",
+                "2026-05-01",
+                "2026-06-01",
+                "2026-07-01",
+                "2026-08-01",
+                "2026-09-01",
+                "2026-10-01",
+            ].map((day, index) => deposit(`pay-${index}`, `${day}T12:00:00Z`, 100)),
+            { currency: "USD", initialBalance: 0 }
+        );
+        const [view] = late.views;
+        const projection = view ? projectedFinish(late.ledger, view) : null;
+        expect(projection).not.toBeNull();
+        const chart = view && goalChart(late.ledger, view, projection?.day ?? null);
+        expect((chart?.data.at(-1)?.day ?? "") > late.ledger.today).toBe(true);
+        expect(chart?.data.at(-1)?.projected).toEqual(expect.any(Number));
     });
 });
 
