@@ -5,10 +5,12 @@ import { useEventListener } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Sheet } from "panelui-web/sheet";
 import { useState } from "react";
-import type { ReactNode, Ref, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "../accounts/glyph";
+
+export { PanelAside } from "../panel-aside";
 
 /** A panel opened after the first paint slides in; one open on the first paint must not. */
 export function useDockOpening(id: string | null) {
@@ -77,26 +79,6 @@ export function useDockedKeys({
                 onStep(event.key === "j" ? 1 : -1);
             }
         }
-    );
-}
-
-const ASIDE =
-    "bg-card border-border rounded-app-xl sticky top-4 flex h-[calc(100dvh-2rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-xl:hidden";
-
-export function PanelAside({
-    animate,
-    children,
-    slotRef,
-}: {
-    animate: boolean;
-    children: ReactNode;
-    slotRef?: Ref<HTMLElement>;
-}) {
-    return (
-        <aside className={`${ASIDE} ${animate ? "app-dock-in" : ""}`} ref={slotRef}>
-            {/* 390 is the card's content box: 392 less the two 1px borders. */}
-            <div className="flex h-full w-[390px] shrink-0 flex-col">{children}</div>
-        </aside>
     );
 }
 

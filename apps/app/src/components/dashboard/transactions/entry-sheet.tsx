@@ -33,6 +33,7 @@ import { timeOfDay, useCategoryName, useDateFormat } from "../home/format";
 import { figureOf } from "../home/rows";
 import type { FoldedRow } from "../home/rows";
 import { useWide } from "../insights/use-wide";
+import { PanelAside } from "../panel-aside";
 import { EntryEditor, useRepeatNames } from "./entry-form";
 import { EntryRecord } from "./entry-record";
 import { installmentTags, transferMoves } from "./model";
@@ -341,16 +342,10 @@ export function EntrySheet({
     if (docked) {
         if (row !== null) {
             panel = (
-                <aside
-                    className={`bg-card border-border rounded-app-xl sticky top-4 flex h-[calc(100dvh-2rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-xl:hidden ${dock.animate ? "app-dock-in" : ""}`}
-                    ref={surface}
-                >
-                    {/* 390 is the card's content box: 392 less the two 1px borders. */}
-                    <div className="flex h-full w-[390px] shrink-0 flex-col">
-                        <DockBar more={more} onClose={closeToOpener} onStep={onStep} position={position} />
-                        {body}
-                    </div>
-                </aside>
+                <PanelAside animate={dock.animate} slotRef={surface}>
+                    <DockBar more={more} onClose={closeToOpener} onStep={onStep} position={position} />
+                    {body}
+                </PanelAside>
             );
         }
     } else {

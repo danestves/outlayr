@@ -11,7 +11,7 @@ function Insights() {
         return <PhoneInsights />;
     }
     return (
-        <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
+        <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-6 sm:px-6">
             <Outlet />
         </main>
     );
