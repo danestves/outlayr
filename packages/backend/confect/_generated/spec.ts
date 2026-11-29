@@ -25,6 +25,7 @@ import mailDelivery from "../mailDelivery.spec";
 import mcp from "../mcp.spec";
 import mcpEntries from "../mcpEntries.spec";
 import mcpLedger from "../mcpLedger.spec";
+import mcpManagement from "../mcpManagement.spec";
 import merchantKnowledge from "../merchantKnowledge.spec";
 import notificationRead from "../notificationRead.spec";
 import notion from "../notion.spec";
@@ -70,6 +71,7 @@ const spec: Spec.Spec<{
   readonly mcp: GroupSpec.NamedAt<typeof mcp, "mcp">;
   readonly mcpEntries: GroupSpec.NamedAt<typeof mcpEntries, "mcpEntries">;
   readonly mcpLedger: GroupSpec.NamedAt<typeof mcpLedger, "mcpLedger">;
+  readonly mcpManagement: GroupSpec.NamedAt<typeof mcpManagement, "mcpManagement">;
   readonly merchantKnowledge: GroupSpec.NamedAt<typeof merchantKnowledge, "merchantKnowledge">;
   readonly notificationRead: GroupSpec.NamedAt<typeof notificationRead, "notificationRead">;
   readonly notion: GroupSpec.NamedAt<typeof notion, "notion">;
@@ -114,6 +116,7 @@ const spec: Spec.Spec<{
   ["mcp"]: mcp,
   ["mcpEntries"]: mcpEntries,
   ["mcpLedger"]: mcpLedger,
+  ["mcpManagement"]: mcpManagement,
   ["merchantKnowledge"]: merchantKnowledge,
   ["notificationRead"]: notificationRead,
   ["notion"]: notion,

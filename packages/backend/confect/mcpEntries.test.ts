@@ -113,6 +113,7 @@ describe("log_entry", () => {
             account: null,
             amount: 12.34,
             category: "Groceries",
+            categoryId: "groceries",
             currency: "USD",
             date: "2026-10-01",
             kind: "expense",
@@ -271,5 +272,23 @@ describe("log_entry", () => {
         );
         expect(logged).toHaveLength(1);
         expect(logged[0]?.date).toBeGreaterThan(Date.now() - HOUR);
+    });
+
+    it("reports the original entry was deleted when its request is retried", async () => {
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+        const args = { amount: 7, category: "Coffee", idempotencyKey: "delete-and-retry", kind: "expense" } as const;
+        await log(t, owner, args);
+        await t.run(async (ctx) => {
+            const entry = await ctx.db
+                .query("transactions")
+                .filter((q) => q.eq(q.field("deviceId"), "mcp"))
+                .unique();
+            if (!entry) {
+                throw new Error("Missing logged entry.");
+            }
+            await ctx.db.patch(entry._id, { deletedAt: Date.now() });
+        });
+        await expect(log(t, owner, args)).rejects.toThrow("The entry saved with this idempotency key was deleted.");
     });
 });

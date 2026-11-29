@@ -1498,6 +1498,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "On an iPhone, a notification when a budget that syncs reaches 80% and when it goes over, once each per budget period, also sent to people you share that profile with who have it on. It names the budget and shows what was spent and the limit unless Hide amounts is on, and Apple's push service can read it. Our server keeps your iPhone's push address, language and Hide amounts setting for it until you turn it off in Settings › Notifications, sign out, or delete your account. If our server can't delete this data when you sign out, it keeps it until the app removes it after the next sign-in on that phone, or until you delete your account.",
                     label: "Budget alerts",
                 },
+                {
+                    detail: "An assistant you connect can also be allowed to read your savings goals and debt payoff plans. With Outlayr Pro, a separate permission lets it create or change categories, budgets, goals and merchant rules. Changes to categories, budgets and goals sync to your devices. Merchant rules stay on our servers until you remove the rule or delete your account, and the assistant’s company keeps the rules it reads under its own policies.",
+                    label: "AI assistant permissions",
+                },
             ],
             de: [
                 {
@@ -1523,6 +1527,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Auf einem iPhone eine Mitteilung, wenn ein synchronisiertes Budget 80 % erreicht und wenn es überschritten wird, je einmal pro Budgetzeitraum, auch an Personen, mit denen du dieses Profil teilst und die sie eingeschaltet haben. Sie nennt das Budget und zeigt, was ausgegeben wurde, und das Limit, außer „Beträge ausblenden“ ist an, und Apples Push-Dienst kann sie lesen. Unser Server speichert dafür die Push-Adresse deines iPhones, deine Sprache und die Einstellung „Beträge ausblenden“, bis du sie unter Einstellungen › Benachrichtigungen ausschaltest, dich abmeldest oder dein Konto löschst. Kann unser Server diese Daten beim Abmelden nicht löschen, bleiben sie gespeichert, bis die App sie nach der nächsten Anmeldung auf diesem iPhone entfernt oder du dein Konto löschst.",
                     label: "Budget-Warnungen",
+                },
+                {
+                    detail: "Ein verbundener Assistent kann auch deine Sparziele und Tilgungspläne lesen dürfen. Mit Outlayr Pro erlaubt ihm eine separate Berechtigung, Kategorien, Budgets, Ziele und Händlerregeln zu erstellen oder zu ändern. Änderungen an Kategorien, Budgets und Zielen werden mit deinen Geräten synchronisiert. Händlerregeln bleiben auf unseren Servern, bis du die Regel oder dein Konto löschst, und das Unternehmen des Assistenten speichert die Regeln, die er liest, nach seinen eigenen Richtlinien.",
+                    label: "Berechtigungen für KI-Assistenten",
                 },
             ],
             es: [
@@ -1550,6 +1558,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "En un iPhone, una notificación cuando un presupuesto que se sincroniza llega al 80% y cuando se supera, una vez cada una por período del presupuesto, que también reciben quienes comparten ese perfil contigo y la tienen activada. Nombra el presupuesto y muestra lo gastado y el límite, salvo que Ocultar montos esté activado, y el servicio push de Apple puede leerla. Nuestro servidor guarda la dirección push de tu iPhone, tu idioma y el ajuste de Ocultar montos hasta que la desactives en Configuración › Notificaciones, cierres sesión o elimines tu cuenta. Si nuestro servidor no puede borrar estos datos al cerrar sesión, los guarda hasta que la app los borre tras el siguiente inicio de sesión en ese iPhone o elimines tu cuenta.",
                     label: "Alertas de presupuesto",
                 },
+                {
+                    detail: "También puedes permitir que un asistente conectado lea tus metas de ahorro y planes de pago de deudas. Con Outlayr Pro, un permiso aparte le deja crear o cambiar categorías, presupuestos, metas y reglas de comercios. Los cambios en categorías, presupuestos y metas se sincronizan con tus dispositivos. Las reglas de comercios se quedan en nuestros servidores hasta que eliminas la regla o tu cuenta, y la empresa del asistente guarda las reglas que lee según sus propias políticas.",
+                    label: "Permisos del asistente de IA",
+                },
             ],
             fr: [
                 {
@@ -1576,6 +1588,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Sur un iPhone, une notification quand un budget synchronisé atteint 80 % et quand il est dépassé, une fois chacune par période du budget, envoyée aussi aux personnes avec qui vous partagez ce profil qui l’ont activée. Elle nomme le budget et indique le montant dépensé et la limite, sauf si Masquer les montants est activé, et le service push d’Apple peut la lire. Notre serveur conserve l’adresse push de votre iPhone, votre langue et le réglage Masquer les montants jusqu’à ce que vous la désactiviez dans Réglages › Notifications, vous déconnectiez ou supprimiez votre compte. Si notre serveur ne peut pas supprimer ces données lors de la déconnexion, il les conserve jusqu’à ce que l’app les supprime après la prochaine connexion sur cet iPhone ou que vous supprimiez votre compte.",
                     label: "Alertes de budget",
                 },
+                {
+                    detail: "Vous pouvez aussi autoriser un assistant connecté à lire vos objectifs d’épargne et vos plans de remboursement. Avec Outlayr Pro, une autorisation distincte lui permet de créer ou modifier des catégories, des budgets, des objectifs et des règles de commerçants. Les changements apportés aux catégories, budgets et objectifs se synchronisent avec vos appareils. Les règles de commerçants restent sur nos serveurs jusqu’à la suppression de la règle ou de votre compte, et la société de l’assistant conserve les règles qu’il lit selon ses propres politiques.",
+                    label: "Autorisations de l’assistant IA",
+                },
             ],
             pt: [
                 {
@@ -1601,6 +1617,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Num iPhone, uma notificação quando um orçamento sincronizado chega a 80% e quando é estourado, uma vez cada por período do orçamento, enviada também para quem compartilha esse perfil com você e a tem ativada. Ela nomeia o orçamento e mostra o gasto e o limite, a menos que Ocultar valores esteja ativado, e o serviço push da Apple consegue lê-la. Nosso servidor guarda o endereço push do seu iPhone, seu idioma e o ajuste de Ocultar valores até você desativar em Ajustes › Notificações, sair da conta ou excluir sua conta. Se nosso servidor não conseguir apagar esses dados quando você sair, ele os guarda até o app apagá-los depois que alguém entrar de novo nesse iPhone, ou até você excluir sua conta.",
                     label: "Alertas de orçamento",
+                },
+                {
+                    detail: "Você também pode permitir que um assistente conectado leia suas metas de poupança e planos de quitação de dívidas. Com o Outlayr Pro, uma permissão separada permite que ele crie ou altere categorias, orçamentos, metas e regras de estabelecimentos. As alterações nas categorias, nos orçamentos e nas metas são sincronizadas com seus dispositivos. As regras de estabelecimentos ficam nos nossos servidores até você excluir a regra ou a conta, e a empresa do assistente guarda as regras que ele lê conforme as políticas dela.",
+                    label: "Permissões do assistente de IA",
                 },
             ],
         },
