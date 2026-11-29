@@ -1113,7 +1113,67 @@ const dashboardLedger = {
                 })
             ),
         },
+        group: {
+            entries: insert(
+                t({
+                    en: "{{count}} entries",
+                    de: "{{count}} Einträge",
+                    es: "{{count}} movimientos",
+                    "es-ES": "{{count}} movimientos",
+                    fr: "{{count}} opérations",
+                    pt: "{{count}} lançamentos",
+                    "pt-PT": "{{count}} registos",
+                    it: "{{count}} movimenti",
+                    nl: "{{count}} transacties",
+                    ja: "{{count}}件",
+                    ko: "{{count}}개",
+                })
+            ),
+            entry: t({
+                en: "1 entry",
+                de: "1 Eintrag",
+                es: "1 movimiento",
+                "es-ES": "1 movimiento",
+                fr: "1 opération",
+                pt: "1 lançamento",
+                "pt-PT": "1 registo",
+                it: "1 movimento",
+                nl: "1 transactie",
+                ja: "1件",
+                ko: "1개",
+            }),
+        },
         page: {
+            entriesIn: insert(
+                t({
+                    en: "{{count}} entries · {{period}}",
+                    de: "{{count}} Einträge · {{period}}",
+                    es: "{{count}} movimientos · {{period}}",
+                    "es-ES": "{{count}} movimientos · {{period}}",
+                    fr: "{{count}} opérations · {{period}}",
+                    pt: "{{count}} lançamentos · {{period}}",
+                    "pt-PT": "{{count}} registos · {{period}}",
+                    it: "{{count}} movimenti · {{period}}",
+                    nl: "{{count}} transacties · {{period}}",
+                    ja: "{{period}}の記録{{count}}件",
+                    ko: "{{period}} 기록 {{count}}개",
+                })
+            ),
+            entryIn: insert(
+                t({
+                    en: "1 entry · {{period}}",
+                    de: "1 Eintrag · {{period}}",
+                    es: "1 movimiento · {{period}}",
+                    "es-ES": "1 movimiento · {{period}}",
+                    fr: "1 opération · {{period}}",
+                    pt: "1 lançamento · {{period}}",
+                    "pt-PT": "1 registo · {{period}}",
+                    it: "1 movimento · {{period}}",
+                    nl: "1 transactie · {{period}}",
+                    ja: "{{period}}の記録1件",
+                    ko: "{{period}} 기록 1개",
+                })
+            ),
             export: t({
                 en: "Export",
                 de: "Exportieren",

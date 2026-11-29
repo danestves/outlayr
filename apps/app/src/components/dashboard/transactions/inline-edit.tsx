@@ -10,6 +10,7 @@ import { parseAmount } from "@/lib/account-writes";
 import { editableDoc, entryEdit, toAmount } from "@/lib/bulk-writes";
 import type { EditRefusal } from "@/lib/bulk-writes";
 import type { Ledger, LedgerRow } from "@/lib/dashboard-series-ledger";
+import { cn } from "@/lib/utils";
 
 import { merchantOf } from "./entry-form";
 import { entryNotices } from "./use-delete";
@@ -169,6 +170,7 @@ export function CellButton({
     align,
     autoFocus = false,
     children,
+    className,
     label,
     onFocus,
     onStart,
@@ -176,6 +178,7 @@ export function CellButton({
     align: "end" | "start";
     autoFocus?: boolean;
     children: ReactNode;
+    className?: string;
     label: string;
     onFocus?: () => void;
     onStart: () => void;
@@ -183,7 +186,11 @@ export function CellButton({
     return (
         <button
             autoFocus={autoFocus}
-            className={`rounded-app-sm hover:bg-app-hover focus-visible:ring-ring/30 relative z-1 -mx-1.5 box-content flex min-h-6 w-full min-w-0 items-center px-1.5 outline-none focus-visible:ring-3 ${align === "end" ? "justify-end" : "justify-start"}`}
+            className={cn(
+                "rounded-app-sm hover:bg-app-hover focus-visible:ring-ring/30 relative z-1 -mx-1.5 box-content flex min-h-6 w-full min-w-0 items-center px-1.5 outline-none focus-visible:ring-3",
+                align === "end" ? "justify-end" : "justify-start",
+                className
+            )}
             onClick={onStart}
             onFocus={onFocus}
             type="button"
@@ -196,6 +203,8 @@ export function CellButton({
 
 /** A cell that shows its value and turns into a field on click, the way the drawer's own fields write. */
 export function InlineCell({ children, editing, onEnd, onStart, ...editor }: InlineCellProps) {
+    // A commit remounts the button, so the flash plays once and leaves no state behind.
+    const [saved, setSaved] = useState(false);
     if (editing) {
         return (
             <CellEditor
@@ -204,6 +213,7 @@ export function InlineCell({ children, editing, onEnd, onStart, ...editor }: Inl
                 onCommit={(text) => {
                     const refused = editor.onCommit(text);
                     if (refused === null) {
+                        setSaved(true);
                         onEnd();
                     }
                     return refused;
@@ -212,7 +222,15 @@ export function InlineCell({ children, editing, onEnd, onStart, ...editor }: Inl
         );
     }
     return (
-        <CellButton align={editor.align} label={editor.label} onStart={onStart}>
+        <CellButton
+            align={editor.align}
+            className={saved ? "app-tint-flash" : undefined}
+            label={editor.label}
+            onStart={() => {
+                setSaved(false);
+                onStart();
+            }}
+        >
             {children}
         </CellButton>
     );

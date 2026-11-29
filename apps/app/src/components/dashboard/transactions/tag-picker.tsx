@@ -30,7 +30,7 @@ const ADD =
     "rounded-app-sm text-muted-foreground hover:bg-app-hover focus-visible:ring-ring/30 inline-flex size-6 shrink-0 items-center justify-center outline-none focus-visible:ring-3";
 const COUNT = "text-muted-foreground text-app-label ms-auto ps-3 font-mono tabular-nums";
 const ACTIVE = "bg-accent";
-const IME_KEY_CODE = 229;
+export const IME_KEY_CODE = 229;
 
 const holds = new Set<{ commit: LedgerCommit; keys: ReadonlySet<string> }>();
 

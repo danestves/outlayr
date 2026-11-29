@@ -575,6 +575,21 @@ const dashboardTransactions = {
                     ko: "{{currency}}당 {{rate}}",
                 })
             ),
+            position: insert(
+                t({
+                    en: "{{at}} of {{total}}",
+                    de: "{{at}} von {{total}}",
+                    es: "{{at}} de {{total}}",
+                    "es-ES": "{{at}} de {{total}}",
+                    fr: "{{at}} sur {{total}}",
+                    pt: "{{at}} de {{total}}",
+                    "pt-PT": "{{at}} de {{total}}",
+                    it: "{{at}} di {{total}}",
+                    nl: "{{at}} van {{total}}",
+                    ja: "{{at}} / {{total}}",
+                    ko: "{{at}} / {{total}}",
+                })
+            ),
             previous: t({
                 en: "Previous entry",
                 de: "Voriger Eintrag",

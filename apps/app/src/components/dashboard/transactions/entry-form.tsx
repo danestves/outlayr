@@ -330,6 +330,7 @@ export const focusAmount = (node: HTMLDivElement | null) => {
 
 function DialogAmount({
     amountKey,
+    autoFocus,
     codes,
     onChange,
     onPickCurrency,
@@ -337,6 +338,7 @@ function DialogAmount({
     values,
 }: {
     amountKey?: number;
+    autoFocus: boolean;
     codes: readonly string[];
     onChange: (patch: Partial<EntryValues>) => void;
     onPickCurrency: (currency: string) => void;
@@ -357,7 +359,7 @@ function DialogAmount({
                         ? onChange({ amountText: next.amount === null ? "" : String(next.amount) })
                         : onPickCurrency(next.code)
                 }
-                ref={focusAmount}
+                ref={autoFocus ? focusAmount : undefined}
                 value={{
                     amount: typed === "" ? null : parseAmount(typed, decimalsFor(values.currency)),
                     code: values.currency,
@@ -449,6 +451,7 @@ export function KindTabs({
 function EntryFields({
     accountTrigger,
     amountKey,
+    autoAmountFocus = true,
     categoryTrigger,
     imageUrl,
     layout,
@@ -462,6 +465,7 @@ function EntryFields({
 }: {
     accountTrigger?: RefObject<HTMLButtonElement | null>;
     amountKey?: number;
+    autoAmountFocus?: boolean;
     categoryTrigger?: RefObject<HTMLButtonElement | null>;
     imageUrl?: string;
     layout: "dialog" | "drawer";
@@ -529,6 +533,7 @@ function EntryFields({
     const amount = (
         <DialogAmount
             amountKey={amountKey}
+            autoFocus={autoAmountFocus}
             codes={[...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]}
             onChange={onChange}
             onPickCurrency={pickCurrency}
@@ -868,6 +873,7 @@ export function EntryDialog({
 /** The drawer's editor. There is no Save: a choice saves at once, typing on blur, and whatever is left on close. */
 export function EntryEditor({
     accountTrigger,
+    autoAmountFocus = true,
     categoryTrigger,
     children,
     doc,
@@ -878,6 +884,7 @@ export function EntryEditor({
     total,
 }: {
     accountTrigger?: RefObject<HTMLButtonElement | null>;
+    autoAmountFocus?: boolean;
     categoryTrigger?: RefObject<HTMLButtonElement | null>;
     children?: ReactNode;
     doc: Doc;
@@ -925,6 +932,7 @@ export function EntryEditor({
             <div onBlur={() => save(values)}>
                 <EntryFields
                     accountTrigger={accountTrigger}
+                    autoAmountFocus={autoAmountFocus}
                     categoryTrigger={categoryTrigger}
                     imageUrl={imageUrl}
                     layout="drawer"

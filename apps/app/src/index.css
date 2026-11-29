@@ -31,6 +31,7 @@
 @source "../node_modules/panelui-web/dist/components/plot/index.js";
 @source "../node_modules/panelui-web/dist/components/radio-group/index.js";
 @source "../node_modules/panelui-web/dist/components/range-meter/index.js";
+@source "../node_modules/panelui-web/dist/components/rolling-number/index.js";
 @source "../node_modules/panelui-web/dist/components/sankey-chart/index.js";
 @source "../node_modules/panelui-web/dist/components/select/index.js";
 @source "../node_modules/panelui-web/dist/components/sheet/index.js";
@@ -562,8 +563,60 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     }
 }
 
+@keyframes app-rise-down-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes app-bar-grow-in {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes app-dock-open {
+    from {
+        width: 0;
+        opacity: 0;
+        translate: 16px 0;
+    }
+}
+
+@keyframes app-tint-fade {
+    from {
+        background-color: color-mix(in srgb, var(--color-app-tint) 16%, transparent);
+    }
+}
+
 .app-spark-in {
     animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-bulk-in {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-step-in[data-step="next"] {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-step-in[data-step="prev"] {
+    animation: app-rise-down-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-dock-in {
+    animation: app-dock-open var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-bar-in::before {
+    transform-origin: 50% 50%;
+    animation: app-bar-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-tint-flash {
+    animation: app-tint-fade 600ms var(--ease-app-dissolve) both;
 }
 
 .app-segment-in {

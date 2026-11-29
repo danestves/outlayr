@@ -39,6 +39,12 @@ export function useDateFormat() {
             timeZone: "UTC",
             weekday: "short",
         });
+        const withLongWeekday = new Intl.DateTimeFormat(dated, {
+            day: "numeric",
+            month: "short",
+            timeZone: "UTC",
+            weekday: "long",
+        });
         const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
         const monthYear = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
         return {
@@ -47,6 +53,7 @@ export function useDateFormat() {
             month: (key: string) => month.format(wallNoon(`${key}-15`)),
             monthYear: (key: string) => monthYear.format(wallNoon(`${key}-15`)),
             weekday: (day: string) => withWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
+            weekdayLong: (day: string) => withLongWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
         };
     }, [date]);
 }

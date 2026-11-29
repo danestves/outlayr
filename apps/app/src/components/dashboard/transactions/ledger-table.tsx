@@ -5,7 +5,7 @@ import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Checkbox } from "panelui-web/checkbox";
 import { Table } from "panelui-web/table";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -21,13 +21,16 @@ import { useDateFormat } from "../home/format";
 import { figureOf } from "../home/rows";
 import type { FoldedRow } from "../home/rows";
 import type { Column, LayoutControls } from "./columns";
-import { installmentTags } from "./model";
+import { dayRunsOf, installmentTags } from "./model";
+import type { DayRun } from "./model";
+import { RollingMoney } from "./rolling-money";
 import type { EntryAuthors } from "./use-entry-authors";
 import type { LedgerList } from "./use-ledger-list";
 
 const FIGURE = "font-mono tabular-nums whitespace-nowrap";
 const MUTED = "text-muted-foreground truncate";
 const ROW = "group/row relative hover:bg-app-hover aria-selected:bg-app-tint/10";
+const OPEN = "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-app-tint before:content-['']";
 const NO_ROWS: readonly FoldedRow[] = [];
 const PICK = "relative z-1 w-10 pe-0";
 const CAPTION = "text-muted-foreground text-app-caption block truncate font-normal";
@@ -53,11 +56,27 @@ export interface TablePicking {
     some: boolean;
 }
 
+interface CaptionExtra {
+    account?: string;
+    color?: string;
+    tags?: string;
+}
+
+/** Ordered by the width at which a caption part hides, so separators can hide with the parts before them. */
+const HIDE_AT = ["@xl:hidden", "@3xl:hidden", "@4xl:hidden", "@5xl:hidden", ""] as const;
+
+interface CaptionPart {
+    hide: number;
+    key: string;
+    node: ReactNode;
+}
+
 interface LedgerTableProps {
     authors: EntryAuthors;
     renderAmount: (row: LedgerRow, content: ReactNode) => ReactNode;
     renderCategory: (row: LedgerRow, content: ReactNode) => ReactNode;
     renderTags: (row: LedgerRow, content: ReactNode) => ReactNode;
+    grouped?: boolean;
     label: string;
     layout: LayoutControls;
     list: LedgerList;
@@ -72,6 +91,7 @@ interface LedgerTableProps {
 
 export function LedgerTable({
     authors,
+    grouped = false,
     renderAmount,
     renderCategory,
     renderTags,
@@ -92,13 +112,21 @@ export function LedgerTable({
     const { money } = useDisplayFormat();
     const date = useDateFormat();
     const plans = useMemo(() => installmentTags(ledger.books), [ledger.books]);
+    // A row selected on the first paint keeps a still bar; only a later selection grows one.
+    const [bar, setBar] = useState({ animate: false, id: selected });
+    if (bar.id !== selected) {
+        setBar({ animate: true, id: selected });
+    }
+    const openCell = (id: string) => cn(PICK, selected === id && OPEN, selected === id && bar.animate && "app-bar-in");
     const columns = transfers
         ? []
         : ENTRY_COLUMNS.filter(
-              (column) => column === "merchant" || (layout.shown(column) && (column !== "loggedBy" || authors.shared))
+              (column) =>
+                  (column === "merchant" || (layout.shown(column) && (column !== "loggedBy" || authors.shared))) &&
+                  !(grouped && column === "date")
           );
     const pickCell = (row: FoldedRow, name: string) => (
-        <Table.Cell className={PICK}>
+        <Table.Cell className={openCell(row.id)}>
             <Checkbox
                 aria-label={bulk.selectEntry({ name }).value}
                 checked={picking.ids.has(row.id)}
@@ -110,6 +138,7 @@ export function LedgerTable({
         <button
             aria-current={selected === row.id ? "true" : undefined}
             className="truncate text-start outline-none after:absolute after:inset-0 focus-visible:underline"
+            data-entry-opener={row.id}
             onClick={() => onOpen(row)}
             type="button"
         >
@@ -117,22 +146,57 @@ export function LedgerTable({
         </button>
     );
     const dueDay = (day: string) => (day.slice(0, 4) === ledger.today.slice(0, 4) ? date.day(day) : date.full(day));
-    const caption = (day: string, category: ReactNode, planned = false) => {
+    const caption = (day: string, category: ReactNode, planned = false, extra: CaptionExtra = {}) => {
         const dayOf = planned ? dueDay : date.day;
-        const when = layout.shown("date") ? dayOf(day) : null;
+        const when = (planned && grouped) || (!grouped && layout.shown("date")) ? dayOf(day) : null;
         const what = category !== null && layout.shown("category") ? category : null;
-        if (when === null && what === null) {
+        const account = extra.account && layout.shown("account") ? extra.account : null;
+        const tags = extra.tags && layout.shown("tags") ? extra.tags : null;
+        // Grouping drops the date column, so an upcoming row's caption is the only place its due date can show.
+        const dueOnly = planned && grouped;
+        const parts: CaptionPart[] = [];
+        if (when !== null) {
+            parts.push({ hide: dueOnly ? 4 : 1, key: "date", node: when });
+        }
+        if (what !== null) {
+            parts.push({
+                hide: 0,
+                key: "category",
+                node: (
+                    <span className="inline-flex min-w-0 items-center gap-1">
+                        {extra.color ? (
+                            <span
+                                aria-hidden
+                                className="size-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: extra.color }}
+                            />
+                        ) : null}
+                        <span className="truncate">{what}</span>
+                    </span>
+                ),
+            });
+        }
+        if (account !== null) {
+            parts.push({ hide: 2, key: "account", node: account });
+        }
+        if (tags !== null) {
+            parts.push({ hide: 3, key: "tags", node: tags });
+        }
+        if (parts.length === 0) {
             return null;
         }
         return (
-            <span className={`${CAPTION} @3xl:hidden`}>
-                {when}
-                {what === null ? null : (
-                    <span className="@xl:hidden">
-                        {when === null ? "" : " · "}
-                        {what}
-                    </span>
-                )}
+            <span className={`${CAPTION} ${dueOnly ? "" : "@5xl:hidden"}`}>
+                {parts.map((part, index) => {
+                    // A separator shows only while some earlier part is still visible.
+                    const before = Math.max(-1, ...parts.slice(0, index).map((each) => each.hide));
+                    return (
+                        <span className={HIDE_AT[part.hide]} key={part.key}>
+                            {before >= 0 ? <span className={HIDE_AT[before]}> · </span> : null}
+                            {part.node}
+                        </span>
+                    );
+                })}
             </span>
         );
     };
@@ -163,7 +227,13 @@ export function LedgerTable({
                         {tile}
                         <span className="flex min-w-0 flex-col">
                             {opener(row, name)}
-                            {caption(row.day, kind.transfer)}
+                            {caption(row.day, kind.transfer, false, {
+                                account: list.names.account(row.fromId),
+                                tags: list
+                                    .tagsOf(row.id)
+                                    .map((tag) => `#${tag.name}`)
+                                    .join(" "),
+                            })}
                         </span>
                     </span>
                 ),
@@ -232,6 +302,7 @@ export function LedgerTable({
         const top = ledger.categories.get(row.topId);
         const plan = raw?.installmentId ? plans.get(raw.installmentId) : undefined;
         const reviewing = list.review.has(row.id);
+        const rowTags = list.tagsOf(row.id);
         const category =
             row.topId === UNCATEGORIZED_ID && !fee ? (
                 <span className="text-app-tint font-medium">{words.pickCategory}</span>
@@ -275,7 +346,11 @@ export function LedgerTable({
                     {fee ? <FeeTile /> : <MerchantTile imageUrl={photoSrc(raw?.imageKey)} name={name} size="lg" />}
                     <span className="flex min-w-0 flex-col">
                         {opener(row, name)}
-                        {caption(row.day, fee ? null : list.names.category(row.topId), planned)}
+                        {caption(row.day, fee ? null : list.names.category(row.topId), planned, {
+                            account: list.names.account(row.accountId),
+                            color: fee ? undefined : top?.color,
+                            tags: rowTags.map((tag) => `#${tag.name}`).join(" "),
+                        })}
                     </span>
                     {(raw?.recurringType ?? 0) > 0 ? (
                         <HugeiconsIcon
@@ -299,7 +374,7 @@ export function LedgerTable({
             tags: renderTags(
                 row,
                 <span className="text-muted-foreground flex min-w-0 gap-1.5 truncate">
-                    {list.tagsOf(row.id).map((tag) => (
+                    {rowTags.map((tag) => (
                         <span key={tag.localId}>#{tag.name}</span>
                     ))}
                 </span>
@@ -311,7 +386,7 @@ export function LedgerTable({
                 className={cn(ROW, planned && "bg-app-tint/5")}
                 key={row.id}
             >
-                {planned ? <Table.Cell className={PICK} /> : pickCell(row, name)}
+                {planned ? <Table.Cell className={openCell(row.id)} /> : pickCell(row, name)}
                 {columns.map((column) => (
                     <Table.Cell
                         align={column === "amount" ? "end" : "start"}
@@ -324,6 +399,49 @@ export function LedgerTable({
                 {menuCell(row)}
             </Table.Row>
         );
+    };
+    const dayRow = (run: DayRun, index: number) => {
+        const netColumn = columns.includes("amount") ? "amount" : columns.at(-1);
+        return (
+            <Table.Row className="bg-app-hover hover:bg-app-hover" key={`day-${run.day}-${index}`}>
+                {/* The label spans the pick and merchant columns the way an entry's two cells do. */}
+                <Table.Head className="h-auto py-2" colSpan={2} scope="row">
+                    <span className="text-app-body text-app-ink flex min-w-0 items-baseline gap-2 font-semibold whitespace-nowrap">
+                        <span className="whitespace-nowrap">{date.weekdayLong(run.day)}</span>
+                        <span className="text-muted-foreground text-app-caption shrink-0 font-normal whitespace-nowrap">
+                            {run.count === 1 ? words.group.entry : words.group.entries({ count: String(run.count) })}
+                        </span>
+                    </span>
+                </Table.Head>
+                {columns.map((column) => {
+                    if (column === "merchant") {
+                        return null;
+                    }
+                    if (column === netColumn) {
+                        return (
+                            <Table.Cell
+                                align="end"
+                                className={cn(FIGURE, NARROW[column] ?? "", run.net > 0 && "text-app-income")}
+                                key={column}
+                            >
+                                <RollingMoney currency={ledger.currency} sign="always" value={run.net} />
+                            </Table.Cell>
+                        );
+                    }
+                    return <Table.Cell className={`max-w-0 ${NARROW[column] ?? ""}`} key={column} />;
+                })}
+                <Table.Cell className="w-10 ps-0" />
+            </Table.Row>
+        );
+    };
+    const tableRows = (): ReactNode[] => {
+        if (!grouped) {
+            return rows.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row)));
+        }
+        return dayRunsOf(ledger, rows).flatMap((run, index) => [
+            dayRow(run, index),
+            ...run.rows.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row))),
+        ]);
     };
     const heads: readonly { align: "end" | "start"; key: HeadKey; name: ReactNode }[] = transfers
         ? [
@@ -389,7 +507,7 @@ export function LedgerTable({
                     </Table.Row>
                 )}
                 {transfers ? null : upcoming.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row, true)))}
-                {rows.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row)))}
+                {tableRows()}
             </Table.Body>
         </Table>
     );

@@ -140,7 +140,7 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
         ...(kinds.has(true) ? income.map((option) => ({ ...option, income: true })) : []),
     ];
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-21 z-20 flex justify-center px-4">
+        <div className="app-bulk-in pointer-events-none fixed inset-x-0 bottom-21 z-20 flex justify-center px-4">
             <Toolbar
                 hidden={confirming || ruling}
                 aria-label={bulk.selected({ count }).value}

@@ -3,7 +3,7 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { placed } from "@outlayr/money/ledger-log";
-import { useEventListener } from "@outlayr/shared/lifecycle";
+import { useEventListener, useOnMount } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
@@ -24,6 +24,7 @@ import { useDateFormat } from "../home/format";
 import { figureOf } from "../home/rows";
 import type { FoldedRow } from "../home/rows";
 import { QuietTable } from "../home/setup";
+import { useDocked } from "../insights/use-wide";
 import { BulkBar } from "./bulk-bar";
 import { useLayout } from "./columns";
 import { EntrySheet } from "./entry-sheet";
@@ -36,9 +37,10 @@ import type { Editing, InlineField } from "./inline-edit";
 import { LedgerTable } from "./ledger-table";
 import { MerchantDialog } from "./merchant-dialog";
 import { NO_TAG, csvOf, exportLines, inTab, pageOf, queryRows, rowOf, tabCounts, tally } from "./model";
-import type { Tab } from "./model";
+import type { Sort, Tab } from "./model";
 import { PageBar } from "./page-bar";
 import { usePeriodChoice } from "./period-chip";
+import { RollingMoney } from "./rolling-money";
 import { CategoryPicker, RowMenu, useRowWrites } from "./row-actions";
 import { appliedPatch, useSavedViews, viewParams } from "./saved-views";
 import type { SavedView } from "./saved-views";
@@ -54,7 +56,8 @@ import type { ViewDialog } from "./view-dialogs";
 import { ViewTabs, useTabNames } from "./view-tabs";
 
 const PAGE_SIZE = 15;
-const TYPING = "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], [role=dialog]";
+const TYPING =
+    "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], [role=dialog], [role=alertdialog]";
 const DAY_MS = 86_400_000;
 
 const CLEARED: SearchPatch = {
@@ -83,6 +86,7 @@ function download(name: string, body: string) {
 }
 
 const daysIn = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS) + 1;
+const groupsByDay = (sort: Sort, transfers: boolean) => !transfers && (sort === "newest" || sort === "oldest");
 
 const listParamsOf = (query: PageQuery, accounts: readonly string[], categories: readonly string[]): ListParams => ({
     accounts,
@@ -111,6 +115,15 @@ interface TransactionsScreenProps {
     setSearch: (patch: SearchPatch, options?: { replace?: boolean }) => void;
 }
 
+/** The rows that were already on the first paint must not animate; only rows added later do. */
+function useRowsEnter() {
+    const [entered, setEntered] = useState(false);
+    useOnMount(() => {
+        setEntered(true);
+    });
+    return entered ? { "data-rows-enter": "" } : {};
+}
+
 export function TransactionsScreen({ search, setSearch }: TransactionsScreenProps) {
     const { filters, ledger } = useDashboard();
     const words = useIntlayer("dashboard-ledger");
@@ -129,6 +142,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const members = useProfileMembers(loaded?.profileId ?? null);
     const authors = useEntryAuthors(list, members, loaded?.userId ?? null);
     const layout = useLayout();
+    const docked = useDocked();
     const saved = useSavedViews();
     const writes = useRowWrites();
     const inline = useInlineWrites();
@@ -138,6 +152,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const [merchantSaves, setMerchantSaves] = useState(0);
     const view = saved.views.find((each) => each.id === search.view) ?? null;
     const transfers = query.tab === "transfers";
+    const grouped = groupsByDay(query.sort, transfers);
 
     const queried = useMemo(
         () => list.rows(listParamsOf(query, filters.accounts, filters.categories)),
@@ -200,6 +215,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const pinKey = `${filterKey}#${page.page}#${ledger.rows.length + ledger.transfers.length}`;
     const [pinned, setPinned] = useState<{ ids: readonly string[]; key: string } | null>(null);
     const [editingAt, setEditing] = useState<Editing | null>(null);
+    const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
     const [tagFocus, setTagFocus] = useState<string | null>(null);
     const holding = pinned?.key === pinKey;
     const editing = holding ? editingAt : null;
@@ -210,7 +226,11 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         const byId = new Map(rows.map((row) => [row.id, row]));
         return pinned.ids.flatMap((id) => byId.get(id) ?? []);
     }, [holding, page.first, page.last, pinned, rows]);
-    const goTo = (next: number) => setPaging({ key: filterKey, page: next });
+    const goTo = (next: number) => {
+        // A pin is for the page being edited; coming back to it later should show the live order.
+        setPinned(null);
+        setPaging({ key: filterKey, page: next });
+    };
     const startEdit = (field: InlineField, id: string) => {
         setPinned({ ids: shown.map((row) => row.id), key: pinKey });
         setEditing({ field, id });
@@ -218,6 +238,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const isEditing = (field: InlineField, id: string) => editing?.field === field && editing.id === id;
     const [exporting, setExporting] = useState(false);
     const period = usePeriodChoice(query);
+    const rowsEnter = useRowsEnter();
 
     const [pickedIds, setPickedIds] = useState<ReadonlySet<string>>(new Set());
     const picked = useMemo(() => rows.filter((row) => pickedIds.has(row.id)), [pickedIds, rows]);
@@ -226,6 +247,10 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
 
     const browsed = useMemo(() => [...upcomingRows, ...rows], [rows, upcomingRows]);
     const selectedIndex = search.entry === undefined ? -1 : browsed.findIndex((row) => row.id === search.entry);
+    const position =
+        selectedIndex === -1
+            ? undefined
+            : legacy.detail.position({ at: String(selectedIndex + 1), total: String(browsed.length) });
     const selected = useMemo((): FoldedRow | null => {
         if (search.entry === undefined) {
             return null;
@@ -255,10 +280,36 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         return rowOf({ rows: ledger.upcoming, transfers: [] }, search.entry);
     }, [browsed, ledger, list.text, search.entry, selectedIndex]);
     const step = (by: 1 | -1) => {
-        const next = browsed[selectedIndex === -1 ? 0 : selectedIndex + by];
-        if (next) {
-            setSearch({ entry: next.id }, { replace: true });
+        // Nothing open: J starts at the first row the table shows, K at its first overall row.
+        let index = selectedIndex + by;
+        if (selectedIndex === -1) {
+            const shownFirst = browsed.findIndex((row) => row.id === shown[0]?.id);
+            const first = upcomingRows.length > 0 && page.page === 0 ? 0 : shownFirst;
+            index = by === 1 ? first : 0;
         }
+        const next = browsed[index];
+        if (!next) {
+            return;
+        }
+        // Stepping onto an entry the table doesn't show moves to its page; a row already on screen stays put.
+        const at = rows.findIndex((row) => row.id === next.id);
+        // Upcoming entries only render on the first page.
+        const onScreen = at === -1 ? page.page === 0 : shown.some((row) => row.id === next.id);
+        if (!onScreen) {
+            const target = at === -1 ? 0 : Math.floor(at / PAGE_SIZE);
+            if (target === page.page) {
+                // A page held still after an inline edit hides the target; stepping releases it.
+                setPinned(null);
+            } else {
+                goTo(target);
+            }
+        }
+        setStepDir(by === 1 ? "next" : "prev");
+        setSearch({ entry: next.id }, { replace: true });
+    };
+    const openRow = (row: FoldedRow) => {
+        setStepDir(undefined);
+        setSearch({ entry: row.id });
     };
     useEventListener(
         (listener) => {
@@ -472,6 +523,9 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     }, [authors, ledger, rows, sharing.formerMembers.value, sharing.memberUnknown.value, sharing.you.value, transfers]);
     const perPerson = splits.length > 0;
     const cash = (value: number, sign: "always" | "auto" = "auto") => money(value, ledger.currency, sign);
+    const roll = (value: number, sign: "always" | "auto" = "auto") => (
+        <RollingMoney currency={ledger.currency} sign={sign} value={value} />
+    );
     const moves = rows.flatMap((row) => ("fromId" in row ? [row] : []));
     const moved = moves.reduce((sum, move) => sum + move.amount, 0);
     const fees = moves.reduce((sum, move) => sum + move.fees.reduce((each, fee) => each + fee.amount, 0), 0);
@@ -484,8 +538,8 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         if (transfers) {
             return (
                 <>
-                    <Figure label={words.footer.moved}>{cash(moved)}</Figure>
-                    <Figure label={words.footer.fees}>{cash(fees)}</Figure>
+                    <Figure label={words.footer.moved}>{roll(moved)}</Figure>
+                    <Figure label={words.footer.fees}>{roll(fees)}</Figure>
                 </>
             );
         }
@@ -493,8 +547,8 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
             const net = totals.in - totals.out;
             return (
                 <>
-                    <Figure label={words.footer.average}>{cash(Math.abs(net) / Math.max(1, totals.count))}</Figure>
-                    <Figure label={words.footer.total}>{cash(net, "always")}</Figure>
+                    <Figure label={words.footer.average}>{roll(Math.abs(net) / Math.max(1, totals.count))}</Figure>
+                    <Figure label={words.footer.total}>{roll(net, "always")}</Figure>
                 </>
             );
         }
@@ -503,16 +557,16 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                 return (
                     <>
                         <span className="text-muted-foreground font-mono tabular-nums">
-                            {words.footer.perDay({ amount: cash(totals.out / Math.max(1, spanDays())) })}
+                            {words.footer.perDay({ amount: roll(totals.out / Math.max(1, spanDays())) })}
                         </span>
-                        <Figure label={words.footer.spent}>{cash(totals.out)}</Figure>
+                        <Figure label={words.footer.spent}>{roll(totals.out)}</Figure>
                     </>
                 );
             }
             case "income": {
                 return (
                     <Figure label={words.footer.in} tone="text-app-income">
-                        {cash(totals.in, "always")}
+                        {roll(totals.in, "always")}
                     </Figure>
                 );
             }
@@ -525,21 +579,21 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                                 {words.transferName({ from: date.day(days[0] ?? ""), to: date.day(days.at(-1) ?? "") })}
                             </span>
                         ) : null}
-                        <Figure label={words.footer.total}>{cash(totals.in - totals.out, "always")}</Figure>
+                        <Figure label={words.footer.total}>{roll(totals.in - totals.out, "always")}</Figure>
                     </>
                 );
             }
             case "uncategorized": {
-                return <Figure label={words.footer.total}>{cash(totals.in - totals.out, "always")}</Figure>;
+                return <Figure label={words.footer.total}>{roll(totals.in - totals.out, "always")}</Figure>;
             }
             default: {
                 return (
                     <>
                         <Figure label={words.footer.in} tone="text-app-income">
-                            {cash(totals.in, "always")}
+                            {roll(totals.in, "always")}
                         </Figure>
-                        <Figure label={words.footer.out}>{cash(-totals.out, "always")}</Figure>
-                        <Figure label={words.footer.net}>{cash(totals.in - totals.out, "always")}</Figure>
+                        <Figure label={words.footer.out}>{roll(-totals.out, "always")}</Figure>
+                        <Figure label={words.footer.net}>{roll(totals.in - totals.out, "always")}</Figure>
                     </>
                 );
             }
@@ -631,294 +685,321 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const count = (value: number) => value.toLocaleString(locale);
 
     return (
-        <main className="flex min-h-dvh min-w-0 flex-col gap-4 px-4 pb-6 sm:px-6">
-            <PageBar onExport={() => setExporting(true)} setup={fresh} transfers={transfers} />
-            {fresh ? (
-                <section className="rounded-app-xl bg-card relative isolate flex min-h-80 flex-col items-center justify-end gap-1 overflow-hidden border px-4 pb-8 text-center">
-                    <QuietTable />
-                    <b className="text-app-title font-semibold">{legacy.empty.title}</b>
-                    <p className="text-muted-foreground text-app-label">{legacy.empty.line}</p>
-                    <Button className="mt-3" onClick={() => open({ kind: "entry" })}>
-                        {add.entry}
-                    </Button>
-                </section>
-            ) : (
-                <>
-                    {transfers ? kpis() : null}
-                    <section className="rounded-app-xl bg-card flex min-w-0 flex-1 flex-col overflow-hidden border">
-                        <ViewTabs
-                            counts={counts}
-                            onSave={() => setDialog({ filters: applied.map((chip) => chip.label), kind: "save" })}
-                            onTab={onTab}
-                            onView={onView}
-                            onViewAction={(each, action) => {
-                                if (action === "duplicate") {
-                                    void saved.duplicate(each, words.views.copyName({ name: each.name }).value);
-                                } else if (action === "left") {
-                                    void saved.move(each.id, -1);
-                                } else {
-                                    setDialog({ kind: action, view: each });
-                                }
-                            }}
-                            tab={query.tab}
-                            view={view}
-                            viewCounts={viewCounts}
-                            views={saved.views}
-                        />
-                        <FilterRow
-                            by={query.loggedBy}
-                            layout={layout}
-                            merchants={merchantOptions}
-                            onMarkAll={
-                                query.tab === "review" && reviewIds.length > 0 ? () => writes.reviewed(reviewIds) : null
-                            }
-                            people={personOptions}
-                            query={query}
-                            searchField={searchField}
-                            setSearch={filtering}
-                            tags={tagOptions}
-                            transfers={transfers}
-                        />
-                        {applied.length > 0 ? (
-                            <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5">
-                                {applied.map((chip) => (
-                                    <Chip
-                                        key={chip.key}
-                                        onRemove={() => filtering(chip.patch)}
-                                        removeLabel={chip.label}
-                                        size="lg"
-                                    >
-                                        {chip.label}
-                                    </Chip>
-                                ))}
-                                <Button onClick={() => filtering(CLEARED)} size="sm" variant="ghost">
-                                    <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-                                    {words.filters.clearAll}
-                                </Button>
-                            </div>
-                        ) : null}
-                        <div className="@container flex-1 border-t" data-motion="dissolve" key={view?.id ?? query.tab}>
-                            {rows.length === 0 && upcomingRows.length === 0 ? (
-                                empty()
-                            ) : (
-                                <LedgerTable
-                                    authors={authors}
-                                    renderAmount={(row, content) => {
-                                        const draft = amountDraft(ledger, row);
-                                        if (draft === null) {
-                                            return content;
-                                        }
-                                        return (
-                                            <InlineCell
-                                                addon={draft.currency === ledger.currency ? null : draft.currency}
-                                                align="end"
-                                                editing={isEditing("amount", row.id)}
-                                                initial={draft.text}
-                                                label={
-                                                    words.inline.editAmount({ name: list.names.merchant(row) }).value
-                                                }
-                                                numeric
-                                                onCommit={(text) => inline.amount(row, text)}
-                                                onEnd={() => setEditing(null)}
-                                                onStart={() => startEdit("amount", row.id)}
-                                            >
-                                                {content}
-                                            </InlineCell>
-                                        );
-                                    }}
-                                    renderTags={(row, content) => {
-                                        if (editableDoc(ledger.books, row.id) === undefined) {
-                                            return content;
-                                        }
-                                        return isEditing("tags", row.id) ? (
-                                            <TagPicker
-                                                defaultOpen
-                                                editable
-                                                entryId={row.id}
-                                                onDismiss={() => setEditing(null)}
-                                                onEscape={() => {
-                                                    setTagFocus(row.id);
-                                                    setEditing(null);
-                                                }}
-                                                triggerLabel={
-                                                    words.inline.editTags({ name: list.names.merchant(row) }).value
-                                                }
-                                            />
-                                        ) : (
-                                            <CellButton
-                                                align="start"
-                                                autoFocus={tagFocus === row.id}
-                                                label={words.inline.editTags({ name: list.names.merchant(row) }).value}
-                                                onFocus={() =>
-                                                    setTagFocus((current) => (current === row.id ? null : current))
-                                                }
-                                                onStart={() => startEdit("tags", row.id)}
-                                            >
-                                                {content}
-                                            </CellButton>
-                                        );
-                                    }}
-                                    renderCategory={(row, content) => (
-                                        <CategoryPicker row={row} writes={writes}>
-                                            {content}
-                                        </CategoryPicker>
-                                    )}
-                                    label={words.page.title.value}
-                                    layout={layout}
-                                    list={list}
-                                    onOpen={(row) => setSearch({ entry: row.id })}
-                                    picking={{
-                                        all: pageAll,
-                                        ids: pickedIds,
-                                        onPick: (id) =>
-                                            setPickedIds((current) => {
-                                                const next = new Set(current);
-                                                if (!next.delete(id)) {
-                                                    next.add(id);
-                                                }
-                                                return next;
-                                            }),
-                                        onPickAll: pickAll,
-                                        some: shown.some((row) => pickedIds.has(row.id)),
-                                    }}
-                                    renderMenu={(row) => (
-                                        <RowMenu
-                                            name={list.names.merchant(row)}
-                                            onDelete={() => deleteEntries([row.id])}
-                                            onEditMerchant={
-                                                "fromId" in row || row.feeFor !== null
-                                                    ? undefined
-                                                    : () => setMerchantFor(row.id)
-                                            }
-                                            onOpen={() => setSearch({ entry: row.id })}
-                                            reviewing={list.review.has(row.id)}
-                                            row={row}
-                                            writes={writes}
-                                        />
-                                    )}
-                                    rows={shown}
-                                    selected={selected?.id ?? null}
-                                    transfers={transfers}
-                                    upcoming={page.page === 0 ? upcomingRows : []}
-                                />
-                            )}
-                        </div>
-                        {rows.length === 0 ? null : (
-                            <footer className="text-app-label flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2">
-                                <span className="text-muted-foreground font-mono tabular-nums">
-                                    {words.footer.range({
-                                        first: count(page.first + 1),
-                                        last: count(page.last),
-                                        total: count(rows.length),
-                                    })}
-                                </span>
-                                {page.pages > 1 ? (
-                                    <span className="flex items-center gap-1">
-                                        <IconButton
-                                            disabled={page.page === 0}
-                                            icon={ArrowLeft01Icon}
-                                            label={words.footer.previous.value}
-                                            onClick={() => goTo(page.page - 1)}
-                                            size="sm"
-                                            variant="ghost"
-                                        />
-                                        <IconButton
-                                            disabled={page.page === page.pages - 1}
-                                            icon={ArrowRight01Icon}
-                                            label={words.footer.next.value}
-                                            onClick={() => goTo(page.page + 1)}
-                                            size="sm"
-                                            variant="ghost"
-                                        />
-                                    </span>
-                                ) : null}
-                                <span className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-                                    {footerFigures()}
-                                    {perPerson
-                                        ? splits.map((split) => (
-                                              <Figure key={split.id} label={split.label}>
-                                                  {cash(split.total, "always")}
-                                              </Figure>
-                                          ))
-                                        : null}
-                                </span>
-                            </footer>
-                        )}
-                    </section>
-                </>
-            )}
-            {picked.length > 0 ? (
-                <BulkBar
-                    list={list}
-                    onClear={clearPicked}
-                    onDelete={() => {
-                        deleteEntries(picked.map((row) => row.id));
-                        clearPicked();
-                    }}
-                    picked={picked}
+        <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
+            <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
+                <PageBar
+                    count={rows.length}
+                    onExport={() => setExporting(true)}
+                    period={period.label}
+                    setup={fresh}
+                    transfers={transfers}
                 />
-            ) : null}
-            <ViewDialogs
-                dialog={dialog}
-                entries={(each) => viewCounts.get(each.id) ?? 0}
-                onClose={() => setDialog(null)}
-                onDelete={(each) => {
-                    setDialog(null);
-                    void saved.remove(each.id);
-                    if (view?.id === each.id) {
-                        setSearch({ view: null });
-                    }
-                }}
-                onRename={(each, name) => {
-                    setDialog(null);
-                    void saved.rename(each.id, name);
-                }}
-                onSave={(name, keepSort) => {
-                    setDialog(null);
-                    void saved
-                        .save({
-                            ...(keepSort && { layout: layout.layout }),
-                            name,
-                            params: viewParams({
-                                ...search,
-                                accounts: filters.accounts.join(",") || undefined,
-                                category: filters.categories.join(",") || undefined,
-                            }),
-                            sort: keepSort ? (search.sort ?? null) : null,
-                        })
-                        .then((id) => setSearch({ view: id }));
-                }}
-                views={saved.views}
-            />
-            <ExportDialog
-                onClose={() => setExporting(false)}
-                onExport={(options) => exportCsv(rows, options)}
-                open={exporting}
-                summary={{
-                    entries: rows.length,
-                    filters: [
-                        ...applied.map((chip) => chip.label),
-                        ...(query.q.trim() === "" ? [] : [`"${query.q.trim()}"`]),
-                    ],
-                    net: cash(totals.in - totals.out, "always"),
-                    view: `${view?.name ?? tabNames[query.tab]}, ${period.label}`,
-                }}
-            />
+                {fresh ? (
+                    <section className="rounded-app-xl bg-card relative isolate flex min-h-80 flex-col items-center justify-end gap-1 overflow-hidden border px-4 pb-8 text-center">
+                        <QuietTable />
+                        <b className="text-app-title font-semibold">{legacy.empty.title}</b>
+                        <p className="text-muted-foreground text-app-label">{legacy.empty.line}</p>
+                        <Button className="mt-3" onClick={() => open({ kind: "entry" })}>
+                            {add.entry}
+                        </Button>
+                    </section>
+                ) : (
+                    <>
+                        {transfers ? kpis() : null}
+                        <section className="rounded-app-xl bg-card flex min-w-0 flex-1 flex-col overflow-hidden border">
+                            <ViewTabs
+                                counts={counts}
+                                onSave={() => setDialog({ filters: applied.map((chip) => chip.label), kind: "save" })}
+                                onTab={onTab}
+                                onView={onView}
+                                onViewAction={(each, action) => {
+                                    if (action === "duplicate") {
+                                        void saved.duplicate(each, words.views.copyName({ name: each.name }).value);
+                                    } else if (action === "left") {
+                                        void saved.move(each.id, -1);
+                                    } else {
+                                        setDialog({ kind: action, view: each });
+                                    }
+                                }}
+                                tab={query.tab}
+                                view={view}
+                                viewCounts={viewCounts}
+                                views={saved.views}
+                            />
+                            <FilterRow
+                                by={query.loggedBy}
+                                layout={layout}
+                                merchants={merchantOptions}
+                                onMarkAll={
+                                    query.tab === "review" && reviewIds.length > 0
+                                        ? () => writes.reviewed(reviewIds)
+                                        : null
+                                }
+                                people={personOptions}
+                                query={query}
+                                searchField={searchField}
+                                setSearch={filtering}
+                                tags={tagOptions}
+                                transfers={transfers}
+                            />
+                            {applied.length > 0 ? (
+                                <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5">
+                                    {applied.map((chip) => (
+                                        <Chip
+                                            key={chip.key}
+                                            onRemove={() => filtering(chip.patch)}
+                                            removeLabel={chip.label}
+                                            size="lg"
+                                        >
+                                            {chip.label}
+                                        </Chip>
+                                    ))}
+                                    <Button onClick={() => filtering(CLEARED)} size="sm" variant="ghost">
+                                        <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                                        {words.filters.clearAll}
+                                    </Button>
+                                </div>
+                            ) : null}
+                            <div
+                                className="@container flex-1 border-t"
+                                {...rowsEnter}
+                                data-motion="dissolve"
+                                key={view?.id ?? query.tab}
+                            >
+                                {rows.length === 0 && upcomingRows.length === 0 ? (
+                                    empty()
+                                ) : (
+                                    <LedgerTable
+                                        authors={authors}
+                                        renderAmount={(row, content) => {
+                                            const draft = amountDraft(ledger, row);
+                                            if (draft === null) {
+                                                return content;
+                                            }
+                                            return (
+                                                <InlineCell
+                                                    addon={draft.currency === ledger.currency ? null : draft.currency}
+                                                    align="end"
+                                                    editing={isEditing("amount", row.id)}
+                                                    initial={draft.text}
+                                                    label={
+                                                        words.inline.editAmount({ name: list.names.merchant(row) })
+                                                            .value
+                                                    }
+                                                    numeric
+                                                    onCommit={(text) => inline.amount(row, text)}
+                                                    onEnd={() => setEditing(null)}
+                                                    onStart={() => startEdit("amount", row.id)}
+                                                >
+                                                    {content}
+                                                </InlineCell>
+                                            );
+                                        }}
+                                        renderTags={(row, content) => {
+                                            if (editableDoc(ledger.books, row.id) === undefined) {
+                                                return content;
+                                            }
+                                            return isEditing("tags", row.id) ? (
+                                                <TagPicker
+                                                    defaultOpen
+                                                    editable
+                                                    entryId={row.id}
+                                                    onDismiss={() => setEditing(null)}
+                                                    onEscape={() => {
+                                                        setTagFocus(row.id);
+                                                        setEditing(null);
+                                                    }}
+                                                    triggerLabel={
+                                                        words.inline.editTags({ name: list.names.merchant(row) }).value
+                                                    }
+                                                />
+                                            ) : (
+                                                <CellButton
+                                                    align="start"
+                                                    autoFocus={tagFocus === row.id}
+                                                    label={
+                                                        words.inline.editTags({ name: list.names.merchant(row) }).value
+                                                    }
+                                                    onFocus={() =>
+                                                        setTagFocus((current) => (current === row.id ? null : current))
+                                                    }
+                                                    onStart={() => startEdit("tags", row.id)}
+                                                >
+                                                    {content}
+                                                </CellButton>
+                                            );
+                                        }}
+                                        renderCategory={(row, content) => (
+                                            <CategoryPicker row={row} writes={writes}>
+                                                {content}
+                                            </CategoryPicker>
+                                        )}
+                                        grouped={grouped}
+                                        label={words.page.title.value}
+                                        layout={layout}
+                                        list={list}
+                                        onOpen={(row) => openRow(row)}
+                                        picking={{
+                                            all: pageAll,
+                                            ids: pickedIds,
+                                            onPick: (id) =>
+                                                setPickedIds((current) => {
+                                                    const next = new Set(current);
+                                                    if (!next.delete(id)) {
+                                                        next.add(id);
+                                                    }
+                                                    return next;
+                                                }),
+                                            onPickAll: pickAll,
+                                            some: shown.some((row) => pickedIds.has(row.id)),
+                                        }}
+                                        renderMenu={(row) => (
+                                            <RowMenu
+                                                name={list.names.merchant(row)}
+                                                onDelete={() => deleteEntries([row.id])}
+                                                onEditMerchant={
+                                                    "fromId" in row || row.feeFor !== null
+                                                        ? undefined
+                                                        : () => setMerchantFor(row.id)
+                                                }
+                                                onOpen={() => openRow(row)}
+                                                reviewing={list.review.has(row.id)}
+                                                row={row}
+                                                writes={writes}
+                                            />
+                                        )}
+                                        rows={shown}
+                                        selected={selected?.id ?? null}
+                                        transfers={transfers}
+                                        upcoming={page.page === 0 ? upcomingRows : []}
+                                    />
+                                )}
+                            </div>
+                            {rows.length === 0 ? null : (
+                                <footer className="text-app-label flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2">
+                                    <span className="text-muted-foreground font-mono tabular-nums">
+                                        {words.footer.range({
+                                            first: count(page.first + 1),
+                                            last: count(page.last),
+                                            total: count(rows.length),
+                                        })}
+                                    </span>
+                                    {page.pages > 1 ? (
+                                        <span className="flex items-center gap-1">
+                                            <IconButton
+                                                disabled={page.page === 0}
+                                                icon={ArrowLeft01Icon}
+                                                label={words.footer.previous.value}
+                                                onClick={() => goTo(page.page - 1)}
+                                                size="sm"
+                                                variant="ghost"
+                                            />
+                                            <IconButton
+                                                disabled={page.page === page.pages - 1}
+                                                icon={ArrowRight01Icon}
+                                                label={words.footer.next.value}
+                                                onClick={() => goTo(page.page + 1)}
+                                                size="sm"
+                                                variant="ghost"
+                                            />
+                                        </span>
+                                    ) : null}
+                                    <span className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+                                        {footerFigures()}
+                                        {perPerson
+                                            ? splits.map((split) => (
+                                                  <Figure key={split.id} label={split.label}>
+                                                      {roll(split.total, "always")}
+                                                  </Figure>
+                                              ))
+                                            : null}
+                                    </span>
+                                </footer>
+                            )}
+                        </section>
+                    </>
+                )}
+                {picked.length > 0 ? (
+                    <BulkBar
+                        list={list}
+                        onClear={clearPicked}
+                        onDelete={() => {
+                            deleteEntries(picked.map((row) => row.id));
+                            clearPicked();
+                        }}
+                        picked={picked}
+                    />
+                ) : null}
+                <ViewDialogs
+                    dialog={dialog}
+                    entries={(each) => viewCounts.get(each.id) ?? 0}
+                    onClose={() => setDialog(null)}
+                    onDelete={(each) => {
+                        setDialog(null);
+                        void saved.remove(each.id);
+                        if (view?.id === each.id) {
+                            setSearch({ view: null });
+                        }
+                    }}
+                    onRename={(each, name) => {
+                        setDialog(null);
+                        void saved.rename(each.id, name);
+                    }}
+                    onSave={(name, keepSort) => {
+                        setDialog(null);
+                        void saved
+                            .save({
+                                ...(keepSort && { layout: layout.layout }),
+                                name,
+                                params: viewParams({
+                                    ...search,
+                                    accounts: filters.accounts.join(",") || undefined,
+                                    category: filters.categories.join(",") || undefined,
+                                }),
+                                sort: keepSort ? (search.sort ?? null) : null,
+                            })
+                            .then((id) => setSearch({ view: id }));
+                    }}
+                    views={saved.views}
+                />
+                <ExportDialog
+                    onClose={() => setExporting(false)}
+                    onExport={(options) => exportCsv(rows, options)}
+                    open={exporting}
+                    summary={{
+                        entries: rows.length,
+                        filters: [
+                            ...applied.map((chip) => chip.label),
+                            ...(query.q.trim() === "" ? [] : [`"${query.q.trim()}"`]),
+                        ],
+                        net: cash(totals.in - totals.out, "always"),
+                        view: `${view?.name ?? tabNames[query.tab]}, ${period.label}`,
+                    }}
+                />
+                <MerchantDialog
+                    entryId={merchantFor}
+                    onClose={() => setMerchantFor(null)}
+                    onSaved={() => setMerchantSaves((saves) => saves + 1)}
+                />
+            </div>
+            {/* Beside the whole column, header included, so the docked panel can be exactly one viewport tall. */}
             <EntrySheet
-                onClose={() => setSearch({ entry: null })}
+                docked={docked}
+                onClose={() => {
+                    setStepDir(undefined);
+                    setSearch({ entry: null });
+                }}
                 onDelete={(row) => {
+                    setStepDir(undefined);
                     setSearch({ entry: null });
                     deleteEntries([row.id]);
                 }}
                 onEditMerchant={setMerchantFor}
                 onStep={step}
+                position={position}
                 revision={merchantSaves}
                 row={selected}
-            />
-            <MerchantDialog
-                entryId={merchantFor}
-                onClose={() => setMerchantFor(null)}
-                onSaved={() => setMerchantSaves((saves) => saves + 1)}
+                step={stepDir}
             />
         </main>
     );

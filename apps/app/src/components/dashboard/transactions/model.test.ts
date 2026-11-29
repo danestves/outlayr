@@ -5,7 +5,18 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
 import type { LedgerRow, LedgerTransfer } from "../../../lib/dashboard-series-ledger";
 import type { FoldedRow } from "../home/rows";
-import { csvOf, exportLines, installmentTags, linesOf, queryRows, rangeOf, rowOf, tally, transferMoves } from "./model";
+import {
+    csvOf,
+    dayRunsOf,
+    exportLines,
+    installmentTags,
+    linesOf,
+    queryRows,
+    rangeOf,
+    rowOf,
+    tally,
+    transferMoves,
+} from "./model";
 import type { LedgerQuery } from "./model";
 
 const NOW = Date.parse("2026-11-08T15:00:00Z");
@@ -141,6 +152,64 @@ describe("linesOf", () => {
     it("lists a non-date sort without day headers", () => {
         const lines = linesOf(ledger, queryRows(ledger, query({ sort: "largest" }), textOf), false);
         expect(lines.every((line) => line.type === "row")).toBe(true);
+    });
+});
+
+describe("dayRunsOf", () => {
+    const rows = queryRows(ledger, query(), textOf);
+    const rowNamed = (id: string) => {
+        const found = rows.find((row) => row.id === id);
+        if (!found) {
+            throw new Error(`missing row ${id}`);
+        }
+        return found;
+    };
+
+    it("splits a day into adjacent runs and counts only the rows under each header", () => {
+        const runs = dayRunsOf(ledger, [rowNamed("late dinner"), rowNamed("breakfast"), rowNamed("pay")]);
+        expect(runs.map((run) => [run.day, run.count, run.net])).toStrictEqual([
+            ["2026-11-07", 1, -40],
+            ["2026-11-08", 1, -12],
+            ["2026-11-07", 1, 1000],
+        ]);
+    });
+
+    it("nets income and spending and a transfer's fee, never the money a transfer moves", () => {
+        const day = "2026-11-06";
+        const group = [rowNamed("pay"), rowNamed("amazon"), rowNamed("move")].map((row) => ({ ...row, day }));
+        const footer = tally(ledger, group);
+        const [run] = dayRunsOf(ledger, group);
+
+        expect(run).toMatchObject({ count: 3, day });
+        expect(run?.net).toBe(footer.in - footer.out);
+        expect(run?.net).toBe(872);
+    });
+
+    it("values a foreign-currency row in the ledger currency, as the footer does", () => {
+        const foreign = prepareLedger(
+            {
+                accounts: [account("chase", "USD")],
+                appMeta: [{ key: "timeZone", value: "America/Caracas" }],
+                budgetPlans: [],
+                budgets: [],
+                categories: [category("food")],
+                exchangeRates: [],
+                installmentPlans: [],
+                installments: [],
+                savingsGoals: [],
+                mainBudget: [],
+                outsideMoves: [],
+                outsidePayments: [],
+                transactions: [entry("euro lunch", "2026-11-02T14:00:00Z", 50, { amountUsd: 54, currency: "EUR" })],
+                transfers: [],
+            } as unknown as LedgerBooks,
+            NOW
+        );
+        const listed = queryRows(foreign, query(), textOf);
+        const [run] = dayRunsOf(foreign, listed);
+
+        expect(tally(foreign, listed)).toMatchObject({ count: 1, in: 0, out: 54 });
+        expect(run?.net).toBe(-54);
     });
 });
 

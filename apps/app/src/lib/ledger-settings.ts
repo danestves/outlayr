@@ -4,7 +4,7 @@ import type { DbClient } from "@tanstack/react-db";
 import { createContext, useContext, useMemo } from "react";
 
 import { useNumberLocale } from "./exchange-locale";
-import { clockTime, money } from "./ledger";
+import { clockTime, money, moneyFormat } from "./ledger";
 import { ledgerCollections, useRows } from "./ledger-db";
 
 export const LedgerSettingsContext = createContext<LedgerSettings>(settingsOf([]));
@@ -49,6 +49,8 @@ export function useDisplayFormat() {
             clockTime: (time: string) => clockTime(time, use24HourClock),
             money: (amount: number, currency: string, sign?: "always" | "auto") =>
                 money(amount, currency, sign, showCents, numberLocale),
+            moneyFormat: (amount: number, currency: string, sign?: "always" | "auto") =>
+                moneyFormat(amount, currency, sign, showCents),
         }),
         [numberLocale, showCents, use24HourClock]
     );
