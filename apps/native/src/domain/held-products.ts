@@ -17,6 +17,8 @@ interface SubscriptionTerm {
     readonly isActive: boolean;
     readonly periodType: string;
     readonly productIdentifier: string;
+    /** The Android bridge can send it, though the shared typings omit it. */
+    readonly productPlanIdentifier?: string | null;
     readonly willRenew: boolean;
 }
 
@@ -61,7 +63,7 @@ export function heldProducts({
     for (const term of Object.values(subscriptionsByProductIdentifier)) {
         if (term.isActive) {
             const expirationDateMillis = term.expiresDate === null ? null : Date.parse(term.expiresDate);
-            add(term.productIdentifier, proStatusOf({ ...term, expirationDateMillis }));
+            add(productIdOf(term), proStatusOf({ ...term, expirationDateMillis }));
         }
     }
     for (const { productIdentifier } of nonSubscriptionTransactions) {

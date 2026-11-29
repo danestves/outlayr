@@ -11,11 +11,12 @@ const term = (productIdentifier: string, productPlanIdentifier: string | null = 
     willRenew: false,
 });
 
-const subscription = (productIdentifier: string) => ({
+const subscription = (productIdentifier: string, productPlanIdentifier: string | null = null) => ({
     expiresDate: "2027-01-01T00:00:00Z",
     isActive: true,
     periodType: "NORMAL",
     productIdentifier,
+    productPlanIdentifier,
     willRenew: true,
 });
 
@@ -58,5 +59,18 @@ describe("heldProducts", () => {
         const held = heldProducts(purchases({ banking: term(yearly), pro: term(yearly) }, [yearly, web]));
 
         expect(held.map((product) => product.productId)).toStrictEqual([yearly, web]);
+    });
+
+    it("names a second Play subscription by its base plan", () => {
+        const yearly = OFFERS.pro_annual.storeProduct;
+        const held = heldProducts({
+            ...purchases({ pro: term(yearly) }, [yearly]),
+            subscriptionsByProductIdentifier: { outlayr_pro: subscription("outlayr_pro", "yearly") },
+        });
+
+        expect(plans(held)).toStrictEqual([
+            { period: "annual", tier: "pro" },
+            { period: "annual", tier: "pro_banking" },
+        ]);
     });
 });

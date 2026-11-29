@@ -112,6 +112,7 @@ export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
         held: heldProducts(customerInfo),
         manageUrl: customerInfo.managementURL,
         paidProductId: paid ? productId : null,
+        productId,
         plan: planOfProduct(productId),
         status: proStatusOf(term),
         store: term?.store ?? null,

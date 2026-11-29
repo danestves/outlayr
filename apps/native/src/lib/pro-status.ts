@@ -13,6 +13,8 @@ interface ProTermView {
     readonly held: readonly HeldProduct[];
     readonly manageUrl: string | null;
     readonly paidProductId: string | null;
+    /** The product behind the Pro entitlement, trial included. */
+    readonly productId: string | null;
     readonly plan: HeldPlan | null;
     readonly status: ProStatus | null;
     /** Where the Pro entitlement was bought; only that store can replace it. */
@@ -24,6 +26,7 @@ export const UNKNOWN_PRO_TERM: ProTermView = {
     held: [],
     manageUrl: null,
     paidProductId: null,
+    productId: null,
     plan: null,
     status: null,
     store: null,

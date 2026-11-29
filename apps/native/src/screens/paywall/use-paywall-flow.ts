@@ -162,7 +162,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
             onFailure: () => setFailure("pro.restoreFailedBody"),
             onSettled: () => setBusy(null),
             onSuccess: ({ mirrored, restored }) => {
-                const next = restoreNext(restored, mirrored);
+                const next = restoreNext(restored, mirrored, mode === "addon" || mode === "upgrade");
                 if (next.failure !== null) {
                     setFailure(next.failure);
                 }
@@ -191,7 +191,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         setFailure(null);
         sale.current = purchaseProperties(plan, trigger);
         posthog?.capture("purchase_started", sale.current);
-        const replaces = mode === "upgrade" ? subscriptionOf(term.paidProductId) : null;
+        const replaces = mode === "upgrade" ? subscriptionOf(term.productId) : null;
         buyPlan({ accountId, billingId, offer: plan.offer, replaces });
     };
 
