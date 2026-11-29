@@ -6,6 +6,7 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
 import { accountRows } from "../accounts/model";
 import {
+    activeTotals,
     addedByMonth,
     contributions,
     editedGoal,
@@ -69,11 +70,31 @@ const deposit = (localId: string, date: string, amount: number, income = true) =
     recurringType: 0,
 });
 
+const transfer = (localId: string, date: string, amount: number, from: string, to: string) => ({
+    ...envelope(localId),
+    date: Date.parse(date),
+    dateCreated: Date.parse("2026-01-01T12:00:00Z"),
+    day: 0,
+    exchangeRate: null,
+    exchangeRateType: null,
+    fromAccountId: from,
+    fromAmount: amount,
+    fromAmountUsd: amount,
+    fromCurrency: "USD",
+    month: 0,
+    note: localId,
+    toAccountId: to,
+    toAmount: amount,
+    toAmountUsd: amount,
+    toCurrency: "USD",
+});
+
 function views(
     savingsGoals: Goal[],
     transactions: ReturnType<typeof deposit>[] = [],
     account: { currency: string; initialBalance: number } = { currency: "USD", initialBalance: 1000 },
-    now = NOW
+    now = NOW,
+    extra: { accounts?: readonly unknown[]; transfers?: readonly unknown[] } = {}
 ) {
     const books = {
         accounts: [
@@ -84,6 +105,7 @@ function views(
                 initialBalanceUsd: 1000,
                 name: "Savings",
             },
+            ...(extra.accounts ?? []),
         ],
         appMeta: [{ key: "timeZone", value: "UTC" }],
         budgetPlans: [],
@@ -97,7 +119,7 @@ function views(
         outsidePayments: [],
         savingsGoals,
         transactions,
-        transfers: [],
+        transfers: extra.transfers ?? [],
     } as unknown as LedgerBooks;
     const ledger = prepareLedger(books, now);
     return { ledger, views: goalViews(ledger, accountRows(ledger, ledgerGlance(books, now))) };
@@ -174,6 +196,41 @@ describe("added by month", () => {
         expect(months.find((month) => month.month === "2026-01")?.added).toBe(500);
         expect(months.find((month) => month.month === "2026-03")?.added).toBe(300);
         expect(months.reduce((sum, month) => sum + month.added, 0)).toBe(800);
+    });
+
+    it("does not count a transfer between goal accounts as added money", () => {
+        const parked = views(
+            [goal("first"), goal("second", { accountId: "second" })],
+            [],
+            { currency: "USD", initialBalance: 0 },
+            NOW,
+            {
+                accounts: [
+                    {
+                        ...envelope("second"),
+                        currency: "USD",
+                        initialBalance: 0,
+                        initialBalanceDate: Date.parse("2025-12-01T12:00:00Z"),
+                        initialBalanceUsd: 0,
+                        name: "Second",
+                    },
+                ],
+                transfers: [transfer("move", "2026-10-15T12:00:00Z", 200, "savings", "second")],
+            }
+        );
+        const first = parked.views.find((view) => view.id === "first");
+        const second = parked.views.find((view) => view.id === "second");
+        expect(first && monthlyAdded(parked.ledger, first).find((month) => month.month === "2026-10")).toMatchObject({
+            added: 0,
+            net: -200,
+        });
+        expect(second && monthlyAdded(parked.ledger, second).find((month) => month.month === "2026-10")).toMatchObject({
+            added: 200,
+            net: 200,
+        });
+        expect(
+            addedByMonth(parked.ledger, parked.views).months.find((month) => month.month === "2026-10")
+        ).toMatchObject({ added: 0 });
     });
 });
 
@@ -350,9 +407,37 @@ describe("summary", () => {
         const summary = goalsSummary(shared.ledger, shared.views);
         expect(summary.toGo).toBe(1500);
         expect(summary.monthly).toBe(750);
+        expect(summary.partial).toBe(false);
         expect(summary.needs.map(({ monthly, toGo }) => ({ monthly, toGo }))).toStrictEqual([
             { monthly: 750, toGo: 1500 },
         ]);
+        const totals = activeTotals(shared.ledger, shared.views);
+        expect(totals).toStrictEqual({ saved: 500, target: 2000 });
+        expect((totals.target ?? 0) - (totals.saved ?? 0)).toBe(summary.toGo);
+    });
+
+    it("needs the whole remainder for a goal due today", () => {
+        const due = views(
+            [goal("today", { targetAmount: 1000, targetAmountUsd: 1000, targetDate: NOW - 3 * 60 * 60 * 1000 })],
+            [],
+            { currency: "USD", initialBalance: 400 }
+        );
+        const [view] = due.views;
+        const summary = goalsSummary(due.ledger, due.views);
+        expect(view?.targetDay).toBe("2026-11-08");
+        expect(view && neededPerMonth(due.ledger, view)).toBe(600);
+        expect(summary.monthly).toBe(600);
+        expect(summary.next?.id).toBe("today");
+        expect(view && pacePlan(due.ledger, view)).toBeNull();
+    });
+
+    it("marks a summary partial when an active goal has no rate", () => {
+        const unrated = views([goal("trip")], [], { currency: "JPY", initialBalance: 500_000 });
+        const summary = goalsSummary(unrated.ledger, unrated.views);
+        expect(summary.active).toHaveLength(1);
+        expect(summary.partial).toBe(true);
+        expect(summary.toGo).toBe(0);
+        expect(summary.monthly).toBe(0);
     });
 });
 

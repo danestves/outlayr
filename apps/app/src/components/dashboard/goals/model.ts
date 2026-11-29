@@ -183,6 +183,8 @@ export interface GoalsSummary {
     monthly: number;
     needs: AccountNeed[];
     next: GoalView | null;
+    /** Some active goal has no rate, so the totals leave it out. */
+    partial: boolean;
     reached: GoalView[];
     toGo: number;
     upcoming: UpcomingGoal[];
@@ -194,7 +196,7 @@ export interface GoalsSummary {
  * Null with no date, no rate, once reached or past the date.
  */
 export function neededPerMonth(ledger: Ledger, view: GoalView): number | null {
-    if (view.targetDay === null || view.targetDay <= ledger.today || view.progress.reached || !view.comparable) {
+    if (view.targetDay === null || view.targetDay < ledger.today || view.progress.reached || !view.comparable) {
         return null;
     }
     const decimals = decimalsFor(ledger.currency);
@@ -256,12 +258,36 @@ export function goalsSummary(ledger: Ledger, views: readonly GoalView[]): GoalsS
         ),
         needs,
         next: upcoming[0]?.view ?? null,
+        partial: active.some((view) => !view.comparable),
         reached: views.filter((view) => view.progress.reached),
         toGo: roundMoney(
             needs.reduce((sum, need) => sum + need.toGo, 0),
             decimals
         ),
         upcoming,
+    };
+}
+
+export interface ActiveTotals {
+    saved: number | null;
+    target: number | null;
+}
+
+/** The footer's savings and targets, counted per account so they leave the same gap as the summary's `toGo`. */
+export function activeTotals(ledger: Ledger, views: readonly GoalView[]): ActiveTotals {
+    const saved = new Map<string, number>();
+    const target = new Map<string, number>();
+    for (const view of views) {
+        saved.set(view.account.id, view.saved);
+        target.set(view.account.id, Math.max(target.get(view.account.id) ?? 0, view.target));
+    }
+    return {
+        saved: views.every((view) => view.savedCurrency === ledger.currency)
+            ? [...saved.values()].reduce((sum, value) => sum + value, 0)
+            : null,
+        target: views.every((view) => view.targetCurrency === ledger.currency)
+            ? [...target.values()].reduce((sum, value) => sum + value, 0)
+            : null,
     };
 }
 
@@ -487,7 +513,7 @@ export interface MonthTotals {
     partial: boolean;
 }
 
-/** Each active account's added money by month, in the ledger's currency, leaving out deposits no rate can value. */
+/** Each active account's net money by month, in the ledger's currency, leaving out deposits no rate can value. */
 export function addedByMonth(ledger: Ledger, views: readonly GoalView[]): MonthTotals {
     const thisMonth = monthOf(ledger.today);
     const sums = new Map<string, number>();
@@ -502,9 +528,9 @@ export function addedByMonth(ledger: Ledger, views: readonly GoalView[]): MonthT
     }
     for (const view of byAccount.values()) {
         for (const month of monthlyAdded(ledger, view)) {
-            const { exact, value } = inMain(ledger, month.added, view.account.currency);
+            const { exact, value } = inMain(ledger, month.net, view.account.currency);
             if (!exact) {
-                partial ||= month.added > 0;
+                partial ||= month.net !== 0;
                 continue;
             }
             sums.set(month.month, (sums.get(month.month) ?? 0) + value);
@@ -514,7 +540,11 @@ export function addedByMonth(ledger: Ledger, views: readonly GoalView[]): MonthT
     return {
         months: Array.from({ length: MONTH_BARS }, (_, index) => {
             const month = addMonths(thisMonth, index + 1 - MONTH_BARS);
-            return { added: roundMoney(sums.get(month) ?? 0, decimals), current: month === thisMonth, month };
+            return {
+                added: Math.max(0, roundMoney(sums.get(month) ?? 0, decimals)),
+                current: month === thisMonth,
+                month,
+            };
         }),
         partial,
     };

@@ -27,7 +27,6 @@ import {
     goalChart,
     monthOf,
     monthlyAdded,
-    neededPerMonth,
     pacePlan,
     projectedFinish,
     standingOf,
@@ -455,11 +454,15 @@ function SummaryBody({
             </div>
             <p className="dash-figure text-app-figure mt-3 font-semibold">{format(summary.toGo, ledger.currency)}</p>
             <p className="mt-1 flex flex-wrap items-center gap-2">
-                <Badge className={BADGE} dot variant={covered ? "success" : "destructive"}>
-                    {covered
-                        ? copy.panel.covered
-                        : copy.panel.short({ amount: format(needed - kept, ledger.currency) })}
-                </Badge>
+                {summary.partial ? (
+                    <span className="text-muted-foreground text-app-caption">{copy.kpi.noRate}</span>
+                ) : (
+                    <Badge className={BADGE} dot variant={covered ? "success" : "destructive"}>
+                        {covered
+                            ? copy.panel.covered
+                            : copy.panel.short({ amount: format(needed - kept, ledger.currency) })}
+                    </Badge>
+                )}
                 <span className="text-muted-foreground text-app-caption">
                     {copy.panel.neededKept({
                         needed: format(needed, ledger.currency),
@@ -497,17 +500,27 @@ function SummaryBody({
                 </div>
             </Section>
             <Section right={format(needed, ledger.currency)} title={copy.panel.neededAMonth}>
-                {active.length === 0 ? (
-                    <p className="text-muted-foreground text-app-label py-2">{copy.kpi.activeNone}</p>
+                {summary.needs.length === 0 ? (
+                    <p className="text-muted-foreground text-app-label py-2">
+                        {summary.partial ? copy.kpi.noRate : copy.kpi.activeNone}
+                    </p>
                 ) : (
-                    active.map((view) => {
-                        const monthly = neededPerMonth(ledger, view);
+                    summary.needs.map(({ account, monthly }) => {
+                        const goalNames = active
+                            .filter((view) => view.account.id === account.id && view.comparable)
+                            .map((view) => view.name)
+                            .join(", ");
                         return (
-                            <div className="text-app-label flex h-8 items-center gap-2.5 border-t" key={view.id}>
-                                <Dot color={view.account.look.color ?? TINT} />
-                                <span className="min-w-0 flex-1 truncate">{view.name}</span>
+                            <div className="text-app-label flex h-8 items-center gap-2.5 border-t" key={account.id}>
+                                <Dot color={account.look.color ?? TINT} />
+                                <span className="min-w-0 flex-1 truncate">
+                                    {account.name}
+                                    {goalNames === "" ? null : (
+                                        <span className="text-muted-foreground"> · {goalNames}</span>
+                                    )}
+                                </span>
                                 <span className="dash-figure text-app-label flex-none">
-                                    {monthly === null ? copy.panel.none : format(monthly, ledger.currency)}
+                                    {monthly === 0 ? copy.panel.none : format(monthly, ledger.currency)}
                                 </span>
                             </div>
                         );

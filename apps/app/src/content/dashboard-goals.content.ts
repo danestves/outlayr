@@ -1152,6 +1152,17 @@ const dashboardGoals = {
                 ja: "先月の収入なし",
                 ko: "지난달 수입 없음",
             }),
+            noRate: t({
+                en: "Excludes goals without an exchange rate",
+                de: "Sparziele ohne Wechselkurs sind ausgenommen",
+                es: "No incluye metas sin tasa de cambio",
+                fr: "Hors objectifs sans taux de change",
+                pt: "Não inclui metas sem cotação",
+                it: "Esclude gli obiettivi senza tasso di cambio",
+                nl: "Spaardoelen zonder wisselkoers zijn niet meegerekend",
+                ja: "為替レートのない目標は含みません",
+                ko: "환율이 없는 목표는 제외했어요",
+            }),
             ofIncome: t({
                 en: "of income",
                 de: "der Einnahmen",

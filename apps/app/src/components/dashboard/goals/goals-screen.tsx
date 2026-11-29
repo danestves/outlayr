@@ -24,7 +24,16 @@ import { useDocked } from "../insights/use-wide";
 import { GoalPanel } from "./dock";
 import { useGoalFlows } from "./flow-context";
 import { GoalFlowsProvider } from "./goal-flows";
-import { addedByMonth, goalsSummary, goalViews, lastMonth, projectedFinish, riskOrder, standingOf } from "./model";
+import {
+    activeTotals,
+    addedByMonth,
+    goalsSummary,
+    goalViews,
+    lastMonth,
+    projectedFinish,
+    riskOrder,
+    standingOf,
+} from "./model";
 import type { GoalsSummary, GoalView, MonthTotal, Projection } from "./model";
 import { GoalBar, GoalTile, PaceBadge, ReachedBadge, percentOf, useGoalMoney } from "./parts";
 import { goalFor } from "./search";
@@ -90,12 +99,29 @@ function Kpis({ income, summary }: { income: number; summary: GoalsSummary }) {
     const { kpi } = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const monthYear = useMonthYear();
-    const { active, monthly, next, reached, toGo } = summary;
+    const { active, monthly, next, partial, reached, toGo } = summary;
     let activeNote: ReactNode = kpi.active({ count: active.length });
     if (active.length === 0) {
         activeNote = kpi.activeNone;
     } else if (active.length === 1) {
         activeNote = kpi.activeOne;
+    }
+    let monthlyNote: ReactNode = quiet(kpi.noIncome);
+    if (income > 0) {
+        monthlyNote = (
+            <span className="flex min-w-0 items-center gap-2">
+                <Badge
+                    className="dash-figure text-muted-foreground text-app-caption! h-5 rounded-full px-2 font-medium"
+                    variant="secondary"
+                >
+                    {Math.round((monthly / income) * PERCENT)}%
+                </Badge>
+                {quiet(kpi.ofIncome)}
+            </span>
+        );
+    }
+    if (partial) {
+        monthlyNote = quiet(kpi.noRate);
     }
     let reachedNote: ReactNode = kpi.reachedNone;
     if (reached.length === 1) {
@@ -106,22 +132,10 @@ function Kpis({ income, summary }: { income: number; summary: GoalsSummary }) {
     return (
         <KpiBand>
             <KpiCell color={MUTED} label={kpi.toGo} value={format(toGo, ledger.currency)}>
-                {quiet(activeNote)}
+                {partial ? quiet(kpi.noRate) : quiet(activeNote)}
             </KpiCell>
             <KpiCell color={MUTED} label={kpi.monthly} value={format(monthly, ledger.currency)}>
-                {income > 0 ? (
-                    <span className="flex min-w-0 items-center gap-2">
-                        <Badge
-                            className="dash-figure text-muted-foreground text-app-caption! h-5 rounded-full px-2 font-medium"
-                            variant="secondary"
-                        >
-                            {Math.round((monthly / income) * PERCENT)}%
-                        </Badge>
-                        {quiet(kpi.ofIncome)}
-                    </span>
-                ) : (
-                    quiet(kpi.noIncome)
-                )}
+                {monthlyNote}
             </KpiCell>
             <KpiCell
                 color={MUTED}
@@ -369,15 +383,7 @@ function GoalsTable({
         copy.columns.standing,
         copy.columns.due,
     ];
-    const saved = active.every((view) => view.savedCurrency === ledger.currency)
-        ? [...new Map(active.map((view) => [view.account.id, view.saved])).values()].reduce(
-              (sum, value) => sum + value,
-              0
-          )
-        : null;
-    const target = active.every((view) => view.targetCurrency === ledger.currency)
-        ? active.reduce((sum, view) => sum + view.target, 0)
-        : null;
+    const { saved, target } = activeTotals(ledger, active);
     return (
         <Frame className="mt-4 mb-5 min-w-0 flex-1">
             <Frame.Panel className="flex-1 p-0">
