@@ -496,7 +496,8 @@ export function pacePlan(ledger: Ledger, view: GoalView): PacePlan | null {
     }
     return {
         average,
-        extra: Math.max(0, roundMoney(needed - average, decimalsFor(ledger.currency))),
+        // Without a full month there is no pace to fall behind, so no catch-up amount.
+        extra: hasCompletedMonth(months) ? Math.max(0, roundMoney(needed - average, decimalsFor(ledger.currency))) : 0,
         needed,
         scenarios,
     };
