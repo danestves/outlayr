@@ -174,6 +174,17 @@ describe("dayRunsOf", () => {
         ]);
     });
 
+    it("counts and nets the whole day when a page edge cuts it", () => {
+        const endOfPage = dayRunsOf(ledger, rows.slice(0, 2), rows);
+        const startOfNext = dayRunsOf(ledger, rows.slice(2, 4), rows);
+
+        expect(endOfPage.map((run) => [run.day, run.count, run.net])).toStrictEqual([
+            ["2026-11-08", 1, -12],
+            ["2026-11-07", 2, 960],
+        ]);
+        expect(startOfNext[0]).toMatchObject({ count: 2, day: "2026-11-07", net: 960 });
+    });
+
     it("nets income and spending and a transfer's fee, never the money a transfer moves", () => {
         const day = "2026-11-06";
         const group = [rowNamed("pay"), rowNamed("amazon"), rowNamed("move")].map((row) => ({ ...row, day }));

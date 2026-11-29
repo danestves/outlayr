@@ -80,6 +80,8 @@ interface LedgerTableProps {
     label: string;
     layout: LayoutControls;
     list: LedgerList;
+    /** Every row the paged `rows` came from, so a day cut by a page edge keeps its whole count and net. */
+    listed: readonly FoldedRow[];
     onOpen: (row: FoldedRow) => void;
     picking: TablePicking;
     renderMenu: (row: FoldedRow) => ReactNode;
@@ -98,6 +100,7 @@ export function LedgerTable({
     label,
     layout,
     list,
+    listed,
     onOpen,
     picking,
     renderMenu,
@@ -438,7 +441,7 @@ export function LedgerTable({
         if (!grouped) {
             return rows.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row)));
         }
-        return dayRunsOf(ledger, rows).flatMap((run, index) => [
+        return dayRunsOf(ledger, rows, listed).flatMap((run, index) => [
             dayRow(run, index),
             ...run.rows.map((row) => ("fromId" in row ? transferRow(row) : entryRow(row))),
         ]);
