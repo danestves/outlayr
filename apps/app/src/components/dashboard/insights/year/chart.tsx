@@ -11,6 +11,7 @@ const GAP_SHARE = 0.62;
 const BAR_SHARE = 0.26;
 const DIM = 0.5;
 const LINE = 2;
+const DOT = 4;
 const NICE = [1, 1.5, 2, 3, 5, 10] as const;
 
 /** The smallest 1, 2 or 5 times a power of ten that three steps of it cover the tallest bar with some air. */
@@ -38,16 +39,18 @@ export function MonthChart({ compact, label, layout, months, netColor, selected 
     const plot = Math.max(width - left - trailingWidthOf(layout), 0);
     const slot = months.length === 0 ? 0 : plot / months.length;
     const bar = Math.min(slot * GAP_SHARE * BAR_SHARE, 18);
-    const peak = months.reduce(
-        (top, month) => Math.max(top, month.active ? month.spent : 0, month.active ? month.income : 0),
-        0
-    );
-    const step = stepFor(peak);
-    const ceiling = step * TICKS;
-    const lowest = Math.min(0, ...months.filter((month) => month.active).map((month) => month.net));
-    const floor = HEIGHT;
-    const yOf = (value: number) => floor - ((value - lowest) / (ceiling - lowest)) * (floor - TOP);
+    // A refund-only month spends below zero and nets above it, so the bounds take every series and both signs.
+    const drawn = months.flatMap((month) => (month.active ? [month.spent, month.income, month.net] : []));
+    const high = Math.max(0, ...drawn);
+    const low = Math.min(0, ...drawn);
+    const step = stepFor(high - low);
+    const ceiling = Math.ceil(high / step) * step;
+    const lowest = Math.floor(low / step) * step;
+    const span = ceiling - lowest || step;
+    const floor = HEIGHT - DOT;
+    const yOf = (value: number) => floor - ((value - lowest) / span) * (floor - TOP);
     const zero = yOf(0);
+    const ticks = Array.from({ length: Math.round(span / step) + 1 }, (_, index) => lowest + index * step);
     const points = months.flatMap((month, index) =>
         month.active ? [`${left + index * slot + slot / 2} ${yOf(month.net)}`] : []
     );
@@ -63,26 +66,23 @@ export function MonthChart({ compact, label, layout, months, netColor, selected 
                         x={left + selected * slot}
                         y={TOP}
                     />
-                    {Array.from({ length: TICKS + 1 }, (_, index) => index).map((index) => {
-                        const value = index * step;
-                        return (
-                            <g key={value}>
-                                <path
-                                    d={`M${left} ${yOf(value)}H${left + plot}`}
-                                    stroke="var(--color-border)"
-                                    strokeWidth={1}
-                                />
-                                <text
-                                    className="dash-figure fill-muted-foreground text-app-micro"
-                                    style={{ textAnchor: "end" }}
-                                    x={left - 10}
-                                    y={yOf(value) + 4}
-                                >
-                                    {value === 0 ? "0" : compact(value)}
-                                </text>
-                            </g>
-                        );
-                    })}
+                    {ticks.map((value) => (
+                        <g key={value}>
+                            <path
+                                d={`M${left} ${yOf(value)}H${left + plot}`}
+                                stroke="var(--color-border)"
+                                strokeWidth={1}
+                            />
+                            <text
+                                className="dash-figure fill-muted-foreground text-app-micro"
+                                style={{ textAnchor: "end" }}
+                                x={left - 10}
+                                y={yOf(value) + 4}
+                            >
+                                {value === 0 ? "0" : compact(value)}
+                            </text>
+                        </g>
+                    ))}
                     {months.map((month, index) => {
                         if (!month.active) {
                             return null;

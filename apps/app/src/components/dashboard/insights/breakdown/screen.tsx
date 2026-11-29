@@ -66,6 +66,10 @@ const toneClass = (delta: number, metric: Metric) => {
 function useView() {
     const search = route.useSearch();
     const navigate = route.useNavigate();
+    const tags = useTagBooks();
+    const view = viewOf(search);
+    // A saved link can outlive its tag; an unknown tag is no tag, so the pivot opens on the tag list.
+    const known = view.tag !== null && tags.tags.some((tag) => tag.localId === view.tag && tag.deletedAt === null);
     const setView = (patch: ViewPatch) =>
         navigate({
             replace: true,
@@ -73,7 +77,11 @@ function useView() {
             search: (prev) => patched(prev, patch),
             viewTransition: viewTransition("dissolve"),
         });
-    return { setCategory: (category: string | null) => setView({ category }), setView, view: viewOf(search) };
+    return {
+        setCategory: (category: string | null) => setView({ category }),
+        setView,
+        view: known ? view : { ...view, tag: null },
+    };
 }
 
 interface ControlsProps extends ReturnType<typeof useView> {

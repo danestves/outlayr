@@ -251,7 +251,7 @@ export interface HeatMatrix {
 }
 
 interface Column {
-    /** The sum of the entries' sizes, so a net metric has a denominator that is not its own total. */
+    /** The sum of the groups' net sizes, so a net metric divides by the groups rather than their transactions. */
     absolute: number;
     count: number;
     groups: Map<string, Group>;
@@ -274,13 +274,14 @@ const toAmounts = (column: Column): Amounts => ({
 
 type FlowsBetween = (from: string, to: string) => Flow[];
 
-const sumAbs = (flows: readonly Flow[]) => flows.reduce((all, { value }) => all + Math.abs(value), 0);
+const groupAbsOf = (groups: ReadonlyMap<string, Group>) =>
+    [...groups.values()].reduce((all, group) => all + Math.abs(group.amount), 0);
 
 function columnOf(ledger: Ledger, keyOf: KeyOf, flowsBetween: FlowsBetween, column: Period): Column {
     const last = ledger.today < column.to ? ledger.today : column.to;
     const flows = flowsBetween(column.from, last);
     const groups = new Map(groupFlows(ledger, flows, keyOf).map((group) => [group.id, group]));
-    return { absolute: sumAbs(flows), count: flows.length, groups, total: sum(ledger, flows) };
+    return { absolute: groupAbsOf(groups), count: flows.length, groups, total: sum(ledger, flows) };
 }
 
 /** The groups of every displayed span, the biggest over all of them first, named by the latest span that held one. */
@@ -439,7 +440,7 @@ function tagColumnOf(
         name: "",
         parent: null,
     });
-    return { absolute: sumAbs(flows), count: flows.length, groups, split, total: sum(ledger, flows) };
+    return { absolute: groupAbsOf(groups), count: flows.length, groups, split, total: sum(ledger, flows) };
 }
 
 /** The entries linked to a tag the named rows leave out, each counted once however many of its tags are folded. */

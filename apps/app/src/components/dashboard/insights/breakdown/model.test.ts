@@ -9,7 +9,14 @@ import { axisFor, flowsOf, HEAT_ROWS, heatOf, OTHER_ID, splitByTag, tagHeatOf, U
 
 const NOW = Date.parse("2026-10-20T15:00:00Z");
 
-const entry = (localId: string, iso: string, amount: number, categoryId: string | null = null, income = false) =>
+const entry = (
+    localId: string,
+    iso: string,
+    amount: number,
+    categoryId: string | null = null,
+    income = false,
+    note = ""
+) =>
     ({
         _creationTime: 0,
         _id: localId,
@@ -23,7 +30,7 @@ const entry = (localId: string, iso: string, amount: number, categoryId: string 
         deletedAt: null,
         income,
         localId,
-        note: "",
+        note,
         recurringType: 0,
     }) as unknown as Doc<"transactions">;
 
@@ -149,6 +156,33 @@ describe("the heat table's spans", () => {
         });
 
         expect(matrix.rows.every((row) => row.usual === null && row.versus === null)).toBe(true);
+    });
+});
+
+describe("a net metric inside one group", () => {
+    const merchants = prepareLedger(
+        books(
+            [
+                entry("acme-in", "2026-10-01T12:00:00Z", 100, "salary", true, "Acme"),
+                entry("acme-out", "2026-10-02T12:00:00Z", 90, "rent", false, "Acme"),
+                entry("beta-out", "2026-10-03T12:00:00Z", 10, "rent", false, "Beta"),
+            ],
+            [category("salary", "Salary"), category("rent", "Rent")]
+        ),
+        NOW
+    );
+
+    it("shares by the group's own net, so an offsetting entry does not shrink it", () => {
+        const matrix = heatOf(merchants, { accounts: [] }, periodOf("2026-10", 1), {
+            category: null,
+            dimension: "merchant",
+            metric: "net",
+        });
+        const acme = matrix.rows.find((row) => row.name === "Acme");
+        const beta = matrix.rows.find((row) => row.name === "Beta");
+
+        expect([acme?.values.at(-1), beta?.values.at(-1)]).toEqual([10, -10]);
+        expect([acme?.share, beta?.share]).toEqual([0.5, 0.5]);
     });
 });
 
