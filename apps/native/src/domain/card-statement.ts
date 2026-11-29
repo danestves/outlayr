@@ -26,20 +26,32 @@ function onDay(year: number, month: number, day: number): Date {
     return new Date(year, month, Math.min(day, last));
 }
 
-export function statementCycle({ paymentDay, statementDay }: StatementDays, nowMs: number): StatementCycle {
+function closeOn(statementDay: number, nowMs: number): Date {
     const today = new Date(nowMs);
     const thisMonth = onDay(today.getFullYear(), today.getMonth(), statementDay);
-    const closedOn =
-        thisMonth.getTime() < startOfLocalDay(nowMs)
-            ? thisMonth
-            : onDay(today.getFullYear(), today.getMonth() - 1, statementDay);
+    return thisMonth.getTime() < startOfLocalDay(nowMs)
+        ? thisMonth
+        : onDay(today.getFullYear(), today.getMonth() - 1, statementDay);
+}
+
+function closeAfter(closedOn: Date, statementDay: number): Date {
+    return onDay(closedOn.getFullYear(), closedOn.getMonth() + 1, statementDay);
+}
+
+/** The close only depends on `statementDay`, so a card without a payment day can still know it. */
+export function nextStatementCloseOn(statementDay: number, nowMs: number): Date {
+    return closeAfter(closeOn(statementDay, nowMs), statementDay);
+}
+
+export function statementCycle({ paymentDay, statementDay }: StatementDays, nowMs: number): StatementCycle {
+    const closedOn = closeOn(statementDay, nowMs);
     const year = closedOn.getFullYear();
     const month = closedOn.getMonth();
     const sameMonth = onDay(year, month, paymentDay);
     return {
         closedOn,
         dueOn: sameMonth.getTime() > closedOn.getTime() ? sameMonth : onDay(year, month + 1, paymentDay),
-        nextCloseOn: onDay(year, month + 1, statementDay),
+        nextCloseOn: closeAfter(closedOn, statementDay),
     };
 }
 
