@@ -16,6 +16,8 @@ export interface BankBalanceGapInput {
     bank: BankBalanceInput | null;
     computed: number;
     currency: string;
+    /** Signed as the ledger counts it; the bank's figure leaves pending charges out. */
+    pending: number;
 }
 
 export interface BankAccountLike {
@@ -25,13 +27,13 @@ export interface BankAccountLike {
 }
 
 /** The bank's figure against the ledger's, both signed the way the account shows them. */
-export function bankBalanceGap({ bank, computed, currency }: BankBalanceGapInput): BankBalanceGap | null {
+export function bankBalanceGap({ bank, computed, currency, pending }: BankBalanceGapInput): BankBalanceGap | null {
     if (bank === null || bank.currency !== currency) {
         return null;
     }
     const digits = decimalsFor(currency);
     const bankAmount = roundMoney(bank.currentMinor / 10 ** digits, digits);
-    const difference = roundMoney(bankAmount - computed, digits);
+    const difference = roundMoney(bankAmount + pending - computed, digits);
     return difference === 0 ? null : { bankAmount, difference };
 }
 

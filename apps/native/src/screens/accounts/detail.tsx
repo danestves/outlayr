@@ -170,7 +170,12 @@ function DetailBody({
     const bankGap =
         linkedBank === null
             ? null
-            : bankBalanceGap({ bank: linkedBank.balance, computed: balance.total, currency: account.currency });
+            : bankBalanceGap({
+                  bank: linkedBank.balance,
+                  computed: balance.total,
+                  currency: account.currency,
+                  pending: linkedBank.pending,
+              });
     const bankSays =
         linkedBank?.balance != null && bankGap !== null
             ? { asOf: linkedBank.balance.asOf, institution: linkedBank.institution }

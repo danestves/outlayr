@@ -55,6 +55,7 @@ const SAMPLE_GROUP = {
             last4: "0000",
             linkedAt: 0,
             name: "Checking",
+            pending: 0,
             provider: "stripe",
             pulledAt: null,
             status: "active",

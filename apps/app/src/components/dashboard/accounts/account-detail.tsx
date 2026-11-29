@@ -232,8 +232,16 @@ function BankSaysCell({ row }: { row: AccountRow }) {
     const date = useDateFormat();
     const linked = data ? linkedBankForAccount(data.accounts, row.id) : null;
     const balance = linked?.balance ?? null;
-    const gap = bankBalanceGap({ bank: balance, computed: row.balance, currency: row.currency });
-    if (!linked || !balance || !gap) {
+    if (!linked || !balance) {
+        return null;
+    }
+    const gap = bankBalanceGap({
+        bank: balance,
+        computed: row.balance,
+        currency: row.currency,
+        pending: linked.pending,
+    });
+    if (!gap) {
         return null;
     }
     const owed = row.kind !== "asset";

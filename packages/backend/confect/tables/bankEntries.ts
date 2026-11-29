@@ -28,4 +28,5 @@ export default Table.make(() =>
 )
     .index("by_userId", ["userId", "key"])
     .index("by_userId_and_localId", ["userId", "localId"])
-    .index("by_bankAccountId", ["bankAccountId"]);
+    .index("by_bankAccountId", ["bankAccountId"])
+    .index("by_bankAccountId_and_status", ["bankAccountId", "status"]);

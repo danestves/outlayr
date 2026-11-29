@@ -24,6 +24,8 @@ export const BankAccountView = Schema.Struct({
     last4: Schema.NullOr(Schema.String),
     linkedAt: Schema.Number,
     name: Schema.String,
+    // Signed sum of this account's pending charges still in the ledger: the bank's posted figure omits them.
+    pending: Schema.Number,
     provider: BankingProviderName,
     pulledAt: Schema.NullOr(Schema.Number),
     status: BankAccountStatus,

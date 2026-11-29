@@ -185,6 +185,36 @@ const deletingAccount = (userId: string) =>
         Effect.catchTags({ AccountDeleting: () => Effect.succeed(true) })
     );
 
+// The bank's balance omits pending charges while the ledger counts them, so the comparison needs their signed sum.
+const pendingCharges = Effect.fn("Banking.pendingCharges")(function* pendingCharges(
+    row: Document.Document<typeof databaseSchema, "bankAccounts">
+) {
+    const filesInto = row.filesInto ?? null;
+    if (filesInto === null) {
+        return 0;
+    }
+    const reader = yield* DatabaseReader;
+    const account = yield* getByIndex(reader.table("accounts").get("by_user_and_localId", row.userId, filesInto));
+    if (account === null) {
+        return 0;
+    }
+    const entries = yield* reader
+        .table("bankEntries")
+        .index("by_bankAccountId_and_status", (q) => q.eq("bankAccountId", row._id).eq("status", "pending"))
+        .collect();
+    let pending = 0;
+    for (const entry of entries) {
+        const ledger = yield* getByIndex(
+            reader.table("transactions").get("by_user_and_localId", row.userId, entry.localId)
+        );
+        if (ledger === null || ledger.deletedAt !== null || ledger.accountId !== filesInto) {
+            continue;
+        }
+        pending += ledger.income ? ledger.amount : -ledger.amount;
+    }
+    return roundMoney(pending, decimalsFor(row.balance?.currency ?? account.currency));
+});
+
 const overview = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -198,22 +228,31 @@ const overview = FunctionImpl.make(
                 .table("bankAccounts")
                 .index("by_userId", (q) => q.eq("userId", userId))
                 .collect();
+            const accounts = yield* Effect.all(
+                rows.map((row) =>
+                    pendingCharges(row).pipe(
+                        Effect.map((pending) => ({
+                            balance: row.balance ?? null,
+                            balances: row.balances ?? false,
+                            filesInto: row.filesInto ?? null,
+                            id: row._id,
+                            institution: row.institution,
+                            kind: row.kind,
+                            last4: row.last4,
+                            linkedAt: row.linkedAt,
+                            name: row.name,
+                            pending,
+                            provider: row.provider,
+                            pulledAt: row.pulledAt ?? null,
+                            status: row.status,
+                        }))
+                    )
+                ),
+                { concurrency: "unbounded" }
+            );
             return {
                 access: yield* accessForUser(ctx, userId, configured),
-                accounts: rows.map((row) => ({
-                    balance: row.balance ?? null,
-                    balances: row.balances ?? false,
-                    filesInto: row.filesInto ?? null,
-                    id: row._id,
-                    institution: row.institution,
-                    kind: row.kind,
-                    last4: row.last4,
-                    linkedAt: row.linkedAt,
-                    name: row.name,
-                    provider: row.provider,
-                    pulledAt: row.pulledAt ?? null,
-                    status: row.status,
-                })),
+                accounts,
             };
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
