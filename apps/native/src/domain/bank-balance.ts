@@ -18,6 +18,8 @@ export interface BankBalanceRow {
     localId: string;
     /** When the row lands, in ms. */
     date: number;
+    /** Whether the row is in another currency, where per-row rounding can invent a cent. */
+    foreign: boolean;
     /** In the account's currency; null when no rate prices it. */
     signed: number | null;
 }
@@ -30,11 +32,15 @@ export interface BankBalanceGap {
 export interface BankBalanceGapInput {
     bank: BankBalanceView | null;
     currency: string;
+    /** The highest seq a pull wrote for this bank account; null when none has filed yet. */
+    filedSeq: number | null;
     /** How many active bank accounts file into this ledger account. */
     linkedCount: number;
     pendingIds: readonly string[];
     /** The ledger rows the account's balance counts. */
     rows: readonly BankBalanceRow[];
+    /** The seq this device's ledger copy has reached. */
+    syncedThrough: number;
     total: number;
     transactionsAsOf: number | null;
 }
@@ -43,13 +49,19 @@ export interface BankBalanceGapInput {
 export function bankBalanceGap({
     bank,
     currency,
+    filedSeq,
     linkedCount,
     pendingIds,
     rows,
+    syncedThrough,
     total,
     transactionsAsOf,
 }: BankBalanceGapInput): BankBalanceGap | null {
     if (bank === null || bank.currency !== currency || linkedCount !== 1) {
+        return null;
+    }
+    // Comparing before the filed rows arrive would bake a charge the device has not seen into the difference.
+    if (filedSeq !== null && syncedThrough < filedSeq) {
         return null;
     }
     // The bank's figure can run ahead of the history that listed it, so a charge may be counted on one side only.
@@ -65,6 +77,10 @@ export function bankBalanceGap({
             return null;
         }
         if (row.date > bank.asOf) {
+            // A foreign row is rounded per row, so reconstructing the snapshot from it can disagree by a cent.
+            if (row.foreign) {
+                return null;
+            }
             after += row.signed;
         } else if (pending.has(row.localId)) {
             pendingAtSnapshot += row.signed;

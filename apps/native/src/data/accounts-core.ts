@@ -214,7 +214,7 @@ export const accountsRepo = {
         db: Database,
         account: Pick<Account, "currency" | "id">,
         at: Date,
-        adjustment?: { amount: number; note: string }
+        adjustment?: { amount: number; date?: Date; note: string }
     ) {
         const stamp = query("update", () =>
             db
@@ -226,7 +226,9 @@ export const accountsRepo = {
             yield* stamp;
             return;
         }
-        const amountUsd = yield* frozenUsdAmount(db, adjustment.amount, account.currency, at);
+        // A bank match books the difference at the snapshot, or the comparison counts it as a later row and still gaps.
+        const date = adjustment.date ?? at;
+        const amountUsd = yield* frozenUsdAmount(db, adjustment.amount, account.currency, date);
         yield* transaction(
             db,
             Effect.gen(function* write() {
@@ -236,7 +238,7 @@ export const accountsRepo = {
                         adjustment: true,
                         amount: adjustment.amount,
                         amountUsd,
-                        date: at,
+                        date,
                         id: newId(),
                         note: adjustment.note,
                         updatedAt: at,

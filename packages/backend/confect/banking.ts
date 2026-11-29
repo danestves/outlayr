@@ -20,6 +20,8 @@ export const BankEntry = Schema.Struct({
     // Stable for the life of the transaction, so a later pull updates the same ledger row.
     key: Schema.String,
     note: Schema.String,
+    // When the bank posted it, in ms; absent while it is still pending.
+    postedAt: Schema.optional(Schema.Number),
     status: BankTransactionStatus,
 });
 export type BankEntry = typeof BankEntry.Type;
@@ -29,7 +31,7 @@ export const toBankEntry = (provider: BankingProviderName, tx: BankTransaction):
     if (tx.amountMinor === 0 && tx.status !== "void") {
         return null;
     }
-    return {
+    const base = {
         amount: Math.abs(tx.amountMinor) / 10 ** decimalsFor(tx.currency),
         currency: tx.currency,
         date: tx.transactedAt,
@@ -38,6 +40,10 @@ export const toBankEntry = (provider: BankingProviderName, tx: BankTransaction):
         note: tx.description,
         status: tx.status,
     };
+    if (tx.postedAt === undefined) {
+        return base;
+    }
+    return { ...base, postedAt: tx.postedAt };
 };
 
 export const configuredClients = Effect.fn("Banking.configuredClients")(function* configuredClients() {

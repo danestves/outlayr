@@ -125,6 +125,7 @@ export function useSettledAccountCells(db: Database, accountId: string, nowMs: n
 
 interface SettledBalanceRow extends BalanceRowInput {
     date: number;
+    foreign: boolean;
     localId: string;
 }
 
@@ -166,6 +167,7 @@ function useSettledAccountRows(
         currency: row.currency,
         date: row.date.getTime(),
         dateKey: utcDateString(row.date.getTime()),
+        foreign: row.currency !== account.currency,
         income: row.income,
         localId: row.id,
     }));
@@ -178,6 +180,7 @@ function useSettledAccountRows(
                 currency: row.fromCurrency,
                 date,
                 dateKey: utcDateString(date),
+                foreign: row.fromCurrency !== account.currency,
                 income: false,
                 localId: row.id,
             });
@@ -189,6 +192,7 @@ function useSettledAccountRows(
                 currency: row.toCurrency,
                 date,
                 dateKey: utcDateString(date),
+                foreign: row.toCurrency !== account.currency,
                 income: true,
                 localId: row.id,
             });
@@ -202,6 +206,7 @@ function useSettledAccountRows(
             currency: account.currency,
             date,
             dateKey: utcDateString(date),
+            foreign: false,
             income: true,
             localId: row.id,
         });
@@ -214,6 +219,7 @@ function useSettledAccountRows(
             currency: account.currency,
             date,
             dateKey: utcDateString(date),
+            foreign: false,
             income: true,
             localId: row.id,
         });
@@ -223,6 +229,7 @@ function useSettledAccountRows(
 
 export interface AccountBalanceValueRow {
     date: number;
+    foreign: boolean;
     localId: string;
     signed: number | null;
 }
@@ -294,7 +301,12 @@ export function useAccountBalanceDetails(
         balance,
         cells,
         rates,
-        rows: rows.map((row, index) => ({ date: row.date, localId: row.localId, signed: values[index] ?? null })),
+        rows: rows.map((row, index) => ({
+            date: row.date,
+            foreign: row.foreign,
+            localId: row.localId,
+            signed: values[index] ?? null,
+        })),
     };
 }
 

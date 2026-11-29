@@ -57,6 +57,7 @@ import { checkedAccount } from "@/lib/account-writes";
 import { bankBalanceGap, linkedBankForAccount } from "@/lib/bank-balance";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { addDays } from "@/lib/ledger";
+import { useSyncedThrough } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
@@ -232,6 +233,7 @@ function BankSaysCell({ row }: { row: AccountRow }) {
     const committer = useLedgerCommitter();
     const date = useDateFormat();
     const [busy, setBusy] = useState(false);
+    const syncedThrough = useSyncedThrough();
     const linked = data ? linkedBankForAccount(data.accounts, row.id) : null;
     const balance = linked?.account.balance ?? null;
     if (!linked || !balance) {
@@ -240,9 +242,11 @@ function BankSaysCell({ row }: { row: AccountRow }) {
     const gap = bankBalanceGap({
         bank: balance,
         currency: row.currency,
+        filedSeq: linked.account.filedSeq,
         linkedCount: linked.count,
         pendingIds: linked.account.pendingIds,
         rows: balanceRows(ledger, row.id),
+        syncedThrough,
         total: row.balance,
         transactionsAsOf: linked.account.transactionsAsOf,
     });
@@ -253,7 +257,7 @@ function BankSaysCell({ row }: { row: AccountRow }) {
     const offset = ledger.offsetAt(balance.asOf);
     const day = isoDay(balance.asOf, offset);
     const when = day === ledger.today ? clockTime(timeOfDay(balance.asOf, offset)) : date.day(day);
-    const figure = owed ? money(Math.abs(gap.bankAmount), row.currency) : money(gap.bankAmount, row.currency);
+    const figure = money(gap.bankAmount, row.currency);
     const difference = money(Math.abs(gap.difference), row.currency);
     const more = owed ? gap.difference < 0 : gap.difference > 0;
     const lineCopy = more
@@ -279,18 +283,15 @@ function BankSaysCell({ row }: { row: AccountRow }) {
                     id: crypto.randomUUID(),
                     note: detail.matchedBank({ bank: linked.account.institution }).value,
                 },
-                at
+                at,
+                balance.asOf
             ),
             {
                 failed: flows.checkFailed({ name: row.name }).value,
                 text: flows.checkedAdjusted({ amount: difference, name: row.name }).value,
             }
         );
-        void commit.settled.then((outcome) => {
-            if (outcome.status === "failed") {
-                setBusy(false);
-            }
-        });
+        void commit.settled.then(() => setBusy(false));
     };
     return (
         <KpiCell

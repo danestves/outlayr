@@ -3,7 +3,15 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
-import { accountEntries, billedApart, cardStatement, checkedAge, openCycle, statementCycle } from "./model";
+import {
+    accountEntries,
+    balanceRows,
+    billedApart,
+    cardStatement,
+    checkedAge,
+    openCycle,
+    statementCycle,
+} from "./model";
 
 describe("account entries", () => {
     const at = Date.parse("2026-11-05T14:00:00Z");
@@ -73,6 +81,61 @@ describe("account entries", () => {
             { outside: true, rowId: "found" },
             { outside: false, rowId: "rent" },
         ]);
+    });
+});
+
+describe("balance rows", () => {
+    const at = Date.parse("2026-11-05T14:00:00Z");
+    const envelope = (localId: string) => ({
+        deletedAt: null,
+        deviceId: "device",
+        localId,
+        seq: 1,
+        updatedAt: 0,
+        userId: "owner",
+    });
+    const ledger = prepareLedger(
+        {
+            accounts: [
+                { ...envelope("chase"), currency: "USD", initialBalance: 0, initialBalanceDate: 0, name: "Chase" },
+            ],
+            appMeta: [{ key: "timeZone", value: "UTC" }],
+            budgetPlans: [],
+            budgets: [],
+            categories: [],
+            exchangeRates: [],
+            installmentPlans: [],
+            installments: [],
+            mainBudget: [],
+            outsideMoves: [],
+            outsidePayments: [],
+            savingsGoals: [],
+            transactions: [
+                {
+                    ...envelope("euro"),
+                    accountId: "chase",
+                    amount: 10,
+                    amountUsd: 10,
+                    categoryId: null,
+                    currency: "EUR",
+                    date: at,
+                    day: 0,
+                    exchangeRate: null,
+                    income: false,
+                    note: "Euro charge",
+                    onceRecurring: false,
+                    recurringCoefficient: 1,
+                    recurringEndDate: null,
+                    recurringType: 0,
+                },
+            ],
+            transfers: [],
+        } as unknown as LedgerBooks,
+        Date.parse("2026-11-08T15:00:00Z")
+    );
+
+    it("marks a row in another currency as foreign", () => {
+        expect(balanceRows(ledger, "chase").map((row) => row.foreign)).toStrictEqual([true]);
     });
 });
 

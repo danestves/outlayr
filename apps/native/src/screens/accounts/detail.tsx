@@ -20,6 +20,7 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useAccountTransfers } from "@/data/account-transfers";
 import { useAccountBalanceDetails, useAccounts, useAccountTransactions } from "@/data/accounts";
 import type { Account } from "@/data/accounts-core";
+import { useMeta } from "@/data/app-meta";
 import { useAccountPayoff, useOutsideMoveRows } from "@/data/debts";
 import { useOutsidePaymentRows, usePendingPurchaseRows } from "@/data/installment-reads";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
@@ -163,6 +164,7 @@ function DetailBody({
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
     const bankOverview = useBankOverview();
+    const syncedThrough = useMeta(db, "syncCursor");
     const linked = linkedBankForAccount(
         bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
         account.id
@@ -173,9 +175,11 @@ function DetailBody({
             : bankBalanceGap({
                   bank: linked.account.balance,
                   currency: account.currency,
+                  filedSeq: linked.account.filedSeq,
                   linkedCount: linked.count,
                   pendingIds: linked.account.pendingIds,
                   rows: balanceRows,
+                  syncedThrough,
                   total: balance.total,
                   transactionsAsOf: linked.account.transactionsAsOf,
               });

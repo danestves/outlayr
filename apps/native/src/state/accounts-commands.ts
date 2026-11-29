@@ -89,13 +89,22 @@ export const saveTransferCommand = accountsCommand(
 
 interface BalanceCheck {
     account: Pick<Account, "currency" | "id">;
+    /** Only a bank match passes this: the adjustment belongs to the snapshot it explains, not to today. */
+    adjustmentAt?: Date;
     db: Database;
     difference: number;
     note: string;
 }
 
-export const checkBalanceCommand = accountsCommand("check-balance", ({ account, db, difference, note }: BalanceCheck) =>
-    accountsRepo.markChecked(db, account, new Date(), difference === 0 ? undefined : { amount: difference, note })
+export const checkBalanceCommand = accountsCommand(
+    "check-balance",
+    ({ account, adjustmentAt, db, difference, note }: BalanceCheck) =>
+        accountsRepo.markChecked(
+            db,
+            account,
+            new Date(),
+            difference === 0 ? undefined : { amount: difference, date: adjustmentAt, note }
+        )
 );
 
 export const setAccountArchivedCommand = accountsCommand(

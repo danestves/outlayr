@@ -72,9 +72,7 @@ export function CheckBalanceCard({ account, nowMs, onCheck, bank = null, gap = n
             checkedAge(new Date(bank.asOf), nowMs).state === "today"
                 ? formatTime(new Date(bank.asOf), use24Hour, language)
                 : formatSentenceDate(new Date(bank.asOf), language);
-        const figure = liability
-            ? formatAmount(Math.abs(gap.bankAmount), currency, showCents, language)
-            : formatSignedAmount(gap.bankAmount, currency, showCents, language);
+        const figure = formatSignedAmount(gap.bankAmount, currency, showCents, language);
         const difference = formatAmount(Math.abs(gap.difference), currency, showCents, language);
         const more = liability ? gap.difference < 0 : gap.difference > 0;
         const gapCopy = more
@@ -99,7 +97,7 @@ export function CheckBalanceCard({ account, nowMs, onCheck, bank = null, gap = n
                         </Text>
                     </View>
                 </Pressable>
-                <MatchButton account={account} bank={bank.institution} difference={gap.difference} />
+                <MatchButton account={account} bank={bank} difference={gap.difference} />
             </View>
         );
     }
@@ -143,7 +141,7 @@ function MatchButton({
     difference,
 }: {
     account: Pick<Account, "currency" | "id">;
-    bank: string;
+    bank: BankSays;
     difference: number;
 }) {
     const db = useDatabase();
@@ -175,7 +173,13 @@ function MatchButton({
                     return;
                 }
                 setBusy(true);
-                match({ account, db, difference, note: t("accounts.check.matchedBank", { bank }) });
+                match({
+                    account,
+                    adjustmentAt: new Date(bank.asOf),
+                    db,
+                    difference,
+                    note: t("accounts.check.matchedBank", { bank: bank.institution }),
+                });
             }}
         >
             <Text className="font-sans-semibold text-tint text-body">{t("accounts.check.match")}</Text>

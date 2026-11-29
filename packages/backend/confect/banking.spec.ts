@@ -17,6 +17,8 @@ export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
 export const BankAccountView = Schema.Struct({
     balance: Schema.NullOr(BankBalance),
     balances: Schema.Boolean,
+    // The highest sync seq a pull wrote into the ledger for this bank account; null when none has filed yet.
+    filedSeq: Schema.NullOr(Schema.Number),
     filesInto: Schema.NullOr(Schema.String),
     id: Id("bankAccounts"),
     institution: Schema.String,

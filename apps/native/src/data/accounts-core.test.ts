@@ -631,4 +631,22 @@ describe("accountsRepo.markChecked", () => {
         ).toStrictEqual([{ adjustment: true, amount: -34, note: "Balance adjustment" }]);
         expect(getAccountById(db, id)?.checkedAt).toStrictEqual(JAN_5);
     });
+
+    it("books a bank match at the snapshot while the check itself stays now", async () => {
+        const id = await Effect.runPromise(
+            accountsRepo.create(db, { currency: "USD", initialBalance: 184, name: "Cash" })
+        );
+        const snapshot = new Date(JAN_5.getTime() - 86_400_000);
+
+        await Effect.runPromise(
+            accountsRepo.markChecked(db, { currency: "USD", id }, JAN_5, {
+                amount: -34,
+                date: snapshot,
+                note: "Bank match",
+            })
+        );
+
+        expect(db.select({ date: outsideMoves.date }).from(outsideMoves).all()).toStrictEqual([{ date: snapshot }]);
+        expect(getAccountById(db, id)?.checkedAt).toStrictEqual(JAN_5);
+    });
 });

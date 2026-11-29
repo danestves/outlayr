@@ -48,6 +48,7 @@ const SAMPLE_GROUP = {
         {
             balance: null,
             balances: false,
+            filedSeq: null,
             filesInto: null,
             id: "sample",
             institution: "Bank",

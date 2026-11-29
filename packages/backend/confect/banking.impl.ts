@@ -201,30 +201,44 @@ const overview = FunctionImpl.make(
                 .collect();
             const accounts = yield* Effect.all(
                 rows.map((row) =>
-                    reader
-                        .table("bankEntries")
-                        .index("by_bankAccountId_and_status", (q) =>
-                            q.eq("bankAccountId", row._id).eq("status", "pending")
-                        )
-                        .collect()
-                        .pipe(
-                            Effect.map((entries) => ({
-                                balance: row.balance ?? null,
-                                balances: row.balances ?? false,
-                                filesInto: row.filesInto ?? null,
-                                id: row._id,
-                                institution: row.institution,
-                                kind: row.kind,
-                                last4: row.last4,
-                                linkedAt: row.linkedAt,
-                                name: row.name,
-                                pendingIds: entries.map((entry) => entry.localId),
-                                provider: row.provider,
-                                pulledAt: row.pulledAt ?? null,
-                                status: row.status,
-                                transactionsAsOf: row.transactionsAsOf ?? null,
-                            }))
-                        )
+                    Effect.gen(function* accountView() {
+                        const balance = row.balance ?? null;
+                        const pending = yield* reader
+                            .table("bankEntries")
+                            .index("by_bankAccountId_and_status", (q) =>
+                                q.eq("bankAccountId", row._id).eq("status", "pending")
+                            )
+                            .collect();
+                        // A charge pending at the snapshot posts later with its original date, so the ledger total
+                        // already counts it while the bank's posted figure still leaves it out.
+                        let postedLater: readonly BankEntriesDoc[] = [];
+                        if (balance !== null) {
+                            const posted = yield* reader
+                                .table("bankEntries")
+                                .index("by_bankAccountId_and_postedAt", (q) =>
+                                    q.eq("bankAccountId", row._id).gt("postedAt", balance.asOf)
+                                )
+                                .collect();
+                            postedLater = posted.filter((entry) => entry.status === "posted");
+                        }
+                        return {
+                            balance,
+                            balances: row.balances ?? false,
+                            filedSeq: row.filedSeq ?? null,
+                            filesInto: row.filesInto ?? null,
+                            id: row._id,
+                            institution: row.institution,
+                            kind: row.kind,
+                            last4: row.last4,
+                            linkedAt: row.linkedAt,
+                            name: row.name,
+                            pendingIds: [...pending, ...postedLater].map((entry) => entry.localId),
+                            provider: row.provider,
+                            pulledAt: row.pulledAt ?? null,
+                            status: row.status,
+                            transactionsAsOf: row.transactionsAsOf ?? null,
+                        };
+                    })
                 ),
                 { concurrency: "unbounded" }
             );
@@ -699,7 +713,8 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         .collect();
     let history = 0;
     for (const entry of entries) {
-        if (entry.status !== "posted" || entry.date > balance.asOf) {
+        const postedAt = entry.postedAt ?? entry.date;
+        if (entry.status !== "posted" || postedAt > balance.asOf) {
             continue;
         }
         const ledger = yield* getByIndex(
@@ -721,15 +736,16 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
     }
     const now = yield* Clock.currentTimeMillis;
     const counter = yield* seqCounter(row.userId);
+    const assignedSeq = counter.nextSeq;
     yield* (yield* DatabaseWriter).table("accounts").patch(account._id, {
         initialBalance: opening,
         initialBalanceUsd: null,
-        seq: counter.nextSeq,
+        seq: assignedSeq,
         // One tick past the row's copy: a device's offline edit is newer, an untouched copy is not.
         updatedAt: account.updatedAt + 1,
     });
-    yield* counter.advanceTo(counter.nextSeq + 1);
-    yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now });
+    yield* counter.advanceTo(assignedSeq + 1);
+    yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now, filedSeq: assignedSeq });
     return null;
 });
 
@@ -767,20 +783,23 @@ const saveAccounts = FunctionImpl.make(
             const justGranted = account.balances && (existing === null || existing.balances !== true);
             let id = existing?._id;
             let filesInto = existing?.filesInto ?? null;
+            let filedSeq: number | null = null;
             if (existing === null) {
+                const accountSeq = counter.nextSeq + created;
                 const linked = yield* filesIntoFor(
                     userId,
                     provider,
                     account,
                     ledgerAccounts,
                     currency,
-                    counter.nextSeq + created,
+                    accountSeq,
                     nextSortOrder + created,
                     now
                 );
                 const { created: madeAccount, filesInto: linkedInto } = linked;
                 if (madeAccount) {
                     created += 1;
+                    filedSeq = accountSeq;
                 }
                 filesInto = linkedInto;
                 const inserted = yield* writer.table("bankAccounts").insert({
@@ -799,6 +818,9 @@ const saveAccounts = FunctionImpl.make(
                 });
                 id = inserted;
                 added.push(inserted);
+                if (filedSeq !== null) {
+                    yield* writer.table("bankAccounts").patch(inserted, { filedSeq });
+                }
             } else {
                 yield* writer.table("bankAccounts").patch(existing._id, {
                     balance: nextBalance(existing.balance ?? null, account.balance, access),
@@ -992,6 +1014,7 @@ const recordMatches = (record: BankEntriesDoc, entry: BankEntry) =>
     record.amount === entry.amount &&
     record.date === entry.date &&
     record.note === entry.note &&
+    record.postedAt === entry.postedAt &&
     record.status === entry.status;
 
 // A custom rate is the user's, so it survives while an official one follows the date the bank moved.
@@ -1021,6 +1044,7 @@ const writeBankRecord = Effect.fn("Banking.writeBankRecord")(function* writeBank
             amount: entry.amount,
             date: entry.date,
             note: entry.note,
+            postedAt: entry.postedAt,
             status: entry.status,
             written,
         });
@@ -1034,6 +1058,7 @@ const writeBankRecord = Effect.fn("Banking.writeBankRecord")(function* writeBank
         localId,
         note: entry.note,
         origin,
+        postedAt: entry.postedAt,
         status: entry.status,
         userId: filing.userId,
         written,
@@ -1561,6 +1586,9 @@ const fileTransactions = FunctionImpl.make(
 
         if (filing.filed.written > 0) {
             yield* counter.advanceTo(counter.nextSeq + filing.filed.written);
+            yield* (yield* DatabaseWriter)
+                .table("bankAccounts")
+                .patch(id, { filedSeq: filing.seq + filing.filed.written - 1 });
             yield* scheduleCellRefresh(row.userId, counter.cells, filing.filed.instants);
             yield* emitEntriesFiled(row.userId, filing.filed.entries, filing.now);
             yield* scheduleBudgetAlertCheck(row.userId);

@@ -265,6 +265,12 @@ describe("balances", () => {
         });
         expect(rows[1]).toMatchObject({ fields: { checkedAt: AT }, table: "accounts" });
     });
+
+    it("dates a bank match at the snapshot while the check stays now", () => {
+        const rows = checkedAccount(books({}), chase, { amount: -12, id: "move", note: "Bank match" }, AT, EARLIER);
+        expect(rows[0]).toMatchObject({ fields: { amountUsd: -12, date: EARLIER } });
+        expect(rows[1]).toMatchObject({ fields: { checkedAt: AT } });
+    });
 });
 
 describe("parseAmount", () => {

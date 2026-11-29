@@ -109,6 +109,7 @@ export function accountRows(ledger: Ledger, overview: Overview): AccountRow[] {
 
 export interface BalanceRow {
     date: number;
+    foreign: boolean;
     localId: string;
     signed: number | null;
 }
@@ -173,7 +174,12 @@ export function balanceRows(ledger: Ledger, accountId: string): BalanceRow[] {
         add(row.localId, row.date, row.amount, row.amountUsd, account.currency, true);
     }
     const values = accountRowValues(rows, account.currency, ledger.rates);
-    return rows.map((row, index) => ({ date: row.date, localId: row.localId, signed: values[index] ?? null }));
+    return rows.map((row, index) => ({
+        date: row.date,
+        foreign: row.currency !== account.currency,
+        localId: row.localId,
+        signed: values[index] ?? null,
+    }));
 }
 
 /** A zero opening balance has no real date, so history starts at the first movement when that is earlier. */
