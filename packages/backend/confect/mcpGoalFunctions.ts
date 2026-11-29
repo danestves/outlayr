@@ -183,12 +183,17 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
         }
         const { accounts } = yield* accountBalancesOf(userId);
         const account = accounts.find((row) => row.id === accountId);
-        if (!account || (payoff ? account.kind === "asset" || account.balance >= 0 : account.kind !== "asset")) {
+        const owesOrOwed =
+            account?.kind === "person" ? account.balance !== 0 : account?.kind === "liability" && account.balance < 0;
+        if (!account || (payoff ? !owesOrOwed : account.kind !== "asset")) {
             return yield* managementError(
                 payoff
-                    ? "Choose a liability or person account with an outstanding debt."
+                    ? "Choose a liability with a debt, or a person account that owes or is owed money."
                     : "Choose an asset account for a savings goal."
             );
+        }
+        if (payoff && rows.some((row) => row.deletedAt === null && row.accountId === accountId && isPayoffPlan(row))) {
+            return yield* managementError("This account already has a payoff plan. Change it with update_goal.");
         }
         if (!account.exactInOwnCurrency) {
             return yield* managementError("The linked account balance needs an exchange rate before creating a goal.");

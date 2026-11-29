@@ -550,7 +550,7 @@ describe("the MCP server", () => {
                 .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", "savings"))
                 .unique();
             if (account) {
-                await ctx.db.patch(account._id, { kind: "person", initialBalance: -500, initialBalanceUsd: -500 });
+                await ctx.db.patch(account._id, { kind: "person", initialBalance: 500, initialBalanceUsd: 500 });
             }
         });
         const payoff = await t.mutation(internal.mcpManagement.createGoal, {
@@ -561,7 +561,17 @@ describe("the MCP server", () => {
             targetDate: day,
             user,
         });
-        expect(payoff).toMatchObject({ balance: -500, startAmount: -500, targetAmount: 0, remaining: 500 });
+        expect(payoff).toMatchObject({ balance: 500, startAmount: 500, targetAmount: 0, remaining: 500 });
+        await expect(
+            t.mutation(internal.mcpManagement.createGoal, {
+                accountId: "savings",
+                idempotencyKey: "payoff-again",
+                kind: "payoff",
+                name: "Repay",
+                targetDate: day,
+                user,
+            })
+        ).rejects.toThrow("already has a payoff plan");
     });
 
     it("anchors periods to the ledger's local calendar and refreezes on a period change", async () => {

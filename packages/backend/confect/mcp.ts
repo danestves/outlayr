@@ -152,7 +152,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: false, idempotentHint: true },
             args: SchemaToValidator.compileSchema(Schema.Struct(CreateGoalInput)).fields,
             description:
-                "Create a savings goal for an asset account, or a payoff plan for a liability or person account with a balance due. Use accountId from account_balances. The targetDate is a future YYYY-MM-DD in the user's time zone. Savings targetAmount is in the account currency; payoff targets zero. Requires Pro, ledger:read and ledger:goals:read. Reuse idempotencyKey on retry.",
+                "Create a savings goal for an asset account, or a payoff plan for a liability with a debt or a person account with any balance. An account has one payoff plan; change it with update_goal. Use accountId from account_balances. The targetDate is a future YYYY-MM-DD in the user's time zone. Savings targetAmount is in the account currency; payoff targets zero. Requires Pro, ledger:read and ledger:goals:read. Reuse idempotencyKey on retry.",
             handler: (ctx, args, user) => {
                 requireScopes(user, READ, GOALS);
                 return ctx.runMutation(internal.mcpManagement.createGoal, { ...args, user });
