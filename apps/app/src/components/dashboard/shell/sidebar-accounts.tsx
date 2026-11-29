@@ -42,7 +42,9 @@ export function SidebarAccounts() {
     });
     const shown = rows.slice(0, ROWS);
     return (
-        <div className="border-app-rule mx-1.5 mb-1 border-t pt-2 group-data-[collapsed]/nav-rail:hidden">
+        // A short rail keeps the nav whole, since a scrolling nav hides Rules.
+        // Each height fits the nav plus three accounts; the drawer has no user row.
+        <div className="border-app-rule mx-1.5 mb-1 border-t pt-2 group-data-[collapsed]/nav-rail:hidden group-data-[mobile]/nav-rail:[@container(max-height:50rem)]:hidden group-not-data-[mobile]/nav-rail:[@container(max-height:53rem)]:hidden">
             <div className="text-muted-foreground text-app-caption px-1.5 pb-1 font-medium">{copy.label}</div>
             {shown.length === 0 ? (
                 <p className="text-muted-foreground text-app-caption px-1.5 pt-1 pb-1.5">{copy.empty}</p>

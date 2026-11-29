@@ -38,6 +38,9 @@ type Path =
     | "/rules"
     | "/transactions";
 
+// Below this rail height the nav's rows no longer fit at full height.
+const ROW = "[@container(max-height:40.25rem)]:h-9";
+
 const COUNT =
     "h-4.5 min-w-4.5 rounded-app-xs! bg-app-count font-app-mono leading-4.5 text-app-on-count group-data-[active]/item:bg-app-count group-data-[active]/item:text-app-on-count";
 
@@ -58,6 +61,7 @@ function Destination({
     return (
         <NavRail.Item
             active={active}
+            className={ROW}
             href={to}
             icon={<HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />}
             render={<Link to={to} />}
@@ -72,7 +76,7 @@ function Search({ onOpen }: { onOpen: () => void }) {
     const { nav } = useIntlayer("dashboard");
     return (
         <NavRail.Item
-            className="[&_[data-slot=nav-rail-label]]:flex [&_[data-slot=nav-rail-label]]:items-center"
+            className={`${ROW} [&_[data-slot=nav-rail-label]]:flex [&_[data-slot=nav-rail-label]]:items-center`}
             icon={<HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.5} />}
             label={nav.search.value}
             onClick={() => {
@@ -106,9 +110,11 @@ export function Sidebar() {
     const due = feed ? feed.notices.filter((notice) => notice.kind === "recurring").length : null;
     const close = () => setMobileOpen(false);
     return (
+        // Only the expanded rail is a size container: collapsed, its tooltips are position fixed,
+        // and containment would trap them.
         <NavRail
             aria-label={nav.label.value}
-            className="app-shell ph-no-capture max-lg:not-data-mobile:hidden lg:my-2 lg:ms-2 lg:h-auto"
+            className="app-shell ph-no-capture not-data-collapsed:[container-type:size] max-lg:not-data-mobile:hidden lg:my-2 lg:ms-2 lg:h-auto"
         >
             <NavRail.Header>
                 <ProfileSwitcher />
