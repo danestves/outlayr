@@ -101,7 +101,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: false, idempotentHint: true },
             args: SchemaToValidator.compileSchema(Schema.Struct(CreateCategoryInput)).fields,
             description:
-                "Create an income or expense category. Supply parentId to make it a subcategory of the same kind. Optional color is #RRGGBB. Choose an Outlayr icon name or an emoji. Requires Outlayr Pro. Reuse idempotencyKey on a retry.",
+                "Create an income or expense category. Supply parentId to make it a subcategory of the same kind. Optional color is #RRGGBB. Choose an Outlayr icon name or an emoji. Requires Outlayr Pro. Reuse idempotencyKey on retry; a key stays matched to its request for 30 days.",
             handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.createCategory, { ...args, user }),
             returns: SchemaToValidator.compileSchema(Category),
             scope: MANAGE,
@@ -119,7 +119,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: false, idempotentHint: true },
             args: SchemaToValidator.compileSchema(Schema.Struct(CreateBudgetInput)).fields,
             description:
-                "Create an overall or expense category budget. Amount is in the specified currency. Period is day, week, month or year. Optional startDate is YYYY-MM-DD in the user's time zone, default the start of the current period. Reuse idempotencyKey on retry. Requires Outlayr Pro and ledger:read.",
+                "Create an overall or expense category budget. Amount is in the specified currency. Period is day, week, month or year. Optional startDate is YYYY-MM-DD in the user's time zone, default the start of the current period. Reuse idempotencyKey on retry; a key stays matched to its request for 30 days. Requires Outlayr Pro and ledger:read.",
             handler: (ctx, args, user) => {
                 requireScopes(user, READ);
                 return ctx.runMutation(internal.mcpManagement.createBudget, { ...args, user });
@@ -152,7 +152,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: false, idempotentHint: true },
             args: SchemaToValidator.compileSchema(Schema.Struct(CreateGoalInput)).fields,
             description:
-                "Create a savings goal for an asset account, or a payoff plan for a liability with a debt or a person account with any balance. An account has one payoff plan; change it with update_goal. Use accountId from account_balances. The targetDate is a future YYYY-MM-DD in the user's time zone. Savings targetAmount is in the account currency; payoff targets zero. Requires Pro, ledger:read and ledger:goals:read. Reuse idempotencyKey on retry.",
+                "Create a savings goal for an asset account, or a payoff plan for a liability with a debt or a person account with any balance. An account has one payoff plan; change it with update_goal. Use accountId from account_balances. The targetDate is a future YYYY-MM-DD in the user's time zone. Savings targetAmount is in the account currency; payoff targets zero. Requires Pro, ledger:read and ledger:goals:read. Reuse idempotencyKey on retry; a key stays matched to its request for 30 days.",
             handler: (ctx, args, user) => {
                 requireScopes(user, READ, GOALS);
                 return ctx.runMutation(internal.mcpManagement.createGoal, { ...args, user });

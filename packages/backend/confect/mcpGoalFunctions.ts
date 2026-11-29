@@ -193,7 +193,9 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
             );
         }
         if (payoff && rows.some((row) => row.deletedAt === null && row.accountId === accountId && isPayoffPlan(row))) {
-            return yield* managementError("This account already has a payoff plan. Change it with update_goal.");
+            return yield* managementError(
+                "This account already has a payoff plan. Change it with update_goal, or set a new plan in the Outlayr app if it was paid off."
+            );
         }
         if (!account.exactInOwnCurrency) {
             return yield* managementError("The linked account balance needs an exchange rate before creating a goal.");
