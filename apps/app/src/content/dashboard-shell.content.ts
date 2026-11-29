@@ -3,6 +3,55 @@ import type { Dictionary } from "intlayer";
 
 export default {
     content: {
+        sidebarAccounts: {
+            empty: t({
+                en: "No accounts yet.",
+                de: "Noch keine Konten.",
+                es: "Aún no hay cuentas.",
+                fr: "Aucun compte pour l'instant.",
+                pt: "Nenhuma conta ainda.",
+                it: "Ancora nessun conto.",
+                nl: "Nog geen rekeningen.",
+                ja: "口座がまだありません。",
+                ko: "아직 계좌가 없어요.",
+            }),
+            label: t({
+                en: "Accounts",
+                de: "Konten",
+                es: "Cuentas",
+                fr: "Comptes",
+                pt: "Contas",
+                it: "Conti",
+                nl: "Rekeningen",
+                ja: "口座",
+                ko: "계좌",
+            }),
+            more: insert(
+                t({
+                    en: "+{{count}} more",
+                    de: "+{{count}} weitere",
+                    es: "+{{count}} más",
+                    fr: "+{{count}} de plus",
+                    pt: "+mais {{count}}",
+                    it: "+altri {{count}}",
+                    nl: "+nog {{count}}",
+                    ja: "ほか{{count}}件",
+                    ko: "{{count}}개 더",
+                })
+            ),
+            netWorth: t({
+                en: "Net worth",
+                de: "Vermögen",
+                es: "Patrimonio",
+                fr: "Patrimoine",
+                pt: "Patrimônio",
+                "pt-PT": "Património",
+                it: "Patrimonio netto",
+                nl: "Nettovermogen",
+                ja: "純資産",
+                ko: "순자산",
+            }),
+        },
         confirm: {
             balanceDown: insert(
                 t({

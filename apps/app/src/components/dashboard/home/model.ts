@@ -140,6 +140,68 @@ export function categorySpend(ledger: Ledger, period: Period, scope: Scope, cate
     };
 }
 
+export interface SpendSlice {
+    amount: number;
+    id: string;
+    /** Whole percent for the legend; a split's percents always add up to 100. */
+    percent: number;
+    share: number;
+}
+
+const HUNDRED = 100;
+
+/** Largest remainder: rounds each share to a whole percent so the labels still add up to 100. */
+export function wholePercents(amounts: readonly number[]) {
+    const all = amounts.reduce((sum, amount) => sum + amount, 0);
+    if (all <= 0) {
+        return amounts.map(() => 0);
+    }
+    const exact = amounts.map((amount) => (amount / all) * HUNDRED);
+    const whole = exact.map(Math.floor);
+    const left = HUNDRED - whole.reduce((sum, each) => sum + each, 0);
+    const order = exact
+        .map((each, index) => ({ index, rest: each - Math.floor(each) }))
+        .toSorted((a, b) => b.rest - a.rest);
+    for (const { index } of order.slice(0, left)) {
+        whole[index] = (whole[index] ?? 0) + 1;
+    }
+    return whole;
+}
+
+/** The top categories by spend, plus the rest as one slice, so the shares always add up to the period's spend. */
+export function spendSplit(ledger: Ledger, period: Period, scope: Scope, categories: readonly string[], shown = 3) {
+    const picked = new Set(categories);
+    const through = ledger.today < period.to ? ledger.today : period.to;
+    const rows = rowsBetween(ledger, scope, period.from, through, false).filter(
+        (row) => picked.size === 0 || picked.has(row.topId)
+    );
+    const totals = new Map<string, number>();
+    for (const row of rows) {
+        totals.set(row.topId, (totals.get(row.topId) ?? 0) + row.amount);
+    }
+    const all = total(ledger, rows);
+    const ranked = [...totals].filter(([, amount]) => amount > 0).toSorted((a, b) => b[1] - a[1]);
+    const restAmount = round(
+        ledger,
+        ranked.slice(shown).reduce((sum, [, amount]) => sum + amount, 0)
+    );
+    const share = (amount: number) => (all > 0 ? amount / all : 0);
+    const top = ranked.slice(0, shown).map(([id, amount]) => ({ amount: round(ledger, amount), id }));
+    const percents = wholePercents([...top.map((slice) => slice.amount), restAmount]);
+    return {
+        rest:
+            restAmount > 0
+                ? { amount: restAmount, id: "rest", percent: percents.at(-1) ?? 0, share: share(restAmount) }
+                : null,
+        slices: top.map<SpendSlice>((slice, index) => ({
+            ...slice,
+            percent: percents[index] ?? 0,
+            share: share(slice.amount),
+        })),
+        total: all,
+    };
+}
+
 export function sparks(ledger: Ledger, period: Period, scope: Scope) {
     const periods = sparkPeriods(ledger, period);
     const figure = (each: Period, income: boolean) =>

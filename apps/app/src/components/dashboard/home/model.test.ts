@@ -15,6 +15,8 @@ import {
     setupState,
     snapWhatIf,
     sparks,
+    spendSplit,
+    wholePercents,
     whatIfStep,
 } from "./model";
 
@@ -117,6 +119,34 @@ describe("categorySpend", () => {
         const travel = categorySpend(ledger, period, SCOPE, ["travel"]);
 
         expect(travel).toMatchObject({ delta: -1, prior: 40, share: 0, shareChange: -1, value: 0 });
+    });
+});
+
+describe("wholePercents", () => {
+    it("adds up to 100 when every share rounds the same way", () => {
+        expect(wholePercents([1, 1, 1])).toStrictEqual([34, 33, 33]);
+        expect(wholePercents([1, 1, 1, 1, 1, 1, 1]).reduce((sum, each) => sum + each, 0)).toBe(100);
+    });
+});
+
+describe("spendSplit", () => {
+    it("keeps the top categories and the rest summing to the period's total", () => {
+        const split = spendSplit(ledger, period, SCOPE, [], 1);
+
+        expect(split.slices.map((slice) => slice.id)).toStrictEqual(["rent"]);
+        const [top] = split.slices;
+        expect(top?.amount).toBe(70);
+        expect(split.rest?.amount).toBe(30);
+        expect((top?.amount ?? 0) + (split.rest?.amount ?? 0)).toBe(split.total);
+        expect((top?.share ?? 0) + (split.rest?.share ?? 0)).toBeCloseTo(1);
+    });
+
+    it("counts the picked categories only", () => {
+        const split = spendSplit(ledger, period, SCOPE, ["food"], 3);
+
+        expect(split.total).toBe(30);
+        expect(split.slices.map((slice) => slice.id)).toStrictEqual(["food"]);
+        expect(split.rest).toBeNull();
     });
 });
 

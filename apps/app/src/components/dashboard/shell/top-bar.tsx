@@ -9,11 +9,11 @@ import { Menu } from "panelui-web/menu";
 import { Sheet } from "panelui-web/sheet";
 import { Tabs } from "panelui-web/tabs";
 import { useMemo, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
-import { useDateFormat, usePeriodTitle, useRangeTitle } from "@/components/dashboard/home/format";
+import { useDateFormat, usePageTitle, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { usePeriodKeys } from "@/components/dashboard/shell/period-keys";
 import { PeriodPicker } from "@/components/dashboard/shell/period-picker";
@@ -43,18 +43,11 @@ function useRangeTab() {
     return { pick, tab };
 }
 
-function usePeriodLabel() {
-    const { filters, ledger } = useDashboard();
-    const title = usePeriodTitle(ledger.firstDayOfMonth, filters.currentKey);
-    const range = useRangeTitle();
-    return isCustomKey(filters.range.key) ? range(filters.range) : title(filters.period);
-}
-
 function PeriodControl({ anchor }: { anchor: RefObject<HTMLDivElement | null> }) {
     const { filters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const date = useDateFormat();
-    const label = usePeriodLabel();
+    const label = usePageTitle();
     const { pick, tab } = useRangeTab();
     const [open, setOpen] = useState(false);
     return (
@@ -127,7 +120,7 @@ function PeriodSheet() {
     const { filters, setFilters } = useDashboard();
     const { filters: copy } = useIntlayer("dashboard");
     const { spent } = useIntlayer("dashboard-home").kpi;
-    const label = usePeriodLabel();
+    const label = usePageTitle();
     const { pick, tab } = useRangeTab();
     const [open, setOpen] = useState(false);
     return (
@@ -172,15 +165,15 @@ function PeriodSheet() {
     );
 }
 
-export function TopBar({ children }: { children?: ReactNode }) {
+/** The period control and Add entry, beside the page title. */
+export function HomeActions() {
     const { add } = useIntlayer("dashboard");
     const { open } = useAccountFlows();
     const edge = useRef<HTMLDivElement>(null);
     return (
-        <div className="max-lg:app-chip-row min-h-app-bar flex flex-wrap items-center gap-2 py-3 max-lg:-mx-4 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:px-4 max-sm:min-h-0">
+        <div className="flex shrink-0 items-center gap-2">
             <PeriodSheet />
-            {children}
-            <div className="ml-auto flex items-center gap-3 max-lg:hidden" ref={edge}>
+            <div className="flex items-center gap-3 max-lg:hidden" ref={edge}>
                 <PeriodControl anchor={edge} />
                 <Button onClick={() => open({ kind: "entry" })}>
                     <HugeiconsIcon icon={Add01Icon} strokeWidth={1.5} />

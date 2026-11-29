@@ -22,6 +22,7 @@ import { ProfileSwitcher } from "@/components/dashboard/profile/switcher";
 import { UserMenu } from "./account-menu";
 import { setPaletteOpen } from "./palette-open";
 import { useReviewCount } from "./review-count";
+import { SidebarAccounts } from "./sidebar-accounts";
 
 type Path =
     | "/"
@@ -110,7 +111,7 @@ export function Sidebar() {
                 <ProfileSwitcher />
                 <Fold />
             </NavRail.Header>
-            <NavRail.Content>
+            <NavRail.Content className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 <Search onOpen={close} />
                 <NavRail.Group label={nav.label.value}>
                     <Destination icon={DashboardSquare01Icon} label={nav.dashboard.value} to="/" />
@@ -135,11 +136,10 @@ export function Sidebar() {
                     <Destination icon={MagicWand01Icon} label={nav.rules.value} to="/rules" />
                 </NavRail.Group>
             </NavRail.Content>
-            {mobile ? null : (
-                <NavRail.Footer>
-                    <UserMenu collapsed={collapsed} />
-                </NavRail.Footer>
-            )}
+            <NavRail.Footer>
+                <SidebarAccounts />
+                {mobile ? null : <UserMenu collapsed={collapsed} />}
+            </NavRail.Footer>
             <NavRail.Rail label={nav.collapse.value} />
         </NavRail>
     );
