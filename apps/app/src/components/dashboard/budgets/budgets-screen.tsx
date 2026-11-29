@@ -85,7 +85,9 @@ function tabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]
     return {
         budgets: [...head, ...limited, ...open],
         open,
-        over: limited.filter((row) => row.line.status === "over"),
+        over: [...(model.overall ? [rowOf(model.overall)] : []), ...limited].filter(
+            (row) => row.line.status === "over"
+        ),
     };
 }
 

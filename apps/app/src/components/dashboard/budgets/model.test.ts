@@ -207,5 +207,6 @@ describe("linePace", () => {
             "2026-11-01"
         );
         expect(pace.runOut).toBeNull();
+        expect(pace.projected).toBeLessThanOrEqual(36.05);
     });
 });

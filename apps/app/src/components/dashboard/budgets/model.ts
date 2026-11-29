@@ -49,9 +49,10 @@ export function linePace(
     const days = daysBetween(from, to) + 1;
     const elapsed = daysBetween(from, today) + 1;
     const perDay = spent / elapsed;
-    const projected = perDay * days;
+    const raw = perDay * days;
     // Dividing the spend across the days rounds, so a window exactly on its limit can project a hair past it.
-    const overLimit = projected - limit > 1e-9 * Math.max(1, limit);
+    const overLimit = raw - limit > 1e-9 * Math.max(1, limit);
+    const projected = overLimit ? raw : Math.min(raw, limit);
     const runOut = perDay > 0 && spent <= limit && overLimit ? addDays(from, Math.floor(limit / perDay)) : null;
     return { even: (limit * elapsed) / days, projected, runOut };
 }
