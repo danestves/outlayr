@@ -1,47 +1,86 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
-import { isShort, monthDriver, monthKey } from "@outlayr/money/year-plan";
-import type { MonthProjection, YearProjection } from "@outlayr/money/year-plan";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { monthKey } from "@outlayr/money/year-plan";
+import type { YearProjection } from "@outlayr/money/year-plan";
+import { useLayoutMirror } from "@outlayr/shared/lifecycle";
+import { Link, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
-import { Table } from "panelui-web/table";
+import { useState, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { AccountsBar } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
-import { useBox } from "@/components/dashboard/insights/use-box";
+import { useWholeMoney } from "@/components/dashboard/home/format";
+import { heatColumnWidth } from "@/components/dashboard/insights/heat";
+import type { HeatLayout } from "@/components/dashboard/insights/heat";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { periodKindOf } from "@/lib/dashboard-series-period";
 import { viewTransition } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 import { BudgetFlowsProvider } from "./budget-flows";
 import { useBudgetFlows } from "./flow-context";
-import { BAD, BADGE, Stepper, TINT, quiet, useMoney } from "./parts";
+import { BADGE, Stepper, useMoney } from "./parts";
+import { cellValueOf, isEmptyValue, shadeOf, shadeTint } from "./plan-heat";
+import type { Shade } from "./plan-heat";
 import { periodKeyOfMonth, useYearPlan } from "./plan-model";
-import type { YearPlan } from "./plan-model";
-import { usePlanMonths, usePlanName, useShortRunSentence } from "./plan-parts";
+import type { PlanCategoryMeta, PlanGoalMeta, YearPlan } from "./plan-model";
+import { usePlanMonths, usePlanName } from "./plan-parts";
 
-const LEFT_UNMEASURED = { height: 0, width: 1110 };
-
-const PERCENT = 100;
-const CHART_HEIGHT = 140;
-const ZERO_LINE = 112;
-const BAR_REACH = 90;
-// The room between the zero line and the month labels.
+const MONTHS = 12;
+const CHART_HEIGHT = 136;
+const ZERO_LINE = 102;
+const BAR_REACH = 76;
 const DEFICIT_REACH = 18;
-const LABEL_ROOM = 11;
-const COLUMN_GAP = 14;
-const MIN_BAR = 4;
-const USED_INK = "var(--color-app-ghost)";
-const STRONG = "var(--color-app-strong)";
-const MUTED = "var(--color-muted-foreground)";
+const MIN_BAR = 3;
+const HALF = 0.5;
+
+const LAYOUT: HeatLayout = { first: 208, minWidth: 1120, trailing: [96] };
+/** Cents add two glyphs per amount, so a month column must still fit `$12,345.67` beside its padding. */
+/** Under `sm` the label column gives its width back to the months rather than crowd them off. */
+const NARROW_FIRST = 132;
+const NARROW = "(width < 40rem)";
+/** A visible chart label longer than this would clip digits, so the bar reads compact instead. */
+const CHART_LABEL_LIMIT = 6;
+
+const PINNED = "bg-card sticky left-0 z-10";
+const HEAD = "text-muted-foreground text-app-micro h-10 px-2 font-medium";
+const CELL = "h-9 px-2 align-middle";
+const NUM = "dash-figure text-app-label whitespace-nowrap text-right";
+const MONTH = "overflow-hidden px-2 text-ellipsis";
+const TRAILING = "pe-2";
+const CURRENT_EDGE = "border-x border-app-tint/30";
+const DASH = "-";
+/** A tint alone is not a status cue, so an over-plan cell also carries a spend-toned underline. */
+const OVER_CUE = "inset 0 -2px 0 var(--color-app-spend)";
+
+function subscribeNarrow(onChange: () => void) {
+    const query = window.matchMedia(NARROW);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
+const narrowNow = () => window.matchMedia(NARROW).matches;
+
+function useNarrowLabels() {
+    return useSyncExternalStore(subscribeNarrow, narrowNow, () => false);
+}
+
+const barFill = (zero: boolean, short: boolean) => {
+    if (zero) {
+        return "var(--color-app-strong)";
+    }
+    return short ? "var(--color-app-spend)" : "var(--color-app-income)";
+};
+
+const barInk = (short: boolean) => (short ? "var(--color-app-spend)" : "var(--color-muted-foreground)");
 
 /** The year the plan reads: from `period` when it names one, the running year otherwise. */
 export function usePlanYear() {
@@ -124,313 +163,348 @@ function YearBar({ year }: { year: ReturnType<typeof usePlanYear> }) {
     );
 }
 
-const percent = (ratio: number) => `${Math.round(ratio * PERCENT)}%`;
+interface CategoryLine {
+    category: PlanCategoryMeta;
+    planned: readonly number[];
+    total: number;
+    values: readonly (number | null)[];
+}
 
-function YearKpis({ plan }: { plan: YearPlan }) {
-    const { kpi } = useIntlayer("dashboard-budgets-plan");
-    const money = useMoney();
-    const { goals, projection } = plan;
-    const { totals } = projection;
-    const ahead = projection.months.filter((month) => month.status === "ahead").length;
-    let aheadNote: ReactNode = kpi.monthsAhead({ count: ahead });
-    if (ahead === 0) {
-        aheadNote = kpi.noMonthsAhead;
-    } else if (ahead === 1) {
-        aheadNote = kpi.monthAhead;
+interface GoalLine {
+    goal: PlanGoalMeta;
+    total: number;
+    values: readonly (number | null)[];
+}
+
+/** Every category of one side that the year touches, heaviest first. */
+function categoryLines(plan: YearPlan, income: boolean): CategoryLine[] {
+    const lines: CategoryLine[] = [];
+    for (const category of plan.categories.values()) {
+        if (category.income !== income) {
+            continue;
+        }
+        const cells = plan.projection.months.map((month) => {
+            const entry = month.categories.find((candidate) => candidate.categoryId === category.id);
+            return { planned: entry?.planned ?? 0, value: cellValueOf(month.status, entry) };
+        });
+        if (cells.every((cell) => cell.value === null)) {
+            continue;
+        }
+        lines.push({
+            category,
+            planned: cells.map((cell) => cell.planned),
+            total: cells.reduce((sum, cell) => sum + (cell.value ?? 0), 0),
+            values: cells.map((cell) => cell.value),
+        });
     }
-    let goalNote: ReactNode = kpi.goals({ count: goals.size });
-    if (goals.size === 0) {
-        goalNote = kpi.noGoals;
-    } else if (goals.size === 1) {
-        goalNote = kpi.oneGoal;
+    return lines.sort((left, right) => right.total - left.total);
+}
+
+function goalLines(plan: YearPlan): GoalLine[] {
+    const lines: GoalLine[] = [];
+    for (const goal of plan.goals.values()) {
+        const values = plan.projection.months.map(
+            (month) => month.goals.find((entry) => entry.goalId === goal.id)?.amount ?? null
+        );
+        if (values.every((value) => value === null)) {
+            continue;
+        }
+        lines.push({
+            goal,
+            total: values.reduce<number>((sum, value) => sum + (value ?? 0), 0),
+            values,
+        });
     }
-    const ratio = totals.in > 0 ? totals.out / totals.in : 0;
+    return lines;
+}
+
+/** The monthly figure a row names beside its label: the standing budget, or the plan of the month being read. */
+function limitOf(plan: YearPlan, categoryId: string): number {
+    const budget = plan.input.budgets.get(categoryId);
+    if (budget !== undefined && budget > 0) {
+        return budget;
+    }
+    const current = plan.projection.months.find((month) => month.status === "current");
+    const planned = current?.categories.find((entry) => entry.categoryId === categoryId)?.planned ?? 0;
+    if (planned > 0) {
+        return planned;
+    }
+    const first = plan.projection.months
+        .flatMap((month) => month.categories)
+        .find((entry) => entry.categoryId === categoryId && entry.planned > 0);
+    return first?.planned ?? 0;
+}
+
+interface CellStyle {
+    background?: string;
+    shade?: Shade | null;
+    tone?: string;
+}
+
+/** Only a settled month compares against its plan; a forecast cell just repeats it. */
+const statusOf = (shade: Shade | null, ahead: boolean, over: string, within: string) => {
+    if (shade === null || ahead) {
+        return null;
+    }
+    return shade.tone === "over" ? over : within;
+};
+
+interface MoneyTextProps {
+    label: string | null;
+    money: (value: number) => string;
+    value: number | null;
+}
+
+function MoneyText({ label, money, value }: MoneyTextProps) {
     return (
-        <KpiBand>
-            <KpiCell
-                color={MUTED}
-                label={kpi.unassigned}
-                tone={projection.unassigned < 0 ? "text-app-spend" : ""}
-                value={money(projection.unassigned)}
-            >
-                {quiet(aheadNote)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={kpi.in} value={money(totals.in)}>
-                {quiet(kpi.perMonth({ amount: money(totals.in / projection.months.length) }))}
-            </KpiCell>
-            <KpiCell color={MUTED} label={kpi.setAside} value={money(totals.setAside)}>
-                {quiet(goalNote)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={kpi.out} value={money(totals.out)}>
+        <>
+            {isEmptyValue(value) ? DASH : money(value)}
+            {label === null ? null : <span className="sr-only">{label}</span>}
+        </>
+    );
+}
+
+interface SectionRowProps {
+    cell?: (index: number) => CellStyle;
+    current?: number;
+    faded?: readonly boolean[];
+    id: string;
+    label: ReactNode;
+    /** Month cells read in whole units so twelve of them fit; the Year column and titles keep cents. */
+    figure: (value: number) => string;
+    money: (value: number) => string;
+    onToggle?: () => void;
+    open: boolean;
+    total: number;
+    values: readonly number[];
+}
+
+function SectionRow({
+    cell,
+    current,
+    faded,
+    figure,
+    id,
+    label,
+    money,
+    onToggle,
+    open,
+    total,
+    values,
+}: SectionRowProps) {
+    const { grid } = useIntlayer("dashboard-budgets-plan");
+    return (
+        <tr className="border-border bg-card border-t font-semibold">
+            <th className={cn(CELL, PINNED, "text-left")} scope="rowgroup">
+                {onToggle ? (
+                    <button
+                        aria-controls={id}
+                        aria-expanded={open}
+                        className="flex w-full min-w-0 items-center gap-1.5 rounded-sm text-left hover:underline"
+                        onClick={onToggle}
+                        type="button"
+                    >
+                        <Glyph
+                            icon={open ? ArrowDown01Icon : ArrowRight01Icon}
+                            className="text-muted-foreground flex-none"
+                            size={14}
+                        />
+                        <span className="truncate">{label}</span>
+                    </button>
+                ) : (
+                    <span className="flex min-w-0 items-center gap-1.5">
+                        <span aria-hidden className="size-3.5 flex-none" />
+                        <span className="truncate">{label}</span>
+                    </span>
+                )}
+            </th>
+            {values.map((value, index) => {
+                const style = cell?.(index);
+                const shade = style?.shade ?? null;
+                const over = shade?.tone === "over";
+                const status = statusOf(shade, faded?.[index] ?? false, grid.overPlan.value, grid.withinPlan.value);
+                return (
+                    <td
+                        className={cn(
+                            NUM,
+                            MONTH,
+                            style?.tone,
+                            faded?.[index] && "text-muted-foreground",
+                            index === current && CURRENT_EDGE,
+                            isEmptyValue(value) && "text-muted-foreground/60"
+                        )}
+                        key={index}
+                        style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
+                        title={isEmptyValue(value) ? undefined : money(value)}
+                    >
+                        <MoneyText label={status} money={figure} value={value} />
+                    </td>
+                );
+            })}
+            <td className={cn(NUM, TRAILING, isEmptyValue(total) && "text-muted-foreground/60")}>
+                {isEmptyValue(total) ? DASH : money(total)}
+            </td>
+        </tr>
+    );
+}
+
+interface GridRowProps {
+    color: string | null;
+    current?: number;
+    faded?: readonly boolean[];
+    label: string;
+    limit?: number;
+    figure: (value: number) => string;
+    money: (value: number) => string;
+    total: number;
+    values: readonly (number | null)[];
+    cell?: (index: number) => CellStyle;
+}
+
+function GridRow({ cell, color, current, faded, figure, label, limit, money, total, values }: GridRowProps) {
+    const { grid } = useIntlayer("dashboard-budgets-plan");
+    return (
+        <tr className="border-border border-t">
+            <th className={cn(CELL, PINNED, "text-left font-medium")} scope="row">
                 <span className="flex min-w-0 items-center gap-2">
-                    {totals.in > 0 ? (
-                        <Trend goodWhenUp={false} value={ratio > 1 ? 1 : 0}>
-                            {percent(ratio)}
-                        </Trend>
+                    <span
+                        aria-hidden
+                        className="size-2 flex-none rounded-full"
+                        style={{ background: color ?? "var(--color-app-strong)" }}
+                    />
+                    <span className="truncate">{label}</span>
+                    {limit !== undefined && limit > 0 ? (
+                        <span className="dash-figure text-app-micro text-muted-foreground ms-1 flex-none">
+                            {money(limit)}
+                        </span>
                     ) : null}
-                    {quiet(kpi.ofIncome)}
                 </span>
-            </KpiCell>
-        </KpiBand>
+            </th>
+            {values.map((value, index) => {
+                const style = cell?.(index);
+                const shade = style?.shade ?? null;
+                const over = shade?.tone === "over";
+                const status = statusOf(shade, faded?.[index] ?? false, grid.overPlan.value, grid.withinPlan.value);
+                return (
+                    <td
+                        className={cn(
+                            NUM,
+                            MONTH,
+                            faded?.[index] && "text-muted-foreground",
+                            index === current && CURRENT_EDGE,
+                            style?.tone,
+                            over && "font-semibold",
+                            isEmptyValue(value) && "text-muted-foreground/60"
+                        )}
+                        key={index}
+                        style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
+                        title={isEmptyValue(value) ? undefined : money(value)}
+                    >
+                        <MoneyText label={status} money={figure} value={value} />
+                    </td>
+                );
+            })}
+            <td className={cn(NUM, TRAILING, isEmptyValue(total) && "text-muted-foreground/60")}>
+                {isEmptyValue(total) ? DASH : money(total)}
+            </td>
+        </tr>
     );
 }
 
-function EmptyKpis({ plan }: { plan: YearPlan }) {
-    const { kpi } = useIntlayer("dashboard-budgets-plan");
-    const money = useMoney();
-    const perMonth = [...plan.goals.values()].reduce((sum, goal) => sum + goal.perMonth, 0);
+/** The zero line and one growing bar a month, laid in the table's own columns so both agree on where a month starts. */
+function LeftChartRow({
+    compact,
+    projection,
+    whole,
+}: {
+    compact: (value: number) => string;
+    projection: YearProjection;
+    whole: (value: number) => string;
+}) {
+    const copy = useIntlayer("dashboard-budgets-plan");
+    const names = usePlanMonths();
+    const { months } = projection;
+    // Surplus and deficit read against their own peak so one deep month cannot flatten the rest.
+    let up = 1;
+    let down = 1;
+    for (const month of months) {
+        if (month.left > HALF) {
+            up = Math.max(up, month.left);
+        } else if (month.left < -HALF) {
+            down = Math.max(down, -month.left);
+        }
+    }
     return (
-        <KpiBand>
-            <KpiCell color={MUTED} label={kpi.in} tone="text-muted-foreground" value={money(0)}>
-                {quiet(kpi.nothingExpected)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={kpi.out} tone="text-muted-foreground" value={money(0)}>
-                {quiet(kpi.nothingPlanned)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={kpi.setAside} value={money(perMonth)}>
-                {quiet(kpi.fromGoals)}
-            </KpiCell>
-            <KpiCell
-                color={MUTED}
-                label={kpi.monthsPlanned}
-                tone="text-muted-foreground"
-                value={kpi.count({ count: 0, total: plan.projection.months.length }).value}
+        <tr>
+            <th
+                aria-label={copy.grid.chartLabel({ year: projection.year }).value}
+                className={cn(PINNED, "px-2 py-2 text-left align-top")}
+                scope="row"
             >
-                {quiet(String(plan.projection.year))}
-            </KpiCell>
-        </KpiBand>
-    );
-}
-
-function LeftChart({ projection }: { projection: YearProjection }) {
-    const [ref, { width }] = useBox<HTMLElement>(LEFT_UNMEASURED);
-    const money = useMoney();
-    const months = usePlanMonths();
-    const { chart } = useIntlayer("dashboard-budgets-plan");
-    const top = Math.max(1, ...projection.months.map((month) => Math.abs(month.left)));
-    const scale = BAR_REACH / top;
-    const deepest = Math.max(1, ...projection.months.map((month) => -month.left));
-    const deficitScale = Math.min(scale, DEFICIT_REACH / deepest);
-    const column = width / projection.months.length;
-    const barWidth = Math.max(0, column - COLUMN_GAP);
-    return (
-        <figure aria-label={chart.title.value} ref={ref}>
-            {width > 0 ? (
-                <svg aria-hidden className="block overflow-visible" height={CHART_HEIGHT + LABEL_ROOM} width={width}>
-                    <line stroke={STRONG} x1={0} x2={width} y1={ZERO_LINE} y2={ZERO_LINE} />
-                    {projection.months.map((month, index) => {
-                        const { left } = month;
-                        const short = left < 0;
-                        const x = index * column + COLUMN_GAP / 2;
-                        const height = Math.max(Math.abs(left) * (short ? deficitScale : scale), MIN_BAR);
-                        const y = short ? ZERO_LINE : ZERO_LINE - height;
-                        const current = month.status === "current";
-                        const center = x + barWidth / 2;
-                        return (
-                            <g key={month.key}>
-                                {month.status === "ahead" ? (
-                                    <rect
-                                        fill="none"
-                                        height={height - 1}
-                                        rx={4}
-                                        stroke={short ? BAD : MUTED}
-                                        strokeDasharray="3 3"
-                                        width={Math.max(0, barWidth - 1)}
-                                        x={x + 0.5}
-                                        y={y + 0.5}
-                                    />
-                                ) : (
-                                    <rect
-                                        fill={current ? TINT : STRONG}
-                                        height={height}
-                                        rx={4}
-                                        width={barWidth}
-                                        x={x}
-                                        y={y}
-                                    />
-                                )}
-                                <text
-                                    className="dash-figure text-app-micro"
-                                    fill={short ? BAD : MUTED}
-                                    style={{ textAnchor: "middle" }}
-                                    x={center}
-                                    y={short ? ZERO_LINE - 5 : y - 5}
-                                >
-                                    {money(left)}
-                                </text>
-                                <text
-                                    className="dash-figure text-app-micro"
-                                    fill={current ? "var(--color-foreground)" : MUTED}
-                                    style={{ textAnchor: "middle" }}
-                                    x={center}
-                                    y={CHART_HEIGHT + 2}
-                                >
-                                    {months.short(month.key)}
-                                </text>
-                            </g>
-                        );
-                    })}
-                </svg>
-            ) : (
-                <div style={{ height: CHART_HEIGHT + LABEL_ROOM }} />
-            )}
-        </figure>
-    );
-}
-
-function LeftCard({ plan }: { plan: YearPlan }) {
-    const { chart } = useIntlayer("dashboard-budgets-plan");
-    const sentence = useShortRunSentence();
-    const { projection } = plan;
-    const open = projection.months.filter((month) => month.status !== "closed");
-    const short = open.filter(isShort).length;
-    const line = sentence(projection, plan.categories) ?? (open.length > 0 ? chart.covered.value : null);
-    return (
-        <Frame className="my-4 min-w-0">
-            <Frame.Header className="flex flex-wrap items-center gap-2">
-                <Frame.Title as="h2" className="whitespace-nowrap">
-                    {chart.title}
-                </Frame.Title>
-                {short > 0 ? (
-                    <Badge className={`${BADGE} ms-1.5`} dot variant="destructive">
-                        {chart.short({ count: short, total: open.length })}
-                    </Badge>
-                ) : null}
-                {line ? <span className="text-muted-foreground text-app-label ms-auto">{line}</span> : null}
-            </Frame.Header>
-            <Frame.Panel className="px-4 pt-5">
-                <LeftChart projection={projection} />
-            </Frame.Panel>
-        </Frame>
-    );
-}
-
-function biggest(plan: YearPlan, month: MonthProjection) {
-    const driver = monthDriver(plan.projection, month);
-    const out = month.categories.filter((entry) => !entry.income);
-    const entry =
-        out.find((each) => each.categoryId === driver) ??
-        out.reduce<(typeof out)[number] | undefined>(
-            (best, each) => (best === undefined || each.projected > best.projected ? each : best),
-            undefined
-        );
-    return entry && entry.projected > 0 ? entry : null;
-}
-
-function YearStatus({ month }: { month: MonthProjection }) {
-    const { status } = useIntlayer("dashboard-budgets-plan");
-    const money = useMoney();
-    if (month.status === "current") {
-        return (
-            <Badge className={BADGE} dot variant="success">
-                {status.current}
-            </Badge>
-        );
-    }
-    if (isShort(month)) {
-        return (
-            <Badge className={BADGE} dot variant="destructive">
-                {status.short({ amount: money(-month.left) })}
-            </Badge>
-        );
-    }
-    return (
-        <Badge className={`${BADGE} [&>[data-slot=badge-dot]]:text-muted-foreground`} dot variant="outline">
-            {month.status === "closed" ? status.closed : status.ahead}
-        </Badge>
-    );
-}
-
-function MonthRow({ month, plan }: { month: MonthProjection; plan: YearPlan }) {
-    const money = useMoney();
-    const months = usePlanMonths();
-    const planName = usePlanName();
-    const navigate = useNavigate();
-    const short = isShort(month);
-    let used = month.out > 0 ? 1 : 0;
-    if (month.in > 0) {
-        used = Math.min(1, (month.out + month.setAside) / month.in);
-    }
-    let ink = USED_INK;
-    if (short) {
-        ink = BAD;
-    } else if (month.status === "current") {
-        ink = TINT;
-    }
-    const big = month.status === "ahead" ? biggest(plan, month) : null;
-    const params = { month: periodKeyOfMonth(month.key) };
-    return (
-        <Table.Row
-            className="cursor-pointer"
-            onClick={() =>
-                navigate({
-                    params,
-                    search: (prev) => prev,
-                    to: "/budgets/plan/$month",
-                    viewTransition: viewTransition("push-left"),
-                })
-            }
-        >
-            <Table.Cell className="font-medium">
-                <Link
-                    className="hover:underline"
-                    onClick={(event) => event.stopPropagation()}
-                    params={params}
-                    search={(prev) => prev}
-                    to="/budgets/plan/$month"
-                    viewTransition={viewTransition("push-left")}
-                >
-                    {months.month(month.key)}
-                </Link>
-            </Table.Cell>
-            <Table.Cell className="w-55">
-                <div aria-hidden className="bg-foreground/5 flex h-2 overflow-hidden rounded-full">
-                    <i className="block h-full rounded-full" style={{ background: ink, width: `${used * PERCENT}%` }} />
-                </div>
-            </Table.Cell>
-            <Table.Cell className="dash-figure text-muted-foreground text-app-label!">{money(month.in)}</Table.Cell>
-            <Table.Cell className="dash-figure text-app-label!">{money(month.out)}</Table.Cell>
-            <Table.Cell className="dash-figure text-muted-foreground text-app-label!">
-                {money(month.setAside)}
-            </Table.Cell>
-            <Table.Cell className={`dash-figure text-app-label! ${short ? "text-app-spend" : ""}`}>
-                {money(month.left)}
-            </Table.Cell>
-            <Table.Cell className="text-muted-foreground text-app-label!">
-                {big ? `${planName(plan.categories.get(big.categoryId))} ${money(big.projected)}` : ""}
-            </Table.Cell>
-            <Table.Cell>
-                <YearStatus month={month} />
-            </Table.Cell>
-        </Table.Row>
-    );
-}
-
-function MonthsTable({ plan }: { plan: YearPlan }) {
-    const { columns } = useIntlayer("dashboard-budgets-plan");
-    return (
-        <Frame className="mb-5 min-w-0 flex-1">
-            <Frame.Panel className="flex-1 p-0">
-                <DataTable
-                    head={[
-                        columns.month,
-                        columns.used,
-                        columns.in,
-                        columns.out,
-                        columns.setAside,
-                        columns.left,
-                        columns.biggest,
-                        columns.status,
-                    ]}
-                    numbers={0}
-                    phoneHidden={[2, 3, 5, 7]}
-                >
-                    {plan.projection.months.map((month) => (
-                        <MonthRow key={month.key} month={month} plan={plan} />
-                    ))}
-                </DataTable>
-            </Frame.Panel>
-        </Frame>
+                <p className="text-app-label truncate leading-4.5 font-medium">{copy.chart.title}</p>
+                <p className="dash-figure text-app-micro text-muted-foreground mt-0.5 truncate">
+                    {copy.grid.leftTotal({ amount: whole(projection.unassigned) })}
+                </p>
+            </th>
+            {months.map((month, index) => {
+                const short = month.left < -HALF;
+                const zero = Math.abs(month.left) <= HALF;
+                const ahead = month.status === "ahead";
+                const fill = barFill(zero, short);
+                const peak = short ? down : up;
+                const reach = short ? DEFICIT_REACH : BAR_REACH;
+                const height = zero ? MIN_BAR : Math.max((Math.abs(month.left) / peak) * reach, MIN_BAR);
+                const top = short ? ZERO_LINE : ZERO_LINE - height;
+                const full = whole(month.left);
+                const label = full.length > CHART_LABEL_LIMIT ? compact(month.left) : full;
+                let textTop = ZERO_LINE - 15;
+                if (short) {
+                    textTop = ZERO_LINE + height + 2;
+                } else if (!zero) {
+                    textTop = top - 15;
+                }
+                let background = fill;
+                if (ahead) {
+                    background = "transparent";
+                } else if (short) {
+                    background = `repeating-linear-gradient(180deg, ${fill} 0 3px, transparent 3px 6px)`;
+                }
+                return (
+                    <td
+                        className={cn("p-0", month.status === "current" && CURRENT_EDGE)}
+                        key={month.key}
+                        style={{ height: CHART_HEIGHT }}
+                    >
+                        <span className="sr-only">{`${names.month(month.key)}: ${full}`}</span>
+                        <div aria-hidden className="relative w-full" style={{ height: CHART_HEIGHT }}>
+                            <div className="border-border absolute inset-x-0 border-t" style={{ top: ZERO_LINE }} />
+                            <div
+                                className="absolute left-1/2 -translate-x-1/2"
+                                style={{ height, top, width: "min(26px, 60%)" }}
+                            >
+                                <div
+                                    className="app-column-grow h-full w-full rounded-sm"
+                                    data-down={short || undefined}
+                                    style={{
+                                        animationDelay: `${index * 18}ms`,
+                                        background,
+                                        border: ahead ? `1px dashed ${fill}` : undefined,
+                                        opacity: month.status === "current" ? 1 : 0.62,
+                                    }}
+                                />
+                            </div>
+                            <span
+                                className="dash-figure text-app-micro absolute -inset-x-2 text-center whitespace-nowrap"
+                                style={{ color: barInk(short), top: textTop }}
+                            >
+                                {label}
+                            </span>
+                        </div>
+                    </td>
+                );
+            })}
+            <td aria-hidden className={TRAILING} />
+        </tr>
     );
 }
 
@@ -458,26 +532,294 @@ function EmptyYear({ plan }: { plan: YearPlan }) {
     );
 }
 
+type SectionKey = "in" | "out" | "setAside";
+
+function PlanGrid({ plan }: { plan: YearPlan }) {
+    const copy = useIntlayer("dashboard-budgets-plan");
+    const { months } = plan.projection;
+    const planName = usePlanName();
+    const names = usePlanMonths();
+    const { ledger } = useDashboard();
+    const { compact, whole } = useWholeMoney(ledger.currency);
+    const money = useMoney();
+    const narrow = useNarrowLabels();
+    const layout: HeatLayout = {
+        ...LAYOUT,
+        first: narrow ? NARROW_FIRST : LAYOUT.first,
+    };
+    const [collapsed, setCollapsed] = useState<readonly SectionKey[]>([]);
+    const id = useId();
+    const toggle = (section: SectionKey) =>
+        setCollapsed((list) => (list.includes(section) ? list.filter((each) => each !== section) : [...list, section]));
+    const open = (section: SectionKey) => !collapsed.includes(section);
+    const inLines = categoryLines(plan, true);
+    const outLines = categoryLines(plan, false);
+    const goals = goalLines(plan);
+    const ahead = months.map((month) => month.status === "ahead");
+    const outCell =
+        (line: CategoryLine) =>
+        (index: number): CellStyle => {
+            const shade = shadeOf(line.values[index] ?? null, line.planned[index] ?? 0);
+            return {
+                background: shadeTint(shade, ahead[index]),
+                shade,
+            };
+        };
+    const outTotalCell = (index: number): CellStyle => {
+        const month = months[index];
+        if (!month) {
+            return {};
+        }
+        const shade = shadeOf(month.out, month.outPlanned);
+        return {
+            background: shadeTint(shade, month.status === "ahead"),
+            shade,
+            tone: month.out > month.outPlanned + HALF ? "text-app-spend" : undefined,
+        };
+    };
+    const currentIndex = months.findIndex((month) => month.status === "current");
+    const currentMonth = currentIndex === -1 ? undefined : months[currentIndex];
+    const nextMonth = currentIndex === -1 ? undefined : months[currentIndex + 1];
+    const firstAhead = months.find((month) => month.status === "ahead");
+    let projectedNote: ReactNode = null;
+    if (currentMonth) {
+        projectedNote =
+            nextMonth?.status === "ahead"
+                ? copy.grid.projectedAhead({ month: names.short(currentMonth.key), next: names.short(nextMonth.key) })
+                : copy.grid.projected({ month: names.short(currentMonth.key) });
+    } else if (firstAhead) {
+        projectedNote = copy.grid.forecast({ month: names.short(firstAhead.key) });
+    }
+    const widths: readonly (number | string)[] = [
+        layout.first,
+        ...months.map(() => heatColumnWidth(layout, MONTHS)),
+        ...layout.trailing,
+    ];
+    const label = copy.grid.label({ year: plan.projection.year }).value;
+    const scroller = useRef<HTMLDivElement>(null);
+    const anchor = useRef<HTMLTableCellElement>(null);
+    const currentHead = useRef<HTMLTableCellElement>(null);
+    // On a phone the table opens on the running month, past the pinned label column.
+    useLayoutMirror([plan.projection.year, narrow], () => {
+        if (!narrow) {
+            return;
+        }
+        const node = scroller.current;
+        const target = currentHead.current;
+        const pinned = anchor.current;
+        if (!node || !target || !pinned) {
+            return;
+        }
+        node.scrollLeft = Math.max(target.offsetLeft - pinned.offsetWidth, 0);
+    });
+    return (
+        <Frame className="mt-4 mb-5 min-w-0">
+            <Frame.Panel className="divide-y-0 p-0">
+                <div className="overflow-x-auto" ref={scroller}>
+                    <div style={{ minWidth: layout.minWidth }}>
+                        <table
+                            aria-label={label}
+                            className="text-app-body w-full table-fixed border-collapse"
+                            data-rows-enter=""
+                        >
+                            <colgroup>
+                                {widths.map((width, index) => (
+                                    <col key={index} style={{ width }} />
+                                ))}
+                            </colgroup>
+                            <thead>
+                                <LeftChartRow compact={compact} projection={plan.projection} whole={whole} />
+                                <tr>
+                                    <th
+                                        className={cn(PINNED, "text-app-label h-10 px-2 text-left font-semibold")}
+                                        ref={anchor}
+                                        scope="col"
+                                    >
+                                        {plan.projection.year}
+                                    </th>
+                                    {months.map((month) => (
+                                        <th
+                                            className={cn(
+                                                HEAD,
+                                                "text-right",
+                                                month.status === "current" && "text-foreground font-semibold",
+                                                month.status === "ahead" && "text-muted-foreground/70"
+                                            )}
+                                            key={month.key}
+                                            ref={month.status === "current" ? currentHead : undefined}
+                                            scope="col"
+                                        >
+                                            <span className="flex h-full flex-col items-end justify-center leading-none">
+                                                <Link
+                                                    className="hover:text-foreground rounded-sm hover:underline"
+                                                    params={{ month: periodKeyOfMonth(month.key) }}
+                                                    search={(prev) => prev}
+                                                    to="/budgets/plan/$month"
+                                                    viewTransition={viewTransition("push-left")}
+                                                >
+                                                    {names.short(month.key)}
+                                                </Link>
+                                                {month.status === "current" ? (
+                                                    <span className="text-app-micro text-muted-foreground mt-0.5 font-normal">
+                                                        {copy.columns.now}
+                                                    </span>
+                                                ) : null}
+                                            </span>
+                                        </th>
+                                    ))}
+                                    <th className={cn(HEAD, "text-right", TRAILING)} scope="col">
+                                        {copy.columns.year}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id={`${id}-in`}>
+                                <SectionRow
+                                    current={currentIndex}
+                                    faded={ahead}
+                                    id={`${id}-in`}
+                                    label={copy.columns.in}
+                                    figure={whole}
+                                    money={money}
+                                    onToggle={inLines.length > 0 ? () => toggle("in") : undefined}
+                                    open={open("in")}
+                                    total={plan.projection.totals.in}
+                                    values={months.map((month) => month.in)}
+                                />
+                                {open("in")
+                                    ? inLines.map((line) => (
+                                          <GridRow
+                                              color={line.category.color}
+                                              current={currentIndex}
+                                              faded={ahead}
+                                              key={line.category.id}
+                                              label={planName(line.category)}
+                                              figure={whole}
+                                              money={money}
+                                              total={line.total}
+                                              values={line.values}
+                                          />
+                                      ))
+                                    : null}
+                            </tbody>
+                            <tbody id={`${id}-out`}>
+                                <SectionRow
+                                    cell={outTotalCell}
+                                    current={currentIndex}
+                                    faded={ahead}
+                                    id={`${id}-out`}
+                                    label={copy.columns.out}
+                                    figure={whole}
+                                    money={money}
+                                    onToggle={outLines.length > 0 ? () => toggle("out") : undefined}
+                                    open={open("out")}
+                                    total={plan.projection.totals.out}
+                                    values={months.map((month) => month.out)}
+                                />
+                                {open("out")
+                                    ? outLines.map((line) => (
+                                          <GridRow
+                                              cell={outCell(line)}
+                                              color={line.category.color}
+                                              current={currentIndex}
+                                              faded={ahead}
+                                              key={line.category.id}
+                                              label={planName(line.category)}
+                                              limit={limitOf(plan, line.category.id)}
+                                              figure={whole}
+                                              money={money}
+                                              total={line.total}
+                                              values={line.values}
+                                          />
+                                      ))
+                                    : null}
+                            </tbody>
+                            <tbody id={`${id}-set-aside`}>
+                                <SectionRow
+                                    current={currentIndex}
+                                    faded={ahead}
+                                    id={`${id}-set-aside`}
+                                    label={copy.columns.setAside}
+                                    figure={whole}
+                                    money={money}
+                                    onToggle={goals.length > 0 ? () => toggle("setAside") : undefined}
+                                    open={open("setAside")}
+                                    total={plan.projection.totals.setAside}
+                                    values={months.map((month) => month.setAside)}
+                                />
+                                {open("setAside")
+                                    ? goals.map((line) => (
+                                          <GridRow
+                                              color={null}
+                                              current={currentIndex}
+                                              faded={ahead}
+                                              key={line.goal.id}
+                                              label={line.goal.name}
+                                              figure={whole}
+                                              money={money}
+                                              total={line.total}
+                                              values={line.values}
+                                          />
+                                      ))
+                                    : null}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <footer className="border-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t px-4 py-3">
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="text-muted-foreground text-app-label">{copy.grid.leftAtYearEnd}</span>
+                        <span
+                            className={cn(
+                                "dash-figure text-app-figure font-semibold",
+                                plan.projection.unassigned < 0 && "text-app-spend"
+                            )}
+                        >
+                            {money(plan.projection.unassigned)}
+                        </span>
+                        {plan.projection.unassigned < 0 ? (
+                            <Badge className={BADGE} dot variant="destructive">
+                                {copy.grid.short({ amount: money(-plan.projection.unassigned) })}
+                            </Badge>
+                        ) : (
+                            <Badge className={BADGE} dot variant="success">
+                                {copy.grid.onTrack}
+                            </Badge>
+                        )}
+                    </span>
+                    <span className="text-muted-foreground text-app-caption flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="flex items-center gap-1.5">
+                            <span
+                                aria-hidden
+                                className="size-2 rounded-xs"
+                                style={{ background: "color-mix(in oklab, var(--color-app-income) 30%, transparent)" }}
+                            />
+                            {copy.grid.under}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                            <span
+                                aria-hidden
+                                className="size-2 rounded-xs"
+                                style={{ background: "color-mix(in oklab, var(--color-app-spend) 40%, transparent)" }}
+                            />
+                            {copy.grid.over}
+                        </span>
+                        {projectedNote ? <span>{projectedNote}</span> : null}
+                    </span>
+                </footer>
+            </Frame.Panel>
+        </Frame>
+    );
+}
+
 function PlanYearBody() {
     const year = usePlanYear();
     const plan = useYearPlan(year.year);
-    const empty = plan.projection.months.every((month) => month.categories.length === 0);
+    const empty = plan.projection.months.every((month) => month.categories.length === 0 && month.goals.length === 0);
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
             <YearBar year={year} />
             <div className="flex flex-1 flex-col" data-motion="dissolve" key={year.year}>
-                {empty ? (
-                    <>
-                        <EmptyKpis plan={plan} />
-                        <EmptyYear plan={plan} />
-                    </>
-                ) : (
-                    <>
-                        <YearKpis plan={plan} />
-                        <LeftCard plan={plan} />
-                        <MonthsTable plan={plan} />
-                    </>
-                )}
+                {empty ? <EmptyYear plan={plan} /> : <PlanGrid plan={plan} />}
             </div>
         </main>
     );

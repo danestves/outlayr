@@ -813,3 +813,20 @@ div:has(> * > .app-palette) > * {
     animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
     animation-delay: calc(sibling-index() * 40ms);
 }
+
+/* A column chart's bars rise once on first paint; a month below zero grows downward from the same line. */
+@keyframes app-column-grow {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+.app-column-grow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: app-column-grow var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-column-grow[data-down] {
+    transform-origin: 50% 0;
+}
