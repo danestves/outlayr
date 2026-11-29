@@ -9,7 +9,7 @@ import { InlineFailure } from "@/components/form/inline-failure";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { SheetTitleBar } from "@/components/sheet-title-bar";
 import { useDatabase } from "@/contexts/local-data-context";
-import type { Account } from "@/data/accounts-core";
+import type { Account, AccountInput } from "@/data/accounts-core";
 import { CARD_DAYS } from "@/domain/card-details";
 import { formatAmount, minorUnitsFor, roundToMinorUnits } from "@/domain/money";
 import { numpadToNumber } from "@/domain/numpad";
@@ -21,6 +21,7 @@ import { SheetCommitButton } from "@/screens/budgets/components/sheet-commit-but
 import { MenuRow } from "@/screens/installments/menu-row";
 import { updateAccountCommand } from "@/state/accounts-commands";
 import { SILENT } from "@/state/atom-command";
+import { askForInstallmentReminders, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 interface CardDetailsSheetProps {
@@ -64,7 +65,7 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
     const limitPadRef = useRef<BottomSheetModal>(null);
 
     const limit = roundToMinorUnits(numpadToNumber(limitText), account.currency);
-    const canSave = limit > 0 || statementDay !== null || paymentDay !== null;
+    const canSave = limit > 0 || (statementDay !== null && paymentDay !== null);
     const dayLabel = (day: number) => t("accounts.field.day", { day });
     const dayOptions = CARD_DAYS.map((day) => ({ id: String(day), title: dayLabel(day) }));
 
@@ -80,6 +81,10 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
             onSuccess: () => {
                 haptics("success");
                 onClose();
+                if (statementDay !== null && paymentDay !== null) {
+                    askForInstallmentReminders(db, "debts.reminder.ask");
+                }
+                rearmInstallmentReminders(db);
             },
         },
         SILENT
@@ -91,15 +96,18 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
         }
         setBusy(true);
         setFailure(null);
-        updateAccount({
-            db,
-            id: account.id,
-            patch: {
-                creditLimit: limit > 0 ? limit : null,
-                paymentDay,
-                statementDay,
-            },
-        });
+        // Only fields the user set: a value synced in while the sheet was open must survive the save.
+        const patch: Partial<AccountInput> = {};
+        if (limit > 0) {
+            patch.creditLimit = limit;
+        }
+        if (paymentDay !== null) {
+            patch.paymentDay = paymentDay;
+        }
+        if (statementDay !== null) {
+            patch.statementDay = statementDay;
+        }
+        updateAccount({ db, id: account.id, patch });
     };
 
     return (
