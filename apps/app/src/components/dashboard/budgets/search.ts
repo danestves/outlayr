@@ -32,9 +32,15 @@ export const OVERALL = "overall";
 
 const OPEN = "open:";
 
-export type BudgetRow = { id: string; kind: "limit"; line: BudgetLine } | { id: string; kind: "open"; line: OpenLine };
+export type BudgetRow =
+    | { id: string; kind: "all" }
+    | { id: string; kind: "limit"; line: BudgetLine }
+    | { id: string; kind: "open"; line: OpenLine };
 
 export type LimitRow = Extract<BudgetRow, { kind: "limit" }>;
+
+/** The first row while no overall limit exists: every category limit read together. */
+export const allRowOf = (): BudgetRow => ({ id: OVERALL, kind: "all" });
 
 /** The param a row opens: the overall limit by name, a category budget by its id, an open category by its own. */
 export const rowOf = (line: BudgetLine): LimitRow => ({

@@ -35,7 +35,7 @@ import { cadenceOf } from "./budget-dialogs";
 import { BudgetFlowsProvider } from "./budget-flows";
 import { BudgetPanel } from "./dock";
 import { useBudgetFlows } from "./flow-context";
-import { budgetsOverview, topSpenders } from "./model";
+import { budgetsOverview, headline, topSpenders } from "./model";
 import type { BudgetLine, BudgetsOverview, OpenLine } from "./model";
 import {
     BADGE,
@@ -51,8 +51,8 @@ import {
     useMoney,
     useMonthNames,
 } from "./parts";
-import { BUDGET_TABS, OVERALL, openId, openRowOf, rowFor, rowOf, tabOf } from "./search";
-import type { BudgetRow, BudgetTab, BudgetsSearch, LimitRow, SetBudgetsSearch } from "./search";
+import { BUDGET_TABS, OVERALL, allRowOf, openId, openRowOf, rowFor, rowOf, tabOf } from "./search";
+import type { BudgetRow, BudgetTab, BudgetsSearch, SetBudgetsSearch } from "./search";
 
 const PERCENT = 100;
 const SPARK_WIDTH = 72;
@@ -72,22 +72,20 @@ const PLAIN_NAME = "flex min-w-0 items-center gap-2.25 text-app-body font-medium
 
 const FIGURE = "dash-figure text-app-label!";
 
-/** What the KPIs and the pace read: the overall limit when there is one, otherwise the category limits together. */
-function headline(model: BudgetsOverview) {
-    const { overall, totals } = model;
-    return overall
-        ? { limit: overall.standing.effectiveLimit, spent: overall.standing.spent }
-        : { limit: totals.limits, spent: totals.spent };
-}
-
 /** The rows each tab draws, so the table and the panel step through the same order. */
 function tabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
-    const limits: readonly LimitRow[] = [...(model.overall ? [rowOf(model.overall)] : []), ...model.lines.map(rowOf)];
+    const limited = model.lines.map(rowOf);
+    let head: readonly BudgetRow[] = [];
+    if (model.overall) {
+        head = [rowOf(model.overall)];
+    } else if (model.lines.length > 0) {
+        head = [allRowOf()];
+    }
     const open = model.open.map(openRowOf);
     return {
-        budgets: [...limits, ...open],
+        budgets: [...head, ...limited, ...open],
         open,
-        over: limits.filter((row) => row.line.status === "over"),
+        over: limited.filter((row) => row.line.status === "over"),
     };
 }
 
@@ -371,6 +369,32 @@ function LineRow({
     );
 }
 
+/** Every limit read together while no overall one exists, so the table still has a pace to open. */
+function AllRow({ model, onOpen, selected }: { model: BudgetsOverview; onOpen: () => void; selected: boolean }) {
+    const copy = useIntlayer("dashboard-budgets");
+    const money = useMoney();
+    const { limit, spent } = headline(model);
+    const ahead = model.phase === "ahead";
+    return (
+        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
+            <Table.Cell className="max-w-60">
+                <RowName color={TINT} id={OVERALL} name={copy.allBudgets.value} onOpen={onOpen} selected={selected} />
+            </Table.Cell>
+            <Table.Cell className={ahead ? "w-82.5" : "w-57.5"}>
+                <UsedBar color={TINT} even={model.pace?.even} limit={limit} spent={spent} />
+            </Table.Cell>
+            <Table.Cell className={FIGURE}>{money(spent)}</Table.Cell>
+            <Table.Cell className={`${FIGURE} text-muted-foreground`}>{money(limit)}</Table.Cell>
+            <Table.Cell className={`${FIGURE} ${limit - spent < 0 ? "text-app-spend" : ""}`}>
+                {money(limit - spent)}
+            </Table.Cell>
+            {ahead ? null : <Table.Cell />}
+            <Table.Cell />
+            <Table.Cell />
+        </Table.Row>
+    );
+}
+
 function AddLimit({ categoryId }: { categoryId: string }) {
     const copy = useIntlayer("dashboard-budgets");
     const { open } = useBudgetFlows();
@@ -574,6 +598,17 @@ function BudgetTable({
     ];
     const openAt = rows.findIndex((row) => row.kind === "open");
     const openCount = rows.filter((row) => row.kind === "open").length;
+    const view = (row: BudgetRow) => {
+        const onRow = () => onOpen(row);
+        const picked = selected?.id === row.id;
+        if (row.kind === "all") {
+            return <AllRow model={model} onOpen={onRow} selected={picked} />;
+        }
+        if (row.kind === "open") {
+            return <OpenRow line={row.line} model={model} onOpen={onRow} selected={picked} />;
+        }
+        return <LineRow line={row.line} model={model} onOpen={onRow} selected={picked} />;
+    };
     return (
         <Frame className={`mb-5 min-w-0 ${ahead ? "" : "mt-4 flex-1"}`}>
             <Frame.Panel className="flex-1 p-0">
@@ -591,21 +626,7 @@ function BudgetTable({
                                         total={money(model.totals.open)}
                                     />
                                 ) : null}
-                                {row.kind === "limit" ? (
-                                    <LineRow
-                                        line={row.line}
-                                        model={model}
-                                        onOpen={() => onOpen(row)}
-                                        selected={selected?.id === row.id}
-                                    />
-                                ) : (
-                                    <OpenRow
-                                        line={row.line}
-                                        model={model}
-                                        onOpen={() => onOpen(row)}
-                                        selected={selected?.id === row.id}
-                                    />
-                                )}
+                                {view(row)}
                             </Fragment>
                         ))}
                     </DataTable>

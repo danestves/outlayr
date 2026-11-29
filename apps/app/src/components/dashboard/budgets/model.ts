@@ -50,7 +50,9 @@ export function linePace(
     const elapsed = daysBetween(from, today) + 1;
     const perDay = spent / elapsed;
     const projected = perDay * days;
-    const runOut = perDay > 0 && spent <= limit && projected > limit ? addDays(from, Math.floor(limit / perDay)) : null;
+    // Dividing the spend across the days rounds, so a window exactly on its limit can project a hair past it.
+    const overLimit = projected - limit > 1e-9 * Math.max(1, limit);
+    const runOut = perDay > 0 && spent <= limit && overLimit ? addDays(from, Math.floor(limit / perDay)) : null;
     return { even: (limit * elapsed) / days, projected, runOut };
 }
 
@@ -117,6 +119,14 @@ export interface BudgetsOverview {
     };
 }
 
+/** What the KPIs and the panel read: the overall limit when there is one, otherwise the category limits together. */
+export function headline(model: BudgetsOverview) {
+    const { overall, totals } = model;
+    return overall
+        ? { limit: overall.standing.effectiveLimit, spent: overall.standing.spent }
+        : { limit: totals.limits, spent: totals.spent };
+}
+
 const liveBudgets = (ledger: Ledger) =>
     ledger.books.budgets
         .filter((row) => row.deletedAt === null && row.categoryId !== null && ledger.budgetTargets.has(row.categoryId))
@@ -179,10 +189,10 @@ function statusOf(phase: Phase, standing: CategoryBudget): LineStatus {
 /** How close a limit is to breaking, which orders the table: a running window by where it is heading. */
 function riskOf(line: BudgetLine, phase: Phase) {
     const limit = line.standing.effectiveLimit;
-    if (limit <= 0) {
-        return 0;
-    }
     const spent = phase === "current" ? (line.pace.projected ?? line.standing.spent) : line.standing.spent;
+    if (limit <= 0) {
+        return spent > 0 ? Number.POSITIVE_INFINITY : 0;
+    }
     return spent / limit;
 }
 
@@ -423,9 +433,9 @@ function monthsBack(ledger: Ledger, categoryId: string | null, key: string) {
     });
 }
 
-/** The lookback months ending at the one being read, for the overall limit's own bars. */
-export function monthHistory(ledger: Ledger, period: Period) {
-    return monthsBack(ledger, null, period.key);
+/** The `LOOKBACK` windows ending at the one being read, in the budget's own cadence. */
+export function overallHistory(ledger: Ledger, budget: StoredBudget, period: Period) {
+    return windowsBack(ledger, budget, null, periodInstant(ledger, period));
 }
 
 export interface BudgetDetail {

@@ -200,4 +200,12 @@ describe("linePace", () => {
         const pace = linePace({ effectiveLimit: 600, from: "2026-11-01", spent: 700, to: "2026-11-30" }, "2026-11-10");
         expect(pace.runOut).toBeNull();
     });
+
+    it("reads a window that projects a hair past its limit as still under it", () => {
+        const pace = linePace(
+            { effectiveLimit: 36.05, from: "2026-11-01", spent: 5.15, to: "2026-11-07" },
+            "2026-11-01"
+        );
+        expect(pace.runOut).toBeNull();
+    });
 });

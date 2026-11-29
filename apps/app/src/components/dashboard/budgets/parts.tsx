@@ -364,6 +364,7 @@ function chartTop(value: number) {
 export function PaceChart({
     currency,
     daily,
+    fallbackWidth = PACE_UNMEASURED.width,
     from,
     height,
     label,
@@ -372,13 +373,15 @@ export function PaceChart({
 }: {
     currency: string;
     daily: readonly number[];
+    /** The width the unmeasured box draws at, for a panel narrower than the page. */
+    fallbackWidth?: number;
     from: string;
     height: number;
     label: string;
     limit: number | null;
     total: number;
 }) {
-    const [ref, { width }] = useBox<HTMLElement>(PACE_UNMEASURED);
+    const [ref, { width }] = useBox<HTMLElement>({ height: PACE_UNMEASURED.height, width: fallbackWidth });
     const { whole } = useWholeMoney(currency);
     const date = useDateFormat();
     const top = chartTop(Math.max(limit ?? 0, ...daily));

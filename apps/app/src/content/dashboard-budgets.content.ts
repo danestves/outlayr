@@ -41,6 +41,17 @@ const dashboardBudgets = {
                 })
             ),
         },
+        allBudgets: t({
+            en: "All budgets",
+            de: "Alle Budgets",
+            es: "Todos los presupuestos",
+            fr: "Tous les budgets",
+            pt: "Todos os orçamentos",
+            it: "Tutti i budget",
+            nl: "Alle budgetten",
+            ja: "すべての予算",
+            ko: "모든 예산",
+        }),
         allSpending: t({
             en: "All spending",
             de: "Alle Ausgaben",

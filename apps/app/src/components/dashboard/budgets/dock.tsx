@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
-import { useCategoryName, useDateFormat } from "@/components/dashboard/home/format";
+import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { MenuContent } from "@/components/ui/menu-content";
@@ -31,12 +31,14 @@ import { PanelAside } from "../panel-aside";
 import { PanelBar, useDockOpening, useDockedKeys } from "../recurring/dock";
 import { cadenceOf, useWindowNames } from "./budget-dialogs";
 import { useBudgetFlows } from "./flow-context";
-import { budgetDetail, monthHistory } from "./model";
-import type { BudgetDetail, BudgetLine, BudgetsOverview, OpenLine, Phase } from "./model";
-import { BADGE, BudgetMenuItems, Dot, HistoryBars, PaceChart, useMoney } from "./parts";
+import { budgetDetail, headline, overallHistory } from "./model";
+import type { BudgetDetail, BudgetLine, BudgetsOverview, OpenLine, Pace, Phase } from "./model";
+import { BADGE, BudgetMenuItems, Dot, HistoryBars, PaceChart, TINT, useMoney } from "./parts";
 import type { BudgetRow } from "./search";
 
 const PACE_HEIGHT = 140;
+/** The docked panel's content width: 390px less the panel body's horizontal padding. */
+const PACE_FALLBACK = 350;
 const HISTORY_HEIGHT = 96;
 const RECENT_ROWS = 5;
 const PERCENT = 100;
@@ -64,13 +66,15 @@ function Fact({ children, label }: { children: ReactNode; label: ReactNode }) {
     );
 }
 
-function Head({ color, name, note }: { color: string; name: string; note: ReactNode }) {
+function Head({ color, name, note }: { color: string; name: string; note?: ReactNode }) {
     return (
         <div className="flex min-w-0 items-center gap-2.5">
             <Dot color={color} size={9} />
             <div className="min-w-0">
                 <b className="text-app-title block truncate font-semibold">{name}</b>
-                <small className="text-muted-foreground text-app-caption block truncate">{note}</small>
+                {note === undefined ? null : (
+                    <small className="text-muted-foreground text-app-caption block truncate">{note}</small>
+                )}
             </div>
         </div>
     );
@@ -127,6 +131,32 @@ function RunOut({ line }: { line: BudgetLine }) {
             {copy.budgetLine.runsOut({ date: date.day(line.pace.runOut) })}
         </span>
     );
+}
+
+/** The line the removed PaceCard wrote under its chart, from the month's own pace. */
+function usePaceSummary() {
+    const copy = useIntlayer("dashboard-budgets").pace;
+    const { ledger } = useDashboard();
+    const { whole } = useWholeMoney(ledger.currency);
+    const date = useDateFormat();
+    return (phase: Phase, pace: Pace): ReactNode => {
+        const { limit, spent } = pace;
+        const over = spent > limit;
+        const running = phase === "current" && pace.even !== null && !over;
+        if (over && pace.runOut) {
+            const facts = { count: pace.runOut.daysEarly, date: date.day(pace.runOut.day) };
+            if (pace.runOut.daysEarly === 0) {
+                return copy.ranOutLast(facts);
+            }
+            return pace.runOut.daysEarly === 1 ? copy.ranOutOne(facts) : copy.ranOut(facts);
+        }
+        if (running) {
+            return pace.daysLeft === 1
+                ? copy.forDayLeft({ amount: whole(limit - spent) })
+                : copy.forDaysLeft({ amount: whole(limit - spent), count: pace.daysLeft });
+        }
+        return copy.held({ amount: whole(limit - spent) });
+    };
 }
 
 function Recent({ fallback, rows }: { fallback: string; rows: BudgetDetail["rows"] }) {
@@ -281,6 +311,7 @@ function LimitBody({
                     <PaceChart
                         currency={ledger.currency}
                         daily={detail.daily}
+                        fallbackWidth={PACE_FALLBACK}
                         from={detail.window.from}
                         height={PACE_HEIGHT}
                         label={copy.pace.chart.value}
@@ -328,17 +359,18 @@ function OverallBody({
     const money = useMoney();
     const names = useWindowNames();
     const since = useSince();
-    const months = useMemo(() => monthHistory(ledger, period), [ledger, period]);
+    const summary = usePaceSummary();
+    const history = useMemo(() => overallHistory(ledger, line.budget, period), [ledger, line.budget, period]);
     const cadence = cadenceOf(line.budget.type);
     const limit = line.standing.effectiveLimit;
     const { spent } = line.standing;
     const { pace } = model;
-    const bars = months.map((window) => ({
+    const bars = history.map((window) => ({
         key: window.from,
-        label: names.bar(window.from, "month"),
+        label: names.bar(window.from, cadence),
         spent: window.spent,
     }));
-    const overMonths = months.filter((window) => window.spent > limit).length;
+    const over = history.filter((window) => window.limit !== null && window.spent > window.limit).length;
     return (
         <PanelBody frame={frame} step={step}>
             <Head
@@ -360,17 +392,19 @@ function OverallBody({
                     <PaceChart
                         currency={ledger.currency}
                         daily={pace.daily}
+                        fallbackWidth={PACE_FALLBACK}
                         from={period.from}
                         height={PACE_HEIGHT}
                         label={copy.pace.chart.value}
                         limit={limit}
                         total={period.days}
                     />
+                    <p className="text-muted-foreground text-app-label mt-3">{summary(model.phase, pace)}</p>
                 </Section>
             )}
             <Section
-                right={copy.detail.overCount({ count: overMonths, total: months.length })}
-                title={copy.detail.last.month}
+                right={copy.detail.overCount({ count: over, total: history.length })}
+                title={copy.detail.last[cadence]}
             >
                 <HistoryBars
                     animate
@@ -378,10 +412,56 @@ function OverallBody({
                     color={line.color}
                     height={HISTORY_HEIGHT}
                     limit={limit}
-                    selected={months.length - 1}
+                    selected={history.length - 1}
                 />
             </Section>
             <Facts cadence={cadence} line={line} />
+        </PanelBody>
+    );
+}
+
+/** Every limit read together, the row the table shows while no overall limit exists. */
+function AllBudgetsBody({
+    frame,
+    model,
+    name,
+    period,
+    step,
+}: {
+    frame: "docked" | "sheet";
+    model: BudgetsOverview;
+    name: string;
+    period: Period;
+    step?: "next" | "prev";
+}) {
+    const copy = useIntlayer("dashboard-budgets");
+    const { ledger } = useDashboard();
+    const money = useMoney();
+    const summary = usePaceSummary();
+    const { limit, spent } = headline(model);
+    const { pace } = model;
+    return (
+        <PanelBody frame={frame} step={step}>
+            <Head color={TINT} name={name} />
+            <p className="dash-figure text-app-figure mt-3 font-semibold">{money(spent)}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-2">
+                <Verdict limit={limit} phase={model.phase} spent={spent} />
+            </p>
+            {pace === null ? null : (
+                <Section title={copy.pace.title}>
+                    <PaceChart
+                        currency={ledger.currency}
+                        daily={pace.daily}
+                        fallbackWidth={PACE_FALLBACK}
+                        from={period.from}
+                        height={PACE_HEIGHT}
+                        label={copy.pace.chart.value}
+                        limit={limit}
+                        total={period.days}
+                    />
+                    <p className="text-muted-foreground text-app-label mt-3">{summary(model.phase, pace)}</p>
+                </Section>
+            )}
         </PanelBody>
     );
 }
@@ -480,6 +560,19 @@ function Foot({ categoryId, line }: { categoryId: string | null; line: BudgetLin
     );
 }
 
+function AllFoot() {
+    const copy = useIntlayer("dashboard-budgets");
+    const { open } = useBudgetFlows();
+    return (
+        <div className="flex items-center border-t px-5 py-3">
+            <Button onClick={() => open({ kind: "overall" })} size="sm" variant="outline">
+                <Glyph icon={Add01Icon} className="text-muted-foreground" size={15} />
+                {copy.menu.overall}
+            </Button>
+        </div>
+    );
+}
+
 function PanelMenu({ line, name }: { line: BudgetLine; name: string }) {
     const { menu } = useIntlayer("dashboard-budgets");
     return (
@@ -501,6 +594,9 @@ function usePanelDetail(row: BudgetRow | null, period: Period) {
     const { ledger } = useDashboard();
     return useMemo(() => {
         if (row === null) {
+            return null;
+        }
+        if (row.kind === "all") {
             return null;
         }
         if (row.kind === "open") {
@@ -544,13 +640,18 @@ export function BudgetPanel({
     if (shown === null) {
         return null;
     }
-    const name =
-        shown.kind === "limit"
-            ? (shown.line.customName ??
-              (shown.line.categoryId === null
-                  ? copy.allSpending.value
-                  : categoryName({ id: shown.line.categoryId, name: shown.line.categoryName })))
-            : categoryName({ id: shown.line.categoryId, name: shown.line.name });
+    let name: string;
+    if (shown.kind === "all") {
+        name = copy.allBudgets.value;
+    } else if (shown.kind === "limit") {
+        name =
+            shown.line.customName ??
+            (shown.line.categoryId === null
+                ? copy.allSpending.value
+                : categoryName({ id: shown.line.categoryId, name: shown.line.categoryName }));
+    } else {
+        name = categoryName({ id: shown.line.categoryId, name: shown.line.name });
+    }
     const line = shown.kind === "limit" ? shown.line : null;
     let body: ReactNode = null;
     if (shown.kind === "open") {
@@ -565,6 +666,17 @@ export function BudgetPanel({
                     step={step}
                 />
             );
+    } else if (shown.kind === "all") {
+        body = (
+            <AllBudgetsBody
+                frame={docked ? "docked" : "sheet"}
+                key={shown.id}
+                model={model}
+                name={name}
+                period={period}
+                step={step}
+            />
+        );
     } else if (shown.line.categoryId === null) {
         body = (
             <OverallBody
@@ -590,7 +702,7 @@ export function BudgetPanel({
                 />
             );
     }
-    const foot = <Foot categoryId={shown.line.categoryId} line={line} />;
+    const foot = shown.kind === "all" ? <AllFoot /> : <Foot categoryId={shown.line.categoryId} line={line} />;
     const more = line ? <PanelMenu line={line} name={name} /> : null;
     if (docked) {
         if (row === null) {
