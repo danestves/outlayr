@@ -590,6 +590,12 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     }
 }
 
+@keyframes app-wipe-in {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
 .app-spark-in {
     animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
 }
@@ -617,6 +623,10 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
 
 .app-tint-flash {
     animation: app-tint-fade 600ms var(--ease-app-dissolve) both;
+}
+
+.app-chart-in {
+    animation: app-wipe-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
 }
 
 .app-segment-in {
