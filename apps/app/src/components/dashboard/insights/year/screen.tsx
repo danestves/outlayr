@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Empty } from "@/components/dashboard/home/empty";
+import { useCategoryName } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { periodKindOf } from "@/lib/dashboard-series-period";
 
@@ -12,14 +13,25 @@ import { InsightsBar } from "../bar";
 import { Strip } from "../flow/strip";
 import type { Cell } from "../flow/strip";
 import { useInsightsFormat } from "../format";
+import type { HeatLayout } from "../heat";
+import { OTHER_ID } from "../heat";
+import { HeatTable } from "../heat-table";
 import { Card, Change } from "../parts";
-import { BelowAverage, HighsAndLows, KeptCard, WhereItWent } from "./cards";
+import { BelowAverage, KeptCard } from "./cards";
 import { MonthChart } from "./chart";
 import { proMultiple, runsOf, yearOf, yearsWithData } from "./model";
-import type { YearModel } from "./model";
+import type { YearModel, YearTable } from "./model";
 
 const MONTHS_IN_YEAR = 12;
 const RECENT = "recent";
+const LAYOUT: HeatLayout = { first: 176, minWidth: 1160, trailing: [92, 84] };
+
+const netClass = (value: number) => {
+    if (value === 0) {
+        return "text-muted-foreground";
+    }
+    return value < 0 ? "text-app-spend" : "text-app-income";
+};
 
 type Fmt = ReturnType<typeof useInsightsFormat>;
 
@@ -73,6 +85,13 @@ function useKeptNote(model: YearModel, choice: string | null, fmt: Fmt, times: n
         return copy.sub.budgeted({ amount: fmt.whole(here.budgeted) });
     }
     return (gap < 0 ? copy.sub.keptLess : copy.sub.keptMore)({ amount: fmt.whole(Math.abs(gap)) });
+}
+
+function useProMultiple(model: YearModel) {
+    const { ledger } = useDashboard();
+    const price = proPrice(null, "annual");
+    const times = model.keptHere ? proMultiple(model.keptHere.kept, price, ledger.currency) : null;
+    return times === null ? null : { cost: price.amount, times };
 }
 
 function useCells(model: YearModel, choice: string | null, fmt: Fmt): Cell[] {
@@ -146,56 +165,114 @@ function useCells(model: YearModel, choice: string | null, fmt: Fmt): Cell[] {
     ];
 }
 
-function useProMultiple(model: YearModel) {
-    const { ledger } = useDashboard();
-    const price = proPrice(null, "annual");
-    const times = model.keptHere ? proMultiple(model.keptHere.kept, price, ledger.currency) : null;
-    return times === null ? null : { cost: price.amount, times };
+function Legend({ netColor }: { netColor: string }) {
+    const copy = useIntlayer("dashboard-insights-year");
+    return (
+        <span className="text-muted-foreground text-app-caption flex items-center gap-3.5">
+            <span className="flex items-center gap-1.5">
+                <span aria-hidden className="bg-app-strong size-2 rounded-xs" />
+                {copy.table.spent}
+            </span>
+            <span className="flex items-center gap-1.5">
+                <span aria-hidden className="bg-app-income size-2 rounded-xs" />
+                {copy.table.income}
+            </span>
+            <span className="flex items-center gap-1.5">
+                <span aria-hidden className="h-0.5 w-3 rounded-full" style={{ background: netColor }} />
+                {copy.table.net}
+            </span>
+        </span>
+    );
 }
 
-function Grid({ choice, fmt, model }: { choice: string | null; fmt: Fmt; model: YearModel }) {
+interface TableProps {
+    fmt: Fmt;
+    table: YearTable;
+}
+
+function useHeatRows({ fmt, table }: TableProps) {
     const copy = useIntlayer("dashboard-insights-year");
-    const pro = useProMultiple(model);
-    const judged = model.months.filter((month) => month.budget !== null).length;
-    const whereLabel = choice ?? copy.twelveMonths.value;
+    const categoryName = useCategoryName();
+    const rows = table.rows.map((row) => ({
+        color: row.color,
+        id: row.id,
+        label: row.id === OTHER_ID ? copy.table.other.value : categoryName({ id: row.id, name: row.label }),
+        trailing: [fmt.whole(row.total), fmt.whole(row.average)],
+        values: row.values,
+    }));
+    const total = {
+        color: null,
+        id: "total",
+        label: copy.table.total.value,
+        tinted: false,
+        trailing: [fmt.whole(table.total), fmt.whole(table.totalAverage)],
+        values: table.totals,
+    };
+    const net = {
+        color: null,
+        id: "net",
+        label: copy.table.net.value,
+        tinted: false,
+        tone: (value: number) => (value === 0 ? undefined : netClass(value)),
+        trailing: [
+            <span className={netClass(table.netTotal)} key="net-total">
+                {fmt.signedWhole(table.netTotal)}
+            </span>,
+            <span className={netClass(table.netAverage)} key="net-average">
+                {fmt.signedWhole(table.netAverage)}
+            </span>,
+        ],
+        values: table.nets,
+    };
+    return { net, rows, total };
+}
+
+function Body({ fmt, model }: { fmt: Fmt; model: YearModel }) {
+    const copy = useIntlayer("dashboard-insights-year");
+    const { table } = model;
+    const { net, rows, total } = useHeatRows({ fmt, table });
+    const selected = model.months.reduce((last, month, index) => (month.active ? index : last), 0);
+    const netColor = table.netTotal < 0 ? "var(--color-app-spend)" : "var(--color-app-income)";
+    const columns = table.columns.map((key, index) => ({
+        current: index === selected,
+        key,
+        label: fmt.month(key),
+    }));
+    const label = copy.card.where.value;
     return (
-        <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3 xl:grid-rows-[424px_300px]">
-            <Card
-                action={
-                    <span className="text-muted-foreground text-app-caption flex items-center gap-3.5 font-normal">
-                        <span className="dash-figure">{copy.legend.average({ amount: fmt.whole(model.average) })}</span>
-                        {judged === 0 ? null : (
-                            <>
-                                <span className="flex items-center gap-1.5">
-                                    <span aria-hidden className="bg-app-tint size-2 rounded-xs" />
-                                    {copy.legend.over}
-                                </span>
-                                <span className="flex items-center gap-1.5">
-                                    <span aria-hidden className="bg-app-strong size-2 rounded-xs" />
-                                    {copy.legend.under}
-                                </span>
-                            </>
-                        )}
-                    </span>
-                }
-                className="min-h-90 xl:col-span-2"
-                panelClassName="p-0"
-                title={copy.card.month}
-            >
-                <MonthChart average={model.average} months={model.months} />
-            </Card>
-            <WhereItWent categories={model.categories} choice={choice} fmt={fmt} label={whereLabel} />
-            <KeptCard choiceLabel={choice} fmt={fmt} here={model.keptHere} pro={pro} recent={model.keptRecent} />
-            <BelowAverage below={model.below} fmt={fmt} latest={model.latest} />
-            <HighsAndLows
-                average={model.average}
-                biggest={model.categories[0]}
-                fmt={fmt}
-                highest={model.highest}
-                judged={judged}
-                lowest={model.lowest}
-                over={model.over}
-            />
+        <div className="mt-5 overflow-x-auto">
+            <div style={{ minWidth: LAYOUT.minWidth }}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h2 className="text-app-title font-semibold">{copy.card.month}</h2>
+                    <Legend netColor={netColor} />
+                </div>
+                <div className="mt-1">
+                    <MonthChart
+                        compact={fmt.axis}
+                        label={copy.chartLabel.value}
+                        layout={LAYOUT}
+                        months={model.months}
+                        netColor={netColor}
+                        selected={selected}
+                    />
+                </div>
+                <h2 className="text-app-title mt-6 font-semibold">{copy.card.where}</h2>
+                <div className="mt-1">
+                    <HeatTable
+                        after={[net]}
+                        columns={columns}
+                        firstLabel={copy.table.category}
+                        format={fmt.whole}
+                        label={label}
+                        layout={LAYOUT}
+                        rows={rows}
+                        scroll={false}
+                        tint
+                        total={total}
+                        trailingLabels={[copy.table.total, copy.table.average]}
+                    />
+                </div>
+            </div>
         </div>
     );
 }
@@ -204,17 +281,7 @@ function Young({ fmt, model }: { fmt: Fmt; model: YearModel }) {
     const copy = useIntlayer("dashboard-insights-year");
     return (
         <>
-            <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <Card className="min-h-90" panelClassName="p-0" title={copy.card.month}>
-                    <MonthChart average={null} months={model.months} />
-                </Card>
-                <WhereItWent
-                    categories={model.categories}
-                    choice={null}
-                    fmt={fmt}
-                    label={copy.monthsCount({ count: model.monthsLogged }).value}
-                />
-            </div>
+            <Body fmt={fmt} model={model} />
             <Card className="mt-4" panelClassName="p-0">
                 <Empty
                     icon={Calendar03Icon}
@@ -231,6 +298,7 @@ export function YearScreen() {
     const fmt = useInsightsFormat(ledger);
     const { choice, model, years } = useYear();
     const cells = useCells(model, choice, fmt);
+    const pro = useProMultiple(model);
     return (
         <>
             <InsightsBar>
@@ -239,7 +307,19 @@ export function YearScreen() {
             <div className="mt-4">
                 <Strip cells={cells} dense />
             </div>
-            {model.tooEarly ? <Young fmt={fmt} model={model} /> : <Grid choice={choice} fmt={fmt} model={model} />}
+            {model.tooEarly ? <Young fmt={fmt} model={model} /> : <Body fmt={fmt} model={model} />}
+            {model.tooEarly ? null : (
+                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <KeptCard
+                        choiceLabel={choice}
+                        fmt={fmt}
+                        here={model.keptHere}
+                        pro={pro}
+                        recent={model.keptRecent}
+                    />
+                    <BelowAverage below={model.below} fmt={fmt} latest={model.latest} />
+                </div>
+            )}
         </>
     );
 }

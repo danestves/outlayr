@@ -129,7 +129,17 @@ describe("yearOf", () => {
         const [july, august, september, october] = year.months.slice(-4);
         expect([july?.over, august?.over, september?.over, october?.over]).toEqual([false, true, false, false]);
         expect(year.under).toEqual([8, 10, 11]);
-        expect(year.over).toBe(1);
+    });
+
+    it("adds each month's categories up to the total row and counts the net apart from it", () => {
+        const { table } = year;
+        const sums = table.columns.map((_, index) =>
+            table.rows.reduce((all, row) => all + (row.values[index] ?? 0), 0)
+        );
+
+        expect(sums).toEqual(table.totals);
+        expect(table.nets).toEqual(year.months.map((month) => month.net));
+        expect(table.netTotal).toBe(-table.total);
     });
 
     it("keeps only what each month left under its limit, counting the month in progress", () => {
