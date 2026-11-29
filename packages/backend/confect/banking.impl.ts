@@ -1,5 +1,6 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
+import type { PatchValue } from "@confect/server/DatabaseWriter";
 import type {
     BankAccount,
     BankAccountStatus,
@@ -644,9 +645,9 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     return { created: true, filesInto: localId };
 });
 
-// Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a pull
-// that finished after the snapshot: only that pull's history explains the balance, and an earlier or empty one
-// would subtract the wrong charges.
+// Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a
+// history Stripe refreshed at or after the snapshot: an older one can miss charges the snapshot already counted,
+// and the opening absorbs them only to count them again when they arrive.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
     const row = yield* getById(reader.table("bankAccounts").get(id));
@@ -658,8 +659,8 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         row.status !== "active" ||
         balance === null ||
         row.cursor === undefined ||
-        row.pulledAt === undefined ||
-        row.pulledAt < balance.asOf ||
+        row.transactionsAsOf === undefined ||
+        row.transactionsAsOf < balance.asOf ||
         filesInto === null
     ) {
         return null;
@@ -1580,19 +1581,23 @@ const advanceCursor = FunctionImpl.make(
     databaseSchema,
     spec,
     "advanceCursor",
-    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, to }) {
+    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, refreshedAt, to }) {
         const reader = yield* DatabaseReader;
         const row = yield* getById(reader.table("bankAccounts").get(id));
         if (row === null || row.pullLease?.token !== lease || (row.cursor ?? null) !== from) {
             return false;
         }
         const again = row.pullAgain === true;
-        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, {
+        let patch: PatchValue<Document.Document<typeof databaseSchema, "bankAccounts">> = {
             cursor: to ?? undefined,
             pullAgain: undefined,
             pullLease: undefined,
             pulledAt: yield* Clock.currentTimeMillis,
-        });
+        };
+        if (refreshedAt !== null) {
+            patch = { ...patch, transactionsAsOf: refreshedAt };
+        }
+        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, patch);
         yield* anchorOpening(id);
         if (again) {
             yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.pull, { id });
@@ -1757,6 +1762,7 @@ const pull = FunctionImpl.make(
                     from: cursor,
                     id,
                     lease,
+                    refreshedAt: Option.getOrNull(outcome.page.refreshedAt),
                     to: Option.getOrNull(outcome.page.cursor),
                 });
                 return null;

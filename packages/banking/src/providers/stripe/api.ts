@@ -15,6 +15,7 @@ const REJECTED_STATUSES = new Set([400, 401, 403, 404]);
 
 const AccountRefresh = Schema.Struct({
     id: Schema.String,
+    last_attempted_at: Schema.Number,
     status: Schema.Literals(["pending", "succeeded", "failed"]),
 });
 

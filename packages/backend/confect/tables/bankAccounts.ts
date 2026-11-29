@@ -25,6 +25,8 @@ export default Table.make(() =>
         pullLease: Schema.optional(Schema.Struct({ token: Schema.String, until: Schema.Number })),
         pulledAt: Schema.optional(Schema.Number),
         status: BankAccountStatus,
+        // When Stripe last refreshed the history a pull listed, which may trail the balance snapshot.
+        transactionsAsOf: Schema.optional(Schema.Number),
         userId: Schema.String,
     })
 )

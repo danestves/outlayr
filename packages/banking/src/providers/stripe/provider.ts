@@ -218,9 +218,11 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
             return yield* failure("transactions", account.status === "inactive" ? "relink" : "disconnected");
         }
         const refresh = account.transaction_refresh;
+        const refreshedAt =
+            refresh?.status === "succeeded" ? Option.some(refresh.last_attempted_at * 1000) : Option.none();
         // Listing before any refresh has finished is a Stripe error, not an empty list.
         if (Option.isNone(cursor) && refresh?.status !== "succeeded") {
-            return { cursor, transactions: [] };
+            return { cursor, refreshedAt, transactions: [] };
         }
         const rows = yield* listAll(key, StripeTransaction, "transactions", "/financial_connections/transactions", [
             ["account", accountId],
@@ -231,6 +233,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         ]);
         return {
             cursor: refresh?.status === "succeeded" ? Option.some(refresh.id) : cursor,
+            refreshedAt,
             transactions: rows.map(toBankTransaction),
         };
     }),

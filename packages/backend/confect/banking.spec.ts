@@ -219,6 +219,7 @@ export default GroupSpec.make()
                 ...AccountRef,
                 from: Schema.NullOr(Schema.String),
                 lease: Schema.String,
+                refreshedAt: Schema.NullOr(Schema.Number),
                 to: Schema.NullOr(Schema.String),
             }),
             name: "advanceCursor",

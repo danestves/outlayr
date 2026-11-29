@@ -271,7 +271,11 @@ const stripeFetch = () =>
             permissions: ["transactions", "balances"],
             status: "active",
             subscriptions: ["transactions"],
-            transaction_refresh: { id: "refresh_1", status: "succeeded" },
+            transaction_refresh: {
+                id: "refresh_1",
+                last_attempted_at: at("2027-01-04T15:00:00Z") / 1000,
+                status: "succeeded",
+            },
         });
     });
 
@@ -356,7 +360,10 @@ describe("bank filing", () => {
         await expect(t.action(internal.banking.pull, { id })).resolves.toBeNull();
 
         const row = await t.run((ctx) => ctx.db.get(id));
-        expect(row).toMatchObject({ cursor: "refresh_1" });
+        expect(row).toMatchObject({
+            cursor: "refresh_1",
+            transactionsAsOf: at("2027-01-04T15:00:00Z"),
+        });
         expect(row?.pulledAt).toBeGreaterThanOrEqual(NOW);
         const entries = await t.run((ctx) =>
             ctx.db
@@ -2323,14 +2330,14 @@ describe("bank account cursor", () => {
         const lease = await claimLease(t, id);
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
         ).resolves.toBeTruthy();
         const advanced = await t.run((ctx) => ctx.db.get(id));
-        expect(advanced).toMatchObject({ cursor: "c1" });
+        expect(advanced).toMatchObject({ cursor: "c1", transactionsAsOf: NOW });
         expect(advanced?.pulledAt).toBeTypeOf("number");
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, to: "c2" })
+            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c2" })
         ).resolves.toBeFalsy();
         await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ cursor: "c1" });
     });
@@ -2344,7 +2351,7 @@ describe("bank pull lease", () => {
 
         await expect(t.mutation(internal.banking.claimPull, { id })).resolves.toBeNull();
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
         ).resolves.toBeTruthy();
 
         const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
@@ -2597,8 +2604,13 @@ describe("bank opening anchor", () => {
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [bank()]);
-        vi.setSystemTime(NOW + 3_600_000);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW + 3_600_000,
+            to: "c1",
+        });
         const before = await ledgerAccount(t, localId);
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW + 3_599_000 });
@@ -2623,29 +2635,48 @@ describe("bank opening anchor", () => {
             bank({ amountMinor: -500, id: "tx_pending", status: "pending", transactedAt: NOW - 2000 }),
             bank({ amountMinor: -700, id: "tx_late", transactedAt: NOW - 500 }),
         ]);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
 
         await storeBalance(t, row._id, -5000, { asOf: NOW - 1000 });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -40 });
     });
 
-    it("waits for a pull that finished after the snapshot", async () => {
+    it("waits for a Stripe refresh at or after the snapshot", async () => {
         const t = setup();
         const row = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        // The pull runs after the snapshot, but the history it lists is a refresh from before it.
+        vi.setSystemTime(NOW + 5000);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW - 1000,
+            to: "c1",
+        });
 
-        await storeBalance(t, row._id, -12_345, { asOf: NOW + 1000 });
+        await storeBalance(t, row._id, -12_345, { asOf: NOW });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const early = await t.run((ctx) => ctx.db.get(row._id));
         expect(early?.anchoredAt).toBeUndefined();
 
-        vi.setSystemTime(NOW + 5000);
         const later = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: "c1", id: row._id, lease: later, to: "c2" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: "c1",
+            id: row._id,
+            lease: later,
+            refreshedAt: NOW,
+            to: "c2",
+        });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
     });
@@ -2659,14 +2690,26 @@ describe("bank opening anchor", () => {
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const empty = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease: empty, to: null });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease: empty,
+            refreshedAt: NOW,
+            to: null,
+        });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const early = await t.run((ctx) => ctx.db.get(row._id));
         expect(early?.anchoredAt).toBeUndefined();
 
         const lease = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
         const pulled = await t.run((ctx) => ctx.db.get(row._id));
@@ -2684,7 +2727,13 @@ describe("bank opening anchor", () => {
             throw new Error("expected the filed charge");
         }
         await t.run((ctx) => ctx.db.patch(filed._id, { deletedAt: NOW }));
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW - 1000 });
 
@@ -2698,7 +2747,7 @@ describe("bank opening anchor", () => {
             balance: { asOf: NOW, currency: "USD", currentMinor: -12_345 },
             balances: true,
             cursor: "c1",
-            pulledAt: NOW,
+            transactionsAsOf: NOW,
         });
         const before = await ledgerAccount(t, "checking");
 
@@ -2715,7 +2764,13 @@ describe("bank opening anchor", () => {
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [bank({ transactedAt: NOW - 3000 })]);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
 
         await storeBalance(t, row._id, -1234, { asOf: NOW - 1000 });
         const anchored = await ledgerAccount(t, localId);
@@ -2723,7 +2778,13 @@ describe("bank opening anchor", () => {
         const anchoredAt = (await t.run((ctx) => ctx.db.get(row._id)))?.anchoredAt;
 
         const later = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: "c1", id: row._id, lease: later, to: "c2" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: "c1",
+            id: row._id,
+            lease: later,
+            refreshedAt: NOW,
+            to: "c2",
+        });
         await storeBalance(t, row._id, -20_000, { asOf: NOW - 1000 });
 
         const after = await ledgerAccount(t, localId);
@@ -2738,7 +2799,13 @@ describe("bank opening anchor", () => {
         const row = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, { from: null, id: row._id, lease, to: "c1" });
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
 
         await storeBalance(t, row._id, -12_345, { currency: "EUR" });
 
@@ -2766,7 +2833,7 @@ describe("bank opening anchor", () => {
             last4: "1111",
             cursor: "c0",
             name: "Old Card",
-            pulledAt: NOW,
+            transactionsAsOf: NOW,
         });
 
         await t.mutation(internal.banking.saveAccounts, {

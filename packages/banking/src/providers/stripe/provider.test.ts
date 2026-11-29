@@ -293,6 +293,39 @@ describe("startLink", () => {
     });
 });
 
+describe("transactions", () => {
+    const account = (status: string) => ({
+        ...stripeAccount("fca_1"),
+        transaction_refresh: { id: "trr_1", last_attempted_at: 1_800_000_000, status },
+    });
+
+    it("reports the refresh the history came from in milliseconds", async () => {
+        const http = stubHttp(({ url }) =>
+            url.includes("/financial_connections/transactions")
+                ? Response.json({ data: [], has_more: false })
+                : Response.json(account("succeeded"))
+        );
+
+        const page = await Effect.runPromise(
+            client(ENV).transactions("fca_1", Option.none()).pipe(Effect.provide(http.layer))
+        );
+
+        expect(Option.getOrNull(page.refreshedAt)).toBe(1_800_000_000_000);
+        expect(page.cursor).toStrictEqual(Option.some("trr_1"));
+    });
+
+    it("reports no refresh when Stripe has not finished one, even for an early empty page", async () => {
+        const http = stubHttp(() => Response.json(account("pending")));
+
+        const page = await Effect.runPromise(
+            client(ENV).transactions("fca_1", Option.none()).pipe(Effect.provide(http.layer))
+        );
+
+        expect(page).toStrictEqual({ cursor: Option.none(), refreshedAt: Option.none(), transactions: [] });
+        expect(http.requests).toHaveLength(1);
+    });
+});
+
 describe("refreshBalance", () => {
     it("posts the balance feature to the account's refresh endpoint", async () => {
         const http = stubHttp(() => Response.json({}));

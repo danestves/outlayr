@@ -102,6 +102,8 @@ export type LinkSession =
 export interface TransactionPage {
     // Hand back on the next pull to get only what was added or changed since this one.
     readonly cursor: Option.Option<string>;
+    // When the provider last refreshed this history, so a snapshot newer than it is not anchored yet.
+    readonly refreshedAt: Option.Option<number>;
     readonly transactions: readonly BankTransaction[];
 }
 
