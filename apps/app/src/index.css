@@ -543,6 +543,54 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     }
 }
 
+@keyframes app-rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@keyframes app-grow-in {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes app-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.app-spark-in {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-segment-in {
+    transform-origin: 0 50%;
+    animation: app-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+.app-days-in > button,
+.app-days-in > span > span {
+    animation: app-fade-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(sibling-index() * 3ms);
+}
+
+[data-rows-enter] tbody tr {
+    transition:
+        opacity var(--duration-app-dissolve) var(--ease-app-dissolve),
+        transform var(--duration-app-dissolve) var(--ease-app-dissolve);
+}
+
+@starting-style {
+    [data-rows-enter] tbody tr {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
 [data-motion="push-left"] {
     animation: app-push-in var(--duration-app-push) var(--ease-app-slide) both;
 }
@@ -622,6 +670,7 @@ div:has(> * > .app-palette) > * {
     *,
     ::before,
     ::after {
+        animation-delay: 0s !important;
         animation-duration: 0s !important;
         transition-duration: 0s !important;
     }

@@ -1,7 +1,7 @@
 import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon";
 import { Frame } from "panelui-web/frame";
 import { useMemo } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -52,7 +52,7 @@ export function useSpentFigures() {
 
 const catColor = (category: LedgerCategory | undefined) => (category ? category.color : undefined);
 
-function Segment({ ink, slice }: { ink: boolean; slice: SpendSlice }) {
+function Segment({ index, ink, slice }: { index: number; ink: boolean; slice: SpendSlice }) {
     const { ledger } = useDashboard();
     const rest = slice.id === "rest";
     const category = rest ? undefined : ledger.categories.get(slice.id);
@@ -62,15 +62,12 @@ function Segment({ ink, slice }: { ink: boolean; slice: SpendSlice }) {
     } else if (rest) {
         tone = "bg-app-strong";
     }
-    return (
-        <span
-            className={`${SEGMENT} ${tone}`}
-            style={{
-                backgroundColor: ink || rest ? undefined : (catColor(category) ?? NEUTRAL_COLOR),
-                flex: slice.amount,
-            }}
-        />
-    );
+    const style: CSSProperties & { "--i": number } = {
+        backgroundColor: ink || rest ? undefined : (catColor(category) ?? NEUTRAL_COLOR),
+        "--i": index,
+        flex: slice.amount,
+    };
+    return <span className={`${SEGMENT} app-segment-in ${tone}`} style={style} />;
 }
 
 export function SpentHero({ quiet, setup }: { quiet: boolean; setup: SetupState | null }) {
@@ -119,16 +116,16 @@ export function SpentHero({ quiet, setup }: { quiet: boolean; setup: SetupState 
     } else {
         body = (
             <>
-                <div className="mt-2 flex flex-wrap items-end gap-3">
+                <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
                     <span className="text-[40px] leading-none font-semibold tracking-tight wrap-anywhere tabular-nums @min-[28rem]:text-[56px]">
                         {money(figure.value, ledger.currency)}
                     </span>
-                    {delta === null ? null : <span className={`${tone} mb-1.5`}>{percentChange(delta)}</span>}
+                    {delta === null ? null : <span className={tone}>{percentChange(delta)}</span>}
                 </div>
                 <p className="text-muted-foreground text-app-label mt-2">{aDay}</p>
                 <div className="mt-4 flex h-2.5 gap-0.5 overflow-hidden">
                     {slices.map((slice, index) => (
-                        <Segment ink={index === 0} key={slice.id} slice={slice} />
+                        <Segment index={index} ink={index === 0} key={slice.id} slice={slice} />
                     ))}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-y-3 @min-[28rem]:grid-cols-4">

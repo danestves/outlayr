@@ -2,6 +2,7 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistoryIcon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useOnMount } from "@outlayr/shared/lifecycle";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
@@ -60,6 +61,11 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
     const { money } = useDisplayFormat();
     const catalog = useCatalog(ledger);
     const [tab, setTab] = useState<Tab>("all");
+    // Rows present on the first paint must not animate in; only rows added later do.
+    const [rowsEnter, setRowsEnter] = useState(false);
+    useOnMount(() => {
+        setRowsEnter(true);
+    });
     const every = useMemo(
         () =>
             foldFees(
@@ -199,7 +205,12 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
             stackAction
             title={copy.title}
         >
-            <div aria-labelledby={`${tableId}-${tab}`} id={tableId} role="tabpanel">
+            <div
+                aria-labelledby={`${tableId}-${tab}`}
+                data-rows-enter={rowsEnter ? "" : undefined}
+                id={tableId}
+                role="tabpanel"
+            >
                 <Table
                     aria-label={copy.title.value}
                     aria-rowcount={Math.max(rows.length, 1) + 1}

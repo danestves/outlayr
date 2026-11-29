@@ -60,7 +60,7 @@ function AreaSpark({ points, tone }: AreaSparkProps) {
     return (
         <svg
             aria-hidden
-            className={`pointer-events-none mt-3 hidden h-11 w-full @sm:block @3xl:h-14 ${tone}`}
+            className={`app-spark-in pointer-events-none mt-3 hidden h-11 w-full @sm:block @3xl:h-14 ${tone}`}
             preserveAspectRatio="none"
             viewBox={`0 0 ${width} ${height}`}
         >
