@@ -168,6 +168,20 @@ test("makes the next account claim again when the last account's claim lands aft
     expect(cloud.claims).toHaveLength(2);
 });
 
+test("drops its own target left by an offline sign-out when the same account returns with alerts off", async () => {
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+    // Sign-out removed the cache, but its clear never reached the server.
+    storeData.clear();
+    account.signedIn = false;
+    await sync();
+
+    account.signedIn = true;
+    setBudgetAlerts(false);
+    await sync();
+    expect(cloud.targets.has("install-1")).toBe(false);
+});
+
 test("lifts the sign-out hold once the account's session is gone", async () => {
     holdPushRegistration();
     account.signedIn = false;

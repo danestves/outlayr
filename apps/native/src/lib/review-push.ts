@@ -78,6 +78,10 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
             if (removals !== started) {
                 return;
             }
+            // Nothing cached means this account's own row may outlive a sign-out made offline; the claim leaves it.
+            if (store.get(REVIEW_PUSH_DEVICE_KEY) === null) {
+                yield* clearTarget(deviceId);
+            }
             claimed = true;
         }
         if (!reviewAlertsOn()) {
