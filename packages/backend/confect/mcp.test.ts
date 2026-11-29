@@ -280,7 +280,7 @@ describe("the MCP server", () => {
         });
 
         const { rows } = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: 0 });
-        expect(rows).toEqual(
+        expect(rows).toStrictEqual(
             expect.arrayContaining([
                 expect.objectContaining({
                     table: "transactions",
