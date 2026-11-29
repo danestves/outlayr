@@ -25,9 +25,10 @@ import {
     identifyUser,
     logOutUser,
     onCustomerInfoUpdated,
-    purchaseAndCheckPro,
+    purchaseAndCheck,
     purchaseCancelled,
     refreshProEntitlement,
+    refreshPurchase,
     restoreAndCheckPro,
     setCustomerProfile,
     syncAndCheckPro,
@@ -116,9 +117,10 @@ const revenueCatSdk = {
     identifyUser,
     logOutUser,
     mirrorEntitlement,
-    purchaseAndCheckPro,
+    purchaseAndCheck,
     readGuestClaim,
     refreshProEntitlement,
+    refreshPurchase,
     restoreAndCheckPro,
     setCustomerProfile,
     syncAndCheckPro,
@@ -599,13 +601,19 @@ export const make = Effect.gen(function* make() {
     );
 
     const purchaseOutcome = (pack: PurchasesPackage, replaces: string | null) =>
-        call("purchase", () => sdk.purchaseAndCheckPro(pack, replaces)).pipe(
-            Effect.map((pro): typeof PurchaseOutcome.Type => (pro ? "pro" : "unentitled")),
+        call("purchase", () => sdk.purchaseAndCheck(pack, replaces)).pipe(
+            Effect.map(({ confirmed, pro }) => ({
+                outcome: confirmed ? ("pro" as const) : ("unentitled" as const),
+                pro,
+            })),
             Effect.catchTags({
                 RevenueCatError: (error) =>
                     Schema.is(purchaseCancelled)(error.cause)
-                        ? call("refresh", sdk.refreshProEntitlement).pipe(
-                              Effect.map((pro): typeof PurchaseOutcome.Type => (pro ? "pro" : "cancelled"))
+                        ? call("refresh", () => sdk.refreshPurchase(pack)).pipe(
+                              Effect.map(({ confirmed, pro }) => ({
+                                  outcome: confirmed ? ("pro" as const) : ("cancelled" as const),
+                                  pro,
+                              }))
                           )
                         : Effect.fail(error),
             })
@@ -685,9 +693,10 @@ export const make = Effect.gen(function* make() {
         }),
         mirror,
         purchase: Effect.fn("RevenueCat.purchase")(function* purchase(account, pack, replaces = null) {
-            return yield* forSession(account, purchaseOutcome(pack, replaces), (state, outcome) =>
-                withPro(state, outcome === "pro")
+            const { outcome } = yield* forSession(account, purchaseOutcome(pack, replaces), (state, result) =>
+                withPro(state, result.pro)
             );
+            return outcome;
         }),
         refresh,
         restore: Effect.fn("RevenueCat.restore")(function* restore(account) {

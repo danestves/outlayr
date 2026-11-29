@@ -8,7 +8,7 @@ import { paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
 // SAFETY: these tests only count plans per tier.
 const PLAN = {} as Plan;
 const ALL: Plans = { banking: [PLAN], pro: [PLAN], pro_banking: [PLAN] };
-const FREE = { banking: false, held: null, isPro: false, plans: ALL };
+const FREE = { banking: false, held: null, isPro: false, plans: ALL, sameStore: true };
 
 describe("paywallModeOf", () => {
     it("sells a lifetime owner without bank sync the add-on, not another Pro", () => {
@@ -23,6 +23,15 @@ describe("paywallModeOf", () => {
 
         expect(paywallModeOf({ ...FREE, held, isPro: true })).toBe("upgrade");
         expect(paywallModeOf({ ...FREE, held, isPro: true, plans: { ...ALL, pro_banking: [] } })).toBe("pro");
+    });
+
+    it("never offers a switch the subscription's own store cannot make", () => {
+        const held = { period: "annual", tier: "pro" } as const;
+
+        expect(paywallModeOf({ ...FREE, held, isPro: true, sameStore: false })).toBe("pro");
+        expect(paywallModeOf({ ...FREE, held: { ...held, period: "lifetime" }, isPro: true, sameStore: false })).toBe(
+            "addon"
+        );
     });
 
     it("keeps a Pro subscriber on the loading upgrade, not You have Pro, while plans load", () => {

@@ -14,6 +14,7 @@ import { WatchAppState } from "@/lib/app-events";
 import { appRuntime } from "@/lib/runtime";
 
 import { PurchasesError } from "./revenuecat";
+import type { PurchaseCheck } from "./revenuecat";
 import * as RevenueCat from "./revenuecat-service";
 
 function watchable<A>() {
@@ -47,9 +48,10 @@ const sdk = {
     identifyUser: vi.fn<(accountId: string) => Effect.Effect<boolean, PurchasesError>>(),
     logOutUser: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
     mirrorEntitlement: vi.fn<() => Effect.Effect<boolean>>(),
-    purchaseAndCheckPro: vi.fn<(pack: PurchasesPackage) => Effect.Effect<boolean, PurchasesError>>(),
+    purchaseAndCheck: vi.fn<(pack: PurchasesPackage) => Effect.Effect<PurchaseCheck, PurchasesError>>(),
     readGuestClaim: () => Effect.sync(() => disk),
     refreshProEntitlement: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
+    refreshPurchase: vi.fn<(pack: PurchasesPackage) => Effect.Effect<PurchaseCheck, PurchasesError>>(),
     restoreAndCheckPro: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
     setCustomerProfile: vi.fn<(profile: { email: string; name: string }) => Effect.Effect<void, PurchasesError>>(),
     syncAndCheckPro: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
@@ -63,6 +65,7 @@ const sdk = {
 
 // SAFETY: the service hands the package straight to the fake SDK; nothing on it is read.
 const PACK = { identifier: "$rc_annual" } as unknown as PurchasesPackage;
+const NOT_HELD: PurchaseCheck = { confirmed: false, pro: false };
 
 const scheduleTask = (task: () => void) => {
     const timer = setTimeout(task, 0);
@@ -137,8 +140,9 @@ describe("revenueCat", () => {
         sdk.identifyUser.mockReturnValue(Effect.succeed(false));
         sdk.logOutUser.mockReturnValue(Effect.succeed(false));
         sdk.mirrorEntitlement.mockReturnValue(Effect.succeed(true));
-        sdk.purchaseAndCheckPro.mockReturnValue(Effect.succeed(false));
+        sdk.purchaseAndCheck.mockReturnValue(Effect.succeed(NOT_HELD));
         sdk.refreshProEntitlement.mockReturnValue(Effect.succeed(false));
+        sdk.refreshPurchase.mockReturnValue(Effect.succeed(NOT_HELD));
         sdk.restoreAndCheckPro.mockReturnValue(Effect.succeed(false));
         sdk.setCustomerProfile.mockReturnValue(Effect.void);
         sdk.syncAndCheckPro.mockReturnValue(Effect.succeed(false));
@@ -456,17 +460,17 @@ describe("revenueCat", () => {
 
     it("holds a sign-out behind a purchase in flight, and rejects the purchase it outdated", async () => {
         await start("user-7");
-        const purchaseHeld = held<boolean>();
-        sdk.purchaseAndCheckPro.mockReturnValueOnce(Effect.promise(() => purchaseHeld.promise));
+        const purchaseHeld = held<PurchaseCheck>();
+        sdk.purchaseAndCheck.mockReturnValueOnce(Effect.promise(() => purchaseHeld.promise));
         const purchase = call((revenueCat) => revenueCat.purchase("user-7", PACK));
         await flush();
-        expect(sdk.purchaseAndCheckPro).toHaveBeenCalledOnce();
+        expect(sdk.purchaseAndCheck).toHaveBeenCalledOnce();
 
         signIn(null);
         await flush();
         expect(sdk.logOutUser).not.toHaveBeenCalled();
 
-        purchaseHeld.resolve(true);
+        purchaseHeld.resolve({ confirmed: true, pro: true });
         await flush();
         expect(sdk.logOutUser).toHaveBeenCalledOnce();
         await expect(purchase).rejects.toThrow("identity");
@@ -482,14 +486,14 @@ describe("revenueCat", () => {
         signInHeld.resolve(true);
         await flush();
 
-        expect(sdk.purchaseAndCheckPro).not.toHaveBeenCalled();
+        expect(sdk.purchaseAndCheck).not.toHaveBeenCalled();
         await expect(purchase).rejects.toThrow("identity");
     });
 
     it("rejects a failed purchase with the store's error and keeps serving later calls", async () => {
         await start("user-9");
         const storeError = new Error("payment declined");
-        sdk.purchaseAndCheckPro.mockReturnValueOnce(Effect.fail(new PurchasesError({ cause: storeError })));
+        sdk.purchaseAndCheck.mockReturnValueOnce(Effect.fail(new PurchasesError({ cause: storeError })));
 
         const purchase = call((revenueCat) => revenueCat.purchase("user-9", PACK));
         await flush();
@@ -503,15 +507,26 @@ describe("revenueCat", () => {
 
     it("counts a cancelled checkout as Pro when the store already grants it", async () => {
         await start("user-10");
-        sdk.purchaseAndCheckPro.mockReturnValueOnce(
-            Effect.fail(new PurchasesError({ cause: { userCancelled: true } }))
-        );
-        sdk.refreshProEntitlement.mockReturnValueOnce(Effect.succeed(true));
+        sdk.purchaseAndCheck.mockReturnValueOnce(Effect.fail(new PurchasesError({ cause: { userCancelled: true } })));
+        sdk.refreshPurchase.mockReturnValueOnce(Effect.succeed({ confirmed: true, pro: true }));
 
         const purchase = call((revenueCat) => revenueCat.purchase("user-10", PACK));
         await flush();
 
         await expect(purchase).resolves.toBe("pro");
+        expect(entitlement()).toMatchObject({ kind: "pro" });
+    });
+
+    it("keeps a cancelled upgrade cancelled and the Pro the account already had", async () => {
+        sdk.identifyUser.mockReturnValueOnce(Effect.succeed(true));
+        await start("user-10b");
+        sdk.purchaseAndCheck.mockReturnValueOnce(Effect.fail(new PurchasesError({ cause: { userCancelled: true } })));
+        sdk.refreshPurchase.mockReturnValueOnce(Effect.succeed({ confirmed: false, pro: true }));
+
+        const purchase = call((revenueCat) => revenueCat.purchase("user-10b", PACK, "outlayr_pro_v2"));
+        await flush();
+
+        await expect(purchase).resolves.toBe("cancelled");
         expect(entitlement()).toMatchObject({ kind: "pro" });
     });
 

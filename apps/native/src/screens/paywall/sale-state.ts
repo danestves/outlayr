@@ -10,9 +10,11 @@ interface ModeInput {
     held: HeldPlan | null;
     isPro: boolean;
     plans: Plans | null;
+    /** The subscription was bought on the store this device buys from. */
+    sameStore: boolean;
 }
 
-export function paywallModeOf({ banking, held, isPro, plans }: ModeInput): PaywallMode {
+export function paywallModeOf({ banking, held, isPro, plans, sameStore }: ModeInput): PaywallMode {
     if (!isPro) {
         return "buy";
     }
@@ -22,6 +24,10 @@ export function paywallModeOf({ banking, held, isPro, plans }: ModeInput): Paywa
     // Until plans load, assume the offer exists so the screen shows loading, not "You have Pro".
     if (held.period === "lifetime") {
         return plans === null || plans.banking.length > 0 ? "addon" : "pro";
+    }
+    // Only the store that sold the subscription can replace it; anywhere else a second one would start.
+    if (!sameStore) {
+        return "pro";
     }
     return plans === null || plans.pro_banking.length > 0 ? "upgrade" : "pro";
 }

@@ -1,6 +1,7 @@
 import type { HeldPlan } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
+import type { Store } from "react-native-purchases";
 
 import type { HeldProduct } from "@/domain/held-products";
 import type { ProStatus } from "@/domain/pro-status";
@@ -14,6 +15,8 @@ interface ProTermView {
     readonly paidProductId: string | null;
     readonly plan: HeldPlan | null;
     readonly status: ProStatus | null;
+    /** Where the Pro entitlement was bought; only that store can replace it. */
+    readonly store: Store | null;
 }
 
 export const UNKNOWN_PRO_TERM: ProTermView = {
@@ -23,6 +26,7 @@ export const UNKNOWN_PRO_TERM: ProTermView = {
     paidProductId: null,
     plan: null,
     status: null,
+    store: null,
 };
 
 export const proTermAtom = Atom.family((configured: boolean) =>

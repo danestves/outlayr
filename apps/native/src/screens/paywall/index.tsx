@@ -167,12 +167,14 @@ function TierTile({
     onPress,
     price,
     selected,
+    stacked,
     tier,
 }: {
     current: boolean;
     onPress: () => void;
     price: string | null;
     selected: boolean;
+    stacked: boolean;
     tier: Tier;
 }) {
     const t = useTranslation();
@@ -235,8 +237,7 @@ function TierTile({
                 borderColor: selected ? PAYWALL.ink : PAYWALL.ring,
                 borderRadius: 22,
                 borderWidth: 1.5,
-                flex: 1,
-                height: TILE_HEIGHT,
+                ...(stacked ? { minHeight: TILE_HEIGHT } : { flex: 1, height: TILE_HEIGHT }),
                 paddingHorizontal: 14,
                 paddingVertical: 12,
             }}
@@ -488,27 +489,41 @@ export function Paywall({
     } else if (buys) {
         sticker = "sync";
     }
-    const band = <Band copy={copy} height={buys ? BAND_HEIGHT : undefined} sticker={sticker} />;
+    // Large text grows the band to its copy and stacks the tiles below it instead of overlapping a fixed band.
+    const fixed = buys && !largeText;
+    const band = <Band copy={copy} height={fixed ? BAND_HEIGHT : undefined} sticker={largeText ? null : sticker} />;
+    const tiles = flow.tiers.map((tier) => (
+        <TierTile
+            current={flow.mode === "upgrade" && tier === "pro"}
+            key={tier}
+            onPress={() => flow.selectTier(tier)}
+            price={fromPrice(flow.plans, tier)}
+            selected={tier === flow.tier}
+            stacked={!fixed}
+            tier={tier}
+        />
+    ));
 
-    const hero = buys ? (
-        <View style={{ height: HERO_HEIGHT }}>
-            {band}
-            <View style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: TILE_TOP }}>
-                {flow.tiers.map((tier) => (
-                    <TierTile
-                        current={flow.mode === "upgrade" && tier === "pro"}
-                        key={tier}
-                        onPress={() => flow.selectTier(tier)}
-                        price={fromPrice(flow.plans, tier)}
-                        selected={tier === flow.tier}
-                        tier={tier}
-                    />
-                ))}
+    let hero: ReactNode = band;
+    if (fixed) {
+        hero = (
+            <View style={{ height: HERO_HEIGHT }}>
+                {band}
+                <View
+                    style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: TILE_TOP }}
+                >
+                    {tiles}
+                </View>
             </View>
-        </View>
-    ) : (
-        band
-    );
+        );
+    } else if (buys) {
+        hero = (
+            <>
+                {band}
+                <View style={{ gap: 12, paddingHorizontal: 20, paddingTop: 16 }}>{tiles}</View>
+            </>
+        );
+    }
 
     let body: ReactNode;
     if (flow.mode === "pro") {

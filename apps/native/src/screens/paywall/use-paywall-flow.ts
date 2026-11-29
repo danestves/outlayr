@@ -3,6 +3,7 @@ import type { Period, Tier } from "@outlayr/money/pro-catalog";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
+import { Platform } from "react-native";
 
 import { useRevenueCat } from "@/contexts/revenuecat-context";
 import { paywallTriggerOf } from "@/domain/paywall-trigger";
@@ -41,12 +42,14 @@ function pickTier(pick: Tier | null, buyable: readonly Tier[], trigger: typeof P
     return buyable.includes(preferred) ? preferred : (buyable[0] ?? null);
 }
 
-function pickPeriod(pick: Period | null, choices: readonly Plan[]): Period | null {
+function pickPeriod(pick: Period | null, choices: readonly Plan[], preferred: Period): Period | null {
     if (pick !== null && choices.some((choice) => choice.period === pick)) {
         return pick;
     }
-    return (choices.find((choice) => choice.period === "annual") ?? choices[0])?.period ?? null;
+    return (choices.find((choice) => choice.period === preferred) ?? choices[0])?.period ?? null;
 }
+
+const DEVICE_STORE = Platform.OS === "ios" ? "APP_STORE" : "PLAY_STORE";
 
 const subscriptionOf = (productId: string | null) => productId?.split(":")[0] ?? null;
 
@@ -78,14 +81,21 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const loaded = useAtomValue(paywallPlansAtom({ accountId: billingId, attempt }));
     const plans: Plans | null = AsyncResult.isSuccess(loaded) ? loaded.value : null;
     const failed = AsyncResult.isFailure(loaded);
-    const mode = paywallModeOf({ banking: term.banking, held: term.plan, isPro, plans });
+    const mode = paywallModeOf({
+        banking: term.banking,
+        held: term.plan,
+        isPro,
+        plans,
+        sameStore: term.store === DEVICE_STORE,
+    });
     const tiers = tiersOf(mode, plans);
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<Tier | null>(null);
     const tier = pickTier(tierPick, buyable, trigger);
     const choices = tier === null || plans === null ? [] : plans[tier];
     const [periodPick, setPeriodPick] = useState<Period | null>(null);
-    const period = pickPeriod(periodPick, choices);
+    // A switch keeps the billing period the subscriber chose; a new buyer starts on yearly.
+    const period = pickPeriod(periodPick, choices, mode === "upgrade" ? (term.plan?.period ?? "annual") : "annual");
     const plan = choices.find((choice) => choice.period === period) ?? null;
     const [failure, setFailure] = useState<TranslationKey | null>(null);
     const sale = useRef(purchaseProperties(null, trigger));

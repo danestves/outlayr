@@ -1,5 +1,5 @@
 import { decimalsFor } from "@outlayr/money/currency";
-import { planOfProduct } from "@outlayr/money/pro-catalog";
+import { OFFERS, planOfProduct } from "@outlayr/money/pro-catalog";
 import type { Period, Tier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
 import type { PurchasesPackage } from "react-native-purchases";
@@ -31,11 +31,16 @@ function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPacka
     return saved > 0 ? saved : null;
 }
 
+// Retired products still map to a plan for their owners, but only catalog offers are sold.
+const FOR_SALE: ReadonlySet<string> = new Set(
+    Object.values(OFFERS).flatMap(({ playProduct, storeProduct }) => [playProduct, storeProduct])
+);
+
 // Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
 export function readPlans(packages: readonly PurchasesPackage[]): Plans {
     const found = new Map<`${Tier}:${Period}`, PurchasesPackage>();
     for (const offer of packages) {
-        const held = planOfProduct(offer.product.identifier);
+        const held = FOR_SALE.has(offer.product.identifier) ? planOfProduct(offer.product.identifier) : null;
         if (held !== null && !found.has(`${held.tier}:${held.period}`)) {
             found.set(`${held.tier}:${held.period}`, offer);
         }

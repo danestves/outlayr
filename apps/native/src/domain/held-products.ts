@@ -12,6 +12,20 @@ interface ActiveTerm {
     readonly willRenew: boolean;
 }
 
+interface SubscriptionTerm {
+    readonly expiresDate: string | null;
+    readonly isActive: boolean;
+    readonly periodType: string;
+    readonly productIdentifier: string;
+    readonly willRenew: boolean;
+}
+
+interface Purchases {
+    readonly entitlements: { readonly active: Readonly<Record<string, ActiveTerm | undefined>> };
+    readonly nonSubscriptionTransactions: readonly { readonly productIdentifier: string }[];
+    readonly subscriptionsByProductIdentifier: Readonly<Record<string, SubscriptionTerm>>;
+}
+
 export interface HeldProduct {
     /** Null for a grant outside the catalog, such as a promotional Pro. */
     readonly plan: HeldPlan | null;
@@ -19,18 +33,40 @@ export interface HeldProduct {
     readonly status: ProStatus | null;
 }
 
+/** Play names a product `subscription:basePlan`; the entitlement carries the base plan separately. */
+export const productIdOf = (term: Pick<ActiveTerm, "productIdentifier" | "productPlanIdentifier">) =>
+    term.productPlanIdentifier ? `${term.productIdentifier}:${term.productPlanIdentifier}` : term.productIdentifier;
+
+const subscriptionOf = (productId: string) => productId.split(":")[0] ?? productId;
+
+// Entitlements name one product each, so a second active subscription would hide; the purchase records list it.
 // Pro + Banking is one product behind both entitlements, so it lists once.
-export function heldProducts(active: Readonly<Record<string, ActiveTerm | undefined>>): HeldProduct[] {
+export function heldProducts({
+    entitlements,
+    nonSubscriptionTransactions,
+    subscriptionsByProductIdentifier,
+}: Purchases): HeldProduct[] {
     const byProduct = new Map<string, HeldProduct>();
-    for (const term of [active.pro, active.banking]) {
-        if (term === undefined) {
-            continue;
+    const add = (productId: string, status: ProStatus | null) => {
+        const known = [...byProduct.keys()].some((held) => subscriptionOf(held) === subscriptionOf(productId));
+        if (!known) {
+            byProduct.set(productId, { plan: planOfProduct(productId), productId, status });
         }
-        const productId = term.productPlanIdentifier
-            ? `${term.productIdentifier}:${term.productPlanIdentifier}`
-            : term.productIdentifier;
-        if (!byProduct.has(productId)) {
-            byProduct.set(productId, { plan: planOfProduct(productId), productId, status: proStatusOf(term) });
+    };
+    for (const term of [entitlements.active.pro, entitlements.active.banking]) {
+        if (term !== undefined) {
+            add(productIdOf(term), proStatusOf(term));
+        }
+    }
+    for (const term of Object.values(subscriptionsByProductIdentifier)) {
+        if (term.isActive) {
+            const expirationDateMillis = term.expiresDate === null ? null : Date.parse(term.expiresDate);
+            add(term.productIdentifier, proStatusOf({ ...term, expirationDateMillis }));
+        }
+    }
+    for (const { productIdentifier } of nonSubscriptionTransactions) {
+        if (planOfProduct(productIdentifier)?.period === "lifetime") {
+            add(productIdentifier, { kind: "lifetime" });
         }
     }
     return [...byProduct.values()];
