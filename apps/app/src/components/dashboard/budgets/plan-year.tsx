@@ -5,11 +5,12 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { monthKey } from "@outlayr/money/year-plan";
 import type { YearProjection } from "@outlayr/money/year-plan";
+import { useLayoutMirror } from "@outlayr/shared/lifecycle";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
-import { useState, useId } from "react";
+import { useState, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -28,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { BudgetFlowsProvider } from "./budget-flows";
 import { useBudgetFlows } from "./flow-context";
 import { BADGE, Stepper } from "./parts";
-import { cellValueOf, shadeOf, shadeTint } from "./plan-heat";
+import { cellValueOf, isEmptyValue, shadeOf, shadeTint } from "./plan-heat";
 import { periodKeyOfMonth, useYearPlan } from "./plan-model";
 import type { PlanCategoryMeta, PlanGoalMeta, YearPlan } from "./plan-model";
 import { usePlanMonths, usePlanName } from "./plan-parts";
@@ -44,12 +45,29 @@ const COLUMN_GAP = 18;
 const HALF = 0.5;
 
 const LAYOUT: HeatLayout = { first: 208, minWidth: 1120, trailing: [96] };
+/** Under `sm` the label column gives its width back to the months rather than crowd them off. */
+const NARROW_FIRST = 132;
+const NARROW = "(width < 40rem)";
 
 const PINNED = "bg-card sticky left-0 z-10";
 const HEAD = "text-muted-foreground text-app-micro h-10 px-2 font-medium";
 const CELL = "h-9 px-2 align-middle";
 const NUM = "dash-figure text-app-label whitespace-nowrap text-right";
+const TRAILING = "pe-2";
+const CURRENT_EDGE = "border-x border-app-tint/30";
 const DASH = "-";
+
+function subscribeNarrow(onChange: () => void) {
+    const query = window.matchMedia(NARROW);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
+const narrowNow = () => window.matchMedia(NARROW).matches;
+
+function useNarrowLabels() {
+    return useSyncExternalStore(subscribeNarrow, narrowNow, () => false);
+}
 
 const barFill = (zero: boolean, short: boolean) => {
     if (zero) {
@@ -220,6 +238,7 @@ interface CellStyle {
 
 interface SectionRowProps {
     cell?: (index: number) => CellStyle;
+    current?: number;
     faded?: readonly boolean[];
     id: string;
     label: ReactNode;
@@ -230,7 +249,7 @@ interface SectionRowProps {
     values: readonly number[];
 }
 
-function SectionRow({ cell, faded, id, label, money, onToggle, open, total, values }: SectionRowProps) {
+function SectionRow({ cell, current, faded, id, label, money, onToggle, open, total, values }: SectionRowProps) {
     return (
         <tr className="border-border bg-card border-t font-semibold">
             <th className={cn(CELL, PINNED, "text-left")} scope="rowgroup">
@@ -260,21 +279,28 @@ function SectionRow({ cell, faded, id, label, money, onToggle, open, total, valu
                 const style = cell?.(index);
                 return (
                     <td
-                        className={cn(NUM, style?.tone, faded?.[index] && "text-muted-foreground")}
+                        className={cn(
+                            NUM,
+                            style?.tone,
+                            faded?.[index] && "text-muted-foreground",
+                            index === current && CURRENT_EDGE,
+                            isEmptyValue(value) && "text-muted-foreground/60"
+                        )}
                         key={index}
                         style={{ background: style?.background }}
                     >
-                        {money(value)}
+                        {isEmptyValue(value) ? DASH : money(value)}
                     </td>
                 );
             })}
-            <td className={NUM}>{money(total)}</td>
+            <td className={cn(NUM, TRAILING)}>{money(total)}</td>
         </tr>
     );
 }
 
 interface GridRowProps {
     color: string | null;
+    current?: number;
     faded?: readonly boolean[];
     label: string;
     limit?: number;
@@ -284,7 +310,7 @@ interface GridRowProps {
     cell?: (index: number) => CellStyle;
 }
 
-function GridRow({ cell, color, faded, label, limit, money, total, values }: GridRowProps) {
+function GridRow({ cell, color, current, faded, label, limit, money, total, values }: GridRowProps) {
     return (
         <tr className="border-border border-t">
             <th className={cn(CELL, PINNED, "text-left font-medium")} scope="row">
@@ -309,31 +335,32 @@ function GridRow({ cell, color, faded, label, limit, money, total, values }: Gri
                         className={cn(
                             NUM,
                             faded?.[index] && "text-muted-foreground",
+                            index === current && CURRENT_EDGE,
                             style?.tone,
-                            value === null && "text-muted-foreground/60"
+                            isEmptyValue(value) && "text-muted-foreground/60"
                         )}
                         key={index}
                         style={{ background: style?.background }}
                     >
-                        {value === null ? DASH : money(value)}
+                        {isEmptyValue(value) ? DASH : money(value)}
                     </td>
                 );
             })}
-            <td className={NUM}>{money(total)}</td>
+            <td className={cn(NUM, TRAILING)}>{money(total)}</td>
         </tr>
     );
 }
 
 /** The zero line and one growing bar a month, laid over the month columns of the grid below. */
-function LeftChart({ projection }: { projection: YearProjection }) {
+function LeftChart({ layout, projection }: { layout: HeatLayout; projection: YearProjection }) {
     const [ref, { width }] = useBox<HTMLDivElement>(CHART_UNMEASURED);
     const { ledger } = useDashboard();
     const { whole } = useWholeMoney(ledger.currency);
     const copy = useIntlayer("dashboard-budgets-plan");
     const names = usePlanMonths();
     const { months } = projection;
-    const gutter = LAYOUT.first;
-    const plot = Math.max(width - gutter - trailingWidthOf(LAYOUT), 0);
+    const gutter = layout.first;
+    const plot = Math.max(width - gutter - trailingWidthOf(layout), 0);
     const slot = plot / MONTHS;
     const bar = Math.min(Math.max(slot - COLUMN_GAP, 8), 26);
     const peak = Math.max(1, ...months.map((month) => month.left));
@@ -367,6 +394,12 @@ function LeftChart({ projection }: { projection: YearProjection }) {
                             const x = gutter + index * slot + (slot - bar) / 2;
                             const y = short ? ZERO_LINE : ZERO_LINE - height;
                             const fill = barFill(zero, short);
+                            let textY = y - 4;
+                            if (short) {
+                                textY = ZERO_LINE + height + 10;
+                            } else if (zero) {
+                                textY = ZERO_LINE - 6;
+                            }
                             return (
                                 <g key={month.key}>
                                     <rect
@@ -389,7 +422,7 @@ function LeftChart({ projection }: { projection: YearProjection }) {
                                         fill={barInk(short)}
                                         style={{ textAnchor: "middle" }}
                                         x={x + bar / 2}
-                                        y={short || zero ? ZERO_LINE - 6 : y - 4}
+                                        y={textY}
                                     >
                                         {whole(month.left)}
                                     </text>
@@ -403,8 +436,8 @@ function LeftChart({ projection }: { projection: YearProjection }) {
                         className="bg-card sticky left-0 z-10 flex flex-col px-2 py-2"
                         style={{ height: CHART_HEIGHT, width: gutter }}
                     >
-                        <p className="text-app-label leading-4.5 font-medium">{copy.chart.title}</p>
-                        <p className="dash-figure text-app-micro text-muted-foreground mt-0.5">
+                        <p className="text-app-label truncate leading-4.5 font-medium">{copy.chart.title}</p>
+                        <p className="dash-figure text-app-micro text-muted-foreground mt-0.5 truncate">
                             {copy.grid.leftTotal({ amount: whole(projection.unassigned) })}
                         </p>
                     </div>
@@ -452,6 +485,8 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
     const names = usePlanMonths();
     const { ledger } = useDashboard();
     const { whole } = useWholeMoney(ledger.currency);
+    const narrow = useNarrowLabels();
+    const layout: HeatLayout = { ...LAYOUT, first: narrow ? NARROW_FIRST : LAYOUT.first };
     const [collapsed, setCollapsed] = useState<readonly SectionKey[]>([]);
     const id = useId();
     const toggle = (section: SectionKey) =>
@@ -490,17 +525,33 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
         projectedNote = copy.grid.forecast({ month: names.short(firstAhead.key) });
     }
     const widths: readonly (number | string)[] = [
-        LAYOUT.first,
-        ...months.map(() => heatColumnWidth(LAYOUT, MONTHS)),
-        ...LAYOUT.trailing,
+        layout.first,
+        ...months.map(() => heatColumnWidth(layout, MONTHS)),
+        ...layout.trailing,
     ];
     const label = copy.grid.label({ year: plan.projection.year }).value;
+    const scroller = useRef<HTMLDivElement>(null);
+    const anchor = useRef<HTMLTableCellElement>(null);
+    const currentHead = useRef<HTMLTableCellElement>(null);
+    // On a phone the table opens on the running month, past the pinned label column.
+    useLayoutMirror([plan.projection.year, narrow], () => {
+        if (!narrow) {
+            return;
+        }
+        const node = scroller.current;
+        const target = currentHead.current;
+        const pinned = anchor.current;
+        if (!node || !target || !pinned) {
+            return;
+        }
+        node.scrollLeft = Math.max(target.offsetLeft - pinned.offsetWidth, 0);
+    });
     return (
-        <Frame className="mt-4 mb-5 min-w-0 flex-1">
-            <Frame.Panel className="flex-1 divide-y-0 p-0">
-                <div className="overflow-x-auto">
+        <Frame className="mt-4 mb-5 min-w-0">
+            <Frame.Panel className="divide-y-0 p-0">
+                <div className="overflow-x-auto" ref={scroller}>
                     <div style={{ minWidth: LAYOUT.minWidth }}>
-                        <LeftChart projection={plan.projection} />
+                        <LeftChart layout={layout} projection={plan.projection} />
                         <table
                             aria-label={label}
                             className="text-app-body w-full table-fixed border-collapse"
@@ -515,6 +566,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                 <tr>
                                     <th
                                         className={cn(PINNED, "text-app-label h-10 px-2 text-left font-semibold")}
+                                        ref={anchor}
                                         scope="col"
                                     >
                                         {plan.projection.year}
@@ -528,6 +580,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                                 month.status === "ahead" && "text-muted-foreground/70"
                                             )}
                                             key={month.key}
+                                            ref={month.status === "current" ? currentHead : undefined}
                                             scope="col"
                                         >
                                             <span className="flex h-full flex-col items-end justify-center leading-none">
@@ -548,13 +601,14 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                             </span>
                                         </th>
                                     ))}
-                                    <th className={cn(HEAD, "text-right")} scope="col">
+                                    <th className={cn(HEAD, "text-right", TRAILING)} scope="col">
                                         {copy.columns.year}
                                     </th>
                                 </tr>
                             </thead>
                             <tbody id={`${id}-in`}>
                                 <SectionRow
+                                    current={currentIndex}
                                     faded={ahead}
                                     id={`${id}-in`}
                                     label={copy.columns.in}
@@ -568,6 +622,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     ? inLines.map((line) => (
                                           <GridRow
                                               color={line.category.color}
+                                              current={currentIndex}
                                               faded={ahead}
                                               key={line.category.id}
                                               label={planName(line.category)}
@@ -581,6 +636,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                             <tbody id={`${id}-out`}>
                                 <SectionRow
                                     cell={outTotalCell}
+                                    current={currentIndex}
                                     faded={ahead}
                                     id={`${id}-out`}
                                     label={copy.columns.out}
@@ -595,6 +651,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                           <GridRow
                                               cell={outCell(line)}
                                               color={line.category.color}
+                                              current={currentIndex}
                                               faded={ahead}
                                               key={line.category.id}
                                               label={planName(line.category)}
@@ -608,6 +665,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                             </tbody>
                             <tbody id={`${id}-set-aside`}>
                                 <SectionRow
+                                    current={currentIndex}
                                     faded={ahead}
                                     id={`${id}-set-aside`}
                                     label={copy.columns.setAside}
@@ -621,6 +679,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     ? goals.map((line) => (
                                           <GridRow
                                               color={null}
+                                              current={currentIndex}
                                               faded={ahead}
                                               key={line.goal.id}
                                               label={line.goal.name}

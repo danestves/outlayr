@@ -46,9 +46,14 @@ export function cellValueOf(status: MonthStatus, entry: PlanCell | undefined): n
     }
 }
 
-/** Nothing to shade against without a plan, and a cell with no value is left alone. */
+/** A cell with nothing to read: no entry at all, or a month where nothing was logged. */
+export function isEmptyValue(value: number | null): value is null | 0 {
+    return value === null || value === 0;
+}
+
+/** Nothing to shade against without a plan, and an empty cell is left alone. */
 export function shadeOf(value: number | null, planned: number): Shade | null {
-    if (value === null || planned <= 0) {
+    if (isEmptyValue(value) || planned <= 0) {
         return null;
     }
     if (value <= planned) {

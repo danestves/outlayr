@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
     AHEAD_DIM,
     cellValueOf,
+    isEmptyValue,
     OVER_SHADE_CEIL,
     OVER_SHADE_FLOOR,
     shadeOf,
@@ -30,6 +31,10 @@ describe("shadeOf", () => {
         expect(shadeOf(200, 200)).toEqual({ strength: UNDER_SHADE, tone: "under" });
     });
 
+    it("leaves a month with nothing in it unshaded", () => {
+        expect(shadeOf(0, 200)).toBeNull();
+    });
+
     it("starts the spend tint at the first dollar over the plan", () => {
         expect(shadeOf(200.5, 200)).toEqual({ strength: OVER_SHADE_FLOOR, tone: "over" });
     });
@@ -43,6 +48,15 @@ describe("shadeOf", () => {
     it("stays neutral without a plan to shade against", () => {
         expect(shadeOf(120, 0)).toBeNull();
         expect(shadeOf(null, 200)).toBeNull();
+    });
+});
+
+describe("isEmptyValue", () => {
+    it("counts a month with nothing logged as empty, but not a real figure", () => {
+        expect(isEmptyValue(null)).toBe(true);
+        expect(isEmptyValue(0)).toBe(true);
+        expect(isEmptyValue(0.5)).toBe(false);
+        expect(isEmptyValue(-20)).toBe(false);
     });
 });
 
