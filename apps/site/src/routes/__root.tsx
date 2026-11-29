@@ -18,7 +18,6 @@ import { NotFound } from "@/components/not-found";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ENV } from "@/env";
-import { AGENT_SEARCH_META } from "@/lib/agent-search";
 import { startMotion } from "@/lib/motion";
 import { APP_ID, FOUNDER_ID, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
 import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
@@ -176,7 +175,6 @@ export const Route = createRootRoute({
                 { content: "summary_large_image", name: "twitter:card" },
                 { content: "@tryoutlayr", name: "twitter:site" },
                 { content: "app-id=6801652978", name: "apple-itunes-app" },
-                ...AGENT_SEARCH_META,
             ],
             scripts: [{ children: THEME_SCRIPT }, ldJson(siteGraph(locale))],
         };
