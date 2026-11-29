@@ -46,6 +46,8 @@ const DIALOG_SIZE = { failed: "sm", link: "md", result: "lg" } as const;
 const SAMPLE_GROUP = {
     accounts: [
         {
+            balance: null,
+            balances: false,
             filesInto: null,
             id: "sample",
             institution: "Bank",
