@@ -35,7 +35,7 @@ export default GroupSpec.make()
     .addFunction(
         FunctionSpec.publicAction({
             name: "openPortal",
-            args: () => ({}),
+            args: () => ({ flow: Schema.optional(Schema.Literal("upgrade")) }),
             returns: () => Schema.NullOr(Schema.String),
         })
     )

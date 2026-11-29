@@ -171,11 +171,35 @@ export const postReceipt = Effect.fn("Stripe.postReceipt")(function* postReceipt
     }
 });
 
-export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(customerId: string, siteUrl: string) {
-    const { url } = yield* stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
-        customer: customerId,
-        return_url: `${siteUrl}/settings/plan`,
-    });
+const activeSubscription = Effect.fn("Stripe.activeSubscription")(function* activeSubscription(customerId: string) {
+    const { data } = yield* stripeCall(
+        List(WithId),
+        `/subscriptions?status=active&limit=1&customer=${encodeURIComponent(customerId)}`
+    );
+    return data[0]?.id ?? null;
+});
+
+/** With `upgrade`, the portal opens on the plan switch for the active subscription, when there is one. */
+export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
+    customerId: string,
+    siteUrl: string,
+    upgrade = false
+) {
+    const session = (flow: Readonly<Record<string, string>>) =>
+        stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
+            customer: customerId,
+            return_url: `${siteUrl}/settings/plan`,
+            ...flow,
+        });
+    const subscription = upgrade ? yield* activeSubscription(customerId) : null;
+    if (subscription === null) {
+        return (yield* session({})).url;
+    }
+    // Stripe refuses the flow while the portal configuration has plan switching off; the plain portal still opens.
+    const { url } = yield* session({
+        "flow_data[subscription_update][subscription]": subscription,
+        "flow_data[type]": "subscription_update",
+    }).pipe(Effect.catchTags({ StripeError: () => session({}) }));
     return url;
 });
 

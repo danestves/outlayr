@@ -209,13 +209,13 @@ const openPortal = FunctionImpl.make(
     spec,
     "openPortal",
     Effect.fn("Billing.openPortal")(
-        function* openPortal() {
+        function* openPortal({ flow }) {
             const user = yield* billingUser();
             if (user === null || !(yield* withinLimit(user.id))) {
                 return null;
             }
             const customerId = yield* findCustomer(user.id);
-            return customerId === null ? null : yield* portalUrl(customerId, yield* siteUrl);
+            return customerId === null ? null : yield* portalUrl(customerId, yield* siteUrl, flow === "upgrade");
         },
         Effect.provide(outboundHttp),
         Effect.catchTags({
