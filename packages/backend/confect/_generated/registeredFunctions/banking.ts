@@ -32,6 +32,8 @@ export default {
 ["refreshAccount"]: RegisteredConvexFunction.register({ ...definitions["refreshAccount"], handler: forward(definitions["refreshAccount"].handler) }),
 ["lapsed"]: RegisteredConvexFunction.register({ ...definitions["lapsed"], handler: forward(definitions["lapsed"].handler) }),
 ["sweep"]: RegisteredConvexFunction.register({ ...definitions["sweep"], handler: forward(definitions["sweep"].handler) }),
+["linkedUsers"]: RegisteredConvexFunction.register({ ...definitions["linkedUsers"], handler: forward(definitions["linkedUsers"].handler) }),
+["remirrorLinked"]: RegisteredConvexFunction.register({ ...definitions["remirrorLinked"], handler: forward(definitions["remirrorLinked"].handler) }),
 ["institutionFor"]: RegisteredConvexFunction.register({ ...definitions["institutionFor"], handler: forward(definitions["institutionFor"].handler) }),
 ["countInstitutionUse"]: RegisteredConvexFunction.register({ ...definitions["countInstitutionUse"], handler: forward(definitions["countInstitutionUse"].handler) }),
 ["beginInstitutionSync"]: RegisteredConvexFunction.register({ ...definitions["beginInstitutionSync"], handler: forward(definitions["beginInstitutionSync"].handler) }),
