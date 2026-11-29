@@ -1,17 +1,7 @@
-import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
-import { Button } from "panelui-web/button";
 import { Kpi } from "panelui-web/kpi";
-import type { ComponentProps, ReactNode } from "react";
-
-import { Glyph } from "@/components/dashboard/accounts/glyph";
+import type { ReactNode } from "react";
 
 import { FIGURE } from "../parts";
-
-export const CELL_BASE = "px-3 first:ps-4 last:pe-4";
-export const CELL = `h-8.5 ${CELL_BASE}`;
-export const HEAD_BASE = "text-muted-foreground px-3 text-app-caption font-medium first:ps-4 last:pe-4";
-export const HEAD = `h-8 ${HEAD_BASE}`;
-export const NUM = `${FIGURE} text-right whitespace-nowrap`;
 
 export interface StripFigure {
     foot?: ReactNode;
@@ -64,42 +54,5 @@ export function Strip({ figures, sentence }: { figures: readonly StripFigure[]; 
                 </Kpi>
             ) : null}
         </Kpi.Group>
-    );
-}
-
-export function Table({ children, className = "", ...props }: ComponentProps<"table">) {
-    return (
-        <div className="overflow-x-auto">
-            <table
-                className={`[&_tbody]:border-border text-app-body w-full min-w-160 border-collapse [&_tbody]:border-t ${className}`}
-                {...props}
-            >
-                {children}
-            </table>
-        </div>
-    );
-}
-
-export function Row({ children, className = "", ...props }: ComponentProps<"tr">) {
-    return (
-        <tr className={`border-border border-t first:border-t-0 ${className}`} {...props}>
-            {children}
-        </tr>
-    );
-}
-
-/** The outline button a card carries to open the screen its figures belong to. */
-export function OpenButton({
-    children,
-    render,
-}: {
-    children: ReactNode;
-    render: ComponentProps<typeof Button>["render"];
-}) {
-    return (
-        <Button className="text-app-label h-8 gap-1.5 px-3" render={render} size="sm" variant="outline">
-            {children}
-            <Glyph icon={ArrowUpRight01Icon} size={16} />
-        </Button>
     );
 }

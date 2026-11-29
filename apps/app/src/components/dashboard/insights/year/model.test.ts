@@ -129,7 +129,17 @@ describe("yearOf", () => {
         const [july, august, september, october] = year.months.slice(-4);
         expect([july?.over, august?.over, september?.over, october?.over]).toEqual([false, true, false, false]);
         expect(year.under).toEqual([8, 10, 11]);
-        expect(year.over).toBe(1);
+    });
+
+    it("adds each month's categories up to the total row and counts the net apart from it", () => {
+        const { table } = year;
+        const sums = table.columns.map((_, index) =>
+            table.rows.reduce((all, row) => all + (row.values[index] ?? 0), 0)
+        );
+
+        expect(sums).toEqual(table.totals);
+        expect(table.nets).toEqual(year.months.map((month) => month.net));
+        expect(table.netTotal).toBe(-table.total);
     });
 
     it("keeps only what each month left under its limit, counting the month in progress", () => {
@@ -170,6 +180,32 @@ describe("yearOf", () => {
     it("skips months without budgets when none are in force", () => {
         const none = yearOf(prepareLedger(books(rows), NOW), { accounts: [] }, null, false);
         expect([none.keptHere, none.under]).toEqual([null, []]);
+    });
+});
+
+describe("the total row", () => {
+    it("takes each month's own spend, so a refund the category rows drop still counts", () => {
+        const base = books([
+            entry("rent", "2026-10-01T12:00:00Z", 1000, "rent"),
+            entry("misc", "2026-10-02T12:00:00Z", 300, "misc"),
+            entry("refund", "2026-10-03T12:00:00Z", -200, "refund"),
+        ]);
+        const model = yearOf(
+            prepareLedger(
+                {
+                    ...base,
+                    categories: [...base.categories, category("misc", "Misc"), category("refund", "Refund")],
+                },
+                NOW
+            ),
+            { accounts: [] },
+            null,
+            false
+        );
+        const [october] = model.months.slice(-1);
+
+        expect(model.table.totals.at(-1)).toBe(october?.spent);
+        expect(model.table.totals.at(-1)).toBe(1100);
     });
 });
 

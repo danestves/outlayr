@@ -9,91 +9,14 @@ import { cn } from "@/lib/utils";
 
 import type { useInsightsFormat } from "../format";
 import { Card, Pill } from "../parts";
-import type { Kept, YearCategory, YearChange, YearMonth } from "./model";
+import type { Kept, YearChange } from "./model";
 
-const PERCENT = 100;
 const LINE = "border-border flex h-11 items-center gap-2 border-t px-5 text-app-label font-medium first:border-t-0";
 const GOOD = "text-app-income";
 const POOR = "text-app-spend";
-const WHERE_ROWS = 6;
+const PERCENT = 100;
 
 type Fmt = ReturnType<typeof useInsightsFormat>;
-
-const percent = (value: number) => `${Math.round(value * PERCENT)}%`;
-
-interface WhereProps {
-    categories: readonly YearCategory[];
-    /** The calendar year the rows belong to; a rolling window has none, so its rows do not link. */
-    choice: string | null;
-    fmt: Fmt;
-    label: string;
-}
-
-export function WhereItWent({ categories, choice, fmt, label }: WhereProps) {
-    const copy = useIntlayer("dashboard-insights-year");
-    const categoryName = useCategoryName();
-    const top = categories[0]?.share ?? 0;
-    return (
-        <Card
-            action={<span className="dash-figure text-muted-foreground text-app-label font-normal">{label}</span>}
-            panelClassName="p-0"
-            title={copy.card.where}
-        >
-            {categories.slice(0, WHERE_ROWS).map((category) => {
-                const body = (
-                    <>
-                        <span className="text-app-label flex items-center font-medium">
-                            <span
-                                aria-hidden
-                                className="mr-2.25 size-2 shrink-0 rounded-xs"
-                                style={{ background: category.color }}
-                            />
-                            <span className="min-w-0 truncate">
-                                {categoryName({ id: category.id, name: category.label })}
-                            </span>
-                            <span className="dash-figure ml-auto font-normal">{fmt.whole(category.value)}</span>
-                            <span className="dash-figure text-muted-foreground text-app-caption ml-2.5 w-7.5 text-right font-normal">
-                                {percent(category.share)}
-                            </span>
-                        </span>
-                        <span
-                            aria-hidden
-                            className="mt-1.75 block h-1.5 overflow-hidden rounded-full"
-                            style={{ background: `color-mix(in oklab, ${category.color} 18%, transparent)` }}
-                        >
-                            <span
-                                className="block h-full rounded-full"
-                                style={{
-                                    background: category.color,
-                                    width: `${top > 0 ? (category.share / top) * PERCENT : 0}%`,
-                                }}
-                            />
-                        </span>
-                    </>
-                );
-                const row = "border-border flex h-14.25 flex-col justify-center border-t px-5 first:border-t-0";
-                return choice === null ? (
-                    <div className={row} key={category.id}>
-                        {body}
-                    </div>
-                ) : (
-                    <Link
-                        viewTransition={viewTransition("push-left")}
-                        className={cn(
-                            row,
-                            "hover:bg-foreground/[0.04] focus-visible:bg-foreground/[0.04] transition-colors duration-150 outline-none"
-                        )}
-                        key={category.id}
-                        search={(prev) => ({ accounts: prev.accounts, category: category.id, period: choice })}
-                        to="/insights/cash-flow"
-                    >
-                        {body}
-                    </Link>
-                );
-            })}
-        </Card>
-    );
-}
 
 interface KeptProps {
     choiceLabel: string | null;
@@ -294,62 +217,6 @@ export function BelowAverage({
                     </div>
                 );
             })}
-        </Card>
-    );
-}
-
-interface HighsProps {
-    average: number;
-    biggest: YearCategory | undefined;
-    fmt: Fmt;
-    highest: YearMonth | null;
-    judged: number;
-    lowest: YearMonth | null;
-    over: number;
-}
-
-export function HighsAndLows({ average, biggest, fmt, highest, judged, lowest, over }: HighsProps) {
-    const copy = useIntlayer("dashboard-insights-year");
-    const categoryName = useCategoryName();
-    const month = (value: YearMonth | null) =>
-        value === null ? null : (
-            <>
-                <small className="dash-figure text-muted-foreground text-app-caption mr-2">
-                    {fmt.month(value.key)}
-                </small>
-                {fmt.whole(value.spent)}
-            </>
-        );
-    const rows = [
-        { id: "highest", label: copy.highest, value: month(highest) },
-        { id: "lowest", label: copy.lowest, value: month(lowest) },
-        { id: "average", label: copy.monthAverage, value: fmt.whole(average) },
-        {
-            id: "over",
-            label: copy.monthsOver,
-            value: judged === 0 ? null : copy.ofTotal({ count: over, total: judged }).value,
-        },
-        {
-            id: "biggest",
-            label: copy.biggest,
-            value: biggest ? (
-                <>
-                    <small className="dash-figure text-muted-foreground text-app-caption mr-2">
-                        {categoryName({ id: biggest.id, name: biggest.label })}
-                    </small>
-                    {percent(biggest.share)}
-                </>
-            ) : null,
-        },
-    ];
-    return (
-        <Card panelClassName="p-0" title={copy.card.highs}>
-            {rows.map((row) => (
-                <div className={LINE} key={row.id}>
-                    {row.label}
-                    <span className="dash-figure ml-auto font-normal">{row.value ?? "-"}</span>
-                </div>
-            ))}
         </Card>
     );
 }

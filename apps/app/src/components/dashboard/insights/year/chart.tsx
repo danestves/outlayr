@@ -1,28 +1,17 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import type { KeyboardEvent } from "react";
-import { useIntlayer } from "react-intlayer";
-
-import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { viewTransition } from "@/lib/motion";
-import { cn } from "@/lib/utils";
-
-import { useInsightsFormat } from "../format";
+import { trailingWidthOf } from "../heat";
+import type { HeatLayout } from "../heat";
 import { useBox } from "../use-box";
 import type { YearMonth } from "./model";
 
-const HEIGHT = 352;
-const BOTTOM = 24;
-const LEFT = 34;
-const TOP = 8;
+const UNMEASURED = { height: 0, width: 1024 };
+const HEIGHT = 224;
+const TOP = 14;
 const TICKS = 3;
-const GAP_SHARE = 0.66;
-const LABEL_FIT = 22;
-const LABEL_DROP = 17;
-const TIP_WIDTH = 188;
-const TIP_HEIGHT = 96;
-const PAD = 20;
-const UNMEASURED = { height: 0, width: 768 };
+const GAP_SHARE = 0.62;
+const BAR_SHARE = 0.26;
+const DIM = 0.5;
+const LINE = 2;
+const DOT = 4;
 const NICE = [1, 1.5, 2, 3, 5, 10] as const;
 
 /** The smallest 1, 2 or 5 times a power of ten that three steps of it cover the tallest bar with some air. */
@@ -34,167 +23,130 @@ function stepFor(peak: number) {
 }
 
 interface Props {
-    average: number | null;
+    compact: (value: number) => string;
+    label: string;
+    layout: HeatLayout;
     months: readonly YearMonth[];
+    /** The colour the net line carries, so it matches the net row under the table. */
+    netColor: string;
+    selected: number;
 }
 
-/** One bar a month, tinted when the budgets were overrun. A bar opens its month; empty months stay outlines. */
-export function MonthChart({ average, months }: Props) {
-    const { ledger } = useDashboard();
-    const copy = useIntlayer("dashboard-insights-year");
-    const fmt = useInsightsFormat(ledger);
-    const navigate = useNavigate();
-    const [ref, box] = useBox(UNMEASURED);
-    const width = box.width - 2 * PAD;
-    const [lit, setLit] = useState<number | null>(null);
-    const peak = months.reduce((top, month) => Math.max(top, month.spent), 0);
-    const step = stepFor(peak);
-    const ceiling = step * TICKS;
-    const floor = HEIGHT - BOTTOM;
-    const y = (value: number) => floor - (value / ceiling) * (floor - TOP);
-    const gap = (width - LEFT) / months.length;
-    const barWidth = gap * GAP_SHARE;
-    const open = (month: YearMonth) =>
-        navigate({
-            search: (prev) => ({ accounts: prev.accounts, period: month.key }),
-            to: "/insights",
-            viewTransition: viewTransition("push-left"),
-        });
-    const move = (event: KeyboardEvent<SVGGElement>, month: YearMonth) => {
-        if (event.key === "Enter") {
-            open(month);
-            return;
-        }
-        const shift = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (shift === undefined) {
-            return;
-        }
-        event.preventDefault();
-        const bars = [...(event.currentTarget.parentElement?.querySelectorAll<SVGGElement>("[data-bar]") ?? [])];
-        bars[bars.indexOf(event.currentTarget) + shift]?.focus();
-    };
-    const tipped = lit === null ? undefined : months[lit];
-    const tipLeft = Math.min(Math.max(LEFT + (lit ?? 0) * gap + gap / 2 - TIP_WIDTH / 2, 0), width - TIP_WIDTH);
-    const tipTop = tipped ? Math.max(y(tipped.spent) - TIP_HEIGHT - 8, 0) : 0;
+/** Spent and income side by side, one month at a time, with the net drawn across their middles. */
+export function MonthChart({ compact, label, layout, months, netColor, selected }: Props) {
+    const [ref, { width }] = useBox(UNMEASURED);
+    const left = layout.first;
+    const plot = Math.max(width - left - trailingWidthOf(layout), 0);
+    const slot = months.length === 0 ? 0 : plot / months.length;
+    const bar = Math.min(slot * GAP_SHARE * BAR_SHARE, 18);
+    // A refund-only month spends below zero and nets above it, so the bounds take every series and both signs.
+    const drawn = months.flatMap((month) => (month.active ? [month.spent, month.income, month.net] : []));
+    const high = Math.max(0, ...drawn);
+    const low = Math.min(0, ...drawn);
+    const step = stepFor(high - low);
+    const ceiling = Math.ceil(high / step) * step;
+    const lowest = Math.floor(low / step) * step;
+    const span = ceiling - lowest || step;
+    const floor = HEIGHT - DOT;
+    const yOf = (value: number) => floor - ((value - lowest) / span) * (floor - TOP);
+    const zero = yOf(0);
+    const ticks = Array.from({ length: Math.round(span / step) + 1 }, (_, index) => lowest + index * step);
+    const points = months.flatMap((month, index) =>
+        month.active ? [`${left + index * slot + slot / 2} ${yOf(month.net)}`] : []
+    );
     return (
-        <div className="relative px-5 pb-4.5" ref={ref}>
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the bars inside are focusable, so it is a group. */}
-            <svg aria-label={copy.chartLabel.value} className="block" height={HEIGHT} role="group" width={width}>
-                {Array.from({ length: TICKS + 1 }, (_, index) => index * step).map((value) => (
-                    <g key={value}>
-                        <path d={`M${LEFT} ${y(value)}H${width}`} style={{ stroke: "var(--color-border)" }} />
-                        <text className="dash-figure fill-muted-foreground text-app-micro" x={0} y={y(value) + 4}>
-                            {value === 0 ? "0" : fmt.axis(value)}
-                        </text>
-                    </g>
-                ))}
-                {months.map((month, index) => {
-                    const x = LEFT + index * gap + (gap - barWidth) / 2;
-                    const top = y(month.spent);
-                    const centre = x + barWidth / 2;
-                    const over = month.over === true;
-                    const inside = floor - top >= LABEL_FIT;
-                    const label = fmt.month(month.key);
-                    if (!month.active) {
-                        return (
-                            <g key={month.key}>
-                                <rect
-                                    height={floor - y(step)}
-                                    rx={4}
-                                    style={{
-                                        fill: "var(--color-foreground)",
-                                        fillOpacity: 0.02,
-                                        stroke: "var(--color-app-strong)",
-                                    }}
-                                    strokeDasharray="3 4"
-                                    width={barWidth - 1}
-                                    x={x + 0.5}
-                                    y={y(step)}
+        <div className="relative w-full" ref={ref} style={{ height: HEIGHT }}>
+            {width > 0 ? (
+                <>
+                    <svg
+                        aria-label={label}
+                        className="absolute top-0 left-0 block"
+                        height={HEIGHT}
+                        role="img"
+                        width={width}
+                    >
+                        <rect
+                            fill="var(--color-app-hover)"
+                            height={HEIGHT - TOP}
+                            rx={6}
+                            width={slot}
+                            x={left + selected * slot}
+                            y={TOP}
+                        />
+                        {ticks.map((value) => (
+                            <g key={value}>
+                                <path
+                                    d={`M${left} ${yOf(value)}H${left + plot}`}
+                                    stroke="var(--color-border)"
+                                    strokeWidth={1}
                                 />
-                                <text
-                                    className="dash-figure fill-app-ghost text-app-micro"
-                                    style={{ textAnchor: "middle" }}
-                                    x={centre}
-                                    y={HEIGHT - 5}
-                                >
-                                    {label}
-                                </text>
                             </g>
-                        );
-                    }
-                    return (
-                        <g
-                            aria-label={`${label}, ${fmt.amount(month.spent)}`}
-                            className="cursor-pointer outline-none"
-                            data-bar
-                            key={month.key}
-                            onBlur={() => setLit(null)}
-                            onClick={() => open(month)}
-                            onFocus={() => setLit(index)}
-                            onKeyDown={(event) => move(event, month)}
-                            onPointerEnter={() => setLit(index)}
-                            onPointerLeave={() => setLit(null)}
-                            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an SVG group cannot be an anchor that opens by script.
-                            role="link"
-                            tabIndex={0}
-                        >
-                            <rect fill="transparent" height={floor} width={gap} x={x - (gap - barWidth) / 2} y={0} />
-                            <rect
-                                className={cn(
-                                    "transition-opacity duration-150",
-                                    over ? "fill-app-tint" : "fill-app-strong"
-                                )}
-                                height={Math.max(floor - top, 0)}
-                                opacity={lit !== null && lit !== index ? 0.55 : 1}
-                                rx={4}
-                                width={barWidth}
-                                x={x}
-                                y={top}
+                        ))}
+                        {months.map((month, index) => {
+                            if (!month.active) {
+                                return null;
+                            }
+                            const centre = left + index * slot + slot / 2;
+                            const spentX = centre - bar - 1;
+                            const incomeX = centre + 1;
+                            const lit = index === selected;
+                            return (
+                                <g key={month.key}>
+                                    <rect
+                                        fill="var(--color-app-strong)"
+                                        fillOpacity={lit ? 1 : DIM}
+                                        height={Math.max(Math.abs(zero - yOf(month.spent)), 1)}
+                                        rx={3}
+                                        width={bar}
+                                        x={spentX}
+                                        y={Math.min(zero, yOf(month.spent))}
+                                    />
+                                    <rect
+                                        fill="var(--color-app-income)"
+                                        fillOpacity={lit ? 1 : DIM}
+                                        height={Math.max(Math.abs(zero - yOf(month.income)), 1)}
+                                        rx={3}
+                                        width={bar}
+                                        x={incomeX}
+                                        y={Math.min(zero, yOf(month.income))}
+                                    />
+                                </g>
+                            );
+                        })}
+                        {points.length === 1 ? (
+                            <circle cx={points[0]?.split(" ")[0]} cy={points[0]?.split(" ")[1]} fill={netColor} r={3} />
+                        ) : null}
+                        {points.length > 1 ? (
+                            <path
+                                d={`M${points.join("L")}`}
+                                fill="none"
+                                stroke={netColor}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={LINE}
                             />
-                            <text
-                                className={cn("dash-figure text-app-micro", over ? "fill-black" : "fill-foreground")}
-                                style={{ textAnchor: "middle" }}
-                                x={centre}
-                                y={top + (inside ? LABEL_DROP : -6)}
+                        ) : null}
+                    </svg>
+                    {/*
+                        The table pins its category column, so the chart pins the same strip of gutter,
+                        keeping its bars over the month columns.
+                    */}
+                    <div
+                        aria-hidden
+                        className="bg-background sticky left-0 z-10"
+                        style={{ width: left, height: HEIGHT }}
+                    >
+                        {ticks.map((value) => (
+                            <span
+                                className="dash-figure text-muted-foreground text-app-micro absolute right-2.5"
+                                key={value}
+                                style={{ top: yOf(value) - 8 }}
                             >
-                                {fmt.axis(month.spent)}
-                            </text>
-                            <text
-                                className="dash-figure fill-muted-foreground text-app-micro"
-                                style={{ textAnchor: "middle" }}
-                                x={centre}
-                                y={HEIGHT - 5}
-                            >
-                                {label}
-                            </text>
-                        </g>
-                    );
-                })}
-                {average === null || average <= 0 ? null : (
-                    <path
-                        d={`M${LEFT} ${y(average)}H${width}`}
-                        pointerEvents="none"
-                        strokeDasharray="3 4"
-                        style={{ stroke: "var(--color-foreground)", strokeOpacity: 0.5 }}
-                    />
-                )}
-            </svg>
-            {tipped ? (
-                <div
-                    className="bg-popover border-border rounded-app-lg pointer-events-none absolute z-10 flex flex-col border px-3.5 py-3 shadow-lg"
-                    style={{ left: tipLeft + PAD, top: tipTop, width: TIP_WIDTH }}
-                >
-                    <span className="text-app-label font-medium">{fmt.longMonth(`${tipped.key}-15`)}</span>
-                    <span className="dash-figure text-app-heading mt-1 font-semibold">{fmt.amount(tipped.spent)}</span>
-                    {tipped.budget === null ? null : (
-                        <span className="text-muted-foreground text-app-label mt-1 flex justify-between leading-5">
-                            <span>{copy.tip.budget}</span>
-                            <span className={cn("dash-figure", tipped.over && "text-app-spend")}>
-                                {fmt.whole(tipped.budget.spent)} / {fmt.whole(tipped.budget.limit)}
+                                {value === 0 ? "0" : compact(value)}
                             </span>
-                        </span>
-                    )}
-                </div>
+                        ))}
+                    </div>
+                </>
             ) : null}
         </div>
     );

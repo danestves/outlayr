@@ -4,25 +4,46 @@ import { inScope, round, rowsBetween, total } from "../../../../lib/dashboard-se
 import type { Ledger, Scope } from "../../../../lib/dashboard-series-ledger";
 import { periodKeyOf, periodKindOf, periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
+import { OTHER_ID } from "../heat";
 
 const MONTHS = 12;
+const TABLE_ROWS = 8;
 export const MIN_MONTHS = 3;
 
 export interface YearMonth {
     active: boolean;
     /** Spent in the budgeted categories against what they were allowed, `null` when no budget stood that month. */
     budget: { limit: number; spent: number } | null;
+    income: number;
     key: string;
+    /** What came in minus what went out. */
+    net: number;
     over: boolean | null;
     spent: number;
 }
 
-export interface YearCategory {
-    color: string;
+interface YearTableRow {
+    /** The category's average month, over the months that have data. */
+    average: number;
+    color: string | null;
     id: string;
     label: string;
-    share: number;
-    value: number;
+    total: number;
+    values: number[];
+}
+
+export interface YearTable {
+    /** The month keys the columns stand for. */
+    columns: string[];
+    /** The average net of a month with data. */
+    netAverage: number;
+    netTotal: number;
+    nets: number[];
+    rows: YearTableRow[];
+    /** The average spend of a month with data. */
+    totalAverage: number;
+    total: number;
+    totals: number[];
 }
 
 export interface YearChange {
@@ -39,21 +60,17 @@ export interface Kept {
 }
 
 export interface YearModel {
-    average: number;
     below: YearChange[];
-    categories: YearCategory[];
     entries: number;
-    highest: YearMonth | null;
     /** The month `below` is measured in. */
     latest: string | null;
     keptHere: Kept | null;
     keptRecent: Kept | null;
-    lowest: YearMonth | null;
     months: YearMonth[];
     monthsLogged: number;
-    over: number;
     prior: { delta: number | null; spent: number } | null;
     spent: number;
+    table: YearTable;
     tooEarly: boolean;
     under: number[];
 }
@@ -81,16 +98,17 @@ function monthOf(ledger: Ledger, scope: Scope, key: string, budgeted: boolean, f
     const period = periodOf(key, ledger.firstDayOfMonth);
     const active = period.from <= ledger.today && period.to >= firstDay;
     if (!active) {
-        return { active, budget: null, key, over: null, spent: 0 };
+        return { active, budget: null, income: 0, key, net: 0, over: null, spent: 0 };
     }
     const last = ledger.today < period.to ? ledger.today : period.to;
+    const income = total(ledger, rowsBetween(ledger, scope, period.from, last, true));
     const spent = total(ledger, rowsBetween(ledger, scope, period.from, last, false));
     // A parent's budget already counts what its children spent, so a child under a budgeted parent is left out.
     const monthly = budgeted ? monthlyBudgets(ledger, period) : [];
     const ids = new Set(monthly.map(([id]) => id));
     const standings = monthly.filter(([id]) => !ids.has(parents.get(id) ?? "")).map(([, standing]) => standing);
     if (standings.length === 0) {
-        return { active, budget: null, key, over: null, spent };
+        return { active, budget: null, income, key, net: round(ledger, income - spent), over: null, spent };
     }
     const limit = round(
         ledger,
@@ -100,7 +118,15 @@ function monthOf(ledger: Ledger, scope: Scope, key: string, budgeted: boolean, f
         ledger,
         standings.reduce((sum, each) => sum + each.spent, 0)
     );
-    return { active, budget: { limit, spent: inBudgets }, key, over: inBudgets > limit, spent };
+    return {
+        active,
+        budget: { limit, spent: inBudgets },
+        income,
+        key,
+        net: round(ledger, income - spent),
+        over: inBudgets > limit,
+        spent,
+    };
 }
 
 function keptOf(ledger: Ledger, months: readonly YearMonth[]): Kept | null {
@@ -153,6 +179,73 @@ function belowOf(ledger: Ledger, scope: Scope, spans: readonly YearMonth[]): Yea
         .toSorted((a, b) => a.delta - b.delta);
 }
 
+const sumValues = (values: readonly number[]) => values.reduce((all, value) => all + value, 0);
+
+function tableRowOf(
+    ledger: Ledger,
+    id: string,
+    color: string | null,
+    label: string,
+    values: number[],
+    active: number
+): YearTableRow {
+    const rowTotal = round(ledger, sumValues(values));
+    return {
+        average: active === 0 ? 0 : round(ledger, rowTotal / active),
+        color,
+        id,
+        label,
+        total: rowTotal,
+        values,
+    };
+}
+
+/** The categories against the months, the biggest named and the rest folded into one row. */
+function tableOf(ledger: Ledger, scope: Scope, keys: readonly string[], months: readonly YearMonth[]): YearTable {
+    const byCategory = new Map<string, { color: string; label: string; values: number[] }>();
+    for (const [index, key] of keys.entries()) {
+        for (const category of categorySpend(ledger, periodOf(key, ledger.firstDayOfMonth), scope)) {
+            const row = byCategory.get(category.id) ?? {
+                color: category.color,
+                label: category.label,
+                values: keys.map(() => 0),
+            };
+            row.values[index] = round(ledger, (row.values[index] ?? 0) + category.value);
+            byCategory.set(category.id, row);
+        }
+    }
+    // The total row reads the same month spends the chart draws, so the bars, the total and the average agree.
+    const totals = months.map((month) => month.spent);
+    const active = months.filter((month) => month.active).length;
+    const ranked = [...byCategory].toSorted((a, b) => sumValues(b[1].values) - sumValues(a[1].values));
+    const rows = ranked
+        .slice(0, TABLE_ROWS)
+        .map(([id, row]) => tableRowOf(ledger, id, row.color, row.label, row.values, active));
+    if (ranked.length > TABLE_ROWS) {
+        const rest = ranked.slice(TABLE_ROWS);
+        const values = keys.map((_, index) =>
+            round(
+                ledger,
+                rest.reduce((all, [, row]) => all + (row.values[index] ?? 0), 0)
+            )
+        );
+        rows.push(tableRowOf(ledger, OTHER_ID, null, "", values, active));
+    }
+    const nets = months.map((month) => month.net);
+    const netTotal = round(ledger, sumValues(nets));
+    const spentTotal = round(ledger, sumValues(totals));
+    return {
+        columns: [...keys],
+        netAverage: active === 0 ? 0 : round(ledger, netTotal / active),
+        netTotal,
+        nets,
+        rows,
+        total: spentTotal,
+        totalAverage: active === 0 ? 0 : round(ledger, spentTotal / active),
+        totals,
+    };
+}
+
 /** A year of months: spend, what stayed under the budgets, and the latest month against the average. */
 export function yearOf(ledger: Ledger, scope: Scope, choice: string | null, budgeted: boolean): YearModel {
     const firstDay = firstDayOf(ledger, scope);
@@ -166,29 +259,22 @@ export function yearOf(ledger: Ledger, scope: Scope, choice: string | null, budg
     const hasPrior = priorMonths.some((month) => month.active);
     const spent = sumOf(ledger, months);
     const priorSpent = sumOf(ledger, priorMonths);
-    const categories = categorySpend(ledger, span, scope);
-    const counted = logged.filter((month) => month.budget !== null);
     const closed = logged.filter((month) => periodOf(month.key, ledger.firstDayOfMonth).to <= ledger.today);
     const spans = closed.length > 0 ? closed : logged;
     const recent = choice === null ? months : monthsFor(monthKeysOf(null, ledger));
-    const ranked = spans.toSorted((a, b) => b.spent - a.spent);
     return {
-        average: spans.length === 0 ? 0 : round(ledger, sumOf(ledger, spans) / spans.length),
         below: belowOf(ledger, scope, spans),
-        categories,
         entries: ledger.rows.filter(inScope(scope)).filter((row) => row.day >= span.from && row.day <= span.to).length,
-        highest: ranked[0] ?? null,
         keptHere: keptOf(ledger, months),
         keptRecent: keptOf(ledger, recent),
         latest: spans.at(-1)?.key ?? null,
-        lowest: ranked.at(-1) ?? null,
         months,
         monthsLogged: logged.length,
-        over: counted.filter((month) => month.over).length,
         prior: hasPrior
             ? { delta: priorSpent > 0 ? (spent - priorSpent) / priorSpent : null, spent: priorSpent }
             : null,
         spent,
+        table: tableOf(ledger, scope, keys, months),
         tooEarly: logged.length < MIN_MONTHS,
         under: months.flatMap((month, index) => (month.over === false ? [index] : [])),
     };
