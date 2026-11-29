@@ -6,7 +6,7 @@ import { prepareLedger } from "@/lib/dashboard-series-ledger";
 import { periodOf } from "@/lib/dashboard-series-period";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
-import { budgetDetail, budgetsOverview, limitPreview } from "./model";
+import { budgetDetail, budgetsOverview, limitPreview, linePace } from "./model";
 
 const NOW = Date.parse("2026-11-10T15:00:00Z");
 
@@ -176,5 +176,28 @@ describe("limitPreview", () => {
     it("gives no verdict over windows that spent nothing", () => {
         const yearly = limitPreview(ledger, "food", { amount: 120, startDay: null, type: BUDGET_TYPE.year });
         expect(yearly).toMatchObject({ closed: 4, over: null });
+    });
+});
+
+describe("linePace", () => {
+    it("projects a monthly window past its limit and names the day it runs out", () => {
+        const pace = linePace({ effectiveLimit: 600, from: "2026-11-01", spent: 250, to: "2026-11-30" }, "2026-11-10");
+        expect(pace).toStrictEqual({ even: 200, projected: 750, runOut: "2026-11-25" });
+    });
+
+    it("paces a week on its own seven days", () => {
+        const pace = linePace({ effectiveLimit: 140, from: "2026-11-08", spent: 90, to: "2026-11-14" }, "2026-11-10");
+        expect(pace).toStrictEqual({ even: 60, projected: 210, runOut: "2026-11-12" });
+    });
+
+    it("reads nothing outside the line's own window", () => {
+        expect(
+            linePace({ effectiveLimit: 600, from: "2026-11-01", spent: 700, to: "2026-11-30" }, "2026-12-02")
+        ).toStrictEqual({ even: null, projected: null, runOut: null });
+    });
+
+    it("gives no run-out day to a window already past its limit", () => {
+        const pace = linePace({ effectiveLimit: 600, from: "2026-11-01", spent: 700, to: "2026-11-30" }, "2026-11-10");
+        expect(pace.runOut).toBeNull();
     });
 });

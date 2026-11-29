@@ -27,7 +27,7 @@ function Screen() {
     return DETAIL.test(path) && first?.categoryId ? (
         <BudgetDetailScreen categoryId={first.categoryId} />
     ) : (
-        <BudgetsScreen />
+        <BudgetsScreen search={{}} setSearch={() => undefined} />
     );
 }
 

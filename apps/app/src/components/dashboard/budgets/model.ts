@@ -28,10 +28,38 @@ export const phaseOf = (ledger: Pick<Ledger, "today">, from: string, to: string)
     return from > ledger.today ? "ahead" : "current";
 };
 
+export interface LinePace {
+    /** What an even spend would have used through today; null outside the line's running window. */
+    even: number | null;
+    /** Where the window ends at today's rate; null outside the line's running window. */
+    projected: number | null;
+    /** The day a linear pace crosses the limit, while the window is still under it. */
+    runOut: string | null;
+}
+
+/** A line's own window paced on its own, so a weekly or a daily limit reads like a monthly one. */
+export function linePace(
+    standing: Pick<CategoryBudget, "effectiveLimit" | "from" | "spent" | "to">,
+    today: string
+): LinePace {
+    if (today < standing.from || today > standing.to) {
+        return { even: null, projected: null, runOut: null };
+    }
+    const { effectiveLimit: limit, from, spent, to } = standing;
+    const days = daysBetween(from, to) + 1;
+    const elapsed = daysBetween(from, today) + 1;
+    const perDay = spent / elapsed;
+    const projected = perDay * days;
+    const runOut = perDay > 0 && spent <= limit && projected > limit ? addDays(from, Math.floor(limit / perDay)) : null;
+    return { even: (limit * elapsed) / days, projected, runOut };
+}
+
 export interface BudgetLine {
     budget: Budget | MainBudget;
     /** Null for the overall limit. */
     categoryId: string | null;
+    /** Effective limit less the limit, which is what carry-over added or took away. */
+    carry: number;
     color: string;
     /** The category's own name, which a custom budget name stands in for. */
     categoryName: string;
@@ -39,6 +67,7 @@ export interface BudgetLine {
     /** Spent per month across `sparkMonths`, oldest first. */
     history: readonly number[];
     id: string;
+    pace: LinePace;
     standing: CategoryBudget;
     status: LineStatus;
     table: "budgets" | "mainBudget";
@@ -147,6 +176,16 @@ function statusOf(phase: Phase, standing: CategoryBudget): LineStatus {
     return phase === "closed" ? "held" : "onTrack";
 }
 
+/** How close a limit is to breaking, which orders the table: a running window by where it is heading. */
+function riskOf(line: BudgetLine, phase: Phase) {
+    const limit = line.standing.effectiveLimit;
+    if (limit <= 0) {
+        return 0;
+    }
+    const spent = phase === "current" ? (line.pace.projected ?? line.standing.spent) : line.standing.spent;
+    return spent / limit;
+}
+
 function lineOf(
     ledger: Ledger,
     budget: Budget | MainBudget,
@@ -158,12 +197,14 @@ function lineOf(
     const target = categoryId === null ? null : ledger.budgetTargets.get(categoryId);
     return {
         budget,
+        carry: round(ledger, standing.effectiveLimit - standing.limit),
         categoryId,
         categoryName: target?.name ?? "",
         color: target?.color ?? "var(--color-app-muted)",
         customName: budget.name?.trim() || null,
         history: monthTotals(ledger, categoryId, sparkMonths),
         id: budget.localId,
+        pace: linePace(standing, ledger.today),
         standing,
         status: statusOf(phaseOf(ledger, standing.from, standing.to), standing),
         table: categoryId === null ? "mainBudget" : "budgets",
@@ -250,6 +291,10 @@ export function budgetsOverview(ledger: Ledger, period: Period): BudgetsOverview
         }
     }
     lines.sort((a, b) => b.standing.spent - a.standing.spent || b.standing.effectiveLimit - a.standing.effectiveLimit);
+    // Ties keep the order above: a stable sort by how close each limit is to breaking.
+    if (phase !== "ahead") {
+        lines.sort((a, b) => riskOf(b, phase) - riskOf(a, phase));
+    }
     const main = liveMainBudget(ledger);
     const overall = main ? lineOf(ledger, main, null, asOf, sparkMonths) : null;
     const through = lastDay(ledger, period);
@@ -365,7 +410,7 @@ function windowsBack(ledger: Ledger, budget: StoredBudget, categoryId: string | 
     return windows;
 }
 
-function monthsBack(ledger: Ledger, categoryId: string, key: string) {
+function monthsBack(ledger: Ledger, categoryId: string | null, key: string) {
     return Array.from({ length: LOOKBACK + 1 }, (_, index) => {
         const month = periodOf(shiftPeriodKey(key, index - LOOKBACK), ledger.firstDayOfMonth);
         return {
@@ -376,6 +421,11 @@ function monthsBack(ledger: Ledger, categoryId: string, key: string) {
             to: month.to,
         } satisfies BudgetWindowSpend;
     });
+}
+
+/** The lookback months ending at the one being read, for the overall limit's own bars. */
+export function monthHistory(ledger: Ledger, period: Period) {
+    return monthsBack(ledger, null, period.key);
 }
 
 export interface BudgetDetail {

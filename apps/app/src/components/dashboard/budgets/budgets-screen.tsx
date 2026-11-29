@@ -8,13 +8,15 @@ import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
+import { useOnMount } from "@outlayr/shared/lifecycle";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
-import { useMemo } from "react";
+import { Tabs } from "panelui-web/tabs";
+import { Fragment, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -28,20 +30,19 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 
+import { useDocked } from "../insights/use-wide";
+import { cadenceOf } from "./budget-dialogs";
 import { BudgetFlowsProvider } from "./budget-flows";
+import { BudgetPanel } from "./dock";
 import { useBudgetFlows } from "./flow-context";
 import { budgetsOverview, topSpenders } from "./model";
-import type { BudgetLine, BudgetsOverview, OpenLine, Pace } from "./model";
+import type { BudgetLine, BudgetsOverview, OpenLine } from "./model";
 import {
     BADGE,
     BudgetMenu,
     CardHead,
-    ChartLegend,
-    Diamond,
     Dot,
     MonthStepper,
-    PaceChart,
-    PaceGauge,
     StatusBadge,
     TINT,
     UsedBar,
@@ -50,6 +51,8 @@ import {
     useMoney,
     useMonthNames,
 } from "./parts";
+import { BUDGET_TABS, OVERALL, openId, openRowOf, rowFor, rowOf, tabOf } from "./search";
+import type { BudgetRow, BudgetTab, BudgetsSearch, LimitRow, SetBudgetsSearch } from "./search";
 
 const PERCENT = 100;
 const SPARK_WIDTH = 72;
@@ -57,12 +60,44 @@ const SPARK_HEIGHT = 22;
 
 const percent = (ratio: number) => `${Math.round(ratio * PERCENT)}%`;
 
+const ROW = "relative hover:bg-app-hover aria-selected:bg-app-tint/10";
+
+const EDGE =
+    "aria-selected:before:absolute aria-selected:before:inset-y-0 aria-selected:before:start-0 aria-selected:before:w-0.5 aria-selected:before:bg-app-tint aria-selected:before:content-['']";
+
+const NAME =
+    "flex w-full min-w-0 items-center gap-2.25 text-start text-app-body font-medium outline-none after:absolute after:inset-0 focus-visible:underline";
+
+const PLAIN_NAME = "flex min-w-0 items-center gap-2.25 text-app-body font-medium";
+
+const FIGURE = "dash-figure text-app-label!";
+
 /** What the KPIs and the pace read: the overall limit when there is one, otherwise the category limits together. */
 function headline(model: BudgetsOverview) {
     const { overall, totals } = model;
     return overall
         ? { limit: overall.standing.effectiveLimit, spent: overall.standing.spent }
         : { limit: totals.limits, spent: totals.spent };
+}
+
+/** The rows each tab draws, so the table and the panel step through the same order. */
+function tabRows(model: BudgetsOverview): Record<BudgetTab, readonly BudgetRow[]> {
+    const limits: readonly LimitRow[] = [...(model.overall ? [rowOf(model.overall)] : []), ...model.lines.map(rowOf)];
+    const open = model.open.map(openRowOf);
+    return {
+        budgets: [...limits, ...open],
+        open,
+        over: limits.filter((row) => row.line.status === "over"),
+    };
+}
+
+/** The rows already on the first paint must not animate; only rows that arrive later do. */
+function useRowsEnter() {
+    const [entered, setEntered] = useState(false);
+    useOnMount(() => {
+        setEntered(true);
+    });
+    return entered ? { "data-rows-enter": "" } : {};
 }
 
 function NewBudgetMenu() {
@@ -195,86 +230,6 @@ function Kpis({ model }: { model: BudgetsOverview }) {
     );
 }
 
-function PaceCard({ model, pace }: { model: BudgetsOverview; pace: Pace }) {
-    const { ledger } = useDashboard();
-    const copy = useIntlayer("dashboard-budgets").pace;
-    const { whole } = useWholeMoney(ledger.currency);
-    const date = useDateFormat();
-    const { limit, spent } = pace;
-    const over = spent > limit;
-    const running = model.phase === "current" && pace.even !== null && !over;
-    const marker = running ? (pace.even ?? limit) : limit;
-    let footer: ReactNode = copy.held({ amount: whole(limit - spent) });
-    if (over && pace.runOut) {
-        const facts = { count: pace.runOut.daysEarly, date: date.day(pace.runOut.day) };
-        footer = copy.ranOutLast(facts);
-        if (pace.runOut.daysEarly > 0) {
-            footer = pace.runOut.daysEarly === 1 ? copy.ranOutOne(facts) : copy.ranOut(facts);
-        }
-    } else if (running) {
-        footer =
-            pace.daysLeft === 1
-                ? copy.forDayLeft({ amount: whole(limit - spent) })
-                : copy.forDaysLeft({ amount: whole(limit - spent), count: pace.daysLeft });
-    }
-    return (
-        <Frame className="min-w-0">
-            <CardHead
-                aside={
-                    <Badge className={BADGE} dot variant={over ? "destructive" : "success"}>
-                        {over
-                            ? copy.over({ amount: whole(spent - limit) })
-                            : copy.left({ amount: whole(limit - spent) })}
-                    </Badge>
-                }
-                title={copy.title}
-            />
-            <Frame.Panel className="flex-1 px-4 pt-4">
-                <PaceGauge
-                    currency={ledger.currency}
-                    label={copy.title.value}
-                    limit={limit}
-                    marker={marker}
-                    spent={spent}
-                />
-                <div className="dash-figure text-muted-foreground text-app-label mt-2 flex items-baseline justify-between">
-                    <span>{whole(0)}</span>
-                    <span>{whole(Math.max(spent, limit))}</span>
-                </div>
-                <div className="text-app-body mt-2.5 flex items-baseline justify-between">
-                    <span className="text-muted-foreground text-app-label flex items-center gap-2">
-                        <Diamond />
-                        {running ? copy.evenToday : copy.limit}
-                    </span>
-                    <span className="dash-figure">{whole(marker)}</span>
-                </div>
-            </Frame.Panel>
-            <Frame.Footer className="text-muted-foreground text-app-label!">{footer}</Frame.Footer>
-        </Frame>
-    );
-}
-
-function ChartCard({ model, pace }: { model: BudgetsOverview; pace: Pace }) {
-    const { ledger } = useDashboard();
-    const copy = useIntlayer("dashboard-budgets").pace;
-    return (
-        <Frame className="min-w-0">
-            <CardHead aside={<ChartLegend />} title={copy.chart} />
-            <Frame.Panel className="flex-1 px-4 pt-4 pb-3">
-                <PaceChart
-                    currency={ledger.currency}
-                    daily={pace.daily}
-                    from={model.period.from}
-                    height={222}
-                    label={copy.chart.value}
-                    limit={pace.limit}
-                    total={model.period.days}
-                />
-            </Frame.Panel>
-        </Frame>
-    );
-}
-
 function Spark({ color, values }: { color: string; values: readonly number[] }) {
     if (values.length < 2) {
         return null;
@@ -295,49 +250,106 @@ function Spark({ color, values }: { color: string; values: readonly number[] }) 
     );
 }
 
-const NAME = "flex min-w-0 items-center gap-2.25 text-app-body font-medium";
-const FIGURE = "dash-figure text-app-label!";
-
-function CategoryName({ categoryId, color, name }: { categoryId: string | null; color: string; name: ReactNode }) {
-    if (categoryId === null) {
-        return (
-            <span className={NAME}>
-                <Dot color={color} />
-                <span className="truncate">{name}</span>
-            </span>
-        );
+/** The muted second line of a row: how often the limit renews, or where the month is heading. */
+function LineNote({ line }: { line: BudgetLine }) {
+    const copy = useIntlayer("dashboard-budgets");
+    const { ledger } = useDashboard();
+    const money = useMoney();
+    const date = useDateFormat();
+    if (line.pace.runOut !== null) {
+        return <span className="text-app-warn">{copy.budgetLine.runsOut({ date: date.day(line.pace.runOut) })}</span>;
+    }
+    if (line.status === "notStarted") {
+        return <>{copy.budgetLine.starts({ date: date.day(line.standing.from) })}</>;
     }
     return (
-        <Link
-            className={`${NAME} hover:underline`}
-            params={{ categoryId }}
-            search={(prev) => prev}
-            to="/budgets/$categoryId"
-            viewTransition={viewTransition("push-left")}
-        >
-            <Dot color={color} />
-            <span className="truncate">{name}</span>
-        </Link>
+        <>
+            {copy.budgetLine.cadence[cadenceOf(line.budget.type)]}
+            {line.budget.rollover && line.carry !== 0 ? (
+                <>
+                    {", "}
+                    {copy.budgetLine.carry({ amount: money(line.carry, ledger.currency, "always") })}
+                </>
+            ) : null}
+        </>
     );
 }
 
-function LineRow({ line, model }: { line: BudgetLine; model: BudgetsOverview }) {
+function RowName({
+    color,
+    id,
+    name,
+    note,
+    onOpen,
+    selected,
+}: {
+    color: string;
+    id: string;
+    name: string;
+    note?: ReactNode;
+    onOpen: () => void;
+    selected: boolean;
+}) {
+    return (
+        <button
+            aria-current={selected ? "true" : undefined}
+            className={NAME}
+            data-recurring-opener={id}
+            onClick={onOpen}
+            type="button"
+        >
+            <Dot color={color} />
+            <span className="min-w-0">
+                <b className="block truncate font-medium">{name}</b>
+                {note === undefined ? null : (
+                    <small className="text-muted-foreground text-app-caption block truncate">{note}</small>
+                )}
+            </span>
+        </button>
+    );
+}
+
+function LineRow({
+    line,
+    model,
+    onOpen,
+    selected,
+}: {
+    line: BudgetLine;
+    model: BudgetsOverview;
+    onOpen: () => void;
+    selected: boolean;
+}) {
     const copy = useIntlayer("dashboard-budgets");
     const money = useMoney();
     const categoryName = useCategoryName();
     const { standing } = line;
     const ahead = model.phase === "ahead";
-    let name: ReactNode = line.customName ?? copy.allSpending;
-    if (line.categoryId !== null) {
-        name = line.customName ?? categoryName({ id: line.categoryId, name: line.categoryName });
-    }
+    const name =
+        line.customName ??
+        (line.categoryId === null
+            ? copy.allSpending.value
+            : categoryName({ id: line.categoryId, name: line.categoryName }));
     return (
-        <Table.Row>
+        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
             <Table.Cell className="max-w-60">
-                <CategoryName categoryId={line.categoryId} color={line.color} name={name} />
+                <RowName
+                    color={line.color}
+                    id={line.categoryId === null ? OVERALL : line.id}
+                    name={name}
+                    note={<LineNote line={line} />}
+                    onOpen={onOpen}
+                    selected={selected}
+                />
             </Table.Cell>
             <Table.Cell className={ahead ? "w-82.5" : "w-57.5"}>
-                <UsedBar color={line.color} limit={standing.effectiveLimit} spent={standing.spent} />
+                <UsedBar
+                    color={line.color}
+                    even={line.pace.even}
+                    limit={standing.effectiveLimit}
+                    projected={line.pace.projected}
+                    spent={standing.spent}
+                />
             </Table.Cell>
             <Table.Cell className={FIGURE}>{money(standing.spent)}</Table.Cell>
             <Table.Cell className={`${FIGURE} text-muted-foreground`}>{money(standing.effectiveLimit)}</Table.Cell>
@@ -352,7 +364,7 @@ function LineRow({ line, model }: { line: BudgetLine; model: BudgetsOverview }) 
             <Table.Cell>
                 <StatusBadge amount={money(standing.spent - standing.effectiveLimit)} status={line.status} />
             </Table.Cell>
-            <Table.Cell className="w-10 text-end">
+            <Table.Cell className="relative z-10 w-10 text-end">
                 <BudgetMenu line={line} />
             </Table.Cell>
         </Table.Row>
@@ -411,17 +423,29 @@ function OpenMenu({ line }: { line: OpenLine }) {
     );
 }
 
-function OpenRow({ line, model }: { line: OpenLine; model: BudgetsOverview }) {
+function OpenRow({
+    line,
+    model,
+    onOpen,
+    selected,
+}: {
+    line: OpenLine;
+    model: BudgetsOverview;
+    onOpen: () => void;
+    selected: boolean;
+}) {
     const copy = useIntlayer("dashboard-budgets");
     const money = useMoney();
     const categoryName = useCategoryName();
     return (
-        <Table.Row>
+        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
             <Table.Cell className="max-w-60">
-                <CategoryName
-                    categoryId={line.categoryId}
+                <RowName
                     color={line.color}
+                    id={openId(line.categoryId)}
                     name={categoryName({ id: line.categoryId, name: line.name })}
+                    onOpen={onOpen}
+                    selected={selected}
                 />
             </Table.Cell>
             <Table.Cell>
@@ -442,9 +466,25 @@ function OpenRow({ line, model }: { line: OpenLine; model: BudgetsOverview }) {
             <Table.Cell>
                 <StatusBadge amount="" status="noLimit" />
             </Table.Cell>
-            <Table.Cell className="w-10 text-end">
+            <Table.Cell className="relative z-10 w-10 text-end">
                 <OpenMenu line={line} />
             </Table.Cell>
+        </Table.Row>
+    );
+}
+
+function GroupRow({ count, span, total }: { count: number; span: number; total: string }) {
+    const { footer } = useIntlayer("dashboard-budgets");
+    return (
+        <Table.Row className="bg-muted/40 hover:bg-muted/40">
+            <Table.Cell className="text-app-label overflow-visible font-medium" colSpan={span}>
+                <span className="flex items-center gap-2 whitespace-nowrap">
+                    {footer.noLimit}
+                    <span className="dash-figure text-muted-foreground font-normal">{count}</span>
+                    <span className="dash-figure text-muted-foreground ms-auto">{total}</span>
+                </span>
+            </Table.Cell>
+            <Table.Cell />
         </Table.Row>
     );
 }
@@ -458,10 +498,64 @@ function Footnote({ label, value }: { label: ReactNode; value: string }) {
     );
 }
 
-function BudgetTable({ model }: { model: BudgetsOverview }) {
+function BudgetTabs({
+    counts,
+    onTab,
+    tab,
+}: {
+    counts: Record<BudgetTab, number>;
+    onTab: (tab: BudgetTab) => void;
+    tab: BudgetTab;
+}) {
+    const copy = useIntlayer("dashboard-budgets");
+    return (
+        <Tabs
+            className="min-w-0 flex-1"
+            onValueChange={(value: string) => {
+                const picked = BUDGET_TABS.find((each) => each === value);
+                if (picked) {
+                    onTab(picked);
+                }
+            }}
+            value={tab}
+            variant="underline"
+        >
+            <Tabs.List
+                aria-label={copy.title.value}
+                className="w-full max-w-full flex-nowrap overflow-x-auto border-b-0"
+            >
+                {BUDGET_TABS.map((each) => (
+                    <Tabs.Trigger key={each} value={each}>
+                        {copy.tabs[each]}
+                        <Tabs.Badge className="dash-figure">{counts[each]}</Tabs.Badge>
+                    </Tabs.Trigger>
+                ))}
+            </Tabs.List>
+        </Tabs>
+    );
+}
+
+function BudgetTable({
+    counts,
+    model,
+    onOpen,
+    onTab,
+    rows,
+    selected,
+    tab,
+}: {
+    counts: Record<BudgetTab, number>;
+    model: BudgetsOverview;
+    onOpen: (row: BudgetRow) => void;
+    onTab: (tab: BudgetTab) => void;
+    rows: readonly BudgetRow[];
+    selected: BudgetRow | null;
+    tab: BudgetTab;
+}) {
     const copy = useIntlayer("dashboard-budgets");
     const money = useMoney();
     const names = useMonthNames();
+    const rowsEnter = useRowsEnter();
     const { columns, footer } = copy;
     const { limit, spent } = headline(model);
     const ahead = model.phase === "ahead";
@@ -478,18 +572,44 @@ function BudgetTable({ model }: { model: BudgetsOverview }) {
         columns.status,
         "",
     ];
-    const lines = model.overall ? [model.overall, ...model.lines] : model.lines;
+    const openAt = rows.findIndex((row) => row.kind === "open");
+    const openCount = rows.filter((row) => row.kind === "open").length;
     return (
-        <Frame className={`mb-5 min-w-0 ${ahead ? "" : "flex-1"}`}>
+        <Frame className={`mb-5 min-w-0 ${ahead ? "" : "mt-4 flex-1"}`}>
             <Frame.Panel className="flex-1 p-0">
-                <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[2, 4, 5]}>
-                    {lines.map((line) => (
-                        <LineRow key={line.id} line={line} model={model} />
-                    ))}
-                    {model.open.map((line) => (
-                        <OpenRow key={line.categoryId} line={line} model={model} />
-                    ))}
-                </DataTable>
+                <div className="flex min-w-0 items-end gap-2 px-3">
+                    <BudgetTabs counts={counts} onTab={onTab} tab={tab} />
+                </div>
+                <div className="flex min-w-0 flex-col" data-budgets-list tabIndex={-1} {...rowsEnter}>
+                    <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[2, 4, 5]}>
+                        {rows.map((row, index) => (
+                            <Fragment key={row.id}>
+                                {index === openAt ? (
+                                    <GroupRow
+                                        count={openCount}
+                                        span={head.length - 1}
+                                        total={money(model.totals.open)}
+                                    />
+                                ) : null}
+                                {row.kind === "limit" ? (
+                                    <LineRow
+                                        line={row.line}
+                                        model={model}
+                                        onOpen={() => onOpen(row)}
+                                        selected={selected?.id === row.id}
+                                    />
+                                ) : (
+                                    <OpenRow
+                                        line={row.line}
+                                        model={model}
+                                        onOpen={() => onOpen(row)}
+                                        selected={selected?.id === row.id}
+                                    />
+                                )}
+                            </Fragment>
+                        ))}
+                    </DataTable>
+                </div>
             </Frame.Panel>
             <Frame.Footer className="flex flex-wrap items-center gap-2">
                 <span className="text-muted-foreground text-app-label">{footer.withLimit}</span>
@@ -586,11 +706,12 @@ function NoBudgets({ model }: { model: BudgetsOverview }) {
                             {model.open.map((each) => (
                                 <Table.Row key={each.categoryId}>
                                     <Table.Cell className="max-w-60">
-                                        <CategoryName
-                                            categoryId={each.categoryId}
-                                            color={each.color}
-                                            name={categoryName({ id: each.categoryId, name: each.name })}
-                                        />
+                                        <span className={PLAIN_NAME}>
+                                            <Dot color={each.color} />
+                                            <span className="truncate">
+                                                {categoryName({ id: each.categoryId, name: each.name })}
+                                            </span>
+                                        </span>
                                     </Table.Cell>
                                     <Table.Cell className="w-65">
                                         <UsedBar color={each.color} limit={1} spent={each.share} />
@@ -634,49 +755,102 @@ function NoData() {
     );
 }
 
-function BudgetsBody() {
-    const { title } = useIntlayer("dashboard-budgets");
+function BudgetsBody({ search, setSearch }: { search: BudgetsSearch; setSearch: SetBudgetsSearch }) {
+    const copy = useIntlayer("dashboard-budgets");
     const { ledger } = useDashboard();
     const { period } = useBudgetMonth();
+    const docked = useDocked();
+    const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
     const model = useMemo(() => budgetsOverview(ledger, period), [ledger, period]);
+    const byTab = useMemo(() => tabRows(model), [model]);
     const hasBudgets = model.lines.length > 0 || model.overall !== null;
+    const tab = tabOf(search);
+    const rows = byTab[tab];
+    const counts = { budgets: byTab.budgets.length, open: byTab.open.length, over: byTab.over.length };
+    const selected = rowFor(rows, search.budget);
+    const index = selected === null ? -1 : rows.findIndex((row) => row.id === selected.id);
+
+    const openRow = (row: BudgetRow) => {
+        setStep(undefined);
+        setSearch({ budget: row.id });
+    };
+    const onTab = (next: BudgetTab) => {
+        setStep(undefined);
+        const kept = rowFor(byTab[next], search.budget) === null ? null : (search.budget ?? null);
+        setSearch({ budget: kept, tab: next === "budgets" ? null : next });
+    };
+    const stepPanel = (by: 1 | -1) => {
+        if (rows.length < 2 || index === -1) {
+            return;
+        }
+        const next = rows[(index + by + rows.length) % rows.length];
+        if (next === undefined) {
+            return;
+        }
+        setStep({ dir: by === 1 ? "next" : "prev", id: next.id });
+        setSearch({ budget: next.id }, { replace: true });
+    };
+    const closePanel = () => {
+        const id = selected?.id ?? null;
+        setStep(undefined);
+        setSearch({ budget: null });
+        const target =
+            id === null ? null : document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(id)}"]`);
+        (target ?? document.querySelector<HTMLElement>("[data-budgets-list]"))?.focus();
+    };
+
     let body: ReactNode = <NoData />;
     if (hasBudgets) {
         body = (
             <>
                 <Kpis model={model} />
-                {model.pace ? (
-                    <div className="my-4 grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
-                        <PaceCard model={model} pace={model.pace} />
-                        <ChartCard model={model} pace={model.pace} />
-                    </div>
-                ) : (
-                    <AheadCard model={model} />
-                )}
-                <BudgetTable model={model} />
+                {model.phase === "ahead" ? <AheadCard model={model} /> : null}
+                <BudgetTable
+                    counts={counts}
+                    model={model}
+                    onOpen={openRow}
+                    onTab={onTab}
+                    rows={rows}
+                    selected={selected}
+                    tab={tab}
+                />
             </>
         );
     } else if (model.hasData) {
         body = <NoBudgets model={model} />;
     }
+    const panelPosition =
+        index === -1 ? null : copy.panel.position({ at: String(index + 1), total: String(rows.length) });
     return (
-        <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
-            <AccountsBar title={title}>
-                <MonthStepper />
-                <PlanButton />
-                {hasBudgets ? <NewBudgetMenu /> : null}
-            </AccountsBar>
-            <div className="flex flex-1 flex-col" data-motion="dissolve" key={period.key}>
-                {body}
+        <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
+            <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col">
+                <AccountsBar title={copy.title}>
+                    <MonthStepper />
+                    <PlanButton />
+                    {hasBudgets ? <NewBudgetMenu /> : null}
+                </AccountsBar>
+                <div className="flex flex-1 flex-col" data-motion="dissolve" key={period.key}>
+                    {body}
+                </div>
             </div>
+            <BudgetPanel
+                docked={docked}
+                model={model}
+                onClose={closePanel}
+                onStep={rows.length > 1 ? stepPanel : null}
+                period={period}
+                position={panelPosition}
+                row={selected}
+                step={step !== undefined && step.id === selected?.id ? step.dir : undefined}
+            />
         </main>
     );
 }
 
-export function BudgetsScreen() {
+export function BudgetsScreen({ search, setSearch }: { search: BudgetsSearch; setSearch: SetBudgetsSearch }) {
     return (
         <BudgetFlowsProvider>
-            <BudgetsBody />
+            <BudgetsBody search={search} setSearch={setSearch} />
         </BudgetFlowsProvider>
     );
 }
