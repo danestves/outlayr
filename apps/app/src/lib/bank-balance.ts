@@ -60,17 +60,13 @@ export function bankBalanceGap({
     let after = 0;
     let pendingAtSnapshot = 0;
     for (const row of rows) {
-        if (row.date > bank.asOf) {
-            if (row.signed === null) {
-                return null;
-            }
-            after += row.signed;
-            continue;
+        // An unpriced row is missing from the total, so Match would bake its absence into the opening.
+        if (row.signed === null) {
+            return null;
         }
-        if (pending.has(row.localId)) {
-            if (row.signed === null) {
-                return null;
-            }
+        if (row.date > bank.asOf) {
+            after += row.signed;
+        } else if (pending.has(row.localId)) {
             pendingAtSnapshot += row.signed;
         }
     }

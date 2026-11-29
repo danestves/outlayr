@@ -74,10 +74,11 @@ describe("the gap between the bank's balance and Outlayr's", () => {
         expect(gap({ linkedCount: 2 })).toBeNull();
     });
 
-    it("is nothing when a row after the snapshot has no rate to value it", () => {
+    it("is nothing when any row has no rate to value it", () => {
         expect(
             gap({ bank: usd(-100_000), rows: [{ date: 2000, localId: "later", signed: null }], total: -1240.15 })
         ).toBeNull();
+        expect(gap({ rows: [{ date: 500, localId: "earlier", signed: null }] })).toBeNull();
     });
 
     it("reads a deleted charge as more owed on a card and more held in an asset", () => {
