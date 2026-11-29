@@ -65,7 +65,7 @@ export function ViewTabs({ counts, onSave, onTab, onView, onViewAction, tab, vie
                 value={view ? `${VIEW}${view.id}` : tab}
                 variant="underline"
             >
-                <Tabs.List className="w-full max-w-full [scrollbar-width:none] flex-nowrap overflow-x-auto border-b-0 mask-r-from-[calc(100%-2rem)] [&::-webkit-scrollbar]:hidden">
+                <Tabs.List className="w-full max-w-full [scrollbar-width:none] flex-nowrap overflow-x-auto border-b-0 mask-r-from-[calc(100%-2rem)] pe-8 [&::-webkit-scrollbar]:hidden">
                     {TABS.map((each) => (
                         <Tabs.Trigger key={each} value={each}>
                             {names[each]}

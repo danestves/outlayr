@@ -36,6 +36,7 @@ import { useWide } from "../insights/use-wide";
 import { EntryEditor, useRepeatNames } from "./entry-form";
 import { EntryRecord } from "./entry-record";
 import { installmentTags, transferMoves } from "./model";
+import { IME_KEY_CODE } from "./tag-picker";
 import { TransferEditor } from "./transfer-editor";
 import { useWeekday } from "./use-day-title";
 
@@ -304,7 +305,7 @@ export function EntrySheet({
         if (!row) {
             return null;
         }
-        const remove = () => onDelete(row);
+        const remove = () => setDoomed(row);
         if ("fromId" in row) {
             return <MoreMenu id={row.id} onDelete={remove} />;
         }
@@ -654,14 +655,22 @@ function useSheetKeys(
             return () => document.removeEventListener("keydown", listener);
         },
         (event: KeyboardEvent) => {
+            // The docked panel is no dialog, so Esc from its own fields has to close it here.
+            const fieldEscape =
+                event.key === "Escape" &&
+                event.target instanceof Element &&
+                event.target.matches("input, textarea, select") &&
+                surface.current?.contains(event.target) === true;
             if (
                 !active ||
                 confirming ||
                 event.defaultPrevented ||
+                event.isComposing ||
+                event.keyCode === IME_KEY_CODE ||
                 event.metaKey ||
                 event.ctrlKey ||
                 event.altKey ||
-                (event.target instanceof Element && event.target.closest(HUSHED_TARGETS))
+                (!fieldEscape && event.target instanceof Element && event.target.closest(HUSHED_TARGETS))
             ) {
                 return;
             }

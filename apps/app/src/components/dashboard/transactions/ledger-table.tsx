@@ -148,7 +148,7 @@ export function LedgerTable({
     const dueDay = (day: string) => (day.slice(0, 4) === ledger.today.slice(0, 4) ? date.day(day) : date.full(day));
     const caption = (day: string, category: ReactNode, planned = false, extra: CaptionExtra = {}) => {
         const dayOf = planned ? dueDay : date.day;
-        const when = planned || (!grouped && layout.shown("date")) ? dayOf(day) : null;
+        const when = (planned && grouped) || (!grouped && layout.shown("date")) ? dayOf(day) : null;
         const what = category !== null && layout.shown("category") ? category : null;
         const account = extra.account && layout.shown("account") ? extra.account : null;
         const tags = extra.tags && layout.shown("tags") ? extra.tags : null;
@@ -405,7 +405,7 @@ export function LedgerTable({
         return (
             <Table.Row className="bg-app-hover hover:bg-app-hover" key={`day-${run.day}-${index}`}>
                 {/* The label spans the pick and merchant columns the way an entry's two cells do. */}
-                <Table.Head className="h-auto py-2" colSpan={2} scope="rowgroup">
+                <Table.Head className="h-auto py-2" colSpan={2} scope="row">
                     <span className="text-app-body text-app-ink flex min-w-0 items-baseline gap-2 font-semibold whitespace-nowrap">
                         <span className="whitespace-nowrap">{date.weekdayLong(run.day)}</span>
                         <span className="text-muted-foreground text-app-caption shrink-0 font-normal whitespace-nowrap">

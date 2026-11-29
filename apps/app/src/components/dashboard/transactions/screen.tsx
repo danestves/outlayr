@@ -226,7 +226,11 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         const byId = new Map(rows.map((row) => [row.id, row]));
         return pinned.ids.flatMap((id) => byId.get(id) ?? []);
     }, [holding, page.first, page.last, pinned, rows]);
-    const goTo = (next: number) => setPaging({ key: filterKey, page: next });
+    const goTo = (next: number) => {
+        // A pin is for the page being edited; coming back to it later should show the live order.
+        setPinned(null);
+        setPaging({ key: filterKey, page: next });
+    };
     const startEdit = (field: InlineField, id: string) => {
         setPinned({ ids: shown.map((row) => row.id), key: pinKey });
         setEditing({ field, id });
@@ -279,18 +283,26 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         // Nothing open: J starts at the first row the table shows, K at its first overall row.
         let index = selectedIndex + by;
         if (selectedIndex === -1) {
-            const first = upcomingRows.length > 0 && page.page === 0 ? 0 : upcomingRows.length + page.first;
+            const shownFirst = browsed.findIndex((row) => row.id === shown[0]?.id);
+            const first = upcomingRows.length > 0 && page.page === 0 ? 0 : shownFirst;
             index = by === 1 ? first : 0;
         }
         const next = browsed[index];
         if (!next) {
             return;
         }
-        // Stepping past the page's edge opens an entry the table has to show.
+        // Stepping onto an entry the table doesn't show moves to its page; a row already on screen stays put.
         const at = rows.findIndex((row) => row.id === next.id);
-        const target = at === -1 ? null : Math.floor(at / PAGE_SIZE);
-        if (target !== null && target !== page.page) {
-            goTo(target);
+        // Upcoming entries only render on the first page.
+        const onScreen = at === -1 ? page.page === 0 : shown.some((row) => row.id === next.id);
+        if (!onScreen) {
+            const target = at === -1 ? 0 : Math.floor(at / PAGE_SIZE);
+            if (target === page.page) {
+                // A page held still after an inline edit hides the target; stepping releases it.
+                setPinned(null);
+            } else {
+                goTo(target);
+            }
         }
         setStepDir(by === 1 ? "next" : "prev");
         setSearch({ entry: next.id }, { replace: true });
