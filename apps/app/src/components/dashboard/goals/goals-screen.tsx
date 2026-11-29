@@ -45,7 +45,7 @@ const CHART_HEIGHT = 112;
 // The Reached row spans all five columns, so narrow widths collapse cells to zero instead of
 // removing them: a removed cell leaves that span an empty column.
 const COLLAPSED =
-    "@max-[43rem]:[&_tr>*:nth-child(2)]:invisible @max-[43rem]:[&_tr>*:nth-child(2)]:w-0 @max-[43rem]:[&_tr>*:nth-child(2)]:p-0 max-sm:[&_tr>*:nth-child(3)]:invisible max-sm:[&_tr>*:nth-child(3)]:w-0 max-sm:[&_tr>*:nth-child(3)]:p-0 max-sm:[&_tr>*:nth-child(4)]:invisible max-sm:[&_tr>*:nth-child(4)]:w-0 max-sm:[&_tr>*:nth-child(4)]:p-0";
+    "@max-[43rem]:[&_tr>*:nth-child(2)]:invisible @max-[43rem]:[&_tr>*:nth-child(2)]:w-0 @max-[43rem]:[&_tr>*:nth-child(2)]:p-0 @max-[43rem]:[&_tr>*:nth-child(2)]:overflow-hidden max-sm:[&_tr>*:nth-child(3)]:invisible max-sm:[&_tr>*:nth-child(3)]:w-0 max-sm:[&_tr>*:nth-child(3)]:p-0 max-sm:[&_tr>*:nth-child(3)]:overflow-hidden max-sm:[&_tr>*:nth-child(4)]:invisible max-sm:[&_tr>*:nth-child(4)]:w-0 max-sm:[&_tr>*:nth-child(4)]:p-0 max-sm:[&_tr>*:nth-child(4)]:overflow-hidden";
 
 const ROW = "group relative hover:bg-app-hover aria-selected:bg-app-tint/10";
 
