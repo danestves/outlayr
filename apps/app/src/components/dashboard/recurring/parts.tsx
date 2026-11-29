@@ -12,12 +12,12 @@ import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
-import type { Candidate, Seed } from "@/lib/recurring";
+import type { Candidate, lastPriceChange, Seed } from "@/lib/recurring";
 
 import { useCategoryName } from "../home/format";
 
-export const CELL = "h-9.75 px-3 py-0 align-middle first:ps-4 last:pe-3";
-export const HEAD = "text-app-caption! h-8 px-3 font-medium first:ps-4 last:pe-3";
+export const CELL = "h-14 px-3 py-0 align-middle first:ps-4 last:pe-3";
+export const HEAD = "text-app-caption! h-8 px-3 font-medium whitespace-nowrap first:ps-4 last:pe-3";
 export const GROUP = "text-muted-foreground text-app-caption! h-8 px-4 font-medium first:ps-4";
 export const FIGURE = "dash-figure whitespace-nowrap";
 export const MUTED = "text-muted-foreground whitespace-nowrap";
@@ -49,6 +49,20 @@ export function NameCell({ name, seed }: { name: string; seed: TileSeed }) {
     );
 }
 
+export function CandidateTile({ candidate, size = "lg" }: { candidate: Candidate; size?: "lg" | "md" | "xl" }) {
+    const { ledger } = useDashboard();
+    const doc = candidateDoc(ledger, candidate);
+    const seed = doc ?? {
+        categoryId: candidate.categoryId,
+        customColor: null,
+        emoji: null,
+        icon: null,
+        imageColor: null,
+        imageKey: null,
+    };
+    return <ScheduleTile name={candidate.name} seed={seed} size={size} />;
+}
+
 export function useAccountName() {
     const { ledger } = useDashboard();
     return (id: string | null) =>
@@ -60,6 +74,7 @@ export function useChargeMoney() {
     const { ledger } = useDashboard();
     const { money } = useDisplayFormat();
     return {
+        always: (amount: number) => money(amount, ledger.currency, "always"),
         plain: (amount: number) => money(amount, ledger.currency),
         signed: (amount: number, income: boolean) => money(income ? amount : -amount, ledger.currency, "always"),
     };
@@ -194,15 +209,37 @@ export function CategoryBadge({ id }: { id: string | null }) {
     const { test } = useIntlayer("dashboard-rules");
     const found = look(id);
     if (!found) {
-        return <span className="text-muted-foreground text-app-label whitespace-nowrap">{test.noCategory}</span>;
+        return (
+            <span className="text-muted-foreground text-app-label block max-w-full min-w-0 truncate">
+                {test.noCategory}
+            </span>
+        );
     }
     return (
         <Badge
-            className="text-app-caption! h-6 gap-1.5 rounded-md px-2 font-medium whitespace-nowrap"
+            className="text-app-caption! h-6 max-w-full min-w-0 gap-1.5 overflow-hidden rounded-md px-2 font-medium"
             variant="outline"
         >
             <i className="size-1.5 flex-none rounded-full" style={{ backgroundColor: found.color }} />
-            {found.name}
+            <span className="min-w-0 truncate">{found.name}</span>
         </Badge>
+    );
+}
+
+export function PriceChip({
+    change,
+    income,
+}: {
+    change: NonNullable<ReturnType<typeof lastPriceChange>>;
+    income: boolean;
+}) {
+    const { money } = useDisplayFormat();
+    const worse = income ? change.change < 0 : change.change > 0;
+    return (
+        <span
+            className={`text-app-caption rounded-md px-2 py-0.5 font-medium ${worse ? "bg-destructive/12 text-destructive" : "bg-app-income/12 text-app-income"}`}
+        >
+            {money(change.change, change.currency, "always")}
+        </span>
     );
 }

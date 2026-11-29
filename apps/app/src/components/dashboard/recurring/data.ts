@@ -64,7 +64,8 @@ export function useRecurringData(): RecurringData {
 export interface RecurringWrites {
     /** The ledger as the local copy holds it right now, for writes built after an await or a dialog. */
     current: () => Ledger;
-    run: (title: string, outcome: Outcome | readonly CommitRow[]) => void;
+    /** `onUndone` also runs when the commit fails, since both put the ledger back. */
+    run: (title: string, outcome: Outcome | readonly CommitRow[], onUndone?: () => void) => void;
 }
 
 export function useRecurringWrites(): RecurringWrites {
@@ -77,7 +78,7 @@ export function useRecurringWrites(): RecurringWrites {
             committer.notify({ failed: true, text: toast.failed.value });
         });
     };
-    const run: RecurringWrites["run"] = (title, outcome) => {
+    const run: RecurringWrites["run"] = (title, outcome, onUndone) => {
         const { book, rows } = "rows" in outcome ? outcome : { book: undefined, rows: outcome };
         if (rows.length === 0 && !book) {
             return;
@@ -91,6 +92,7 @@ export function useRecurringWrites(): RecurringWrites {
             if (before && after) {
                 writeBook(reverted(readBook(), before, after));
             }
+            onUndone?.();
         };
         if (rows.length === 0) {
             committer.notify({ onUndo: revert, text: title });

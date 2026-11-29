@@ -1,234 +1,435 @@
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
+import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
+import ChevronUpIcon from "@hugeicons/core-free-icons/ChevronUpIcon";
+import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import SearchList01Icon from "@hugeicons/core-free-icons/SearchList01Icon";
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
-import { DAY_MS, wallNoon } from "@outlayr/money/ledger-zone";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { Frame } from "panelui-web/frame";
-import { Table } from "panelui-web/table";
+import { Sheet } from "panelui-web/sheet";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import type { Candidate } from "@/lib/recurring";
+import { AccountTile } from "@/components/ledger/tiles";
+import { SheetContent } from "@/components/ui/sheet-content";
+import type { Ledger } from "@/lib/dashboard-series-ledger";
+import { candidateCharges, perYearOf } from "@/lib/recurring";
+import type { Candidate, HistoryEntry } from "@/lib/recurring";
 
 import { Glyph } from "../accounts/glyph";
-import { Empty } from "../home/empty";
+import { useCatalog } from "../home/catalog";
+import { useWide } from "../insights/use-wide";
+import { PanelAside, PanelBar, useDockedKeys, useDockOpening } from "./dock";
 import type { ScheduleActions } from "./menu";
-import {
-    CELL,
-    CategoryBadge,
-    FIGURE,
-    HEAD,
-    MUTED,
-    useAccountName,
-    useChargeMoney,
-    useDay,
-    useRepeatText,
-} from "./parts";
-import { CandidateTile } from "./upcoming";
+import { CandidateTile, CategoryBadge, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
 
-export const daysBetween = (later: string, earlier: string) =>
-    Math.round((wallNoon(later) - wallNoon(earlier)) / DAY_MS);
+const APPROX_CENT = 0.005;
 
-export function DetectedEmpty() {
-    const { detected } = useIntlayer("dashboard-recurring");
-    return <Empty icon={SearchList01Icon} line={detected.emptyLine} title={detected.emptyTitle} />;
+function amountLine(candidate: Candidate, cash: ReturnType<typeof useChargeMoney>) {
+    const [first] = candidate.entries;
+    const differs =
+        first !== undefined && candidate.entries.some((entry) => Math.abs(entry.worth - first.worth) > APPROX_CENT);
+    return `${differs ? "~" : ""}${cash.plain(candidate.worth)}`;
 }
 
-export function DetectedTable({
+export function DetectedStrip({
     actions,
     candidates,
+    expanded,
+    onCollapse,
+    onConfirmAll,
+    onExpand,
     onSelect,
     selected,
 }: {
     actions: ScheduleActions;
     candidates: readonly Candidate[];
+    expanded: boolean;
+    onCollapse: () => void;
+    onConfirmAll: () => void;
+    onExpand: () => void;
     onSelect: (key: string) => void;
     selected: string | null;
 }) {
     const copy = useIntlayer("dashboard-recurring");
-    const { ledger } = useDashboard();
-    const days = useDay();
     const repeat = useRepeatText();
-    const accountName = useAccountName();
     const cash = useChargeMoney();
+    if (candidates.length === 0) {
+        return null;
+    }
+    const names = candidates.map((candidate) => candidate.name).join(", ");
     return (
-        <Table className="w-full table-fixed" containerClassName="overflow-x-auto">
-            <Table.Header className="in-data-[sticky]:bg-card">
-                <Table.Row className="border-0 hover:bg-transparent">
-                    <Table.Head className={`${HEAD} w-[13%] min-w-40`}>{copy.columns.name}</Table.Head>
-                    <Table.Head className={`${HEAD} w-[14%] max-lg:hidden`}>{copy.columns.category}</Table.Head>
-                    <Table.Head className={`${HEAD} w-[10%] max-xl:hidden`}>{copy.columns.account}</Table.Head>
-                    <Table.Head className={`${HEAD} w-[8.5%] max-md:hidden`}>{copy.columns.looksLike}</Table.Head>
-                    <Table.Head className={`${HEAD} w-[8.5%] max-xl:hidden`}>{copy.columns.seen}</Table.Head>
-                    <Table.Head className={`${HEAD} w-[11%] max-sm:hidden`}>{copy.columns.nextDate}</Table.Head>
-                    <Table.Head align="end" className={`${HEAD} w-[8%] max-md:hidden`}>
-                        {copy.columns.amount}
-                    </Table.Head>
-                    <Table.Head align="end" className={`${HEAD} w-[8.5%]`}>
-                        {copy.columns.perMonth}
-                    </Table.Head>
-                    <Table.Head className={`${HEAD} w-78 max-sm:w-26`} />
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {candidates.map((candidate) => {
-                    const lit = candidate.key === selected;
-                    return (
-                        <Table.Row
-                            aria-selected={lit}
-                            className={`relative h-14.25 cursor-pointer ${lit ? "bg-app-tint/8 hover:bg-app-tint/8 shadow-[inset_3px_0_0_var(--color-app-tint)]" : "hover:bg-muted/40"}`}
-                            key={candidate.key}
-                            onClick={() => onSelect(candidate.key)}
-                        >
-                            <Table.Cell className={CELL}>
-                                <span className="flex min-w-0 items-center gap-3">
-                                    <CandidateTile candidate={candidate} />
-                                    <span className="text-app-body truncate font-medium">{candidate.name}</span>
-                                </span>
-                            </Table.Cell>
-                            <Table.Cell className={`${CELL} max-lg:hidden`}>
-                                <CategoryBadge id={candidate.categoryId} />
-                            </Table.Cell>
-                            <Table.Cell className={`${CELL} ${MUTED} truncate max-xl:hidden`}>
-                                {accountName(candidate.accountId)}
-                            </Table.Cell>
-                            <Table.Cell className={`${CELL} ${MUTED} max-md:hidden`}>
-                                {repeat.short(candidate.type, candidate.every)}
-                            </Table.Cell>
-                            <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground max-xl:hidden`}>
-                                {copy.detected.seen({ count: candidate.entries.length })}
-                            </Table.Cell>
-                            <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground max-sm:hidden`}>
-                                {days.day(candidate.next.day, ledger.today)}
-                            </Table.Cell>
-                            <Table.Cell
-                                align="end"
-                                className={`${CELL} ${FIGURE} text-app-body! font-medium max-md:hidden`}
+        <section className="bg-muted/25 border-b">
+            <div className="flex min-h-12 items-center gap-2 px-4">
+                <Glyph className="text-app-tint" icon={SparklesIcon} size={16} />
+                <span className="text-app-label shrink-0 font-medium">
+                    {copy.timeline.detected({ count: String(candidates.length) })}
+                </span>
+                <span className="text-muted-foreground text-app-label min-w-0 truncate">
+                    {expanded ? copy.timeline.fromHistory : names}
+                </span>
+                <span className="ms-auto flex shrink-0 items-center gap-2">
+                    <Button onClick={expanded ? onCollapse : onExpand} size="sm" variant="ghost">
+                        {expanded ? copy.timeline.hide : copy.timeline.review}
+                        <Glyph icon={expanded ? ChevronUpIcon : ChevronDownIcon} size={15} />
+                    </Button>
+                    {candidates.length > 1 ? (
+                        <Button onClick={onConfirmAll} size="sm" variant="outline">
+                            <Glyph icon={Tick02Icon} size={15} />
+                            {copy.detected.confirmAll}
+                        </Button>
+                    ) : null}
+                </span>
+            </div>
+            <div
+                className={`grid transition-[grid-template-rows] duration-200 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+            >
+                <div className="overflow-hidden" inert={expanded ? undefined : true}>
+                    {candidates.map((candidate) => {
+                        const lit = candidate.key === selected;
+                        return (
+                            <div
+                                aria-current={lit ? "true" : undefined}
+                                className={`group flex min-h-11 items-center gap-3 border-t px-4 ${lit ? "bg-app-tint/8 shadow-[inset_3px_0_0_var(--color-app-tint)]" : "hover:bg-muted/40"}`}
+                                key={candidate.key}
                             >
-                                {cash.plain(candidate.worth)}
-                            </Table.Cell>
-                            <Table.Cell align="end" className={`${CELL} ${FIGURE} text-app-body! font-medium`}>
-                                {cash.plain(candidate.perMonth)}
-                            </Table.Cell>
-                            <Table.Cell className={CELL}>
-                                <div className="flex justify-end gap-2">
+                                <button
+                                    className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                                    data-recurring-opener={candidate.key}
+                                    onClick={() => onSelect(candidate.key)}
+                                    tabIndex={expanded ? 0 : -1}
+                                    type="button"
+                                >
+                                    <CandidateTile candidate={candidate} />
+                                    <div className="flex min-w-0 flex-1 flex-col">
+                                        <span className="text-app-body truncate font-medium">{candidate.name}</span>
+                                        <span className="text-muted-foreground text-app-label truncate">
+                                            {copy.columns.looksLike} {repeat.word(candidate.type, candidate.every)} ·{" "}
+                                            {copy.detected.seen({ count: candidate.entries.length })} ·{" "}
+                                            {copy.detected.avgGap({ count: String(candidate.gap) })}
+                                        </span>
+                                    </div>
+                                    <span className="dash-figure text-app-body shrink-0 font-medium whitespace-nowrap">
+                                        {amountLine(candidate, cash)}
+                                    </span>
+                                </button>
+                                <span className="flex shrink-0 items-center gap-1">
+                                    <Button onClick={() => actions.confirm(candidate)} size="sm" variant="outline">
+                                        {copy.detected.confirm}
+                                    </Button>
                                     <Button
                                         className="max-sm:hidden"
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            actions.dismiss(candidate);
-                                        }}
+                                        onClick={() => actions.dismiss(candidate)}
                                         size="sm"
-                                        variant="outline"
+                                        variant="ghost"
                                     >
                                         {copy.detected.notRecurring}
                                     </Button>
-                                    <Button
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            actions.confirm(candidate);
-                                        }}
-                                        size="sm"
-                                        variant="outline"
-                                    >
-                                        <Glyph icon={Tick02Icon} size={15} />
-                                        {copy.detected.confirm}
-                                    </Button>
-                                </div>
-                            </Table.Cell>
-                        </Table.Row>
-                    );
-                })}
-            </Table.Body>
-        </Table>
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
     );
 }
 
-export function CandidateDetail({ candidate }: { candidate: Candidate }) {
+function Row({ children, label }: { children: ReactNode; label: ReactNode }) {
+    return (
+        <div className="text-app-label flex min-h-9.5 items-center gap-3 border-b">
+            <span className="text-muted-foreground">{label}</span>
+            <span className="ml-auto flex min-w-0 items-center gap-2 text-right">{children}</span>
+        </div>
+    );
+}
+
+function Section({ children, right, title }: { children: ReactNode; right?: ReactNode; title: ReactNode }) {
+    return (
+        <section className="mt-4">
+            <div className="mb-1.5 flex items-baseline gap-2">
+                <h3 className="text-muted-foreground text-app-caption">{title}</h3>
+                {right ? (
+                    <span className="dash-figure text-muted-foreground text-app-caption ms-auto">{right}</span>
+                ) : null}
+            </div>
+            {children}
+        </section>
+    );
+}
+
+function Dots({ candidate }: { candidate: Candidate }) {
+    const { ledger } = useDashboard();
+    const days = useDay();
+    const entries = candidate.entries.toSorted((a, b) => a.at - b.at);
+    const marks = [
+        ...entries.map((entry) => ({ day: entry.day, id: entry.id, next: false })),
+        { day: candidate.next.day, id: "next", next: true },
+    ];
+    return (
+        <div className="mt-2 flex items-start justify-between gap-2 overflow-x-auto pb-1">
+            {marks.map((mark) => (
+                <span className="flex min-w-0 shrink-0 flex-col items-center gap-1" key={mark.id}>
+                    <i
+                        className={`size-2 rounded-full ${mark.next ? "border-app-tint border-2 bg-transparent" : "bg-muted-foreground/40"}`}
+                    />
+                    <span className="dash-figure text-muted-foreground text-app-caption whitespace-nowrap">
+                        {days.day(mark.day, ledger.today)}
+                    </span>
+                </span>
+            ))}
+        </div>
+    );
+}
+
+function NextChargeRows({ candidate, offsetAt }: { candidate: Candidate; offsetAt: Ledger["offsetAt"] }) {
+    const { ledger } = useDashboard();
+    const days = useDay();
+    const cash = useChargeMoney();
+    const charges = candidateCharges(candidate, offsetAt, 3);
+    return (
+        <>
+            {charges.map((charge) => (
+                <div className="text-app-label flex h-8 items-center border-b last:border-0" key={charge.day}>
+                    <span className="dash-figure">{days.day(charge.day, ledger.today)}</span>
+                    <span className="text-muted-foreground ml-3">{days.weekdayShort(charge.day)}</span>
+                    <span className="dash-figure ml-auto">{cash.plain(candidate.worth)}</span>
+                </div>
+            ))}
+        </>
+    );
+}
+
+function Body({
+    actions,
+    candidate,
+    frame,
+    onConfirm,
+    onClose,
+    step,
+}: {
+    actions: ScheduleActions;
+    candidate: Candidate;
+    frame: "docked" | "sheet";
+    onConfirm: (candidate: Candidate) => void;
+    onClose: () => void;
+    step?: "next" | "prev";
+}) {
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
     const navigate = useNavigate();
     const days = useDay();
+    const repeat = useRepeatText();
     const accountName = useAccountName();
     const cash = useChargeMoney();
+    const catalog = useCatalog(ledger);
     const entries = candidate.entries.toSorted((a, b) => b.at - a.at);
     const oldest = entries.at(-1);
-    return (
-        <Frame className="min-h-0 min-w-0 flex-1">
-            <Frame.Header className="flex flex-row items-center gap-3">
-                <CandidateTile candidate={candidate} />
-                <Frame.Title as="h2" className="truncate">
-                    {candidate.name}
-                </Frame.Title>
-                <span className="text-muted-foreground text-app-label whitespace-nowrap max-sm:hidden">
-                    {copy.detected.matching({ count: entries.length })}
+    const account = catalog.account(candidate.accountId);
+    const noteOf = (entry: HistoryEntry) =>
+        ledger.books.transactions.find((row) => row.localId === entry.id)?.note.trim() ?? "";
+    const seeEntries = () =>
+        navigate({
+            search: { from: oldest?.day, q: candidate.name, to: ledger.today },
+            to: "/transactions",
+        });
+    const content = (
+        <>
+            <div className="flex items-center gap-4 pt-1">
+                <CandidateTile candidate={candidate} size="xl" />
+                <div className="min-w-0">
+                    <p className="text-app-title truncate font-semibold">{candidate.name}</p>
+                    <p className="text-muted-foreground text-app-label truncate">
+                        {copy.columns.looksLike} {repeat.word(candidate.type, candidate.every)} ·{" "}
+                        {copy.detected.notConfirmed}
+                    </p>
+                </div>
+            </div>
+            <p className="dash-figure text-app-figure mt-3 mb-2 font-semibold">{amountLine(candidate, cash)}</p>
+            <p className="flex flex-wrap items-center gap-2">
+                <span className="text-app-caption bg-app-tint/12 text-app-tint rounded-md px-2 py-0.5 font-medium">
+                    {copy.detected.seenTimes({ count: candidate.entries.length })}
                 </span>
-                <span className="dash-figure text-muted-foreground text-app-label ml-auto whitespace-nowrap">
-                    {copy.detected.since({
-                        amount: cash.plain(candidate.total),
-                        month: days.month(candidate.since.slice(0, 7)),
+                <span className="text-muted-foreground text-app-caption">
+                    {copy.detected.lastCharge({
+                        count: String(candidate.gap),
+                        date: entries[0] ? days.day(entries[0].day, ledger.today) : "",
                     })}
                 </span>
-            </Frame.Header>
-            <Frame.Panel className="min-h-0 flex-1 overflow-y-auto">
-                <Table className="w-full table-fixed">
-                    <Table.Header>
-                        <Table.Row className="border-0 hover:bg-transparent">
-                            <Table.Head className={`${HEAD} w-[18%]`}>{copy.columns.date}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[17%] max-sm:hidden`}>{copy.columns.account}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[25%] max-md:hidden`}>{copy.columns.category}</Table.Head>
-                            <Table.Head className={HEAD}>{copy.columns.gap}</Table.Head>
-                            <Table.Head align="end" className={HEAD}>
-                                {copy.columns.amount}
-                            </Table.Head>
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {entries.map((entry, index) => {
-                            const before = entries[index + 1];
-                            return (
-                                <Table.Row className="h-15.5 hover:bg-transparent" key={entry.id}>
-                                    <Table.Cell className={`${CELL} ${FIGURE} text-app-body!`}>
-                                        {days.day(entry.day, ledger.today)}
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} ${MUTED} max-sm:hidden`}>
-                                        {accountName(entry.accountId)}
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} max-md:hidden`}>
-                                        <CategoryBadge id={entry.categoryId} />
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
-                                        {before
-                                            ? copy.detected.gapDays({
-                                                  count: daysBetween(entry.day, before.day),
-                                              })
-                                            : null}
-                                    </Table.Cell>
-                                    <Table.Cell align="end" className={`${CELL} ${FIGURE} text-app-body! font-medium`}>
-                                        {cash.signed(entry.worth, candidate.income)}
-                                    </Table.Cell>
-                                </Table.Row>
-                            );
-                        })}
-                    </Table.Body>
-                </Table>
-            </Frame.Panel>
-            <Frame.Footer className="text-muted-foreground text-app-label! flex flex-row items-center">
-                {copy.detected.footer({ count: String(candidate.gap) })}
-                <Button
-                    className="ml-auto"
-                    onClick={() =>
-                        navigate({
-                            search: { from: oldest?.day, q: candidate.name, to: ledger.today },
-                            to: "/transactions",
-                        })
-                    }
-                    size="sm"
-                    variant="outline"
-                >
+            </p>
+            <Section
+                right={copy.detected.matchedCount({
+                    shown: String(entries.length),
+                    total: String(entries.length),
+                })}
+                title={copy.detected.matchedEntries}
+            >
+                <Dots candidate={candidate} />
+                {entries.map((entry) => (
+                    <div className="text-app-label flex h-8 items-center gap-3 border-b last:border-0" key={entry.id}>
+                        <span className="dash-figure shrink-0">{days.day(entry.day, ledger.today)}</span>
+                        <span className="text-muted-foreground min-w-0 truncate">{noteOf(entry)}</span>
+                        <span className="dash-figure ml-auto shrink-0">
+                            {cash.signed(entry.worth, candidate.income)}
+                        </span>
+                    </div>
+                ))}
+            </Section>
+            <Section title={copy.detected.ifConfirmed}>
+                <Row label={copy.fields.nextCharge}>
+                    <span className="dash-figure">{days.day(candidate.next.day, ledger.today)}</span>
+                    <span className="text-muted-foreground">{days.weekdayShort(candidate.next.day)}</span>
+                </Row>
+                {candidate.accountId === null ? null : (
+                    <Row label={copy.fields.account}>
+                        {account ? <AccountTile account={account} size="sm" /> : null}
+                        <span className="truncate">{accountName(candidate.accountId)}</span>
+                    </Row>
+                )}
+                <Row label={copy.fields.category}>
+                    <CategoryBadge id={candidate.categoryId} />
+                </Row>
+                <Row label={copy.fields.perYear}>
+                    <span className="dash-figure">
+                        {cash.plain(perYearOf(candidate.worth, candidate.type, candidate.every))}
+                    </span>
+                </Row>
+            </Section>
+            <Section title={copy.fields.nextCharges}>
+                <NextChargeRows candidate={candidate} offsetAt={ledger.offsetAt} />
+            </Section>
+        </>
+    );
+    const foot = (
+        <>
+            <div className="flex flex-wrap gap-2">
+                <Button onClick={() => onConfirm(candidate)} size="sm">
+                    <Glyph icon={Tick02Icon} size={15} />
+                    {copy.detected.confirm}
+                </Button>
+                <Button onClick={() => actions.confirm(candidate)} size="sm" variant="outline">
+                    <Glyph icon={PencilEdit01Icon} size={15} />
+                    {copy.detected.editFirst}
+                </Button>
+                <Button className="ml-auto" onClick={seeEntries} size="sm" variant="ghost">
+                    <Glyph icon={SearchList01Icon} size={15} />
                     {copy.detected.seeEntries}
                 </Button>
-            </Frame.Footer>
-        </Frame>
+            </div>
+            <div>
+                <Button
+                    onClick={() => {
+                        actions.dismiss(candidate);
+                        onClose();
+                    }}
+                    size="sm"
+                    variant="ghost"
+                >
+                    <Glyph icon={Cancel01Icon} size={15} />
+                    {copy.detected.notRecurring}
+                </Button>
+            </div>
+        </>
+    );
+    if (frame === "docked") {
+        return (
+            <>
+                <div
+                    className={`min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-2 ${step ? "app-step-in" : ""}`}
+                    data-step={step}
+                >
+                    {content}
+                </div>
+                <div className="flex shrink-0 flex-col gap-2 border-t px-5 py-3">{foot}</div>
+            </>
+        );
+    }
+    return (
+        <>
+            <Sheet.Body className={`px-5 pt-4 ${step ? "app-step-in" : ""}`} data-step={step}>
+                {content}
+            </Sheet.Body>
+            <Sheet.Footer className="px-5 pt-3 pb-5">{foot}</Sheet.Footer>
+        </>
+    );
+}
+
+export function CandidatePanel({
+    actions,
+    candidate,
+    docked,
+    onConfirm,
+    onClose,
+    onStep,
+    position,
+    step,
+}: {
+    actions: ScheduleActions;
+    candidate: Candidate | null;
+    docked: boolean;
+    onConfirm: (candidate: Candidate) => void;
+    onClose: () => void;
+    onStep: ((by: 1 | -1) => void) | null;
+    position: ReactNode;
+    step?: "next" | "prev";
+}) {
+    const wide = useWide();
+    const animate = useDockOpening(candidate?.key ?? null);
+    const surface = useRef<HTMLElement>(null);
+    useDockedKeys({ active: docked && candidate !== null, onClose, onStep, surface });
+    // The sheet slides out after the pick clears, and it should carry the candidate with it.
+    const [shown, setShown] = useState(candidate);
+    if (candidate && candidate !== shown) {
+        setShown(candidate);
+    }
+    const title = shown?.name ?? "";
+    if (docked) {
+        if (candidate === null) {
+            return null;
+        }
+        return (
+            <PanelAside animate={animate} slotRef={surface}>
+                <PanelBar docked onClose={onClose} onStep={onStep} position={position} title={title} />
+                <Body
+                    actions={actions}
+                    candidate={candidate}
+                    frame="docked"
+                    onClose={onClose}
+                    onConfirm={onConfirm}
+                    step={step}
+                />
+            </PanelAside>
+        );
+    }
+    return (
+        <Sheet
+            onOpenChange={(open) => (open ? undefined : onClose())}
+            open={candidate !== null}
+            side={wide ? "right" : "bottom"}
+        >
+            <SheetContent
+                className={wide ? "sm:w-[min(26rem,calc(100vw-2*var(--sheet-gap)))]" : undefined}
+                showClose={false}
+                showGrabber={false}
+                size={wide ? "auto" : "full"}
+            >
+                {shown ? (
+                    <>
+                        <PanelBar docked={false} onClose={onClose} onStep={onStep} position={position} title={title} />
+                        <Body
+                            actions={actions}
+                            candidate={shown}
+                            frame="sheet"
+                            onClose={onClose}
+                            onConfirm={onConfirm}
+                            step={step}
+                        />
+                    </>
+                ) : null}
+            </SheetContent>
+        </Sheet>
     );
 }

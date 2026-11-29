@@ -1,160 +1,25 @@
-import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
-import { Button } from "panelui-web/button";
+import { Badge } from "panelui-web/badge";
 import { Frame } from "panelui-web/frame";
-import { Table } from "panelui-web/table";
-import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
-import { isActive, upcomingOf } from "@/lib/recurring";
-import type { Candidate, RecurringModel, UpcomingGroup } from "@/lib/recurring";
+import { lastPriceChange, monthEvents, upcomingBuckets, upcomingOf } from "@/lib/recurring";
+import type { RecurringModel, UpcomingBucket, UpcomingRow } from "@/lib/recurring";
 
-import { Glyph } from "../accounts/glyph";
+import { DetectedStrip } from "./detected";
 import type { ScheduleActions } from "./menu";
 import { ScheduleMenu } from "./menu";
-import {
-    CELL,
-    CategoryBadge,
-    FIGURE,
-    GROUP,
-    HEAD,
-    MUTED,
-    NameCell,
-    ScheduleTile,
-    candidateDoc,
-    useAccountName,
-    useCategoryLook,
-    useChargeMoney,
-    useDay,
-    useRepeatText,
-} from "./parts";
+import { PriceChip, ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
+import type { RecurringSearch, SetRecurringSearch } from "./search";
+import { tabOf } from "./search";
 
-export function useGroupTitle() {
-    const { groups } = useIntlayer("dashboard-recurring");
-    const days = useDay();
-    const { ledger } = useDashboard();
-    return (group: UpcomingGroup) => {
-        if (group === "later" || group === "missed" || group === "today" || group === "tomorrow") {
-            return groups[group];
-        }
-        const key = group.slice("month:".length);
-        return key.slice(0, 4) === ledger.today.slice(0, 4) ? days.month(key) : days.monthYear(key);
-    };
-}
+const DAY_MS = 86_400_000;
 
-export function GroupRow({ children, span }: { children: ReactNode; span: number }) {
-    return (
-        <Table.Row className="bg-background/30 hover:bg-background/30">
-            <Table.Cell className={GROUP} colSpan={span}>
-                {children}
-            </Table.Cell>
-        </Table.Row>
-    );
-}
+const nextMonthOf = (today: string) =>
+    new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 7);
 
-export function Foot({ children }: { children: ReactNode }) {
-    return (
-        <div className="text-muted-foreground text-app-label mt-auto flex flex-wrap items-center gap-2 py-3.5 ps-4 pe-6">
-            {children}
-        </div>
-    );
-}
-
-export function UpcomingTable({ actions, model }: { actions: ScheduleActions; model: RecurringModel }) {
-    const copy = useIntlayer("dashboard-recurring");
-    const { ledger } = useDashboard();
-    const days = useDay();
-    const repeat = useRepeatText();
-    const accountName = useAccountName();
-    const cash = useChargeMoney();
-    const groupTitle = useGroupTitle();
-    const rows = upcomingOf(model, ledger);
-    const total = rows.reduce((sum, row) => sum + (row.schedule.seed.income ? 0 : row.schedule.worth), 0);
-    const span = 7;
-    return (
-        <>
-            <Table className="w-full table-fixed" containerClassName="overflow-x-auto">
-                <Table.Header className="in-data-[sticky]:bg-card">
-                    <Table.Row className="border-0 hover:bg-transparent">
-                        <Table.Head className={`${HEAD} w-[23%] min-w-44`}>{copy.columns.name}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[17%] max-lg:hidden`}>{copy.columns.category}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[12%] max-xl:hidden`}>{copy.columns.account}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[13%] max-md:hidden`}>{copy.columns.repeats}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[13%]`}>{copy.columns.date}</Table.Head>
-                        <Table.Head align="end" className={`${HEAD} w-[13%]`}>
-                            {copy.columns.amount}
-                        </Table.Head>
-                        <Table.Head className={`${HEAD} w-31`} />
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {rows.map((row, index) => {
-                        const { charge, schedule } = row;
-                        const fresh = rows[index - 1]?.group !== row.group;
-                        return (
-                            <Fragment key={`${schedule.id}:${charge.day}`}>
-                                {fresh ? <GroupRow span={span}>{groupTitle(row.group)}</GroupRow> : null}
-                                <Table.Row
-                                    className="hover:bg-muted/40 cursor-pointer"
-                                    onClick={() => actions.open(schedule)}
-                                >
-                                    <Table.Cell className={CELL}>
-                                        <NameCell name={schedule.name} seed={schedule.seed} />
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} max-lg:hidden`}>
-                                        <CategoryBadge id={schedule.seed.categoryId} />
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} ${MUTED} truncate max-xl:hidden`}>
-                                        {accountName(schedule.seed.accountId)}
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} ${MUTED} max-md:hidden`}>
-                                        {repeat.short(schedule.chain.type, schedule.chain.every)}
-                                    </Table.Cell>
-                                    <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
-                                        {days.day(charge.day, ledger.today)}
-                                    </Table.Cell>
-                                    <Table.Cell align="end" className={`${CELL} ${FIGURE} text-app-body! font-medium`}>
-                                        {cash.signed(schedule.worth, schedule.seed.income)}
-                                    </Table.Cell>
-                                    <Table.Cell className={CELL}>
-                                        <div className="flex items-center justify-end gap-2">
-                                            {row.due ? (
-                                                <Button
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        actions.log(schedule, charge);
-                                                    }}
-                                                    size="sm"
-                                                    variant="outline"
-                                                >
-                                                    {copy.actions.logIt}
-                                                </Button>
-                                            ) : null}
-                                            <ScheduleMenu actions={actions} schedule={schedule} />
-                                        </div>
-                                    </Table.Cell>
-                                </Table.Row>
-                            </Fragment>
-                        );
-                    })}
-                </Table.Body>
-            </Table>
-            <Foot>
-                <span>
-                    {rows.length === 1 ? copy.footer.aheadOne : copy.footer.ahead({ count: String(rows.length) })}
-                </span>
-                <span className="ml-auto">
-                    {copy.footer.total}{" "}
-                    <span className="dash-figure text-foreground ms-1.5 font-medium">{cash.plain(total)}</span>
-                </span>
-            </Foot>
-        </>
-    );
-}
-
+/** A tray with its count beside the title and a quiet figure, the action or both at the end. */
 export function SideCard({
     action,
     aside,
@@ -192,141 +57,274 @@ export function SideCard({
     );
 }
 
-export function CandidateLine({ candidate }: { candidate: Candidate }) {
-    const copy = useIntlayer("dashboard-recurring");
-    const repeat = useRepeatText();
-    const cash = useChargeMoney();
-    return copy.detected.perCycle({
-        amount: cash.plain(candidate.worth),
-        cadence: repeat.word(candidate.type, candidate.every),
-    });
-}
-
-export function CandidateTile({ candidate }: { candidate: Candidate }) {
-    const { ledger } = useDashboard();
-    const doc = candidateDoc(ledger, candidate);
-    const seed = doc ?? {
-        categoryId: candidate.categoryId,
-        customColor: null,
-        emoji: null,
-        icon: null,
-        imageColor: null,
-        imageKey: null,
-    };
-    return <ScheduleTile name={candidate.name} seed={seed} />;
-}
-
-const SIDE_CANDIDATES = 3;
-
-export function DetectedCard({
-    actions,
-    model,
-    onSeeAll,
-}: {
-    actions: ScheduleActions;
-    model: RecurringModel;
-    onSeeAll: () => void;
-}) {
-    const copy = useIntlayer("dashboard-recurring");
-    if (model.candidates.length === 0) {
-        return null;
-    }
+export function Foot({ children }: { children: ReactNode }) {
     return (
-        <SideCard
-            action={
-                <Button className="text-muted-foreground -me-2" onClick={onSeeAll} size="sm" variant="ghost">
-                    {copy.detected.seeAll}
-                </Button>
-            }
-            count={model.candidates.length}
-            title={copy.tabs.detected}
-        >
-            {model.candidates.slice(0, SIDE_CANDIDATES).map((candidate) => (
-                <div className="flex h-14.25 shrink-0 items-center gap-3 border-b last:border-0" key={candidate.key}>
-                    <CandidateTile candidate={candidate} />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-app-body truncate font-medium">{candidate.name}</p>
-                        <p className="dash-figure text-muted-foreground text-app-label truncate">
-                            <CandidateLine candidate={candidate} />
-                        </p>
-                    </div>
-                    <Button
-                        aria-label={copy.detected.notRecurring.value}
-                        onClick={() => actions.dismiss(candidate)}
-                        className="size-7.5"
-                        size="icon-sm"
-                        variant="outline"
-                    >
-                        <Glyph icon={Cancel01Icon} size={15} />
-                    </Button>
-                    <Button
-                        aria-label={copy.detected.confirm.value}
-                        onClick={() => actions.confirm(candidate)}
-                        className="size-7.5"
-                        size="icon-sm"
-                        variant="outline"
-                    >
-                        <Glyph icon={Tick02Icon} size={15} />
-                    </Button>
-                </div>
-            ))}
-        </SideCard>
+        <div className="text-muted-foreground text-app-label mt-auto flex flex-wrap items-center gap-2 py-3.5 ps-4 pe-6">
+            {children}
+        </div>
     );
 }
 
-export function PerMonthCard({ model }: { model: RecurringModel }) {
-    const copy = useIntlayer("dashboard-recurring");
-    const categoryLook = useCategoryLook();
+/** A table's group row, kept for All. */
+export function SectionHeader({
+    count,
+    income,
+    spend,
+    title,
+    tone = "text-muted-foreground",
+}: {
+    count: number;
+    income?: number;
+    spend?: number;
+    title: ReactNode;
+    tone?: string;
+}) {
     const cash = useChargeMoney();
-    const spending = model.schedules
-        .filter((schedule) => isActive(schedule) && !schedule.seed.income && schedule.perMonth > 0)
-        .toSorted((a, b) => b.perMonth - a.perMonth);
-    if (spending.length === 0) {
+    return (
+        <div className="bg-background/30 flex h-8 items-center gap-2 border-b px-4">
+            <span className={`text-app-caption font-medium ${tone}`}>{title}</span>
+            <span className="dash-figure text-muted-foreground text-app-caption">{count}</span>
+            <span className="ms-auto flex items-center gap-3">
+                {income !== undefined && income > 0 ? (
+                    <span className="dash-figure text-app-income text-app-caption">{cash.signed(income, true)}</span>
+                ) : null}
+                {spend !== undefined && spend > 0 ? (
+                    <span className="dash-figure text-app-caption">{cash.signed(spend, false)}</span>
+                ) : null}
+            </span>
+        </div>
+    );
+}
+
+function totalsOf(rows: readonly UpcomingRow[]) {
+    let income = 0;
+    let spend = 0;
+    for (const row of rows) {
+        if (row.schedule.seed.income) {
+            income += row.schedule.worth;
+        } else {
+            spend += row.schedule.worth;
+        }
+    }
+    return { income, spend };
+}
+
+function BucketTitle({ bucket }: { bucket: UpcomingBucket }) {
+    const copy = useIntlayer("dashboard-recurring");
+    const days = useDay();
+    const { ledger } = useDashboard();
+    const month = bucket.month ?? "";
+    if (bucket.kind === "overdue") {
+        return copy.timeline.overdue;
+    }
+    if (bucket.kind === "today") {
+        return copy.groups.today;
+    }
+    if (bucket.kind === "week") {
+        return copy.timeline.thisWeek;
+    }
+    if (bucket.kind === "rest") {
+        return copy.timeline.laterIn({ month: days.month(month) });
+    }
+    if (bucket.kind === "month") {
+        return month.slice(0, 4) === ledger.today.slice(0, 4) ? days.month(month) : days.monthYear(month);
+    }
+    return copy.groups.later;
+}
+
+function BucketHeader({ bucket }: { bucket: UpcomingBucket }) {
+    const { income, spend } = totalsOf(bucket.rows);
+    let tone = "text-muted-foreground";
+    if (bucket.kind === "overdue") {
+        tone = "text-destructive";
+    } else if (bucket.kind === "today") {
+        tone = "text-app-warn";
+    }
+    return (
+        <SectionHeader
+            count={bucket.rows.length}
+            income={income}
+            spend={spend}
+            title={<BucketTitle bucket={bucket} />}
+            tone={tone}
+        />
+    );
+}
+
+function TimelineRow({
+    actions,
+    change,
+    first,
+    row,
+    selected,
+}: {
+    actions: ScheduleActions;
+    change: ReturnType<typeof lastPriceChange>;
+    first: boolean;
+    row: UpcomingRow;
+    selected: boolean;
+}) {
+    const copy = useIntlayer("dashboard-recurring");
+    const { ledger } = useDashboard();
+    const days = useDay();
+    const repeat = useRepeatText();
+    const accountName = useAccountName();
+    const cash = useChargeMoney();
+    const { charge, schedule } = row;
+    const { income } = schedule.seed;
+    const { day } = charge;
+    const late = Math.round((Date.parse(ledger.today) - Date.parse(day)) / DAY_MS);
+    const subline = [repeat.short(schedule.chain.type, schedule.chain.every), accountName(schedule.seed.accountId)]
+        .filter(Boolean)
+        .join(" · ");
+    return (
+        <div
+            aria-current={selected ? "true" : undefined}
+            className={`app-rise-in group relative border-b last:border-0 ${income && !selected ? "bg-app-income/6" : ""} ${selected ? "bg-muted/50 shadow-[inset_3px_0_0_var(--color-app-tint)]" : "hover:bg-muted/30"}`}
+        >
+            <button
+                className="focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-0.5 pe-12 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                data-recurring-opener={`${schedule.id}:${day}`}
+                onClick={() => actions.open(schedule, `${schedule.id}:${day}`)}
+                type="button"
+            >
+                <div className={`w-20 shrink-0 flex-col ${first ? "hidden md:flex" : "hidden md:invisible md:flex"}`}>
+                    <span className="dash-figure text-app-label leading-4">{days.day(day, ledger.today)}</span>
+                    <span className="text-muted-foreground text-app-caption leading-4">{days.weekdayShort(day)}</span>
+                </div>
+                <ScheduleTile name={schedule.name} seed={schedule.seed} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-app-body truncate font-medium">{schedule.name}</span>
+                    <span className="text-muted-foreground text-app-label truncate">
+                        <span className="md:hidden">{days.day(day, ledger.today)} · </span>
+                        {subline}
+                    </span>
+                </div>
+                <div className="ms-auto flex shrink-0 items-center gap-2">
+                    {late > 0 ? (
+                        <Badge
+                            className="text-app-caption! bg-destructive/12 text-destructive h-6 rounded-md px-2 font-medium"
+                            variant="secondary"
+                        >
+                            {copy.timeline.daysLate({ count: late })}
+                        </Badge>
+                    ) : null}
+                    {day === ledger.today ? (
+                        <Badge
+                            className="text-app-caption! bg-app-warn/14 text-app-warn h-6 rounded-md px-2 font-medium"
+                            variant="secondary"
+                        >
+                            {copy.badge.today}
+                        </Badge>
+                    ) : null}
+                    {change ? <PriceChip change={change} income={income} /> : null}
+                    <span
+                        className={`dash-figure text-app-body w-24 text-right font-medium whitespace-nowrap ${income ? "text-app-income" : ""}`}
+                    >
+                        {cash.signed(schedule.worth, income)}
+                    </span>
+                </div>
+            </button>
+            <div className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+                <ScheduleMenu actions={actions} dueCharge={row.due ? charge : undefined} schedule={schedule} />
+            </div>
+        </div>
+    );
+}
+
+function TimelineFooter({ model, rows }: { model: RecurringModel; rows: readonly UpcomingRow[] }) {
+    const copy = useIntlayer("dashboard-recurring");
+    const { ledger } = useDashboard();
+    const days = useDay();
+    const cash = useChargeMoney();
+    const later = rows.filter((row) => row.group === "later");
+    const shown = rows.filter((row) => row.group !== "later");
+    const last = (shown.at(-1) ?? rows.at(-1))?.charge.day;
+    if (last === undefined) {
         return null;
     }
-    const total = spending.reduce((sum, schedule) => sum + schedule.perMonth, 0);
-    const byCategory = [...Map.groupBy(spending, (schedule) => schedule.seed.categoryId ?? "").entries()]
-        .map(([id, schedules]) => {
-            const category = categoryLook(id);
-            return {
-                color: category?.color ?? NEUTRAL_COLOR,
-                id,
-                name: category?.name ?? "",
-                total: schedules.reduce((sum, schedule) => sum + schedule.perMonth, 0),
-            };
-        })
-        .toSorted((a, b) => b.total - a.total);
+    const nextMonth = nextMonthOf(ledger.today);
+    const events = monthEvents(model, ledger, nextMonth);
+    const spend = events.filter((event) => !event.schedule.seed.income).reduce((sum, event) => sum + event.worth, 0);
+    const income = events.filter((event) => event.schedule.seed.income).reduce((sum, event) => sum + event.worth, 0);
     return (
-        <SideCard aside={cash.plain(total)} foot={copy.perMonth.twelfth} title={copy.kpi.perMonth}>
-            <div className="box-content flex h-1.5 gap-1 pt-3 pb-1">
-                {byCategory.map((category) => (
-                    <i
-                        className="h-1.5 min-w-1.5 rounded-full"
-                        key={category.id}
-                        style={{ backgroundColor: category.color, flexGrow: category.total }}
-                    />
-                ))}
-            </div>
-            <div className="border-b py-2">
-                {byCategory.map((category) => (
-                    <div className="text-app-body flex h-8 items-center gap-2.5 px-1.5 font-medium" key={category.id}>
-                        <i className="size-2 rounded-full" style={{ backgroundColor: category.color }} />
-                        <span className="truncate">{category.name}</span>
-                        <span className="dash-figure ml-auto">{cash.plain(category.total)}</span>
-                    </div>
-                ))}
-            </div>
-            <div className="py-2">
-                {spending.map((schedule) => (
-                    <div
-                        className="text-muted-foreground text-app-body flex h-8 items-center gap-2 px-1.5"
-                        key={schedule.id}
-                    >
-                        <span className="truncate">{schedule.name}</span>
-                        <span className="dash-figure ml-auto">{cash.plain(schedule.perMonth)}</span>
-                    </div>
-                ))}
-            </div>
-        </SideCard>
+        <div className="text-muted-foreground text-app-label flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-3">
+            <span>
+                {later.length > 0 && shown.length > 0
+                    ? copy.timeline.throughMore({ count: String(later.length), date: days.day(last, ledger.today) })
+                    : copy.timeline.through({ date: days.day(last, ledger.today) })}
+            </span>
+            <span className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+                {spend > 0 ? (
+                    <span>
+                        {copy.timeline.monthSpend({
+                            amount: cash.plain(spend),
+                            month: days.month(nextMonth),
+                        })}
+                    </span>
+                ) : null}
+                {income > 0 ? <span>{copy.timeline.monthIncome({ amount: cash.plain(income) })}</span> : null}
+            </span>
+        </div>
+    );
+}
+
+export function UpcomingTimeline({
+    actions,
+    model,
+    onConfirmAll,
+    onOpenCandidate,
+    search,
+    setSearch,
+}: {
+    actions: ScheduleActions;
+    model: RecurringModel;
+    onConfirmAll: () => void;
+    onOpenCandidate: (key: string) => void;
+    search: RecurringSearch;
+    setSearch: SetRecurringSearch;
+}) {
+    const copy = useIntlayer("dashboard-recurring");
+    const { ledger } = useDashboard();
+    const tab = tabOf(search);
+    const rows = upcomingOf(model, ledger);
+    const buckets = upcomingBuckets(rows, ledger.today, ledger.firstWeekday);
+    return (
+        <div className="flex min-w-0 flex-col" data-recurring-list tabIndex={-1}>
+            <DetectedStrip
+                actions={actions}
+                candidates={model.candidates}
+                expanded={tab === "detected"}
+                onCollapse={() => setSearch({ tab: null })}
+                onConfirmAll={onConfirmAll}
+                onExpand={() => setSearch({ tab: "detected" })}
+                onSelect={onOpenCandidate}
+                selected={search.item ?? null}
+            />
+            {rows.length === 0 ? (
+                <p className="text-muted-foreground text-app-label px-4 py-12 text-center">
+                    {copy.timeline.nothingScheduled}
+                </p>
+            ) : (
+                <>
+                    {buckets.map((bucket) => (
+                        <section key={`${bucket.kind}:${bucket.month ?? ""}`}>
+                            <BucketHeader bucket={bucket} />
+                            {bucket.rows.map((row, index) => (
+                                <TimelineRow
+                                    actions={actions}
+                                    change={lastPriceChange(model.history.get(row.schedule.id) ?? [])}
+                                    first={bucket.rows[index - 1]?.charge.day !== row.charge.day}
+                                    key={`${row.schedule.id}:${row.charge.day}`}
+                                    row={row}
+                                    selected={search.item === row.schedule.id}
+                                />
+                            ))}
+                        </section>
+                    ))}
+                    <TimelineFooter model={model} rows={rows} />
+                </>
+            )}
+        </div>
     );
 }

@@ -27,12 +27,14 @@ export type RecurringPatch = { [Key in keyof RecurringSearch]?: string | null };
 
 export type SetRecurringSearch = (patch: RecurringPatch, options?: { replace?: boolean }) => void;
 
-export const RECURRING_TABS = ["upcoming", "calendar", "all", "detected", "paused"] as const;
+export const RECURRING_TABS = ["upcoming", "all", "paused"] as const;
 
-export type RecurringTab = (typeof RECURRING_TABS)[number];
+export type RecurringTab = "upcoming" | "calendar" | "all" | "detected" | "paused";
+
+const TAB_PARAMS = ["upcoming", "calendar", "all", "detected", "paused"] as const;
 
 export const tabOf = (search: RecurringSearch): RecurringTab =>
-    RECURRING_TABS.find((tab) => tab === search.tab) ?? "upcoming";
+    TAB_PARAMS.find((tab) => tab === search.tab) ?? "upcoming";
 
 export const ALL_SORTS = ["next", "amount", "name", "perMonth"] as const;
 

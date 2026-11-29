@@ -86,7 +86,7 @@ export function CalendarGrid(props: CalendarProps) {
     const { byDay, days, inMonth, selected } = useCalendar(props);
     const weeks = days.length / WEEK;
     return (
-        <div className="flex min-h-140 flex-1 flex-col">
+        <div className="flex min-h-140 flex-1 flex-col" data-recurring-list tabIndex={-1}>
             <div className="flex min-h-13 flex-wrap items-center gap-2 border-b px-4 py-0">
                 <Button
                     aria-label={copy.calendar.previousMonth.value}
@@ -223,7 +223,8 @@ export function CalendarSide(props: CalendarProps) {
                             ) : null}
                             <Button
                                 className="ml-auto"
-                                onClick={() => actions.open(only.schedule)}
+                                data-recurring-opener={only.schedule.id}
+                                onClick={() => actions.open(only.schedule, only.schedule.id)}
                                 size="sm"
                                 variant="outline"
                             >
@@ -240,8 +241,9 @@ export function CalendarSide(props: CalendarProps) {
                 {events.map((event) => (
                     <button
                         className="flex h-14.25 w-full items-center gap-3 border-b text-left last:border-0"
+                        data-recurring-opener={`${event.schedule.id}:${event.day}:${event.kind}`}
                         key={`${event.schedule.id}:${event.kind}`}
-                        onClick={() => actions.open(event.schedule)}
+                        onClick={() => actions.open(event.schedule, `${event.schedule.id}:${event.day}:${event.kind}`)}
                         type="button"
                     >
                         <ScheduleTile name={event.schedule.name} seed={event.schedule.seed} />
@@ -295,7 +297,8 @@ export function CalendarSide(props: CalendarProps) {
                             <ScheduleTile name={schedule.name} seed={schedule.seed} />
                             <button
                                 className="min-w-0 flex-1 text-left"
-                                onClick={() => actions.open(schedule)}
+                                data-recurring-opener={`${schedule.id}:${charge.day}:due-now`}
+                                onClick={() => actions.open(schedule, `${schedule.id}:${charge.day}:due-now`)}
                                 type="button"
                             >
                                 <span className="text-app-body block truncate font-medium">{schedule.name}</span>

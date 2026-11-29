@@ -1,22 +1,24 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
+import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
+import ListViewIcon from "@hugeicons/core-free-icons/ListViewIcon";
 import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
-import TickDouble02Icon from "@hugeicons/core-free-icons/TickDouble02Icon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { decimalsFor } from "@outlayr/money/currency";
+import { useLatest } from "@outlayr/shared/lifecycle";
 import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Kpi } from "panelui-web/kpi";
 import { Tabs } from "panelui-web/tabs";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { monthEvents, upcomingOf } from "@/lib/recurring";
+import { carriedId, monthEvents, upcomingOf } from "@/lib/recurring";
 import type { Candidate, Charge, RecurringModel, Schedule } from "@/lib/recurring";
 import {
     confirmedCandidate,
@@ -36,23 +38,24 @@ import type { ScheduleDraft } from "@/lib/recurring-writes";
 
 import { AccountsBar } from "../accounts/accounts-screen";
 import { Glyph } from "../accounts/glyph";
-import { KpiBand, Trend } from "../accounts/parts";
+import { Trend } from "../accounts/parts";
 import { Empty } from "../home/empty";
+import { useDocked } from "../insights/use-wide";
 import { csvOf } from "../transactions/model";
-import { AllTable, nextDayOf } from "./all";
+import { AllTable, allSchedules, nextDayOf } from "./all";
 import { CalendarGrid, CalendarSide } from "./calendar";
 import { useRecurringData, useRecurringWrites } from "./data";
 import type { RecurringData, RecurringWrites } from "./data";
-import { CandidateDetail, DetectedEmpty, DetectedTable } from "./detected";
+import { CandidatePanel } from "./detected";
 import { ConfirmDialog, DeleteDialog, LogDialog, PauseDialog } from "./dialogs";
-import { ScheduleDrawer } from "./drawer";
+import { SchedulePanel } from "./drawer";
 import type { ScheduleActions } from "./menu";
 import { useCategoryLook, useDay, useRepeatText } from "./parts";
-import { PausedTable } from "./paused";
+import { PausedBoard, pausedOrder } from "./paused";
 import { ScheduleForm } from "./schedule-form";
 import { NEW_SCHEDULE, RECURRING_TABS, dayOf, monthOf, sortOf, tabOf } from "./search";
 import type { RecurringSearch, RecurringTab, SetRecurringSearch } from "./search";
-import { DetectedCard, PerMonthCard, UpcomingTable } from "./upcoming";
+import { UpcomingTimeline } from "./upcoming";
 
 type Dialogs =
     | { candidate: Candidate; kind: "confirm" }
@@ -64,7 +67,9 @@ const now = () => Date.now();
 
 const MIN_CHANGE = 0.05;
 
-const SIDE_TABS = new Set<RecurringTab>(["calendar", "upcoming"]);
+// The band answers to the column, since the dock narrows it without the window changing.
+const KPI_BAND =
+    "rounded-app-3xl @max-[44rem]:grid @max-[44rem]:grid-cols-2 @max-[44rem]:gap-y-5 @max-[44rem]:divide-x-0 @max-[44rem]:*:odd:border-e @max-[44rem]:*:odd:ps-0 @max-[44rem]:*:odd:pe-3 @max-[44rem]:*:even:ps-3 @max-[44rem]:*:even:pe-0 @min-[44rem]:grid @min-[44rem]:auto-cols-fr @min-[44rem]:grid-flow-col @min-[44rem]:divide-x-0 @min-[44rem]:*:not-first:border-s @min-[44rem]:*:not-first:border-border @min-[44rem]:*:not-first:ps-4!";
 
 function download(name: string, body: string) {
     const url = URL.createObjectURL(new Blob([body], { type: "text/csv;charset=utf-8" }));
@@ -87,21 +92,22 @@ function Figure({
     sub?: ReactNode;
 }) {
     return (
-        <Kpi className="gap-0">
+        <Kpi className="min-w-0 gap-0">
             <Kpi.Header>
                 <Kpi.Title>{label}</Kpi.Title>
             </Kpi.Header>
-            <Kpi.Value className={`dash-figure mt-1 truncate font-semibold ${muted ? "text-muted-foreground" : ""}`}>
+            <Kpi.Value
+                className={`dash-figure text-app-figure @max-sm:text-app-title @min-[44rem]:@max-[56rem]:text-app-heading mt-1 font-semibold whitespace-nowrap ${muted ? "text-muted-foreground" : ""}`}
+            >
                 {children}
             </Kpi.Value>
-            <div className="text-muted-foreground text-app-caption mt-2 flex h-5 min-w-0 items-center gap-2 truncate">
-                {sub}
+            <div className="text-muted-foreground text-app-caption mt-2 flex h-5 min-w-0 items-center gap-2">
+                <span className="block min-w-0 truncate">{sub}</span>
             </div>
         </Kpi>
     );
 }
 
-const FLAT_CHIP = "dash-figure bg-muted text-muted-foreground text-app-caption rounded-full px-2 py-0.5 font-medium";
 const DUE_BADGE = "text-app-caption! h-6 rounded-md px-2 font-medium tracking-normal";
 
 function Kpis({ data, tab }: { data: RecurringData; tab: RecurringTab }) {
@@ -112,29 +118,15 @@ function Kpis({ data, tab }: { data: RecurringData; tab: RecurringTab }) {
     const { kpis } = data;
     const cash = (amount: number) => money(amount, ledger.currency);
     const muted = data.model.schedules.length === 0 && data.model.candidates.length === 0;
-    const second =
-        tab === "detected" ? (
-            <Figure
-                label={copy.kpi.ifConfirmed}
-                muted={muted}
-                sub={
-                    <>
-                        <span className={FLAT_CHIP}>{`+${cash(kpis.detected)}`}</span>
-                        {copy.kpi.aMonth}
-                    </>
-                }
-            >
-                {cash(kpis.perMonth + kpis.detected)}
-            </Figure>
-        ) : (
-            <Figure
-                label={days.month(ledger.today.slice(0, 7))}
-                muted={muted}
-                sub={kpis.monthCount === 1 ? copy.chargesOne : copy.charges({ count: String(kpis.monthCount) })}
-            >
-                {cash(kpis.month)}
-            </Figure>
-        );
+    const second = (
+        <Figure
+            label={days.month(ledger.today.slice(0, 7))}
+            muted={muted}
+            sub={kpis.monthCount === 1 ? copy.chargesOne : copy.charges({ count: String(kpis.monthCount) })}
+        >
+            {cash(kpis.month)}
+        </Figure>
+    );
     const dueBadges = (
         <>
             {kpis.missed > 0 ? (
@@ -160,7 +152,7 @@ function Kpis({ data, tab }: { data: RecurringData; tab: RecurringTab }) {
             </Figure>
         );
     return (
-        <KpiBand>
+        <Kpi.Group className={KPI_BAND} surface>
             <Figure
                 label={copy.kpi.perMonth}
                 muted={muted}
@@ -180,17 +172,17 @@ function Kpis({ data, tab }: { data: RecurringData; tab: RecurringTab }) {
             {second}
             {third}
             <Figure
-                label={copy.kpi.detected}
+                label={copy.tabs.detected}
                 muted={muted}
                 sub={
                     kpis.detectedCount > 0
-                        ? copy.kpi.toConfirm({ count: String(kpis.detectedCount) })
+                        ? copy.kpi.aboutMonth({ amount: cash(kpis.detected) })
                         : copy.kpi.nothingToConfirm
                 }
             >
-                {cash(kpis.detected)}
+                {String(kpis.detectedCount)}
             </Figure>
-        </KpiBand>
+        </Kpi.Group>
     );
 }
 
@@ -226,6 +218,11 @@ function NothingYet({ onAdd }: { onAdd: () => void }) {
 }
 
 const unique = (schedules: readonly Schedule[]) => [...new Map(schedules.map((each) => [each.id, each])).values()];
+
+const openerOf = (key: string) => document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(key)}"]`);
+
+const firstOpenerOf = (id: string) =>
+    openerOf(id) ?? document.querySelector<HTMLElement>(`[data-recurring-opener^="${CSS.escape(id)}:"]`);
 
 function useExport(data: RecurringData) {
     const copy = useIntlayer("dashboard-recurring");
@@ -268,84 +265,89 @@ function ScreenDialogs({
     dialog,
     model,
     onClose,
+    onLogged,
     onRemoved,
     writes,
 }: {
     dialog: Dialogs;
     model: RecurringModel;
     onClose: () => void;
+    /** Returns what puts the panel back if the log is undone. */
+    onLogged: (schedule: Schedule, charge: Charge) => () => void;
     onRemoved: (id: string) => void;
     writes: RecurringWrites;
 }) {
     const { toast } = useIntlayer("dashboard-recurring");
+    // A write can land under an open dialog, so it resolves against the model each render.
+    const schedule =
+        dialog.kind === "confirm" ? null : (model.schedules.find((row) => row.id === dialog.schedule.id) ?? null);
+    const charge = dialog.kind === "log" ? (schedule?.due.find((each) => each.at === dialog.charge.at) ?? null) : null;
+    const candidate =
+        dialog.kind === "confirm" ? (model.candidates.find((row) => row.key === dialog.candidate.key) ?? null) : null;
     return (
         <>
-            {dialog?.kind === "pause" ? (
+            {dialog.kind === "pause" && schedule ? (
                 <PauseDialog
                     onClose={onClose}
                     onPause={(mode, until) => {
                         writes.run(
-                            toast.paused({ name: dialog.schedule.name }).value,
-                            pausedSchedule(writes.current(), dialog.schedule, mode, until, now())
+                            toast.paused({ name: schedule.name }).value,
+                            pausedSchedule(writes.current(), schedule, mode, until, now())
                         );
                         onClose();
                     }}
-                    schedule={dialog.schedule}
+                    schedule={schedule}
                 />
             ) : null}
-            {dialog?.kind === "log" ? (
+            {dialog.kind === "log" && schedule && charge ? (
                 <LogDialog
-                    charge={dialog.charge}
+                    charge={charge}
                     onClose={onClose}
                     onLog={(override) => {
-                        writes.run(
-                            toast.logged({ name: dialog.schedule.name }).value,
-                            loggedCharge(writes.current(), dialog.schedule, dialog.charge, override, now())
-                        );
+                        const rows = loggedCharge(writes.current(), schedule, charge, override, now());
+                        writes.run(toast.logged({ name: schedule.name }).value, rows, onLogged(schedule, charge));
                         onClose();
                     }}
                     onSkip={() => {
                         writes.run(
-                            toast.skipped({ name: dialog.schedule.name }).value,
-                            skippedDue(writes.current(), dialog.schedule, now())
+                            toast.skipped({ name: schedule.name }).value,
+                            skippedDue(writes.current(), schedule, now())
                         );
                         onClose();
                     }}
-                    schedule={dialog.schedule}
+                    schedule={schedule}
                 />
             ) : null}
-            {dialog?.kind === "remove" ? (
+            {dialog.kind === "remove" && schedule ? (
                 <DeleteDialog
-                    entries={(model.history.get(dialog.schedule.id) ?? []).map((entry) => entry.id)}
+                    entries={(model.history.get(schedule.id) ?? []).map((entry) => entry.id)}
                     onClose={onClose}
                     onDelete={(also) => {
-                        const entries = also
-                            ? (model.history.get(dialog.schedule.id) ?? []).map((entry) => entry.id)
-                            : [];
+                        const entries = also ? (model.history.get(schedule.id) ?? []).map((entry) => entry.id) : [];
                         writes.run(
-                            toast.deleted({ name: dialog.schedule.name }).value,
-                            deletedSchedule(writes.current(), dialog.schedule, entries, now())
+                            toast.deleted({ name: schedule.name }).value,
+                            deletedSchedule(writes.current(), schedule, entries, now())
                         );
-                        onRemoved(dialog.schedule.id);
+                        onRemoved(schedule.id);
                         onClose();
                     }}
-                    schedule={dialog.schedule}
+                    schedule={schedule}
                 />
             ) : null}
-            {dialog?.kind === "confirm" ? (
+            {dialog.kind === "confirm" && candidate ? (
                 <ConfirmDialog
-                    candidate={dialog.candidate}
+                    candidate={candidate}
                     onClose={onClose}
                     onConfirm={(linkPast, changed) => {
                         writes.run(
-                            toast.confirmed({ name: dialog.candidate.name }).value,
-                            confirmedCandidate(writes.current(), dialog.candidate, linkPast, now(), changed)
+                            toast.confirmed({ name: candidate.name }).value,
+                            confirmedCandidate(writes.current(), candidate, linkPast, now(), changed)
                         );
                         onClose();
                     }}
                     onDismiss={() => {
-                        writes.run(toast.dismissed({ name: dialog.candidate.name }).value, {
-                            book: dismissedCandidate(dialog.candidate.key),
+                        writes.run(toast.dismissed({ name: candidate.name }).value, {
+                            book: dismissedCandidate(candidate.key),
                             rows: [],
                         });
                         onClose();
@@ -358,9 +360,15 @@ function ScreenDialogs({
 
 export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps) {
     const copy = useIntlayer("dashboard-recurring");
+    const { locale } = useLocale();
     const { ledger } = useDashboard();
+    const navigate = useNavigate();
     const exportCsv = useExport(data);
+    const docked = useDocked();
     const [dialog, setDialog] = useState<Dialogs | null>(null);
+    const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
+    const opened = useRef<{ item: string; key: string } | null>(null);
+    const latestSearch = useLatest(search);
     const { model } = data;
     const tab = tabOf(search);
     const month = monthOf(search, ledger.today);
@@ -368,37 +376,55 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     const close = () => setDialog(null);
 
     const byId = new Map(model.schedules.map((schedule) => [schedule.id, schedule]));
-    const opened = tab === "detected" || search.item === undefined ? null : (byId.get(search.item) ?? null);
+    const schedule = search.item === undefined ? null : (byId.get(search.item) ?? null);
     const editing = search.edit === undefined ? null : (byId.get(search.edit) ?? null);
     const formOpen = search.edit === NEW_SCHEDULE || editing !== null;
     const { candidates } = model;
     const picked =
-        tab === "detected" ? (candidates.find((each) => each.key === search.item) ?? candidates.at(0) ?? null) : null;
+        schedule === null && search.item !== undefined
+            ? (candidates.find((each) => each.key === search.item) ?? null)
+            : null;
 
     const order = (): readonly Schedule[] => {
-        if (tab === "upcoming") {
+        if (tab === "upcoming" || tab === "detected") {
             return unique(upcomingOf(model, ledger).map((row) => row.schedule));
         }
         if (tab === "calendar") {
             return unique(monthEvents(model, ledger, month).map((event) => event.schedule));
         }
         if (tab === "paused") {
-            return model.schedules.filter((schedule) => schedule.state !== "active");
+            return pausedOrder(model);
         }
-        return model.schedules;
+        return allSchedules({ locale, model, search, sort: sortOf(search), today: ledger.today });
     };
-    const list = opened ? order() : [];
-    const at = opened ? list.findIndex((each) => each.id === opened.id) : -1;
-    const step =
+    const list = schedule ? order() : [];
+    const at = schedule ? list.findIndex((each) => each.id === schedule.id) : -1;
+    const scheduleStep =
         list.length > 1 && at !== -1
             ? (by: 1 | -1) => {
                   const next = list[(at + by + list.length) % list.length];
                   if (next) {
+                      const key = firstOpenerOf(next.id)?.dataset.recurringOpener ?? next.id;
+                      opened.current = { item: next.id, key };
+                      setStepDir(by === 1 ? "next" : "prev");
                       setSearch({ item: next.id }, { replace: true });
                   }
               }
             : null;
+    const candidateAt = picked ? candidates.findIndex((each) => each.key === picked.key) : -1;
+    const candidateStep =
+        candidates.length > 1 && candidateAt !== -1
+            ? (by: 1 | -1) => {
+                  const next = candidates[(candidateAt + by + candidates.length) % candidates.length];
+                  if (next) {
+                      opened.current = { item: next.key, key: next.key };
+                      setStepDir(by === 1 ? "next" : "prev");
+                      setSearch({ item: next.key }, { replace: true });
+                  }
+              }
+            : null;
 
+    const live = (each: Schedule) => byId.get(each.id) ?? null;
     const actions: ScheduleActions = {
         confirm: (candidate) => setDialog({ candidate, kind: "confirm" }),
         dismiss: (candidate) =>
@@ -406,78 +432,193 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                 book: dismissedCandidate(candidate.key),
                 rows: [],
             }),
-        edit: (schedule) => setSearch({ edit: schedule.id }),
-        log: (schedule, charge) => setDialog({ charge, kind: "log", schedule }),
-        logAgain: (schedule) =>
-            writes.run(toast.logged({ name: schedule.name }).value, loggedAgain(writes.current(), schedule, now())),
-        open: (schedule) => setSearch({ item: schedule.id }),
-        pause: (schedule) => setDialog({ kind: "pause", schedule }),
-        remove: (schedule) => setDialog({ kind: "remove", schedule }),
-        restart: (schedule) =>
-            writes.run(
-                toast.restarted({ name: schedule.name }).value,
-                restartedSchedule(writes.current(), schedule, now())
-            ),
-        resume: (schedule) =>
-            writes.run(
-                toast.resumed({ name: schedule.name }).value,
-                resumedSchedule(writes.current(), schedule, now())
-            ),
-        stop: (schedule) => writes.run(toast.stopped({ name: schedule.name }).value, stoppedSchedule(schedule, now())),
+        edit: (each) => {
+            if (live(each)) {
+                setSearch({ edit: each.id });
+            }
+        },
+        entries: (each) => navigate({ search: { q: each.name }, to: "/transactions" }),
+        log: (each, charge) => {
+            const current = live(each);
+            if (current) {
+                setDialog({ charge, kind: "log", schedule: current });
+            }
+        },
+        logAgain: (each) => {
+            const current = live(each);
+            if (current) {
+                writes.run(toast.logged({ name: current.name }).value, loggedAgain(writes.current(), current, now()));
+            }
+        },
+        open: (each, opener) => {
+            if (live(each)) {
+                opened.current = { item: each.id, key: opener ?? each.id };
+                setStepDir(undefined);
+                setSearch({ item: each.id });
+            }
+        },
+        pause: (each) => {
+            const current = live(each);
+            if (current) {
+                setDialog({ kind: "pause", schedule: current });
+            }
+        },
+        remove: (each) => {
+            const current = live(each);
+            if (current) {
+                setDialog({ kind: "remove", schedule: current });
+            }
+        },
+        restart: (each) => {
+            const current = live(each);
+            if (current) {
+                writes.run(
+                    toast.restarted({ name: current.name }).value,
+                    restartedSchedule(writes.current(), current, now())
+                );
+            }
+        },
+        resume: (each) => {
+            const current = live(each);
+            if (current) {
+                writes.run(
+                    toast.resumed({ name: current.name }).value,
+                    resumedSchedule(writes.current(), current, now())
+                );
+            }
+        },
+        stop: (each) => {
+            const current = live(each);
+            if (current) {
+                writes.run(toast.stopped({ name: current.name }).value, stoppedSchedule(current, now()));
+            }
+        },
     };
 
-    const save = (schedule: Schedule | null, draft: ScheduleDraft) => {
+    const openCandidate = (key: string) => {
+        opened.current = { item: key, key };
+        setStepDir(undefined);
+        setSearch({ item: key });
+    };
+
+    // Logging hands the chain to the charge's successor, so an open panel follows it instead of closing.
+    const follow = (target: Schedule, charge: Charge) => {
+        if (search.item !== target.id) {
+            return () => undefined;
+        }
+        const successor = carriedId(target, charge);
+        setSearch({ item: successor }, { replace: true });
+        return () => {
+            if (latestSearch.current.item === successor) {
+                setSearch({ item: target.id }, { replace: true });
+            }
+        };
+    };
+
+    const save = (target: Schedule | null, draft: ScheduleDraft) => {
         const name = draft.note.trim();
-        if (schedule) {
-            writes.run(toast.saved({ name }).value, editedSchedule(writes.current(), schedule, draft, now()));
+        if (target) {
+            writes.run(toast.saved({ name }).value, editedSchedule(writes.current(), target, draft, now()));
         } else {
             writes.run(toast.added({ name }).value, createdSchedule(writes.current(), draft, now()));
         }
         setSearch({ edit: null });
     };
+
     const confirmAll = () => {
         const current = writes.current();
         const stamp = now();
         const rows = candidates.flatMap((candidate) => confirmedCandidate(current, candidate, true, stamp));
         writes.run(toast.confirmedAll({ count: String(candidates.length) }).value, rows);
+        setSearch({ item: null, tab: null });
+    };
+    const confirmNow = (candidate: Candidate) => {
+        writes.run(
+            toast.confirmed({ name: candidate.name }).value,
+            confirmedCandidate(writes.current(), candidate, true, now())
+        );
         setSearch({ item: null });
     };
 
-    const fresh = model.schedules.length === 0 && candidates.length === 0;
-    const paused = model.schedules.filter((schedule) => schedule.state !== "active").length;
-    const badges: Record<RecurringTab, number | null> = {
-        all: model.schedules.length,
-        calendar: null,
-        detected: candidates.length,
-        paused,
-        upcoming: null,
+    const closePanel = () => {
+        const { item } = search;
+        const remembered = opened.current;
+        const key = remembered !== null && remembered.item === item ? remembered.key : null;
+        opened.current = null;
+        setStepDir(undefined);
+        setSearch({ item: null });
+        if (item === undefined) {
+            return;
+        }
+        const target =
+            (key === null ? null : openerOf(key)) ??
+            firstOpenerOf(item) ??
+            document.querySelector<HTMLElement>("[data-recurring-list]");
+        target?.focus();
+        if (document.activeElement !== target) {
+            document.querySelector<HTMLElement>("[data-recurring-list]")?.focus();
+        }
     };
+
+    const fresh = model.schedules.length === 0 && candidates.length === 0;
+    const paused = model.schedules.filter((each) => each.state === "paused").length;
+    const pausedTotal = model.schedules.filter((each) => each.state !== "active").length;
+    const badges: Record<(typeof RECURRING_TABS)[number], number> = {
+        all: model.schedules.length,
+        paused: pausedTotal,
+        upcoming: 0,
+    };
+    const upcomingTab = tab === "upcoming" || tab === "calendar" || tab === "detected";
+    const calendarOn = tab === "calendar";
+    const toggle = (
+        <div className="rounded-app-md me-3 flex items-center border p-0.5">
+            <Button
+                aria-label={copy.tabs.list.value}
+                aria-pressed={!calendarOn}
+                className={calendarOn ? "text-muted-foreground" : "bg-muted text-foreground"}
+                onClick={() => setSearch({ day: null, item: null, tab: null })}
+                size="icon-sm"
+                variant="ghost"
+            >
+                <Glyph icon={ListViewIcon} size={16} />
+            </Button>
+            <Button
+                aria-label={copy.tabs.calendar.value}
+                aria-pressed={calendarOn}
+                className={calendarOn ? "bg-muted text-foreground" : "text-muted-foreground"}
+                onClick={() => setSearch({ day: null, item: null, tab: "calendar" })}
+                size="icon-sm"
+                variant="ghost"
+            >
+                <Glyph icon={Calendar03Icon} size={16} />
+            </Button>
+        </div>
+    );
     const tabs = (
-        <Tabs
-            className="min-w-0 flex-1"
-            onValueChange={(value) =>
-                setSearch({ day: null, item: null, tab: value === "upcoming" ? null : String(value) })
-            }
-            value={tab}
-            variant="underline"
-        >
-            <Tabs.List aria-label={copy.title.value}>
-                {RECURRING_TABS.map((each) => (
-                    <Tabs.Trigger key={each} value={each}>
-                        {copy.tabs[each]}
-                        {badges[each] === null ? null : (
-                            <Count pill={each === "detected" && badges[each] > 0} value={badges[each]} />
-                        )}
-                    </Tabs.Trigger>
-                ))}
-                {tab === "detected" && candidates.length > 1 ? (
-                    <Button className="ml-auto self-center" onClick={confirmAll} size="sm" variant="ghost">
-                        <Glyph icon={TickDouble02Icon} size={15} />
-                        {copy.detected.confirmAll}
-                    </Button>
-                ) : null}
-            </Tabs.List>
-        </Tabs>
+        <div className="border-border flex items-center gap-2 border-b">
+            <Tabs
+                className="min-w-0 flex-1"
+                onValueChange={(value) =>
+                    setSearch({
+                        day: null,
+                        item: null,
+                        tab: value === "upcoming" ? null : String(value),
+                    })
+                }
+                value={upcomingTab ? "upcoming" : tab}
+                variant="underline"
+            >
+                <Tabs.List aria-label={copy.title.value}>
+                    {RECURRING_TABS.map((each) => (
+                        <Tabs.Trigger key={each} value={each}>
+                            {copy.tabs[each]}
+                            {each === "upcoming" ? null : <Count pill={false} value={badges[each]} />}
+                        </Tabs.Trigger>
+                    ))}
+                </Tabs.List>
+            </Tabs>
+            {upcomingTab ? toggle : null}
+        </div>
     );
 
     const calendar = {
@@ -500,106 +641,116 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                 <AllTable actions={actions} model={model} search={search} setSearch={setSearch} sort={sortOf(search)} />
             );
         }
-        if (tab === "detected") {
-            return candidates.length === 0 ? (
-                <DetectedEmpty />
-            ) : (
-                <DetectedTable
-                    actions={actions}
-                    candidates={candidates}
-                    onSelect={(key) => setSearch({ item: key }, { replace: true })}
-                    selected={picked?.key ?? null}
-                />
-            );
-        }
         if (tab === "paused") {
-            return <PausedTable actions={actions} lit={opened?.id ?? null} model={model} />;
+            return <PausedBoard actions={actions} model={model} selected={schedule?.id ?? null} />;
         }
-        return <UpcomingTable actions={actions} model={model} />;
+        return (
+            <UpcomingTimeline
+                actions={actions}
+                model={model}
+                onConfirmAll={confirmAll}
+                onOpenCandidate={openCandidate}
+                search={search}
+                setSearch={setSearch}
+            />
+        );
     };
-    const side = SIDE_TABS.has(tab) && !fresh;
-    const hugs = tab === "detected" && picked !== null;
+
+    const header = (
+        <span className="flex flex-col">
+            <span>{copy.title}</span>
+            <span className="text-muted-foreground text-app-label font-normal">
+                {copy.subtitle.schedules({ count: model.schedules.length })}
+                {paused > 0 ? <>, {copy.subtitle.paused({ count: paused })}</> : null}
+            </span>
+        </span>
+    );
 
     return (
-        <main className="@container flex h-[calc(100dvh-52px-env(safe-area-inset-top))] min-w-0 flex-col px-4 pb-5 sm:px-6 lg:h-dvh">
-            <AccountsBar title={copy.title}>
-                {fresh ? null : (
-                    <>
-                        <Button onClick={exportCsv} variant="outline">
-                            <Glyph icon={Download01Icon} size={16} />
-                            <span className="max-sm:hidden">{copy.export}</span>
-                        </Button>
-                        <Button onClick={() => setSearch({ edit: NEW_SCHEDULE })}>
-                            <Glyph icon={Add01Icon} size={16} />
-                            {copy.add}
-                        </Button>
-                    </>
-                )}
-            </AccountsBar>
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto lg:overflow-visible">
+        <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
+            <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
+                <AccountsBar title={header}>
+                    {fresh ? null : (
+                        <>
+                            <Button aria-label={copy.exportCsv.value} onClick={exportCsv} variant="outline">
+                                <Glyph icon={Download01Icon} size={16} />
+                                <span className="max-sm:hidden">{copy.exportCsv}</span>
+                            </Button>
+                            <Button onClick={() => setSearch({ edit: NEW_SCHEDULE })}>
+                                <Glyph icon={Add01Icon} size={16} />
+                                {copy.add}
+                            </Button>
+                        </>
+                    )}
+                </AccountsBar>
                 {tab === "calendar" ? null : <Kpis data={data} tab={tab} />}
-                <div className="flex min-h-0 flex-1 gap-4 max-lg:flex-col">
-                    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
-                        <Frame
-                            className={`flex min-w-0 flex-col ${hugs ? "max-h-1/2 shrink-0" : "min-h-0 flex-1"}`}
-                            variant="plain"
-                        >
-                            <Frame.Panel className="rounded-app-xl min-h-0 flex-1">
-                                <div className="border-border border-b">{tabs}</div>
-                                <div
-                                    className="flex min-h-0 flex-1 flex-col overflow-y-auto"
-                                    data-motion="dissolve"
-                                    key={tab}
-                                >
-                                    {body()}
-                                </div>
-                            </Frame.Panel>
-                        </Frame>
-                        {hugs ? <CandidateDetail candidate={picked} /> : null}
-                    </div>
-                    {side ? (
+                {/* One tree for both layouts, so the view toggle keeps focus when the calendar comes and goes. */}
+                <div className={`flex min-w-0 gap-4 ${tab === "calendar" ? "max-lg:flex-col" : "flex-col"}`}>
+                    <Frame className="flex min-w-0 flex-col" variant="plain">
+                        <Frame.Panel className="rounded-app-xl">
+                            {tabs}
+                            <div
+                                className="flex min-w-0 flex-col"
+                                data-motion="dissolve"
+                                key={tab === "detected" ? "upcoming" : tab}
+                            >
+                                {body()}
+                            </div>
+                        </Frame.Panel>
+                    </Frame>
+                    {tab === "calendar" ? (
                         <aside className="flex min-h-0 shrink-0 flex-col gap-4 overflow-y-auto lg:w-75">
-                            {tab === "calendar" ? (
-                                <CalendarSide {...calendar} />
-                            ) : (
-                                <>
-                                    <DetectedCard
-                                        actions={actions}
-                                        model={model}
-                                        onSeeAll={() => setSearch({ item: null, tab: "detected" })}
-                                    />
-                                    <PerMonthCard model={model} />
-                                </>
-                            )}
+                            <CalendarSide {...calendar} />
                         </aside>
                     ) : null}
                 </div>
+                {dialog ? (
+                    <ScreenDialogs
+                        dialog={dialog}
+                        model={model}
+                        onClose={close}
+                        onLogged={follow}
+                        onRemoved={(id) => (search.item === id ? setSearch({ item: null }) : undefined)}
+                        writes={writes}
+                    />
+                ) : null}
             </div>
-            <ScheduleDrawer
+            <SchedulePanel
                 actions={actions}
+                docked={docked}
                 model={model}
-                onClose={() => setSearch({ item: null })}
-                onStep={step}
-                schedule={opened}
+                onClose={closePanel}
+                onStep={scheduleStep}
+                position={at === -1 ? null : copy.drawer.position({ at: String(at + 1), total: String(list.length) })}
+                schedule={schedule}
+                step={stepDir}
+            />
+            <CandidatePanel
+                actions={actions}
+                candidate={picked}
+                docked={docked}
+                onClose={closePanel}
+                onConfirm={confirmNow}
+                onStep={candidateStep}
+                position={
+                    candidateAt === -1
+                        ? null
+                        : copy.detected.position({
+                              at: String(candidateAt + 1),
+                              total: String(candidates.length),
+                          })
+                }
+                step={stepDir}
             />
             <ScheduleForm
                 onClose={() => setSearch({ edit: null })}
                 onSave={save}
-                onStop={(schedule) => {
-                    actions.stop(schedule);
+                onStop={(target) => {
+                    actions.stop(target);
                     setSearch({ edit: null });
                 }}
                 target={formOpen ? { key: search.edit ?? NEW_SCHEDULE, schedule: editing } : null}
             />
-            {dialog ? (
-                <ScreenDialogs
-                    dialog={dialog}
-                    model={model}
-                    onClose={close}
-                    onRemoved={(id) => (search.item === id ? setSearch({ item: null }) : undefined)}
-                    writes={writes}
-                />
-            ) : null}
         </main>
     );
 }

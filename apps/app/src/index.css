@@ -629,6 +629,15 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation: app-wipe-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
 }
 
+.app-rise-in {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-bar-scale-in {
+    transform-origin: 50% 100%;
+    animation: app-bar-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
 .app-segment-in {
     transform-origin: 0 50%;
     animation: app-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;

@@ -1,121 +1,203 @@
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
-import { Table } from "panelui-web/table";
-import { Fragment } from "react";
+import { Button } from "panelui-web/button";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { isActive, perYearOf } from "@/lib/recurring";
 import type { RecurringModel, Schedule } from "@/lib/recurring";
 
 import { Empty } from "../home/empty";
+import { HeldBadge } from "./all";
 import type { ScheduleActions } from "./menu";
-import { ScheduleMenu } from "./menu";
-import { CELL, FIGURE, HEAD, MUTED, NameCell, useChargeMoney, useDay, useRepeatText } from "./parts";
-import { Foot, GroupRow } from "./upcoming";
+import { ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
+import { SectionHeader } from "./upcoming";
 
 /** When a chain went quiet: the day it was paused, or its last charge once it ran out. */
 export const heldSince = (model: RecurringModel, schedule: Schedule) =>
     schedule.pause?.since ?? model.history.get(schedule.id)?.at(0)?.day ?? schedule.chain.endDay ?? schedule.startDay;
 
-export function PausedTable({
+const yearlyOf = (schedule: Schedule) => perYearOf(schedule.worth, schedule.chain.type, schedule.chain.every);
+
+/** The board's order: what is held first, then what still charges by yearly cost. */
+export const pausedOrder = (model: RecurringModel) => [
+    ...model.schedules
+        .filter((schedule) => schedule.state !== "active")
+        .toSorted((a, b) => heldSince(model, b).localeCompare(heldSince(model, a))),
+    ...model.schedules
+        .filter((schedule) => isActive(schedule) && !schedule.seed.income && yearlyOf(schedule) > 0)
+        .toSorted((a, b) => yearlyOf(b) - yearlyOf(a)),
+];
+
+function Row({
     actions,
-    lit,
-    model,
+    children,
+    schedule,
+    selected,
+    subline,
 }: {
     actions: ScheduleActions;
-    lit: string | null;
+    children: ReactNode;
+    schedule: Schedule;
+    selected: boolean;
+    subline: string;
+}) {
+    return (
+        <div
+            aria-current={selected ? "true" : undefined}
+            className={`group flex min-h-11 items-center gap-3 border-b px-4 last:border-0 ${selected ? "bg-muted/50 shadow-[inset_3px_0_0_var(--color-app-tint)]" : "hover:bg-muted/30"}`}
+        >
+            <button
+                className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                data-recurring-opener={schedule.id}
+                onClick={() => actions.open(schedule, schedule.id)}
+                type="button"
+            >
+                <ScheduleTile name={schedule.name} seed={schedule.seed} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex min-w-0 items-center gap-2">
+                        <span className="text-app-body truncate font-medium">{schedule.name}</span>
+                        {schedule.state === "active" ? null : <HeldBadge state={schedule.state} />}
+                    </span>
+                    <span className="text-muted-foreground text-app-label truncate">{subline}</span>
+                </div>
+            </button>
+            {children}
+        </div>
+    );
+}
+
+function HeldRow({
+    actions,
+    model,
+    schedule,
+    selected,
+}: {
+    actions: ScheduleActions;
     model: RecurringModel;
+    schedule: Schedule;
+    selected: boolean;
 }) {
     const copy = useIntlayer("dashboard-recurring");
     const { ledger } = useDashboard();
     const days = useDay();
-    const repeat = useRepeatText();
     const cash = useChargeMoney();
-    const byDay = (a: Schedule, b: Schedule) => heldSince(model, b).localeCompare(heldSince(model, a));
-    const paused = model.schedules.filter((schedule) => schedule.state === "paused").toSorted(byDay);
-    const stopped = model.schedules.filter((schedule) => schedule.state === "stopped").toSorted(byDay);
-    if (paused.length + stopped.length === 0) {
+    const since = days.day(heldSince(model, schedule), ledger.today);
+    let resumes: string | null = null;
+    if (schedule.state !== "stopped") {
+        resumes = schedule.pause?.resumes
+            ? days.day(schedule.pause.resumes, ledger.today)
+            : copy.paused.whenIResume.value;
+    }
+    const subline =
+        resumes === null
+            ? copy.paused.rowStopped({ date: since }).value
+            : `${copy.paused.rowPaused({ date: since }).value} · ${copy.paused.rowResumes({ date: resumes }).value}`;
+    return (
+        <Row actions={actions} schedule={schedule} selected={selected} subline={subline}>
+            <span className="dash-figure text-muted-foreground text-app-body shrink-0 whitespace-nowrap">
+                {cash.plain(schedule.worth)}
+            </span>
+            <Button
+                className="shrink-0"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    if (schedule.state === "paused") {
+                        actions.resume(schedule);
+                    } else {
+                        actions.restart(schedule);
+                    }
+                }}
+                size="sm"
+                variant="outline"
+            >
+                {schedule.state === "paused" ? copy.actions.resume : copy.actions.restart}
+            </Button>
+        </Row>
+    );
+}
+
+function ChargingRow({
+    actions,
+    schedule,
+    selected,
+}: {
+    actions: ScheduleActions;
+    schedule: Schedule;
+    selected: boolean;
+}) {
+    const copy = useIntlayer("dashboard-recurring");
+    const repeat = useRepeatText();
+    const accountName = useAccountName();
+    const cash = useChargeMoney();
+    const subline = [repeat.short(schedule.chain.type, schedule.chain.every), accountName(schedule.seed.accountId)]
+        .filter(Boolean)
+        .join(" · ");
+    return (
+        <Row actions={actions} schedule={schedule} selected={selected} subline={subline}>
+            <span className="dash-figure text-app-body shrink-0 font-medium whitespace-nowrap">
+                {copy.paused.perYear({ amount: cash.plain(yearlyOf(schedule)) })}
+            </span>
+            <Button
+                className="shrink-0"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    actions.pause(schedule);
+                }}
+                size="sm"
+                variant="outline"
+            >
+                {copy.actions.pause}
+            </Button>
+        </Row>
+    );
+}
+
+export function PausedBoard({
+    actions,
+    model,
+    selected,
+}: {
+    actions: ScheduleActions;
+    model: RecurringModel;
+    selected: string | null;
+}) {
+    const copy = useIntlayer("dashboard-recurring");
+    const order = pausedOrder(model);
+    const held = order.filter((schedule) => schedule.state !== "active");
+    const charging = order.filter((schedule) => schedule.state === "active");
+    if (held.length === 0 && charging.length === 0) {
         return <Empty icon={PauseIcon} line={copy.paused.emptyLine} title={copy.paused.emptyTitle} />;
     }
-    const resumes = (schedule: Schedule) => {
-        if (schedule.state === "stopped") {
-            return copy.form.never;
-        }
-        const day = schedule.pause?.resumes ?? null;
-        return day === null ? copy.paused.whenIResume : days.day(day, ledger.today);
-    };
-    const span = 6;
     return (
-        <>
-            <Table className="w-full table-fixed" containerClassName="overflow-x-auto">
-                <Table.Header className="in-data-[sticky]:bg-card">
-                    <Table.Row className="border-0 hover:bg-transparent">
-                        <Table.Head className={`${HEAD} w-[30%] min-w-48`}>{copy.columns.name}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[16%] max-md:hidden`}>{copy.columns.repeats}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[20%] max-sm:hidden`}>{copy.columns.pausedSince}</Table.Head>
-                        <Table.Head className={`${HEAD} w-[18%]`}>{copy.columns.resumes}</Table.Head>
-                        <Table.Head align="end" className={HEAD}>
-                            {copy.columns.amount}
-                        </Table.Head>
-                        <Table.Head className={`${HEAD} w-14`} />
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {(
-                        [
-                            ["paused", paused],
-                            ["stopped", stopped],
-                        ] as const
-                    ).map(([state, rows]) =>
-                        rows.length === 0 ? null : (
-                            <Fragment key={state}>
-                                {state === "paused" ? null : <GroupRow span={span}>{copy.groups[state]}</GroupRow>}
-                                {rows.map((schedule) => (
-                                    <Table.Row
-                                        className={`h-12.75 cursor-pointer ${lit === schedule.id ? "bg-app-tint/8 hover:bg-app-tint/8 shadow-[inset_3px_0_0_var(--color-app-tint)]" : "hover:bg-muted/40"}`}
-                                        key={schedule.id}
-                                        onClick={() => actions.open(schedule)}
-                                    >
-                                        <Table.Cell className={CELL}>
-                                            <NameCell name={schedule.name} seed={schedule.seed} />
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${MUTED} max-md:hidden`}>
-                                            {repeat.short(schedule.chain.type, schedule.chain.every)}
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground max-sm:hidden`}>
-                                            {days.day(heldSince(model, schedule), ledger.today)}
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${MUTED} truncate`}>
-                                            {resumes(schedule)}
-                                        </Table.Cell>
-                                        <Table.Cell
-                                            align="end"
-                                            className={`${CELL} ${FIGURE} text-muted-foreground text-app-body!`}
-                                        >
-                                            {cash.plain(schedule.worth)}
-                                        </Table.Cell>
-                                        <Table.Cell className={CELL}>
-                                            <div className="flex justify-end">
-                                                <ScheduleMenu actions={actions} schedule={schedule} />
-                                            </div>
-                                        </Table.Cell>
-                                    </Table.Row>
-                                ))}
-                            </Fragment>
-                        )
-                    )}
-                </Table.Body>
-            </Table>
-            <Foot>
-                {copy.paused.footer({ paused: String(paused.length), stopped: String(stopped.length) })}
-                {paused.length > 0 ? (
-                    <span className="ml-auto">
-                        {copy.paused.wouldCost}{" "}
-                        <span className="dash-figure text-foreground font-medium">
-                            {cash.plain(paused.reduce((sum, schedule) => sum + schedule.worth, 0))}
-                        </span>
-                    </span>
-                ) : null}
-            </Foot>
-        </>
+        <div className="flex min-w-0 flex-col" data-recurring-list tabIndex={-1}>
+            {held.length > 0 ? (
+                <section>
+                    <SectionHeader count={held.length} title={copy.groups.paused} />
+                    {held.map((schedule) => (
+                        <HeldRow
+                            actions={actions}
+                            key={schedule.id}
+                            model={model}
+                            schedule={schedule}
+                            selected={selected === schedule.id}
+                        />
+                    ))}
+                </section>
+            ) : null}
+            {charging.length > 0 ? (
+                <section>
+                    <SectionHeader count={charging.length} title={copy.paused.stillCharging} />
+                    {charging.map((schedule) => (
+                        <ChargingRow
+                            actions={actions}
+                            key={schedule.id}
+                            schedule={schedule}
+                            selected={selected === schedule.id}
+                        />
+                    ))}
+                </section>
+            ) : null}
+        </div>
     );
 }
