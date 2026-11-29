@@ -1,7 +1,7 @@
 import { FunctionImpl } from "@confect/server";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor } from "@outlayr/money/currency";
-import { fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
+import { isoDay, wallMidnight } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { goalProgress, isPayoffPlan } from "@outlayr/money/savings-goal";
@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect";
 import type { SavingsGoalsDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
-import { createId, handleErrors, managementError, requirePro, writeRates } from "./lib/mcpManagement";
+import { createId, handleErrors, localDayInstant, managementError, requirePro, writeRates } from "./lib/mcpManagement";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { seqCounter } from "./lib/syncGuards";
 import { MCP_DEVICE_ID } from "./mcpEntries";
@@ -140,12 +140,7 @@ function targetDateOf(date: string, now: number, offsetAt: OffsetAt) {
     if (!Number.isFinite(midnight) || isoDay(midnight, 0) !== date || date <= today) {
         return invalid;
     }
-    // A clock change at midnight (America/Santiago) skips local 00:00, so fromWall lands on the day before.
-    const instant = [
-        fromWall(midnight, offsetAt),
-        midnight - offsetAt(midnight),
-        fromWall(wallNoon(date), offsetAt),
-    ].find((candidate) => isoDay(candidate, offsetAt(candidate)) === date);
+    const instant = localDayInstant(date, offsetAt);
     return instant === undefined ? invalid : Effect.succeed(instant);
 }
 

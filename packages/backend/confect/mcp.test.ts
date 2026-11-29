@@ -425,6 +425,26 @@ describe("the MCP server", () => {
         expect(stored.map((row) => days.format(row.targetDate ?? 0))).toStrictEqual(["2027-09-05", "2027-09-05"]);
     });
 
+    it("keeps a budget start on the requested day when local midnight is skipped", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2027-09-06T12:00:00Z"));
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage", "ledger:read"], userId: owner.userId };
+        await seedSavings(t, owner, [["timeZone", "America/Santiago"]]);
+        const budget = await t.mutation(internal.mcpManagement.createBudget, {
+            amount: 100,
+            currency: "USD",
+            idempotencyKey: "midnight",
+            period: "month",
+            rollover: false,
+            scope: "overall",
+            startDate: "2027-09-05",
+            user,
+        });
+        expect(budget.from).toBe("2027-09-05");
+    });
+
     it("keeps a legacy budget's limit when only its period changes", async () => {
         const t = setup();
         const owner = await seedProUser(t);

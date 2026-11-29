@@ -12,7 +12,15 @@ import type { BudgetsDoc, CategoriesDoc, MainBudgetDoc } from "./_generated/docs
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
-import { createId, handleErrors, managementError, requirePro, validateArtwork, writeRates } from "./lib/mcpManagement";
+import {
+    createId,
+    handleErrors,
+    localDayInstant,
+    managementError,
+    requirePro,
+    validateArtwork,
+    writeRates,
+} from "./lib/mcpManagement";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { seqCounter } from "./lib/syncGuards";
 import { fold, MCP_DEVICE_ID } from "./mcpEntries";
@@ -267,7 +275,11 @@ const budgetAnchor = Effect.fn("McpManagement.budgetAnchor")(function* budgetAnc
         if (requested > isoDay(now, offsetAt(now))) {
             return yield* managementError("Use a start date no later than today.");
         }
-        return fromWall(instant, offsetAt);
+        const anchor = localDayInstant(requested, offsetAt);
+        if (anchor === undefined) {
+            return yield* managementError("The start date does not exist in the ledger time zone.");
+        }
+        return anchor;
     }
     const today = wall(now, offsetAt(now));
     if (type === BUDGET_TYPE.month) {

@@ -1,3 +1,5 @@
+import { fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import type { RateLookup } from "@outlayr/money/rates";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -103,3 +105,11 @@ export const writeRates = Effect.fn("McpManagement.writeRates")(function* writeR
         );
     return lookup;
 });
+
+export function localDayInstant(date: string, offsetAt: OffsetAt) {
+    const midnight = wallMidnight(date);
+    // A clock change at midnight (America/Santiago) skips local 00:00, so fromWall lands on the day before.
+    return [fromWall(midnight, offsetAt), midnight - offsetAt(midnight), fromWall(wallNoon(date), offsetAt)].find(
+        (candidate) => isoDay(candidate, offsetAt(candidate)) === date
+    );
+}
