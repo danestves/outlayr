@@ -25,7 +25,9 @@ export type InstallmentsDoc = Document.Document<typeof schemaDefinition, "instal
 export type LedgerCellsDoc = Document.Document<typeof schemaDefinition, "ledgerCells">;
 export type MailStateDoc = Document.Document<typeof schemaDefinition, "mailState">;
 export type MainBudgetDoc = Document.Document<typeof schemaDefinition, "mainBudget">;
+export type McpCreateRequestsDoc = Document.Document<typeof schemaDefinition, "mcpCreateRequests">;
 export type MerchantKnowledgeDoc = Document.Document<typeof schemaDefinition, "merchantKnowledge">;
+export type MerchantRulesDoc = Document.Document<typeof schemaDefinition, "merchantRules">;
 export type OpenStatsDoc = Document.Document<typeof schemaDefinition, "openStats">;
 export type OutboundEmailsDoc = Document.Document<typeof schemaDefinition, "outboundEmails">;
 export type OutsideMovesDoc = Document.Document<typeof schemaDefinition, "outsideMoves">;
@@ -83,7 +85,9 @@ export interface Docs {
   ledgerCells: LedgerCellsDoc;
   mailState: MailStateDoc;
   mainBudget: MainBudgetDoc;
+  mcpCreateRequests: McpCreateRequestsDoc;
   merchantKnowledge: MerchantKnowledgeDoc;
+  merchantRules: MerchantRulesDoc;
   openStats: OpenStatsDoc;
   outboundEmails: OutboundEmailsDoc;
   outsideMoves: OutsideMovesDoc;

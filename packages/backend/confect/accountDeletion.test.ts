@@ -428,7 +428,7 @@ describe("auth deletion", () => {
         await expect(authRows(t, "account", owner.userId)).resolves.toHaveLength(0);
     });
 
-    it("leaves no suggestion requests, usage counters, voice threads or mail state behind", async () => {
+    it("purges merchant rules, suggestions, usage counters, voice threads and mail state", async () => {
         stubUpstream(200);
         const t = convexTest(schema, modules);
         mcpTest.register(t);
@@ -441,6 +441,14 @@ describe("auth deletion", () => {
         const asOwner = authenticatedAs(t, owner);
         const key = (await asOwner.run(async (ctx) => (await ctx.auth.getUserIdentity())?.tokenIdentifier)) ?? "";
         const strangerThread = await t.run(async (ctx) => {
+            await ctx.db.insert("merchantRules", {
+                categoryId: "coffee",
+                currency: null,
+                descriptor: "SQ *BLUE BOTTLE",
+                displayName: "Blue Bottle",
+                key: "sq blue bottle",
+                userId: owner.userId,
+            });
             await ctx.db.insert("enrichmentJobs", {
                 categoryTree: [],
                 grounded: false,
@@ -473,6 +481,7 @@ describe("auth deletion", () => {
         const { resumeSecret } = await asOwner.mutation(api.accountDeletion.prepare, {});
         await t.mutation(api.accountDeletion.recordAppleRevocation, { resumeSecret });
         await t.mutation(api.accountDeletion.advance, { resumeSecret });
+        await t.mutation(api.accountDeletion.advance, { resumeSecret });
         await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).resolves.toMatchObject({
             phase: "purged",
         });
@@ -485,6 +494,7 @@ describe("auth deletion", () => {
         await t.finishAllScheduledFunctions(vi.runAllTimers);
         vi.useRealTimers();
 
+        await expect(t.run((ctx) => ctx.db.query("merchantRules").collect())).resolves.toHaveLength(0);
         await expect(t.run(async (ctx) => await ctx.db.query("enrichmentJobs").collect())).resolves.toHaveLength(0);
         await expect(t.run(async (ctx) => await ctx.db.query("mailState").collect())).resolves.toHaveLength(0);
         await expect(

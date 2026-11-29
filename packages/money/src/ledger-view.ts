@@ -63,15 +63,14 @@ interface Category extends CategorySource {
     parentId: string | null;
 }
 
-interface Budget extends StoredBudget {
+interface Budget extends MainBudget {
     categoryId: string | null;
-    deletedAt: number | null;
-    localId: string;
-    name: string | null;
 }
 
 interface MainBudget extends StoredBudget {
     deletedAt: number | null;
+    localId: string;
+    seq: number;
     name: string | null;
 }
 
@@ -435,6 +434,7 @@ export function accountBalances(
                     icon: account.icon,
                     imageColor: account.imageColor,
                     imageKey: account.imageKey,
+                    id: account.localId,
                     kind: row.kind,
                     name: account.name,
                 },
@@ -494,6 +494,11 @@ const categoryBudgetStanding = (row: Budget, { categories, clock, contributions 
             clock
         ),
         category: categoryId ? (categories.get(categoryId)?.name ?? null) : null,
+        categoryId,
+        configuredAmount: row.amount,
+        configuredCurrency: row.currency,
+        id: row.localId,
+        version: row.seq,
         name: customName(row.name),
         subcategories: [...categories.values()].flatMap((child) =>
             categoryId !== null && child.parentId === categoryId && child.name ? [child.name] : []
@@ -516,7 +521,11 @@ export function budgetStatus(books: BudgetBooks, currency: string, rates: RateTa
         overall: main
             ? {
                   ...overallStanding(main, context),
+                  configuredAmount: main.amount,
+                  configuredCurrency: main.currency,
+                  id: main.localId,
                   name: customName(main.name),
+                  version: main.seq,
               }
             : null,
     };

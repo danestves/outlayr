@@ -206,7 +206,10 @@ export const accountBalancesOf = Effect.fn("McpLedger.accountBalances")(function
     );
 }, Effect.orDie);
 
-export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budgetStatus(userId: string) {
+export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budgetStatus(
+    userId: string,
+    budgetId?: string
+) {
     const reader = yield* DatabaseReader;
     const currency = (yield* setting(userId, "currency")) ?? "USD";
     const clock = yield* ledgerClock(userId);
@@ -234,7 +237,17 @@ export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budg
         ],
         { concurrency: "unbounded" }
     );
-    return budgetStatusFrom({ budgets, categories, mainBudget, transactions }, currency, rates, clock);
+    return budgetStatusFrom(
+        {
+            budgets: budgetId === undefined ? budgets : budgets.filter((row) => row.localId === budgetId),
+            categories,
+            mainBudget: budgetId === undefined ? mainBudget : mainBudget.filter((row) => row.localId === budgetId),
+            transactions,
+        },
+        currency,
+        rates,
+        clock
+    );
 }, Effect.orDie);
 
 export const upcomingChargesOf = Effect.fn("McpLedger.upcomingCharges")(function* upcomingCharges(userId: string) {

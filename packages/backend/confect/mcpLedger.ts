@@ -37,6 +37,7 @@ export const AccountBalance = Schema.Struct({
     balanceInMainCurrency: Schema.Number,
     currency: Schema.String,
     exact: Schema.Boolean,
+    id: Schema.String,
     kind: Schema.String,
     name: Schema.String,
 });
@@ -49,7 +50,11 @@ export const AccountBalances = Schema.Struct({
     owned: Schema.Number,
 });
 
-const BudgetStanding = {
+export const BudgetStanding = {
+    configuredAmount: Schema.Number,
+    configuredCurrency: Schema.NullOr(Schema.String),
+    id: Schema.String,
+    version: Schema.Number,
     carryOver: Schema.Number,
     effectiveLimit: Schema.Number,
     from: Schema.String,
@@ -68,6 +73,7 @@ export const BudgetStatus = Schema.Struct({
             Schema.Struct({
                 ...BudgetStanding,
                 category: Schema.NullOr(Schema.String),
+                categoryId: Schema.NullOr(Schema.String),
                 name: Schema.NullOr(Schema.String),
                 subcategories: Schema.mutable(Schema.Array(Schema.String)),
             })

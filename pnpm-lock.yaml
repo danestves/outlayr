@@ -88,6 +88,7 @@ packageExtensionsChecksum: sha256-Mzgsy9W1tBfTO7O/tdfjFXlz3DgjAvuYb2hRcjZ6/oo=
 
 patchedDependencies:
   '@convex-dev/better-auth@0.13.0': b6864a238bd1277d6b195bf3c0443b6d9c0c8784133f95228f1ccd80ec0f7520
+  '@convex-dev/mcp@0.1.0-alpha.7': 2f591359a13d7f59a2f7acea143a435ad0f41c7b43f2277e3e888088c9d830a4
   '@expo/ui@58.0.28': b7d0a01f4fc6426997cc01af7a8861ef89fe54d557cd54dd6aa60688e147433f
   '@hugeicons/react-native@1.0.16': d88b0ddeff9a70801c5e44d61f2d4a31f1e3a7da7571052da14248c956b0dddc
   '@intlayer/engine@9.7.0': f5b4cd64abb48bd275710fb4178b2d6cdb5403a55ad1b3ff10f9e8450b4d0b00
@@ -993,7 +994,7 @@ importers:
         version: 0.13.0(patch_hash=b6864a238bd1277d6b195bf3c0443b6d9c0c8784133f95228f1ccd80ec0f7520)(@standard-schema/spec@1.1.0)(better-auth@1.7.16(c54a96b753a18fbaa56a10577a646cf5))(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)
       '@convex-dev/mcp':
         specifier: 0.1.0-alpha.7
-        version: 0.1.0-alpha.7(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+        version: 0.1.0-alpha.7(patch_hash=2f591359a13d7f59a2f7acea143a435ad0f41c7b43f2277e3e888088c9d830a4)(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       '@convex-dev/rate-limiter':
         specifier: ^0.4.3
         version: 0.4.3(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
@@ -14297,7 +14298,7 @@ snapshots:
       - hono
       - typescript
 
-  '@convex-dev/mcp@0.1.0-alpha.7(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
+  '@convex-dev/mcp@0.1.0-alpha.7(patch_hash=2f591359a13d7f59a2f7acea143a435ad0f41c7b43f2277e3e888088c9d830a4)(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@convex-dev/rate-limiter': 0.4.3(@standard-schema/spec@1.1.0)(convex@1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1))(hono@4.13.19)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
       convex: 1.50.0(patch_hash=59eac3e20db904bff975d3a3e05da6063b83a82ba02a4b960ec8fe3e1176175c)(react@19.3.1)

@@ -24,6 +24,8 @@ import type { AuthRequest } from "@/lib/consent";
 
 const SCOPE_ICONS = new Map([
     ["ledger:read", ViewIcon],
+    ["ledger:goals:read", ViewIcon],
+    ["ledger:manage", PencilEdit01Icon],
     ["ledger:write", PencilEdit01Icon],
 ]);
 

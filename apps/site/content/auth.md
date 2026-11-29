@@ -1,6 +1,6 @@
 # Outlayr auth.md
 
-Outlayr is an expense tracker. Its MCP server lets an AI assistant read one person's Outlayr ledger after that person signs in and approves the assistant. Every token belongs to a person who approved it in a browser. There is no agent-only sign-up.
+Outlayr is an expense tracker. Its MCP server lets an AI assistant read or update a person's Personal ledger after they sign in and approve the requested permissions. Every token belongs to a person who approved it in a browser. There is no agent-only sign-up.
 
 ## Endpoints
 
@@ -33,7 +33,14 @@ Authorization code flow with PKCE, `S256` only:
 3. Outlayr shows a consent screen with your `client_name`, marked unverified, and your redirect host on every authorization. Nothing is issued until they approve.
 4. Exchange the `code` at the `token_endpoint` with `grant_type=authorization_code`, `client_id`, `redirect_uri` and `code_verifier`.
 
-Scopes are `ledger:read` and `ledger:write`. Ask for only `ledger:read` to connect read-only. With no `scope`, the connection gets both.
+Request the scopes the assistant needs. The consent screen shows each requested permission.
+
+- `ledger:read` reads the synced ledger, including categories and budget status.
+- `ledger:write` adds expenses and income.
+- `ledger:manage` creates and updates categories, budgets, goals, and merchant rules. These writes require Outlayr Pro.
+- `ledger:goals:read` reads savings goals and debt payoff plans.
+
+With no `scope`, the request defaults to `ledger:read` and `ledger:write`. Budget writes also require `ledger:read`. Goal writes require both read scopes. Existing tokens retain their granted scopes.
 
 Access tokens last 1 hour. The token response also has a refresh token that lasts 30 days and rotates on every use. Send it with `grant_type=refresh_token`. A token can be revoked at the `revocation_endpoint` (RFC 7009).
 
@@ -55,9 +62,19 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `recent_transactions`: the person's latest entries, newest first, 20 by default and 50 at most.
 - `spending_summary`: what they spent and earned in one budgeting month, in their main currency, by category.
 - `account_balances`: each account's balance in its own currency and in their main currency.
-- `budget_status`: the overall and category budgets for the current period, with what is spent and what is left.
+- `budget_status`: the overall and category budgets for the current period, with IDs, versions, spending and amounts remaining.
+- `list_categories`: categories with stable IDs, kind, parents and versions.
+- `create_category` and `update_category`: create, rename or move categories.
+- `create_budget` and `update_budget`: create budgets or change their amount, currency, period, start date or rollover.
+- `list_goals`: savings and payoff targets, linked accounts and current progress.
+- `create_goal` and `update_goal`: create a savings goal or payoff plan, or change its name, target or deadline.
+- `search_merchants`: find descriptions in synced entry history. Management access also shows matching personal rules. Follow `nextCursor` until it is null.
+- `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name.
+- `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
 - `log_entry`: adds one expense or income. It needs Outlayr Pro, because only Pro syncs the entry to their devices.
+
+Reuse an idempotency key when retrying a create. Send the version from the latest read as `expectedVersion` when updating.
 
 The read tools see what the person's devices last synced. Syncing is part of Outlayr Pro, so someone who has never synced has no entries here.
 

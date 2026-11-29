@@ -134,13 +134,29 @@ function DisconnectDialog({
 
 function useAccessLabel() {
     const copy = useIntlayer("dashboard-connections");
+    const labels = useIntlayer("connect").scopes;
     return (scopes: readonly string[]) => {
         const reads = scopes.includes("ledger:read");
         const logs = scopes.includes("ledger:write");
+        const access = [];
         if (reads && logs) {
-            return copy.readLog;
+            access.push(copy.readLog);
+        } else if (reads) {
+            access.push(copy.read);
+        } else if (logs) {
+            access.push(copy.logOnly);
         }
-        return logs ? copy.logOnly : copy.read;
+        if (scopes.includes("ledger:goals:read")) {
+            access.push(labels["ledger:goals:read"].title);
+        }
+        if (scopes.includes("ledger:manage")) {
+            access.push(labels["ledger:manage"].title);
+        }
+        return access.map((label) => (
+            <span className="block" key={label.value}>
+                {label}
+            </span>
+        ));
     };
 }
 

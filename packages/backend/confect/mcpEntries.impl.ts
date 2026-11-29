@@ -11,12 +11,13 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
-import type { TransactionsDoc } from "./_generated/docs";
+import type { CategoriesDoc, TransactionsDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "./_generated/services";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
+import { findMerchantRule } from "./lib/merchantRules";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
 import { emitEntriesFiled } from "./lib/webhookEvents";
@@ -27,12 +28,14 @@ import {
     entryInstant,
     fold,
     IdempotencyKeyReused,
+    LoggedEntryDeleted,
     InvalidAmount,
     keyedLocalId,
     MCP_DEVICE_ID,
     MEMORY_WINDOW,
     named,
     UnknownCurrency,
+    UnknownName,
 } from "./mcpEntries";
 import spec from "./mcpEntries.spec";
 import { setting, storedZone } from "./mcpLedger.impl";
@@ -73,6 +76,48 @@ const newestRowOffset = Effect.fn("McpEntries.newestRowOffset")(function* newest
         .index("by_user_and_seq", (q) => q.eq("userId", userId), "desc")
         .first();
     return fixedOffset(Option.match(latest, { onNone: () => 0, onSome: (row) => utcOffsetOf(row.day) }));
+});
+
+const entryCategory = Effect.fn("McpEntries.category")(function* entryCategory(
+    args: {
+        category?: string;
+        categoryId?: string;
+        kind: "expense" | "income";
+        note?: string;
+        user: { userId: string };
+    },
+    categories: CategoriesDoc[],
+    currency: string
+) {
+    const descriptor = args.note?.trim() ?? "";
+    const rule = descriptor ? yield* findMerchantRule(args.user.userId, descriptor, currency) : null;
+    const defaultCategory = categories.find((row) => row.localId === rule?.categoryId);
+    const note = defaultCategory ? (rule?.displayName ?? descriptor) : descriptor;
+    let category = defaultCategory;
+    if (args.categoryId !== undefined) {
+        category = categories.find((row) => row.localId === args.categoryId);
+    } else if (args.category) {
+        category = yield* named(categories, args.category, `${args.kind} category`);
+    } else if (!category) {
+        const remembered = yield* filedBefore(
+            args.user.userId,
+            note,
+            args.kind === "income",
+            new Set(categories.map((row) => row.localId))
+        );
+        category = categories.find((row) => row.localId === remembered);
+    }
+    if (args.categoryId !== undefined && !category) {
+        return yield* new UnknownName({
+            wanted: args.categoryId,
+            label: `${args.kind} category`,
+            choices: choicesOf(categories),
+        });
+    }
+    if (!category) {
+        return yield* new CategoryRequired({ choices: choicesOf(categories), kind: args.kind });
+    }
+    return { category, note };
 });
 
 const logEntry = FunctionImpl.make(
@@ -121,43 +166,47 @@ const logEntry = FunctionImpl.make(
             );
             const categories = categoryRows.filter((row) => row.deletedAt === null && row.income === income);
             const accounts = accountRows.filter((row) => row.deletedAt === null);
-            const note = args.note?.trim() ?? "";
-            const remembered = args.category
-                ? null
-                : yield* filedBefore(userId, note, income, new Set(categories.map((row) => row.localId)));
-            const category = args.category
-                ? yield* named(categories, args.category, `${args.kind} category`)
-                : categories.find((row) => row.localId === remembered);
-            if (!category) {
-                return yield* new CategoryRequired({ choices: choicesOf(categories), kind: args.kind });
-            }
-            const account = args.account ? yield* named(accounts, args.account, "account") : null;
-
             const offsetAt = (yield* storedZone(userId)) ?? (yield* newestRowOffset(userId));
             const now = yield* Clock.currentTimeMillis;
-            const date = yield* entryInstant(args.date, now, offsetAt);
             const { idempotencyKey } = args;
             const localId = idempotencyKey ? yield* keyedLocalId(userId, idempotencyKey) : SecureRandom.uuidV4Unsafe();
-            const entry = {
-                account: account?.name ?? null,
-                amount,
-                category: category.name,
-                currency,
-                date: isoDay(date, offsetAt(date)),
-                kind: args.kind,
-                note: note || (category.name ?? ""),
-            };
-
             const logged = yield* reader
                 .table("transactions")
                 .get("by_user_and_localId", userId, localId)
                 .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
             if (logged) {
+                if (logged.deletedAt !== null) {
+                    return yield* new LoggedEntryDeleted();
+                }
                 if (logged.amount !== amount || logged.currency !== currency || logged.income !== income) {
                     return yield* new IdempotencyKeyReused();
                 }
-                return { ...entry, date: isoDay(logged.date, offsetAt(logged.date)), note: logged.note };
+                return {
+                    amount,
+                    currency,
+                    kind: args.kind,
+                    account: accounts.find((row) => row.localId === logged.accountId)?.name ?? null,
+                    category: categories.find((row) => row.localId === logged.categoryId)?.name ?? null,
+                    categoryId: logged.categoryId,
+                    date: isoDay(logged.date, offsetAt(logged.date)),
+                    note: logged.note,
+                };
             }
+
+            const { category, note } = yield* entryCategory(args, categories, currency);
+            const account = args.account ? yield* named(accounts, args.account, "account") : null;
+
+            const date = yield* entryInstant(args.date, now, offsetAt);
+            const entry = {
+                account: account?.name ?? null,
+                amount,
+                category: category.name,
+                categoryId: category.localId,
+                currency,
+                date: isoDay(date, offsetAt(date)),
+                kind: args.kind,
+                note: note || (category.name ?? ""),
+            };
 
             const lookup: RateLookup = (quote, rateType, day) =>
                 Effect.promise(() =>
@@ -257,6 +306,7 @@ const logEntry = FunctionImpl.make(
             CategoryRequired: dieAsConvexError,
             EntryNeedsPro: dieAsConvexError,
             IdempotencyKeyReused: dieAsConvexError,
+            LoggedEntryDeleted: dieAsConvexError,
             InvalidAmount: dieAsConvexError,
             InvalidDate: dieAsConvexError,
             UnknownCurrency: dieAsConvexError,

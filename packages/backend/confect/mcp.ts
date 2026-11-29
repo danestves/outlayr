@@ -1,6 +1,7 @@
 import { SchemaToValidator } from "@confect/core";
 import { McpServer, tool } from "@convex-dev/mcp";
 import type { Auth } from "convex/server";
+import { ConvexError } from "convex/values";
 import * as Schema from "effect/Schema";
 
 import { components, internal } from "../convex/_generated/api";
@@ -19,22 +20,55 @@ import {
     SpendingSummaryInput,
     UpcomingCharges,
 } from "./mcpLedger";
+import {
+    Categories,
+    Category,
+    CreateBudgetInput,
+    CreateCategoryInput,
+    CreateGoalInput,
+    Goals,
+    Goal,
+    ListCategoriesInput,
+    ListGoalsInput,
+    MerchantRule,
+    MerchantRules,
+    RemovedMerchantRule,
+    RemoveMerchantRuleInput,
+    Merchants,
+    SavedBudget,
+    SearchMerchantsInput,
+    SetMerchantRuleInput,
+    UpdateBudgetInput,
+    UpdateCategoryInput,
+    UpdateGoalInput,
+} from "./mcpManagement";
 
 const READ = "ledger:read";
 const WRITE = "ledger:write";
+const MANAGE = "ledger:manage";
+const GOALS = "ledger:goals:read";
 const SERVER = { name: "com.tryoutlayr/ledger", version: "0.1.0" };
+
+function requireScopes(user: { scopes: string[] }, ...scopes: string[]) {
+    if (!scopes.every((scope) => user.scopes.includes(scope))) {
+        throw new ConvexError(`This tool also requires ${scopes.join(" and ")}.`);
+    }
+}
 
 function hasRunQuery(ctx: { auth: Auth }): ctx is ActionCtx | MutationCtx | QueryCtx {
     return "runQuery" in ctx;
 }
 
 export const mcp: McpServer = new McpServer(components.mcp, {
+    defaultScopes: [READ, WRITE],
     consentUrl: runEdgeSync(mcpConsentUrl),
     instructions:
-        "Read the signed-in user's Outlayr ledger, and add expenses or income to it. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced.",
+        "Read the signed-in user's Outlayr ledger, and, with permission, log entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced.",
     name: SERVER.name,
     scopes: {
-        [READ]: "Read your accounts, balances, budgets and entries",
+        [READ]: "Read your accounts, balances, categories, budgets and entries",
+        [MANAGE]: "Create and change categories, budgets and goals, and manage merchant rules",
+        [GOALS]: "Read your savings goals and debt payoff plans",
         [WRITE]: "Add expenses and income for you",
     },
     title: "Outlayr ledger",
@@ -55,6 +89,128 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             returns: SchemaToValidator.compileSchema(BudgetStatus),
             scope: READ,
         }),
+        list_categories: tool({
+            annotations: { readOnlyHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(ListCategoriesInput)).fields,
+            description:
+                "List the user's categories with stable IDs, income or expense kind, parent IDs and versions. Omit kind to list both kinds.",
+            handler: (ctx, args, user) => ctx.runQuery(internal.mcpManagement.listCategories, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(Categories),
+            scope: READ,
+        }),
+        create_category: tool({
+            annotations: { destructiveHint: false, idempotentHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(CreateCategoryInput)).fields,
+            description:
+                "Create an income or expense category. Supply parentId to make it a subcategory of the same kind. Requires Outlayr Pro. Reuse idempotencyKey on a retry.",
+            handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.createCategory, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(Category),
+            scope: MANAGE,
+        }),
+        update_category: tool({
+            annotations: { openWorldHint: false },
+            args: SchemaToValidator.compileSchema(Schema.Struct(UpdateCategoryInput)).fields,
+            description:
+                "Rename or move a category without changing its ID. Use categoryId and expectedVersion from list_categories. In patch, parentId null moves it to the top level. Requires Outlayr Pro.",
+            handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.updateCategory, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(Category),
+            scope: MANAGE,
+        }),
+        create_budget: tool({
+            annotations: { destructiveHint: false, idempotentHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(CreateBudgetInput)).fields,
+            description:
+                "Create an overall or expense category budget. Amount is in the specified currency. Period is day, week, month or year. Optional startDate is YYYY-MM-DD in the user's time zone, default the start of the current period. Reuse idempotencyKey on retry. Requires Outlayr Pro and ledger:read.",
+            handler: (ctx, args, user) => {
+                requireScopes(user, READ);
+                return ctx.runMutation(internal.mcpManagement.createBudget, { ...args, user });
+            },
+            returns: SchemaToValidator.compileSchema(SavedBudget),
+            scope: MANAGE,
+        }),
+        update_budget: tool({
+            annotations: { openWorldHint: false },
+            args: SchemaToValidator.compileSchema(Schema.Struct(UpdateBudgetInput)).fields,
+            description:
+                "Change the limit, currency, period, start date or rollover of an existing budget. Use budgetId and expectedVersion from budget_status. Requires ledger:read. An amount without a currency uses the budget's configured currency. A currency change without an amount keeps the same number in the new currency. Changing period starts a new window unless startDate is supplied. Requires Outlayr Pro.",
+            handler: (ctx, args, user) => {
+                requireScopes(user, READ);
+                return ctx.runMutation(internal.mcpManagement.updateBudget, { ...args, user });
+            },
+            returns: SchemaToValidator.compileSchema(SavedBudget),
+            scope: MANAGE,
+        }),
+        list_goals: tool({
+            annotations: { readOnlyHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(ListGoalsInput)).fields,
+            description:
+                "List savings goals and debt payoff plans with linked account, target, progress and monthly pace. Amounts are in each goal's currency. Use accountId from account_balances to filter. Progress can be null when rates or the linked account are unavailable.",
+            handler: (ctx, args, user) => ctx.runQuery(internal.mcpManagement.listGoals, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(Goals),
+            scope: GOALS,
+        }),
+        create_goal: tool({
+            annotations: { destructiveHint: false, idempotentHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(CreateGoalInput)).fields,
+            description:
+                "Create a savings goal for an asset account, or a payoff plan for a liability or person account with a balance due. Use accountId from account_balances. The targetDate is a future YYYY-MM-DD in the user's time zone. Savings targetAmount is in the account currency; payoff targets zero. Requires Pro, ledger:read and ledger:goals:read. Reuse idempotencyKey on retry.",
+            handler: (ctx, args, user) => {
+                requireScopes(user, READ, GOALS);
+                return ctx.runMutation(internal.mcpManagement.createGoal, { ...args, user });
+            },
+            returns: SchemaToValidator.compileSchema(Goal),
+            scope: MANAGE,
+        }),
+        update_goal: tool({
+            annotations: { openWorldHint: false },
+            args: SchemaToValidator.compileSchema(Schema.Struct(UpdateGoalInput)).fields,
+            description:
+                "Change a goal's name, target or deadline while preserving its starting balance. Use goalId and expectedVersion from list_goals. An updated deadline must be a future YYYY-MM-DD. Requires Pro, ledger:read and ledger:goals:read.",
+            handler: (ctx, args, user) => {
+                requireScopes(user, READ, GOALS);
+                return ctx.runMutation(internal.mcpManagement.updateGoal, { ...args, user });
+            },
+            returns: SchemaToValidator.compileSchema(Goal),
+            scope: MANAGE,
+        }),
+        search_merchants: tool({
+            annotations: { readOnlyHint: true },
+            args: SchemaToValidator.compileSchema(Schema.Struct(SearchMerchantsInput)).fields,
+            description:
+                "Find merchant notes and statement descriptions in the user's synced entries, grouped by merchant within each page. Returns personal rules when the connection has management access. An empty query lists all merchants in the page. Limit controls the number of entries examined per page (1 to 100, default 50). A page with no match can still have a nextCursor; pass it as cursor with the same query to continue.",
+            handler: (ctx, args, user) => ctx.runQuery(internal.mcpManagement.searchMerchants, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(Merchants),
+            scope: READ,
+        }),
+        list_merchant_rules: tool({
+            annotations: { readOnlyHint: true },
+            description:
+                "List all personal merchant rules, including rules that have never matched an entry. Requires ledger:read and ledger:manage.",
+            handler: (ctx, _args, user) => {
+                requireScopes(user, MANAGE);
+                return ctx.runQuery(internal.mcpManagement.listMerchantRules, { user });
+            },
+            returns: SchemaToValidator.compileSchema(MerchantRules),
+            scope: READ,
+        }),
+        remove_merchant_rule: tool({
+            annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+            args: SchemaToValidator.compileSchema(Schema.Struct(RemoveMerchantRuleInput)).fields,
+            description:
+                "Remove a personal merchant rule by its ID from list_merchant_rules. Existing entries keep their saved fields.",
+            handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.removeMerchantRule, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(RemovedMerchantRule),
+            scope: MANAGE,
+        }),
+        set_merchant_rule: tool({
+            annotations: { idempotentHint: true, openWorldHint: false },
+            args: SchemaToValidator.compileSchema(Schema.Struct(SetMerchantRuleInput)).fields,
+            description:
+                "Set a rule that renames a matching statement description and suggests a category on future log_entry calls. Supply the categoryId from list_categories. Optional currency narrows the match. Repeating the descriptor and currency replaces that rule. Existing entries keep their saved fields. Requires Pro.",
+            handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.setMerchantRule, { ...args, user }),
+            returns: SchemaToValidator.compileSchema(MerchantRule),
+            scope: MANAGE,
+        }),
         log_entry: tool({
             annotations: { destructiveHint: false },
             args: SchemaToValidator.compileSchema(Schema.Struct(LogEntryInput)).fields,
@@ -62,7 +218,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                 "Adds one expense or income to the signed-in user's Outlayr ledger. Their devices receive it on the next sync, as if they had logged it in the app. Needs Outlayr Pro. Returns the entry as saved.",
                 "`amount` is positive; `kind` says which way the money moved.",
                 "`currency` is an ISO 4217 code, default the user's main currency.",
-                "`category` is one of the user's category names for that kind, any case. Omitted, Outlayr files it where the same note went last time. A wrong or missing category fails and lists the names.",
+                "`categoryId` accepts a stable ID from list_categories and takes precedence over the category name.",
+                "`category` is one of the user's category names for that kind, any case. Omitted, Outlayr uses a matching merchant rule or files it where the same note went last time. A wrong or missing category fails and lists the names.",
                 "`note` is the merchant or a short description.",
                 "`date` is YYYY-MM-DD in the user's time zone, default now.",
                 "`account` is an account name, optional.",

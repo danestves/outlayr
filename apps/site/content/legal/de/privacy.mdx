@@ -73,7 +73,8 @@ Jede Art von Daten, die Outlayr verarbeitet, an einer Stelle. Die folgenden Absc
 | Seiten, Klicks, Scrollen, Fehler, Seitengeschwindigkeit, Aufzeichnungen von Besuchen, Werkzeuge, die ein KI-Agent auf der Website nutzt | Website-Besuche | PostHog | Richtlinie von PostHog |
 | Push-Adresse und Schlüssel des Browsers, Zeitzone, Sprache, Erinnerungszeit | Tägliche Erinnerung im Web, wenn du sie einschaltest | Unsere Server, der Push-Dienst deines Browsers (zum Beispiel von Google, Apple, Mozilla oder Microsoft) | Bis du sie ausschaltest oder dein Konto löschst |
 | Ein Bericht, den du teilst: sein Name, die Namen seiner Zeilen und Spalten und deren Summen, oder Prozentwerte, wenn du Beträge ausblendest | Freigabelink für einen Bericht, wenn du ihn einschaltest | Unsere Server, jeder mit dem Link | Bis du den Link ausschaltest, er abläuft oder du dein Konto löschst |
-| Einträge, Kontostände, Budgets, anstehende Abbuchungen | KI-Assistent, den du freigibst | Das Unternehmen des Assistenten | Deren Richtlinien |
+| Einträge, Kontostände, Budgets, anstehende Abbuchungen, Sparziele und Tilgungspläne | KI-Assistent, den du freigibst | Das Unternehmen des Assistenten | Deren Richtlinien |
+| Persönliche Händlerregeln | Assistent, dem du die Verwaltung erlaubst | Unsere Server | Bis du die Regel oder dein Konto löschst |
 | Name und Adresse des Assistenten, deine Freigabe, Zugriffsschlüssel | KI-Assistent, den du freigibst | Unsere Server | Bis zur Kontolöschung |
 | Werkzeugname, Dauer und Fehlschlag jeder Anfrage des Assistenten, Verbindungs-ID | KI-Assistent, den du freigibst | PostHog | Richtlinie von PostHog |
 | Webhook-Token als Hash und seine letzten 4 Zeichen, damit gesendete Einträge | Webhooks empfangen (Pro) | Unsere Server, dein Gerät. Nachrichtentext mit Betrag: Anthropic, mit Intelligentem Ausfüllen | Token: bis du es entfernst oder dein Konto löschst. Einträge: bis ein Gerät sie abholt |
@@ -287,6 +288,8 @@ Benachrichtigungen von Apps, die du nicht eingeschaltet hast, und Textnachrichte
 Du kannst einen KI-Assistenten, der das Model Context Protocol (MCP) unterstützt, etwa Claude, mit deinem Outlayr-Konto verbinden. Nichts ist verbunden, bis du Outlayr im Assistenten hinzufügst, dich auf tryoutlayr.com in dein Outlayr-Konto einloggst und den Assistenten auf einem Bildschirm freigibst, der seinen Namen und die Website zeigt, an die dein Zugriff geht. Wenn der Assistent dir stattdessen einen Link gegeben hat, zeigt dieser Bildschirm einen Code, den du mit dem vergleichen sollst, den dein Assistent zeigt. Wir verlangen diese Freigabe jedes Mal, wenn sich ein Assistent verbindet.
 
 Nach der Freigabe kann der Assistent lesen, was deine Geräte zuletzt synchronisiert haben: Einträge, Kategorien, Konten und ihre Kontostände, Budgets und anstehende Abbuchungen. Mit Outlayr Pro kann er außerdem eine Ausgabe oder Einnahme hinzufügen, die wie jeder andere Eintrag über die Synchronisierung auf deine Geräte gelangt. Ohne Synchronisierung gibt es auf unseren Servern nichts, was er lesen könnte.
+
+Du kannst dem Assistenten erlauben, deine Sparziele und Tilgungspläne zu lesen. Mit Outlayr Pro kannst du ihm separat erlauben, Kategorien, Budgets, Ziele und Händlerregeln zu erstellen oder zu ändern. Änderungen an Kategorien, Budgets und Zielen werden mit deinen Geräten synchronisiert. Eine Händlerregel speichert einen Buchungstext, einen Anzeigenamen, eine Kategorie und optional eine Währung in deinem Konto. Wir verwenden sie für passende Einträge des Assistenten und speichern sie, bis du die Regel oder dein Konto löschst.
 
 Was der Assistent liest und was du ihm sagst, geht an das Unternehmen, das ihn betreibt, und unterliegt der Datenschutzerklärung dieses Unternehmens. Wir senden es nirgendwo anders hin.
 

@@ -67,6 +67,7 @@ minimumReleaseAgeExclude:
     - panelui-web@0.17.0
 
 patchedDependencies:
+    "@convex-dev/mcp@0.1.0-alpha.7": patches/@convex-dev__mcp@0.1.0-alpha.7.patch
     convex@1.50.0: patches/convex@1.50.0.patch
     "@convex-dev/better-auth@0.13.0": patches/@convex-dev__better-auth@0.13.0.patch
     "@expo/ui@58.0.28": patches/@expo__ui@58.0.28.patch

@@ -73,7 +73,8 @@ Todo tipo de dado que o Outlayr trata, em um só lugar. As seções abaixo expli
 | Páginas, cliques, rolagem, erros, velocidade das páginas, gravações de visitas, ferramentas que um agente de IA usa no site | Visitas ao site | PostHog | Política do PostHog |
 | Endereço push do navegador e chaves, fuso horário, idioma, hora do lembrete | Lembrete diário na web, se você ativar | Nossos servidores, o serviço push do seu navegador (como Google, Apple, Mozilla ou Microsoft) | Até você desativar ou excluir sua conta |
 | Um relatório que você compartilha: o nome, os nomes das linhas e colunas, e os totais, ou porcentagens se você ocultar os valores | Link para compartilhar um relatório, se você ativar | Nossos servidores, qualquer pessoa com o link | Até você desativar o link, ele expirar ou você excluir sua conta |
-| Lançamentos, saldos, orçamentos, cobranças futuras | Assistente de IA que você aprova | A empresa do assistente | Políticas dela |
+| Lançamentos, saldos, orçamentos, cobranças futuras, metas de poupança e planos de quitação de dívidas | Assistente de IA que você aprova | A empresa do assistente | Políticas dela |
+| Regras pessoais de estabelecimentos | Assistente autorizado a gerenciar suas finanças | Nossos servidores | Até você excluir a regra ou a conta |
 | Nome e endereço do assistente, sua aprovação, chaves de acesso | Assistente de IA que você aprova | Nossos servidores | Até a exclusão da conta |
 | Nome da ferramenta, duração e falha de cada solicitação do assistente, ID da conexão | Assistente de IA que você aprova | PostHog | Política do PostHog |
 | Hash do token de webhook e seus últimos 4 caracteres, lançamentos enviados com ele | Receber webhooks (Pro) | Nossos servidores, seu dispositivo. Texto de mensagem com valor: Anthropic, com Preenchimento inteligente | Token: até você removê-lo ou apagar sua conta. Lançamentos: até um dispositivo buscá-los |
@@ -287,6 +288,8 @@ Notificações de apps que você não ativou, e mensagens de texto de remetentes
 Você pode conectar à sua conta do Outlayr um assistente de IA compatível com o Model Context Protocol (MCP), como o Claude. Nada é conectado até você adicionar o Outlayr no assistente, iniciar sessão na sua conta do Outlayr em tryoutlayr.com e aprovar o assistente em uma tela que mostra o nome dele e o site para onde vai o seu acesso. Se o assistente tiver lhe dado um link, essa tela mostra um código para comparar com o que o assistente mostra. Pedimos essa aprovação toda vez que um assistente se conecta.
 
 Depois de aprovado, o assistente pode ler o que seus dispositivos sincronizaram por último: lançamentos, categorias, contas e seus saldos, orçamentos e cobranças futuras. Com o Outlayr Pro, ele também pode adicionar uma despesa ou receita, que chega aos seus dispositivos pela sincronização como qualquer outro lançamento. Sem sincronização, não há nada nos nossos servidores para ele ler.
+
+Você também pode permitir que o assistente leia suas metas de poupança e planos de quitação de dívidas. Com o Outlayr Pro, você pode dar uma permissão separada para criar ou alterar categorias, orçamentos, metas e regras de estabelecimentos. As alterações nas categorias, nos orçamentos e nas metas são sincronizadas com seus dispositivos. Uma regra de estabelecimento guarda uma descrição do extrato, um nome de exibição, uma categoria e, opcionalmente, uma moeda na sua conta. Nós a usamos quando o assistente registra um lançamento correspondente e a mantemos até você excluir a regra ou a conta.
 
 O que o assistente lê, e o que você diz a ele, vai para a empresa que o opera e é tratado conforme a política de privacidade dessa empresa. Não enviamos isso para nenhum outro lugar.
 

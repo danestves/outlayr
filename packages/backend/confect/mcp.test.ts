@@ -18,6 +18,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.unstubAllEnvs();
+    vi.useRealTimers();
 });
 
 function setup() {
@@ -52,6 +53,20 @@ async function connect(t: Client, userId: string, scopes?: string[]) {
 describe("the MCP server", () => {
     it("declares scopes and annotations for every tool", () => {
         expect(mcp.lint()).toStrictEqual([]);
+    });
+
+    it("keeps default device authorization at the legacy read and log scopes", async () => {
+        const t = setup();
+        const response = await t.fetch("/mcp/oauth/device", {
+            body: new URLSearchParams({ client_id: "mcp-agent" }).toString(),
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            method: "POST",
+        });
+        expect(response.ok).toBeTruthy();
+        const result = (await response.json()) as { verification_uri_complete: string };
+        const requestId = new URL(result.verification_uri_complete).searchParams.get("request");
+        const request = await t.query(api.mcp.getAuthRequest, { requestId: requestId ?? "" });
+        expect(request?.scopes.map(({ name }) => name)).toStrictEqual(["ledger:read", "ledger:write"]);
     });
 
     it("logs and reads one user's entries over /mcp without leaking them to another user", async () => {
@@ -107,5 +122,337 @@ describe("the MCP server", () => {
 
         expect(JSON.stringify(listed.body)).not.toContain("log_entry");
         expect(write.status).toBeGreaterThanOrEqual(400);
+    });
+
+    it("refuses a budget write without ledger read permission", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const manageOnly = await connect(t, owner.userId, ["ledger:manage"]);
+        const budget = await manageOnly("tools/call", {
+            arguments: {
+                amount: 100,
+                currency: "USD",
+                idempotencyKey: "budget",
+                period: "month",
+                rollover: false,
+                scope: "overall",
+            },
+            name: "create_budget",
+        });
+        expect(budget.body.result?.isError).toBeTruthy();
+    });
+
+    it("requires separate approval to manage a ledger and keeps changes in the owner's sync stream", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const legacy = await connect(t, owner.userId, ["ledger:read", "ledger:write"]);
+        const manager = await connect(t, owner.userId, ["ledger:read", "ledger:manage"]);
+        const argumentsForCategory = { idempotencyKey: "pet-category", kind: "expense", name: "Pet care" };
+
+        const denied = await legacy("tools/call", { arguments: argumentsForCategory, name: "create_category" });
+        expect(denied.status).toBeGreaterThanOrEqual(400);
+        const deniedGoals = await legacy("tools/call", { arguments: {}, name: "list_goals" });
+        expect(deniedGoals.status).toBeGreaterThanOrEqual(400);
+
+        const first = await manager("tools/call", { arguments: argumentsForCategory, name: "create_category" });
+        expect(first.body.result?.isError).toBeUndefined();
+        const mismatch = await manager("tools/call", {
+            arguments: { ...argumentsForCategory, name: "Travel" },
+            name: "create_category",
+        });
+        expect(mismatch.body.result?.isError).toBeTruthy();
+        const retry = await manager("tools/call", { arguments: argumentsForCategory, name: "create_category" });
+        expect(retry.body).toStrictEqual(first.body);
+
+        const { rows } = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: 0 });
+        const category = rows.find((row) => row.table === "categories");
+        expect(rows.filter((row) => row.table === "categories")).toHaveLength(1);
+        expect(category?.fields.name).toBe("Pet care");
+
+        const create = await manager("tools/call", {
+            arguments: {
+                amount: 100,
+                categoryId: category?.localId,
+                currency: "USD",
+                idempotencyKey: "pet-budget",
+                period: "month",
+                rollover: false,
+                scope: "category",
+            },
+            name: "create_budget",
+        });
+        expect(create.body.result?.isError).toBeUndefined();
+        const user = { connectionId: "test", scopes: ["ledger:read"], userId: owner.userId };
+        const { categories } = await t.query(internal.mcpLedger.budgetStatus, { user });
+        const [budget] = categories;
+        expect(budget).toMatchObject({ categoryId: category?.localId, remaining: 100 });
+
+        const change = { budgetId: budget?.id, expectedVersion: budget?.version, patch: { amount: 250 } };
+        const updated = await manager("tools/call", { arguments: change, name: "update_budget" });
+        expect(updated.body.result?.isError).toBeUndefined();
+        const stale = await manager("tools/call", {
+            arguments: { ...change, patch: { amount: 125 } },
+            name: "update_budget",
+        });
+        expect(stale.body.result?.isError).toBeTruthy();
+        await expect(t.query(internal.mcpLedger.budgetStatus, { user })).resolves.toMatchObject({
+            categories: [{ configuredAmount: 250, remaining: 250 }],
+        });
+    });
+
+    it("uses a personal merchant rule for future logging without sharing it across connections", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const stranger = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        const coffee = await t.mutation(internal.mcpManagement.createCategory, {
+            idempotencyKey: "coffee",
+            kind: "expense",
+            name: "Coffee",
+            user,
+        });
+        const groceries = await t.mutation(internal.mcpManagement.createCategory, {
+            idempotencyKey: "groceries",
+            kind: "expense",
+            name: "Groceries",
+            user,
+        });
+        const ownerCall = await connect(t, owner.userId);
+        const strangerCall = await connect(t, stranger.userId);
+        const strangerUser = { ...user, userId: stranger.userId };
+        const strangerCategory = await t.mutation(internal.mcpManagement.createCategory, {
+            idempotencyKey: "coffee",
+            kind: "expense",
+            name: "Coffee",
+            user: strangerUser,
+        });
+        const note = "SQ *BLUE BOTTLE";
+        const base = { amount: 5, currency: "USD", kind: "expense", note };
+        await ownerCall("tools/call", { arguments: { ...base, categoryId: groceries.id }, name: "log_entry" });
+        const rule = await ownerCall("tools/call", {
+            arguments: { categoryId: coffee.id, descriptor: note, displayName: "Blue Bottle Coffee" },
+            name: "set_merchant_rule",
+        });
+        expect(rule.body.result?.isError).toBeUndefined();
+
+        const defaulted = await ownerCall("tools/call", { arguments: base, name: "log_entry" });
+        const overridden = await ownerCall("tools/call", {
+            arguments: { ...base, categoryId: groceries.id },
+            name: "log_entry",
+        });
+        const search = await ownerCall("tools/call", { arguments: { query: "blue bottle" }, name: "search_merchants" });
+        const outside = await strangerCall("tools/call", {
+            arguments: { ...base, categoryId: strangerCategory.id },
+            name: "log_entry",
+        });
+
+        expect(defaulted.body.result?.content[0]?.text).toContain(coffee.id);
+        expect(overridden.body.result?.content[0]?.text).toContain(groceries.id);
+        expect(search.body.result?.content[0]?.text).toContain(note);
+        expect(search.body.result?.content[0]?.text).toContain("Blue Bottle Coffee");
+        expect(outside.body.result?.content[0]?.text).toContain(note);
+        const firstPage = await t.query(internal.mcpManagement.searchMerchants, { limit: 1, query: "", user });
+        expect(firstPage.nextCursor).toStrictEqual(expect.any(String));
+        const secondPage = await t.query(internal.mcpManagement.searchMerchants, {
+            cursor: firstPage.nextCursor ?? "",
+            limit: 1,
+            query: "",
+            user,
+        });
+        expect(secondPage.merchants).toHaveLength(1);
+        expect(secondPage.nextCursor).not.toBe(firstPage.nextCursor);
+        const {
+            rules: [personal],
+        } = await t.query(internal.mcpManagement.listMerchantRules, { user });
+        expect(personal?.displayName).toBe("Blue Bottle Coffee");
+        await expect(
+            t.mutation(internal.mcpManagement.removeMerchantRule, {
+                ruleId: personal?.id ?? "",
+                user: strangerUser,
+            })
+        ).resolves.toStrictEqual({ removed: false });
+        await expect(
+            t.mutation(internal.mcpManagement.removeMerchantRule, {
+                ruleId: personal?.id ?? "",
+                user,
+            })
+        ).resolves.toStrictEqual({ removed: true });
+    });
+
+    it("preserves a goal's opening balance when its target changes", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        await authenticatedAs(t, owner).mutation(api.sync.push, {
+            deviceId: "phone",
+            rows: [
+                {
+                    deletedAt: null,
+                    localId: "savings",
+                    table: "accounts",
+                    updatedAt: 1,
+                    fields: {
+                        currency: "USD",
+                        customColor: null,
+                        dateCreated: 0,
+                        emoji: null,
+                        icon: null,
+                        imageColor: null,
+                        imageKey: null,
+                        initialBalance: 500,
+                        initialBalanceDate: 0,
+                        initialBalanceUsd: 500,
+                        kind: "asset",
+                        name: "Savings",
+                        sortOrder: 0,
+                    },
+                },
+            ],
+        });
+        const day = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+        const args = {
+            accountId: "savings",
+            idempotencyKey: "emergency",
+            kind: "savings",
+            name: "Emergency fund",
+            targetAmount: 1000,
+            targetDate: day,
+        } as const;
+        const manager = await connect(t, owner.userId, ["ledger:manage", "ledger:read"]);
+        const denied = await manager("tools/call", { arguments: args, name: "create_goal" });
+        expect(denied.body.result?.isError).toBeTruthy();
+        const initial = await t.mutation(internal.mcpManagement.createGoal, { ...args, user });
+        const updated = await t.mutation(internal.mcpManagement.updateGoal, {
+            expectedVersion: initial.version,
+            goalId: initial.id,
+            patch: { targetAmount: 1500 },
+            user,
+        });
+        expect(updated).toMatchObject({
+            id: initial.id,
+            balance: 500,
+            remaining: 1000,
+            startAmount: 500,
+            targetAmount: 1500,
+        });
+        await expect(t.query(internal.mcpManagement.listGoals, { accountId: "savings", user })).resolves.toMatchObject({
+            goals: [updated],
+        });
+        await t.run(async (ctx) => {
+            const account = await ctx.db
+                .query("accounts")
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", "savings"))
+                .unique();
+            if (account) {
+                await ctx.db.patch(account._id, { kind: "person", initialBalance: -500, initialBalanceUsd: -500 });
+            }
+        });
+        const payoff = await t.mutation(internal.mcpManagement.createGoal, {
+            accountId: "savings",
+            idempotencyKey: "payoff",
+            kind: "payoff",
+            name: "Repay",
+            targetDate: day,
+            user,
+        });
+        expect(payoff).toMatchObject({ balance: -500, startAmount: -500, targetAmount: 0, remaining: 500 });
+    });
+
+    it("anchors periods to the ledger's local calendar and refreezes on a period change", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-10-01T02:00:00Z"));
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage", "ledger:read"], userId: owner.userId };
+        await t.run(async (ctx) => {
+            for (const [key, value] of [
+                ["timeZone", "America/Los_Angeles"],
+                ["firstWeekday", "2"],
+                ["firstDayOfMonth", "15"],
+            ] as const) {
+                await ctx.db.insert("appMeta", {
+                    deviceId: "phone",
+                    key,
+                    seq: 0,
+                    updatedAt: 0,
+                    userId: owner.userId,
+                    value,
+                });
+            }
+            for (const [date, rate] of [
+                ["2026-01-01", 0.5],
+                ["2026-09-15", 0.8],
+                ["2026-09-28", 1],
+            ] as const) {
+                await ctx.db.insert("exchangeRates", {
+                    date,
+                    fetchedAt: 0,
+                    quote: "EUR",
+                    rate,
+                    rateType: "official",
+                    source: "openexchangerates",
+                });
+            }
+        });
+        const args = {
+            amount: 80,
+            currency: "EUR",
+            idempotencyKey: "overall",
+            period: "month",
+            rollover: false,
+            scope: "overall",
+            user,
+        } as const;
+        const month = await t.mutation(internal.mcpManagement.createBudget, args);
+        expect(month).toMatchObject({ from: "2026-09-15", limit: 100 });
+        const week = await t.mutation(internal.mcpManagement.updateBudget, {
+            budgetId: month.id,
+            expectedVersion: month.version,
+            patch: { period: "week" },
+            user,
+        });
+        expect(week).toMatchObject({ from: "2026-09-28", limit: 80 });
+        const year = await t.mutation(internal.mcpManagement.updateBudget, {
+            budgetId: week.id,
+            expectedVersion: week.version,
+            patch: { period: "year" },
+            user,
+        });
+        expect(year).toMatchObject({ from: "2026-01-01", limit: 160 });
+        await expect(t.mutation(internal.mcpManagement.createBudget, args)).resolves.toMatchObject({
+            id: year.id,
+            period: "year",
+        });
+        await expect(t.mutation(internal.mcpManagement.createBudget, { ...args, amount: 81 })).rejects.toThrow(
+            "different request"
+        );
+    });
+
+    it("prevents making a parent or a different-kind category into a subcategory", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        const create = (name: string, kind: "expense" | "income", parentId?: string) =>
+            t.mutation(internal.mcpManagement.createCategory, { name, kind, parentId, idempotencyKey: name, user });
+        const home = await create("Home", "expense");
+        const pets = await create("Pets", "expense", home.id);
+        const travel = await create("Travel", "expense");
+        const income = await create("Pay", "income");
+        await expect(
+            t.mutation(internal.mcpManagement.updateCategory, {
+                categoryId: home.id,
+                expectedVersion: home.version,
+                patch: { parentId: travel.id },
+                user,
+            })
+        ).rejects.toThrow("subcategories");
+        await expect(
+            t.mutation(internal.mcpManagement.updateCategory, {
+                categoryId: pets.id,
+                expectedVersion: pets.version,
+                patch: { parentId: income.id },
+                user,
+            })
+        ).rejects.toThrow("same kind");
     });
 });

@@ -16,6 +16,7 @@ export const LogEntryInput = {
     account: Schema.optional(Schema.String),
     amount: Schema.Number,
     category: Schema.optional(Schema.String),
+    categoryId: Schema.optional(Schema.String),
     currency: Schema.optional(Schema.String),
     date: Schema.optional(Schema.String),
     idempotencyKey: Schema.optional(Schema.String),
@@ -27,6 +28,7 @@ export const LoggedEntry = Schema.Struct({
     account: Schema.NullOr(Schema.String),
     amount: Schema.Number,
     category: Schema.NullOr(Schema.String),
+    categoryId: Schema.NullOr(Schema.String),
     currency: Schema.String,
     date: Schema.String,
     kind: EntryKind,
@@ -104,6 +106,12 @@ export class InvalidDate extends Schema.TaggedError<InvalidDate>()("InvalidDate"
         return `date must be a calendar day as YYYY-MM-DD; got "${this.date}".`;
     }
 }
+
+export class LoggedEntryDeleted extends Schema.TaggedError<LoggedEntryDeleted>()("LoggedEntryDeleted", {
+    message: Schema.String.pipe(
+        Schema.withConstructorDefault(Effect.succeed("The entry saved with this idempotency key was deleted."))
+    ),
+}) {}
 
 export class IdempotencyKeyReused extends Schema.TaggedError<IdempotencyKeyReused>()("IdempotencyKeyReused", {
     message: Schema.String.pipe(

@@ -25,7 +25,9 @@ import installments from "./tables/installments";
 import ledgerCells from "./tables/ledgerCells";
 import mailState from "./tables/mailState";
 import mainBudget from "./tables/mainBudget";
+import mcpCreateRequests from "./tables/mcpCreateRequests";
 import merchantKnowledge from "./tables/merchantKnowledge";
+import merchantRules from "./tables/merchantRules";
 import openStats from "./tables/openStats";
 import outboundEmails from "./tables/outboundEmails";
 import outsideMoves from "./tables/outsideMoves";
@@ -83,7 +85,9 @@ export default $defineSchema({
   ledgerCells: $Table.tableDefinition(ledgerCells),
   mailState: $Table.tableDefinition(mailState),
   mainBudget: $Table.tableDefinition(mainBudget),
+  mcpCreateRequests: $Table.tableDefinition(mcpCreateRequests),
   merchantKnowledge: $Table.tableDefinition(merchantKnowledge),
+  merchantRules: $Table.tableDefinition(merchantRules),
   openStats: $Table.tableDefinition(openStats),
   outboundEmails: $Table.tableDefinition(outboundEmails),
   outsideMoves: $Table.tableDefinition(outsideMoves),
