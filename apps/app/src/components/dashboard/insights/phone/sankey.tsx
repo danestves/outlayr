@@ -1,4 +1,4 @@
-import { stretch } from "@/components/dashboard/accounts/parts";
+import { stretch } from "@/lib/svg-stretch";
 
 import { FLOW_HEIGHT, HUB_COLOR, SOURCE_GAP, TARGET_GAP, placed, ribbon } from "../flow";
 import type { Band, PlacedBand } from "../flow";
