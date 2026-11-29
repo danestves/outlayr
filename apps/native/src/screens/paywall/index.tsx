@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { Button } from "panelui-native/components/button";
 import { useId } from "react";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
@@ -22,6 +22,7 @@ import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
 import { openWebLink } from "@/lib/web-link";
 
+import { BandChrome } from "./band-chrome";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
 import type { FeatureIconName } from "./paywall-icons";
@@ -120,7 +121,8 @@ function Band({ copy, height, sticker }: { copy: BandCopy; height?: number; stic
                     paddingBottom: height === undefined ? 28 : 0,
                     paddingLeft: 20,
                     paddingRight: 20,
-                    paddingTop: insets.top + 8,
+                    // Android draws an opaque header above the band, which already clears the status bar.
+                    paddingTop: (Platform.OS === "ios" ? insets.top : 0) + 8,
                 }}
             >
                 <View style={{ alignItems: "center", flexDirection: "row", gap: 9 }}>
@@ -449,6 +451,31 @@ function rowsOf(mode: PaywallMode, tier: Tier | null): readonly FeatureRowCopy[]
     return tier === "pro_banking" ? BANKING_ROWS : PRO_ROWS;
 }
 
+// Large text grows the band to its copy and stacks the tiles below it instead of overlapping a fixed band.
+function Hero({ band, overlap, tiles }: { band: ReactNode; overlap: boolean; tiles: readonly ReactNode[] }) {
+    if (tiles.length === 0) {
+        return band;
+    }
+    if (overlap) {
+        return (
+            <View style={{ height: HERO_HEIGHT }}>
+                {band}
+                <View
+                    style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: TILE_TOP }}
+                >
+                    {tiles}
+                </View>
+            </View>
+        );
+    }
+    return (
+        <>
+            {band}
+            <View style={{ gap: 12, paddingHorizontal: 20, paddingTop: 16 }}>{tiles}</View>
+        </>
+    );
+}
+
 export function Paywall({
     onLeave,
     trigger,
@@ -489,41 +516,22 @@ export function Paywall({
     } else if (buys) {
         sticker = "sync";
     }
-    // Large text grows the band to its copy and stacks the tiles below it instead of overlapping a fixed band.
     const fixed = buys && !largeText;
     const band = <Band copy={copy} height={fixed ? BAND_HEIGHT : undefined} sticker={largeText ? null : sticker} />;
-    const tiles = flow.tiers.map((tier) => (
+    const tiers = buys ? flow.tiers : [];
+    const overlap = fixed && tiers.length > 0;
+    const tiles = tiers.map((tier) => (
         <TierTile
             current={flow.mode === "upgrade" && tier === "pro"}
             key={tier}
             onPress={() => flow.selectTier(tier)}
             price={fromPrice(flow.plans, tier)}
             selected={tier === flow.tier}
-            stacked={!fixed}
+            stacked={!overlap}
             tier={tier}
         />
     ));
-
-    let hero: ReactNode = band;
-    if (fixed) {
-        hero = (
-            <View style={{ height: HERO_HEIGHT }}>
-                {band}
-                <View
-                    style={{ flexDirection: "row", gap: 12, left: 20, position: "absolute", right: 20, top: TILE_TOP }}
-                >
-                    {tiles}
-                </View>
-            </View>
-        );
-    } else if (buys) {
-        hero = (
-            <>
-                {band}
-                <View style={{ gap: 12, paddingHorizontal: 20, paddingTop: 16 }}>{tiles}</View>
-            </>
-        );
-    }
+    const hero = <Hero band={band} overlap={overlap} tiles={tiles} />;
 
     let body: ReactNode;
     if (flow.mode === "pro") {
@@ -635,6 +643,7 @@ export function Paywall({
     if (largeText) {
         return (
             <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
+                <BandChrome />
                 <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
                     {hero}
                     <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
@@ -646,6 +655,7 @@ export function Paywall({
 
     return (
         <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
+            <BandChrome />
             {hero}
             <ScrollView
                 className="flex-1"
