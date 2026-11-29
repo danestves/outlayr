@@ -117,7 +117,7 @@ const entryCategory = Effect.fn("McpEntries.category")(function* entryCategory(
     if (!category) {
         return yield* new CategoryRequired({ choices: choicesOf(categories), kind: args.kind });
     }
-    return { category, note };
+    return { category, note, rule: defaultCategory ? rule : null };
 });
 
 const logEntry = FunctionImpl.make(
@@ -193,7 +193,7 @@ const logEntry = FunctionImpl.make(
                 };
             }
 
-            const { category, note } = yield* entryCategory(args, categories, currency);
+            const { category, note, rule } = yield* entryCategory(args, categories, currency);
             const account = args.account ? yield* named(accounts, args.account, "account") : null;
 
             const date = yield* entryInstant(args.date, now, offsetAt);
@@ -257,9 +257,9 @@ const logEntry = FunctionImpl.make(
                 exchangeRateType: row.exchangeRateType,
                 feeForId: null,
                 feeRate: null,
-                icon: row.icon,
+                icon: rule?.icon ?? row.icon,
                 imageColor: row.imageColor,
-                imageKey: null,
+                imageKey: rule?.imageKey ?? null,
                 income: row.income,
                 installmentId: null,
                 localId,

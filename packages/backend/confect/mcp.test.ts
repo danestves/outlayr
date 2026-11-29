@@ -147,7 +147,13 @@ describe("the MCP server", () => {
         const owner = await seedProUser(t);
         const legacy = await connect(t, owner.userId, ["ledger:read", "ledger:write"]);
         const manager = await connect(t, owner.userId, ["ledger:read", "ledger:manage"]);
-        const argumentsForCategory = { idempotencyKey: "pet-category", kind: "expense", name: "Pet care" };
+        const argumentsForCategory = {
+            color: "#AE703A",
+            icon: "Bone01",
+            idempotencyKey: "pet-category",
+            kind: "expense",
+            name: "Pet care",
+        };
 
         const denied = await legacy("tools/call", { arguments: argumentsForCategory, name: "create_category" });
         expect(denied.status).toBeGreaterThanOrEqual(400);
@@ -167,7 +173,17 @@ describe("the MCP server", () => {
         const { rows } = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: 0 });
         const category = rows.find((row) => row.table === "categories");
         expect(rows.filter((row) => row.table === "categories")).toHaveLength(1);
-        expect(category?.fields.name).toBe("Pet care");
+        expect(category?.fields).toMatchObject({ color: "#AE703A", icon: "Bone01", name: "Pet care" });
+        const artwork = await manager("tools/call", {
+            arguments: {
+                categoryId: category?.localId,
+                expectedVersion: category?.seq,
+                patch: { color: null, emoji: "🐶" },
+            },
+            name: "update_category",
+        });
+        expect(artwork.body.result?.isError).toBeUndefined();
+        expect(artwork.body.result?.content[0]?.text).toContain("🐶");
 
         const create = await manager("tools/call", {
             arguments: {
@@ -226,11 +242,28 @@ describe("the MCP server", () => {
             name: "Coffee",
             user: strangerUser,
         });
+        const imageKey = `transaction-photos/${owner.userId}/coffee.jpg`;
+        await t.run((ctx) => ctx.db.insert("photoSizes", { bytes: 1024, key: imageKey, userId: owner.userId }));
+        await expect(
+            t.mutation(internal.mcpManagement.setMerchantRule, {
+                categoryId: strangerCategory.id,
+                descriptor: "Coffee",
+                displayName: "Coffee",
+                imageKey,
+                user: strangerUser,
+            })
+        ).rejects.toThrow("photo uploaded to your Outlayr account");
         const note = "SQ *BLUE BOTTLE";
         const base = { amount: 5, currency: "USD", kind: "expense", note };
         await ownerCall("tools/call", { arguments: { ...base, categoryId: groceries.id }, name: "log_entry" });
         const rule = await ownerCall("tools/call", {
-            arguments: { categoryId: coffee.id, descriptor: note, displayName: "Blue Bottle Coffee" },
+            arguments: {
+                categoryId: coffee.id,
+                descriptor: note,
+                displayName: "Blue Bottle Coffee",
+                icon: "Coffee02",
+                imageKey,
+            },
             name: "set_merchant_rule",
         });
         expect(rule.body.result?.isError).toBeUndefined();
@@ -246,6 +279,15 @@ describe("the MCP server", () => {
             name: "log_entry",
         });
 
+        const { rows } = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: 0 });
+        expect(rows).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    table: "transactions",
+                    fields: expect.objectContaining({ icon: "Coffee02", imageKey, note: "Blue Bottle Coffee" }),
+                }),
+            ])
+        );
         expect(defaulted.body.result?.content[0]?.text).toContain(coffee.id);
         expect(overridden.body.result?.content[0]?.text).toContain(groceries.id);
         expect(search.body.result?.content[0]?.text).toContain(note);

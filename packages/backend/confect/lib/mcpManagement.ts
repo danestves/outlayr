@@ -18,6 +18,30 @@ export const requirePro = Effect.fn("McpManagement.requirePro")(function* requir
 });
 
 export const managementError = (message: string) => new ManagementError({ message });
+const ICON_NAME = /^[A-Z][A-Za-z0-9]{0,79}$/;
+const HEX_COLOR = /^#[\da-f]{6}$/i;
+
+export function validateArtwork({
+    icon,
+    color,
+    emoji,
+}: {
+    icon?: string | null;
+    color?: string | null;
+    emoji?: string | null;
+}) {
+    if (icon != null && !ICON_NAME.test(icon)) {
+        return managementError("Use an Outlayr icon name such as Coffee02.");
+    }
+    if (color != null && !HEX_COLOR.test(color)) {
+        return managementError("Use a six-digit hex color such as #AE703A.");
+    }
+    if (emoji != null && (emoji.length > 32 || !/[\p{Extended_Pictographic}\p{Regional_Indicator}⃣]/u.test(emoji))) {
+        return managementError("Use an emoji.");
+    }
+    return null;
+}
+
 export const handleErrors = Effect.catchTags({
     AccountDeleting: dieAsConvexError,
     ManagementError: dieAsConvexError,

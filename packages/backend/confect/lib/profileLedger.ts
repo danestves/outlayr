@@ -118,7 +118,7 @@ export const isReferenced = Effect.fn("ProfileLedger.isReferenced")(function* is
 ) {
     const reader = yield* DatabaseReader;
     // The first table that names the key answers the question; running them all would read rows nobody needs.
-    for (const table of IMAGE_KEY_TABLES) {
+    for (const table of [...IMAGE_KEY_TABLES, "merchantRules"] as const) {
         const row = yield* reader
             .table(table)
             .index("by_user_and_imageKey", (q) => q.eq("userId", userId).eq("imageKey", key))

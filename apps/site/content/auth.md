@@ -64,12 +64,12 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `account_balances`: each account's balance in its own currency and in their main currency.
 - `budget_status`: the overall and category budgets for the current period, with IDs, versions, spending and amounts remaining.
 - `list_categories`: categories with stable IDs, kind, parents and versions.
-- `create_category` and `update_category`: create, rename or move categories.
+- `create_category` and `update_category`: create, rename or move categories. Set a color with `color` (#RRGGBB), or choose an `icon` or `emoji`. Pass null to clear an artwork field.
 - `create_budget` and `update_budget`: create budgets or change their amount, currency, period, start date or rollover.
 - `list_goals`: savings and payoff targets, linked accounts and current progress.
 - `create_goal` and `update_goal`: create a savings goal or payoff plan, or change its name, target or deadline.
 - `search_merchants`: find descriptions in synced entry history. Management access also shows matching personal rules. Follow `nextCursor` until it is null.
-- `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name.
+- `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name. Set `icon` or an `imageKey` for a photo already uploaded and confirmed in your Outlayr account. Omit either field to keep it or pass null to clear it.
 - `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
 - `log_entry`: adds one expense or income. It needs Outlayr Pro, because only Pro syncs the entry to their devices.

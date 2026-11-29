@@ -4,11 +4,13 @@ import { isoDay } from "@outlayr/money/ledger-zone";
 import { knowledgeKey, merchantKey } from "@outlayr/money/merchant-key";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
-import { handleErrors, managementError, requirePro } from "./lib/mcpManagement";
+import { handleErrors, managementError, requirePro, validateArtwork } from "./lib/mcpManagement";
 import { findMerchantRule, merchantRuleView } from "./lib/merchantRules";
+import { ownsPhotoKey } from "./lib/photoKeys";
 import { refuseWhileDeleting } from "./lib/syncGuards";
 import { setting, zoneOffset } from "./mcpLedger.impl";
 import type { Merchants } from "./mcpManagement";
@@ -84,13 +86,37 @@ export const setMerchantRule = FunctionImpl.make(databaseSchema, spec, "setMerch
         if (!existing && (yield* rulesByUser(userId)).length >= MAX_MERCHANT_RULES) {
             return yield* managementError("Remove a merchant rule before adding another.");
         }
+        const icon = args.icon === undefined ? (existing?.icon ?? null) : args.icon;
+        const imageKey = args.imageKey === undefined ? (existing?.imageKey ?? null) : args.imageKey;
+        const artworkError = validateArtwork({ icon });
+        if (artworkError) {
+            return yield* artworkError;
+        }
+        if (imageKey !== null) {
+            if (!ownsPhotoKey(userId, imageKey)) {
+                return yield* managementError("Use a photo uploaded to your Outlayr account.");
+            }
+            const [photo, legacy] = yield* Effect.all([
+                reader
+                    .table("photoSizes")
+                    .index("by_key", (q) => q.eq("key", imageKey))
+                    .first(),
+                reader
+                    .table("photoObjects")
+                    .index("by_key", (q) => q.eq("key", imageKey))
+                    .first(),
+            ]);
+            if (!Option.exists(photo, (row) => row.bytes > 0) && Option.isNone(legacy)) {
+                return yield* managementError("Upload and confirm the photo in Outlayr before using it.");
+            }
+        }
         const writer = yield* DatabaseWriter;
-        const row = { categoryId, currency, descriptor, displayName, key, userId };
+        const row = { categoryId, currency, descriptor, displayName, icon, imageKey, key, userId };
         const id = existing ? existing._id : yield* writer.table("merchantRules").insert(row);
         if (existing) {
             yield* writer.table("merchantRules").patch(id, row);
         }
-        return { categoryId, currency, descriptor, displayName, id, match: merchantKey(descriptor) };
+        return { categoryId, currency, descriptor, displayName, icon, id, imageKey, match: merchantKey(descriptor) };
     }).pipe(handleErrors, Effect.orDie)
 );
 

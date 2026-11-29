@@ -11,7 +11,7 @@ import * as Layer from "effect/Layer";
 import type { BudgetsDoc, CategoriesDoc, MainBudgetDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter } from "./_generated/services";
-import { createId, handleErrors, managementError, requirePro, writeRates } from "./lib/mcpManagement";
+import { createId, handleErrors, managementError, requirePro, validateArtwork, writeRates } from "./lib/mcpManagement";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { seqCounter } from "./lib/syncGuards";
 import { fold, MCP_DEVICE_ID } from "./mcpEntries";
@@ -29,6 +29,9 @@ const categoryRows = Effect.fn("McpManagement.categoryRows")(function* categoryR
 });
 
 const categoryView = (row: CategoriesDoc) => ({
+    color: row.color,
+    emoji: row.emoji,
+    icon: row.icon,
     id: row.localId,
     kind: row.income ? ("income" as const) : ("expense" as const),
     name: row.name,
@@ -99,7 +102,17 @@ const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory",
         const name = args.name.trim();
         const parentId = args.parentId ?? null;
         const income = args.kind === "income";
-        const id = yield* createId(userId, "category", args.idempotencyKey, [name, args.kind, parentId]);
+        const { color = null, emoji = null, icon = null } = args;
+        const artworkError = validateArtwork({ color, emoji, icon });
+        if (artworkError) {
+            return yield* artworkError;
+        }
+        if (icon !== null && emoji !== null) {
+            return yield* managementError("Choose either an icon or an emoji.");
+        }
+        const input = [name, args.kind, parentId];
+        const artwork = color !== null || emoji !== null || icon !== null ? [color, emoji, icon] : [];
+        const id = yield* createId(userId, "category", args.idempotencyKey, [...input, ...artwork]);
         const rows = yield* categoryRows(userId);
         const existing = rows.find((row) => row.localId === id);
         if (existing) {
@@ -119,13 +132,13 @@ const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory",
         const counter = yield* seqCounter(userId);
         const writer = yield* DatabaseWriter;
         yield* writer.table("categories").insert({
-            color: null,
+            color,
             customName: true,
             dateCreated: now,
             deletedAt: null,
             deviceId: MCP_DEVICE_ID,
-            emoji: null,
-            icon: null,
+            emoji,
+            icon,
             income,
             localId: id,
             name,
@@ -136,7 +149,7 @@ const createCategory = FunctionImpl.make(databaseSchema, spec, "createCategory",
             userId,
         });
         yield* counter.advanceTo(counter.nextSeq + 1);
-        return { id, kind: args.kind, name, parentId, version: counter.nextSeq };
+        return { color, emoji, icon, id, kind: args.kind, name, parentId, version: counter.nextSeq };
     }).pipe(handleErrors, Effect.orDie)
 );
 
@@ -159,7 +172,25 @@ const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory",
         }
         const name = patch.name === undefined ? row.name : patch.name.trim();
         const parentId = patch.parentId === undefined ? row.parentId : patch.parentId;
-        if (name === row.name && parentId === row.parentId) {
+        const artworkError = validateArtwork(patch);
+        if (artworkError) {
+            return yield* artworkError;
+        }
+        if (patch.icon != null && patch.emoji != null) {
+            return yield* managementError("Choose either an icon or an emoji.");
+        }
+        const color = patch.color === undefined ? row.color : patch.color;
+        const defaultIcon = patch.emoji == null ? row.icon : null;
+        const defaultEmoji = patch.icon == null ? row.emoji : null;
+        const icon = patch.icon === undefined ? defaultIcon : patch.icon;
+        const emoji = patch.emoji === undefined ? defaultEmoji : patch.emoji;
+        if (
+            name === row.name &&
+            parentId === row.parentId &&
+            color === row.color &&
+            icon === row.icon &&
+            emoji === row.emoji
+        ) {
             return categoryView(row);
         }
         const problem = categoryProblem(live, categoryId, name, row.income, parentId);
@@ -170,6 +201,9 @@ const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory",
         const now = yield* Clock.currentTimeMillis;
         const writer = yield* DatabaseWriter;
         const change = {
+            color,
+            emoji,
+            icon,
             deviceId: MCP_DEVICE_ID,
             name,
             parentId,

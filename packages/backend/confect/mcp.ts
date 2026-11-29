@@ -102,7 +102,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: false, idempotentHint: true },
             args: SchemaToValidator.compileSchema(Schema.Struct(CreateCategoryInput)).fields,
             description:
-                "Create an income or expense category. Supply parentId to make it a subcategory of the same kind. Requires Outlayr Pro. Reuse idempotencyKey on a retry.",
+                "Create an income or expense category. Supply parentId to make it a subcategory of the same kind. Optional color is #RRGGBB. Choose an Outlayr icon name or an emoji. Requires Outlayr Pro. Reuse idempotencyKey on a retry.",
             handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.createCategory, { ...args, user }),
             returns: SchemaToValidator.compileSchema(Category),
             scope: MANAGE,
@@ -111,7 +111,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { openWorldHint: false },
             args: SchemaToValidator.compileSchema(Schema.Struct(UpdateCategoryInput)).fields,
             description:
-                "Rename or move a category without changing its ID. Use categoryId and expectedVersion from list_categories. In patch, parentId null moves it to the top level. Requires Outlayr Pro.",
+                "Rename, move or change the artwork of a category without changing its ID. Set color, icon or emoji to null to clear it. Use categoryId and expectedVersion from list_categories. In patch, parentId null moves it to the top level. Requires Outlayr Pro.",
             handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.updateCategory, { ...args, user }),
             returns: SchemaToValidator.compileSchema(Category),
             scope: MANAGE,
@@ -206,7 +206,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { idempotentHint: true, openWorldHint: false },
             args: SchemaToValidator.compileSchema(Schema.Struct(SetMerchantRuleInput)).fields,
             description:
-                "Set a rule that renames a matching statement description and suggests a category on future log_entry calls. Supply the categoryId from list_categories. Optional currency narrows the match. Repeating the descriptor and currency replaces that rule. Existing entries keep their saved fields. Requires Pro.",
+                "Set a rule that renames a matching statement description and suggests a category on future log_entry calls. Supply the categoryId from list_categories. Optional currency narrows the match. Optional icon and imageKey set artwork for future entries. imageKey must identify a confirmed photo in your Outlayr account. Omit artwork to keep it or pass null to clear it. Repeating the descriptor and currency updates that rule. Existing entries keep their saved fields. Requires Pro.",
             handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.setMerchantRule, { ...args, user }),
             returns: SchemaToValidator.compileSchema(MerchantRule),
             scope: MANAGE,

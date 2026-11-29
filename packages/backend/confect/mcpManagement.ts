@@ -12,7 +12,11 @@ const Period = Schema.Literals(["day", "week", "month", "year"]);
 const Scope = Schema.Literals(["overall", "category"]);
 
 export const ListCategoriesInput = { kind: OptionalKind };
+const ArtworkValue = Schema.optional(Schema.NullOr(Schema.String));
+const CategoryArtwork = { color: ArtworkValue, emoji: ArtworkValue, icon: ArtworkValue };
+
 export const CreateCategoryInput = {
+    ...CategoryArtwork,
     idempotencyKey: Schema.String,
     kind: EntryKind,
     name: Name,
@@ -21,9 +25,12 @@ export const CreateCategoryInput = {
 export const UpdateCategoryInput = {
     categoryId: Id,
     expectedVersion: Version,
-    patch: Schema.Struct({ name: Schema.optional(Name), parentId: ParentId }),
+    patch: Schema.Struct({ ...CategoryArtwork, name: Schema.optional(Name), parentId: ParentId }),
 };
 export const Category = Schema.Struct({
+    color: Schema.NullOr(Schema.String),
+    emoji: Schema.NullOr(Schema.String),
+    icon: Schema.NullOr(Schema.String),
     id: Id,
     kind: EntryKind,
     name: Schema.NullOr(Name),
@@ -102,12 +109,16 @@ export const Goal = Schema.Struct({
 export const Goals = Schema.Struct({ goals: Schema.mutable(Schema.Array(Goal)) });
 
 export const SetMerchantRuleInput = {
+    icon: ArtworkValue,
+    imageKey: ArtworkValue,
     categoryId: Id,
     currency: Schema.optional(Schema.String),
     descriptor: Schema.String,
     displayName: Schema.String,
 };
 export const MerchantRule = Schema.Struct({
+    icon: Schema.NullOr(Schema.String),
+    imageKey: Schema.NullOr(Schema.String),
     categoryId: Id,
     currency: Schema.NullOr(Schema.String),
     descriptor: Schema.String,

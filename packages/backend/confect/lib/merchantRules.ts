@@ -10,6 +10,8 @@ export const merchantRuleView = (row: MerchantRulesDoc) => ({
     descriptor: row.descriptor,
     displayName: row.displayName,
     id: row._id,
+    icon: row.icon ?? null,
+    imageKey: row.imageKey ?? null,
     match: merchantKey(row.descriptor),
 });
 
