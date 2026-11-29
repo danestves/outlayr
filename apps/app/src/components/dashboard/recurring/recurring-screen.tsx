@@ -672,7 +672,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                 <AccountsBar title={header}>
                     {fresh ? null : (
                         <>
-                            <Button onClick={exportCsv} variant="outline">
+                            <Button aria-label={copy.exportCsv.value} onClick={exportCsv} variant="outline">
                                 <Glyph icon={Download01Icon} size={16} />
                                 <span className="max-sm:hidden">{copy.exportCsv}</span>
                             </Button>
@@ -684,21 +684,8 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                     )}
                 </AccountsBar>
                 {tab === "calendar" ? null : <Kpis data={data} tab={tab} />}
-                {tab === "calendar" ? (
-                    <div className="flex min-w-0 gap-4 max-lg:flex-col">
-                        <Frame className="flex min-w-0 flex-col" variant="plain">
-                            <Frame.Panel className="rounded-app-xl">
-                                {tabs}
-                                <div data-motion="dissolve" key={tab}>
-                                    {body()}
-                                </div>
-                            </Frame.Panel>
-                        </Frame>
-                        <aside className="flex min-h-0 shrink-0 flex-col gap-4 overflow-y-auto lg:w-75">
-                            <CalendarSide {...calendar} />
-                        </aside>
-                    </div>
-                ) : (
+                {/* One tree for both layouts, so the view toggle keeps focus when the calendar comes and goes. */}
+                <div className={`flex min-w-0 gap-4 ${tab === "calendar" ? "max-lg:flex-col" : "flex-col"}`}>
                     <Frame className="flex min-w-0 flex-col" variant="plain">
                         <Frame.Panel className="rounded-app-xl">
                             {tabs}
@@ -711,7 +698,12 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                             </div>
                         </Frame.Panel>
                     </Frame>
-                )}
+                    {tab === "calendar" ? (
+                        <aside className="flex min-h-0 shrink-0 flex-col gap-4 overflow-y-auto lg:w-75">
+                            <CalendarSide {...calendar} />
+                        </aside>
+                    ) : null}
+                </div>
                 {dialog ? (
                     <ScreenDialogs
                         dialog={dialog}

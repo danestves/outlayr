@@ -12,7 +12,7 @@ import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
-import type { Candidate, Seed } from "@/lib/recurring";
+import type { Candidate, lastPriceChange, Seed } from "@/lib/recurring";
 
 import { useCategoryName } from "../home/format";
 
@@ -223,5 +223,23 @@ export function CategoryBadge({ id }: { id: string | null }) {
             <i className="size-1.5 flex-none rounded-full" style={{ backgroundColor: found.color }} />
             <span className="min-w-0 truncate">{found.name}</span>
         </Badge>
+    );
+}
+
+export function PriceChip({
+    change,
+    income,
+}: {
+    change: NonNullable<ReturnType<typeof lastPriceChange>>;
+    income: boolean;
+}) {
+    const { money } = useDisplayFormat();
+    const worse = income ? change.change < 0 : change.change > 0;
+    return (
+        <span
+            className={`text-app-caption rounded-md px-2 py-0.5 font-medium ${worse ? "bg-destructive/12 text-destructive" : "bg-app-income/12 text-app-income"}`}
+        >
+            {money(change.change, change.currency, "always")}
+        </span>
     );
 }

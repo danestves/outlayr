@@ -2880,7 +2880,7 @@ const dashboardRecurring = {
                     it: "Più avanti a {{month}}",
                     nl: "Later in {{month}}",
                     ja: "{{month}}の後半",
-                    ko: "{{month}} 이후",
+                    ko: "{{month}} 남은 일정",
                 })
             ),
             monthIncome: insert(

@@ -28,7 +28,7 @@ import {
     FIGURE,
     HEAD,
     MUTED,
-    NameCell,
+    ScheduleTile,
     useAccountName,
     useCategoryLook,
     useChargeMoney,
@@ -343,14 +343,22 @@ export function AllTable({
                                             <Table.Row
                                                 aria-selected={selected}
                                                 className={`hover:bg-muted/40 relative cursor-pointer ${selected ? "bg-muted/50 hover:bg-muted/50 shadow-[inset_3px_0_0_var(--color-app-tint)]" : ""} ${schedule.state === "active" ? "" : "text-muted-foreground"}`}
-                                                data-recurring-opener={schedule.id}
                                                 key={schedule.id}
-                                                onClick={() => actions.open(schedule, schedule.id)}
-                                                tabIndex={-1}
                                             >
                                                 <Table.Cell className={`${CELL} min-w-0`}>
                                                     <span className="flex min-w-0 items-center gap-2.5">
-                                                        <NameCell name={schedule.name} seed={schedule.seed} />
+                                                        <span className="flex min-w-0 items-center gap-3">
+                                                            <ScheduleTile name={schedule.name} seed={schedule.seed} />
+                                                            <button
+                                                                aria-current={selected ? "true" : undefined}
+                                                                className="text-app-body truncate text-start font-medium outline-none after:absolute after:inset-0 focus-visible:underline"
+                                                                data-recurring-opener={schedule.id}
+                                                                onClick={() => actions.open(schedule, schedule.id)}
+                                                                type="button"
+                                                            >
+                                                                {schedule.name}
+                                                            </button>
+                                                        </span>
                                                         <StateBadge schedule={schedule} />
                                                     </span>
                                                 </Table.Cell>
@@ -385,7 +393,7 @@ export function AllTable({
                                                     {cash.plain(schedule.perMonth)}
                                                 </Table.Cell>
                                                 <Table.Cell className={CELL}>
-                                                    <div className="flex justify-end">
+                                                    <div className="relative flex justify-end">
                                                         <ScheduleMenu actions={actions} schedule={schedule} />
                                                     </div>
                                                 </Table.Cell>

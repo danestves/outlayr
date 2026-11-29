@@ -24,7 +24,7 @@ import { HeldBadge, nextDayOf } from "./all";
 import { PanelAside, PanelBar, useDockOpening, useDockedKeys } from "./dock";
 import type { ScheduleActions } from "./menu";
 import { ScheduleMenu } from "./menu";
-import { CategoryBadge, ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
+import { CategoryBadge, PriceChip, ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
 import { heldSince } from "./paused";
 
 const HISTORY_BARS = 12;
@@ -158,11 +158,7 @@ function Body({
             </p>
             {change ? (
                 <p className="mt-1 flex flex-wrap items-center gap-2">
-                    <span
-                        className={`text-app-caption rounded-md px-2 py-0.5 font-medium ${change.change > 0 ? "bg-destructive/12 text-destructive" : "bg-app-income/12 text-app-income"}`}
-                    >
-                        {money(change.change, change.currency, "always")}
-                    </span>
+                    <PriceChip change={change} income={seed.income} />
                     <span className="text-muted-foreground text-app-caption">
                         {copy.drawer.wasPrice({
                             amount: money(change.before.amount, change.currency),

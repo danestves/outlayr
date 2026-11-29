@@ -297,8 +297,8 @@ export function CalendarSide(props: CalendarProps) {
                             <ScheduleTile name={schedule.name} seed={schedule.seed} />
                             <button
                                 className="min-w-0 flex-1 text-left"
-                                data-recurring-opener={`${schedule.id}:${charge.day}:due`}
-                                onClick={() => actions.open(schedule, `${schedule.id}:${charge.day}:due`)}
+                                data-recurring-opener={`${schedule.id}:${charge.day}:due-now`}
+                                onClick={() => actions.open(schedule, `${schedule.id}:${charge.day}:due-now`)}
                                 type="button"
                             >
                                 <span className="text-app-body block truncate font-medium">{schedule.name}</span>

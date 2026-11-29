@@ -4,14 +4,13 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { useDisplayFormat } from "@/lib/ledger-settings";
 import { lastPriceChange, monthEvents, upcomingBuckets, upcomingOf } from "@/lib/recurring";
 import type { RecurringModel, UpcomingBucket, UpcomingRow } from "@/lib/recurring";
 
 import { DetectedStrip } from "./detected";
 import type { ScheduleActions } from "./menu";
 import { ScheduleMenu } from "./menu";
-import { ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
+import { PriceChip, ScheduleTile, useAccountName, useChargeMoney, useDay, useRepeatText } from "./parts";
 import type { RecurringSearch, SetRecurringSearch } from "./search";
 import { tabOf } from "./search";
 
@@ -152,17 +151,6 @@ function BucketHeader({ bucket }: { bucket: UpcomingBucket }) {
     );
 }
 
-function PriceChip({ change }: { change: NonNullable<ReturnType<typeof lastPriceChange>> }) {
-    const { money } = useDisplayFormat();
-    return (
-        <span
-            className={`text-app-caption rounded-md px-2 py-0.5 font-medium ${change.change > 0 ? "bg-destructive/12 text-destructive" : "bg-app-income/12 text-app-income"}`}
-        >
-            {money(change.change, change.currency, "always")}
-        </span>
-    );
-}
-
 function TimelineRow({
     actions,
     change,
@@ -229,7 +217,7 @@ function TimelineRow({
                             {copy.badge.today}
                         </Badge>
                     ) : null}
-                    {change ? <PriceChip change={change} /> : null}
+                    {change ? <PriceChip change={change} income={income} /> : null}
                     <span
                         className={`dash-figure text-app-body w-24 text-right font-medium whitespace-nowrap ${income ? "text-app-income" : ""}`}
                     >
