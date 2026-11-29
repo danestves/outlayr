@@ -15,7 +15,7 @@ import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useBankAccounts } from "@/data/accounts";
 import type { Database } from "@/db/client";
-import { accountTitle } from "@/domain/linked-banks";
+import { accountTitle, repairFailure } from "@/domain/linked-banks";
 import type { BankInstitution, LinkedBankAccount } from "@/domain/linked-banks";
 import { useMerchantMark } from "@/hooks/use-merchant-mark";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
@@ -114,7 +114,7 @@ export function BankFilesIntoRow({
     );
 }
 
-type LinkFailure = "canceled" | "retired" | "failed" | "expired";
+type LinkFailure = "canceled" | "retired" | "failed" | "expired" | "unrepaired";
 
 interface LinkAttempt {
     added: ReadonlySet<string>;
@@ -142,6 +142,7 @@ export function useBankLink(
     const failureRef = useRef<BottomSheetModal>(null);
     // The command's handlers close over the render that started it, before `attempt` held the bank.
     const linking = useRef<BankInstitution | null>(null);
+    const repairing = useRef<LinkedBankAccount["id"] | null>(null);
     const fresh = attempt ? accounts.filter((account) => attempt.added.has(account.id)) : [];
 
     // The new accounts reach the overview query on its own clock, before or after the action returns.
@@ -160,9 +161,10 @@ export function useBankLink(
             onSettled: () => setBusy(false),
             onSuccess: (outcome) => {
                 if (outcome.kind === "linked") {
-                    if (!outcome.repaired && outcome.added.length === 0) {
+                    const repairIssue = repairFailure(outcome, repairing.current);
+                    if (repairIssue !== null) {
                         haptics("error");
-                        setFailure("expired");
+                        setFailure(repairIssue);
                         failureRef.current?.present();
                         return;
                     }
@@ -195,6 +197,7 @@ export function useBankLink(
         }
         setAttempt({ added: new Set(), institution, repair });
         linking.current = institution;
+        repairing.current = repair;
         setBusy(true);
         run({ institution: institution.id, repair });
     };
@@ -308,7 +311,11 @@ function BankFailureSheet({
         <BottomSheetModal backgroundStyle={{ backgroundColor: sheetSurface }} enableDynamicSizing ref={ref}>
             <SheetBody>
                 <Text accessibilityRole="header" className="text-foreground font-sans-semibold text-title">
-                    {t("settings.banks.failure.title")}
+                    {t(
+                        failure === "unrepaired"
+                            ? "settings.banks.failure.unrepairedTitle"
+                            : "settings.banks.failure.title"
+                    )}
                 </Text>
                 <Text className="text-muted text-subtitle leading-snug">
                     {t(`settings.banks.failure.${failure ?? "failed"}`)}

@@ -29,7 +29,7 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useNow } from "@/data/use-now";
 import { useSyncStatus } from "@/data/use-sync-status";
 import { formatSentenceDate, formatTime } from "@/domain/dates";
-import { accountTitle, BANK_LINK_ROUTE, banksScreen, byInstitution } from "@/domain/linked-banks";
+import { accountTitle, BANK_LINK_ROUTE, banksScreen, byInstitution, repairTarget } from "@/domain/linked-banks";
 import type { BankGate, BankInstitution, LinkedBankAccount } from "@/domain/linked-banks";
 import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLongWait } from "@/hooks/use-long-wait";
@@ -106,7 +106,7 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
     const overview = useBankOverview();
     const ready = overview.kind === "ready" ? overview.overview : null;
     const bankLink = useBankLink(ready?.accounts ?? NO_ACCOUNTS, mode === "link" ? () => router.back() : undefined);
-    const repairing = ready?.accounts.find((account) => account.id === repair)?.id ?? null;
+    const repairing = repairTarget(ready?.accounts ?? NO_ACCOUNTS, repair);
     const screen = banksScreen({
         mode,
         overview,
@@ -118,6 +118,15 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
 
     if (screen.kind === "hidden") {
         return <Redirect href="/settings/integrations" />;
+    }
+    if (mode === "link" && ready !== null && repairing.kind === "missing") {
+        return (
+            <SettingsScreen>
+                <View className="pt-4">
+                    <InlineFailure message={t("settings.banks.repairMissing")} />
+                </View>
+            </SettingsScreen>
+        );
     }
 
     const body = (() => {
@@ -142,7 +151,7 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
                     <BankEntry
                         bankLink={bankLink}
                         initialQuery={query}
-                        repair={repairing}
+                        repair={repairing.kind === "found" ? repairing.account.id : null}
                         onLeave={
                             mode === "link"
                                 ? () => {

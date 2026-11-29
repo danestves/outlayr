@@ -3,6 +3,7 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-rounded/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
+import { useRef, useState } from "react";
 import type { Ref } from "react";
 import { View } from "react-native";
 
@@ -21,17 +22,19 @@ interface BankBalanceSheetProps {
 
 export function BankBalanceSheet({ account, onClose, ref }: BankBalanceSheetProps) {
     const sheetSurface = useSheetSurface();
+    const [presentation, setPresentation] = useState(0);
 
     return (
         <BottomSheetModal
             backgroundStyle={{ backgroundColor: sheetSurface }}
             enableDynamicSizing
             enablePanDownToClose
+            onDismiss={() => setPresentation((count) => count + 1)}
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
                 <BottomSheetView style={{ paddingBottom: 28 }}>
-                    {account === null ? null : <BalanceBody account={account} onClose={onClose} />}
+                    {account === null ? null : <BalanceBody account={account} key={presentation} onClose={onClose} />}
                 </BottomSheetView>
             </SheetGestureRoot>
         </BottomSheetModal>
@@ -41,8 +44,14 @@ export function BankBalanceSheet({ account, onClose, ref }: BankBalanceSheetProp
 function BalanceBody({ account, onClose }: { account: LinkedBankAccount; onClose: () => void }) {
     const t = useTranslation();
     const router = useRouter();
+    const pushed = useRef(false);
 
     const signIn = () => {
+        if (pushed.current) {
+            return;
+        }
+        // The sheet takes a beat to close; a second tap in that window would push the link screen again.
+        pushed.current = true;
         onClose();
         router.push({ pathname: BANK_LINK_ROUTE, params: { q: account.institution, repair: account.id } });
     };

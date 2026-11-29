@@ -337,6 +337,31 @@ const settingsBanks = {
             pt: "Essa conta ainda precisa que você entre de novo. Tente de novo e escolha a mesma conta.",
             "pt-PT": "Essa conta ainda precisa que inicie sessão de novo. Tente de novo e escolha a mesma conta.",
         }),
+        "settings.banks.failure.unrepairedTitle": t({
+            en: "Your account still needs attention",
+            de: "Dein Konto braucht weiterhin Aufmerksamkeit",
+            es: "Tu cuenta todavía necesita atención",
+            fr: "Votre compte a toujours besoin d'attention",
+            pt: "Sua conta ainda precisa de atenção",
+            "pt-PT": "A sua conta ainda precisa de atenção",
+        }),
+        "settings.banks.failure.unrepaired": t({
+            en: "The bank didn't grant what that sign-in needed. The accounts you added stay linked.",
+            de: "Die Bank hat nicht gewährt, was diese Anmeldung brauchte. Die hinzugefügten Konten bleiben verknüpft.",
+            es: "El banco no concedió lo que necesitaba ese inicio de sesión. Las cuentas que agregaste siguen vinculadas.",
+            fr: "La banque n'a pas accordé ce que cette connexion demandait. Les comptes que vous avez ajoutés restent liés.",
+            pt: "O banco não concedeu o que esse login precisava. As contas que você adicionou continuam vinculadas.",
+            "pt-PT":
+                "O banco não concedeu o que esse início de sessão precisava. As contas que adicionou continuam ligadas.",
+        }),
+        "settings.banks.repairMissing": t({
+            en: "That bank account is no longer linked. Pick its bank to link it again.",
+            de: "Dieses Bankkonto ist nicht mehr verknüpft. Wähle seine Bank, um es erneut zu verknüpfen.",
+            es: "Esa cuenta bancaria ya no está vinculada. Elige su banco para vincularla de nuevo.",
+            fr: "Ce compte bancaire n'est plus lié. Choisissez sa banque pour le lier à nouveau.",
+            pt: "Essa conta bancária não está mais vinculada. Escolha o banco dela para vinculá-la de novo.",
+            "pt-PT": "Essa conta bancária já não está ligada. Escolha o banco dela para a ligar novamente.",
+        }),
         "settings.banks.failure.notNow": t({
             en: "Not now",
             de: "Nicht jetzt",

@@ -197,7 +197,7 @@ function DetailBody({
         linked?.account.balance != null && bankGap !== null
             ? { asOf: linked.account.balance.asOf, institution: linked.account.institution }
             : null;
-    const relink = balanceSignInFor(bankOverview, account.id);
+    const relink = balanceSignInFor(bankOverview, account.id, nowMs);
     const rows = mergeByRecency(
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
         liveMoves

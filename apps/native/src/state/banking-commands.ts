@@ -40,14 +40,13 @@ interface LinkResult {
     outcome: "linked" | "canceled" | "failed";
 }
 
-// A relink that leaves the account expired shows as a failure, so it counts as one. The plan and unavailable gates
-// stop before any attempt.
-function linkResult(outcome: BankLinkOutcome): LinkResult | null {
+// A relink that leaves the account unfixed is a failure even when it linked another account on the way.
+function linkResult(outcome: BankLinkOutcome, repair: LinkedBankAccount["id"] | null): LinkResult | null {
     switch (outcome.kind) {
         case "linked": {
-            return outcome.repaired || outcome.added.length > 0
+            return outcome.repaired || (repair === null && outcome.added.length > 0)
                 ? { accounts: outcome.added.length, outcome: "linked" }
-                : { accounts: 0, outcome: "failed" };
+                : { accounts: outcome.added.length, outcome: "failed" };
         }
         case "canceled": {
             return { accounts: 0, outcome: "canceled" };
@@ -80,7 +79,7 @@ export const linkBankCommand = createCommand({
         repair: LinkedBankAccount["id"] | null;
     }) =>
         linkBank(institution, repair).pipe(
-            Effect.tap((outcome) => trackLink(linkResult(outcome), repair)),
+            Effect.tap((outcome) => trackLink(linkResult(outcome, repair), repair)),
             Effect.tapError(() => trackLink({ accounts: 0, outcome: "failed" }, repair))
         ),
     label: "banking:link",
