@@ -35,7 +35,7 @@ import { cadenceOf } from "./budget-dialogs";
 import { BudgetFlowsProvider } from "./budget-flows";
 import { BudgetPanel } from "./dock";
 import { useBudgetFlows } from "./flow-context";
-import { budgetsOverview, headline, topSpenders } from "./model";
+import { budgetsOverview, headline, linePace, topSpenders } from "./model";
 import type { BudgetLine, BudgetsOverview, OpenLine } from "./model";
 import {
     BADGE,
@@ -379,15 +379,21 @@ function LineRow({
 function AllRow({ model, onOpen, selected }: { model: BudgetsOverview; onOpen: () => void; selected: boolean }) {
     const copy = useIntlayer("dashboard-budgets");
     const money = useMoney();
+    const { ledger } = useDashboard();
     const { limit, spent } = headline(model);
     const ahead = model.phase === "ahead";
+    // Through today, like every category row, rather than the KPI pace that stops at the start of today.
+    const { even } = linePace(
+        { effectiveLimit: limit, from: model.period.from, spent, to: model.period.to },
+        ledger.today
+    );
     return (
         <Table.Row aria-selected={selected} className={ROW}>
             <Table.Cell className={FIRST}>
                 <RowName color={MUTED} id={OVERALL} name={copy.allBudgets.value} onOpen={onOpen} selected={selected} />
             </Table.Cell>
             <Table.Cell className={ahead ? "w-82.5" : "w-57.5"}>
-                <UsedBar color={MUTED} even={model.pace?.even} limit={limit} spent={spent} />
+                <UsedBar color={MUTED} even={even} limit={limit} spent={spent} />
             </Table.Cell>
             <Table.Cell className={FIGURE}>{money(spent)}</Table.Cell>
             <Table.Cell className={`${FIGURE} text-muted-foreground`}>{money(limit)}</Table.Cell>
@@ -752,12 +758,18 @@ function NoBudgets({ model }: { model: BudgetsOverview }) {
                             {model.open.map((each) => (
                                 <Table.Row key={each.categoryId}>
                                     <Table.Cell className="max-w-60">
-                                        <span className={PLAIN_NAME}>
+                                        <Link
+                                            className={`${PLAIN_NAME} hover:underline`}
+                                            params={{ categoryId: each.categoryId }}
+                                            search={(prev) => prev}
+                                            to="/budgets/$categoryId"
+                                            viewTransition={viewTransition("push-left")}
+                                        >
                                             <Dot color={each.color} />
                                             <span className="truncate">
                                                 {categoryName({ id: each.categoryId, name: each.name })}
                                             </span>
-                                        </span>
+                                        </Link>
                                     </Table.Cell>
                                     <Table.Cell className="w-65">
                                         <UsedBar color={each.color} limit={1} spent={each.share} />
