@@ -12,7 +12,7 @@ const refresh = () => {
     Effect.runFork(
         cloudMutation(api.banking.refreshBalances, {}).pipe(
             Effect.catchTags({
-                CloudError: (error) => Effect.sync(() => console.warn("[outlayr] bank balance refresh failed", error)),
+                CloudError: (error) => Effect.logWarning("[outlayr] bank balance refresh failed", error),
             })
         )
     );
