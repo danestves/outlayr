@@ -20,6 +20,13 @@ const EQUAL_COLUMNS =
     "@3xl:grid @3xl:auto-cols-fr @3xl:grid-flow-col @3xl:divide-x-0 @3xl:*:not-first:border-s @3xl:*:not-first:border-border";
 export const TWO_BY_TWO =
     "@max-3xl:grid @max-3xl:grid-cols-2 @max-3xl:gap-y-5 @max-3xl:divide-x-0 @max-3xl:*:odd:border-e @max-3xl:*:odd:ps-0 @max-3xl:*:odd:pe-3 @max-3xl:*:even:ps-3 @max-3xl:*:even:pe-0";
+// The spark backs out of the cell padding (px-4, none at the outer edges) and the group's p-5
+// so it reaches both borders and the bottom.
+const SPARK_BLEED =
+    "overflow-hidden [&>*>svg]:-mx-4 [&>*>svg]:-mb-5 [&>:first-child>svg]:-ms-5 [&>:last-child>svg]:-me-5";
+// TWO_BY_TWO pads cells pe-3/ps-3 instead, and the top row's spark stops at the row gap.
+const SPARK_BLEED_TWO_BY_TWO =
+    "@max-3xl:[&>:nth-child(odd)>svg]:-ms-5 @max-3xl:[&>:nth-child(odd)>svg]:-me-3 @max-3xl:[&>:nth-child(even)>svg]:-ms-3 @max-3xl:[&>:nth-child(even)>svg]:-me-5 @max-3xl:[&>:nth-child(-n+2)>svg]:mb-0";
 export const STACKED =
     "@max-sm:flex @max-sm:flex-col @max-sm:gap-y-4 @max-sm:divide-y-0 @max-sm:divide-x-0 @max-sm:*:px-0 @max-sm:*:odd:border-e-0 @max-sm:*:odd:pe-0 @max-sm:*:even:ps-0";
 
@@ -61,7 +68,7 @@ function AreaSpark({ points, tone }: AreaSparkProps) {
     return (
         <svg
             aria-hidden
-            className={`app-spark-in pointer-events-none mt-3 hidden h-11 w-full @sm:block @3xl:h-14 ${tone}`}
+            className={`app-spark-in pointer-events-none mt-auto hidden h-11 w-auto self-stretch @sm:block @3xl:h-14 ${tone}`}
             preserveAspectRatio="none"
             ref={stretch}
             viewBox={`0 0 ${width} ${height}`}
@@ -109,7 +116,7 @@ function Figure({ change, changeTone, compare, label, points, tone, value }: Fig
             <Kpi.Value className="dash-figure text-app-figure @max-sm:text-app-title mt-2 font-semibold whitespace-nowrap">
                 {value}
             </Kpi.Value>
-            <Kpi.Footer className="mt-1 h-5">
+            <Kpi.Footer className="mt-1 mb-3 h-5">
                 <span className="text-app-caption text-muted-foreground block min-w-0 flex-1 truncate">{compare}</span>
             </Kpi.Footer>
             <AreaSpark points={points} tone={tone} />
@@ -161,7 +168,7 @@ export function KpiGroup({ quiet }: { quiet: boolean }) {
             : [values.netWorth, values.spent]
         ).map((value) => value.length)
     );
-    const layout = `${EQUAL_COLUMNS} ${incomeTracking ? TWO_BY_TWO : ""} ${longest > STACK_OVER ? STACKED : ""}`;
+    const layout = `${EQUAL_COLUMNS} ${SPARK_BLEED} ${incomeTracking ? `${TWO_BY_TWO} ${SPARK_BLEED_TWO_BY_TWO}` : ""} ${longest > STACK_OVER ? STACKED : ""}`;
     const sharePoints = picked ? picked.shareChange * PERCENT : null;
 
     return (
