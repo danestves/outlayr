@@ -1,331 +1,189 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import ChartLineData01Icon from "@hugeicons/core-free-icons/ChartLineData01Icon";
-import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
-import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import { Link } from "@tanstack/react-router";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Frame } from "panelui-web/frame";
-import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { useMemo } from "react";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { AccountsBar, Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
-import { KpiBand, KpiCell, useChartRatio } from "@/components/dashboard/accounts/parts";
+import { useChartRatio } from "@/components/dashboard/accounts/parts";
 import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
-import { BACK, PARENT, PlanCrumbs } from "@/components/dashboard/budgets/plan-year";
-import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { AccountTile } from "@/components/ledger/tiles";
-import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 
 import { GOAL_CHART_RATIO, GoalChartLegend, GoalChartPlot } from "./chart";
 import { useGoalFlows } from "./flow-context";
 import { GoalFlowsProvider } from "./goal-flows";
-import {
-    MONTH_BARS,
-    addMonths,
-    averageAdded,
-    contributions,
-    goalChart,
-    goalViews,
-    monthOf,
-    monthlyAdded,
-    neededPerMonth,
-    projectedFinish,
-    standingOf,
-} from "./model";
-import type { GoalChart, GoalView, MonthAdded } from "./model";
-import { PERCENT, ReachedBadge, percentOf, useGoalMoney } from "./parts";
+import { averageAdded, goalViews, neededPerMonth, standingOf } from "./model";
+import type { Contribution, GoalChart, GoalView, MonthAdded, PacePlan } from "./model";
+import { GoalBar, GoalMenu, GoalTile, PaceBadge, ReachedBadge, percentOf, useGoalMoney } from "./parts";
+import { Pace, Section, useGoalDetail } from "./shared";
 
-const BAR_MENU_OVERHANG = -23;
-const INCOME = "var(--color-app-income)";
-const FIELD = "text-app-label flex h-10.5 items-center justify-between gap-3 border-b last:border-0";
-const KPI_BADGE = "dash-figure text-app-caption! h-5 rounded-full px-2 font-medium";
-
-interface Detail {
-    added: MonthAdded[];
-    chart: GoalChart | null;
-    view: GoalView;
-}
-
-function useDetail(goalId: string): Detail | null {
+function useGoalView(goalId: string) {
     const { ledger, overview } = useDashboard();
-    return useMemo(() => {
-        const view = goalViews(ledger, accountRows(ledger, overview)).find(
-            (each) => each.id.toLowerCase() === goalId.toLowerCase()
-        );
-        if (!view) {
-            return null;
-        }
-        const added = monthlyAdded(ledger, view);
-        const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
-        return { added, chart, view };
-    }, [goalId, ledger, overview]);
+    return useMemo(
+        () =>
+            goalViews(ledger, accountRows(ledger, overview)).find(
+                (each) => each.id.toLowerCase() === goalId.toLowerCase()
+            ) ?? null,
+        [goalId, ledger, overview]
+    );
 }
 
 function DetailBar({ view }: { view: GoalView }) {
-    const { back, menu, title } = useIntlayer("dashboard-goals");
+    const copy = useIntlayer("dashboard-goals");
+    const { back, detail, menu } = copy;
     const { open } = useGoalFlows();
+    const monthYear = useMonthYear();
     const { reached } = view.progress;
+    const note = view.targetDay
+        ? `${view.account.name}, ${detail.byMonth({ month: monthYear(view.targetDay) }).value}`
+        : view.account.name;
     return (
-        <AccountsBar
-            title={
-                <PlanCrumbs
-                    back={
-                        <Button
-                            aria-label={back.value}
-                            className={BACK}
-                            nativeButton={false}
-                            render={<Link to="/goals" viewTransition={viewTransition("push-left", { back: true })} />}
-                            size="icon"
-                            variant="outline"
-                        >
-                            <Glyph icon={ArrowLeft01Icon} size={16} />
-                        </Button>
-                    }
-                    parent={
-                        <Link
-                            className={PARENT}
-                            to="/goals"
-                            viewTransition={viewTransition("push-left", { back: true })}
-                        >
-                            {title}
-                        </Link>
-                    }
-                >
-                    <span className="truncate">{view.name}</span>
-                </PlanCrumbs>
-            }
-        >
-            <Button className="max-sm:hidden" onClick={() => open({ goalId: view.id, kind: "edit" })} variant="outline">
-                <Glyph icon={PencilEdit01Icon} className="text-muted-foreground" size={16} />
-                {menu.edit}
+        <div className="flex min-h-16 flex-wrap items-center gap-2 py-3">
+            <Button
+                aria-label={back.value}
+                className="text-muted-foreground size-7.5"
+                nativeButton={false}
+                render={
+                    <Link
+                        search={{ goal: view.id }}
+                        to="/goals"
+                        viewTransition={viewTransition("push-left", { back: true })}
+                    />
+                }
+                size="icon"
+                variant="outline"
+            >
+                <Glyph icon={ArrowLeft01Icon} size={16} />
             </Button>
+            <GoalTile reached={reached} />
+            <div className="me-auto min-w-0">
+                <h1 className="text-app-heading truncate font-semibold">{view.name}</h1>
+                <p className="text-muted-foreground text-app-label truncate">{note}</p>
+            </div>
+            {reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}
             {reached ? null : (
                 <Button onClick={() => open({ goalId: view.id, kind: "add" })}>
                     <Glyph icon={Add01Icon} size={16} />
                     {menu.addMoney}
                 </Button>
             )}
-            <Menu>
-                <Menu.Trigger
-                    aria-label={menu.more({ name: view.name }).value}
-                    render={<Button size="icon" variant="outline" />}
-                >
-                    <Glyph icon={MoreVerticalIcon} className="text-muted-foreground" />
-                </Menu.Trigger>
-                <MenuContent align="end" alignOffset={BAR_MENU_OVERHANG} className="w-60" sideOffset={4}>
-                    <Menu.Item className="sm:hidden" onClick={() => open({ goalId: view.id, kind: "edit" })}>
-                        <Glyph icon={PencilEdit01Icon} size={16} />
-                        {menu.edit}
-                    </Menu.Item>
-                    <Menu.Separator className="sm:hidden" />
-                    <Menu.Item onClick={() => open({ goalId: view.id, kind: "delete" })} variant="destructive">
-                        <Glyph icon={Delete02Icon} size={16} />
-                        {menu.delete}
-                    </Menu.Item>
-                </MenuContent>
-            </Menu>
-        </AccountsBar>
+            <Button onClick={() => open({ goalId: view.id, kind: "edit" })} variant="outline">
+                <Glyph icon={PencilEdit01Icon} className="text-muted-foreground" size={16} />
+                {menu.edit}
+            </Button>
+            <GoalMenu view={view} />
+        </div>
     );
 }
 
-const note = (children: ReactNode) => (
-    <span className="text-muted-foreground text-app-label min-w-0 truncate leading-5">{children}</span>
-);
-
-function Kpis({ detail }: { detail: Detail }) {
+function Summary({ view }: { view: GoalView }) {
     const { ledger } = useDashboard();
     const copy = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const monthYear = useMonthYear();
-    const { view } = detail;
-    const { pace, reached } = view.progress;
-    const by = view.targetDay ? copy.detail.byMonth({ month: monthYear(view.targetDay) }) : null;
-    const percent = percentOf(view);
-    const saved = (
-        <span className="flex min-w-0 items-center gap-2">
-            {note(copy.detail.ofTarget({ amount: format(view.target, view.targetCurrency) }))}
-            <Badge
-                className={`${KPI_BADGE} ${reached ? "" : "text-muted-foreground"}`}
-                variant={reached ? "success" : "secondary"}
-            >
-                {percent}%
-            </Badge>
-        </span>
-    );
-    if (!view.comparable) {
-        return (
-            <KpiBand>
-                <KpiCell color={MUTED} label={copy.columns.saved} value={format(view.saved, view.savedCurrency)}>
-                    {note(view.account.name)}
-                </KpiCell>
-                <KpiCell color={MUTED} label={copy.detail.target} value={format(view.target, view.targetCurrency)}>
-                    {note(by)}
-                </KpiCell>
-                <KpiCell
-                    color={MUTED}
-                    label={copy.detail.perMonth}
-                    tone="text-muted-foreground"
-                    value={copy.detail.noRate.value}
-                >
-                    {note(copy.detail.toMakeDate)}
-                </KpiCell>
-                <KpiCell
-                    color={MUTED}
-                    label={copy.detail.pace}
-                    tone="text-muted-foreground"
-                    value={copy.detail.noRate.value}
-                >
-                    <Badge className={KPI_BADGE.replace("dash-figure ", "")} dot variant="warning">
-                        {copy.detail.cantCompare}
-                    </Badge>
-                </KpiCell>
-            </KpiBand>
-        );
-    }
-    if (reached) {
-        const reachedMonth = detail.chart?.reachedDay ?? view.targetDay;
-        return (
-            <KpiBand>
-                <KpiCell color={MUTED} label={copy.columns.holds} value={format(view.saved, view.savedCurrency)}>
-                    {saved}
-                </KpiCell>
-                <KpiCell color={MUTED} label={copy.detail.perMonth} value={format(0, ledger.currency)}>
-                    {note(copy.detail.nothingLeft)}
-                </KpiCell>
-                <KpiCell
-                    color={MUTED}
-                    label={copy.detail.pastTarget}
-                    value={format(Math.max(0, view.saved - view.target), ledger.currency)}
-                >
-                    {note(by)}
-                </KpiCell>
-                <KpiCell
-                    color={INCOME}
-                    label={copy.detail.status}
-                    tone="text-app-income font-sans!"
-                    value={copy.pace.reached.value}
-                >
-                    {reachedMonth ? <ReachedBadge>{monthYear(reachedMonth)}</ReachedBadge> : <span />}
-                </KpiCell>
-            </KpiBand>
-        );
-    }
-    const standing = standingOf(view);
-    let paceValue = "–";
-    let tone = "";
-    let badge: ReactNode = <span />;
-    if (standing?.kind === "ahead") {
-        paceValue = format(standing.amount, ledger.currency);
-        tone = "text-app-income";
-        badge = (
-            <Badge className={KPI_BADGE} dot variant="success">
-                {copy.detail.ahead}
-            </Badge>
-        );
-    } else if (standing?.kind === "behind") {
-        paceValue = format(standing.amount, ledger.currency);
-        tone = "text-app-spend";
-        badge = (
-            <Badge className={KPI_BADGE} dot variant="destructive">
-                {copy.detail.behind}
-            </Badge>
-        );
-    } else if (standing?.kind === "onPace") {
-        paceValue = format(standing.amount, ledger.currency);
-        badge = (
-            <Badge className={KPI_BADGE} dot variant="secondary">
-                {copy.detail.onPace}
-            </Badge>
-        );
-    }
+    const needed = neededPerMonth(ledger, view);
+    const { reached } = view.progress;
+    const expected = view.progress.standing?.expected;
+    const even = expected !== undefined && view.target > 0 ? expected / view.target : null;
+    const pacePercent = even === null ? null : Math.round(even * 100);
     return (
-        <KpiBand>
-            <KpiCell color={MUTED} label={copy.columns.saved} value={format(view.saved, view.savedCurrency)}>
-                {saved}
-            </KpiCell>
-            <KpiCell
-                color={MUTED}
-                label={copy.detail.perMonth}
-                value={format(neededPerMonth(ledger, view) ?? view.progress.remaining, ledger.currency)}
-            >
-                {note(copy.detail.toMakeDate)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={copy.detail.monthsLeft} value={String(pace?.monthsLeft ?? 0)}>
-                {note(by)}
-            </KpiCell>
-            <KpiCell color={MUTED} label={copy.detail.pace} tone={tone} value={paceValue}>
-                {badge}
-            </KpiCell>
-        </KpiBand>
+        <div>
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="dash-figure text-app-figure font-semibold">
+                    {format(view.saved, view.savedCurrency)}
+                </span>
+                <span className="text-muted-foreground text-app-label">
+                    {copy.detail.ofTarget({ amount: format(view.target, view.targetCurrency) })}
+                </span>
+                <span className="dash-figure text-muted-foreground text-app-label">{percentOf(view)}%</span>
+            </p>
+            <GoalBar className="mt-2" even={even} reached={reached} value={view.progress.fraction} />
+            <div className="text-muted-foreground text-app-caption mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <span>
+                    {copy.columns.saved} <b className="dash-figure text-foreground font-medium">{percentOf(view)}%</b>
+                </span>
+                {pacePercent === null ? null : (
+                    <span>
+                        {copy.chart.pace} <b className="dash-figure text-foreground font-medium">{pacePercent}%</b>
+                    </span>
+                )}
+                <span>
+                    {copy.panel.started}{" "}
+                    <b className="dash-figure text-foreground font-medium">{monthYear(view.startDay)}</b>
+                </span>
+                {needed === null ? null : (
+                    <span>
+                        {copy.panel.neededAMonth}{" "}
+                        <b className="dash-figure text-foreground font-medium">{format(needed, ledger.currency)}</b>
+                    </span>
+                )}
+            </div>
+        </div>
     );
 }
 
-function ChartCard({ chart, view }: { chart: GoalChart; view: GoalView }) {
-    const copy = useIntlayer("dashboard-goals").chart;
+function ChartSection({ chart, plan, view }: { chart: GoalChart; plan: PacePlan | null; view: GoalView }) {
+    const copy = useIntlayer("dashboard-goals");
+    const { ledger } = useDashboard();
+    const format = useGoalMoney();
+    const monthYear = useMonthYear();
     const ratio = useChartRatio(GOAL_CHART_RATIO);
     const { reached } = view.progress;
+    const current = plan?.scenarios[0] ?? null;
+    const atRate =
+        plan !== null && current !== null && current.finishDay !== null && plan.average > 0
+            ? copy.panel.atRate({
+                  amount: format(plan.average, ledger.currency),
+                  month: monthYear(current.finishDay),
+              })
+            : null;
     return (
-        <Card
-            action={
-                reached ? (
-                    <span className="text-muted-foreground text-app-label">{copy.reachedNote}</span>
-                ) : (
-                    <GoalChartLegend projected={chart.projectedDay} />
-                )
-            }
-            title={reached ? copy.reachedTitle : copy.title}
+        <Section
+            right={reached ? copy.chart.reachedNote : atRate}
+            title={reached ? copy.chart.reachedTitle : copy.chart.title}
         >
-            <div className="p-4 pb-3.5">
-                <GoalChartPlot chart={chart} ratio={ratio} view={view} />
-            </div>
-        </Card>
+            <GoalChartPlot chart={chart} ratio={ratio} view={view} />
+            {reached ? null : (
+                <div className="mt-2">
+                    <GoalChartLegend projected={chart.projectedDay} />
+                </div>
+            )}
+        </Section>
     );
 }
 
-function NoRateCard() {
-    const { chart, detail } = useIntlayer("dashboard-goals");
-    return (
-        <Card panelClassName="flex min-h-69 flex-col" title={chart.progress}>
-            <Empty icon={ChartLineData01Icon} line={chart.noRate} title={detail.noRate} />
-        </Card>
-    );
-}
-
-function Contributions({ view }: { view: GoalView }) {
+function ContributionsTable({ rows, view }: { rows: readonly Contribution[]; view: GoalView }) {
     const { ledger } = useDashboard();
-    const { columns, contributions: copy } = useIntlayer("dashboard-goals");
+    const copy = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const date = useDateFormat();
     const monthYear = useMonthYear();
     const short = useMonthShort();
-    const rows = useMemo(() => contributions(ledger, view), [ledger, view]);
     const { currency } = view.account;
     const total = rows.reduce((sum, row) => sum + row.added, 0);
     const since =
         view.startDay.slice(0, 4) === ledger.today.slice(0, 4) ? short(view.startDay) : monthYear(view.startDay);
     return (
-        <Card
-            aside={rows.length > 0 ? copy.since({ amount: format(total, currency), month: since }) : null}
-            className="flex-1"
-            title={copy.title}
+        <Section
+            right={rows.length > 0 ? copy.contributions.since({ amount: format(total, currency), month: since }) : null}
+            title={copy.contributions.title}
         >
             {rows.length === 0 ? (
-                <p className="text-muted-foreground text-app-label px-4 py-6">
-                    {copy.none({ date: date.full(view.startDay) })}
+                <p className="text-muted-foreground text-app-label py-2">
+                    {copy.contributions.none({ date: date.full(view.startDay) })}
                 </p>
             ) : (
-                <DataTable head={[columns.date, columns.from, columns.added, columns.balance]} numbers={0}>
+                <DataTable
+                    head={[copy.columns.date, copy.columns.from, copy.columns.added, copy.columns.balance]}
+                    numbers={0}
+                >
                     {rows.map((row) => (
                         <Table.Row key={row.id}>
                             <Cell className="dash-figure text-muted-foreground text-app-label">
@@ -342,102 +200,38 @@ function Contributions({ view }: { view: GoalView }) {
                     ))}
                 </DataTable>
             )}
-        </Card>
+        </Section>
     );
 }
 
-function GoalCard({ view }: { view: GoalView }) {
-    const { dialog, summary } = useIntlayer("dashboard-goals");
+function MonthlyTable({ months, view }: { months: readonly MonthAdded[]; view: GoalView }) {
+    const copy = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const monthYear = useMonthYear();
     return (
-        <Card title={summary.title}>
-            <div className="px-4 pt-3">
-                <div className={FIELD}>
-                    <span className="text-muted-foreground">{summary.name}</span>
-                    <span className="truncate font-medium">{view.name}</span>
-                </div>
-                <div className={FIELD}>
-                    <span className="text-muted-foreground">{summary.target}</span>
-                    <span className="dash-figure font-medium">
-                        {format(view.goal.targetAmount, view.goal.currency)}
-                    </span>
-                </div>
-                <div className={FIELD}>
-                    <span className="text-muted-foreground">{summary.by}</span>
-                    <span className="dash-figure font-medium">{view.targetDay ? monthYear(view.targetDay) : "–"}</span>
-                </div>
-                <div className={FIELD}>
-                    <span className="text-muted-foreground">{summary.account}</span>
-                    <Link
-                        className="flex min-w-0 items-center gap-1.5 font-medium hover:underline"
-                        params={{ accountId: view.account.id }}
-                        to="/accounts/$accountId"
-                    >
-                        <AccountTile account={view.account.look} size="sm" />
-                        <span className="truncate">{view.account.name}</span>
-                    </Link>
-                </div>
-            </div>
-            <p className="text-muted-foreground text-app-caption border-t px-4 py-3">{dialog.accountLocked}</p>
-        </Card>
-    );
-}
-
-function MonthlyCard({ months, view }: { months: readonly MonthAdded[]; view: GoalView }) {
-    const { monthly } = useIntlayer("dashboard-goals");
-    const format = useGoalMoney();
-    const short = useMonthShort();
-    const top = Math.max(1, ...months.map((month) => month.added));
-    const color = view.progress.reached ? "bg-app-income" : "bg-app-tint";
-    const { ledger } = useDashboard();
-    const end = monthOf(ledger.today);
-    const slots = Array.from({ length: MONTH_BARS }, (_, index) => {
-        const month = addMonths(end, index + 1 - MONTH_BARS);
-        return { bar: months.find((bar) => bar.month === month) ?? null, month };
-    });
-    return (
-        <Frame className="min-h-75 min-w-0 flex-1">
-            <Frame.Header>
-                <Frame.Title as="h2">{monthly.title}</Frame.Title>
-            </Frame.Header>
-            <Frame.Panel className="flex flex-1 flex-col">
-                <div className="flex min-h-50 flex-1 items-end gap-1.5 px-4 pt-4">
-                    {slots.map(({ bar, month }) =>
-                        bar ? (
-                            <span
-                                className="flex h-full min-w-0 flex-1 flex-col justify-end"
-                                key={month}
-                                title={format(bar.added, view.account.currency)}
-                            >
-                                <i
-                                    className={`block min-h-0.5 w-full rounded-t-xs ${color} ${bar.current ? "" : "opacity-40"}`}
-                                    style={{ height: `${(bar.added / top) * PERCENT}%` }}
-                                />
-                            </span>
-                        ) : (
-                            <span className="min-w-0 flex-1" key={month} />
-                        )
-                    )}
-                </div>
-                <div className="flex gap-1.5 px-4 pt-2 pb-3">
-                    {slots.map((month) => (
-                        <span
-                            className="dash-figure text-muted-foreground text-app-micro min-w-0 flex-1 text-center"
-                            key={month.month}
+        <Section
+            right={
+                <>
+                    {copy.monthly.average} {format(averageAdded(months), view.account.currency)}
+                </>
+            }
+            title={copy.monthly.title}
+        >
+            <DataTable head={[copy.monthly.month, copy.columns.added]} numbers={0}>
+                {months.toReversed().map((month) => (
+                    <Table.Row key={month.month}>
+                        <Cell
+                            className={`text-app-label ${month.current ? "text-foreground font-medium" : "text-muted-foreground"}`}
                         >
-                            {short(`${month.month}-15`).slice(0, 1)}
-                        </span>
-                    ))}
-                </div>
-            </Frame.Panel>
-            <div className="text-app-label flex h-12 items-center justify-between px-4">
-                <span className="text-muted-foreground">{monthly.average}</span>
-                <span className="dash-figure font-semibold">
-                    {format(Math.round(averageAdded(months)), view.account.currency)}
-                </span>
-            </div>
-        </Frame>
+                            {monthYear(`${month.month}-15`)}
+                        </Cell>
+                        <Cell className={`dash-figure text-app-label text-end ${month.current ? "font-medium" : ""}`}>
+                            {format(month.added, view.account.currency)}
+                        </Cell>
+                    </Table.Row>
+                ))}
+            </DataTable>
+        </Section>
     );
 }
 
@@ -461,31 +255,30 @@ function NotFound() {
 }
 
 function DetailPage({ goalId }: { goalId: string }) {
-    const detail = useDetail(goalId);
-    if (!detail) {
+    const copy = useIntlayer("dashboard-goals");
+    const view = useGoalView(goalId);
+    const detail = useGoalDetail(view);
+    if (!view || !detail) {
         return <NotFound />;
     }
-    const { added, chart, view } = detail;
-    const side = view.comparable;
+    const { added, chart, plan, rows } = detail;
     return (
         <main className="@container flex min-h-dvh min-w-0 flex-col px-4 pb-5 sm:px-6">
             <DetailBar view={view} />
-            <div
-                className={
-                    side ? "grid flex-1 grid-cols-1 gap-4 @5xl:grid-cols-[minmax(0,1fr)_296px]" : "flex flex-1 flex-col"
-                }
-            >
-                <div className="flex min-w-0 flex-col gap-4">
-                    <Kpis detail={detail} />
-                    {chart ? <ChartCard chart={chart} view={view} /> : <NoRateCard />}
-                    <Contributions view={view} />
+            <div className="app-rise-in">
+                <Summary view={view} />
+                {chart === null ? (
+                    <Section title={copy.panel.savedOverTime}>
+                        <p className="text-muted-foreground text-app-label py-2">{copy.chart.noRate}</p>
+                    </Section>
+                ) : (
+                    <ChartSection chart={chart} plan={plan} view={view} />
+                )}
+                {plan === null ? null : <Pace plan={plan} />}
+                <div className="grid gap-x-6 @4xl:grid-cols-2">
+                    <ContributionsTable rows={rows} view={view} />
+                    <MonthlyTable months={added} view={view} />
                 </div>
-                {side ? (
-                    <div className="flex min-w-0 flex-col gap-4">
-                        <GoalCard view={view} />
-                        <MonthlyCard months={added} view={view} />
-                    </div>
-                ) : null}
             </div>
         </main>
     );

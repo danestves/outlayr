@@ -150,21 +150,44 @@ export function goalViews(ledger: Ledger, rows: readonly AccountRow[]): GoalView
 
 export type Standing = { amount: number; kind: "ahead" | "behind" | "onPace" } | { kind: "noRate" };
 
-export function standingOf(view: GoalView): Standing | null {
-    if (view.progress.reached) {
+function readStanding(view: GoalView, progress: GoalProgress): Standing | null {
+    if (progress.reached) {
         return null;
     }
     if (!view.comparable) {
         return { kind: "noRate" };
     }
-    const { standing } = view.progress;
+    const { standing } = progress;
     if (standing === null) {
-        return view.targetDay === null ? null : { amount: view.progress.remaining, kind: "behind" };
+        return view.targetDay === null ? null : { amount: progress.remaining, kind: "behind" };
     }
     if (standing.onPace) {
         return { amount: Math.abs(standing.against), kind: "onPace" };
     }
     return { amount: Math.abs(standing.against), kind: standing.against > 0 ? "ahead" : "behind" };
+}
+
+export function standingOf(view: GoalView): Standing | null {
+    return readStanding(view, view.progress);
+}
+
+/** Where the goal would stand once more money landed, at the same pace line. */
+export function standingAt(ledger: Ledger, view: GoalView, saved: number): Standing | null {
+    if (!view.comparable || view.targetDay === null) {
+        return readStanding(view, view.progress);
+    }
+    const progress = goalProgress(
+        saved,
+        view.target,
+        {
+            now: localMidnight(ledger.today),
+            startAmount: view.start,
+            startDate: localMidnight(view.startDay),
+            targetDate: localMidnight(view.targetDay),
+        },
+        decimalsFor(ledger.currency)
+    );
+    return readStanding(view, progress);
 }
 
 export interface UpcomingGoal {
@@ -190,6 +213,17 @@ export interface GoalsSummary {
     upcoming: UpcomingGoal[];
 }
 
+/** The whole minor-unit payment that clears `remaining` by `day`, and the whole months it has. */
+export function monthlyNeed(ledger: Ledger, remaining: number, day: string) {
+    const decimals = decimalsFor(ledger.currency);
+    const minor = minorUnits(remaining, decimals);
+    const months = wholeMonthsBefore(ledger.today, day);
+    return {
+        monthly: months < 1 ? minor / 10 ** decimals : Math.ceil(minor / months) / 10 ** decimals,
+        months,
+    };
+}
+
 /**
  * The amount a month that clears the goal before its date, in whole calendar months.
  * With less than a whole month left it is the whole remaining amount.
@@ -199,13 +233,24 @@ export function neededPerMonth(ledger: Ledger, view: GoalView): number | null {
     if (view.targetDay === null || view.targetDay < ledger.today || view.progress.reached || !view.comparable) {
         return null;
     }
-    const decimals = decimalsFor(ledger.currency);
-    const remaining = minorUnits(view.progress.remaining, decimals);
-    const months = wholeMonthsBefore(ledger.today, view.targetDay);
-    if (months < 1) {
-        return remaining / 10 ** decimals;
+    return monthlyNeed(ledger, view.progress.remaining, view.targetDay).monthly;
+}
+
+/** The target typed in the goal's currency, read in the ledger's once, never scaled from a rounded figure. */
+export function editedTarget(ledger: Ledger, view: GoalView, typed: number): number {
+    if (view.goal.currency === ledger.currency) {
+        return typed;
     }
-    return Math.ceil(remaining / months) / 10 ** decimals;
+    return inMain(ledger, typed, view.goal.currency).value;
+}
+
+/** The goal's saved figure once a deposit lands: the grown balance is converted once, as the ledger reads it. */
+export function afterDeposit(ledger: Ledger, view: GoalView, arriving: number) {
+    const grown = view.account.balance + arriving;
+    const read =
+        view.savedCurrency === view.account.currency ? grown : inMain(ledger, grown, view.account.currency).value;
+    const after = Math.max(0, read);
+    return { added: Math.max(0, after - view.saved), after };
 }
 
 /** What each account owes, counted once however many goals share it: the largest remaining and the largest payment. */
@@ -296,6 +341,15 @@ export function lastMonth(ledger: Ledger) {
     const period = periodOf(key, ledger.firstDayOfMonth);
     const { income, kept } = cashFlow(ledger, period, { accounts: [] });
     return { income, kept, month: key };
+}
+
+export const NUDGE_PERCENT = 20;
+const NUDGE_SHARE = NUDGE_PERCENT / 100;
+
+/** What last month's kept money could put toward goals at the nudge's share, and over a year. */
+export function nudgePlan(kept: number, decimals: number) {
+    const monthly = roundMoney(Math.max(0, kept) * NUDGE_SHARE, decimals);
+    return { monthly, year: roundMoney(monthly * MONTHS_PER_YEAR, decimals) };
 }
 
 export interface MonthAdded {
@@ -624,7 +678,7 @@ export function goalChart(ledger: Ledger, view: GoalView, projection: string | n
 export interface GoalDraft {
     accountId: string | null;
     amountText: string;
-    day: string;
+    day: string | null;
     name: string;
 }
 
@@ -638,7 +692,7 @@ export function draftProblems(ledger: Ledger, draft: GoalDraft, keptDay: string 
     if (!(parseAmount(draft.amountText, decimalsFor(ledger.currency)) > 0)) {
         problems.push("amount");
     }
-    if (draft.day !== keptDay && !(draft.day > ledger.today)) {
+    if (draft.day === null || (draft.day !== keptDay && !(draft.day > ledger.today))) {
         problems.push("date");
     }
     return problems;
@@ -669,7 +723,7 @@ export interface NewGoal {
     name: string;
     startAmount: number;
     targetAmount: number;
-    targetDate: number;
+    targetDate: number | null;
 }
 
 const frozen = (books: Pick<LedgerBooks, "exchangeRates">, amount: number, currency: string, at: number) =>
@@ -724,7 +778,7 @@ function refrozen(books: Pick<LedgerBooks, "exchangeRates">, goal: Goal, amount:
 export function editedGoal(
     books: Pick<LedgerBooks, "exchangeRates">,
     goal: Goal,
-    change: { name: string; targetAmount: number; targetDate: number },
+    change: { name: string; targetAmount: number; targetDate: number | null },
     at: number
 ): CommitRow | null {
     const targetAmountUsd =

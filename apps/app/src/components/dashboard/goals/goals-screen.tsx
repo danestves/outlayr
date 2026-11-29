@@ -1,35 +1,37 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import Flag02Icon from "@hugeicons/core-free-icons/Flag02Icon";
-import { useOnMount } from "@outlayr/shared/lifecycle";
+import { decimalsFor } from "@outlayr/money/currency";
+import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Table } from "panelui-web/table";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useIntlayer } from "react-intlayer";
 
 import { AccountsBar, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
-import { Empty } from "@/components/dashboard/home/empty";
-import { titled, useDateFormat, useMonthYear } from "@/components/dashboard/home/format";
+import { useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 
+import { useMonthNames } from "../budgets/parts";
 import { useDocked } from "../insights/use-wide";
 import { GoalPanel } from "./dock";
 import { useGoalFlows } from "./flow-context";
 import { GoalFlowsProvider } from "./goal-flows";
 import {
+    NUDGE_PERCENT,
     activeTotals,
     addedByMonth,
     goalsSummary,
     goalViews,
     lastMonth,
+    nudgePlan,
     projectedFinish,
     riskOrder,
     standingOf,
@@ -451,7 +453,7 @@ function NewGoal() {
     const { newGoal } = useIntlayer("dashboard-goals");
     const { open } = useGoalFlows();
     return (
-        <Button onClick={() => open({ kind: "create" })}>
+        <Button data-goal-new onClick={() => open({ kind: "create" })}>
             <Glyph icon={Add01Icon} size={16} />
             {newGoal}
         </Button>
@@ -462,26 +464,34 @@ function EmptyGoals({ kept, month }: { kept: number; month: string }) {
     const { ledger } = useDashboard();
     const { empty } = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
-    const date = useDateFormat();
-    const { locale } = useLocale();
+    const names = useMonthNames();
+    const nudge = nudgePlan(kept, decimalsFor(ledger.currency));
     return (
-        <Frame className="mb-4 min-w-0 flex-1">
-            <Frame.Panel className="flex flex-1 flex-col divide-y-0">
-                <Empty
-                    action={<NewGoal />}
-                    icon={Flag02Icon}
-                    line={
-                        kept > 0
-                            ? empty.kept({
-                                  amount: format(kept, ledger.currency),
-                                  month: titled(date.month(month), locale),
-                              })
-                            : empty.line
-                    }
-                    title={empty.title}
-                />
-            </Frame.Panel>
-        </Frame>
+        <section className="rounded-app-lg mt-2 flex w-full max-w-xl flex-col border border-dashed px-8 py-10">
+            <h2 className="text-app-heading font-semibold">{empty.title}</h2>
+            <p className="text-muted-foreground text-app-label mt-1.5 max-w-sm leading-5">{empty.line}</p>
+            {kept > 0 ? (
+                <dl className="mt-6 flex flex-col border-t">
+                    <div className="text-app-label flex h-9 items-center justify-between gap-3 border-b">
+                        <dt className="text-muted-foreground">{empty.keptIn({ month: names.month(month) })}</dt>
+                        <dd className="dash-figure">{format(kept, ledger.currency)}</dd>
+                    </div>
+                    <div className="text-app-label flex h-9 items-center justify-between gap-3 border-b">
+                        <dt className="text-muted-foreground">{empty.couldGo({ percent: String(NUDGE_PERCENT) })}</dt>
+                        <dd className="dash-figure text-app-income">
+                            {empty.putAway({ amount: format(nudge.monthly, ledger.currency) })}
+                        </dd>
+                    </div>
+                    <div className="text-app-label flex h-9 items-center justify-between gap-3">
+                        <dt className="text-muted-foreground">{empty.inYear}</dt>
+                        <dd className="dash-figure">{format(nudge.year, ledger.currency)}</dd>
+                    </div>
+                </dl>
+            ) : null}
+            <div className="mt-6">
+                <NewGoal />
+            </div>
+        </section>
     );
 }
 
@@ -503,6 +513,14 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
         [active, ledger]
     );
     const empty = all.length === 0;
+
+    // A goal deleted while open leaves its id in the URL; clear it so the next visit starts from the list.
+    useOnChange([selected?.id], () => {
+        if (search.goal !== undefined && goalFor(all, search.goal) === null) {
+            setStep(undefined);
+            setSearch({ goal: null }, { replace: true });
+        }
+    });
 
     const openRow = (view: GoalView) => {
         setStep(undefined);

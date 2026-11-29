@@ -8,17 +8,24 @@ import { accountRows } from "../accounts/model";
 import {
     activeTotals,
     addedByMonth,
+    afterDeposit,
     contributions,
+    createdGoal,
+    demand,
+    draftProblems,
     editedGoal,
+    editedTarget,
     goalsSummary,
     goalChart,
     goalViews,
     monthlyAdded,
     monthsLate,
     neededPerMonth,
+    nudgePlan,
     pacePlan,
     projectedFinish,
     riskOrder,
+    standingAt,
     standingOf,
 } from "./model";
 import type { Goal } from "./model";
@@ -94,7 +101,12 @@ function views(
     transactions: ReturnType<typeof deposit>[] = [],
     account: { currency: string; initialBalance: number } = { currency: "USD", initialBalance: 1000 },
     now = NOW,
-    extra: { accounts?: readonly unknown[]; transfers?: readonly unknown[] } = {}
+    extra: {
+        accounts?: readonly unknown[];
+        currency?: string;
+        rates?: readonly unknown[];
+        transfers?: readonly unknown[];
+    } = {}
 ) {
     const books = {
         accounts: [
@@ -107,11 +119,14 @@ function views(
             },
             ...(extra.accounts ?? []),
         ],
-        appMeta: [{ key: "timeZone", value: "UTC" }],
+        appMeta: [
+            { key: "timeZone", value: "UTC" },
+            ...(extra.currency === undefined ? [] : [{ key: "currency", value: extra.currency }]),
+        ],
         budgetPlans: [],
         budgets: [],
         categories: [],
-        exchangeRates: [],
+        exchangeRates: extra.rates ?? [],
         installmentPlans: [],
         installments: [],
         mainBudget: [],
@@ -148,6 +163,13 @@ describe("goal views", () => {
     it("reads a goal past the line as ahead", () => {
         const [view] = views([goal("trip")], [deposit("pay", "2026-03-01T12:00:00Z", 8000)]).views;
         expect(view && standingOf(view)).toMatchObject({ kind: "ahead" });
+    });
+
+    it("reads where more saved money would leave the goal", () => {
+        const { ledger, views: found } = views([goal("trip")], [deposit("pay", "2026-03-01T12:00:00Z", 500)]);
+        const [view] = found;
+        expect(view && standingAt(ledger, view, view.saved)).toMatchObject({ kind: "behind" });
+        expect(view && standingAt(ledger, view, view.saved + 8000)).toMatchObject({ kind: "ahead" });
     });
 });
 
@@ -652,6 +674,92 @@ describe("chart", () => {
     });
 });
 
+describe("goal draft", () => {
+    it("requires a target date and still rejects one in the past", () => {
+        const { ledger } = views([]);
+        const base = { accountId: "savings", amountText: "5000", name: "Trip" };
+        expect(draftProblems(ledger, { ...base, day: null })).toStrictEqual(["date"]);
+        expect(draftProblems(ledger, { ...base, day: "2027-01-01" })).toStrictEqual([]);
+        expect(draftProblems(ledger, { ...base, day: "2020-01-01" })).toContain("date");
+        expect(draftProblems(ledger, { ...base, day: "2020-01-01" }, "2020-01-01")).toStrictEqual([]);
+    });
+
+    it("rounds the empty state's nudge to the minor unit", () => {
+        expect(nudgePlan(4280, 2)).toStrictEqual({ monthly: 856, year: 10_272 });
+    });
+
+    it("creates a goal without a target date", () => {
+        const books = { exchangeRates: [], savingsGoals: [] } as unknown as Pick<
+            LedgerBooks,
+            "exchangeRates" | "savingsGoals"
+        >;
+        const row = createdGoal(
+            books,
+            {
+                accountId: "savings",
+                currency: "USD",
+                name: "Trip",
+                startAmount: 1000,
+                targetAmount: 5000,
+                targetDate: null,
+            },
+            "trip",
+            NOW
+        );
+        expect(row?.fields).toMatchObject({ targetDate: null });
+    });
+});
+
+describe("goal dialog preview", () => {
+    it("converts the edited target once instead of scaling a rounded figure", () => {
+        const jpy = views(
+            [goal("trip", { currency: "USD", targetAmount: 0.01, targetAmountUsd: 0.01 })],
+            [],
+            { currency: "JPY", initialBalance: 0 },
+            NOW,
+            {
+                currency: "JPY",
+                rates: [{ quote: "JPY", date: "2026-01-01", rate: 150 }],
+            }
+        );
+        const [view] = jpy.views;
+        expect(view?.target).toBe(2);
+        expect(view && editedTarget(jpy.ledger, view, 100)).toBe(15_000);
+    });
+
+    it("converts the balance with the deposit once so the preview cannot reach early", () => {
+        const held = views(
+            [goal("trip", { currency: "USD", targetAmount: 100.02, targetAmountUsd: 100.02 })],
+            [],
+            { currency: "JPY", initialBalance: 15_001 },
+            NOW,
+            { rates: [{ quote: "JPY", date: "2026-01-01", rate: 150 }] }
+        );
+        const [view] = held.views;
+        expect(view?.saved).toBe(100.01);
+        const penny = view && afterDeposit(held.ledger, view, 1);
+        expect(penny).toStrictEqual({ added: 0, after: 100.01 });
+        const dollar = view && afterDeposit(held.ledger, view, 150);
+        expect(dollar?.after).toBe(101.01);
+        expect(dollar?.added).toBeCloseTo(1, 2);
+    });
+
+    it("recomputes the preview progress from the edited target", () => {
+        const { ledger, views: found } = views(
+            [goal("trip", { startAmount: 0, startAmountUsd: 0, targetAmount: 2000, targetAmountUsd: 2000 })],
+            [],
+            { currency: "USD", initialBalance: 500 }
+        );
+        const [view] = found;
+        const day = view?.targetDay ?? "";
+        const before = view && demand(ledger, view.saved, view.start, view.startDay, 1000, day);
+        const after = view && demand(ledger, view.saved, view.start, view.startDay, 2000, day);
+        expect(before?.fraction).toBe(0.5);
+        expect(after?.fraction).toBe(0.25);
+        expect(after?.remaining).toBe(1500);
+    });
+});
+
 describe("edited goal", () => {
     const books = { exchangeRates: [] } as unknown as Pick<LedgerBooks, "exchangeRates">;
     const euros = goal("trip", { currency: "EUR", exchangeRate: 0.8, targetAmount: 800, targetAmountUsd: 1000 });
@@ -665,5 +773,10 @@ describe("edited goal", () => {
         const stored = { ...euros, targetAmountUsd: 1003.17 };
         const row = editedGoal(books, stored, { name: "Renamed", targetAmount: 800, targetDate: NOW }, NOW);
         expect(row?.fields).toMatchObject({ name: "Renamed", targetAmountUsd: 1003.17 });
+    });
+
+    it("clears the target date when the draft has none", () => {
+        const row = editedGoal(books, euros, { name: "Trip", targetAmount: 800, targetDate: null }, NOW);
+        expect(row?.fields).toMatchObject({ targetDate: null });
     });
 });
