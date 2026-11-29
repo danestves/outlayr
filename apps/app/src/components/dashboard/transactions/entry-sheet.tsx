@@ -1,6 +1,7 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import Link01Icon from "@hugeicons/core-free-icons/Link01Icon";
@@ -65,24 +66,110 @@ function Kbd({ children }: { children: ReactNode }) {
     return <kbd className="bg-muted text-app-micro rounded-app-xs px-1.5 py-0.5 font-mono font-medium">{children}</kbd>;
 }
 
-/** The sheet's frame: title, the stepper and more menu beside the close button, then the body and its foot. */
+function StepButtons({ onStep }: { onStep: (by: 1 | -1) => void }) {
+    const { detail } = useIntlayer("dashboard-transactions");
+    return (
+        <>
+            <Button aria-label={detail.previous.value} onClick={() => onStep(-1)} size="icon-sm" variant="ghost">
+                <HugeiconsIcon icon={ArrowUp01Icon} size={18} />
+            </Button>
+            <Button aria-label={detail.next.value} onClick={() => onStep(1)} size="icon-sm" variant="ghost">
+                <HugeiconsIcon icon={ArrowDown01Icon} size={18} />
+            </Button>
+        </>
+    );
+}
+
+/** The docked panel's bar, held outside the keyed body so stepping keeps the focused button mounted. */
+function DockBar({
+    more,
+    onClose,
+    onStep,
+    position,
+}: {
+    more: ReactNode;
+    onClose: () => void;
+    onStep: (by: 1 | -1) => void;
+    position?: ReactNode;
+}) {
+    const { detail } = useIntlayer("dashboard-transactions");
+    return (
+        <div className="border-border flex h-12 shrink-0 items-center gap-1 border-b px-4">
+            <span className="text-muted-foreground text-app-caption min-w-0 truncate font-mono tabular-nums">
+                {position}
+            </span>
+            <span className="ms-auto flex items-center gap-1">
+                <StepButtons onStep={onStep} />
+                {more}
+                <Button aria-label={detail.hints.close.value} onClick={onClose} size="icon-sm" variant="ghost">
+                    <HugeiconsIcon icon={Cancel01Icon} size={18} />
+                </Button>
+            </span>
+        </div>
+    );
+}
+
+/** The entry frame, in the sheet or docked beside the list: the bar, the body and the hints. */
 function Chrome({
     body,
     categoryHint,
     foot,
+    frame,
     more,
     onStep,
+    step,
     title,
 }: {
     body: ReactNode;
     categoryHint: boolean;
     foot?: ReactNode;
+    frame: "docked" | "sheet";
     more: ReactNode;
     onStep: (by: 1 | -1) => void;
+    step?: "next" | "prev";
     title: ReactNode;
 }) {
     const wide = useWide();
     const { detail } = useIntlayer("dashboard-transactions");
+    const hints = (
+        <>
+            <span className="flex items-center gap-1">
+                <Kbd>J</Kbd>
+                <Kbd>K</Kbd>
+                {detail.hints.move}
+            </span>
+            {categoryHint ? (
+                <span className="flex items-center gap-1">
+                    <Kbd>C</Kbd>
+                    {detail.hints.category}
+                </span>
+            ) : null}
+            <span className="flex items-center gap-1">
+                <Kbd>⌫</Kbd>
+                {detail.hints.delete}
+            </span>
+            <span className="flex items-center gap-1">
+                <Kbd>Esc</Kbd>
+                {detail.hints.close}
+            </span>
+        </>
+    );
+    if (frame === "docked") {
+        return (
+            <div className="flex min-h-0 flex-1 flex-col">
+                <div
+                    className={`min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto px-4 pt-2 [&::-webkit-scrollbar]:hidden ${step ? "app-step-in" : ""}`}
+                    data-step={step}
+                >
+                    {body}
+                </div>
+                {foot ? <div className="px-4 pb-4">{foot}</div> : null}
+                <div className="text-muted-foreground border-border text-app-caption flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-3 pointer-coarse:hidden">
+                    {hints}
+                </div>
+            </div>
+        );
+    }
     return (
         <>
             {wide ? (
@@ -97,46 +184,14 @@ function Chrome({
                 </Sheet.Header>
             )}
             <div className={`absolute top-4 z-10 flex items-center gap-1 ${wide ? "end-14" : "end-4"}`}>
-                {wide ? (
-                    <>
-                        <Button
-                            aria-label={detail.previous.value}
-                            onClick={() => onStep(-1)}
-                            size="icon-sm"
-                            variant="ghost"
-                        >
-                            <HugeiconsIcon icon={ArrowUp01Icon} size={18} />
-                        </Button>
-                        <Button aria-label={detail.next.value} onClick={() => onStep(1)} size="icon-sm" variant="ghost">
-                            <HugeiconsIcon icon={ArrowDown01Icon} size={18} />
-                        </Button>
-                    </>
-                ) : null}
+                {wide ? <StepButtons onStep={onStep} /> : null}
                 {more}
             </div>
             <Sheet.Body className="pt-2">{body}</Sheet.Body>
             {foot ? <Sheet.Footer>{foot}</Sheet.Footer> : null}
             {wide ? (
                 <Sheet.Footer className="text-muted-foreground border-border text-app-caption flex-row flex-wrap items-center gap-x-3 gap-y-1 border-t py-3 pointer-coarse:hidden">
-                    <span className="flex items-center gap-1">
-                        <Kbd>J</Kbd>
-                        <Kbd>K</Kbd>
-                        {detail.hints.move}
-                    </span>
-                    {categoryHint ? (
-                        <span className="flex items-center gap-1">
-                            <Kbd>C</Kbd>
-                            {detail.hints.category}
-                        </span>
-                    ) : null}
-                    <span className="flex items-center gap-1">
-                        <Kbd>⌫</Kbd>
-                        {detail.hints.delete}
-                    </span>
-                    <span className="flex items-center gap-1">
-                        <Kbd>Esc</Kbd>
-                        {detail.hints.close}
-                    </span>
+                    {hints}
                 </Sheet.Footer>
             ) : null}
         </>
@@ -193,24 +248,127 @@ function MoreMenu({ id, onDelete, onEditMerchant, onLogAgain }: MoreMenuProps) {
 export type EntryStart = "account" | "category" | "edit";
 
 interface EntrySheetProps {
+    docked?: boolean;
     onClose: () => void;
     onDelete: (row: FoldedRow) => void;
     onEditMerchant?: (id: string) => void;
+    position?: ReactNode;
     /** Bumped when something outside the editor rewrote the entry, so the editor drops what it read before. */
     revision?: number;
     onStep: (by: 1 | -1) => void;
     row: FoldedRow | null;
     start?: EntryStart;
+    step?: "next" | "prev";
 }
 
 /** One entry or transfer. On a phone it takes the whole screen, and an entry reads first with Edit below. */
-export function EntrySheet({ onClose, onDelete, onEditMerchant, onStep, revision, row, start }: EntrySheetProps) {
+export function EntrySheet({
+    docked = false,
+    onClose,
+    onDelete,
+    onEditMerchant,
+    onStep,
+    position,
+    revision,
+    row,
+    start,
+    step,
+}: EntrySheetProps) {
     const wide = useWide();
+    const { ledger } = useDashboard();
+    const { open } = useAccountFlows();
+    const surface = useRef<HTMLDivElement | null>(null);
     // The sheet slides out after row clears, and it should carry the entry with it.
     const [shown, setShown] = useState(row);
+    // A panel already open on the first paint must not slide in; every later open does.
+    const [dock, setDock] = useState({ animate: false, id: row?.id ?? null });
     const [doomed, setDoomed] = useState<FoldedRow | null>(null);
     if (row && row !== shown) {
         setShown(row);
+    }
+    if (dock.id !== (row?.id ?? null)) {
+        setDock({ animate: true, id: row?.id ?? null });
+    }
+    const closeToOpener = () => {
+        const id = row?.id ?? shown?.id;
+        onClose();
+        const opener =
+            id === undefined
+                ? undefined
+                : [...document.querySelectorAll<HTMLElement>("[data-entry-opener]")].find(
+                      (each) => each.dataset.entryOpener === id
+                  );
+        opener?.focus();
+    };
+    const more = (() => {
+        if (!row) {
+            return null;
+        }
+        const remove = () => onDelete(row);
+        if ("fromId" in row) {
+            return <MoreMenu id={row.id} onDelete={remove} />;
+        }
+        const doc = editableDoc(ledger, row);
+        const logAgain = doc
+            ? () => {
+                  onClose();
+                  open({ from: row.id, kind: "entry" });
+              }
+            : undefined;
+        const editMerchant = row.feeFor === null && onEditMerchant ? () => onEditMerchant(row.id) : undefined;
+        return <MoreMenu id={row.id} onDelete={remove} onEditMerchant={editMerchant} onLogAgain={logAgain} />;
+    })();
+    const body = shown ? (
+        <EntryBody
+            active={row !== null}
+            confirming={doomed !== null}
+            frame={docked ? "docked" : "sheet"}
+            key={shown.id}
+            onClose={onClose}
+            onCloseFocused={closeToOpener}
+            onDelete={setDoomed}
+            onEditMerchant={onEditMerchant}
+            onStep={onStep}
+            revision={revision}
+            row={shown}
+            start={start}
+            step={step}
+            surface={surface}
+        />
+    ) : null;
+    let panel: ReactNode = null;
+    if (docked) {
+        if (row !== null) {
+            panel = (
+                <aside
+                    className={`bg-card border-border rounded-app-xl sticky top-4 flex h-[calc(100dvh-2rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-xl:hidden ${dock.animate ? "app-dock-in" : ""}`}
+                    ref={surface}
+                >
+                    {/* 390 is the card's content box: 392 less the two 1px borders. */}
+                    <div className="flex h-full w-[390px] shrink-0 flex-col">
+                        <DockBar more={more} onClose={closeToOpener} onStep={onStep} position={position} />
+                        {body}
+                    </div>
+                </aside>
+            );
+        }
+    } else {
+        panel = (
+            <Sheet
+                onOpenChange={(isOpen) => (isOpen ? undefined : onClose())}
+                open={row !== null}
+                side={wide ? "right" : "bottom"}
+            >
+                <Sheet.Content
+                    className="app-shell ph-no-capture"
+                    ref={surface}
+                    showGrabber={false}
+                    size={wide ? "auto" : "full"}
+                >
+                    {body}
+                </Sheet.Content>
+            </Sheet>
+        );
     }
     return (
         <>
@@ -223,26 +381,7 @@ export function EntrySheet({ onClose, onDelete, onEditMerchant, onStep, revision
                 }}
                 row={doomed}
             />
-            <Sheet
-                onOpenChange={(open) => (open ? undefined : onClose())}
-                open={row !== null}
-                side={wide ? "right" : "bottom"}
-            >
-                <Sheet.Content className="app-shell ph-no-capture" showGrabber={false} size={wide ? "auto" : "full"}>
-                    {shown ? (
-                        <EntryBody
-                            key={shown.id}
-                            onClose={onClose}
-                            onDelete={setDoomed}
-                            onEditMerchant={onEditMerchant}
-                            onStep={onStep}
-                            revision={revision}
-                            row={shown}
-                            start={start}
-                        />
-                    ) : null}
-                </Sheet.Content>
-            </Sheet>
+            {panel}
         </>
     );
 }
@@ -501,9 +640,13 @@ function ReadEntry({
 }
 
 function useSheetKeys(
+    onClose: () => void,
     onDelete: () => void,
     onStep: (by: 1 | -1) => void,
-    categoryTrigger: RefObject<HTMLButtonElement | null>
+    categoryTrigger: RefObject<HTMLButtonElement | null>,
+    surface: RefObject<HTMLElement | null>,
+    active: boolean,
+    confirming: boolean
 ) {
     useEventListener(
         (listener) => {
@@ -512,6 +655,8 @@ function useSheetKeys(
         },
         (event: KeyboardEvent) => {
             if (
+                !active ||
+                confirming ||
                 event.defaultPrevented ||
                 event.metaKey ||
                 event.ctrlKey ||
@@ -520,7 +665,17 @@ function useSheetKeys(
             ) {
                 return;
             }
-            if (event.key === "Delete" || event.key === "Backspace") {
+            if (event.target instanceof Element) {
+                // A confirm or picker on top owns the keys; the sheet's own dialog also holds this panel.
+                const dialog = event.target.closest("[role=dialog], [role=alertdialog]");
+                if (dialog !== null && !(surface.current !== null && dialog.contains(surface.current))) {
+                    return;
+                }
+            }
+            if (event.key === "Escape") {
+                event.preventDefault();
+                onClose();
+            } else if (event.key === "Delete" || event.key === "Backspace") {
                 onDelete();
             } else if (event.key === "c") {
                 event.preventDefault();
@@ -556,14 +711,27 @@ function useOpenedPicker(trigger: RefObject<HTMLButtonElement | null> | null) {
 }
 
 function EntryBody({
+    active,
+    confirming,
+    frame,
     onClose,
+    onCloseFocused,
     onDelete,
     onEditMerchant,
     onStep,
     revision = 0,
     row,
     start,
-}: Omit<EntrySheetProps, "row"> & { row: FoldedRow }) {
+    step,
+    surface,
+}: Omit<EntrySheetProps, "docked" | "position" | "row"> & {
+    active: boolean;
+    confirming: boolean;
+    frame: "docked" | "sheet";
+    onCloseFocused: () => void;
+    row: FoldedRow;
+    surface: RefObject<HTMLElement | null>;
+}) {
     const { ledger } = useDashboard();
     const { open } = useAccountFlows();
     const { transactions: copy } = useIntlayer("dashboard-home");
@@ -579,7 +747,7 @@ function EntryBody({
     const categoryTrigger = useRef<HTMLButtonElement>(null);
     const [editing, setEditing] = useState(start !== undefined);
     const remove = () => onDelete(row);
-    useSheetKeys(remove, onStep, categoryTrigger);
+    useSheetKeys(onCloseFocused, remove, onStep, categoryTrigger, surface, active, confirming);
     const pickers = { account: accountTrigger, category: categoryTrigger };
     useOpenedPicker(start === undefined || start === "edit" ? null : pickers[start]);
     const time = clockTime(timeOfDay(row.at, ledger.offsetAt(row.at)));
@@ -589,8 +757,10 @@ function EntryBody({
             <Chrome
                 body={<TransferBody onDelete={remove} row={row} />}
                 categoryHint={false}
+                frame={frame}
                 more={<MoreMenu id={row.id} onDelete={remove} />}
                 onStep={onStep}
+                step={step}
                 title={copy.transfer}
             />
         );
@@ -615,6 +785,7 @@ function EntryBody({
                     <>
                         <EntryEditor
                             accountTrigger={accountTrigger}
+                            autoAmountFocus={frame === "sheet"}
                             categoryTrigger={categoryTrigger}
                             doc={doc}
                             imageUrl={imageUrl}
@@ -637,8 +808,10 @@ function EntryBody({
                         </Button>
                     )
                 }
+                frame={frame}
                 more={more}
                 onStep={onStep}
+                step={step}
                 title={form.title}
             />
         );
@@ -658,8 +831,10 @@ function EntryBody({
                 />
             }
             categoryHint={false}
+            frame={frame}
             more={more}
             onStep={onStep}
+            step={step}
             title={form.title}
         />
     );

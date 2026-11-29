@@ -16,6 +16,24 @@ export function useWide() {
     );
 }
 
+// 80rem, the width the docked aside hides below (`max-xl`), so the two always agree.
+const DOCKED = "(min-width: 80rem)";
+
+function subscribeDocked(onChange: () => void) {
+    const query = window.matchMedia(DOCKED);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
+/** Where an entry opens beside the list instead of over it. */
+export function useDocked() {
+    return useSyncExternalStore(
+        subscribeDocked,
+        () => window.matchMedia(DOCKED).matches,
+        () => true
+    );
+}
+
 const PHONE = "(max-width: 767px)";
 
 function subscribePhone(onChange: () => void) {

@@ -183,12 +183,19 @@ export function tally(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow
 
 export type Line = { day: string; net: number; type: "day" } | { row: FoldedRow; type: "row" };
 
-/** Rows with a header above each day, for date sorts; any other sort lists rows alone. */
-export function linesOf(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow[], byDay: boolean): Line[] {
-    if (!byDay) {
-        return rows.map((row) => ({ row, type: "row" }));
-    }
-    const lines: Line[] = [];
+export interface DayRun {
+    count: number;
+    day: string;
+    net: number;
+    rows: readonly FoldedRow[];
+}
+
+/**
+ * Adjacent runs of rows on one day. Pinned order during an edit can put the same day in two separate runs, and
+ * each run's header must count and total only the rows under it.
+ */
+export function dayRunsOf(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow[]): DayRun[] {
+    const runs: DayRun[] = [];
     let start = 0;
     while (start < rows.length) {
         const day = rows[start]?.day ?? "";
@@ -198,13 +205,21 @@ export function linesOf(ledger: Pick<Ledger, "currency">, rows: readonly FoldedR
         }
         const group = rows.slice(start, end);
         const { in: totalIn, out } = tally(ledger, group);
-        lines.push({ day, net: round(ledger, totalIn - out), type: "day" });
-        for (const row of group) {
-            lines.push({ row, type: "row" });
-        }
+        runs.push({ count: group.length, day, net: round(ledger, totalIn - out), rows: group });
         start = end;
     }
-    return lines;
+    return runs;
+}
+
+/** Rows with a header above each day, for date sorts; any other sort lists rows alone. */
+export function linesOf(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow[], byDay: boolean): Line[] {
+    if (!byDay) {
+        return rows.map((row) => ({ row, type: "row" }));
+    }
+    return dayRunsOf(ledger, rows).flatMap((run) => [
+        { day: run.day, net: run.net, type: "day" },
+        ...run.rows.map((row): Line => ({ row, type: "row" })),
+    ]);
 }
 
 const NEEDS_QUOTES = /[",\n\r]/u;
