@@ -1,4 +1,5 @@
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
+import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { OFFERS, OfferId } from "@outlayr/money/pro-catalog";
@@ -95,14 +96,17 @@ export function useOfferCheckout(onStarted?: (offer: OfferId) => void) {
 function Band({
     eyebrow,
     heading,
+    onClose,
     sticker,
     sub,
 }: {
     eyebrow: ReactNode;
     heading: ReactNode;
+    onClose?: () => void;
     sticker: "card" | "sync" | null;
     sub: ReactNode;
 }) {
+    const copy = useIntlayer("paywall");
     return (
         <div className="bg-app-tint text-primary-foreground relative h-46 overflow-hidden">
             <span
@@ -140,6 +144,16 @@ function Band({
                     <StickerCard height={48} width={62} />
                 </span>
             ) : null}
+            {onClose ? (
+                <button
+                    aria-label={copy.close.value}
+                    className="bg-primary-foreground/15 hover:bg-primary-foreground/25 absolute top-4 right-[18px] z-4 flex size-8 items-center justify-center rounded-full"
+                    onClick={onClose}
+                    type="button"
+                >
+                    <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2.2} />
+                </button>
+            ) : null}
         </div>
     );
 }
@@ -150,6 +164,7 @@ export function ProCard({
     className,
     eyebrow,
     heading,
+    onClose,
     sticker = null,
     sub,
 }: {
@@ -157,6 +172,7 @@ export function ProCard({
     className?: string;
     eyebrow: ReactNode;
     heading: ReactNode;
+    onClose?: () => void;
     sticker?: "card" | "sync" | null;
     sub: ReactNode;
 }) {
@@ -167,7 +183,7 @@ export function ProCard({
                 className
             )}
         >
-            <Band eyebrow={eyebrow} heading={heading} sticker={sticker} sub={sub} />
+            <Band eyebrow={eyebrow} heading={heading} onClose={onClose} sticker={sticker} sub={sub} />
             {children}
         </section>
     );
@@ -475,12 +491,14 @@ function OfferPeriods({
 }) {
     const copy = useIntlayer("paywall");
     const radioName = useId();
+    // The portal's switch screen picks the period, so an upgrade shows no picker.
+    if (mode.kind === "upgrade") {
+        return null;
+    }
     const proTier = mode.kind === "buy" && mode.tier === "pro";
     const annual = proTier ? prices.pro : (prices.proBanking ?? prices.pro);
     const saving =
-        proTier || mode.kind === "upgrade"
-            ? copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth })
-            : null;
+        mode.kind === "buy" ? copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth }) : null;
     const rows: { figure: PaywallFigure; note: ReactNode; offer: Period; unit: ReactNode }[] = [];
     if (mode.kind === "addon" && prices.addon) {
         rows.push(
@@ -596,11 +614,8 @@ export function OfferCta({
             period === "annual"
                 ? copy.ctaAddonYear({ price: prices.addon.annual })
                 : copy.ctaAddonMonth({ price: prices.addon.monthly });
-    } else if (mode.kind === "upgrade" && prices.proBanking) {
-        label =
-            period === "annual"
-                ? copy.ctaSwitchYear({ price: prices.proBanking.annual })
-                : copy.ctaSwitchMonth({ price: prices.proBanking.monthly });
+    } else if (mode.kind === "upgrade") {
+        label = copy.ctaSwitch;
     } else if (period === "monthly") {
         label = copy.ctaSubscribeMonth({
             price:
@@ -635,6 +650,7 @@ export function ProOfferCard({
     className,
     heading,
     mode,
+    onClose,
     onPeriod,
     onRestore,
     period,
@@ -645,6 +661,7 @@ export function ProOfferCard({
     className?: string;
     heading?: ReactNode;
     mode: ProOfferMode;
+    onClose?: () => void;
     onPeriod: (period: Period) => void;
     onRestore?: () => void;
     period: Period;
@@ -697,6 +714,7 @@ export function ProOfferCard({
             className={className}
             eyebrow={band.eyebrow}
             heading={heading ?? band.heading}
+            onClose={onClose}
             sticker={band.sticker}
             sub={sub ?? band.sub}
         >

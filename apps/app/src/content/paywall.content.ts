@@ -15,6 +15,17 @@ const paywall = {
             ja: "ログアウト",
             ko: "로그아웃",
         }),
+        close: t({
+            en: "Close",
+            de: "Schließen",
+            es: "Cerrar",
+            fr: "Fermer",
+            pt: "Fechar",
+            it: "Chiudi",
+            nl: "Sluiten",
+            ja: "閉じる",
+            ko: "닫기",
+        }),
         headline: t({
             en: "Logs itself. Every currency. Every installment.",
             de: "Erfasst sich selbst. Jede Währung. Jede Rate.",
@@ -643,32 +654,17 @@ const paywall = {
                 ko: "월 {{price}}에 은행 동기화 추가",
             })
         ),
-        ctaSwitchYear: insert(
-            t({
-                en: "Switch to Pro + Banking for {{price}}/year",
-                de: "Für {{price}}/Jahr zu Pro + Banking wechseln",
-                es: "Cambia a Pro + Banking por {{price}}/año",
-                fr: "Passer à Pro + Banking pour {{price}}/an",
-                pt: "Mudar para Pro + Banking por {{price}}/ano",
-                it: "Passa a Pro + Banking per {{price}}/anno",
-                nl: "Stap over naar Pro + Banking voor {{price}}/jaar",
-                ja: "年額{{price}}でPro + Bankingに切り替え",
-                ko: "연 {{price}}에 Pro + Banking으로 전환",
-            })
-        ),
-        ctaSwitchMonth: insert(
-            t({
-                en: "Switch to Pro + Banking for {{price}}/month",
-                de: "Für {{price}}/Monat zu Pro + Banking wechseln",
-                es: "Cambia a Pro + Banking por {{price}}/mes",
-                fr: "Passer à Pro + Banking pour {{price}}/mois",
-                pt: "Mudar para Pro + Banking por {{price}}/mês",
-                it: "Passa a Pro + Banking per {{price}}/mese",
-                nl: "Stap over naar Pro + Banking voor {{price}}/maand",
-                ja: "月額{{price}}でPro + Bankingに切り替え",
-                ko: "월 {{price}}에 Pro + Banking으로 전환",
-            })
-        ),
+        ctaSwitch: t({
+            en: "Switch to Pro + Banking",
+            de: "Zu Pro + Banking wechseln",
+            es: "Cambia a Pro + Banking",
+            fr: "Passer à Pro + Banking",
+            pt: "Mudar para Pro + Banking",
+            it: "Passa a Pro + Banking",
+            nl: "Stap over naar Pro + Banking",
+            ja: "Pro + Bankingに切り替え",
+            ko: "Pro + Banking으로 전환",
+        }),
         unlocking: t({
             en: "Unlocking Pro…",
             de: "Pro wird freigeschaltet…",
@@ -1066,6 +1062,28 @@ const paywall = {
                 ko: "Pro가 켜져 있어요. 무료 체험은 {{date}}까지예요.",
             })
         ),
+        bankSyncOn: t({
+            en: "Bank sync is on.",
+            de: "Bank-Sync ist aktiv.",
+            es: "La sincronización bancaria está activa.",
+            fr: "La synchro bancaire est activée.",
+            pt: "A sincronização bancária está ativa.",
+            it: "La sincronizzazione bancaria è attiva.",
+            nl: "Bankkoppeling staat aan.",
+            ja: "銀行同期は有効です。",
+            ko: "은행 동기화가 켜져 있어요.",
+        }),
+        bankSyncNotYet: t({
+            en: "Bank sync isn't on yet. Check Settings › Plan.",
+            de: "Bank-Sync ist noch nicht aktiv. Prüfe Einstellungen › Plan.",
+            es: "La sincronización bancaria aún no está activa. Revisa Ajustes › Plan.",
+            fr: "La synchro bancaire n'est pas encore activée. Vérifiez Réglages › Forfait.",
+            pt: "A sincronização bancária ainda não está ativa. Verifique Ajustes › Plano.",
+            it: "La sincronizzazione bancaria non è ancora attiva. Controlla Impostazioni › Piano.",
+            nl: "Bankkoppeling staat nog niet aan. Kijk bij Instellingen › Abonnement.",
+            ja: "銀行同期はまだ有効ではありません。設定 › プランを確認してください。",
+            ko: "은행 동기화가 아직 켜지지 않았어요. 설정 › 플랜을 확인하세요.",
+        }),
     },
     key: "paywall",
 } satisfies Dictionary;

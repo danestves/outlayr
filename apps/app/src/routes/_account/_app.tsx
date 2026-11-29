@@ -31,6 +31,7 @@ import { NoticesProvider } from "@/components/dashboard/shell/notifications";
 import { DashboardShell } from "@/components/dashboard/shell/shell";
 import { SessionExpired, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
 import { offerProfile, joinedProfilesQuery, profileMembersQuery } from "@/lib/account-state";
+import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { prepareLedger } from "@/lib/dashboard-series-ledger";
 import { watchKeyboardInset } from "@/lib/keyboard-inset";
@@ -181,10 +182,17 @@ function Unlocked() {
     const navigate = useNavigate();
     const toast = useToast();
     const { locale } = useLocale();
-    const { managePlan, proIsOn, proIsOnTrial } = useIntlayer("paywall");
+    const { bankSyncNotYet, bankSyncOn, managePlan, proIsOn, proIsOnTrial } = useIntlayer("paywall");
+    const sessionId = checkout !== undefined && checkout !== CHECKOUT_CONFIRMED ? checkout : null;
     useQuery({
         enabled: checkout !== undefined || restore !== undefined,
         queryFn: async () => {
+            const confirmed =
+                sessionId === null ||
+                (await convexClient()
+                    .action(api.billing.confirmCheckout, { sessionId })
+                    .then(() => true)
+                    .catch(() => false));
             const plan = await convexClient()
                 .action(api.billing.plan, {})
                 .catch(() => null);
@@ -192,14 +200,23 @@ function Unlocked() {
                 plan?.state === "trial" && plan.expiresAtMs !== null
                     ? new Date(plan.expiresAtMs).toLocaleDateString(locale, { day: "numeric", month: "short" })
                     : null;
-            toast.add({
-                actionProps: {
-                    children: managePlan.value,
-                    onClick: () => navigate({ to: "/settings/plan" }),
-                },
-                title: trialEnds === null ? proIsOn.value : proIsOnTrial({ date: trialEnds }).value,
-                type: "success",
-            });
+            const addOn = plan?.addOn ?? null;
+            const bankSync = addOn !== null && HELD_STATES.has(addOn.state);
+            const actionProps = {
+                children: managePlan.value,
+                onClick: () => navigate({ to: "/settings/plan" }),
+            };
+            if (bankSync || plan?.tier === "pro_banking") {
+                toast.add({ actionProps, title: bankSyncOn.value, type: "success" });
+            } else if (sessionId !== null && (!confirmed || addOn !== null)) {
+                toast.add({ actionProps, title: bankSyncNotYet.value, type: "warning" });
+            } else {
+                toast.add({
+                    actionProps,
+                    title: trialEnds === null ? proIsOn.value : proIsOnTrial({ date: trialEnds }).value,
+                    type: "success",
+                });
+            }
             await navigate({
                 replace: true,
                 search: ({ checkout: _checkout, restore: _restore, ...rest }) => rest,

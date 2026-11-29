@@ -29,6 +29,7 @@ import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
 import { limitsQuery, notionQuery, planQuery } from "@/lib/account-state";
+import { HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { useLedgerBooks } from "@/lib/ledger-db";
 
@@ -83,11 +84,11 @@ function useFormat() {
     };
 }
 
-function usePortal() {
+function usePortal(flow?: "upgrade") {
     const toast = useToast();
     const { failed } = useIntlayer("plan");
     return useMutation({
-        mutationFn: () => convexClient().action(api.billing.openPortal, {}),
+        mutationFn: () => convexClient().action(api.billing.openPortal, flow ? { flow } : {}),
         onError: () => toast.add({ title: failed.value, type: "destructive" }),
         onSuccess: (url) => {
             if (url) {
@@ -243,7 +244,7 @@ function Term({ plan }: { plan: Held }) {
                 title={title}
             >
                 {nameRow}
-                {lastPayment ? (
+                {lastPayment && plan.addOn === null ? (
                     <>
                         <Fact label={copy.paid}>
                             <Figure>
@@ -618,28 +619,30 @@ function BankSync({ plan }: { plan: Held }) {
     const paywallCopy = useIntlayer("paywall");
     const { country } = useLoaderData({ from: "__root__" });
     const [open, setOpen] = useState(false);
-    const addon = plan.state === "lifetime";
-    const [period, setPeriod] = useState<Period>(() =>
-        !addon && plan.plan !== null && plan.plan !== "lifetime" ? plan.plan : "annual"
-    );
+    const [period, setPeriod] = useState<Period>("annual");
+    const lifetime = plan.state === "lifetime";
+    const heldAddOn = plan.addOn !== null && HELD_STATES.has(plan.addOn.state) ? plan.addOn : null;
     const buy = useOfferCheckout();
-    const portal = usePortal();
-    if (plan.addOn !== null) {
-        return <BankSyncAddOn addOn={plan.addOn} />;
+    const portal = usePortal("upgrade");
+    if (heldAddOn !== null) {
+        return <BankSyncAddOn addOn={heldAddOn} />;
     }
     if (plan.tier !== "pro" || plan.state === "granted" || plan.state === "unbilled" || !sellsBanking(country)) {
         return null;
     }
-    if (!addon && isManagedStore(plan.store)) {
+    if (!lifetime && isManagedStore(plan.store)) {
         return <BankSyncStore store={plan.store} />;
     }
-    const mode: ProOfferMode = addon ? { kind: "addon" } : { kind: "upgrade" };
+    const mode: ProOfferMode = lifetime ? { kind: "addon" } : { kind: "upgrade" };
     const title = copy.bankSync.add;
     const unavailable = buy.isError || buy.data?.kind === "unavailable";
     const onClick = () => {
-        const offer = offerOf(mode, period);
-        if (!offer) {
+        if (mode.kind === "upgrade") {
             portal.mutate();
+            return;
+        }
+        const offer = offerOf(mode, period);
+        if (offer === null) {
             return;
         }
         buy.mutate(offer, {
@@ -672,14 +675,15 @@ function BankSync({ plan }: { plan: Held }) {
                     <ProOfferCard
                         className="max-h-full overflow-y-auto"
                         mode={mode}
+                        onClose={() => setOpen(false)}
                         onPeriod={setPeriod}
                         period={period}
                     >
                         {unavailable ? <Notice text={paywallCopy.plansUnavailable} /> : null}
                         <OfferCta
-                            busy={addon ? buy.isPending : portal.isPending}
+                            busy={lifetime ? buy.isPending : portal.isPending}
                             busyLabel={copy.opening}
-                            disabled={addon && (buy.isPending || buy.data?.kind === "redirect")}
+                            disabled={lifetime && (buy.isPending || buy.data?.kind === "redirect")}
                             mode={mode}
                             onClick={onClick}
                             period={period}
