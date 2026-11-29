@@ -1,7 +1,7 @@
 import { FunctionImpl } from "@confect/server";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor } from "@outlayr/money/currency";
-import { fromWall, isoDay, wallMidnight } from "@outlayr/money/ledger-zone";
+import { fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { goalProgress, isPayoffPlan } from "@outlayr/money/savings-goal";
@@ -43,7 +43,8 @@ function goalView(row: GoalRow, account: Account | undefined, rates: RateTable, 
         ? valueExactIn({ amount: account.balance, amountUsd, currency: account.currency, dateKey }, row.currency, rates)
         : null;
     const payoff = isPayoffPlan(row);
-    const exact = balance !== null && account?.exact === true;
+    // `exact` also covers conversion into the main currency, which a goal never needs.
+    const exact = balance !== null && account?.exactInOwnCurrency === true;
     const span =
         row.targetDate === null
             ? undefined
@@ -135,10 +136,17 @@ function targetOf(amount: number | undefined, currency: string, payoff: boolean)
 function targetDateOf(date: string, now: number, offsetAt: OffsetAt) {
     const midnight = wallMidnight(date);
     const today = isoDay(now, offsetAt(now));
+    const invalid = Effect.fail(managementError("Use a future target date in YYYY-MM-DD form."));
     if (!Number.isFinite(midnight) || isoDay(midnight, 0) !== date || date <= today) {
-        return Effect.fail(managementError("Use a future target date in YYYY-MM-DD form."));
+        return invalid;
     }
-    return Effect.succeed(fromWall(midnight, offsetAt));
+    // A clock change at midnight (America/Santiago) skips local 00:00, so fromWall lands on the day before.
+    const instant = [
+        fromWall(midnight, offsetAt),
+        midnight - offsetAt(midnight),
+        fromWall(wallNoon(date), offsetAt),
+    ].find((candidate) => isoDay(candidate, offsetAt(candidate)) === date);
+    return instant === undefined ? invalid : Effect.succeed(instant);
 }
 
 export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", (args) =>
@@ -182,7 +190,7 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
                     : "Choose an asset account for a savings goal."
             );
         }
-        if (!account.exact) {
+        if (!account.exactInOwnCurrency) {
             return yield* managementError("The linked account balance needs an exchange rate before creating a goal.");
         }
         const { currency } = account;

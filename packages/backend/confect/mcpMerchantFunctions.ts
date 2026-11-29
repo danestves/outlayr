@@ -35,6 +35,7 @@ export const listMerchantRules = FunctionImpl.make(databaseSchema, spec, "listMe
 
 export const removeMerchantRule = FunctionImpl.make(databaseSchema, spec, "removeMerchantRule", ({ ruleId, user }) =>
     Effect.gen(function* remove() {
+        // No Pro check: after Pro lapses, a user can still delete their own rule.
         yield* refuseWhileDeleting(user.userId);
         const rules = yield* rulesByUser(user.userId);
         const match = rules.find((row) => row._id === ruleId);

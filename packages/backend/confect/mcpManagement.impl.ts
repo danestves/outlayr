@@ -379,7 +379,9 @@ const changeBudget = Effect.fn("McpManagement.changeBudget")(function* changeBud
     const type = patch.period === undefined ? row.type : BUDGET_TYPE[patch.period];
     const reanchor = patch.startDate !== undefined || type !== row.type;
     const startDate = reanchor ? yield* budgetAnchor(userId, now, type, patch.startDate) : row.startDate;
-    const revalue = patch.amount !== undefined || patch.currency !== undefined || reanchor;
+    // A null currency means the ledger currency when the budget was set, which today's setting may not be.
+    const legacy = (row.currency ?? null) === null;
+    const revalue = patch.amount !== undefined || patch.currency !== undefined || (reanchor && !legacy);
     const limit = revalue
         ? yield* budgetLimit(
               patch.amount ?? row.amount,

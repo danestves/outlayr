@@ -1499,7 +1499,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Budget alerts",
                 },
                 {
-                    detail: "An assistant you connect can also be allowed to read your savings goals and debt payoff plans. With Outlayr Pro, a separate permission lets it create or change categories, budgets, goals and merchant rules. Changes to categories, budgets and goals sync to your devices. Merchant rules stay on our servers until you remove the rule or delete your account.",
+                    detail: "An assistant you connect can also be allowed to read your savings goals and debt payoff plans. With Outlayr Pro, a separate permission lets it create or change categories, budgets, goals and merchant rules. Changes to categories, budgets and goals sync to your devices. Merchant rules stay on our servers until you remove the rule or delete your account, and the assistant’s company keeps the rules it reads under its own policies.",
                     label: "AI assistant permissions",
                 },
             ],
@@ -1529,7 +1529,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Budget-Warnungen",
                 },
                 {
-                    detail: "Ein verbundener Assistent kann auch deine Sparziele und Tilgungspläne lesen dürfen. Mit Outlayr Pro erlaubt ihm eine separate Berechtigung, Kategorien, Budgets, Ziele und Händlerregeln zu erstellen oder zu ändern. Änderungen an Kategorien, Budgets und Zielen werden mit deinen Geräten synchronisiert. Händlerregeln bleiben auf unseren Servern, bis du die Regel oder dein Konto löschst.",
+                    detail: "Ein verbundener Assistent kann auch deine Sparziele und Tilgungspläne lesen dürfen. Mit Outlayr Pro erlaubt ihm eine separate Berechtigung, Kategorien, Budgets, Ziele und Händlerregeln zu erstellen oder zu ändern. Änderungen an Kategorien, Budgets und Zielen werden mit deinen Geräten synchronisiert. Händlerregeln bleiben auf unseren Servern, bis du die Regel oder dein Konto löschst, und das Unternehmen des Assistenten speichert die Regeln, die er liest, nach seinen eigenen Richtlinien.",
                     label: "Berechtigungen für KI-Assistenten",
                 },
             ],
@@ -1559,7 +1559,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Alertas de presupuesto",
                 },
                 {
-                    detail: "También puedes permitir que un asistente conectado lea tus metas de ahorro y planes de pago de deudas. Con Outlayr Pro, un permiso aparte le deja crear o cambiar categorías, presupuestos, metas y reglas de comercios. Los cambios en categorías, presupuestos y metas se sincronizan con tus dispositivos. Las reglas de comercios se quedan en nuestros servidores hasta que eliminas la regla o tu cuenta.",
+                    detail: "También puedes permitir que un asistente conectado lea tus metas de ahorro y planes de pago de deudas. Con Outlayr Pro, un permiso aparte le deja crear o cambiar categorías, presupuestos, metas y reglas de comercios. Los cambios en categorías, presupuestos y metas se sincronizan con tus dispositivos. Las reglas de comercios se quedan en nuestros servidores hasta que eliminas la regla o tu cuenta, y la empresa del asistente guarda las reglas que lee según sus propias políticas.",
                     label: "Permisos del asistente de IA",
                 },
             ],
@@ -1589,7 +1589,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Alertes de budget",
                 },
                 {
-                    detail: "Vous pouvez aussi autoriser un assistant connecté à lire vos objectifs d’épargne et vos plans de remboursement. Avec Outlayr Pro, une autorisation distincte lui permet de créer ou modifier des catégories, des budgets, des objectifs et des règles de commerçants. Les changements apportés aux catégories, budgets et objectifs se synchronisent avec vos appareils. Les règles de commerçants restent sur nos serveurs jusqu’à la suppression de la règle ou de votre compte.",
+                    detail: "Vous pouvez aussi autoriser un assistant connecté à lire vos objectifs d’épargne et vos plans de remboursement. Avec Outlayr Pro, une autorisation distincte lui permet de créer ou modifier des catégories, des budgets, des objectifs et des règles de commerçants. Les changements apportés aux catégories, budgets et objectifs se synchronisent avec vos appareils. Les règles de commerçants restent sur nos serveurs jusqu’à la suppression de la règle ou de votre compte, et la société de l’assistant conserve les règles qu’il lit selon ses propres politiques.",
                     label: "Autorisations de l’assistant IA",
                 },
             ],
@@ -1619,7 +1619,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Alertas de orçamento",
                 },
                 {
-                    detail: "Você também pode permitir que um assistente conectado leia suas metas de poupança e planos de quitação de dívidas. Com o Outlayr Pro, uma permissão separada permite que ele crie ou altere categorias, orçamentos, metas e regras de estabelecimentos. As alterações nas categorias, nos orçamentos e nas metas são sincronizadas com seus dispositivos. As regras de estabelecimentos ficam nos nossos servidores até você excluir a regra ou a conta.",
+                    detail: "Você também pode permitir que um assistente conectado leia suas metas de poupança e planos de quitação de dívidas. Com o Outlayr Pro, uma permissão separada permite que ele crie ou altere categorias, orçamentos, metas e regras de estabelecimentos. As alterações nas categorias, nos orçamentos e nas metas são sincronizadas com seus dispositivos. As regras de estabelecimentos ficam nos nossos servidores até você excluir a regra ou a conta, e a empresa do assistente guarda as regras que ele lê conforme as políticas dela.",
                     label: "Permissões do assistente de IA",
                 },
             ],

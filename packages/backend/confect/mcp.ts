@@ -196,7 +196,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
             args: SchemaToValidator.compileSchema(Schema.Struct(RemoveMerchantRuleInput)).fields,
             description:
-                "Remove a personal merchant rule by its ID from list_merchant_rules. Existing entries keep their saved fields.",
+                "Remove a personal merchant rule by its ID from list_merchant_rules. Existing entries keep their saved fields. Unlike other management writes, this does not require Pro, so users keep control of their own rules after Pro ends.",
             handler: (ctx, args, user) => ctx.runMutation(internal.mcpManagement.removeMerchantRule, { ...args, user }),
             returns: SchemaToValidator.compileSchema(RemovedMerchantRule),
             scope: MANAGE,

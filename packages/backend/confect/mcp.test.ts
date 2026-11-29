@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 import mcpTest from "@convex-dev/mcp/test";
+import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -8,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { mcp } from "./mcp";
-import { authenticatedAs, seedAuthUser, seedProUser } from "./test.helpers";
+import { authenticatedAs, revokePro, seedAuthUser, seedProUser } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
 
@@ -48,6 +49,47 @@ async function connect(t: Client, userId: string, scopes?: string[]) {
             status: response.status,
         };
     };
+}
+
+async function seedSavings(t: Client, owner: { userId: string }, settings: readonly (readonly [string, string])[]) {
+    await authenticatedAs(t, owner).mutation(api.sync.push, {
+        deviceId: "phone",
+        rows: [
+            {
+                deletedAt: null,
+                localId: "savings",
+                table: "accounts",
+                updatedAt: 1,
+                fields: {
+                    currency: "USD",
+                    customColor: null,
+                    dateCreated: 0,
+                    emoji: null,
+                    icon: null,
+                    imageColor: null,
+                    imageKey: null,
+                    initialBalance: 500,
+                    initialBalanceDate: 0,
+                    initialBalanceUsd: 500,
+                    kind: "asset",
+                    name: "Savings",
+                    sortOrder: 0,
+                },
+            },
+        ],
+    });
+    await t.run(async (ctx) => {
+        for (const [key, value] of settings) {
+            await ctx.db.insert("appMeta", {
+                deviceId: "phone",
+                key,
+                seq: 0,
+                updatedAt: 0,
+                userId: owner.userId,
+                value,
+            });
+        }
+    });
 }
 
 describe("the MCP server", () => {
@@ -323,6 +365,118 @@ describe("the MCP server", () => {
                 ruleId: personal?.id ?? "",
                 user,
             })
+        ).resolves.toStrictEqual({ removed: true });
+    });
+
+    it("tracks a goal in its own currency when the main currency has no exchange rate", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        await seedSavings(t, owner, [["currency", "EUR"]]);
+        const goal = await t.mutation(internal.mcpManagement.createGoal, {
+            accountId: "savings",
+            idempotencyKey: "trip",
+            kind: "savings",
+            name: "Trip",
+            targetAmount: 1000,
+            targetDate: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+            user,
+        });
+        expect(goal).toMatchObject({ balance: 500, currency: "USD", exact: true, progress: 0.5, remaining: 500 });
+    });
+
+    it("keeps a goal deadline on the requested day when local midnight is skipped", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2027-08-01T12:00:00Z"));
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        await seedSavings(t, owner, [["timeZone", "America/Santiago"]]);
+        const base = { accountId: "savings", kind: "savings", name: "Trip", targetAmount: 1000, user } as const;
+        const created = await t.mutation(internal.mcpManagement.createGoal, {
+            ...base,
+            idempotencyKey: "created",
+            targetDate: "2027-09-05",
+        });
+        const moved = await t.mutation(internal.mcpManagement.createGoal, {
+            ...base,
+            idempotencyKey: "moved",
+            targetDate: "2027-10-01",
+        });
+        const updated = await t.mutation(internal.mcpManagement.updateGoal, {
+            expectedVersion: moved.version,
+            goalId: moved.id,
+            patch: { targetDate: "2027-09-05" },
+            user,
+        });
+        expect([created.targetDate, updated.targetDate]).toStrictEqual(["2027-09-05", "2027-09-05"]);
+        const stored = await t.run((ctx) =>
+            ctx.db
+                .query("savingsGoals")
+                .withIndex("by_user_and_seq", (q) => q.eq("userId", owner.userId))
+                .collect()
+        );
+        const days = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" });
+        expect(stored.map((row) => days.format(row.targetDate ?? 0))).toStrictEqual(["2027-09-05", "2027-09-05"]);
+    });
+
+    it("keeps a legacy budget's limit when only its period changes", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage", "ledger:read"], userId: owner.userId };
+        await t.run(async (ctx) => {
+            await ctx.db.insert("appMeta", {
+                deviceId: "phone",
+                key: "currency",
+                seq: 0,
+                updatedAt: 0,
+                userId: owner.userId,
+                value: "USD",
+            });
+            await ctx.db.insert("mainBudget", {
+                amount: 100,
+                amountUsd: 120,
+                currency: null,
+                dateCreated: 0,
+                deletedAt: null,
+                deviceId: "phone",
+                green: false,
+                localId: "legacy",
+                name: null,
+                rollover: false,
+                seq: 0,
+                startDate: null,
+                type: BUDGET_TYPE.month,
+                updatedAt: 0,
+                userId: owner.userId,
+            });
+        });
+        await t.mutation(internal.mcpManagement.updateBudget, {
+            budgetId: "legacy",
+            expectedVersion: 0,
+            patch: { period: "week" },
+            user,
+        });
+        const [row] = await t.run((ctx) => ctx.db.query("mainBudget").collect());
+        expect(row).toMatchObject({ amount: 100, amountUsd: 120, currency: null, type: BUDGET_TYPE.week });
+    });
+
+    it("lets a user remove their own merchant rule after Pro ends but not add one", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        const coffee = await t.mutation(internal.mcpManagement.createCategory, {
+            idempotencyKey: "coffee",
+            kind: "expense",
+            name: "Coffee",
+            user,
+        });
+        const rule = { categoryId: coffee.id, descriptor: "SQ *BLUE BOTTLE", displayName: "Blue Bottle", user };
+        const saved = await t.mutation(internal.mcpManagement.setMerchantRule, rule);
+        await revokePro(t, owner);
+        await expect(t.mutation(internal.mcpManagement.setMerchantRule, rule)).rejects.toThrow("requires Outlayr Pro");
+        await expect(
+            t.mutation(internal.mcpManagement.removeMerchantRule, { ruleId: saved.id, user })
         ).resolves.toStrictEqual({ removed: true });
     });
 

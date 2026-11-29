@@ -431,6 +431,7 @@ export function accountBalances(
                     customColor: account.customColor,
                     emoji: account.emoji,
                     exact: own.exact && row.exact,
+                    exactInOwnCurrency: own.exact,
                     icon: account.icon,
                     imageColor: account.imageColor,
                     imageKey: account.imageKey,

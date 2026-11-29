@@ -290,7 +290,12 @@ const spendingSummary = FunctionImpl.make(databaseSchema, spec, "spendingSummary
 );
 
 const accountBalances = FunctionImpl.make(databaseSchema, spec, "accountBalances", ({ user }) =>
-    accountBalancesOf(user.userId)
+    accountBalancesOf(user.userId).pipe(
+        Effect.map((view) => ({
+            ...view,
+            accounts: view.accounts.map(({ exactInOwnCurrency: _own, ...account }) => account),
+        }))
+    )
 );
 
 const budgetStatus = FunctionImpl.make(databaseSchema, spec, "budgetStatus", ({ user }) => budgetStatusOf(user.userId));
