@@ -1,6 +1,6 @@
 import { allWebPrices, OfferId, OFFERS, stripeProductId, TIER_GRANTS, webPriceKey } from "@outlayr/money/pro-catalog";
 import type { Entitlement, OfferPrice } from "@outlayr/money/pro-catalog";
-import { allProPrices, proPriceKey, stripeMinorUnits } from "@outlayr/money/pro-prices";
+import { stripeMinorUnits } from "@outlayr/money/pro-prices";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -180,26 +180,35 @@ for (const [price, priceId] of wanted) {
 }
 console.log(`revenuecat: ${wanted.size} products ready`);
 
-// Web prices sold before the split keep bank sync, like the store products they mirror.
-for (const price of allProPrices()) {
-    const id = byStoreId.get(existing.get(proPriceKey(price)) ?? "");
-    if (id) {
-        grants.get("banking")?.push(id);
-    }
-}
-
 const { items: entitlements } = await revenueCat<{ items: { id: string; lookup_key: string }[] }>("/entitlements");
-for (const [lookupKey, productIds] of grants) {
+const entitlementId = (lookupKey: Entitlement) => {
     const entitlement = entitlements.find((item) => item.lookup_key === lookupKey);
     if (!entitlement) {
         throw new Error(`No ${lookupKey} entitlement`);
     }
-    const attached = new Set(
-        (await pagedRevenueCat<{ id: string }>(`/entitlements/${entitlement.id}/products`)).map((product) => product.id)
+    return entitlement.id;
+};
+const attachedTo = async (lookupKey: Entitlement) =>
+    new Set(
+        (await pagedRevenueCat<{ id: string }>(`/entitlements/${entitlementId(lookupKey)}/products`)).map(
+            (product) => product.id
+        )
     );
+
+// Every web product sold before the split, archived prices included, keeps bank sync like the store products.
+const v2Products = new Set(grants.get("pro"));
+const stripeProducts = new Set(byStoreId.values());
+for (const id of await attachedTo("pro")) {
+    if (stripeProducts.has(id) && !v2Products.has(id)) {
+        grants.get("banking")?.push(id);
+    }
+}
+
+for (const [lookupKey, productIds] of grants) {
+    const attached = await attachedTo(lookupKey);
     const missing = productIds.filter((id) => !attached.has(id));
     for (let start = 0; start < missing.length; start += ATTACH_BATCH) {
-        await revenueCat(`/entitlements/${entitlement.id}/actions/attach_products`, {
+        await revenueCat(`/entitlements/${entitlementId(lookupKey)}/actions/attach_products`, {
             product_ids: missing.slice(start, start + ATTACH_BATCH),
         });
     }
