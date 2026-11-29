@@ -6,6 +6,8 @@ import * as Schema from "effect/Schema";
 export default Table.make(() =>
     Schema.Struct({
         accountId: Schema.String,
+        // Set once the opening balance came from the bank, so later user edits are never overwritten.
+        anchoredAt: Schema.optional(Schema.Number),
         balance: Schema.optional(Schema.NullOr(BankBalance)),
         // Last time we asked the provider for a refresh, which caps the paid call at one a day.
         balanceRequestedAt: Schema.optional(Schema.Number),

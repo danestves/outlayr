@@ -5,6 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { useDatabase } from "@/contexts/local-data-context";
 import { SyncEngineMount } from "@/data/sync-engine-mount";
+import { useBankBalanceRefresh } from "@/hooks/use-bank-balance-refresh";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useAuthSession } from "@/lib/auth-session";
 import { useCloudAuthenticated } from "@/lib/convex";
@@ -33,6 +34,12 @@ const idleStartAtom = Atom.make(
     })
 ).pipe(Atom.withLabel("background-work:idle-start"));
 
+// A component so the hook runs only under the cloud provider, which the bank overview query reads through.
+function BankBalanceRefreshMount() {
+    useBankBalanceRefresh();
+    return null;
+}
+
 export function BackgroundWork() {
     const db = useDatabase();
     const started = AsyncResult.isSuccess(useAtomValue(idleStartAtom));
@@ -55,6 +62,7 @@ export function BackgroundWork() {
             <BackgroundProgramMount db={db} />
             {enrichmentOn ? <EnrichmentSyncMount db={db} /> : null}
             {cloudAuthenticated && accountId !== null ? <JoinedProfilesMount /> : null}
+            {cloudAuthenticated && accountId !== null ? <BankBalanceRefreshMount /> : null}
             {cloudPaused ? null : <PhotoSyncMount db={db} />}
             {cloudPaused ? null : <SyncEngineMount db={db} />}
         </>

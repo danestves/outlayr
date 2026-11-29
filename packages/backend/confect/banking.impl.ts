@@ -8,12 +8,14 @@ import type {
     Institution,
 } from "@outlayr/banking/provider";
 import { isPerson } from "@outlayr/money/account-kind";
+import { decimalsFor } from "@outlayr/money/currency";
 import { entryRow } from "@outlayr/money/entry-row";
 import { DAY_MS, fixedOffset, utcOffsetOf, zoneCalendar } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { containsTokens } from "@outlayr/money/match-card-account";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import type { RateLookup } from "@outlayr/money/rates";
+import { roundMoney } from "@outlayr/money/round";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -57,7 +59,7 @@ import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
 import { emitEntriesFiled } from "./lib/webhookEvents";
 import type { FiledEntry } from "./lib/webhookEvents";
 import { fold, keyedLocalId, MEMORY_WINDOW } from "./mcpEntries";
-import { setting, storedZone } from "./mcpLedger.impl";
+import { accountBalancesOf, setting, storedZone } from "./mcpLedger.impl";
 import { hasBanking, storeSubscriber } from "./revenuecat";
 
 type Entitled = Parameters<typeof hasBanking>[0];
@@ -124,6 +126,27 @@ export const nextBalance = (
         return incoming;
     }
     return incoming.asOf >= stored.asOf ? incoming : stored;
+};
+
+// The opening balance that makes the account's derived balance land on the bank's figure; null when it counts another
+// currency, since converting here would pick a rate the ledger never stored.
+export const openingFromBank = ({
+    balance,
+    currency,
+    derived,
+    initialBalance,
+}: {
+    readonly balance: BankBalance;
+    readonly currency: string;
+    readonly derived: number;
+    readonly initialBalance: number;
+}): number | null => {
+    if (balance.currency !== currency) {
+        return null;
+    }
+    const digits = decimalsFor(currency);
+    const target = balance.currentMinor / 10 ** digits;
+    return roundMoney(target - (derived - initialBalance), digits);
 };
 
 type InstitutionDoc = Document.Document<typeof databaseSchema, "bankInstitutions">;
@@ -623,6 +646,60 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     return { created: true, filesInto: localId };
 });
 
+// Sets the opening balance from the bank, once, and only on the account the server made for it. Waits for a cursor:
+// a pull before Stripe's first refresh finishes lists nothing, and anchoring then would count the history twice.
+const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
+    const reader = yield* DatabaseReader;
+    const row = yield* getById(reader.table("bankAccounts").get(id));
+    const balance = row?.balance ?? null;
+    const filesInto = row?.filesInto ?? null;
+    if (
+        row === null ||
+        row.anchoredAt !== undefined ||
+        row.status !== "active" ||
+        balance === null ||
+        row.cursor === undefined ||
+        filesInto === null
+    ) {
+        return null;
+    }
+    const account = yield* getByIndex(reader.table("accounts").get("by_user_and_localId", row.userId, filesInto));
+    const created = yield* keyedLocalId(row.userId, `bank-account:${row.provider}:${row.accountId}`);
+    // A matched account or one already funded is the user's own, so its opening is theirs; stop looking at it.
+    if (account !== null && (account.localId !== created || account.initialBalance !== 0)) {
+        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: yield* Clock.currentTimeMillis });
+        return null;
+    }
+    // The ledger read below scans every entry the user has, so skip it for a balance that can never apply.
+    if (account === null || account.deletedAt !== null || account.currency !== balance.currency) {
+        return null;
+    }
+    const derived = (yield* accountBalancesOf(row.userId)).accounts.find((entry) => entry.id === filesInto)?.balance;
+    if (derived === undefined) {
+        return null;
+    }
+    const opening = openingFromBank({
+        balance,
+        currency: account.currency,
+        derived,
+        initialBalance: account.initialBalance,
+    });
+    if (opening === null) {
+        return null;
+    }
+    const now = yield* Clock.currentTimeMillis;
+    const counter = yield* seqCounter(row.userId);
+    yield* (yield* DatabaseWriter).table("accounts").patch(account._id, {
+        initialBalance: opening,
+        initialBalanceUsd: null,
+        seq: counter.nextSeq,
+        updatedAt: now,
+    });
+    yield* counter.advanceTo(counter.nextSeq + 1);
+    yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now });
+    return null;
+});
+
 const saveAccounts = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -645,6 +722,7 @@ const saveAccounts = FunctionImpl.make(
         const nextSortOrder = ledgerAccounts.reduce((highest, row) => Math.max(highest, row.sortOrder), -1) + 1;
         let created = 0;
         const added: Id<"bankAccounts">[] = [];
+        const touched: Id<"bankAccounts">[] = [];
         for (const account of accounts) {
             const existing = yield* getByIndex(
                 reader.table("bankAccounts").get("by_provider_and_accountId", provider, account.id)
@@ -699,6 +777,9 @@ const saveAccounts = FunctionImpl.make(
                     status: account.status,
                 });
             }
+            if (id !== undefined) {
+                touched.push(id);
+            }
             if (id !== undefined && account.status === "active") {
                 yield* scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id });
             }
@@ -710,6 +791,10 @@ const saveAccounts = FunctionImpl.make(
         }
         if (created > 0) {
             yield* counter.advanceTo(counter.nextSeq + created);
+        }
+        // After the counter settles: anchoring takes the next seq, which must not collide with the accounts just made.
+        for (const id of touched) {
+            yield* anchorOpening(id);
         }
         return added;
     }, Effect.orDie)
@@ -1493,6 +1578,7 @@ const advanceCursor = FunctionImpl.make(
             pullLease: undefined,
             pulledAt: yield* Clock.currentTimeMillis,
         });
+        yield* anchorOpening(id);
         if (again) {
             yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.pull, { id });
         }
@@ -1525,6 +1611,7 @@ const saveAccountState = FunctionImpl.make(
                 balances,
                 status,
             });
+            yield* anchorOpening(id);
         }
         return null;
     }, Effect.orDie)
