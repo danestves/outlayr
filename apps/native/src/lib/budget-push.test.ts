@@ -182,6 +182,22 @@ test("drops its own target left by an offline sign-out when the same account ret
     expect(cloud.targets.has("install-1")).toBe(false);
 });
 
+test("makes the next account claim again when the last account's own clear lands after its sign-out", async () => {
+    account.signedIn = false;
+    await sync();
+    account.signedIn = true;
+    cloud.state.hold = true;
+    const pending = sync();
+    await vi.waitFor(() => expect(cloud.calls).toHaveLength(1));
+    await Effect.runPromise(forgetBudgetPush());
+    cloud.state.release?.();
+    await pending;
+
+    setBudgetAlerts(false);
+    await sync();
+    expect(cloud.claims).toHaveLength(2);
+});
+
 test("lifts the sign-out hold once the account's session is gone", async () => {
     holdPushRegistration();
     account.signedIn = false;

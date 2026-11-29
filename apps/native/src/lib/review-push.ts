@@ -81,6 +81,9 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
             // Nothing cached means this account's own row may outlive a sign-out made offline; the claim leaves it.
             if (store.get(REVIEW_PUSH_DEVICE_KEY) === null) {
                 yield* clearTarget(deviceId);
+                if (removals !== started) {
+                    return;
+                }
             }
             claimed = true;
         }
