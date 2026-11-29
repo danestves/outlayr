@@ -30,7 +30,20 @@ import type { HeatColumn } from "../heat-table";
 import { Card, FIGURE, toneOf } from "../parts";
 import { TagWeeks } from "./cards";
 import { SpanChart } from "./chart";
-import { DIMENSIONS, flowsOf, heatOf, METRICS, OTHER_ID, splitByTag, tagHeatOf, UNTAGGED_ID, weeksOf } from "./model";
+import {
+    DIMENSIONS,
+    flowsOf,
+    heatOf,
+    METRICS,
+    OTHER_ID,
+    splitByTag,
+    tagCategoryHeatOf,
+    tagColor,
+    taggedTotalsOf,
+    tagHeatOf,
+    UNTAGGED_ID,
+    weeksOf,
+} from "./model";
 import type { Dimension, HeatMatrix, HeatRow, Metric } from "./model";
 import { patched, viewOf } from "./search";
 import type { BreakdownView, ViewPatch } from "./search";
@@ -60,7 +73,7 @@ function useView() {
             search: (prev) => patched(prev, patch),
             viewTransition: viewTransition("dissolve"),
         });
-    return { setView, view: viewOf(search) };
+    return { setCategory: (category: string | null) => setView({ category }), setView, view: viewOf(search) };
 }
 
 interface ControlsProps extends ReturnType<typeof useView> {
@@ -68,12 +81,15 @@ interface ControlsProps extends ReturnType<typeof useView> {
     onHeat: (heat: boolean) => void;
 }
 
-function Controls({ heat, onHeat, setView, view }: ControlsProps) {
-    const { ledger, filters, setFilters } = useDashboard();
+function Controls({ heat, onHeat, setCategory, setView, view }: ControlsProps) {
+    const { ledger, filters } = useDashboard();
     const copy = useIntlayer("dashboard-insights-breakdown");
     const { incomeTracking } = useContext(LedgerSettingsContext);
     const categoryName = useCategoryName();
+    const tags = useTagBooks();
     const chosen = filters.category === null ? undefined : ledger.categories.get(filters.category);
+    const chosenTag =
+        view.dimension === "tag" && view.tag !== null ? tags.tags.find((tag) => tag.localId === view.tag) : undefined;
     return (
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <Tabs
@@ -92,7 +108,7 @@ function Controls({ heat, onHeat, setView, view }: ControlsProps) {
             {chosen ? (
                 <Chip
                     className="ml-1 gap-1.5 px-3 [&>[data-slot=chip-check]]:hidden"
-                    onClick={() => setFilters({ category: null })}
+                    onClick={() => setCategory(null)}
                     pressed
                     size="lg"
                 >
@@ -100,6 +116,23 @@ function Controls({ heat, onHeat, setView, view }: ControlsProps) {
                     {categoryName({ id: chosen.id, name: chosen.name })}
                     <Glyph icon={Cancel01Icon} size={14} />
                     <span className="sr-only">{copy.cards.clearCategory}</span>
+                </Chip>
+            ) : null}
+            {chosenTag ? (
+                <Chip
+                    className="ml-1 gap-1.5 px-3 [&>[data-slot=chip-check]]:hidden"
+                    onClick={() => setView({ tag: null })}
+                    pressed
+                    size="lg"
+                >
+                    <span
+                        aria-hidden
+                        className="size-2 shrink-0 rounded-xs"
+                        style={{ background: tagColor(chosenTag.color ?? null, 0) }}
+                    />
+                    {`#${chosenTag.name}`}
+                    <Glyph icon={Cancel01Icon} size={14} />
+                    <span className="sr-only">{copy.cards.clearTag}</span>
                 </Chip>
             ) : null}
             <div className="ml-auto flex items-center gap-4">
@@ -134,10 +167,20 @@ function useHeat(view: BreakdownView) {
     return useMemo(() => {
         const scope = { accounts };
         const kind = periodKindOf(span.key) ?? "month";
+        const query = { category, metric: view.metric };
         if (view.dimension === "tag") {
+            // A tag's own rows are the categories its entries fall in; with none chosen, the rows are the tags.
+            if (view.tag !== null) {
+                return {
+                    kind,
+                    matrix: tagCategoryHeatOf(ledger, scope, span, { ...query, tag: view.tag }, tags),
+                    tagged: null,
+                };
+            }
             return {
                 kind,
-                matrix: tagHeatOf(ledger, scope, span, { category, metric: view.metric }, tags),
+                matrix: tagHeatOf(ledger, scope, span, query, tags),
+                tagged: taggedTotalsOf(ledger, scope, span, query, tags),
             };
         }
         // A chosen category is read through its subcategories, so the row that was clicked opens into what it holds.
@@ -145,15 +188,16 @@ function useHeat(view: BreakdownView) {
         return {
             kind,
             matrix: heatOf(ledger, scope, span, { category, dimension, metric: view.metric }),
+            tagged: null,
         };
-    }, [accounts, category, ledger, span, tags, view.dimension, view.metric]);
+    }, [accounts, category, ledger, span, tags, view.dimension, view.metric, view.tag]);
 }
 
 export function BreakdownScreen() {
     const controls = useView();
     const [heat, setHeat] = useState(true);
     const data = useHeat(controls.view);
-    const empty = (data.matrix.counts.at(-1) ?? 0) === 0;
+    const empty = data.matrix.counts.every((count) => count === 0);
     return (
         <>
             <InsightsBar>
@@ -163,7 +207,13 @@ export function BreakdownScreen() {
             {empty ? (
                 <Nothing metric={controls.view.metric} />
             ) : (
-                <Body data={data} heat={heat} setView={controls.setView} view={controls.view} />
+                <Body
+                    data={data}
+                    heat={heat}
+                    setCategory={controls.setCategory}
+                    setView={controls.setView}
+                    view={controls.view}
+                />
             )}
         </>
     );
@@ -212,24 +262,36 @@ function Nothing({ metric }: { metric: Metric }) {
     );
 }
 
+function dimensionOf(view: BreakdownView, category: string | null): Dimension {
+    if (view.dimension === "tag") {
+        return view.tag === null ? "tag" : "category";
+    }
+    if (view.dimension === "category" && category !== null) {
+        return "subcategory";
+    }
+    return view.dimension;
+}
+
 interface BodyProps {
-    data: { kind: PeriodKind; matrix: HeatMatrix };
+    data: { kind: PeriodKind; matrix: HeatMatrix; tagged: number[] | null };
     heat: boolean;
+    setCategory: (category: string | null) => void;
     setView: ReturnType<typeof useView>["setView"];
     view: BreakdownView;
 }
 
-function Body({ data, heat, setView, view }: BodyProps) {
-    const { filters, ledger, setFilters } = useDashboard();
+function Body({ data, heat, setCategory, setView, view }: BodyProps) {
+    const { filters, ledger } = useDashboard();
     const copy = useIntlayer("dashboard-insights-breakdown");
     const tags = useTagBooks();
     const categoryName = useCategoryName();
     const fmt = useInsightsFormat(ledger);
     const { accounts, category, span } = filters;
-    const { kind, matrix } = data;
+    const { kind, matrix, tagged } = data;
     const { metric } = view;
-    // A chosen category is listed by its subcategories, so the names come from the same keyer the matrix used.
-    const dimension = view.dimension === "category" && category !== null ? "subcategory" : view.dimension;
+    const rowsAreTags = view.dimension === "tag" && view.tag === null;
+    // A chosen category is listed by its subcategories; a chosen tag is listed by the categories its entries fall in.
+    const dimension = dimensionOf(view, category);
     const money = (value: number) => (metric === "net" ? fmt.signedWhole(value) : fmt.whole(value));
     const labelOf = (row: HeatRow) => {
         if (row.id === OTHER_ID) {
@@ -238,7 +300,7 @@ function Body({ data, heat, setView, view }: BodyProps) {
         if (row.id === UNTAGGED_ID) {
             return copy.table.untagged.value;
         }
-        if (dimension === "tag") {
+        if (rowsAreTags) {
             return `#${row.name}`;
         }
         if (dimension === "category" || row.id === UNCATEGORIZED_ID) {
@@ -254,7 +316,7 @@ function Body({ data, heat, setView, view }: BodyProps) {
             setView({ tag: row.id });
             return;
         }
-        setFilters({ category: row.categoryId === UNCATEGORIZED_ID ? null : row.categoryId });
+        setCategory(row.categoryId);
     };
     const versusOf = (value: number | null) => {
         if (value === null) {
@@ -275,7 +337,10 @@ function Body({ data, heat, setView, view }: BodyProps) {
         color: row.color || null,
         id: row.id,
         label: labelOf(row),
-        onOpen: row.id === OTHER_ID || row.id === UNTAGGED_ID ? undefined : () => open(row),
+        onOpen:
+            row.id === OTHER_ID || row.id === UNTAGGED_ID || (view.dimension === "tag" && view.tag !== null)
+                ? undefined
+                : () => open(row),
         trailing: trailingOf(row),
         values: row.values,
     }));
@@ -298,20 +363,20 @@ function Body({ data, heat, setView, view }: BodyProps) {
         key: column.key,
         label: fmt.spanTick(column),
     }));
-    const chartRows = matrix.rows.map((row) => ({ ...row, name: labelOf(row) }));
-    const chosenTag =
-        view.dimension === "tag"
-            ? (matrix.rows.find((row) => row.id === view.tag) ??
-              matrix.rows.find((row) => row.id !== OTHER_ID && row.id !== UNTAGGED_ID))
-            : undefined;
+    // The tag view without a tag stacks nothing, since one entry can carry several tags: one bar per span total.
+    const chartRows =
+        tagged === null
+            ? matrix.rows.map((row) => ({ ...row, name: labelOf(row) }))
+            : [{ color: null, id: "tagged", name: copy.chart.tagged.value, values: tagged }];
+    const chosenTag = view.tag === null ? undefined : tags.tags.find((tag) => tag.localId === view.tag);
     const weeks = useMemo(() => {
-        if (view.dimension !== "tag" || chosenTag === undefined) {
+        if (view.tag === null) {
             return [];
         }
         const lastDay = ledger.today < span.to ? ledger.today : span.to;
         const split = splitByTag(ledger, flowsOf(ledger, { accounts }, metric, span.from, lastDay, category), tags);
-        return weeksOf(ledger, span, split.byTag.get(chosenTag.id) ?? [], ledger.firstWeekday);
-    }, [accounts, category, chosenTag, ledger, metric, span, tags, view.dimension]);
+        return weeksOf(ledger, span, split.byTag.get(view.tag) ?? [], ledger.firstWeekday);
+    }, [accounts, category, ledger, metric, span, tags, view.tag]);
     const firstLabel = copy.by[dimension];
     return (
         <>
@@ -324,21 +389,19 @@ function Body({ data, heat, setView, view }: BodyProps) {
                 </h2>
                 <div className="mt-1 overflow-x-auto">
                     <div style={{ minWidth: LAYOUT.minWidth }}>
-                        {view.dimension === "tag" ? null : (
-                            <SpanChart
-                                format={fmt.axis}
-                                label={
-                                    copy.chart.title({
-                                        kind: copy.chart.period[kind].value,
-                                        metric: copy.metric[metric].value,
-                                    }).value
-                                }
-                                layout={LAYOUT}
-                                legend={fmt.spanShort(span)}
-                                rows={chartRows}
-                                selected={matrix.columns.length - 1}
-                            />
-                        )}
+                        <SpanChart
+                            format={fmt.axis}
+                            label={
+                                copy.chart.title({
+                                    kind: copy.chart.period[kind].value,
+                                    metric: copy.metric[metric].value,
+                                }).value
+                            }
+                            layout={LAYOUT}
+                            legend={fmt.spanShort(span)}
+                            rows={chartRows}
+                            selected={matrix.columns.length - 1}
+                        />
                         <HeatTable
                             columns={columns}
                             firstLabel={firstLabel}
@@ -363,14 +426,14 @@ function Body({ data, heat, setView, view }: BodyProps) {
                     </div>
                 </div>
             </section>
-            {view.dimension === "tag" && chosenTag ? (
+            {chosenTag ? (
                 <section className="mt-5">
                     <h2 className="text-app-title font-semibold">
                         {copy.cards.tagByWeek({ tag: `#${chosenTag.name}` })}
                     </h2>
                     <div className="mt-2 max-w-2xl">
                         <TagWeeks
-                            color={chosenTag.color || "var(--color-app-strong)"}
+                            color={chosenTag.color ?? tagColor(null, 0)}
                             compact={fmt.compact}
                             label={copy.cards.tagByWeek({ tag: chosenTag.name }).value}
                             rangeOf={(week) =>

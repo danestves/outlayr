@@ -183,6 +183,32 @@ describe("yearOf", () => {
     });
 });
 
+describe("the total row", () => {
+    it("takes each month's own spend, so a refund the category rows drop still counts", () => {
+        const base = books([
+            entry("rent", "2026-10-01T12:00:00Z", 1000, "rent"),
+            entry("misc", "2026-10-02T12:00:00Z", 300, "misc"),
+            entry("refund", "2026-10-03T12:00:00Z", -200, "refund"),
+        ]);
+        const model = yearOf(
+            prepareLedger(
+                {
+                    ...base,
+                    categories: [...base.categories, category("misc", "Misc"), category("refund", "Refund")],
+                },
+                NOW
+            ),
+            { accounts: [] },
+            null,
+            false
+        );
+        const [october] = model.months.slice(-1);
+
+        expect(model.table.totals.at(-1)).toBe(october?.spent);
+        expect(model.table.totals.at(-1)).toBe(1100);
+    });
+});
+
 describe("proMultiple", () => {
     const price = { amount: 49.99, currency: "USD" };
 

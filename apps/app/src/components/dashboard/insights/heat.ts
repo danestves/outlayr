@@ -1,7 +1,6 @@
-/** The row a table folds everything it does not name into. */
-export const OTHER_ID = "other";
-/** The row for the entries that carry no tag. */
-export const UNTAGGED_ID = "untagged";
+// A merchant key is letters, marks, numbers and single spaces, so a colon can never collide with a real row.
+export const OTHER_ID = ":other";
+export const UNTAGGED_ID = ":untagged";
 
 /** The faintest tint a cell gets, at the low end of its row. */
 export const HEAT_FLOOR = 8;

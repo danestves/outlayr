@@ -23,9 +23,7 @@ export const USUAL_COLUMNS = 3;
 /** The groups the table names before folding the rest into one row. */
 export const HEAT_ROWS = 8;
 
-const CAP_HEADROOM = 1.1;
 const CAP_STEP = 20;
-const OUTLIER_RATIO = 2;
 
 export interface Group {
     amount: number;
@@ -110,7 +108,7 @@ function keyerFor(ledger: Ledger, dimension: Exclude<Dimension, "tag">): KeyOf {
 }
 
 /** Flows folded into groups, the largest first. A merchant takes the colour of the category it spends most in. */
-export function groupFlows(ledger: Ledger, flows: readonly Flow[], keyOf: KeyOf): Group[] {
+function groupFlows(ledger: Ledger, flows: readonly Flow[], keyOf: KeyOf): Group[] {
     const byKey = Map.groupBy(flows, ({ row }) => keyOf(row).key);
     return [...byKey.values()]
         .map((members): Group => {
@@ -220,7 +218,7 @@ const firstDayOf = (ledger: Ledger) =>
     ledger.rows.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
 
 /** The last `count` spans of the selected span's kind, the selected span itself last. */
-export function spanColumnsOf(ledger: Pick<Ledger, "firstDayOfMonth">, span: Period, count: number): Period[] {
+function spanColumnsOf(ledger: Pick<Ledger, "firstDayOfMonth">, span: Period, count: number): Period[] {
     return Array.from({ length: count }, (_, index) =>
         index === count - 1 ? span : periodOf(shiftPeriodKey(span.key, index + 1 - count), ledger.firstDayOfMonth)
     );
@@ -253,54 +251,104 @@ export interface HeatMatrix {
 }
 
 interface Column {
+    /** The sum of the entries' sizes, so a net metric has a denominator that is not its own total. */
+    absolute: number;
     count: number;
     groups: Map<string, Group>;
     total: number;
 }
 
 interface Amounts {
+    absolute: number;
     count: number;
     map: Map<string, number>;
     total: number;
 }
 
 const toAmounts = (column: Column): Amounts => ({
+    absolute: column.absolute,
     count: column.count,
     map: new Map([...column.groups].map(([id, group]) => [id, group.amount])),
     total: column.total,
 });
 
-function columnOf(
-    ledger: Ledger,
-    scope: Scope,
-    metric: Metric,
-    category: string | null,
-    keyOf: KeyOf,
-    column: Period
-): Column {
+type FlowsBetween = (from: string, to: string) => Flow[];
+
+const sumAbs = (flows: readonly Flow[]) => flows.reduce((all, { value }) => all + Math.abs(value), 0);
+
+function columnOf(ledger: Ledger, keyOf: KeyOf, flowsBetween: FlowsBetween, column: Period): Column {
     const last = ledger.today < column.to ? ledger.today : column.to;
-    const flows = flowsOf(ledger, scope, metric, column.from, last, category);
+    const flows = flowsBetween(column.from, last);
     const groups = new Map(groupFlows(ledger, flows, keyOf).map((group) => [group.id, group]));
-    return { count: flows.length, groups, total: sum(ledger, flows) };
+    return { absolute: sumAbs(flows), count: flows.length, groups, total: sum(ledger, flows) };
 }
 
-const bySize = (a: Group, b: Group) => Math.abs(b.amount) - Math.abs(a.amount) || a.name.localeCompare(b.name);
+/** The groups of every displayed span, the biggest over all of them first, named by the latest span that held one. */
+function rankedAcross(columns: readonly Column[]): Group[] {
+    const weights = new Map<string, number>();
+    const seen = new Map<string, Group>();
+    for (const column of columns) {
+        for (const [id, group] of column.groups) {
+            weights.set(id, (weights.get(id) ?? 0) + Math.abs(group.amount));
+            seen.set(id, group);
+        }
+    }
+    return [...weights]
+        .toSorted((a, b) => b[1] - a[1] || (seen.get(a[0])?.name ?? "").localeCompare(seen.get(b[0])?.name ?? ""))
+        .flatMap(([id]) => {
+            const group = seen.get(id);
+            return group ? [group] : [];
+        });
+}
 
 const averageOf = (values: readonly number[]) => values.reduce((all, value) => all + value, 0) / values.length;
 
-function rowOf(ledger: Ledger, group: Group, columns: readonly Amounts[], usual: readonly Amounts[] | null): HeatRow {
-    const values = columns.map((column) => round(ledger, column.map.get(group.id) ?? 0));
-    const usualValue =
-        usual === null ? null : round(ledger, averageOf(usual.map((column) => column.map.get(group.id) ?? 0)));
+/** What a row's share divides by: net sizes add up, where a net total can be small or cross zero. */
+const shareBaseOf = (column: Amounts | undefined, metric: Metric) => {
+    if (column === undefined) {
+        return 0;
+    }
+    return metric === "net" ? column.absolute : Math.abs(column.total);
+};
+
+const OTHER_GROUP: Group = {
+    amount: 0,
+    categoryId: UNCATEGORIZED_ID,
+    color: "",
+    count: 0,
+    id: OTHER_ID,
+    name: "",
+    parent: null,
+};
+
+function heatRowOf(
+    ledger: Ledger,
+    group: Group,
+    values: number[],
+    usualValues: readonly number[] | null,
+    base: number
+): HeatRow {
+    const usual = usualValues === null ? null : round(ledger, averageOf(usualValues));
     const current = values.at(-1) ?? 0;
-    const columnTotal = columns.at(-1)?.total ?? 0;
     return {
         ...group,
-        share: columnTotal === 0 ? 0 : Math.abs(current) / Math.abs(columnTotal),
-        usual: usualValue,
+        share: base === 0 ? 0 : Math.abs(current) / base,
+        usual,
         values,
-        versus: usualValue === null ? null : round(ledger, current - usualValue),
+        versus: usual === null ? null : round(ledger, current - usual),
     };
+}
+
+function rowOf(
+    ledger: Ledger,
+    group: Group,
+    columns: readonly Amounts[],
+    usual: readonly Amounts[] | null,
+    base: number
+): HeatRow {
+    const values = columns.map((column) => round(ledger, column.map.get(group.id) ?? 0));
+    const usualValues = usual === null ? null : usual.map((column) => column.map.get(group.id) ?? 0);
+    return heatRowOf(ledger, group, values, usualValues, base);
 }
 
 const tailOf = (column: Amounts, named: ReadonlySet<string>) =>
@@ -310,40 +358,47 @@ function tailRow(
     ledger: Ledger,
     columns: readonly Amounts[],
     usual: readonly Amounts[] | null,
-    named: ReadonlySet<string>
+    named: ReadonlySet<string>,
+    base: number
 ): HeatRow {
     const values = columns.map((column) => round(ledger, tailOf(column, named)));
-    const usualValue = usual === null ? null : round(ledger, averageOf(usual.map((column) => tailOf(column, named))));
-    const current = values.at(-1) ?? 0;
-    const columnTotal = columns.at(-1)?.total ?? 0;
-    return {
-        amount: current,
-        categoryId: UNCATEGORIZED_ID,
-        color: "",
-        count: 0,
-        id: OTHER_ID,
-        name: "",
-        parent: null,
-        share: columnTotal === 0 ? 0 : Math.abs(current) / Math.abs(columnTotal),
-        usual: usualValue,
-        values,
-        versus: usualValue === null ? null : round(ledger, current - usualValue),
-    };
+    const usualValues = usual === null ? null : usual.map((column) => tailOf(column, named));
+    return heatRowOf(ledger, { ...OTHER_GROUP, amount: values.at(-1) ?? 0 }, values, usualValues, base);
 }
 
-function usualColumnsOf(
-    ledger: Ledger,
-    scope: Scope,
-    span: Period,
-    metric: Metric,
-    category: string | null,
-    keyOf: KeyOf
-): Amounts[] | null {
+/** Whether a span holds a group the named rows leave out, which the Other row has to pick up. */
+const unnamedIn = (columns: readonly Amounts[], named: ReadonlySet<string>) =>
+    columns.some((column) => [...column.map.keys()].some((id) => !named.has(id)));
+
+function usualOf(ledger: Ledger, span: Period, keyOf: KeyOf, flowsBetween: FlowsBetween): Amounts[] | null {
     const columns = priorColumnsOf(ledger, span, USUAL_COLUMNS);
     if (columns.some((column) => column.from < firstDayOf(ledger))) {
         return null;
     }
-    return columns.map((column) => toAmounts(columnOf(ledger, scope, metric, category, keyOf, column)));
+    return columns.map((column) => toAmounts(columnOf(ledger, keyOf, flowsBetween, column)));
+}
+
+/** The flows folded into groups across the last spans, the largest of them named and the rest in one row. */
+function matrixOf(ledger: Ledger, span: Period, metric: Metric, keyOf: KeyOf, flowsBetween: FlowsBetween): HeatMatrix {
+    const columns = spanColumnsOf(ledger, span, HEAT_COLUMNS);
+    const built = columns.map((column) => columnOf(ledger, keyOf, flowsBetween, column));
+    const amounts = built.map(toAmounts);
+    const usual = usualOf(ledger, span, keyOf, flowsBetween);
+    const base = shareBaseOf(amounts.at(-1), metric);
+    const top = rankedAcross(built).slice(0, HEAT_ROWS);
+    const named = new Set(top.map((group) => group.id));
+    const rows = top.map((group) => rowOf(ledger, group, amounts, usual, base));
+    // A group that only lived in an earlier span still has to reach Other, or that column misses it.
+    if (unnamedIn(amounts, named)) {
+        rows.push(tailRow(ledger, amounts, usual, named, base));
+    }
+    return {
+        columns,
+        counts: built.map((column) => column.count),
+        rows,
+        totals: built.map((column) => column.total),
+        usualTotal: usual === null ? null : round(ledger, averageOf(usual.map((column) => column.total))),
+    };
 }
 
 export interface HeatQuery {
@@ -356,25 +411,66 @@ export interface HeatQuery {
 export function heatOf(ledger: Ledger, scope: Scope, span: Period, query: HeatQuery): HeatMatrix {
     const { category, dimension, metric } = query;
     const keyOf = keyerFor(ledger, dimension);
-    const columns = spanColumnsOf(ledger, span, HEAT_COLUMNS);
-    const built = columns.map((column) => columnOf(ledger, scope, metric, category, keyOf, column));
-    const amounts = built.map(toAmounts);
-    const usual = usualColumnsOf(ledger, scope, span, metric, category, keyOf);
-    const here = built.at(-1)?.groups ?? new Map<string, Group>();
-    const ranked = [...here.values()].toSorted(bySize);
-    const top = ranked.slice(0, HEAT_ROWS);
-    const named = new Set(top.map((group) => group.id));
-    const rows = top.map((group) => rowOf(ledger, group, amounts, usual));
-    if (ranked.length > HEAT_ROWS) {
-        rows.push(tailRow(ledger, amounts, usual, named));
+    return matrixOf(ledger, span, metric, keyOf, (from, to) => flowsOf(ledger, scope, metric, from, to, category));
+}
+
+interface TagColumn extends Column {
+    split: TagSplit;
+}
+
+function tagColumnOf(
+    ledger: Ledger,
+    scope: Scope,
+    metric: Metric,
+    category: string | null,
+    tags: TagBooks,
+    column: Period
+): TagColumn {
+    const last = ledger.today < column.to ? ledger.today : column.to;
+    const flows = flowsOf(ledger, scope, metric, column.from, last, category);
+    const split = splitByTag(ledger, flows, tags);
+    const groups = new Map<string, Group>(split.groups.map((group) => [group.id, group]));
+    groups.set(UNTAGGED_ID, {
+        amount: sum(ledger, split.untagged),
+        categoryId: UNCATEGORIZED_ID,
+        color: "",
+        count: split.untagged.length,
+        id: UNTAGGED_ID,
+        name: "",
+        parent: null,
+    });
+    return { absolute: sumAbs(flows), count: flows.length, groups, split, total: sum(ledger, flows) };
+}
+
+/** The entries linked to a tag the named rows leave out, each counted once however many of its tags are folded. */
+function foldedFlows(column: TagColumn, named: ReadonlySet<string>): Flow[] {
+    const seen = new Set<string>();
+    const folded: Flow[] = [];
+    for (const [tagId, members] of column.split.byTag) {
+        if (named.has(tagId)) {
+            continue;
+        }
+        for (const flow of members) {
+            if (seen.has(flow.row.id)) {
+                continue;
+            }
+            seen.add(flow.row.id);
+            folded.push(flow);
+        }
     }
-    return {
-        columns,
-        counts: built.map((column) => column.count),
-        rows,
-        totals: built.map((column) => column.total),
-        usualTotal: usual === null ? null : round(ledger, averageOf(usual.map((column) => column.total))),
-    };
+    return folded;
+}
+
+function foldedRow(
+    ledger: Ledger,
+    columns: readonly TagColumn[],
+    usual: readonly TagColumn[] | null,
+    named: ReadonlySet<string>,
+    base: number
+): HeatRow {
+    const values = columns.map((column) => round(ledger, sum(ledger, foldedFlows(column, named))));
+    const usualValues = usual === null ? null : usual.map((column) => sum(ledger, foldedFlows(column, named)));
+    return heatRowOf(ledger, { ...OTHER_GROUP, amount: values.at(-1) ?? 0 }, values, usualValues, base);
 }
 
 /** The tags across the last spans, with the entries that carry none as their own row. */
@@ -386,40 +482,26 @@ export function tagHeatOf(
     tags: TagBooks
 ): HeatMatrix {
     const { category, metric } = query;
-    const columnOfTags = (column: Period): Column => {
-        const last = ledger.today < column.to ? ledger.today : column.to;
-        const flows = flowsOf(ledger, scope, metric, column.from, last, category);
-        const split = splitByTag(ledger, flows, tags);
-        const groups = new Map<string, Group>(split.groups.map((group) => [group.id, group]));
-        groups.set(UNTAGGED_ID, {
-            amount: sum(ledger, split.untagged),
-            categoryId: UNCATEGORIZED_ID,
-            color: "",
-            count: split.untagged.length,
-            id: UNTAGGED_ID,
-            name: "",
-            parent: null,
-        });
-        return { count: flows.length, groups, total: sum(ledger, flows) };
-    };
+    const build = (column: Period) => tagColumnOf(ledger, scope, metric, category, tags, column);
     const columns = spanColumnsOf(ledger, span, HEAT_COLUMNS);
-    const built = columns.map(columnOfTags);
+    const built = columns.map(build);
     const amounts = built.map(toAmounts);
     const prior = priorColumnsOf(ledger, span, USUAL_COLUMNS);
-    const usual = prior.some((column) => column.from < firstDayOf(ledger))
-        ? null
-        : prior.map(columnOfTags).map(toAmounts);
+    const usual = prior.some((column) => column.from < firstDayOf(ledger)) ? null : prior.map(build);
+    const usualAmounts = usual?.map(toAmounts) ?? null;
+    const base = shareBaseOf(amounts.at(-1), metric);
     const here = built.at(-1)?.groups ?? new Map<string, Group>();
-    const ranked = [...here.values()].filter((group) => group.id !== UNTAGGED_ID).toSorted(bySize);
-    const top = ranked.slice(0, HEAT_ROWS);
+    const top = rankedAcross(built)
+        .filter((group) => group.id !== UNTAGGED_ID)
+        .slice(0, HEAT_ROWS);
     const named = new Set(top.map((group) => group.id));
-    const rows = top.map((group) => rowOf(ledger, group, amounts, usual));
-    if (ranked.length > HEAT_ROWS) {
-        rows.push(tailRow(ledger, amounts, usual, named));
+    const rows = top.map((group) => rowOf(ledger, group, amounts, usualAmounts, base));
+    if (built.some((column) => foldedFlows(column, named).length > 0)) {
+        rows.push(foldedRow(ledger, built, usual, named, base));
     }
     const untagged = here.get(UNTAGGED_ID);
     if (untagged && amounts.some((column) => (column.map.get(UNTAGGED_ID) ?? 0) !== 0)) {
-        rows.push(rowOf(ledger, untagged, amounts, usual));
+        rows.push(rowOf(ledger, untagged, amounts, usualAmounts, base));
     }
     return {
         columns,
@@ -430,27 +512,54 @@ export function tagHeatOf(
     };
 }
 
+/** The entries carrying any tag in each span, each counted once, for the one-series chart of the tag view. */
+export function taggedTotalsOf(
+    ledger: Ledger,
+    scope: Scope,
+    span: Period,
+    query: Omit<HeatQuery, "dimension">,
+    tags: TagBooks
+): number[] {
+    const { category, metric } = query;
+    return spanColumnsOf(ledger, span, HEAT_COLUMNS).map((column) => {
+        const last = ledger.today < column.to ? ledger.today : column.to;
+        const flows = flowsOf(ledger, scope, metric, column.from, last, category);
+        return sum(ledger, splitByTag(ledger, flows, tags).tagged);
+    });
+}
+
+/** The categories of the entries carrying one tag, for the pivot that opens from a tag row. */
+export function tagCategoryHeatOf(
+    ledger: Ledger,
+    scope: Scope,
+    span: Period,
+    query: Omit<HeatQuery, "dimension"> & { tag: string },
+    tags: TagBooks
+): HeatMatrix {
+    const { category, metric, tag } = query;
+    const keyOf = keyerFor(ledger, "category");
+    return matrixOf(ledger, span, metric, keyOf, (from, to) => {
+        const flows = splitByTag(ledger, flowsOf(ledger, scope, metric, from, to, category), tags);
+        return flows.byTag.get(tag) ?? [];
+    });
+}
+
 export interface Axis {
     cap: number;
-    clipped: boolean;
     ticks: number[];
 }
 
 const STEPS = [1, 2, 5];
 
-/** A y-axis for bars. One bar far above the rest is cut off at the next round figure so the others stay readable. */
+/** A y-axis for bars: the round step and ceiling that cover the tallest one. */
 export function axisFor(totals: readonly number[]): Axis {
-    const sorted = totals.map(Math.abs).toSorted((a, b) => b - a);
-    const [top = 0, second = 0] = sorted;
-    const clipped = second > 0 && top > second * OUTLIER_RATIO;
-    const reach = clipped ? Math.ceil((second * CAP_HEADROOM) / CAP_STEP) * CAP_STEP : top;
-    const cap = reach > 0 ? reach : CAP_STEP;
-    const rough = cap / 2.5;
+    const top = Math.max(...totals.map(Math.abs), 0);
+    const rough = (top > 0 ? top : CAP_STEP) / 2.5;
     const magnitude = 10 ** Math.floor(Math.log10(rough));
     const step = (STEPS.find((each) => each * magnitude >= rough) ?? 10) * magnitude;
-    const reachTick = clipped ? cap : Math.ceil(cap / step) * step;
-    const full = Array.from({ length: Math.floor(reachTick / step + 1e-9) + 1 }, (_, index) => index * step);
-    return { cap: reachTick, clipped, ticks: full };
+    const cap = Math.max(Math.ceil(top / step) * step, step);
+    const ticks = Array.from({ length: Math.floor(cap / step + 1e-9) + 1 }, (_, index) => index * step);
+    return { cap, ticks };
 }
 
 export interface Weekly {

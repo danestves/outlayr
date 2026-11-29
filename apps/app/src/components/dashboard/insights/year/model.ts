@@ -22,7 +22,7 @@ export interface YearMonth {
     spent: number;
 }
 
-export interface YearTableRow {
+interface YearTableRow {
     /** The category's average month, over the months that have data. */
     average: number;
     color: string | null;
@@ -203,7 +203,6 @@ function tableRowOf(
 /** The categories against the months, the biggest named and the rest folded into one row. */
 function tableOf(ledger: Ledger, scope: Scope, keys: readonly string[], months: readonly YearMonth[]): YearTable {
     const byCategory = new Map<string, { color: string; label: string; values: number[] }>();
-    const totals = keys.map(() => 0);
     for (const [index, key] of keys.entries()) {
         for (const category of categorySpend(ledger, periodOf(key, ledger.firstDayOfMonth), scope)) {
             const row = byCategory.get(category.id) ?? {
@@ -213,9 +212,10 @@ function tableOf(ledger: Ledger, scope: Scope, keys: readonly string[], months: 
             };
             row.values[index] = round(ledger, (row.values[index] ?? 0) + category.value);
             byCategory.set(category.id, row);
-            totals[index] = round(ledger, (totals[index] ?? 0) + category.value);
         }
     }
+    // The total row reads the same month spends the chart draws, so the bars, the total and the average agree.
+    const totals = months.map((month) => month.spent);
     const active = months.filter((month) => month.active).length;
     const ranked = [...byCategory].toSorted((a, b) => sumValues(b[1].values) - sumValues(a[1].values));
     const rows = ranked

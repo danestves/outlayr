@@ -2,7 +2,6 @@ import { trailingWidthOf } from "../heat";
 import type { HeatLayout } from "../heat";
 import { FIGURE } from "../parts";
 import { useBox } from "../use-box";
-import type { HeatRow } from "./model";
 
 const UNMEASURED = { height: 0, width: 1024 };
 const HEIGHT = 200;
@@ -12,14 +11,21 @@ const SEGMENT_MIN = 1;
 const SEGMENT_RADIUS = 2;
 const DIM = 0.55;
 
+export interface SpanSeries {
+    color: string | null;
+    id: string;
+    name: string;
+    values: readonly (number | null)[];
+}
+
 interface SpanChartProps {
     /** The span the columns end on, used as the legend's heading. */
     legend: string;
     format: (value: number) => string;
     label: string;
     layout: HeatLayout;
-    /** The rows as the table names them, each with a value in every column. */
-    rows: readonly HeatRow[];
+    /** The series as the table names them, each with a value in every column. */
+    rows: readonly SpanSeries[];
     /** The index of the column being looked at, lit over the ones before it. */
     selected: number;
 }
@@ -31,12 +37,12 @@ interface Stack {
     to: number;
 }
 
-const sumOf = (row: HeatRow, index: number, sign: 1 | -1) => {
+const sumOf = (row: SpanSeries, index: number, sign: 1 | -1) => {
     const value = row.values[index] ?? 0;
     return sign > 0 ? Math.max(value, 0) : Math.min(value, 0);
 };
 
-function stacksOf(rows: readonly HeatRow[], index: number): Stack[] {
+function stacksOf(rows: readonly SpanSeries[], index: number): Stack[] {
     let up = 0;
     let down = 0;
     return rows.flatMap((row) => {

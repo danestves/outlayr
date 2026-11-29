@@ -114,7 +114,10 @@ export function MonthChart({ compact, label, layout, months, netColor, selected 
                             </g>
                         );
                     })}
-                    {points.length === 0 ? null : (
+                    {points.length === 1 ? (
+                        <circle cx={points[0]?.split(" ")[0]} cy={points[0]?.split(" ")[1]} fill={netColor} r={3} />
+                    ) : null}
+                    {points.length > 1 ? (
                         <path
                             d={`M${points.join("L")}`}
                             fill="none"
@@ -123,7 +126,7 @@ export function MonthChart({ compact, label, layout, months, netColor, selected 
                             strokeLinejoin="round"
                             strokeWidth={LINE}
                         />
-                    )}
+                    ) : null}
                 </svg>
             ) : null}
         </div>

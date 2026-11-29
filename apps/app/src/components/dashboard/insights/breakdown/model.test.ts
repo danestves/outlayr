@@ -5,11 +5,11 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../../lib/dashboard-series-ledger";
 import { periodOf } from "../../../../lib/dashboard-series-period";
-import { axisFor, flowsOf, HEAT_ROWS, heatOf, OTHER_ID, splitByTag, weeksOf } from "./model";
+import { axisFor, flowsOf, HEAT_ROWS, heatOf, OTHER_ID, splitByTag, tagHeatOf, UNTAGGED_ID, weeksOf } from "./model";
 
 const NOW = Date.parse("2026-10-20T15:00:00Z");
 
-const entry = (localId: string, iso: string, amount: number, categoryId: string | null = null) =>
+const entry = (localId: string, iso: string, amount: number, categoryId: string | null = null, income = false) =>
     ({
         _creationTime: 0,
         _id: localId,
@@ -21,7 +21,7 @@ const entry = (localId: string, iso: string, amount: number, categoryId: string 
         date: Date.parse(iso),
         day: Date.parse(iso),
         deletedAt: null,
-        income: false,
+        income,
         localId,
         note: "",
         recurringType: 0,
@@ -152,6 +152,111 @@ describe("the heat table's spans", () => {
     });
 });
 
+describe("groups that only lived in an earlier span", () => {
+    const extras = Array.from({ length: 9 }, (_, index) => `e${index + 1}`);
+    const vanished = prepareLedger(
+        books(
+            [
+                entry("rent-09", "2026-09-01T12:00:00Z", 1000, "rent"),
+                entry("rent-10", "2026-10-01T12:00:00Z", 1000, "rent"),
+                entry("food-10", "2026-10-05T12:00:00Z", 500, "food"),
+                ...extras.map((id, index) => entry(`x-${id}`, `2026-09-${String(10 + index)}T12:00:00Z`, 10, id)),
+            ],
+            [category("rent", "Rent"), category("food", "Groceries"), ...extras.map((id) => category(id, id))]
+        ),
+        NOW
+    );
+
+    it("still reach Other, so every earlier column adds up to its total", () => {
+        const matrix = heatOf(vanished, { accounts: [] }, periodOf("2026-10", 1), {
+            category: null,
+            dimension: "category",
+            metric: "spent",
+        });
+        const sums = matrix.columns.map((_, index) =>
+            matrix.rows.reduce((all, row) => all + (row.values[index] ?? 0), 0)
+        );
+        const other = matrix.rows.find((row) => row.id === OTHER_ID);
+
+        expect(sums).toEqual(matrix.totals);
+        expect(other?.values.at(-2)).toBe(30);
+    });
+});
+
+describe("a net metric's share", () => {
+    const mixed = prepareLedger(
+        books(
+            [
+                entry("salary-10", "2026-10-01T12:00:00Z", 1000, "salary", true),
+                entry("rent-10", "2026-10-02T12:00:00Z", 900, "rent"),
+            ],
+            [category("salary", "Salary"), category("rent", "Rent")]
+        ),
+        NOW
+    );
+
+    it("divides by the sizes that make up the net, not by the net itself", () => {
+        const matrix = heatOf(mixed, { accounts: [] }, periodOf("2026-10", 1), {
+            category: null,
+            dimension: "category",
+            metric: "net",
+        });
+        const salary = matrix.rows.find((row) => row.id === "salary");
+        const rent = matrix.rows.find((row) => row.id === "rent");
+
+        expect(matrix.totals.at(-1)).toBe(100);
+        expect([salary?.values.at(-1), rent?.values.at(-1)]).toEqual([1000, -900]);
+        expect(salary?.share).toBeCloseTo(1000 / 1900, 5);
+        expect(rent?.share).toBeCloseTo(900 / 1900, 5);
+    });
+});
+
+describe("tags folded into Other", () => {
+    const ids = Array.from({ length: 10 }, (_, index) => `t${String(index + 1).padStart(2, "0")}`);
+    const tagged = prepareLedger(
+        books(
+            [
+                ...ids
+                    .slice(0, 8)
+                    .map((id, index) => entry(`tx-${id}`, `2026-10-0${index + 1}T12:00:00Z`, 100, "misc")),
+                entry("tx-both", "2026-10-09T12:00:00Z", 40, "misc"),
+                entry("tx-one", "2026-10-10T12:00:00Z", 20, "misc"),
+                entry("tx-loose", "2026-10-11T12:00:00Z", 500, "misc"),
+            ],
+            [category("misc", "Misc")]
+        ),
+        NOW
+    );
+    const tagBooks = {
+        links: [
+            ...ids.slice(0, 8).map((id) => ({ deletedAt: null, tagId: id, transactionId: `tx-${id}` })),
+            { deletedAt: null, tagId: "t09", transactionId: "tx-both" },
+            { deletedAt: null, tagId: "t10", transactionId: "tx-both" },
+            { deletedAt: null, tagId: "t09", transactionId: "tx-one" },
+        ],
+        tags: ids.map((id, sortOrder) => ({ color: null, deletedAt: null, localId: id, name: id, sortOrder })),
+    };
+
+    it("counts an entry with two folded tags once and leaves untagged out of it", () => {
+        const matrix = tagHeatOf(
+            tagged,
+            { accounts: [] },
+            periodOf("2026-10", 1),
+            {
+                category: null,
+                metric: "spent",
+            },
+            tagBooks
+        );
+        const other = matrix.rows.filter((row) => row.id === OTHER_ID);
+        const untagged = matrix.rows.find((row) => row.id === UNTAGGED_ID);
+
+        expect(other).toHaveLength(1);
+        expect(other[0]?.values.at(-1)).toBe(60);
+        expect(untagged?.values.at(-1)).toBe(500);
+    });
+});
+
 describe("tagged spending", () => {
     it("counts an entry with two tags once as tagged and in both tags, and leaves out a tag taken off it", () => {
         const flows = flowsOf(ledger, { accounts: [] }, "spent", "2026-09-01", "2026-10-20", null);
@@ -173,19 +278,11 @@ describe("tagged spending", () => {
 });
 
 describe("axisFor", () => {
-    it("cuts off one bar far above the rest so the others stay readable", () => {
-        const axis = axisFor([1850, 40, 90, 120, 60]);
-
-        expect(axis.clipped).toBe(true);
-        expect(axis.cap).toBeLessThan(200);
-        expect(axis.cap).toBeGreaterThan(120);
-    });
-
-    it("reaches the tallest bar when none stands out", () => {
+    it("covers the tallest bar with round steps that end at the ceiling", () => {
         const axis = axisFor([40, 90, 120, 60]);
 
-        expect(axis.clipped).toBe(false);
         expect(axis.cap).toBeGreaterThanOrEqual(120);
+        expect(axis.ticks.at(-1)).toBe(axis.cap);
     });
 });
 

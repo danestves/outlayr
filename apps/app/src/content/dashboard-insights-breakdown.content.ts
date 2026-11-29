@@ -61,6 +61,17 @@ const dashboardInsightsBreakdown = {
             }),
         },
         cards: {
+            clearTag: t({
+                en: "Clear tag",
+                de: "Tag entfernen",
+                es: "Quitar etiqueta",
+                fr: "Retirer l'étiquette",
+                pt: "Remover etiqueta",
+                it: "Rimuovi il tag",
+                nl: "Tag wissen",
+                ja: "タグを解除",
+                ko: "태그 해제",
+            }),
             clearCategory: t({
                 en: "Clear category",
                 de: "Kategorie zurücksetzen",
@@ -133,6 +144,17 @@ const dashboardInsightsBreakdown = {
                     ko: "년",
                 }),
             },
+            tagged: t({
+                en: "Tagged",
+                de: "Mit Tag",
+                es: "Etiquetado",
+                fr: "Étiqueté",
+                pt: "Com etiqueta",
+                it: "Con tag",
+                nl: "Getagd",
+                ja: "タグ付き",
+                ko: "태그 있음",
+            }),
             title: insert(
                 t({
                     en: "{{metric}} by {{kind}}",
