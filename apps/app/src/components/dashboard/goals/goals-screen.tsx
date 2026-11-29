@@ -157,6 +157,7 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
     const { ledger } = useDashboard();
     const format = useGoalMoney();
     const short = useMonthShort();
+    const monthYear = useMonthYear();
     const top = Math.max(needed, ...months.map((month) => month.added), 1);
     const item = "text-muted-foreground text-app-label flex items-center gap-1.5 whitespace-nowrap";
     return (
@@ -187,12 +188,16 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
                     {months.map((month) => (
                         <span className="flex h-full min-w-0 flex-1 items-end" key={month.month}>
                             <i
+                                aria-hidden
                                 className={`block w-full rounded-t-xs ${month.added >= needed ? "bg-app-income" : "bg-app-spend"} ${month.current ? "" : "opacity-60"}`}
                                 style={{
                                     height: `${Math.max((month.added / top) * PERCENT, month.added > 0 ? 2 : 0)}%`,
                                 }}
                                 title={format(month.added, ledger.currency)}
                             />
+                            <span className="sr-only">
+                                {monthYear(`${month.month}-15`)}: {format(month.added, ledger.currency)}
+                            </span>
                         </span>
                     ))}
                     {needed > 0 ? (
@@ -510,6 +515,10 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
         const next = rows[(index + by + rows.length) % rows.length];
         if (next === undefined) {
             return;
+        }
+        // Leaving a reached goal opened by link would otherwise hide its group and drop it from the steps.
+        if (selected?.progress.reached) {
+            setExpanded(true);
         }
         setStep({ dir: by === 1 ? "next" : "prev", id: next.id });
         setSearch({ goal: next.id }, { replace: true });

@@ -39,6 +39,7 @@ import {
     goalViews,
     monthOf,
     monthlyAdded,
+    neededPerMonth,
     projectedFinish,
     standingOf,
 } from "./model";
@@ -256,7 +257,7 @@ function Kpis({ detail }: { detail: Detail }) {
             <KpiCell
                 color={MUTED}
                 label={copy.detail.perMonth}
-                value={format(pace?.perMonth ?? view.progress.remaining, ledger.currency)}
+                value={format(neededPerMonth(ledger, view) ?? view.progress.remaining, ledger.currency)}
             >
                 {note(copy.detail.toMakeDate)}
             </KpiCell>
