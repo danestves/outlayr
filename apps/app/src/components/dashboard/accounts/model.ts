@@ -9,6 +9,9 @@ import { accountBalances } from "@outlayr/money/ledger-view";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { convertUsdSum, valueDatedRowsIn } from "@outlayr/money/valuation";
+import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 
 import { deletedAccount } from "../../../lib/account-writes";
 import { endOfDay, openAccounts, startOfDay } from "../../../lib/dashboard-series-ledger";
@@ -35,6 +38,40 @@ export interface AccountRow {
     statementDay: number | null;
     /** The balance in the main currency. */
     value: number;
+}
+
+const Tab = Schema.Literals(["all", "archived", "cards", "cash"]);
+
+export type AccountsTab = typeof Tab.Type;
+
+const Param = Schema.UndefinedOr(Schema.String).pipe(
+    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
+);
+
+const Search = Schema.Struct({
+    account: Schema.optional(Param),
+    tab: Schema.optional(
+        Schema.UndefinedOr(Tab).pipe(Schema.catchDecoding(() => Effect.succeed(Option.some(undefined))))
+    ),
+});
+
+/** `?tab=&account=`: Back restores both together, and anything malformed falls back to the first row. */
+export const accountsSearch = Schema.toStandardSchemaV1(Search);
+
+export type AccountsSearch = typeof Search.Type;
+
+export type WorthPoint = ReturnType<typeof worthSeries>[number];
+
+export interface AccountsModel {
+    archived: ArchivedRow[];
+    assets: AccountRow[];
+    before: WorthPoint | undefined;
+    cards: AccountRow[];
+    changes: ReadonlyMap<string, number>;
+    multi: boolean;
+    now: WorthPoint | undefined;
+    recent: ReadonlyMap<string, number[]>;
+    rows: AccountRow[];
 }
 
 /** `accountBalances` keeps open accounts in `sortOrder` and one row each, so the two line up by index. */
@@ -287,6 +324,36 @@ export function statementCycle(statementDay: number, paymentDay: number, today: 
         closedOn,
         dueOn: sameMonth > closedOn ? sameMonth : onDay(closeYear, closeMonth + 1, paymentDay),
         nextCloseOn: onDay(closeYear, closeMonth + 1, statementDay),
+    };
+}
+
+export interface OpenCycle {
+    /** The close that opened the cycle being spent now. */
+    closedOn: string;
+    closesOn: string;
+    dueOn: string;
+    /** Where today sits between the open and the next close, 0 to 1. */
+    progress: number;
+    /** Where the next close sits between the open and the payment due, 0 to 1. */
+    closeAt: number;
+    /** Days to the payment this cycle will ask for, negative once it is late. */
+    dueInDays: number;
+}
+
+/** The cycle in flight: opened at the last close, closes next, paid after that. */
+export function openCycle(statementDay: number, paymentDay: number, today: string): OpenCycle {
+    const { closedOn, nextCloseOn } = statementCycle(statementDay, paymentDay, today);
+    // Reading the day after the next close names the payment that close will ask for.
+    const { dueOn } = statementCycle(statementDay, paymentDay, addDays(nextCloseOn, 1));
+    const cycleDays = Math.max(1, daysBetween(closedOn, nextCloseOn));
+    const spanDays = Math.max(cycleDays, daysBetween(closedOn, dueOn));
+    return {
+        closedOn,
+        closesOn: nextCloseOn,
+        dueOn,
+        progress: Math.min(1, Math.max(0, daysBetween(closedOn, today) / cycleDays)),
+        closeAt: cycleDays / spanDays,
+        dueInDays: daysBetween(today, dueOn),
     };
 }
 

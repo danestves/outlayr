@@ -41,12 +41,15 @@ const STEPS = 3;
 /** One series over time: a tinted band with axes, as the accounts mocks draw it. */
 export function WorthChart({
     aspectRatio,
+    checked,
     currency,
     data,
     label,
     range,
 }: {
     aspectRatio: number;
+    /** A dashed rule on the row the account was last checked, when that row is in range. */
+    checked?: { index: number; label: string } | null;
     /** Defaults to the main currency. */
     currency?: string;
     data: readonly WorthDatum[];
@@ -92,6 +95,9 @@ export function WorthChart({
                 <Plot.Area color={`url(#${FILL})`} dataKey="value" opacity={1} />
                 <Plot.Line color={TINT} dataKey="value" strokeWidth={1.75} />
                 <Plot.Dots color={TINT} dataKey="end" ringWidth={0} size={3.5} />
+                {checked && checked.index >= 0 ? (
+                    <Plot.Rule dashed label={checked.label} labelPlacement="start" x={checked.index} />
+                ) : null}
                 <Plot.XAxis
                     className="text-app-micro font-mono tabular-nums"
                     format={(datum) => (monthly ? month(String(datum.day)) : date.day(String(datum.day)))}

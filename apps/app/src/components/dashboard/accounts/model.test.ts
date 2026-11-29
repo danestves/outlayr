@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
-import { accountEntries, billedApart, cardStatement, checkedAge, statementCycle } from "./model";
+import { accountEntries, billedApart, cardStatement, checkedAge, openCycle, statementCycle } from "./model";
 
 describe("account entries", () => {
     const at = Date.parse("2026-11-05T14:00:00Z");
@@ -100,6 +100,44 @@ describe("statement cycle", () => {
             closedOn: "2025-12-10",
             dueOn: "2026-01-05",
             nextCloseOn: "2026-01-10",
+        });
+    });
+});
+
+describe("open cycle", () => {
+    it("reads the cycle in flight and the payment its close asks for", () => {
+        const cycle = openCycle(1, 25, "2026-10-31");
+        expect(cycle).toStrictEqual({
+            closedOn: "2026-10-01",
+            closesOn: "2026-11-01",
+            dueOn: "2026-11-25",
+            progress: 30 / 31,
+            closeAt: 31 / 55,
+            dueInDays: 25,
+        });
+    });
+
+    it("holds the bar still on a month that ends early", () => {
+        const cycle = openCycle(31, 25, "2026-02-15");
+        expect(cycle).toStrictEqual({
+            closedOn: "2026-01-31",
+            closesOn: "2026-02-28",
+            dueOn: "2026-03-25",
+            progress: 15 / 28,
+            closeAt: 28 / 53,
+            dueInDays: 38,
+        });
+    });
+
+    it("moves the payment into the next month when the short month passes it", () => {
+        const cycle = openCycle(31, 5, "2026-02-10");
+        expect(cycle).toStrictEqual({
+            closedOn: "2026-01-31",
+            closesOn: "2026-02-28",
+            dueOn: "2026-03-05",
+            progress: 10 / 28,
+            closeAt: 28 / 33,
+            dueInDays: 23,
         });
     });
 });
