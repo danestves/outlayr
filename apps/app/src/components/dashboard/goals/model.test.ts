@@ -189,6 +189,24 @@ describe("projection", () => {
         });
     });
 
+    it("has no projection until a month of history has completed", () => {
+        const fresh = views(
+            [
+                goal("fresh", {
+                    dateCreated: Date.parse("2026-11-02T12:00:00Z"),
+                    targetAmount: 12_000,
+                    targetAmountUsd: 12_000,
+                    targetDate: Date.parse("2027-11-02T12:00:00Z"),
+                }),
+            ],
+            [deposit("pay", "2026-11-05T12:00:00Z", 300)]
+        );
+        const [view] = fresh.views;
+        expect(view && projectedFinish(fresh.ledger, view)).toBeNull();
+        const plan = view && pacePlan(fresh.ledger, view);
+        expect(plan?.scenarios[0]).toMatchObject({ finishDay: null, kind: "current" });
+    });
+
     it("has no projection instead of throwing when the pace would land past the Date range", () => {
         const slow = views(
             [goal("house", { targetAmount: 100_000, targetAmountUsd: 100_000 })],
@@ -241,10 +259,19 @@ describe("pace plan", () => {
         expect(plan?.scenarios.map(({ amount, finishDay }) => ({ amount, finishDay }))).toStrictEqual([
             { amount: 450, finishDay: "2028-02-08" },
             { amount: 590.91, finishDay: "2027-10-08" },
-            { amount: 600, finishDay: "2027-10-08" },
             { amount: 800, finishDay: "2027-08-08" },
             { amount: 1000, finishDay: "2027-06-08" },
+            { amount: 1200, finishDay: "2027-05-08" },
         ]);
+    });
+
+    it("skips a step that lands on the month the row above already finishes", () => {
+        const [view] = booked.views;
+        const plan = view && pacePlan(booked.ledger, view);
+        const days = (plan?.scenarios ?? []).map((scenario) => scenario.finishDay);
+        expect(days.every((day) => day !== null)).toBe(true);
+        expect(new Set(days).size).toBe(days.length);
+        expect(plan?.scenarios.filter((scenario) => scenario.kind === "step")).toHaveLength(3);
     });
 
     it("finishes every scenario that covers the needed amount on or before the target", () => {

@@ -23,13 +23,12 @@ import { GoalChartPlot } from "./chart";
 import { useGoalFlows } from "./flow-context";
 import {
     addMonths,
-    averageAdded,
     contributions,
     goalChart,
     monthOf,
     monthlyAdded,
     pacePlan,
-    projectedDay,
+    projectedFinish,
     standingOf,
 } from "./model";
 import type { Contribution, GoalChart, GoalsSummary, GoalView, MonthAdded, PacePlan } from "./model";
@@ -576,7 +575,7 @@ function usePanelDetail(view: GoalView | null) {
             return null;
         }
         const added = monthlyAdded(ledger, view);
-        const chart = view.comparable ? goalChart(ledger, view, projectedDay(ledger, view, averageAdded(added))) : null;
+        const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
         return { added, chart, plan: pacePlan(ledger, view), rows: contributions(ledger, view) };
     }, [ledger, view]);
 }

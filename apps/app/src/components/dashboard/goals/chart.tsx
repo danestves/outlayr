@@ -44,11 +44,14 @@ function PointLabel({ index, value }: { index: number; value: number }) {
     const format = useGoalMoney();
     const { ledger } = useDashboard();
     const x = xOf(index, data.length, plot);
+    const y = yOf(value, plot, domainMin, domainMax);
+    // Sits beside the point rather than over it, and below when near the top, so nearby labels keep their space.
     const nearEnd = x > plot.left + plot.width - 72;
+    const nearTop = y < plot.top + 22;
     return (
         <span
-            className={`dash-figure text-foreground text-app-caption absolute font-semibold whitespace-nowrap ${nearEnd ? "-translate-x-full" : "-translate-x-1/2"}`}
-            style={{ left: nearEnd ? x - 8 : x, top: yOf(value, plot, domainMin, domainMax) - 24 }}
+            className={`dash-figure text-foreground text-app-caption absolute font-semibold whitespace-nowrap ${nearEnd ? "-translate-x-full" : ""} ${nearTop ? "" : "-translate-y-full"}`}
+            style={{ left: nearEnd ? x - 6 : x + 6, top: nearTop ? y + 6 : y - 6 }}
         >
             {format(value, ledger.currency)}
         </span>

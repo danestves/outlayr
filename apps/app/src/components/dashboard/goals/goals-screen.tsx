@@ -135,11 +135,11 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
     const item = "text-muted-foreground text-app-label flex items-center gap-1.5 whitespace-nowrap";
     return (
         <Frame className="mt-4 min-w-0">
-            <Frame.Header>
-                <Frame.Title as="h2" className="whitespace-nowrap">
+            <Frame.Header className="max-sm:grid-cols-[minmax(0,1fr)]!">
+                <Frame.Title as="h2" className="min-w-0">
                     {copy.monthly.all}
                 </Frame.Title>
-                <Frame.Action className="row-span-1 self-center justify-self-end">
+                <Frame.Action className="row-span-1 self-center justify-self-end max-sm:col-start-1 max-sm:row-start-2 max-sm:mt-2 max-sm:justify-self-start">
                     <span className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
                         <span className={item}>
                             <i aria-hidden className="bg-app-income block size-2 rounded-xs" />
@@ -215,7 +215,7 @@ function ReachedGroup({
         : null;
     return (
         <Table.Row aria-selected={selected} className="bg-muted/40 hover:bg-muted/40">
-            <Table.Cell colSpan={6}>
+            <Table.Cell colSpan={5}>
                 <button
                     aria-expanded={expanded}
                     className="text-app-label flex w-full min-w-0 items-center gap-2 text-start font-medium"
@@ -271,20 +271,29 @@ function GoalRow({
                     </span>
                 </button>
             </Table.Cell>
-            <Table.Cell>
+            <Table.Cell className="w-44 @min-[50rem]:w-52">
                 <span className="flex items-center gap-2.5">
-                    <GoalBar className="w-32" even={even} reached={reached} value={view.progress.fraction} />
+                    <GoalBar
+                        className="w-24 @min-[50rem]:w-32"
+                        even={even}
+                        reached={reached}
+                        value={view.progress.fraction}
+                    />
                     <span className="dash-figure text-muted-foreground text-app-label w-9 text-end">
                         {percentOf(view)}%
                     </span>
                 </span>
             </Table.Cell>
-            <Table.Cell className={FIGURE}>{format(view.saved, view.savedCurrency)}</Table.Cell>
-            <Table.Cell className={`${FIGURE} text-muted-foreground`}>
-                {format(view.target, view.targetCurrency)}
+            <Table.Cell className={`${FIGURE} w-32 whitespace-nowrap`}>
+                {format(view.saved, view.savedCurrency)}
+                <small className="text-muted-foreground text-app-caption block font-normal">
+                    {copy.detail.ofTarget({ amount: format(view.target, view.targetCurrency) })}
+                </small>
             </Table.Cell>
-            <Table.Cell>{reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}</Table.Cell>
-            <Table.Cell className="text-end">
+            <Table.Cell className="w-40">
+                {reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}
+            </Table.Cell>
+            <Table.Cell className="w-28 text-end">
                 <span className="flex items-center justify-end gap-2">
                     <span className="text-muted-foreground text-app-caption whitespace-nowrap">
                         {view.targetDay ? monthYear(view.targetDay) : copy.panel.noDate}
@@ -336,19 +345,27 @@ function GoalsTable({
         copy.columns.goal,
         copy.columns.progress,
         copy.columns.saved,
-        copy.columns.target,
         copy.columns.standing,
         copy.columns.due,
     ];
-    const allMain = active.every(
-        (view) => view.savedCurrency === ledger.currency && view.targetCurrency === ledger.currency
-    );
-    const saved = allMain ? active.reduce((sum, view) => sum + view.saved, 0) : null;
-    const target = allMain ? active.reduce((sum, view) => sum + view.target, 0) : null;
+    const saved = active.every((view) => view.savedCurrency === ledger.currency)
+        ? [...new Map(active.map((view) => [view.account.id, view.saved])).values()].reduce(
+              (sum, value) => sum + value,
+              0
+          )
+        : null;
+    const target = active.every((view) => view.targetCurrency === ledger.currency)
+        ? active.reduce((sum, view) => sum + view.target, 0)
+        : null;
     return (
         <Frame className="mt-4 mb-5 min-w-0 flex-1">
             <Frame.Panel className="flex-1 p-0">
-                <div className="@container flex min-w-0 flex-col" data-goals-list tabIndex={-1} {...rowsEnter}>
+                <div
+                    className="@container flex min-w-0 flex-col [&_table]:table-fixed [&_th:nth-child(2)]:w-44 @min-[50rem]:[&_th:nth-child(2)]:w-52 [&_th:nth-child(3)]:w-32 [&_th:nth-child(4)]:w-40 [&_th:nth-child(5)]:w-28 @max-[43rem]:[&_tr>*:nth-child(2)]:hidden"
+                    data-goals-list
+                    tabIndex={-1}
+                    {...rowsEnter}
+                >
                     <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[3, 4]}>
                         {active.map((view) => (
                             <GoalRow
@@ -381,13 +398,15 @@ function GoalsTable({
                     </DataTable>
                 </div>
             </Frame.Panel>
-            {saved === null || target === null || active.length === 0 ? null : (
+            {active.length === 0 ? null : (
                 <Frame.Footer className="flex flex-wrap items-center gap-2">
                     <span className="text-muted-foreground text-app-label">{copy.sections.active}</span>
                     <span className="ms-auto flex items-center gap-4">
-                        <span className="dash-figure text-app-label font-medium">{format(saved, ledger.currency)}</span>
+                        <span className="dash-figure text-app-label font-medium">
+                            {saved === null ? "–" : format(saved, ledger.currency)}
+                        </span>
                         <span className="dash-figure text-muted-foreground text-app-label">
-                            {format(target, ledger.currency)}
+                            {target === null ? "–" : format(target, ledger.currency)}
                         </span>
                     </span>
                 </Frame.Footer>

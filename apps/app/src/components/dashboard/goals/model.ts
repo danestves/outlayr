@@ -31,6 +31,7 @@ export const MONTH_BARS = 12;
 const RISK_UNDATED = 4;
 const SCENARIO_DIVISOR = 3;
 const SCENARIO_STEPS = 3;
+const SCENARIO_TRIES = 6;
 const STEP_FACTORS = [1, 2, 5, 10] as const;
 
 const dayOf = (ledger: Pick<Ledger, "offsetAt">, at: number) => isoDay(at, ledger.offsetAt(at));
@@ -247,6 +248,9 @@ export function averageAdded(months: readonly MonthAdded[]) {
     return pool.length === 0 ? 0 : pool.reduce((sum, month) => sum + month.added, 0) / pool.length;
 }
 
+// The current month is still filling up, so its partial total cannot say where the goal lands.
+const hasCompletedMonth = (months: readonly MonthAdded[]) => months.some((month) => !month.current);
+
 export interface Contribution {
     added: number;
     balance: number;
@@ -326,7 +330,11 @@ export interface Projection {
 
 /** Where the goal lands at the average it has added, and how many months past its date that is. */
 export function projectedFinish(ledger: Ledger, view: GoalView): Projection | null {
-    const day = projectedDay(ledger, view, averageAdded(monthlyAdded(ledger, view)));
+    const months = monthlyAdded(ledger, view);
+    if (!hasCompletedMonth(months)) {
+        return null;
+    }
+    const day = projectedDay(ledger, view, averageAdded(months));
     return day === null ? null : { day, lateMonths: monthsLate(view.targetDay, day) };
 }
 
@@ -365,9 +373,10 @@ export function pacePlan(ledger: Ledger, view: GoalView): PacePlan | null {
     ) {
         return null;
     }
-    const raw = averageAdded(monthlyAdded(ledger, view));
+    const months = monthlyAdded(ledger, view);
+    const raw = averageAdded(months);
     const average = inMain(ledger, raw, view.account.currency).value;
-    const currentDay = projectedDay(ledger, view, raw);
+    const currentDay = hasCompletedMonth(months) ? projectedDay(ledger, view, raw) : null;
     const { targetDay } = view;
     const monthsLeft = Math.min(pace.monthsLeft, wholeMonthsBefore(ledger.today, targetDay));
     if (monthsLeft < 1) {
@@ -386,12 +395,19 @@ export function pacePlan(ledger: Ledger, view: GoalView): PacePlan | null {
     ];
     const step = niceStep(needed / SCENARIO_DIVISOR);
     let amount = Math.ceil(needed / step) * step;
-    for (let index = 0; index < SCENARIO_STEPS; index += 1) {
+    let lastDay = neededDay;
+    let found = 0;
+    for (let tries = 0; tries < SCENARIO_TRIES && found < SCENARIO_STEPS; tries += 1) {
         if (amount <= needed) {
             amount += step;
         }
         const finishDay = finishFor(ledger, view, amount);
-        scenarios.push({ amount, finishDay, kind: "step", monthsLate: monthsLate(targetDay, finishDay) });
+        // Rounding the step can land beside the row above; a repeated month adds nothing to compare.
+        if (finishDay === null || finishDay !== lastDay) {
+            scenarios.push({ amount, finishDay, kind: "step", monthsLate: monthsLate(targetDay, finishDay) });
+            lastDay = finishDay;
+            found += 1;
+        }
         amount += step;
     }
     return {

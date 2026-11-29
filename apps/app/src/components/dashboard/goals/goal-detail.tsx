@@ -39,7 +39,7 @@ import {
     goalViews,
     monthOf,
     monthlyAdded,
-    projectedDay,
+    projectedFinish,
     standingOf,
 } from "./model";
 import type { GoalChart, GoalView, MonthAdded } from "./model";
@@ -66,7 +66,7 @@ function useDetail(goalId: string): Detail | null {
             return null;
         }
         const added = monthlyAdded(ledger, view);
-        const chart = view.comparable ? goalChart(ledger, view, projectedDay(ledger, view, averageAdded(added))) : null;
+        const chart = view.comparable ? goalChart(ledger, view, projectedFinish(ledger, view)?.day ?? null) : null;
         return { added, chart, view };
     }, [goalId, ledger, overview]);
 }
