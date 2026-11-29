@@ -415,9 +415,9 @@ function LeftChartRow({
     let up = 1;
     let down = 1;
     for (const month of months) {
-        if (month.left > 0) {
+        if (month.left > HALF) {
             up = Math.max(up, month.left);
-        } else {
+        } else if (month.left < -HALF) {
             down = Math.max(down, -month.left);
         }
     }
@@ -440,7 +440,7 @@ function LeftChartRow({
                 const fill = barFill(zero, short);
                 const peak = short ? down : up;
                 const reach = short ? DEFICIT_REACH : BAR_REACH;
-                const height = Math.max((Math.abs(month.left) / peak) * reach, MIN_BAR);
+                const height = zero ? MIN_BAR : Math.max((Math.abs(month.left) / peak) * reach, MIN_BAR);
                 const top = short ? ZERO_LINE : ZERO_LINE - height;
                 const full = whole(month.left);
                 const label = full.length > CHART_LABEL_LIMIT ? compact(month.left) : full;
@@ -481,7 +481,7 @@ function LeftChartRow({
                                 />
                             </div>
                             <span
-                                className="dash-figure text-app-micro absolute inset-x-0 truncate text-center"
+                                className="dash-figure text-app-micro absolute -inset-x-2 text-center whitespace-nowrap"
                                 style={{ color: barInk(short), top: textTop }}
                             >
                                 {label}
