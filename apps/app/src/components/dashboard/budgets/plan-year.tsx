@@ -18,9 +18,8 @@ import { AccountsBar } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useWholeMoney } from "@/components/dashboard/home/format";
-import { heatColumnWidth, trailingWidthOf } from "@/components/dashboard/insights/heat";
+import { heatColumnWidth } from "@/components/dashboard/insights/heat";
 import type { HeatLayout } from "@/components/dashboard/insights/heat";
-import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { periodKindOf } from "@/lib/dashboard-series-period";
 import { viewTransition } from "@/lib/motion";
@@ -28,20 +27,19 @@ import { cn } from "@/lib/utils";
 
 import { BudgetFlowsProvider } from "./budget-flows";
 import { useBudgetFlows } from "./flow-context";
-import { BADGE, Stepper } from "./parts";
+import { BADGE, Stepper, useMoney } from "./parts";
 import { cellValueOf, isEmptyValue, shadeOf, shadeTint } from "./plan-heat";
+import type { Shade } from "./plan-heat";
 import { periodKeyOfMonth, useYearPlan } from "./plan-model";
 import type { PlanCategoryMeta, PlanGoalMeta, YearPlan } from "./plan-model";
 import { usePlanMonths, usePlanName } from "./plan-parts";
 
 const MONTHS = 12;
-const CHART_UNMEASURED = { height: 0, width: 1120 };
 const CHART_HEIGHT = 136;
 const ZERO_LINE = 102;
 const BAR_REACH = 76;
-const DEFICIT_REACH = 22;
+const DEFICIT_REACH = 18;
 const MIN_BAR = 3;
-const COLUMN_GAP = 18;
 const HALF = 0.5;
 
 const LAYOUT: HeatLayout = { first: 208, minWidth: 1120, trailing: [96] };
@@ -56,6 +54,8 @@ const NUM = "dash-figure text-app-label whitespace-nowrap text-right";
 const TRAILING = "pe-2";
 const CURRENT_EDGE = "border-x border-app-tint/30";
 const DASH = "-";
+/** A tint alone is not a status cue, so an over-plan cell also carries a spend-toned underline. */
+const OVER_CUE = "inset 0 -2px 0 var(--color-app-spend)";
 
 function subscribeNarrow(onChange: () => void) {
     const query = window.matchMedia(NARROW);
@@ -233,7 +233,27 @@ function limitOf(plan: YearPlan, categoryId: string): number {
 
 interface CellStyle {
     background?: string;
+    shade?: Shade | null;
     tone?: string;
+}
+
+interface MoneyTextProps {
+    money: (value: number) => string;
+    over: boolean;
+    overLabel: string;
+    under: boolean;
+    underLabel: string;
+    value: number | null;
+}
+
+function MoneyText({ money, over, overLabel, under, underLabel, value }: MoneyTextProps) {
+    return (
+        <>
+            {isEmptyValue(value) ? DASH : money(value)}
+            {over ? <span className="sr-only">{overLabel}</span> : null}
+            {under ? <span className="sr-only">{underLabel}</span> : null}
+        </>
+    );
 }
 
 interface SectionRowProps {
@@ -250,6 +270,7 @@ interface SectionRowProps {
 }
 
 function SectionRow({ cell, current, faded, id, label, money, onToggle, open, total, values }: SectionRowProps) {
+    const { grid } = useIntlayer("dashboard-budgets-plan");
     return (
         <tr className="border-border bg-card border-t font-semibold">
             <th className={cn(CELL, PINNED, "text-left")} scope="rowgroup">
@@ -277,6 +298,7 @@ function SectionRow({ cell, current, faded, id, label, money, onToggle, open, to
             </th>
             {values.map((value, index) => {
                 const style = cell?.(index);
+                const over = style?.shade?.tone === "over";
                 return (
                     <td
                         className={cn(
@@ -287,13 +309,22 @@ function SectionRow({ cell, current, faded, id, label, money, onToggle, open, to
                             isEmptyValue(value) && "text-muted-foreground/60"
                         )}
                         key={index}
-                        style={{ background: style?.background }}
+                        style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
                     >
-                        {isEmptyValue(value) ? DASH : money(value)}
+                        <MoneyText
+                            money={money}
+                            over={over}
+                            overLabel={grid.overPlan.value}
+                            under={style?.shade?.tone === "under"}
+                            underLabel={grid.underPlan.value}
+                            value={value}
+                        />
                     </td>
                 );
             })}
-            <td className={cn(NUM, TRAILING)}>{money(total)}</td>
+            <td className={cn(NUM, TRAILING, isEmptyValue(total) && "text-muted-foreground/60")}>
+                {isEmptyValue(total) ? DASH : money(total)}
+            </td>
         </tr>
     );
 }
@@ -311,6 +342,7 @@ interface GridRowProps {
 }
 
 function GridRow({ cell, color, current, faded, label, limit, money, total, values }: GridRowProps) {
+    const { grid } = useIntlayer("dashboard-budgets-plan");
     return (
         <tr className="border-border border-t">
             <th className={cn(CELL, PINNED, "text-left font-medium")} scope="row">
@@ -330,6 +362,7 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
             </th>
             {values.map((value, index) => {
                 const style = cell?.(index);
+                const over = style?.shade?.tone === "over";
                 return (
                     <td
                         className={cn(
@@ -337,118 +370,103 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
                             faded?.[index] && "text-muted-foreground",
                             index === current && CURRENT_EDGE,
                             style?.tone,
+                            over && "font-semibold",
                             isEmptyValue(value) && "text-muted-foreground/60"
                         )}
                         key={index}
-                        style={{ background: style?.background }}
+                        style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
                     >
-                        {isEmptyValue(value) ? DASH : money(value)}
+                        <MoneyText
+                            money={money}
+                            over={over}
+                            overLabel={grid.overPlan.value}
+                            under={style?.shade?.tone === "under"}
+                            underLabel={grid.underPlan.value}
+                            value={value}
+                        />
                     </td>
                 );
             })}
-            <td className={cn(NUM, TRAILING)}>{money(total)}</td>
+            <td className={cn(NUM, TRAILING, isEmptyValue(total) && "text-muted-foreground/60")}>
+                {isEmptyValue(total) ? DASH : money(total)}
+            </td>
         </tr>
     );
 }
 
-/** The zero line and one growing bar a month, laid over the month columns of the grid below. */
-function LeftChart({ layout, projection }: { layout: HeatLayout; projection: YearProjection }) {
-    const [ref, { width }] = useBox<HTMLDivElement>(CHART_UNMEASURED);
-    const { ledger } = useDashboard();
-    const { whole } = useWholeMoney(ledger.currency);
+/** The zero line and one growing bar a month, laid in the table's own columns so both agree on where a month starts. */
+function LeftChartRow({ projection, whole }: { projection: YearProjection; whole: (value: number) => string }) {
     const copy = useIntlayer("dashboard-budgets-plan");
     const names = usePlanMonths();
     const { months } = projection;
-    const gutter = layout.first;
-    const plot = Math.max(width - gutter - trailingWidthOf(layout), 0);
-    const slot = plot / MONTHS;
-    const bar = Math.min(Math.max(slot - COLUMN_GAP, 8), 26);
-    const peak = Math.max(1, ...months.map((month) => month.left));
-    const scale = BAR_REACH / peak;
-    const deepest = Math.max(1, ...months.map((month) => -month.left));
-    const deficitScale = Math.min(scale, DEFICIT_REACH / deepest);
+    const peak = Math.max(1, ...months.map((month) => Math.abs(month.left)));
     return (
-        <div className="relative w-full" ref={ref} style={{ height: CHART_HEIGHT }}>
-            {width > 0 ? (
-                <>
-                    <svg
-                        aria-label={copy.grid.chartLabel({ year: projection.year }).value}
-                        className="absolute top-0 left-0 block overflow-visible"
-                        height={CHART_HEIGHT}
-                        role="img"
-                        width={width}
+        <tr>
+            <th
+                aria-label={copy.grid.chartLabel({ year: projection.year }).value}
+                className={cn(PINNED, "px-2 py-2 text-left align-top")}
+                scope="row"
+            >
+                <p className="text-app-label truncate leading-4.5 font-medium">{copy.chart.title}</p>
+                <p className="dash-figure text-app-micro text-muted-foreground mt-0.5 truncate">
+                    {copy.grid.leftTotal({ amount: whole(projection.unassigned) })}
+                </p>
+            </th>
+            {months.map((month, index) => {
+                const short = month.left < -HALF;
+                const zero = Math.abs(month.left) <= HALF;
+                const ahead = month.status === "ahead";
+                const fill = barFill(zero, short);
+                const height = Math.max((Math.abs(month.left) / peak) * (short ? DEFICIT_REACH : BAR_REACH), MIN_BAR);
+                const top = short ? ZERO_LINE : ZERO_LINE - height;
+                let textTop = ZERO_LINE - 15;
+                if (short) {
+                    textTop = ZERO_LINE + height + 2;
+                } else if (!zero) {
+                    textTop = top - 15;
+                }
+                let background = fill;
+                if (ahead) {
+                    background = "transparent";
+                } else if (short) {
+                    background = `repeating-linear-gradient(180deg, ${fill} 0 3px, transparent 3px 6px)`;
+                }
+                return (
+                    <td
+                        className={cn("p-0", month.status === "current" && CURRENT_EDGE)}
+                        key={month.key}
+                        style={{ height: CHART_HEIGHT }}
                     >
-                        <line
-                            stroke="var(--color-border)"
-                            x1={gutter}
-                            x2={gutter + plot}
-                            y1={ZERO_LINE}
-                            y2={ZERO_LINE}
-                        />
-                        {months.map((month, index) => {
-                            const short = month.left < -HALF;
-                            const zero = Math.abs(month.left) <= HALF;
-                            const current = month.status === "current";
-                            const ahead = month.status === "ahead";
-                            const height = Math.max(Math.abs(month.left) * (short ? deficitScale : scale), MIN_BAR);
-                            const x = gutter + index * slot + (slot - bar) / 2;
-                            const y = short ? ZERO_LINE : ZERO_LINE - height;
-                            const fill = barFill(zero, short);
-                            let textY = y - 4;
-                            if (short) {
-                                textY = ZERO_LINE + height + 10;
-                            } else if (zero) {
-                                textY = ZERO_LINE - 6;
-                            }
-                            return (
-                                <g key={month.key}>
-                                    <rect
-                                        className="app-column-grow"
-                                        data-down={short || undefined}
-                                        fill={ahead ? "none" : fill}
-                                        fillOpacity={current ? 1 : 0.62}
-                                        height={height}
-                                        rx={4}
-                                        stroke={ahead ? fill : undefined}
-                                        strokeDasharray={ahead ? "3 3" : undefined}
-                                        strokeOpacity={ahead ? 0.7 : undefined}
-                                        style={{ animationDelay: `${index * 18}ms` }}
-                                        width={bar}
-                                        x={x}
-                                        y={y}
-                                    />
-                                    <text
-                                        className="dash-figure text-app-micro"
-                                        fill={barInk(short)}
-                                        style={{ textAnchor: "middle" }}
-                                        x={x + bar / 2}
-                                        y={textY}
-                                    >
-                                        {whole(month.left)}
-                                    </text>
-                                </g>
-                            );
-                        })}
-                    </svg>
-                    {/* The table pins its label column, so the chart pins the same strip of gutter, keeping its
-                        bars over the month columns. */}
-                    <div
-                        className="bg-card sticky left-0 z-10 flex flex-col px-2 py-2"
-                        style={{ height: CHART_HEIGHT, width: gutter }}
-                    >
-                        <p className="text-app-label truncate leading-4.5 font-medium">{copy.chart.title}</p>
-                        <p className="dash-figure text-app-micro text-muted-foreground mt-0.5 truncate">
-                            {copy.grid.leftTotal({ amount: whole(projection.unassigned) })}
-                        </p>
-                    </div>
-                    <ul className="sr-only">
-                        {months.map((month) => (
-                            <li key={month.key}>{`${names.month(month.key)}: ${whole(month.left)}`}</li>
-                        ))}
-                    </ul>
-                </>
-            ) : null}
-        </div>
+                        <span className="sr-only">{`${names.month(month.key)}: ${whole(month.left)}`}</span>
+                        <div aria-hidden className="relative w-full" style={{ height: CHART_HEIGHT }}>
+                            <div className="border-border absolute inset-x-0 border-t" style={{ top: ZERO_LINE }} />
+                            <div
+                                className="absolute left-1/2 -translate-x-1/2"
+                                style={{ height, top, width: "min(26px, 60%)" }}
+                            >
+                                <div
+                                    className="app-column-grow h-full w-full rounded-sm"
+                                    data-down={short || undefined}
+                                    style={{
+                                        animationDelay: `${index * 18}ms`,
+                                        background,
+                                        border: ahead ? `1px dashed ${fill}` : undefined,
+                                        opacity: month.status === "current" ? 1 : 0.62,
+                                    }}
+                                />
+                            </div>
+                            <span
+                                className="dash-figure text-app-micro absolute inset-x-0 truncate text-center"
+                                style={{ color: barInk(short), top: textTop }}
+                            >
+                                {whole(month.left)}
+                            </span>
+                        </div>
+                    </td>
+                );
+            })}
+            <td aria-hidden className={TRAILING} />
+        </tr>
     );
 }
 
@@ -485,6 +503,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
     const names = usePlanMonths();
     const { ledger } = useDashboard();
     const { whole } = useWholeMoney(ledger.currency);
+    const money = useMoney();
     const narrow = useNarrowLabels();
     const layout: HeatLayout = { ...LAYOUT, first: narrow ? NARROW_FIRST : LAYOUT.first };
     const [collapsed, setCollapsed] = useState<readonly SectionKey[]>([]);
@@ -498,16 +517,22 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
     const ahead = months.map((month) => month.status === "ahead");
     const outCell =
         (line: CategoryLine) =>
-        (index: number): CellStyle => ({
-            background: shadeTint(shadeOf(line.values[index] ?? null, line.planned[index] ?? 0), ahead[index]),
-        });
+        (index: number): CellStyle => {
+            const shade = shadeOf(line.values[index] ?? null, line.planned[index] ?? 0);
+            return {
+                background: shadeTint(shade, ahead[index]),
+                shade,
+            };
+        };
     const outTotalCell = (index: number): CellStyle => {
         const month = months[index];
         if (!month) {
             return {};
         }
+        const shade = shadeOf(month.out, month.outPlanned);
         return {
-            background: shadeTint(shadeOf(month.out, month.outPlanned), month.status === "ahead"),
+            background: shadeTint(shade, month.status === "ahead"),
+            shade,
             tone: month.out > month.outPlanned + HALF ? "text-app-spend" : undefined,
         };
     };
@@ -551,7 +576,6 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
             <Frame.Panel className="divide-y-0 p-0">
                 <div className="overflow-x-auto" ref={scroller}>
                     <div style={{ minWidth: LAYOUT.minWidth }}>
-                        <LeftChart layout={layout} projection={plan.projection} />
                         <table
                             aria-label={label}
                             className="text-app-body w-full table-fixed border-collapse"
@@ -563,6 +587,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                 ))}
                             </colgroup>
                             <thead>
+                                <LeftChartRow projection={plan.projection} whole={whole} />
                                 <tr>
                                     <th
                                         className={cn(PINNED, "text-app-label h-10 px-2 text-left font-semibold")}
@@ -612,7 +637,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-in`}
                                     label={copy.columns.in}
-                                    money={whole}
+                                    money={money}
                                     onToggle={inLines.length > 0 ? () => toggle("in") : undefined}
                                     open={open("in")}
                                     total={plan.projection.totals.in}
@@ -626,7 +651,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               faded={ahead}
                                               key={line.category.id}
                                               label={planName(line.category)}
-                                              money={whole}
+                                              money={money}
                                               total={line.total}
                                               values={line.values}
                                           />
@@ -640,7 +665,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-out`}
                                     label={copy.columns.out}
-                                    money={whole}
+                                    money={money}
                                     onToggle={outLines.length > 0 ? () => toggle("out") : undefined}
                                     open={open("out")}
                                     total={plan.projection.totals.out}
@@ -656,7 +681,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               key={line.category.id}
                                               label={planName(line.category)}
                                               limit={limitOf(plan, line.category.id)}
-                                              money={whole}
+                                              money={money}
                                               total={line.total}
                                               values={line.values}
                                           />
@@ -669,7 +694,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-set-aside`}
                                     label={copy.columns.setAside}
-                                    money={whole}
+                                    money={money}
                                     onToggle={goals.length > 0 ? () => toggle("setAside") : undefined}
                                     open={open("setAside")}
                                     total={plan.projection.totals.setAside}
@@ -683,7 +708,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               faded={ahead}
                                               key={line.goal.id}
                                               label={line.goal.name}
-                                              money={whole}
+                                              money={money}
                                               total={line.total}
                                               values={line.values}
                                           />
@@ -702,11 +727,11 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                 plan.projection.unassigned < 0 && "text-app-spend"
                             )}
                         >
-                            {whole(plan.projection.unassigned)}
+                            {money(plan.projection.unassigned)}
                         </span>
                         {plan.projection.unassigned < 0 ? (
                             <Badge className={BADGE} dot variant="destructive">
-                                {copy.grid.short({ amount: whole(-plan.projection.unassigned) })}
+                                {copy.grid.short({ amount: money(-plan.projection.unassigned) })}
                             </Badge>
                         ) : (
                             <Badge className={BADGE} dot variant="success">
@@ -742,7 +767,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
 function PlanYearBody() {
     const year = usePlanYear();
     const plan = useYearPlan(year.year);
-    const empty = plan.projection.months.every((month) => month.categories.length === 0);
+    const empty = plan.projection.months.every((month) => month.categories.length === 0 && month.goals.length === 0);
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
             <YearBar year={year} />
