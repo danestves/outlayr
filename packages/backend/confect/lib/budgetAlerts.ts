@@ -1,3 +1,5 @@
+import { AMOUNT_SEPARATORS, formatAmountText } from "@outlayr/money/amount-text";
+import type { AmountSeparators } from "@outlayr/money/amount-text";
 import { carryWindows } from "@outlayr/money/budget-rollover";
 import { advanceBudgetWindow } from "@outlayr/money/budget-window";
 import { decimalsFor } from "@outlayr/money/currency";
@@ -136,20 +138,15 @@ const COPY = new Map<string, Copy>([
 const copyFor = (language: string) => {
     const exact = COPY.get(language);
     if (exact !== undefined) {
-        return { copy: exact, tag: language };
+        return exact;
     }
-    const base = language.slice(0, 2);
-    const matched = COPY.get(base);
-    return matched === undefined ? { copy: COPY_EN, tag: "en" } : { copy: matched, tag: base };
+    return COPY.get(language.slice(0, 2)) ?? COPY_EN;
 };
 
-const amountText = (value: number, tag: string, currency: string) => {
-    try {
-        return new Intl.NumberFormat(tag, { style: "currency", currency }).format(value);
-    } catch {
-        return `${currency} ${value.toFixed(decimalsFor(currency))}`;
-    }
-};
+const SEPARATORS = new Map<string, AmountSeparators>(Object.entries(AMOUNT_SEPARATORS));
+
+const separatorsFor = (language: string): AmountSeparators =>
+    SEPARATORS.get(language) ?? SEPARATORS.get(language.slice(0, 2)) ?? AMOUNT_SEPARATORS.en;
 
 // Inclusive of both wall days, so the window's last day is 1 rather than 0.
 const daysLeft = (to: string, today: string) =>
@@ -159,12 +156,13 @@ const daysLeft = (to: string, today: string) =>
 const toMinor = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
 
 export function budgetAlertText(alert: BudgetAlertPush, language: string, hideAmounts: boolean) {
-    const { copy, tag } = copyFor(language);
+    const copy = copyFor(language);
+    const separators = separatorsFor(language);
     const limitMinor = toMinor(alert.effectiveLimit, alert.currency);
     const pct = limitMinor > 0 ? Math.floor((toMinor(alert.spent, alert.currency) * 100) / limitMinor) : 100;
     const amounts = {
-        limit: amountText(alert.effectiveLimit, tag, alert.currency),
-        spent: amountText(alert.spent, tag, alert.currency),
+        limit: formatAmountText(alert.effectiveLimit, alert.currency, separators),
+        spent: formatAmountText(alert.spent, alert.currency, separators),
     };
     let level: string;
     if (alert.level === 100) {

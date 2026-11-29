@@ -9,6 +9,7 @@
         "./archive": "./src/archive.ts",
         "./account-kind": "./src/account-kind.ts",
         "./account-overview": "./src/account-overview.ts",
+        "./amount-text": "./src/amount-text.ts",
         "./assert": "./src/assert.ts",
         "./budget-figures": "./src/budget-figures.ts",
         "./budget-rollover": "./src/budget-rollover.ts",
