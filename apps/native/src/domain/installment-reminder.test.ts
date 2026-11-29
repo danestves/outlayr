@@ -83,6 +83,12 @@ describe("cardCloseReminders", () => {
         ]);
     });
 
+    it("arms next month's eve when the sweep runs on closing day", () => {
+        const now = new Date(2027, 3, 25, 12, 0);
+        const [armed] = cardCloseReminders([card("amex", 25)], now, EIGHT_AM);
+        expect(armed?.fireAt).toStrictEqual(new Date(2027, 4, 24, 8, 0));
+    });
+
     it("schedules nothing for a card without a closing day", () => {
         expect(cardCloseReminders([card("loan", null)], new Date(2027, 3, 10), EIGHT_AM)).toStrictEqual([]);
     });

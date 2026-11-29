@@ -10,6 +10,7 @@ import { freshEntries } from "@/lib/fresh-entries";
 import { notifySaved } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
 import { appRuntime } from "@/lib/runtime";
+import { rearmInstallmentReminders } from "@/state/surfaces-commands";
 
 import { createRuntimeCommand, tapFailure } from "./atom-command";
 import { logged } from "./entry-save";
@@ -100,7 +101,9 @@ export const checkBalanceCommand = accountsCommand("check-balance", ({ account, 
 export const setAccountArchivedCommand = accountsCommand(
     "set-archived",
     ({ archived, db, id }: { archived: boolean; db: Database; id: string }) =>
-        archived ? accountsRepo.archive(db, id) : accountsRepo.restore(db, id)
+        (archived ? accountsRepo.archive(db, id) : accountsRepo.restore(db, id)).pipe(
+            Effect.tap(() => Effect.sync(() => rearmInstallmentReminders(db)))
+        )
 );
 
 export const reorderAccountsCommand = accountsCommand("reorder", (input: { db: Database; orderedIds: string[] }) =>

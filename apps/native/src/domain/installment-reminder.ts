@@ -6,7 +6,7 @@ import { translate } from "@/i18n/translate";
 import type { TranslationParams } from "@/i18n/translate";
 import type { DatedReminder } from "@/lib/reminders";
 
-import { nextStatementCloseOn } from "./card-statement";
+import { nextStatementCloseOn, statementCloseAfter } from "./card-statement";
 import { formatSentenceDate } from "./dates";
 import { formatAmount } from "./money";
 import type { TimeOfDay } from "./reminder";
@@ -194,7 +194,13 @@ export function cardCloseReminders(
         if (card.statementDay === null) {
             return [];
         }
-        const fireAt = reminderFireAt(nextStatementCloseOn(card.statementDay, now.getTime()), 1, time);
+        const close = nextStatementCloseOn(card.statementDay, now.getTime());
+        const soonest = reminderFireAt(close, 1, time);
+        // On closing day the current close has no future eve left, so arm the next one instead of waiting a sweep.
+        const fireAt =
+            soonest.getTime() > now.getTime()
+                ? soonest
+                : reminderFireAt(statementCloseAfter(close, card.statementDay), 1, time);
         return fireAt.getTime() > now.getTime() ? [{ accountId: card.accountId, card: card.card, fireAt }] : [];
     });
 }
