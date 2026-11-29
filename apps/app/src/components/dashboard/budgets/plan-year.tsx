@@ -10,7 +10,7 @@ import { Link, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
-import { useState, useId, useRef, useSyncExternalStore } from "react";
+import { useContext, useState, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -22,6 +22,7 @@ import { heatColumnWidth } from "@/components/dashboard/insights/heat";
 import type { HeatLayout } from "@/components/dashboard/insights/heat";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { periodKindOf } from "@/lib/dashboard-series-period";
+import { LedgerSettingsContext } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -43,14 +44,19 @@ const MIN_BAR = 3;
 const HALF = 0.5;
 
 const LAYOUT: HeatLayout = { first: 208, minWidth: 1120, trailing: [96] };
+/** Cents add two glyphs per amount, so a month column must still fit `$12,345.67` beside its padding. */
+const CENTS_MIN_WIDTH = 1400;
 /** Under `sm` the label column gives its width back to the months rather than crowd them off. */
 const NARROW_FIRST = 132;
 const NARROW = "(width < 40rem)";
+/** A visible chart label longer than this would clip digits, so the bar reads compact instead. */
+const CHART_LABEL_LIMIT = 6;
 
 const PINNED = "bg-card sticky left-0 z-10";
 const HEAD = "text-muted-foreground text-app-micro h-10 px-2 font-medium";
 const CELL = "h-9 px-2 align-middle";
 const NUM = "dash-figure text-app-label whitespace-nowrap text-right";
+const MONTH = "overflow-hidden px-2 text-ellipsis";
 const TRAILING = "pe-2";
 const CURRENT_EDGE = "border-x border-app-tint/30";
 const DASH = "-";
@@ -237,21 +243,25 @@ interface CellStyle {
     tone?: string;
 }
 
+/** Only a settled month compares against its plan; a forecast cell just repeats it. */
+const statusOf = (shade: Shade | null, ahead: boolean, over: string, within: string) => {
+    if (shade === null || ahead) {
+        return null;
+    }
+    return shade.tone === "over" ? over : within;
+};
+
 interface MoneyTextProps {
+    label: string | null;
     money: (value: number) => string;
-    over: boolean;
-    overLabel: string;
-    under: boolean;
-    underLabel: string;
     value: number | null;
 }
 
-function MoneyText({ money, over, overLabel, under, underLabel, value }: MoneyTextProps) {
+function MoneyText({ label, money, value }: MoneyTextProps) {
     return (
         <>
             {isEmptyValue(value) ? DASH : money(value)}
-            {over ? <span className="sr-only">{overLabel}</span> : null}
-            {under ? <span className="sr-only">{underLabel}</span> : null}
+            {label === null ? null : <span className="sr-only">{label}</span>}
         </>
     );
 }
@@ -298,11 +308,14 @@ function SectionRow({ cell, current, faded, id, label, money, onToggle, open, to
             </th>
             {values.map((value, index) => {
                 const style = cell?.(index);
-                const over = style?.shade?.tone === "over";
+                const shade = style?.shade ?? null;
+                const over = shade?.tone === "over";
+                const status = statusOf(shade, faded?.[index] ?? false, grid.overPlan.value, grid.withinPlan.value);
                 return (
                     <td
                         className={cn(
                             NUM,
+                            MONTH,
                             style?.tone,
                             faded?.[index] && "text-muted-foreground",
                             index === current && CURRENT_EDGE,
@@ -310,15 +323,9 @@ function SectionRow({ cell, current, faded, id, label, money, onToggle, open, to
                         )}
                         key={index}
                         style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
+                        title={isEmptyValue(value) ? undefined : money(value)}
                     >
-                        <MoneyText
-                            money={money}
-                            over={over}
-                            overLabel={grid.overPlan.value}
-                            under={style?.shade?.tone === "under"}
-                            underLabel={grid.underPlan.value}
-                            value={value}
-                        />
+                        <MoneyText label={status} money={money} value={value} />
                     </td>
                 );
             })}
@@ -362,11 +369,14 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
             </th>
             {values.map((value, index) => {
                 const style = cell?.(index);
-                const over = style?.shade?.tone === "over";
+                const shade = style?.shade ?? null;
+                const over = shade?.tone === "over";
+                const status = statusOf(shade, faded?.[index] ?? false, grid.overPlan.value, grid.withinPlan.value);
                 return (
                     <td
                         className={cn(
                             NUM,
+                            MONTH,
                             faded?.[index] && "text-muted-foreground",
                             index === current && CURRENT_EDGE,
                             style?.tone,
@@ -375,15 +385,9 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
                         )}
                         key={index}
                         style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
+                        title={isEmptyValue(value) ? undefined : money(value)}
                     >
-                        <MoneyText
-                            money={money}
-                            over={over}
-                            overLabel={grid.overPlan.value}
-                            under={style?.shade?.tone === "under"}
-                            underLabel={grid.underPlan.value}
-                            value={value}
-                        />
+                        <MoneyText label={status} money={money} value={value} />
                     </td>
                 );
             })}
@@ -395,11 +399,28 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
 }
 
 /** The zero line and one growing bar a month, laid in the table's own columns so both agree on where a month starts. */
-function LeftChartRow({ projection, whole }: { projection: YearProjection; whole: (value: number) => string }) {
+function LeftChartRow({
+    compact,
+    projection,
+    whole,
+}: {
+    compact: (value: number) => string;
+    projection: YearProjection;
+    whole: (value: number) => string;
+}) {
     const copy = useIntlayer("dashboard-budgets-plan");
     const names = usePlanMonths();
     const { months } = projection;
-    const peak = Math.max(1, ...months.map((month) => Math.abs(month.left)));
+    // Surplus and deficit read against their own peak so one deep month cannot flatten the rest.
+    let up = 1;
+    let down = 1;
+    for (const month of months) {
+        if (month.left > 0) {
+            up = Math.max(up, month.left);
+        } else {
+            down = Math.max(down, -month.left);
+        }
+    }
     return (
         <tr>
             <th
@@ -417,8 +438,12 @@ function LeftChartRow({ projection, whole }: { projection: YearProjection; whole
                 const zero = Math.abs(month.left) <= HALF;
                 const ahead = month.status === "ahead";
                 const fill = barFill(zero, short);
-                const height = Math.max((Math.abs(month.left) / peak) * (short ? DEFICIT_REACH : BAR_REACH), MIN_BAR);
+                const peak = short ? down : up;
+                const reach = short ? DEFICIT_REACH : BAR_REACH;
+                const height = Math.max((Math.abs(month.left) / peak) * reach, MIN_BAR);
                 const top = short ? ZERO_LINE : ZERO_LINE - height;
+                const full = whole(month.left);
+                const label = full.length > CHART_LABEL_LIMIT ? compact(month.left) : full;
                 let textTop = ZERO_LINE - 15;
                 if (short) {
                     textTop = ZERO_LINE + height + 2;
@@ -437,7 +462,7 @@ function LeftChartRow({ projection, whole }: { projection: YearProjection; whole
                         key={month.key}
                         style={{ height: CHART_HEIGHT }}
                     >
-                        <span className="sr-only">{`${names.month(month.key)}: ${whole(month.left)}`}</span>
+                        <span className="sr-only">{`${names.month(month.key)}: ${full}`}</span>
                         <div aria-hidden className="relative w-full" style={{ height: CHART_HEIGHT }}>
                             <div className="border-border absolute inset-x-0 border-t" style={{ top: ZERO_LINE }} />
                             <div
@@ -459,7 +484,7 @@ function LeftChartRow({ projection, whole }: { projection: YearProjection; whole
                                 className="dash-figure text-app-micro absolute inset-x-0 truncate text-center"
                                 style={{ color: barInk(short), top: textTop }}
                             >
-                                {whole(month.left)}
+                                {label}
                             </span>
                         </div>
                     </td>
@@ -502,10 +527,15 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
     const planName = usePlanName();
     const names = usePlanMonths();
     const { ledger } = useDashboard();
-    const { whole } = useWholeMoney(ledger.currency);
+    const { compact, whole } = useWholeMoney(ledger.currency);
+    const { showCents } = useContext(LedgerSettingsContext);
     const money = useMoney();
     const narrow = useNarrowLabels();
-    const layout: HeatLayout = { ...LAYOUT, first: narrow ? NARROW_FIRST : LAYOUT.first };
+    const layout: HeatLayout = {
+        ...LAYOUT,
+        first: narrow ? NARROW_FIRST : LAYOUT.first,
+        minWidth: showCents ? CENTS_MIN_WIDTH : LAYOUT.minWidth,
+    };
     const [collapsed, setCollapsed] = useState<readonly SectionKey[]>([]);
     const id = useId();
     const toggle = (section: SectionKey) =>
@@ -575,7 +605,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
         <Frame className="mt-4 mb-5 min-w-0">
             <Frame.Panel className="divide-y-0 p-0">
                 <div className="overflow-x-auto" ref={scroller}>
-                    <div style={{ minWidth: LAYOUT.minWidth }}>
+                    <div style={{ minWidth: layout.minWidth }}>
                         <table
                             aria-label={label}
                             className="text-app-body w-full table-fixed border-collapse"
@@ -587,7 +617,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                 ))}
                             </colgroup>
                             <thead>
-                                <LeftChartRow projection={plan.projection} whole={whole} />
+                                <LeftChartRow compact={compact} projection={plan.projection} whole={whole} />
                                 <tr>
                                     <th
                                         className={cn(PINNED, "text-app-label h-10 px-2 text-left font-semibold")}

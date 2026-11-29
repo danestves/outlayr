@@ -166,7 +166,7 @@ function MonthKpis({ view }: { view: MonthView }) {
                 <Trend goodWhenUp={false} value={drift > 0 ? 1 : -1}>
                     {`${drift > 0 ? "+" : "-"}${money(Math.abs(drift))}`}
                 </Trend>
-                {quiet(drift > 0 ? kpi.overPlan : kpi.underPlan)}
+                {quiet(drift > 0 ? kpi.overPlan : kpi.withinPlan)}
             </span>
         );
     } else if (month.status !== "ahead") {
