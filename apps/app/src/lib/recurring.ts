@@ -1,4 +1,5 @@
 import { transactionFields } from "@outlayr/backend/confect/lib/syncTables";
+import { decimalsFor } from "@outlayr/money/currency";
 import { DAY_MS, fromWall, isoDay, wallDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import { occurrenceId } from "@outlayr/money/occurrence";
@@ -223,8 +224,6 @@ export interface HistoryEntry {
 export const carriedId = (schedule: Schedule, charge: Charge) =>
     schedule.carrier === null ? schedule.id : occurrenceId(schedule.seed.localId, new Date(charge.at));
 
-const CENT = 0.005;
-
 /** The move between the newest two logged charges, when the price actually changed. */
 export function lastPriceChange(entries: readonly HistoryEntry[]) {
     const [latest, before] = entries.toSorted((a, b) => b.at - a.at);
@@ -233,7 +232,8 @@ export function lastPriceChange(entries: readonly HistoryEntry[]) {
     }
     // The original amount, since a rate move alone would otherwise read as a price change.
     const change = latest.amount - before.amount;
-    return Math.abs(change) < CENT ? null : { before, change, currency: latest.currency, latest };
+    const halfMinorUnit = 10 ** -decimalsFor(latest.currency) / 2;
+    return Math.abs(change) < halfMinorUnit ? null : { before, change, currency: latest.currency, latest };
 }
 
 /** A schedule's cost over a year: the charge, the charges a month, twelve months. */

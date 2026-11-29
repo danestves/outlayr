@@ -5,6 +5,7 @@ import ListViewIcon from "@hugeicons/core-free-icons/ListViewIcon";
 import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { decimalsFor } from "@outlayr/money/currency";
+import { useLatest } from "@outlayr/shared/lifecycle";
 import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -271,7 +272,8 @@ function ScreenDialogs({
     dialog: Dialogs;
     model: RecurringModel;
     onClose: () => void;
-    onLogged: (schedule: Schedule, charge: Charge) => void;
+    /** Returns what puts the panel back if the log is undone. */
+    onLogged: (schedule: Schedule, charge: Charge) => () => void;
     onRemoved: (id: string) => void;
     writes: RecurringWrites;
 }) {
@@ -302,11 +304,8 @@ function ScreenDialogs({
                     charge={charge}
                     onClose={onClose}
                     onLog={(override) => {
-                        writes.run(
-                            toast.logged({ name: schedule.name }).value,
-                            loggedCharge(writes.current(), schedule, charge, override, now())
-                        );
-                        onLogged(schedule, charge);
+                        const rows = loggedCharge(writes.current(), schedule, charge, override, now());
+                        writes.run(toast.logged({ name: schedule.name }).value, rows, onLogged(schedule, charge));
                         onClose();
                     }}
                     onSkip={() => {
@@ -369,6 +368,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     const [dialog, setDialog] = useState<Dialogs | null>(null);
     const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
     const opened = useRef<{ item: string; key: string } | null>(null);
+    const latestSearch = useLatest(search);
     const { model } = data;
     const tab = tabOf(search);
     const month = monthOf(search, ledger.today);
@@ -504,9 +504,15 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     // Logging hands the chain to the charge's successor, so an open panel follows it instead of closing.
     const follow = (target: Schedule, charge: Charge) => {
         if (search.item !== target.id) {
-            return;
+            return () => undefined;
         }
-        setSearch({ item: carriedId(target, charge) }, { replace: true });
+        const successor = carriedId(target, charge);
+        setSearch({ item: successor }, { replace: true });
+        return () => {
+            if (latestSearch.current.item === successor) {
+                setSearch({ item: target.id }, { replace: true });
+            }
+        };
     };
 
     const save = (target: Schedule | null, draft: ScheduleDraft) => {
@@ -696,7 +702,11 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                     <Frame className="flex min-w-0 flex-col" variant="plain">
                         <Frame.Panel className="rounded-app-xl">
                             {tabs}
-                            <div className="flex min-w-0 flex-col" data-motion="dissolve" key={tab}>
+                            <div
+                                className="flex min-w-0 flex-col"
+                                data-motion="dissolve"
+                                key={tab === "detected" ? "upcoming" : tab}
+                            >
                                 {body()}
                             </div>
                         </Frame.Panel>

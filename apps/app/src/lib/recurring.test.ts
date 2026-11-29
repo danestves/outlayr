@@ -205,6 +205,10 @@ describe("recurringModel", () => {
             lastPriceChange([entry("a", "2026-10-04", 11.99), entry("b", "2026-11-04", 11.99, "USD", 13.5)])
         ).toBeNull();
         expect(lastPriceChange([entry("a", "2026-10-04", 11.99), entry("b", "2026-11-04", 13.5, "EUR")])).toBeNull();
+        // One fils is a real move in a three-decimal currency.
+        expect(
+            lastPriceChange([entry("a", "2026-10-04", 10.001, "KWD"), entry("b", "2026-11-04", 10.002, "KWD")])
+        ).not.toBeNull();
         expect(perYearOf(12, RECURRING_TYPE.monthly, 1)).toBeCloseTo(144);
         expect(perYearOf(60, RECURRING_TYPE.yearly, 1)).toBeCloseTo(60);
     });

@@ -37,13 +37,32 @@ import {
 } from "./parts";
 import { ALL_SORTS } from "./search";
 import type { AllSort, RecurringSearch, SetRecurringSearch } from "./search";
-import { Foot, GroupRow } from "./upcoming";
+import { Foot } from "./upcoming";
 
 const STATES: readonly ScheduleState[] = ["active", "paused", "stopped"];
 
 /** The day a schedule is next worth looking at: a charge due today first, else the next one. */
 export const nextDayOf = (schedule: Schedule, today: string) =>
     schedule.due.find((charge) => charge.day === today)?.day ?? schedule.next?.day ?? null;
+
+const GROUP_CELL = "text-muted-foreground text-app-caption! h-8 px-4 font-medium first:ps-4";
+
+// A span wider than the visible columns adds empty columns that a fixed table shares its width with.
+function GroupRow({ children }: { children: ReactNode }) {
+    return (
+        <tr className="bg-background/30">
+            <td className={`${GROUP_CELL} @max-[56rem]:hidden`} colSpan={8}>
+                {children}
+            </td>
+            <td className={`${GROUP_CELL} hidden @max-[56rem]:table-cell @max-[48rem]:hidden`} colSpan={7}>
+                {children}
+            </td>
+            <td className={`${GROUP_CELL} hidden @max-[48rem]:table-cell`} colSpan={4}>
+                {children}
+            </td>
+        </tr>
+    );
+}
 
 export function StateBadge({ schedule }: { schedule: Schedule }) {
     const { badge } = useIntlayer("dashboard-recurring");
@@ -219,7 +238,6 @@ export function AllTable({
     const perMonth = rows
         .filter((schedule) => !schedule.seed.income)
         .reduce((sum, schedule) => sum + schedule.perMonth, 0);
-    const span = 8;
     return (
         <>
             <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3">
@@ -317,7 +335,7 @@ export function AllTable({
                         <Table.Body>
                             {groups.map((group) => (
                                 <Fragment key={group.state}>
-                                    <GroupRow span={span}>{copy.groups[group.state]}</GroupRow>
+                                    <GroupRow>{copy.groups[group.state]}</GroupRow>
                                     {group.rows.map((schedule) => {
                                         const next = nextDayOf(schedule, ledger.today);
                                         const selected = search.item === schedule.id;

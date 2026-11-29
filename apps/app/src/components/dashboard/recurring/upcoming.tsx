@@ -16,7 +16,6 @@ import type { RecurringSearch, SetRecurringSearch } from "./search";
 import { tabOf } from "./search";
 
 const DAY_MS = 86_400_000;
-const PRICE_CENT = 0.005;
 
 const nextMonthOf = (today: string) =>
     new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 7);
@@ -68,16 +67,6 @@ export function Foot({ children }: { children: ReactNode }) {
 }
 
 /** A table's group row, kept for All. */
-export function GroupRow({ children, span }: { children: ReactNode; span: number }) {
-    return (
-        <tr className="bg-background/30">
-            <td className="text-muted-foreground text-app-caption! h-8 px-4 font-medium first:ps-4" colSpan={span}>
-                {children}
-            </td>
-        </tr>
-    );
-}
-
 export function SectionHeader({
     count,
     income,
@@ -240,7 +229,7 @@ function TimelineRow({
                             {copy.badge.today}
                         </Badge>
                     ) : null}
-                    {change && Math.abs(change.change) > PRICE_CENT ? <PriceChip change={change} /> : null}
+                    {change ? <PriceChip change={change} /> : null}
                     <span
                         className={`dash-figure text-app-body w-24 text-right font-medium whitespace-nowrap ${income ? "text-app-income" : ""}`}
                     >
@@ -273,7 +262,7 @@ function TimelineFooter({ model, rows }: { model: RecurringModel; rows: readonly
     return (
         <div className="text-muted-foreground text-app-label flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-3">
             <span>
-                {later.length > 0
+                {later.length > 0 && shown.length > 0
                     ? copy.timeline.throughMore({ count: String(later.length), date: days.day(last, ledger.today) })
                     : copy.timeline.through({ date: days.day(last, ledger.today) })}
             </span>

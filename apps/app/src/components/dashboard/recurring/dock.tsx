@@ -24,7 +24,7 @@ const IME_KEY_CODE = 229;
 // Keys typed into these belong to the control, not to the panel around it.
 const CONTROL_TARGETS = "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu]";
 
-/** The docked panel is no dialog, so it only takes keys while focus is inside it or on the page body. */
+/** The panel is no dialog, so it only takes keys while focus is inside it, on a row that opens it, or on the body. */
 export function useDockedKeys({
     active,
     onClose,
@@ -56,7 +56,8 @@ export function useDockedKeys({
             const { target } = event;
             const inPanel = target instanceof Node && surface.current?.contains(target) === true;
             const onBody = target === document.body || target === document.documentElement || target === document;
-            if (!(inPanel || onBody)) {
+            const onOpener = target instanceof Element && target.closest("[data-recurring-opener]") !== null;
+            if (!(inPanel || onBody || onOpener)) {
                 return;
             }
             if (target instanceof Element) {
