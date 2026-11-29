@@ -60,6 +60,7 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
     const [limitText, setLimitText] = useState("");
     const [statementDay, setStatementDay] = useState<number | null>(account.statementDay);
     const [paymentDay, setPaymentDay] = useState<number | null>(account.paymentDay);
+    const [opened] = useState(() => ({ paymentDay: account.paymentDay, statementDay: account.statementDay }));
     const [busy, setBusy] = useState(false);
     const [failure, setFailure] = useState<string | null>(null);
     const limitPadRef = useRef<BottomSheetModal>(null);
@@ -96,15 +97,15 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
         }
         setBusy(true);
         setFailure(null);
-        // Only fields the user set: a value synced in while the sheet was open must survive the save.
+        // Only fields the user changed: a value synced in while the sheet was open must survive the save.
         const patch: Partial<AccountInput> = {};
         if (limit > 0) {
             patch.creditLimit = limit;
         }
-        if (paymentDay !== null) {
+        if (paymentDay !== null && paymentDay !== opened.paymentDay) {
             patch.paymentDay = paymentDay;
         }
-        if (statementDay !== null) {
+        if (statementDay !== null && statementDay !== opened.statementDay) {
             patch.statementDay = statementDay;
         }
         updateAccount({ db, id: account.id, patch });
