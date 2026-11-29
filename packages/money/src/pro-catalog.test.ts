@@ -55,10 +55,20 @@ describe("web prices", () => {
         expect(us("banking_annual")).toBe(23.99);
     });
 
-    it("gives every price its own lookup key that never reads as a legacy Pro + Banking key", () => {
-        const keys = allWebPrices().map(webPriceKey);
-        expect(new Set(keys).size).toBe(keys.length);
-        expect(keys.filter((key) => LEGACY_KEY.test(key))).toStrictEqual([]);
+    it("gives each offer, currency and amount its own lookup key that never reads as a legacy key", () => {
+        const seen = new Map<string, string>();
+        for (const [country, offer] of pairs) {
+            const price = offerPrice(country, offer, "web");
+            if (!price) {
+                continue;
+            }
+            const key = webPriceKey(price);
+            const identity = `${price.offer} ${price.currency} ${price.amount}`;
+            expect(seen.get(key) ?? identity).toBe(identity);
+            seen.set(key, identity);
+            expect(key).not.toMatch(LEGACY_KEY);
+        }
+        expect(allWebPrices()).toHaveLength(seen.size);
     });
 });
 
@@ -70,6 +80,15 @@ describe("offerPrice", () => {
         expect(offerPrice("CA", "pro_banking_monthly", "store")).toMatchObject({ amount: 11.99, currency: "CAD" });
     });
 
+    it("reads the country codes Cloudflare sends", () => {
+        expect(offerPrice("GB", "pro_annual", "store")?.currency).toBe("GBP");
+        expect(offerPrice("FR", "pro_annual", "store")?.currency).toBe("EUR");
+        expect(offerPrice("RS", "pro_annual", "store")?.currency).toBe("EUR");
+        for (const country of CATALOG_COUNTRIES) {
+            expect(Intl.getCanonicalLocales(`und-${country}`)).toStrictEqual([`und-${country}`]);
+        }
+    });
+
     it("charges an unknown country the US Pro price", () => {
         expect(offerPrice("XX", "pro_annual", "store")).toMatchObject({ amount: 29.99, currency: "USD" });
     });
@@ -78,7 +97,7 @@ describe("offerPrice", () => {
 describe("planOfProduct", () => {
     it("reads each store's product id exactly", () => {
         expect(planOfProduct("com.tryoutlayr.app.pro.v2.annual")).toStrictEqual({ period: "annual", tier: "pro" });
-        expect(planOfProduct("com.tryoutlayr.app.pro.v2.monthly:monthly")).toStrictEqual({
+        expect(planOfProduct("outlayr_pro_v2:monthly")).toStrictEqual({
             period: "monthly",
             tier: "pro",
         });
@@ -101,5 +120,7 @@ describe("planOfProduct", () => {
             tier: "pro_banking",
         });
         expect(planOfProduct("outlayr_pro_annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
+        expect(planOfProduct("outlayr_pro:yearly")).toStrictEqual({ period: "annual", tier: "pro_banking" });
+        expect(planOfProduct("outlayr_pro:monthly")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
     });
 });

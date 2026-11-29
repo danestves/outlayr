@@ -1,6 +1,5 @@
+import { stripeMinorUnits } from "@outlayr/money/pro-prices";
 import * as Schema from "effect/Schema";
-
-import { stripeMinorUnits } from "./pro-prices";
 
 export const Entitlement = Schema.Literals(["pro", "banking"]);
 export type Entitlement = typeof Entitlement.Type;
@@ -30,6 +29,7 @@ export type OfferId = typeof OfferId.Type;
 
 interface Offer {
     readonly period: Period;
+    readonly playProduct: string;
     readonly storeProduct: string;
     readonly tier: Tier;
 }
@@ -37,14 +37,50 @@ interface Offer {
 const APP = "com.tryoutlayr.app";
 
 // Pro + Banking keeps the original product ids so current subscribers stay where they are.
+// Play ids are "subscription:base-plan", the way RevenueCat reports them.
 export const OFFERS = {
-    banking_annual: { period: "annual", storeProduct: `${APP}.banking.annual`, tier: "banking" },
-    banking_monthly: { period: "monthly", storeProduct: `${APP}.banking.monthly`, tier: "banking" },
-    pro_annual: { period: "annual", storeProduct: `${APP}.pro.v2.annual`, tier: "pro" },
-    pro_banking_annual: { period: "annual", storeProduct: `${APP}.pro.annual`, tier: "pro_banking" },
-    pro_banking_monthly: { period: "monthly", storeProduct: `${APP}.pro.monthly`, tier: "pro_banking" },
-    pro_lifetime: { period: "lifetime", storeProduct: `${APP}.pro.v2.lifetime`, tier: "pro" },
-    pro_monthly: { period: "monthly", storeProduct: `${APP}.pro.v2.monthly`, tier: "pro" },
+    banking_annual: {
+        period: "annual",
+        playProduct: "outlayr_banking:yearly",
+        storeProduct: `${APP}.banking.annual`,
+        tier: "banking",
+    },
+    banking_monthly: {
+        period: "monthly",
+        playProduct: "outlayr_banking:monthly",
+        storeProduct: `${APP}.banking.monthly`,
+        tier: "banking",
+    },
+    pro_annual: {
+        period: "annual",
+        playProduct: "outlayr_pro_v2:yearly",
+        storeProduct: `${APP}.pro.v2.annual`,
+        tier: "pro",
+    },
+    pro_banking_annual: {
+        period: "annual",
+        playProduct: "outlayr_pro:yearly",
+        storeProduct: `${APP}.pro.annual`,
+        tier: "pro_banking",
+    },
+    pro_banking_monthly: {
+        period: "monthly",
+        playProduct: "outlayr_pro:monthly",
+        storeProduct: `${APP}.pro.monthly`,
+        tier: "pro_banking",
+    },
+    pro_lifetime: {
+        period: "lifetime",
+        playProduct: "outlayr_pro_v2_lifetime",
+        storeProduct: `${APP}.pro.v2.lifetime`,
+        tier: "pro",
+    },
+    pro_monthly: {
+        period: "monthly",
+        playProduct: "outlayr_pro_v2:monthly",
+        storeProduct: `${APP}.pro.v2.monthly`,
+        tier: "pro",
+    },
 } as const satisfies Record<OfferId, Offer>;
 
 export interface HeldPlan {
@@ -66,21 +102,22 @@ const RETIRED_STORE_PRODUCTS = {
 
 const BY_PRODUCT = new Map<string, HeldPlan>([
     ...Object.entries(RETIRED_STORE_PRODUCTS),
-    ...Object.values(OFFERS).map(({ period, storeProduct, tier }) => [storeProduct, { period, tier }] as const),
+    ...Object.values(OFFERS).flatMap(({ period, playProduct, storeProduct, tier }) => [
+        [storeProduct, { period, tier }] as const,
+        [playProduct, { period, tier }] as const,
+    ]),
     ...OfferId.literals.map((offer) => [stripeProductId(offer), OFFERS[offer]] as const),
 ]);
 
-// Play reports subscriptions as "product:base-plan".
 export function planOfProduct(productId: string | null): HeldPlan | null {
     if (productId === null) {
         return null;
     }
-    const [product = ""] = productId.split(":");
-    const known = BY_PRODUCT.get(product);
+    const known = BY_PRODUCT.get(productId);
     if (known) {
         return { period: known.period, tier: known.tier };
     }
-    const legacy = LEGACY_STRIPE_PRODUCT.exec(product)?.[1];
+    const legacy = LEGACY_STRIPE_PRODUCT.exec(productId)?.[1];
     return isPeriod(legacy) ? { period: legacy, tier: "pro_banking" } : null;
 }
 
@@ -110,8 +147,10 @@ const PRO_ROWS = {
     BA: ["EUR", 3.99, 24.99, 84.99],
     BB: ["USD", 5.99, 34.99, 99.99],
     BE: ["EUR", 5.99, 34.99, 89.99],
+    BF: ["USD", 3.99, 19.99, 74.99],
     BG: ["EUR", 5.99, 34.99, 89.99],
     BH: ["USD", 4.99, 29.99, 89.99],
+    BJ: ["USD", 3.99, 19.99, 74.99],
     BM: ["USD", 4.99, 29.99, 79.99],
     BN: ["USD", 4.99, 29.99, 79.99],
     BO: ["USD", 3.49, 19.99, 54.99],
@@ -138,7 +177,6 @@ const PRO_ROWS = {
     DK: ["DKK", 39, 249, 699],
     DM: ["USD", 4.99, 29.99, 79.99],
     DO: ["USD", 3.99, 24.99, 69.99],
-    DY: ["USD", 3.99, 19.99, 74.99],
     DZ: ["USD", 3.49, 19.99, 69.99],
     EC: ["USD", 3.49, 19.99, 54.99],
     EE: ["EUR", 5.99, 34.99, 89.99],
@@ -147,8 +185,9 @@ const PRO_ROWS = {
     FI: ["EUR", 5.99, 34.99, 89.99],
     FJ: ["USD", 3.99, 24.99, 79.99],
     FM: ["USD", 4.99, 29.99, 79.99],
-    FX: ["EUR", 5.99, 34.99, 89.99],
+    FR: ["EUR", 5.99, 34.99, 89.99],
     GA: ["USD", 4.99, 29.99, 79.99],
+    GB: ["GBP", 4.99, 29.99, 79.99],
     GD: ["USD", 4.99, 29.99, 79.99],
     GE: ["USD", 5.39, 33.95, 99.99],
     GH: ["USD", 3.99, 24.99, 84.99],
@@ -161,7 +200,6 @@ const PRO_ROWS = {
     HN: ["USD", 3.49, 19.99, 54.99],
     HR: ["EUR", 5.99, 34.99, 89.99],
     HU: ["HUF", 1790, 11_190, 33_900],
-    HV: ["USD", 3.99, 19.99, 74.99],
     ID: ["IDR", 59_000, 349_000, 1_199_000],
     IE: ["EUR", 5.99, 34.99, 89.99],
     IL: ["ILS", 14.9, 99.9, 249.9],
@@ -228,6 +266,7 @@ const PRO_ROWS = {
     PY: ["USD", 3.49, 19.99, 54.99],
     QA: ["QAR", 19.99, 99.99, 299.99],
     RO: ["RON", 24.99, 149.99, 399.99],
+    RS: ["EUR", 4.99, 29.99, 89.99],
     RU: ["RUB", 449, 2490, 6990],
     RW: ["USD", 3.19, 19.99, 59.99],
     SA: ["SAR", 19.99, 122.99, 349.99],
@@ -256,7 +295,6 @@ const PRO_ROWS = {
     TZ: ["TZS", 8400, 52_900, 136_900],
     UA: ["USD", 3.49, 21.49, 69.99],
     UG: ["USD", 3.99, 24.99, 79.99],
-    UK: ["GBP", 4.99, 29.99, 79.99],
     UY: ["USD", 3.99, 24.99, 69.99],
     UZ: ["USD", 4.59, 28.9, 72.9],
     VC: ["USD", 4.99, 29.99, 79.99],
@@ -266,7 +304,6 @@ const PRO_ROWS = {
     VU: ["USD", 3.19, 19.99, 51.99],
     XK: ["EUR", 5.99, 34.99, 89.99],
     YE: ["USD", 3.99, 24.99, 79.99],
-    YU: ["EUR", 4.99, 29.99, 89.99],
     ZA: ["ZAR", 79.99, 489.99, 1499.99],
     ZM: ["USD", 3.99, 19.99, 74.99],
     ZW: ["USD", 3.19, 19.99, 51.99],
