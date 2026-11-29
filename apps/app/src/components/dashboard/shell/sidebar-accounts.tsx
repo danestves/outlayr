@@ -54,6 +54,7 @@ export function SidebarAccounts() {
         <div className="mx-1.5 mb-1 pt-2 group-data-[collapsed]/nav-rail:hidden group-data-[mobile]/nav-rail:[@container(max-height:47.9375rem)]:hidden group-not-data-[mobile]/nav-rail:[@container(max-height:51.625rem)]:hidden">
             <div className="flex h-7 items-center ps-1.5 pe-0.5">
                 <Link
+                    activeOptions={{ exact: true }}
                     className="text-muted-foreground hover:text-foreground text-app-label transition-colors duration-150"
                     onClick={close}
                     to="/accounts"

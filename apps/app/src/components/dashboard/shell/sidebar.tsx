@@ -126,7 +126,7 @@ export function Sidebar() {
                 <ProfileSwitcher />
                 <Fold />
             </NavRail.Header>
-            <NavRail.Content className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <NavRail.Content className="flex-auto shrink-0">
                 <Search onOpen={close} />
                 <NavRail.Group label={nav.label.value}>
                     <Destination icon={DashboardSquare01Icon} label={nav.dashboard.value} to="/" />
