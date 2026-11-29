@@ -9,6 +9,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { stretch } from "@/lib/svg-stretch";
+
 const WIDTH = 1200;
 const LINES = 28;
 const STEP = 24;
@@ -43,6 +45,7 @@ function Waves({ kind }: { kind: "crash" | "lost" }) {
             aria-hidden
             className="stroke-app-tint h-48 w-full fill-none sm:h-64"
             preserveAspectRatio="none"
+            ref={stretch}
             viewBox={`0 0 ${WIDTH} 260`}
         >
             {lines.map(({ line, opacity }) =>

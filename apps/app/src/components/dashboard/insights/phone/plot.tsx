@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { stretch } from "@/components/dashboard/accounts/parts";
+import { stretch } from "@/lib/svg-stretch";
 
 import { FIGURE } from "../parts";
 

@@ -23,6 +23,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
+import { stretch } from "@/lib/svg-stretch";
 
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
@@ -52,9 +53,6 @@ export function Trend({
         />
     );
 }
-
-// The client renderer drops preserveAspectRatio from JSX, so it is set on the node.
-export const stretch = (node: SVGSVGElement | null) => node?.setAttribute("preserveAspectRatio", "none");
 
 export function Spark({
     className,

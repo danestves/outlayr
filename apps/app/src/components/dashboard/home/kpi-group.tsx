@@ -8,6 +8,7 @@ import { kpis } from "@/lib/dashboard-series";
 import { netWorthPoints } from "@/lib/dashboard-series-net-worth";
 import { isCustomKey, rangeKindOf } from "@/lib/dashboard-series-period";
 import { LedgerSettingsContext, useDisplayFormat } from "@/lib/ledger-settings";
+import { stretch } from "@/lib/svg-stretch";
 
 import { percentChange } from "./format";
 import { categorySpend, sparks } from "./model";
@@ -62,6 +63,7 @@ function AreaSpark({ points, tone }: AreaSparkProps) {
             aria-hidden
             className={`app-spark-in pointer-events-none mt-3 hidden h-11 w-full @sm:block @3xl:h-14 ${tone}`}
             preserveAspectRatio="none"
+            ref={stretch}
             viewBox={`0 0 ${width} ${height}`}
         >
             <defs>
