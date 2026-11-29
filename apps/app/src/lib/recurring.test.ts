@@ -5,8 +5,19 @@ import { describe, expect, it } from "vite-plus/test";
 import { prepareLedger } from "./dashboard-series-ledger";
 import type { LedgerBooks } from "./ledger-books";
 import type { CommitRow } from "./ledger-committer";
-import { EMPTY_RECURRING, recurringModel, reverted, stepWall, upcomingOf } from "./recurring";
-import type { RecurringBook } from "./recurring";
+import {
+    carriedId,
+    candidateCharges,
+    EMPTY_RECURRING,
+    lastPriceChange,
+    perYearOf,
+    recurringModel,
+    reverted,
+    stepWall,
+    upcomingBuckets,
+    upcomingOf,
+} from "./recurring";
+import type { HistoryEntry, RecurringBook } from "./recurring";
 import { deletedSchedule, editedSchedule, loggedCharge, pausedSchedule, resumedSchedule } from "./recurring-writes";
 
 // 11:00 on Nov 8 in Caracas (UTC-4).
@@ -139,6 +150,65 @@ describe("recurringModel", () => {
         ]);
     });
 
+    it("cuts the timeline into overdue, today, this week, the rest of the month, later months and later", () => {
+        const ledger = ledgerWith([
+            doc("tmo", "2026-09-25T18:00:00Z", monthly),
+            doc("gym", "2026-10-08T15:30:00Z", { ...monthly, note: "Gym" }),
+            doc("future", "2027-01-20T12:00:00Z", {
+                note: "Lease",
+                onceRecurring: true,
+                recurringType: RECURRING_TYPE.yearly,
+            }),
+        ]);
+        const buckets = upcomingBuckets(upcomingOf(modelOf(ledger), ledger), ledger.today, ledger.firstWeekday);
+        expect(
+            buckets.map((bucket) => [bucket.kind, bucket.month, bucket.rows.map((row) => row.schedule.name)])
+        ).toEqual([
+            ["overdue", null, ["T-Mobile"]],
+            ["today", null, ["Gym"]],
+            ["rest", "2026-11", ["T-Mobile"]],
+            ["month", "2026-12", ["Gym"]],
+            ["later", null, ["Lease"]],
+        ]);
+    });
+
+    it("ends this week where the ledger's week starts", () => {
+        const ledger = ledgerWith([doc("weekly", "2026-10-26T15:00:00Z", { recurringType: RECURRING_TYPE.weekly })]);
+        const rows = upcomingOf(modelOf(ledger), ledger);
+        const daysIn = (firstWeekday: number, kind: string) =>
+            upcomingBuckets(rows, ledger.today, firstWeekday)
+                .filter((bucket) => bucket.kind === kind)
+                .flatMap((bucket) => bucket.rows.map((row) => row.charge.day));
+        expect(daysIn(1, "week")).toContain("2026-11-09");
+        expect(daysIn(2, "week")).not.toContain("2026-11-09");
+        expect(daysIn(2, "rest")).toContain("2026-11-09");
+    });
+
+    it("reads the newest price move in the transaction currency and a year of charges", () => {
+        const entry = (id: string, day: string, amount: number, currency = "USD", worth = amount): HistoryEntry => ({
+            accountId: null,
+            amount,
+            at: Date.parse(`${day}T12:00:00Z`),
+            categoryId: null,
+            currency,
+            day,
+            id,
+            worth,
+        });
+        const change = lastPriceChange([entry("old", "2026-10-04", 10.99), entry("new", "2026-11-04", 11.99)]);
+        expect(change?.change).toBeCloseTo(1);
+        expect(change?.currency).toBe("USD");
+        expect(change?.latest.id).toBe("new");
+        expect(lastPriceChange([entry("a", "2026-10-04", 11.99), entry("b", "2026-11-04", 11.99)])).toBeNull();
+        // A rate move changes the ledger's worth but not the price the merchant charged.
+        expect(
+            lastPriceChange([entry("a", "2026-10-04", 11.99), entry("b", "2026-11-04", 11.99, "USD", 13.5)])
+        ).toBeNull();
+        expect(lastPriceChange([entry("a", "2026-10-04", 11.99), entry("b", "2026-11-04", 13.5, "EUR")])).toBeNull();
+        expect(perYearOf(12, RECURRING_TYPE.monthly, 1)).toBeCloseTo(144);
+        expect(perYearOf(60, RECURRING_TYPE.yearly, 1)).toBeCloseTo(60);
+    });
+
     it("spots a monthly charge nobody marked and skips one with a drifting amount", () => {
         const netflix = ["2026-07-22", "2026-08-22", "2026-09-22", "2026-10-22"].map((day, index) =>
             doc(`n${index}`, `${day}T16:00:00Z`, { amount: 25.8, amountUsd: 25.8, note: "Netflix" })
@@ -150,6 +220,26 @@ describe("recurringModel", () => {
         expect(rest).toEqual([]);
         expect(candidate).toMatchObject({ every: 1, name: "Netflix", type: RECURRING_TYPE.monthly });
         expect(candidate?.next.day).toBe("2026-11-22");
+    });
+
+    it("keeps a candidate's anchor on the 31st for the preview after February clamps it", () => {
+        const february = Date.parse("2026-02-10T15:00:00Z");
+        const ledger = ledgerWith(
+            ["2025-11-30", "2025-12-31", "2026-01-31"].map((day, index) =>
+                doc(`n${index}`, `${day}T18:00:00Z`, { amount: 25.8, amountUsd: 25.8, note: "Netflix" })
+            ),
+            february
+        );
+        const [candidate] = modelOf(ledger).candidates;
+        if (!candidate) {
+            throw new Error("expected a candidate");
+        }
+        expect(candidate.next.day).toBe("2026-02-28");
+        expect(candidateCharges(candidate, ledger.offsetAt, 3).map((charge) => charge.day)).toEqual([
+            "2026-02-28",
+            "2026-03-31",
+            "2026-04-30",
+        ]);
     });
 
     it("does not suggest a merchant that already has a schedule", () => {
@@ -177,6 +267,20 @@ describe("recurring writes", () => {
         expect(others).toEqual([]);
         expect(after?.due).toEqual([]);
         expect(after?.next?.day).toBe("2026-11-25");
+    });
+
+    it("names the successor a logged charge lands on, so an open panel can follow it", () => {
+        const ledger = ledgerWith([doc("tmo", "2026-09-25T18:00:00Z", monthly)]);
+        const [tmo] = modelOf(ledger).schedules;
+        const [missed] = tmo?.due ?? [];
+        if (!tmo || !missed) {
+            throw new Error("expected a missed charge");
+        }
+        const rows = loggedCharge(ledger, tmo, missed, {}, NOW);
+        expect(carriedId(tmo, missed)).toBe(rows.find((row) => row.localId !== "tmo")?.localId);
+        const [after] = modelOf(applied(ledger, rows)).schedules;
+        expect(after?.id).toBe(carriedId(tmo, missed));
+        expect(after?.key).toBe(tmo.key);
     });
 
     it("pauses until a date by writing the resuming charge, which takes over once the day comes", () => {

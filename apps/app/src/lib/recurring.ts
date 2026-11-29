@@ -1,6 +1,7 @@
 import { transactionFields } from "@outlayr/backend/confect/lib/syncTables";
-import { DAY_MS, fromWall, isoDay, wallDay, wallMidnight } from "@outlayr/money/ledger-zone";
+import { DAY_MS, fromWall, isoDay, wallDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
 import { merchantKey } from "@outlayr/money/merchant-key";
+import { occurrenceId } from "@outlayr/money/occurrence";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { monthlyChargeCount } from "@outlayr/money/subscription-cost";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
@@ -8,6 +9,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import type { Ledger } from "./dashboard-series-ledger";
+import { weekStartIso } from "./week-start";
 
 export const RECURRING_KEY = "recurring";
 
@@ -217,6 +219,26 @@ export interface HistoryEntry {
     worth: number;
 }
 
+/** The row `loggedCharge` hands the chain to, so an open panel can follow it through the write. */
+export const carriedId = (schedule: Schedule, charge: Charge) =>
+    schedule.carrier === null ? schedule.id : occurrenceId(schedule.seed.localId, new Date(charge.at));
+
+const CENT = 0.005;
+
+/** The move between the newest two logged charges, when the price actually changed. */
+export function lastPriceChange(entries: readonly HistoryEntry[]) {
+    const [latest, before] = entries.toSorted((a, b) => b.at - a.at);
+    if (!latest || !before || latest.currency !== before.currency) {
+        return null;
+    }
+    // The original amount, since a rate move alone would otherwise read as a price change.
+    const change = latest.amount - before.amount;
+    return Math.abs(change) < CENT ? null : { before, change, currency: latest.currency, latest };
+}
+
+/** A schedule's cost over a year: the charge, the charges a month, twelve months. */
+export const perYearOf = (worth: number, type: number, every: number) => worth * monthlyChargeCount(type, every) * 12;
+
 export interface Candidate {
     accountId: string | null;
     amount: number;
@@ -240,6 +262,32 @@ export interface RecurringModel {
     candidates: readonly Candidate[];
     history: ReadonlyMap<string, readonly HistoryEntry[]>;
     schedules: readonly Schedule[];
+}
+
+/** The chain a confirmation writes, anchored on the newest entry, which is what keeps a 31st after a short month. */
+export function candidateChain(candidate: Candidate, offsetAt: Ledger["offsetAt"]): Chain {
+    const [latest] = candidate.entries.toSorted((a, b) => b.at - a.at);
+    const start = latest?.at ?? candidate.next.at;
+    return {
+        anchor: new Date(start + offsetAt(start)).getUTCDate(),
+        endDay: null,
+        every: candidate.every,
+        start,
+        type: candidate.type,
+    };
+}
+
+/** The charges a confirmation would produce, from the candidate's next one. */
+export function candidateCharges(candidate: Candidate, offsetAt: Ledger["offsetAt"], count: number): Charge[] {
+    const found = [candidate.next];
+    const chain = candidateChain(candidate, offsetAt);
+    for (const wallMs of walk({ ...chain, start: candidate.next.at + offsetAt(candidate.next.at) })) {
+        if (found.length >= count) {
+            break;
+        }
+        found.push(chargeAt(wallMs, offsetAt));
+    }
+    return found;
 }
 
 const isCarrier = (doc: Doc) =>
@@ -549,6 +597,58 @@ export function upcomingOf(model: RecurringModel, ledger: Clock, days = UPCOMING
     const byDay = (a: UpcomingRow, b: UpcomingRow) =>
         a.charge.at - b.charge.at || a.schedule.name.localeCompare(b.schedule.name);
     return [...rows.toSorted(byDay), ...later.toSorted(byDay)];
+}
+
+export type UpcomingBucketKind = "overdue" | "today" | "week" | "rest" | "month" | "later";
+
+export interface UpcomingBucket {
+    kind: UpcomingBucketKind;
+    /** The month a `rest` or `month` bucket belongs to, as `YYYY-MM`. */
+    month: string | null;
+    rows: UpcomingRow[];
+}
+
+const WEEK_DAYS = 7;
+const SUNDAY = 7;
+
+/** Monday is 1 and Sunday 7, as the week boundaries are laid out. */
+const weekdayOf = (day: string) => new Date(wallNoon(day)).getUTCDay() || SUNDAY;
+
+/** The timeline's sections: overdue, today, the rest of this week, the rest of this month, later months, then later. */
+export function upcomingBuckets(rows: readonly UpcomingRow[], today: string, firstWeekday: number): UpcomingBucket[] {
+    const start = weekStartIso(firstWeekday);
+    const weekEnd = addDays(today, WEEK_DAYS - 1 - ((weekdayOf(today) - start + WEEK_DAYS) % WEEK_DAYS));
+    const month = today.slice(0, 7);
+    const kindOf = (row: UpcomingRow): UpcomingBucketKind => {
+        if (row.group === "later") {
+            return "later";
+        }
+        if (row.charge.day < today) {
+            return "overdue";
+        }
+        if (row.charge.day === today) {
+            return "today";
+        }
+        if (row.charge.day <= weekEnd) {
+            return "week";
+        }
+        return row.charge.day.slice(0, 7) === month ? "rest" : "month";
+    };
+    const buckets: UpcomingBucket[] = [];
+    const found = new Map<string, UpcomingBucket>();
+    for (const row of rows) {
+        const kind = kindOf(row);
+        const dated = kind === "rest" || kind === "month" ? row.charge.day.slice(0, 7) : null;
+        const key = dated === null ? kind : `${kind}:${dated}`;
+        let bucket = found.get(key);
+        if (!bucket) {
+            bucket = { kind, month: dated, rows: [] };
+            found.set(key, bucket);
+            buckets.push(bucket);
+        }
+        bucket.rows.push(row);
+    }
+    return buckets;
 }
 
 export type EventKind = "due" | "logged" | "planned";

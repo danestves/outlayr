@@ -131,6 +131,45 @@ const unique = <Item extends { value: string }>(items: Item[]) => [
     ...new Map(items.map((item) => [item.value, item])).values(),
 ];
 
+/** What All shows, in group order: the screen steps through this same list. */
+export function allSchedules({
+    locale,
+    model,
+    search,
+    sort,
+    today,
+}: {
+    locale: string;
+    model: RecurringModel;
+    search: RecurringSearch;
+    sort: AllSort;
+    today: string;
+}): Schedule[] {
+    const query = (search.q ?? "").trim().toLocaleLowerCase(locale);
+    const shown = model.schedules.filter(
+        (schedule) =>
+            (query === "" ||
+                schedule.name.toLocaleLowerCase(locale).includes(query) ||
+                (schedule.seed.details ?? "").toLocaleLowerCase(locale).includes(query)) &&
+            (search.account === undefined || schedule.seed.accountId === search.account) &&
+            (search.category === undefined || schedule.seed.categoryId === search.category) &&
+            (search.repeats === undefined || repeatKey(schedule) === search.repeats)
+    );
+    const order = (a: Schedule, b: Schedule) => {
+        if (sort === "amount") {
+            return b.worth - a.worth;
+        }
+        if (sort === "perMonth") {
+            return b.perMonth - a.perMonth;
+        }
+        if (sort === "name") {
+            return a.name.localeCompare(b.name, locale);
+        }
+        return (nextDayOf(a, today) ?? "9").localeCompare(nextDayOf(b, today) ?? "9");
+    };
+    return STATES.flatMap((state) => shown.filter((schedule) => schedule.state === state).toSorted(order));
+}
+
 export function AllTable({
     actions,
     model,
@@ -152,28 +191,7 @@ export function AllTable({
     const accountName = useAccountName();
     const categoryLook = useCategoryLook();
     const cash = useChargeMoney();
-    const query = (search.q ?? "").trim().toLocaleLowerCase(locale);
-    const shown = model.schedules.filter(
-        (schedule) =>
-            (query === "" ||
-                schedule.name.toLocaleLowerCase(locale).includes(query) ||
-                (schedule.seed.details ?? "").toLocaleLowerCase(locale).includes(query)) &&
-            (search.account === undefined || schedule.seed.accountId === search.account) &&
-            (search.category === undefined || schedule.seed.categoryId === search.category) &&
-            (search.repeats === undefined || repeatKey(schedule) === search.repeats)
-    );
-    const order = (a: Schedule, b: Schedule) => {
-        if (sort === "amount") {
-            return b.worth - a.worth;
-        }
-        if (sort === "perMonth") {
-            return b.perMonth - a.perMonth;
-        }
-        if (sort === "name") {
-            return a.name.localeCompare(b.name, locale);
-        }
-        return (nextDayOf(a, ledger.today) ?? "9").localeCompare(nextDayOf(b, ledger.today) ?? "9");
-    };
+    const rows = allSchedules({ locale, model, search, sort, today: ledger.today });
     const accounts = unique(
         model.schedules.flatMap((schedule) =>
             schedule.seed.accountId === null
@@ -194,11 +212,11 @@ export function AllTable({
         }))
     );
     const groups = STATES.map((state) => ({
-        rows: shown.filter((schedule) => schedule.state === state).toSorted(order),
+        rows: rows.filter((schedule) => schedule.state === state),
         state,
     })).filter((group) => group.rows.length > 0);
     const count = (state: ScheduleState) => model.schedules.filter((schedule) => schedule.state === state).length;
-    const perMonth = shown
+    const perMonth = rows
         .filter((schedule) => !schedule.seed.income)
         .reduce((sum, schedule) => sum + schedule.perMonth, 0);
     const span = 8;
@@ -272,81 +290,95 @@ export function AllTable({
                     title={copy.all.noMatch}
                 />
             ) : (
-                <Table className="w-full table-fixed" containerClassName="overflow-x-auto">
-                    <Table.Header className="in-data-[sticky]:bg-card">
-                        <Table.Row className="border-0 hover:bg-transparent">
-                            <Table.Head className={`${HEAD} w-[23%] min-w-48`}>{copy.columns.name}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[16%] max-lg:hidden`}>{copy.columns.category}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[11%] max-xl:hidden`}>{copy.columns.account}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[9%] max-md:hidden`}>{copy.columns.repeats}</Table.Head>
-                            <Table.Head className={`${HEAD} w-[13%]`}>{copy.columns.nextDate}</Table.Head>
-                            <Table.Head align="end" className={`${HEAD} w-[11%] max-sm:hidden`}>
-                                {copy.columns.amount}
-                            </Table.Head>
-                            <Table.Head align="end" className={`${HEAD} w-[11%]`}>
-                                {copy.columns.perMonth}
-                            </Table.Head>
-                            <Table.Head className={`${HEAD} w-14`} />
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {groups.map((group) => (
-                            <Fragment key={group.state}>
-                                <GroupRow span={span}>{copy.groups[group.state]}</GroupRow>
-                                {group.rows.map((schedule) => {
-                                    const next = nextDayOf(schedule, ledger.today);
-                                    return (
-                                        <Table.Row
-                                            className={`hover:bg-muted/40 cursor-pointer ${schedule.state === "active" ? "" : "text-muted-foreground"}`}
-                                            key={schedule.id}
-                                            onClick={() => actions.open(schedule)}
-                                        >
-                                            <Table.Cell className={CELL}>
-                                                <span className="flex min-w-0 items-center gap-2.5">
-                                                    <NameCell name={schedule.name} seed={schedule.seed} />
-                                                    <StateBadge schedule={schedule} />
-                                                </span>
-                                            </Table.Cell>
-                                            <Table.Cell className={`${CELL} max-lg:hidden`}>
-                                                <CategoryBadge id={schedule.seed.categoryId} />
-                                            </Table.Cell>
-                                            <Table.Cell className={`${CELL} ${MUTED} truncate max-xl:hidden`}>
-                                                {accountName(schedule.seed.accountId)}
-                                            </Table.Cell>
-                                            <Table.Cell className={`${CELL} ${MUTED} max-md:hidden`}>
-                                                {repeat.short(schedule.chain.type, schedule.chain.every)}
-                                            </Table.Cell>
-                                            <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
-                                                {schedule.state === "active" && next !== null ? (
-                                                    days.day(next, ledger.today)
-                                                ) : (
-                                                    <HeldBadge state={schedule.state} />
-                                                )}
-                                            </Table.Cell>
-                                            <Table.Cell
-                                                align="end"
-                                                className={`${CELL} ${FIGURE} text-app-body! font-medium max-sm:hidden ${schedule.state === "active" ? "" : "text-muted-foreground"}`}
+                <div className="@container w-full min-w-0" data-recurring-list tabIndex={-1}>
+                    <Table className="w-full table-fixed">
+                        <Table.Header className="in-data-[sticky]:bg-card">
+                            <Table.Row className="border-0 hover:bg-transparent">
+                                <Table.Head className={HEAD}>{copy.columns.name}</Table.Head>
+                                <Table.Head className={`${HEAD} w-32 @max-[56rem]:hidden`}>
+                                    {copy.columns.category}
+                                </Table.Head>
+                                <Table.Head className={`${HEAD} w-24 @max-[48rem]:hidden`}>
+                                    {copy.columns.account}
+                                </Table.Head>
+                                <Table.Head className={`${HEAD} w-28 @max-[48rem]:hidden`}>
+                                    {copy.columns.repeats}
+                                </Table.Head>
+                                <Table.Head className={`${HEAD} w-28`}>{copy.columns.nextDate}</Table.Head>
+                                <Table.Head align="end" className={`${HEAD} w-28 min-w-28`}>
+                                    {copy.columns.amount}
+                                </Table.Head>
+                                <Table.Head align="end" className={`${HEAD} w-28 @max-[48rem]:hidden`}>
+                                    {copy.columns.perMonth}
+                                </Table.Head>
+                                <Table.Head className={`${HEAD} w-10`} />
+                            </Table.Row>
+                        </Table.Header>
+                        <Table.Body>
+                            {groups.map((group) => (
+                                <Fragment key={group.state}>
+                                    <GroupRow span={span}>{copy.groups[group.state]}</GroupRow>
+                                    {group.rows.map((schedule) => {
+                                        const next = nextDayOf(schedule, ledger.today);
+                                        const selected = search.item === schedule.id;
+                                        return (
+                                            <Table.Row
+                                                aria-selected={selected}
+                                                className={`hover:bg-muted/40 relative cursor-pointer ${selected ? "bg-muted/50 hover:bg-muted/50 shadow-[inset_3px_0_0_var(--color-app-tint)]" : ""} ${schedule.state === "active" ? "" : "text-muted-foreground"}`}
+                                                data-recurring-opener={schedule.id}
+                                                key={schedule.id}
+                                                onClick={() => actions.open(schedule, schedule.id)}
+                                                tabIndex={-1}
                                             >
-                                                {cash.plain(schedule.worth)}
-                                            </Table.Cell>
-                                            <Table.Cell
-                                                align="end"
-                                                className={`${CELL} ${FIGURE} text-app-body! font-medium ${schedule.perMonth > 0 ? "" : "text-muted-foreground"}`}
-                                            >
-                                                {cash.plain(schedule.perMonth)}
-                                            </Table.Cell>
-                                            <Table.Cell className={CELL}>
-                                                <div className="flex justify-end">
-                                                    <ScheduleMenu actions={actions} schedule={schedule} />
-                                                </div>
-                                            </Table.Cell>
-                                        </Table.Row>
-                                    );
-                                })}
-                            </Fragment>
-                        ))}
-                    </Table.Body>
-                </Table>
+                                                <Table.Cell className={`${CELL} min-w-0`}>
+                                                    <span className="flex min-w-0 items-center gap-2.5">
+                                                        <NameCell name={schedule.name} seed={schedule.seed} />
+                                                        <StateBadge schedule={schedule} />
+                                                    </span>
+                                                </Table.Cell>
+                                                <Table.Cell
+                                                    className={`${CELL} min-w-0 overflow-hidden @max-[56rem]:hidden`}
+                                                >
+                                                    <CategoryBadge id={schedule.seed.categoryId} />
+                                                </Table.Cell>
+                                                <Table.Cell className={`${CELL} ${MUTED} truncate @max-[48rem]:hidden`}>
+                                                    {accountName(schedule.seed.accountId)}
+                                                </Table.Cell>
+                                                <Table.Cell className={`${CELL} ${MUTED} @max-[48rem]:hidden`}>
+                                                    {repeat.short(schedule.chain.type, schedule.chain.every)}
+                                                </Table.Cell>
+                                                <Table.Cell className={`${CELL} ${FIGURE} text-muted-foreground`}>
+                                                    {schedule.state === "active" && next !== null ? (
+                                                        days.day(next, ledger.today)
+                                                    ) : (
+                                                        <HeldBadge state={schedule.state} />
+                                                    )}
+                                                </Table.Cell>
+                                                <Table.Cell
+                                                    align="end"
+                                                    className={`${CELL} ${FIGURE} text-app-body! font-medium ${schedule.state === "active" ? "" : "text-muted-foreground"}`}
+                                                >
+                                                    {cash.plain(schedule.worth)}
+                                                </Table.Cell>
+                                                <Table.Cell
+                                                    align="end"
+                                                    className={`${CELL} ${FIGURE} text-app-body! font-medium @max-[48rem]:hidden ${schedule.perMonth > 0 ? "" : "text-muted-foreground"}`}
+                                                >
+                                                    {cash.plain(schedule.perMonth)}
+                                                </Table.Cell>
+                                                <Table.Cell className={CELL}>
+                                                    <div className="flex justify-end">
+                                                        <ScheduleMenu actions={actions} schedule={schedule} />
+                                                    </div>
+                                                </Table.Cell>
+                                            </Table.Row>
+                                        );
+                                    })}
+                                </Fragment>
+                            ))}
+                        </Table.Body>
+                    </Table>
+                </div>
             )}
             <Foot>
                 <span>{copy.all.footer({ active: String(count("active")), paused: String(count("paused")) })}</span>

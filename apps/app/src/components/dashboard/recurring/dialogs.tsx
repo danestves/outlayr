@@ -22,9 +22,8 @@ import type { PauseMode, ScheduleDraft } from "@/lib/recurring-writes";
 import { amountText, FlowDialog } from "../accounts/fields";
 import { Pick, useCategoryOptions } from "../transactions/entry-form";
 import { StateBadge } from "./all";
-import { ScheduleTile, useChargeMoney, useDay, useRepeatText } from "./parts";
+import { CandidateTile, ScheduleTile, useChargeMoney, useDay, useRepeatText } from "./parts";
 import { AccountPick, DayField } from "./schedule-form";
-import { CandidateTile } from "./upcoming";
 
 const PAUSE_MODES = ["next", "until", "open"] as const satisfies readonly PauseMode[];
 const UNTIL_STEPS = 3;
