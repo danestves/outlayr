@@ -10,7 +10,7 @@ import { Link, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
-import { useContext, useState, useId, useRef, useSyncExternalStore } from "react";
+import { useState, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -22,7 +22,6 @@ import { heatColumnWidth } from "@/components/dashboard/insights/heat";
 import type { HeatLayout } from "@/components/dashboard/insights/heat";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { periodKindOf } from "@/lib/dashboard-series-period";
-import { LedgerSettingsContext } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +44,6 @@ const HALF = 0.5;
 
 const LAYOUT: HeatLayout = { first: 208, minWidth: 1120, trailing: [96] };
 /** Cents add two glyphs per amount, so a month column must still fit `$12,345.67` beside its padding. */
-const CENTS_MIN_WIDTH = 1400;
 /** Under `sm` the label column gives its width back to the months rather than crowd them off. */
 const NARROW_FIRST = 132;
 const NARROW = "(width < 40rem)";
@@ -272,6 +270,8 @@ interface SectionRowProps {
     faded?: readonly boolean[];
     id: string;
     label: ReactNode;
+    /** Month cells read in whole units so twelve of them fit; the Year column and titles keep cents. */
+    figure: (value: number) => string;
     money: (value: number) => string;
     onToggle?: () => void;
     open: boolean;
@@ -279,7 +279,19 @@ interface SectionRowProps {
     values: readonly number[];
 }
 
-function SectionRow({ cell, current, faded, id, label, money, onToggle, open, total, values }: SectionRowProps) {
+function SectionRow({
+    cell,
+    current,
+    faded,
+    figure,
+    id,
+    label,
+    money,
+    onToggle,
+    open,
+    total,
+    values,
+}: SectionRowProps) {
     const { grid } = useIntlayer("dashboard-budgets-plan");
     return (
         <tr className="border-border bg-card border-t font-semibold">
@@ -325,7 +337,7 @@ function SectionRow({ cell, current, faded, id, label, money, onToggle, open, to
                         style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
                         title={isEmptyValue(value) ? undefined : money(value)}
                     >
-                        <MoneyText label={status} money={money} value={value} />
+                        <MoneyText label={status} money={figure} value={value} />
                     </td>
                 );
             })}
@@ -342,13 +354,14 @@ interface GridRowProps {
     faded?: readonly boolean[];
     label: string;
     limit?: number;
+    figure: (value: number) => string;
     money: (value: number) => string;
     total: number;
     values: readonly (number | null)[];
     cell?: (index: number) => CellStyle;
 }
 
-function GridRow({ cell, color, current, faded, label, limit, money, total, values }: GridRowProps) {
+function GridRow({ cell, color, current, faded, figure, label, limit, money, total, values }: GridRowProps) {
     const { grid } = useIntlayer("dashboard-budgets-plan");
     return (
         <tr className="border-border border-t">
@@ -387,7 +400,7 @@ function GridRow({ cell, color, current, faded, label, limit, money, total, valu
                         style={{ background: style?.background, boxShadow: over ? OVER_CUE : undefined }}
                         title={isEmptyValue(value) ? undefined : money(value)}
                     >
-                        <MoneyText label={status} money={money} value={value} />
+                        <MoneyText label={status} money={figure} value={value} />
                     </td>
                 );
             })}
@@ -528,13 +541,11 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
     const names = usePlanMonths();
     const { ledger } = useDashboard();
     const { compact, whole } = useWholeMoney(ledger.currency);
-    const { showCents } = useContext(LedgerSettingsContext);
     const money = useMoney();
     const narrow = useNarrowLabels();
     const layout: HeatLayout = {
         ...LAYOUT,
         first: narrow ? NARROW_FIRST : LAYOUT.first,
-        minWidth: showCents ? CENTS_MIN_WIDTH : LAYOUT.minWidth,
     };
     const [collapsed, setCollapsed] = useState<readonly SectionKey[]>([]);
     const id = useId();
@@ -667,6 +678,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-in`}
                                     label={copy.columns.in}
+                                    figure={whole}
                                     money={money}
                                     onToggle={inLines.length > 0 ? () => toggle("in") : undefined}
                                     open={open("in")}
@@ -681,6 +693,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               faded={ahead}
                                               key={line.category.id}
                                               label={planName(line.category)}
+                                              figure={whole}
                                               money={money}
                                               total={line.total}
                                               values={line.values}
@@ -695,6 +708,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-out`}
                                     label={copy.columns.out}
+                                    figure={whole}
                                     money={money}
                                     onToggle={outLines.length > 0 ? () => toggle("out") : undefined}
                                     open={open("out")}
@@ -711,6 +725,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               key={line.category.id}
                                               label={planName(line.category)}
                                               limit={limitOf(plan, line.category.id)}
+                                              figure={whole}
                                               money={money}
                                               total={line.total}
                                               values={line.values}
@@ -724,6 +739,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                     faded={ahead}
                                     id={`${id}-set-aside`}
                                     label={copy.columns.setAside}
+                                    figure={whole}
                                     money={money}
                                     onToggle={goals.length > 0 ? () => toggle("setAside") : undefined}
                                     open={open("setAside")}
@@ -738,6 +754,7 @@ function PlanGrid({ plan }: { plan: YearPlan }) {
                                               faded={ahead}
                                               key={line.goal.id}
                                               label={line.goal.name}
+                                              figure={whole}
                                               money={money}
                                               total={line.total}
                                               values={line.values}
