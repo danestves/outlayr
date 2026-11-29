@@ -13,6 +13,7 @@ import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -33,7 +34,7 @@ import { cadenceOf, useWindowNames } from "./budget-dialogs";
 import { useBudgetFlows } from "./flow-context";
 import { budgetDetail, headline, overallHistory } from "./model";
 import type { BudgetDetail, BudgetLine, BudgetsOverview, OpenLine, Pace, Phase } from "./model";
-import { BADGE, BudgetMenuItems, Dot, HistoryBars, PaceChart, TINT, useMoney } from "./parts";
+import { BADGE, BudgetMenuItems, Dot, HistoryBars, PaceChart, useMoney } from "./parts";
 import type { BudgetRow } from "./search";
 
 const PACE_HEIGHT = 140;
@@ -169,18 +170,20 @@ function Recent({ fallback, rows }: { fallback: string; rows: BudgetDetail["rows
             {rows.length === 0 ? (
                 <p className="text-muted-foreground text-app-label py-2">{copy.detail.noSpending}</p>
             ) : (
-                rows.slice(0, RECENT_ROWS).map((row) => (
-                    <div className="flex items-center gap-2.5 border-b py-2 last:border-0" key={row.id}>
-                        <div className="min-w-0 flex-1">
-                            <b className="text-app-label block truncate font-medium">{row.note || fallback}</b>
-                            <small className="text-muted-foreground text-app-caption block truncate">
-                                {(row.accountId && ledger.accounts.get(row.accountId)?.name) ?? ""} ·{" "}
-                                {date.day(row.day)}
-                            </small>
+                rows.slice(0, RECENT_ROWS).map((row) => {
+                    const account = row.accountId ? ledger.accounts.get(row.accountId)?.name : undefined;
+                    return (
+                        <div className="flex items-center gap-2.5 border-b py-2 last:border-0" key={row.id}>
+                            <div className="min-w-0 flex-1">
+                                <b className="text-app-label block truncate font-medium">{row.note || fallback}</b>
+                                <small className="text-muted-foreground text-app-caption block truncate">
+                                    {account ? `${account} · ${date.day(row.day)}` : date.day(row.day)}
+                                </small>
+                            </div>
+                            <span className="dash-figure text-app-label">{money(-row.amount)}</span>
                         </div>
-                        <span className="dash-figure text-app-label">{money(-row.amount)}</span>
-                    </div>
-                ))
+                    );
+                })
             )}
         </Section>
     );
@@ -442,7 +445,7 @@ function AllBudgetsBody({
     const { pace } = model;
     return (
         <PanelBody frame={frame} step={step}>
-            <Head color={TINT} name={name} />
+            <Head color={MUTED} name={name} />
             <p className="dash-figure text-app-figure mt-3 font-semibold">{money(spent)}</p>
             <p className="mt-1 flex flex-wrap items-center gap-2">
                 <Verdict limit={limit} phase={model.phase} spent={spent} />

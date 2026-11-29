@@ -60,10 +60,11 @@ const SPARK_HEIGHT = 22;
 
 const percent = (ratio: number) => `${Math.round(ratio * PERCENT)}%`;
 
-const ROW = "relative hover:bg-app-hover aria-selected:bg-app-tint/10";
+const ROW = "group relative hover:bg-app-hover aria-selected:bg-app-tint/10";
 
-const EDGE =
-    "aria-selected:before:absolute aria-selected:before:inset-y-0 aria-selected:before:start-0 aria-selected:before:w-0.5 aria-selected:before:bg-app-tint aria-selected:before:content-['']";
+// A pseudo-element on a table row lays out as an extra cell in Chrome, so the edge lives on the first cell.
+const FIRST =
+    "max-w-60 group-aria-selected:shadow-[inset_2px_0_0_var(--color-app-tint)] rtl:group-aria-selected:shadow-[inset_-2px_0_0_var(--color-app-tint)]";
 
 const NAME =
     "flex w-full min-w-0 items-center gap-2.25 text-start text-app-body font-medium outline-none after:absolute after:inset-0 focus-visible:underline";
@@ -331,8 +332,8 @@ function LineRow({
             ? copy.allSpending.value
             : categoryName({ id: line.categoryId, name: line.categoryName }));
     return (
-        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
-            <Table.Cell className="max-w-60">
+        <Table.Row aria-selected={selected} className={ROW}>
+            <Table.Cell className={FIRST}>
                 <RowName
                     color={line.color}
                     id={line.categoryId === null ? OVERALL : line.id}
@@ -378,12 +379,12 @@ function AllRow({ model, onOpen, selected }: { model: BudgetsOverview; onOpen: (
     const { limit, spent } = headline(model);
     const ahead = model.phase === "ahead";
     return (
-        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
-            <Table.Cell className="max-w-60">
-                <RowName color={TINT} id={OVERALL} name={copy.allBudgets.value} onOpen={onOpen} selected={selected} />
+        <Table.Row aria-selected={selected} className={ROW}>
+            <Table.Cell className={FIRST}>
+                <RowName color={MUTED} id={OVERALL} name={copy.allBudgets.value} onOpen={onOpen} selected={selected} />
             </Table.Cell>
             <Table.Cell className={ahead ? "w-82.5" : "w-57.5"}>
-                <UsedBar color={TINT} even={model.pace?.even} limit={limit} spent={spent} />
+                <UsedBar color={MUTED} even={model.pace?.even} limit={limit} spent={spent} />
             </Table.Cell>
             <Table.Cell className={FIGURE}>{money(spent)}</Table.Cell>
             <Table.Cell className={`${FIGURE} text-muted-foreground`}>{money(limit)}</Table.Cell>
@@ -464,8 +465,8 @@ function OpenRow({
     const money = useMoney();
     const categoryName = useCategoryName();
     return (
-        <Table.Row aria-selected={selected} className={`${ROW} ${EDGE}`}>
-            <Table.Cell className="max-w-60">
+        <Table.Row aria-selected={selected} className={ROW}>
+            <Table.Cell className={FIRST}>
                 <RowName
                     color={line.color}
                     id={openId(line.categoryId)}
@@ -483,7 +484,7 @@ function OpenRow({
             </Table.Cell>
             <Table.Cell className={FIGURE}>{money(line.spent)}</Table.Cell>
             <Table.Cell className={`${FIGURE} text-muted-foreground`}>{copy.none}</Table.Cell>
-            <Table.Cell className={`${FIGURE} text-muted-foreground`}>
+            <Table.Cell className={`${FIGURE} text-muted-foreground whitespace-nowrap`}>
                 {copy.shareOf({ percent: percent(line.share) })}
             </Table.Cell>
             <Table.Cell>
@@ -621,7 +622,7 @@ function BudgetTable({
                     <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[2, 4, 5]}>
                         {rows.map((row, index) => (
                             <Fragment key={row.id}>
-                                {index === openAt ? (
+                                {tab === "budgets" && index === openAt ? (
                                     <GroupRow
                                         count={openCount}
                                         span={head.length - 1}
@@ -789,7 +790,7 @@ function BudgetsBody({ search, setSearch }: { search: BudgetsSearch; setSearch: 
     const hasBudgets = model.lines.length > 0 || model.overall !== null;
     const tab = tabOf(search);
     const rows = byTab[tab];
-    const counts = { budgets: byTab.budgets.length, open: byTab.open.length, over: byTab.over.length };
+    const counts = { budgets: model.lines.length, open: byTab.open.length, over: byTab.over.length };
     const selected = rowFor(rows, search.budget);
     const index = selected === null ? -1 : rows.findIndex((row) => row.id === selected.id);
 
