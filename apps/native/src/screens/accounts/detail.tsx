@@ -26,6 +26,7 @@ import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
 import { formatSignedAmount } from "@/domain/account-display";
+import { needsCardDetails } from "@/domain/card-details";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
 import { formatAmount } from "@/domain/money";
@@ -38,6 +39,8 @@ import { PersonHero, PersonToolbar } from "@/screens/debts/person-header";
 import { usePayoffPlan } from "@/screens/debts/use-payoff-plan";
 
 import { AccountBalanceChart } from "./components/account-balance-chart";
+import { AddCardDetailsLine } from "./components/add-card-details-line";
+import { CardDetailsSheet } from "./components/card-details-sheet";
 import { CardLines, hasCardLines } from "./components/card-lines";
 import { CheckBalanceCard } from "./components/check-balance-card";
 import { CheckBalanceSheet } from "./components/check-balance-sheet";
@@ -148,14 +151,12 @@ function DetailBody({
     const { showCents } = useDisplaySettings().state;
     const transactionRows = useAccountTransactions(db, account.id);
     const transferRows = useAccountTransfers(db, account.id);
-    const outsideRows = useOutsidePaymentRows(
-        db,
-        toAccountKind(account.kind) === "liability" ? account : null,
-        t("installments.paidOutside")
-    );
     const person = isPerson(account);
+    const liability = toAccountKind(account.kind) === "liability";
+    const outsideRows = useOutsidePaymentRows(db, liability ? account : null, t("installments.paidOutside"));
     const { pendingId, requestDelete } = useDeferredDelete("row");
     const checkSheetRef = useRef<BottomSheetModal>(null);
+    const cardDetailsRef = useRef<BottomSheetModal>(null);
     const moveRows = useOutsideMoveRows(db, account, t("debts.field.outside"));
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
@@ -190,6 +191,15 @@ function DetailBody({
         amount: formatSignedAmount(account.initialBalance, account.currency, showCents, language),
         month: `${monthAbbrevTitle(account.initialBalanceDate, language)} ${account.initialBalanceDate.getFullYear()}`,
     });
+
+    let accountLine = <Text className="font-sans-medium text-muted text-subtitle">{startedAt}</Text>;
+    if (liability && hasCardLines(account)) {
+        accountLine = (
+            <CardLines account={account} balance={balance.total} cells={cells} db={db} nowMs={nowMs} rates={rates} />
+        );
+    } else if (needsCardDetails(account)) {
+        accountLine = <AddCardDetailsLine onPress={() => cardDetailsRef.current?.present()} />;
+    }
 
     return (
         <>
@@ -231,18 +241,7 @@ function DetailBody({
                                     </View>
                                 )}
                             </View>
-                            {toAccountKind(account.kind) === "liability" && hasCardLines(account) ? (
-                                <CardLines
-                                    account={account}
-                                    balance={balance.total}
-                                    cells={cells}
-                                    db={db}
-                                    nowMs={nowMs}
-                                    rates={rates}
-                                />
-                            ) : (
-                                <Text className="font-sans-medium text-muted text-subtitle">{startedAt}</Text>
-                            )}
+                            {accountLine}
                             {summary}
                             <View className="w-full pt-3">
                                 <CheckBalanceCard
@@ -252,9 +251,7 @@ function DetailBody({
                                 />
                             </View>
                             <AccountBalanceChart account={account} cells={cells} rates={rates} showCents={showCents} />
-                            {toAccountKind(account.kind) === "liability" ? (
-                                <InstallmentSections account={account} db={db} nowMs={nowMs} />
-                            ) : null}
+                            {liability ? <InstallmentSections account={account} db={db} nowMs={nowMs} /> : null}
                         </View>
                     )
                 }
@@ -286,6 +283,13 @@ function DetailBody({
                     ref={checkSheetRef}
                 />
             )}
+            {liability ? (
+                <CardDetailsSheet
+                    account={account}
+                    onClose={() => cardDetailsRef.current?.dismiss()}
+                    ref={cardDetailsRef}
+                />
+            ) : null}
         </>
     );
 }
