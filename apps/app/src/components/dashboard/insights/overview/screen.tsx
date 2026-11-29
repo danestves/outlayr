@@ -1,40 +1,37 @@
-import { useContext, useMemo } from "react";
+import { useEventListener } from "@outlayr/shared/lifecycle";
+import { useContext, useMemo, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { useCategoryName } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { useSampled } from "@/components/dashboard/shell/sampled";
+import { RollingMoney } from "@/components/dashboard/transactions/rolling-money";
 import { categoryBudgets, kpis } from "@/lib/dashboard-series";
 import type { CategoryBudget } from "@/lib/dashboard-series";
 import { categorySpend } from "@/lib/dashboard-series-insights";
 import { rowsBetween } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { periodKindOf, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
-import type { Period } from "@/lib/dashboard-series-period";
 import { daysBetween } from "@/lib/ledger";
 import { LedgerSettingsContext } from "@/lib/ledger-settings";
 
-import { standouts, usualSpend } from "../answers";
-import type { Standout } from "../answers";
+import { usualSpend } from "../answers";
 import { InsightsBar, PeriodControls } from "../bar";
 import { useInsightsFormat } from "../format";
-import { Change, Flat, GRID, KpiStrip, Note } from "../parts";
+import { Change, Flat, KpiStrip, Note } from "../parts";
 import type { Figure } from "../parts";
-import { AnswerBones, ElseCard, HistoryCard, SubscriptionsCard, WhereCard } from "./cards";
-import { categoryHistory, historySlots, paceOf, subscriptionsOf } from "./model";
-import type { Pace } from "./model";
-import { PaceCard } from "./pace";
+import { useInsightsDocked } from "../use-wide";
+import { WhereAndLimits } from "./below";
+import { findingsOf } from "./findings";
+import { paceOf, subscriptionsOf } from "./model";
+import { FindingPanel } from "./panel";
+import { FindingsList, visibleFindings } from "./rows";
+import type { FindingFilter } from "./rows";
 import { SampleOverview } from "./sample";
-import { LimitCard, QuietCard, VersusCard } from "./standout";
 
-const HISTORY_SPANS = 5;
-const SHOWN_STANDOUTS = 2;
-const PACE_BAND = 0.02;
 const PERCENT = 100;
-const PACE_RATIO = 704 / 296;
 
 function useOverviewModel() {
     const { filters, ledger, overview } = useDashboard();
+    const { incomeTracking } = useContext(LedgerSettingsContext);
     const { accounts, span } = filters;
     return useMemo(() => {
         const scope = { accounts };
@@ -45,28 +42,33 @@ function useOverviewModel() {
             accounts.length === 0 && kind === "month"
                 ? categoryBudgets(ledger, span)
                 : new Map<string, CategoryBudget>();
-        const cards = standouts(ledger, span, scope, budgets, usual).slice(0, SHOWN_STANDOUTS);
+        const subscriptions = subscriptionsOf(ledger, overview.upcoming);
+        const report = findingsOf({
+            budgets,
+            incomeTracking,
+            ledger,
+            pace,
+            period: span,
+            scope,
+            subscriptions,
+            usual,
+        });
         return {
-            cards,
+            budgets,
             closed: span.to < ledger.today,
             days: daysBetween(span.from, pace.through) + 1,
             entries: rowsBetween(ledger, scope, span.from, pace.through, false).length,
             figures: kpis(ledger, span, scope),
             first: ledger.rows.reduce((day, row) => (row.day < day ? row.day : day), ledger.today),
-            histories: new Map(
-                cards.map((card) => [
-                    card.categoryId,
-                    categoryHistory(ledger, span, scope, card.categoryId, HISTORY_SPANS),
-                ])
-            ),
             kind,
             pace,
             prior: periodOf(shiftPeriodKey(span.key, -1), ledger.firstDayOfMonth),
-            slots: usual === null ? historySlots(ledger, scope, span) : null,
+            report,
             spend: categorySpend(ledger, span, scope),
-            subscriptions: subscriptionsOf(ledger, overview.upcoming),
+            subscriptions,
+            usual,
         };
-    }, [accounts, ledger, overview.upcoming, span]);
+    }, [accounts, incomeTracking, ledger, overview.upcoming, span]);
 }
 
 type OverviewModel = ReturnType<typeof useOverviewModel>;
@@ -87,22 +89,23 @@ function useFigures(model: OverviewModel, ledger: Ledger): Figure[] {
                 {versus}
             </>
         );
+    const amount = (value: number) => <RollingMoney currency={ledger.currency} value={value} />;
     const spent = {
         foot: against(figures.spent.delta, "down"),
         label: kpi.spent,
-        value: fmt.amount(figures.spent.value),
+        value: amount(figures.spent.value),
     };
     const byDay = {
         foot: <Note>{entries === 1 ? kpi.entry : kpi.entries({ count: String(entries) })}</Note>,
         label: kpi.byDay,
-        value: fmt.amount(figures.spent.value / days),
+        value: amount(figures.spent.value / days),
     };
     if (!incomeTracking) {
         return [spent, byDay];
     }
     return [
         spent,
-        { foot: against(figures.income.delta, "up"), label: kpi.income, value: fmt.amount(figures.income.value) },
+        { foot: against(figures.income.delta, "up"), label: kpi.income, value: amount(figures.income.value) },
         {
             foot:
                 figures.kept.share === null ? null : (
@@ -112,143 +115,138 @@ function useFigures(model: OverviewModel, ledger: Ledger): Figure[] {
                     </>
                 ),
             label: kpi.kept,
-            value: fmt.amount(figures.kept.value),
+            value: amount(figures.kept.value),
         },
         byDay,
     ];
 }
 
-function usePaceWords(pace: Pace, span: Period, closed: boolean, ledger: Ledger) {
-    const copy = useIntlayer("dashboard-insights-overview").pace;
-    const fmt = useInsightsFormat(ledger);
-    const amount = fmt.whole(pace.spent);
-    const usual = pace.usualByNow !== null && pace.usualByNow > 0 ? pace.usualByNow : null;
-    const headline = () => {
-        if (pace.spent === 0) {
-            return copy.nothing;
-        }
-        if (usual === null) {
-            return (closed ? copy.closedPlain : copy.plain)({ amount });
-        }
-        const ratio = pace.spent / usual;
-        if (ratio > 1 + PACE_BAND) {
-            return closed ? copy.closedMore : copy.faster;
-        }
-        if (ratio < 1 - PACE_BAND) {
-            return closed ? copy.closedLess : copy.slower;
-        }
-        return closed ? copy.closedAsUsual : copy.asUsual;
-    };
-    const line = () => {
-        if (usual === null) {
-            return copy.noUsual;
-        }
-        return closed
-            ? copy.closedLine({ amount, period: fmt.spanShort(span), usual: fmt.whole(usual) })
-            : copy.course({ amount: fmt.whole(pace.projected ?? pace.spent), usual: fmt.whole(usual) });
-    };
-    return { headline: headline(), line: line(), usualShown: usual !== null };
-}
+const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
 
-interface StandoutSlotProps {
-    card: Standout;
-    className?: string;
-    model: OverviewModel;
-    spanName: string;
-}
-
-function StandoutSlot({ card, className, model, spanName }: StandoutSlotProps) {
-    return card.kind === "overBudget" ? (
-        <LimitCard
-            card={card}
-            className={className}
-            closed={model.closed}
-            history={model.histories.get(card.categoryId) ?? []}
-        />
-    ) : (
-        <VersusCard
-            card={card}
-            className={className}
-            closed={model.closed}
-            spanName={spanName}
-            through={model.pace.through}
-        />
+function useFindingKeys(active: boolean, onClose: () => void, onStep: (by: 1 | -1) => void) {
+    useEventListener(
+        (listener) => {
+            document.addEventListener("keydown", listener);
+            return () => document.removeEventListener("keydown", listener);
+        },
+        (event: KeyboardEvent) => {
+            if (
+                !active ||
+                event.defaultPrevented ||
+                event.isComposing ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.altKey
+            ) {
+                return;
+            }
+            if (
+                event.target instanceof Element &&
+                event.target.closest("input, textarea, select, [contenteditable=true]")
+            ) {
+                return;
+            }
+            if (event.key === "Escape") {
+                event.preventDefault();
+                onClose();
+            } else if (event.key === "j" || event.key === "k") {
+                event.preventDefault();
+                onStep(event.key === "j" ? 1 : -1);
+            }
+        }
     );
 }
 
-const ROW_HEIGHT = "lg:min-h-78";
-
-function Overview() {
-    const { filters, ledger } = useDashboard();
-    const { span } = filters;
-    const copy = useIntlayer("dashboard-insights-overview");
-    const { incomeTracking } = useContext(LedgerSettingsContext);
-    const fmt = useInsightsFormat(ledger);
-    const categoryName = useCategoryName();
-    const sampled = useSampled();
-    const model = useOverviewModel();
-    const { cards, closed, days, figures, kind, pace, slots, spend, subscriptions } = model;
-    const words = usePaceWords(pace, span, closed, ledger);
-    const strip = useFigures(model, ledger);
-    const spanName = fmt.spanShort(span);
-    const [lead, second] = slots === null ? cards : [undefined, cards[0]];
-    const subscribed = subscriptions.charges.length > 0;
-    const whereShown = Number(second !== undefined) + Number(subscribed) < 2;
-    const lone = second === undefined && !subscribed;
-    const where = spend.map((row) => ({ ...row, label: categoryName({ id: row.id, name: row.label }) }));
-    const answer = () => {
-        if (sampled) {
-            return <AnswerBones />;
-        }
-        if (slots !== null) {
-            return <HistoryCard line={copy.history[kind]} slots={slots} />;
-        }
-        return lead ? <StandoutSlot card={lead} model={model} spanName={spanName} /> : <QuietCard />;
-    };
-    return (
-        <>
-            <InsightsBar>
-                <PeriodControls />
-            </InsightsBar>
-            <div className="mt-4">
-                <KpiStrip figures={strip} />
-            </div>
-            <div className={`${GRID} mt-4`}>
-                <PaceCard
-                    aspectRatio={PACE_RATIO}
-                    className="lg:col-span-2 lg:min-h-97"
-                    headline={words.headline}
-                    label={copy.pace.chart.value}
-                    line={words.line}
-                    names={{ spent: spanName, usual: copy.pace.usual.value }}
-                    points={pace.points}
-                    tag={(amount) => (closed ? amount : copy.pace.today({ amount }))}
-                    usualShown={words.usualShown}
-                />
-                {answer()}
-            </div>
-            <div className={`${GRID} mt-4 md:max-lg:grid-cols-2`}>
-                {second ? (
-                    <StandoutSlot card={second} className={ROW_HEIGHT} model={model} spanName={spanName} />
-                ) : null}
-                {whereShown ? (
-                    <WhereCard className={`${ROW_HEIGHT} ${lone ? "lg:col-span-2" : ""}`} rows={where} />
-                ) : null}
-                {subscribed ? <SubscriptionsCard className={ROW_HEIGHT} subscriptions={subscriptions} /> : null}
-                <ElseCard
-                    byDay={figures.spent.value / days}
-                    categories={spend.length}
-                    className={ROW_HEIGHT}
-                    kept={incomeTracking ? figures.kept.value : null}
-                    netWorth={figures.netWorth.value}
-                    year={ledger.today.slice(0, 4)}
-                />
-            </div>
-        </>
-    );
+interface OverviewProps {
+    finding: string | null;
+    setFinding?: (id: string | null) => void;
 }
 
-export function OverviewScreen() {
+function Overview({ finding, setFinding }: OverviewProps) {
     const { ledger } = useDashboard();
-    return ledger.rows.length === 0 ? <SampleOverview /> : <Overview />;
+    const copy = useIntlayer("dashboard-insights-overview");
+    const model = useOverviewModel();
+    const docked = useInsightsDocked();
+    const [stepDir, setStepDir] = useState<"next" | "prev" | undefined>(undefined);
+    const [filter, setFilter] = useState<FindingFilter>("findings");
+    const shownIn = (each: FindingFilter) => visibleFindings(model.report.findings, model.report.pace, each);
+    const view = shownIn(filter);
+    const selected = finding === null ? null : (model.report.findings.find((each) => each.id === finding) ?? null);
+    // Findings steps through all of them: on a quiet period its rows leave out Held steady, shown as a table instead.
+    const stepList =
+        view.active === "findings" || !view.shown.some((each) => each.id === selected?.id)
+            ? model.report.findings
+            : view.shown;
+    const strip = useFigures(model, ledger);
+    const historyLine = model.usual === null ? copy.history[model.kind].value : null;
+    const pick = (id: string) => {
+        setStepDir(undefined);
+        setFinding?.(id);
+    };
+    const close = () => {
+        setStepDir(undefined);
+        setFinding?.(null);
+    };
+    const step = (by: 1 | -1) => {
+        if (selected === null) {
+            return;
+        }
+        const index = stepList.findIndex((each) => each.id === selected.id);
+        const next = stepList[clamp(index + by, 0, stepList.length - 1)];
+        if (next === undefined || next.id === selected.id) {
+            return;
+        }
+        setStepDir(by === 1 ? "next" : "prev");
+        setFinding?.(next.id);
+    };
+    useFindingKeys(selected !== null, close, step);
+    return (
+        <div className="flex min-w-0 items-start gap-4">
+            <div className="@container flex min-w-0 flex-1 flex-col">
+                <InsightsBar>
+                    <PeriodControls />
+                </InsightsBar>
+                <div className="mt-4">
+                    <KpiStrip figures={strip} />
+                </div>
+                <FindingsList
+                    className="mt-5"
+                    filter={filter}
+                    findings={model.report.findings}
+                    historyLine={historyLine}
+                    onFilter={(next) => {
+                        setFilter(next);
+                        const still = shownIn(next).shown;
+                        if (selected !== null && !still.some((each) => each.id === selected.id)) {
+                            close();
+                        }
+                    }}
+                    onPick={pick}
+                    quiet={model.report.pace}
+                    selectedId={selected?.id ?? null}
+                />
+                <WhereAndLimits budgets={model.budgets} spend={model.spend} />
+            </div>
+            <FindingPanel
+                budgets={model.budgets}
+                docked={docked}
+                finding={selected}
+                findings={stepList}
+                onClose={close}
+                onStep={step}
+                step={stepDir}
+                usual={model.usual}
+            />
+        </div>
+    );
+}
+
+interface OverviewScreenProps {
+    finding?: string | null;
+    setFinding?: (id: string | null) => void;
+}
+
+export function OverviewScreen({ finding = null, setFinding }: OverviewScreenProps) {
+    const { ledger } = useDashboard();
+    return ledger.rows.length === 0 ? <SampleOverview /> : <Overview finding={finding} setFinding={setFinding} />;
 }

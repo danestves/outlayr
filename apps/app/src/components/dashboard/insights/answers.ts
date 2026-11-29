@@ -186,7 +186,8 @@ export function standouts(
     period: Period,
     scope: Scope,
     budgets: ReadonlyMap<string, CategoryBudget>,
-    usual: Usual | null
+    usual: Usual | null,
+    { skipUnder = false }: { skipUnder?: boolean } = {}
 ): Standout[] {
     const cards: Standout[] = [...budgets]
         .filter(([id, budget]) => ledger.budgetTargets.has(id) && budget.overBudget && budget.remaining < 0)
@@ -207,7 +208,8 @@ export function standouts(
                 (usual.active.get(categoryId) ?? 0) >= MIN_PRIOR_PERIODS &&
                 typical > 0 &&
                 gap >= typical * MIN_DELTA_OF_USUAL &&
-                gap >= usual.total * MIN_DELTA_OF_TOTAL;
+                gap >= usual.total * MIN_DELTA_OF_TOTAL &&
+                !(skipUnder && now < typical);
             if (worthALook && ledger.categories.has(categoryId)) {
                 cards.push({ categoryId, gap, impact: gap, kind: "versus", under: now < typical, usual: typical });
             }

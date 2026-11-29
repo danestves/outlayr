@@ -18,16 +18,16 @@ import { useInsightsFormat } from "./format";
 
 const TABS = [
     { id: "overview", to: "/insights" },
-    { id: "breakdown", to: "/insights/breakdown" },
     { id: "cashFlow", to: "/insights/cash-flow" },
+    { id: "breakdown", to: "/insights/breakdown" },
+    { id: "year", to: "/insights/year" },
     { id: "reports", to: "/insights/reports" },
     { id: "recap", to: "/insights/recap" },
-    { id: "year", to: "/insights/year" },
 ] as const;
 
 const KINDS = ["week", "month", "year"] as const satisfies readonly PeriodKind[];
 
-const SLOT = "ml-auto flex min-h-15.75 items-center gap-2";
+const SLOT = "flex min-w-0 items-center gap-2";
 
 function BarFrame({ children, slotRef }: { children?: ReactNode; slotRef?: Ref<HTMLDivElement> }) {
     const { nav } = useIntlayer("dashboard");
@@ -35,12 +35,18 @@ function BarFrame({ children, slotRef }: { children?: ReactNode; slotRef?: Ref<H
     const pathname = useLocation({ select: (location) => location.pathname });
     const active = TABS.findLast(({ to }) => pathname === to || pathname.startsWith(`${to}/`))?.id ?? "overview";
     return (
-        <header className="border-border -mx-4 flex min-h-16 flex-wrap items-center gap-x-5 border-b px-4 sm:-mx-6 sm:px-6">
-            <h1 className="text-app-heading font-semibold max-md:hidden">{nav.insights}</h1>
-            <Tabs className="min-w-0 max-md:order-last max-md:-mx-3 max-md:w-full" value={active} variant="underline">
+        <header className="border-border -mx-4 border-b px-4 sm:-mx-6 sm:px-6">
+            <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                <h1 className="text-app-figure mr-auto leading-8 font-semibold tracking-tight">{nav.insights}</h1>
+                <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                    {slotRef ? <div className={SLOT} inert ref={slotRef} /> : null}
+                    {children ? <div className={SLOT}>{children}</div> : null}
+                </div>
+            </div>
+            <Tabs className="min-w-0" value={active} variant="underline">
                 <Tabs.List
                     aria-label={sections.value}
-                    className="h-15.75 [scrollbar-width:none] overflow-x-auto"
+                    className="h-11 [scrollbar-width:none] overflow-x-auto"
                     render={<nav />}
                 >
                     {TABS.map(({ id, to }) => (
@@ -61,8 +67,6 @@ function BarFrame({ children, slotRef }: { children?: ReactNode; slotRef?: Ref<H
                     ))}
                 </Tabs.List>
             </Tabs>
-            {slotRef ? <div className={SLOT} inert ref={slotRef} /> : null}
-            {children ? <div className={SLOT}>{children}</div> : null}
         </header>
     );
 }
@@ -154,8 +158,8 @@ export function PeriodControls() {
     const { span } = useDashboard().filters;
     return (
         <>
-            <PeriodStepper span={span} />
             <KindSwitch span={span} />
+            <PeriodStepper span={span} />
         </>
     );
 }

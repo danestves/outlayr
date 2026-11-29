@@ -34,6 +34,24 @@ export function useDocked() {
     );
 }
 
+// 90rem: below it the findings panel covers the list instead of sitting beside it.
+const INSIGHTS_DOCKED = "(min-width: 90rem)";
+
+function subscribeInsightsDocked(onChange: () => void) {
+    const query = window.matchMedia(INSIGHTS_DOCKED);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
+/** Where the findings panel opens beside the list instead of over it. */
+export function useInsightsDocked() {
+    return useSyncExternalStore(
+        subscribeInsightsDocked,
+        () => window.matchMedia(INSIGHTS_DOCKED).matches,
+        () => true
+    );
+}
+
 const PHONE = "(max-width: 767px)";
 
 function subscribePhone(onChange: () => void) {
