@@ -868,6 +868,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                                                 writes={writes}
                                             />
                                         )}
+                                        listed={rows}
                                         rows={shown}
                                         selected={selected?.id ?? null}
                                         transfers={transfers}

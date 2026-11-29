@@ -1,4 +1,5 @@
 import { NavRail } from "panelui-web/nav-rail";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -7,6 +8,7 @@ import { useProfileMirror } from "@/lib/account-state";
 import { LedgerSettingsContext, useLedgerSettings } from "@/lib/ledger-settings";
 
 import { FlowRoot } from "../accounts/flows";
+import { useDocked } from "../insights/use-wide";
 import { MobileBar } from "./mobile-bar";
 import { Sidebar } from "./sidebar";
 import { OfflineBar } from "./status";
@@ -27,6 +29,8 @@ function forwardScrollKeys(content: HTMLDivElement | null) {
 export function DashboardShell({ bare = false, children }: { bare?: boolean; children: ReactNode }) {
     const settings = useLedgerSettings();
     const { skip } = useIntlayer("dashboard-shell");
+    const roomy = useDocked();
+    const [unfolded, setUnfolded] = useState(false);
     useProfileMirror();
     if (bare) {
         return (
@@ -41,8 +45,12 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
     return (
         <LedgerSettingsContext value={settings}>
             <style>{accentCss(settings.accent)}</style>
+            {/* Below 1280px the rail folds to icons so tables keep their columns; unfolding there lasts the visit and
+                leaves the saved wide-screen choice alone. */}
             <NavRail.Provider
                 className="app-shell ph-no-capture h-dvh min-h-0"
+                collapsed={roomy ? undefined : !unfolded}
+                onCollapsedChange={(collapsed) => (roomy ? null : setUnfolded(!collapsed))}
                 mobileBreakpoint="64rem"
                 storageKey="outlayr-nav-rail"
             >

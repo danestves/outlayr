@@ -787,6 +787,8 @@ function EntryBody({
         : undefined;
     const editMerchant = row.feeFor === null && onEditMerchant ? () => onEditMerchant(row.id) : undefined;
     const more = <MoreMenu id={row.id} onDelete={remove} onEditMerchant={editMerchant} onLogAgain={logAgain} />;
+    // Wide screens open straight into the editor, so only an explicit Edit should grab the keyboard.
+    const asked = start === "edit" || (start === undefined && !wide);
     if (doc && (wide || editing)) {
         return (
             <Chrome
@@ -794,7 +796,7 @@ function EntryBody({
                     <>
                         <EntryEditor
                             accountTrigger={accountTrigger}
-                            autoAmountFocus={frame === "sheet"}
+                            autoAmountFocus={frame === "sheet" && asked}
                             categoryTrigger={categoryTrigger}
                             doc={doc}
                             imageUrl={imageUrl}

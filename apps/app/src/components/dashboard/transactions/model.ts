@@ -191,10 +191,42 @@ export interface DayRun {
 }
 
 /**
- * Adjacent runs of rows on one day. Pinned order during an edit can put the same day in two separate runs, and
- * each run's header must count and total only the rows under it.
+ * Adjacent runs of rows on one day. A day shown once counts and nets every row of that day in `listed`, so a day
+ * cut by a page edge keeps its whole total. Pinned order during an edit can put a day in two runs; each then
+ * totals only its own rows.
  */
-export function dayRunsOf(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow[]): DayRun[] {
+export function dayRunsOf(
+    ledger: Pick<Ledger, "currency">,
+    rows: readonly FoldedRow[],
+    listed: readonly FoldedRow[] = rows
+): DayRun[] {
+    const runs = adjacentRuns(ledger, rows);
+    const runsPerDay = new Map<string, number>();
+    for (const run of runs) {
+        runsPerDay.set(run.day, (runsPerDay.get(run.day) ?? 0) + 1);
+    }
+    const wholeDays = new Map<string, FoldedRow[]>();
+    for (const row of listed) {
+        if (runsPerDay.get(row.day) === 1) {
+            const day = wholeDays.get(row.day);
+            if (day) {
+                day.push(row);
+            } else {
+                wholeDays.set(row.day, [row]);
+            }
+        }
+    }
+    return runs.map((run) => {
+        const whole = wholeDays.get(run.day);
+        if (whole === undefined) {
+            return run;
+        }
+        const { in: totalIn, out } = tally(ledger, whole);
+        return { ...run, count: whole.length, net: round(ledger, totalIn - out) };
+    });
+}
+
+function adjacentRuns(ledger: Pick<Ledger, "currency">, rows: readonly FoldedRow[]): DayRun[] {
     const runs: DayRun[] = [];
     let start = 0;
     while (start < rows.length) {
