@@ -16,7 +16,11 @@ export function GoalsPending() {
     const [first] = sample.ledger.books.savingsGoals;
     return (
         <Sampled label={loadingLabel.value} sample={sample}>
-            {DETAIL.test(path) && first ? <GoalDetail goalId={first.localId} /> : <GoalsScreen />}
+            {DETAIL.test(path) && first ? (
+                <GoalDetail goalId={first.localId} />
+            ) : (
+                <GoalsScreen search={{}} setSearch={() => undefined} />
+            )}
         </Sampled>
     );
 }

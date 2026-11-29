@@ -5,7 +5,17 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
 import { accountRows } from "../accounts/model";
-import { contributions, editedGoal, goalViews, monthlyAdded, standingOf } from "./model";
+import {
+    contributions,
+    editedGoal,
+    goalViews,
+    monthlyAdded,
+    monthsLate,
+    pacePlan,
+    projectedFinish,
+    riskOrder,
+    standingOf,
+} from "./model";
 import type { Goal } from "./model";
 
 const DAY_MS = 86_400_000;
@@ -58,7 +68,8 @@ const deposit = (localId: string, date: string, amount: number, income = true) =
 function views(
     savingsGoals: Goal[],
     transactions: ReturnType<typeof deposit>[] = [],
-    account: { currency: string; initialBalance: number } = { currency: "USD", initialBalance: 1000 }
+    account: { currency: string; initialBalance: number } = { currency: "USD", initialBalance: 1000 },
+    now = NOW
 ) {
     const books = {
         accounts: [
@@ -84,8 +95,8 @@ function views(
         transactions,
         transfers: [],
     } as unknown as LedgerBooks;
-    const ledger = prepareLedger(books, NOW);
-    return { ledger, views: goalViews(ledger, accountRows(ledger, ledgerGlance(books, NOW))) };
+    const ledger = prepareLedger(books, now);
+    return { ledger, views: goalViews(ledger, accountRows(ledger, ledgerGlance(books, now))) };
 }
 
 describe("goal views", () => {
@@ -143,6 +154,158 @@ describe("monthly added", () => {
         );
         const [view] = found;
         expect(view && monthlyAdded(ledger, view)[0]).toMatchObject({ added: 150, month: "2026-10" });
+    });
+});
+
+const booked = views(
+    [goal("trip", { targetAmount: 12_000, targetAmountUsd: 12_000, targetDate: Date.parse("2027-11-01T12:00:00Z") })],
+    [
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
+        "2026-07-01",
+        "2026-08-01",
+        "2026-09-01",
+        "2026-10-01",
+    ].map((day, index) => deposit(`pay-${index}`, `${day}T12:00:00Z`, 500))
+);
+
+describe("projection", () => {
+    it("counts months late across a year boundary", () => {
+        expect(monthsLate("2026-12-20", "2027-01-20")).toBe(1);
+        expect(monthsLate("2026-12-20", "2027-03-20")).toBe(3);
+        expect(monthsLate("2027-03-20", "2027-01-20")).toBe(0);
+        expect(monthsLate(null, "2027-01-20")).toBe(0);
+        expect(monthsLate("2027-01-20", null)).toBe(0);
+    });
+
+    it("projects the finish from the average added and says how late it lands", () => {
+        const [view] = booked.views;
+        expect(view && projectedFinish(booked.ledger, view)).toStrictEqual({
+            day: "2028-02-08",
+            lateMonths: 3,
+        });
+    });
+
+    it("has no projection instead of throwing when the pace would land past the Date range", () => {
+        const slow = views(
+            [goal("house", { targetAmount: 100_000, targetAmountUsd: 100_000 })],
+            [deposit("penny", "2026-03-01T12:00:00Z", 0.1)]
+        );
+        const [view] = slow.views;
+        expect(view && projectedFinish(slow.ledger, view)).toBeNull();
+    });
+
+    it("orders active goals by risk, breaking a tie by target date and input order", () => {
+        const { views: found } = views(
+            [
+                goal("late-2", {
+                    targetAmount: 20_000,
+                    targetAmountUsd: 20_000,
+                    targetDate: Date.parse("2027-06-01T12:00:00Z"),
+                }),
+                goal("late", {
+                    targetAmount: 20_000,
+                    targetAmountUsd: 20_000,
+                    targetDate: Date.parse("2027-01-01T12:00:00Z"),
+                }),
+                goal("late-3", {
+                    targetAmount: 20_000,
+                    targetAmountUsd: 20_000,
+                    targetDate: Date.parse("2027-01-01T12:00:00Z"),
+                }),
+                goal("steady", { targetDate: Date.parse("2027-01-01T12:00:00Z") }),
+                goal("early", { targetDate: Date.parse("2028-01-01T12:00:00Z") }),
+                goal("open", { targetDate: null }),
+            ],
+            [deposit("pay", "2026-03-01T12:00:00Z", 7668)]
+        );
+        expect(riskOrder(found).map((view) => view.id)).toStrictEqual([
+            "late",
+            "late-3",
+            "late-2",
+            "steady",
+            "early",
+            "open",
+        ]);
+    });
+});
+
+describe("pace plan", () => {
+    it("lists the needed amount and rounded steps with the day each one finishes", () => {
+        const [view] = booked.views;
+        const plan = view && pacePlan(booked.ledger, view);
+        expect(plan).toMatchObject({ average: 450, extra: 140.91, needed: 590.91 });
+        expect(plan?.scenarios.map(({ amount, finishDay }) => ({ amount, finishDay }))).toStrictEqual([
+            { amount: 450, finishDay: "2028-02-08" },
+            { amount: 590.91, finishDay: "2027-10-08" },
+            { amount: 600, finishDay: "2027-10-08" },
+            { amount: 800, finishDay: "2027-08-08" },
+            { amount: 1000, finishDay: "2027-06-08" },
+        ]);
+    });
+
+    it("finishes every scenario that covers the needed amount on or before the target", () => {
+        const [view] = booked.views;
+        const plan = view && pacePlan(booked.ledger, view);
+        const targetDay = view?.targetDay ?? "";
+        const covered = (plan?.scenarios ?? []).filter((scenario) => scenario.amount >= (plan?.needed ?? 0));
+        expect(covered.map((scenario) => scenario.finishDay !== null && scenario.finishDay <= targetDay)).toStrictEqual(
+            [true, true, true, true]
+        );
+    });
+
+    it("never finishes a larger amount later than a smaller one", () => {
+        const [view] = booked.views;
+        const plan = view && pacePlan(booked.ledger, view);
+        const days = (plan?.scenarios ?? [])
+            .toSorted((a, b) => b.amount - a.amount)
+            .map((scenario) => scenario.finishDay ?? "");
+        expect(days).toStrictEqual(days.toSorted());
+    });
+
+    it("rounds the needed amount up to the minor unit so the months left still clear the rest", () => {
+        const pennies = views([
+            goal("short", {
+                targetAmount: 1100,
+                targetAmountUsd: 1100,
+                targetDate: Date.parse("2027-02-15T12:00:00Z"),
+            }),
+        ]);
+        const [view] = pennies.views;
+        const plan = view ? pacePlan(pennies.ledger, view) : null;
+        expect(view?.progress.pace?.monthsLeft).toBe(3);
+        expect(plan?.needed).toBe(33.34);
+        expect((plan?.needed ?? 0) * (view?.progress.pace?.monthsLeft ?? 0)).toBeGreaterThanOrEqual(
+            view?.progress.remaining ?? 0
+        );
+    });
+
+    it("counts only the whole calendar months that fit before the target", () => {
+        const summer = views(
+            [
+                goal("trip", {
+                    targetAmount: 1100,
+                    targetAmountUsd: 1100,
+                    targetDate: Date.parse("2026-08-31T12:00:00Z"),
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 1000 },
+            Date.parse("2026-07-01T15:00:00Z")
+        );
+        const [view] = summer.views;
+        const plan = view ? pacePlan(summer.ledger, view) : null;
+        expect(plan?.needed).toBe(100);
+        expect(plan?.scenarios[1]?.finishDay).toBe("2026-08-01");
+    });
+
+    it("has no pace plan without a target date", () => {
+        const undated = views([goal("open", { targetDate: null })]);
+        const [view] = undated.views;
+        expect(view && pacePlan(undated.ledger, view)).toBeNull();
     });
 });
 

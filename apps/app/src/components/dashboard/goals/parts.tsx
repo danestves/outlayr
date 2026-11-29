@@ -48,17 +48,37 @@ export function GoalTile({ reached = false }: { reached?: boolean }) {
     );
 }
 
-export function GoalBar({ className = "", reached, value }: { className?: string; reached: boolean; value: number }) {
+const BAR_TICK = "bg-app-ink absolute inset-y-0 w-px";
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+export function GoalBar({
+    className = "",
+    even,
+    reached,
+    value,
+}: {
+    className?: string;
+    /** Where an even pace should stand today, drawn as a tick. */
+    even?: number | null;
+    reached: boolean;
+    value: number;
+}) {
     return (
-        <Kpi.Progress
-            className={`[&>[role=progressbar]]:bg-app-fill gap-0 ${reached ? "[--pu-color:var(--color-app-income)]" : "[--pu-color:var(--color-app-tint)]"} ${className}`}
-            maxValue={1}
-            value={Math.min(1, Math.max(0, value))}
-        />
+        <span className={`relative block ${className}`}>
+            <Kpi.Progress
+                className={`[&>[role=progressbar]]:bg-app-fill w-full gap-0 ${reached ? "[--pu-color:var(--color-app-income)]" : "[--pu-color:var(--color-app-tint)]"}`}
+                maxValue={1}
+                value={clamp(value)}
+            />
+            {even === null || even === undefined ? null : (
+                <i className={BAR_TICK} style={{ left: `calc(${clamp(even) * 100}% - 1px)` }} />
+            )}
+        </span>
     );
 }
 
-const BADGE = "dash-figure text-app-caption! h-5.5 rounded-md px-2 font-medium normal-nums";
+export const BADGE = "dash-figure text-app-caption! h-5.5 rounded-md px-2 font-medium normal-nums";
 
 export function PaceBadge({ standing }: { standing: Standing | null }) {
     const { pace } = useIntlayer("dashboard-goals");

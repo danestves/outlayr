@@ -24,9 +24,14 @@ import type { AccountRow } from "../accounts/model";
 export type Goal = LedgerBooks["savingsGoals"][number];
 
 const DAYS_PER_MONTH = 30.44;
+const MONTHS_PER_YEAR = 12;
+const PROJECTION_HORIZON_YEARS = 100;
 const CHART_SAMPLES = 120;
 export const MONTH_BARS = 12;
-export const ROAD_MONTHS = 24;
+const RISK_UNDATED = 4;
+const SCENARIO_DIVISOR = 3;
+const SCENARIO_STEPS = 3;
+const STEP_FACTORS = [1, 2, 5, 10] as const;
 
 const dayOf = (ledger: Pick<Ledger, "offsetAt">, at: number) => isoDay(at, ledger.offsetAt(at));
 
@@ -39,6 +44,28 @@ export const addMonths = (month: string, count: number) => shiftPeriodKey(month,
 
 const monthsApart = (from: string, to: string) =>
     (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7));
+
+const lastDayOf = (month: string) =>
+    new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+
+// A goal dated on the 31st lands on the last day of a shorter month instead of spilling into the next one.
+function dayMonthsLater(day: string, count: number) {
+    const month = addMonths(monthOf(day), count);
+    const date = Math.min(Number(day.slice(8, 10)), lastDayOf(month));
+    return `${month}-${String(date).padStart(2, "0")}`;
+}
+
+// Rounded down, the last payment would leave a fraction of a cent unpaid.
+function roundUpMoney(value: number, decimals: number) {
+    const scale = 10 ** decimals;
+    return Math.ceil(Number((value * scale).toFixed(6))) / scale;
+}
+
+// `monthsLeft` floors 30.44-day months, which can promise a month the calendar does not fit before the date.
+function wholeMonthsBefore(today: string, targetDay: string) {
+    const months = monthsApart(today, targetDay);
+    return dayMonthsLater(today, months) > targetDay ? months - 1 : months;
+}
 
 const later = (a: string, b: string) => (a > b ? a : b);
 
@@ -150,6 +177,20 @@ export interface GoalsSummary {
     toGo: number;
 }
 
+const RISK: Record<Standing["kind"], number> = { behind: 0, onPace: 1, ahead: 2, noRate: 3 };
+
+const riskRank = (view: GoalView) => {
+    const standing = standingOf(view);
+    return standing === null ? RISK_UNDATED : RISK[standing.kind];
+};
+
+const byTarget = (a: GoalView, b: GoalView) => (a.targetDay ?? "9999").localeCompare(b.targetDay ?? "9999");
+
+/** What needs attention first: behind, on pace, ahead, no rate, then undated; ties by target date. */
+export function riskOrder(views: readonly GoalView[]): GoalView[] {
+    return views.toSorted((a, b) => riskRank(a) - riskRank(b) || byTarget(a, b));
+}
+
 export function goalsSummary(ledger: Ledger, views: readonly GoalView[]): GoalsSummary {
     const active = views.filter((view) => !view.progress.reached);
     const counted = active.filter((view) => view.comparable);
@@ -177,30 +218,6 @@ export function lastMonth(ledger: Ledger) {
     const period = periodOf(key, ledger.firstDayOfMonth);
     const { income, kept } = cashFlow(ledger, period, { accounts: [] });
     return { income, kept, month: key };
-}
-
-export interface Road {
-    months: string[];
-    rows: { filled: number; view: GoalView }[];
-}
-
-export function roadOf(ledger: Ledger, active: readonly GoalView[]): Road | null {
-    const dated = active.filter((view) => view.targetDay !== null);
-    if (dated.length === 0) {
-        return null;
-    }
-    const thisMonth = monthOf(ledger.today);
-    const due = dated.map((view) => monthOf(view.targetDay ?? ledger.today));
-    const first = due.some((month) => month <= thisMonth) ? thisMonth : addMonths(thisMonth, 1);
-    const last = due.reduce(later, first);
-    const count = Math.min(ROAD_MONTHS, monthsApart(first, last) + 1);
-    return {
-        months: Array.from({ length: count }, (_, index) => addMonths(first, index)),
-        rows: dated.map((view, index) => ({
-            filled: Math.max(0, Math.min(count, monthsApart(first, due[index] ?? first) + 1)),
-            view,
-        })),
-    };
 }
 
 export interface MonthAdded {
@@ -276,11 +293,149 @@ export interface GoalChart {
 }
 
 export function projectedDay(ledger: Ledger, view: GoalView, perMonth: number) {
-    const monthly = inMain(ledger, perMonth, view.account.currency).value;
-    if (view.progress.reached || !view.comparable || monthly <= 0) {
+    if (!(Number.isFinite(perMonth) && perMonth > 0)) {
         return null;
     }
-    return addDays(ledger.today, Math.ceil((view.progress.remaining / monthly) * DAYS_PER_MONTH));
+    const monthly = inMain(ledger, perMonth, view.account.currency).value;
+    return finishFor(ledger, view, monthly);
+}
+
+/** The day the goal lands at a monthly pace already in the ledger's currency, counted in whole calendar months. */
+function finishFor(ledger: Ledger, view: GoalView, perMonth: number) {
+    if (view.progress.reached || !view.comparable || !(perMonth > 0)) {
+        return null;
+    }
+    const months = Math.ceil(view.progress.remaining / perMonth);
+    if (!(months <= PROJECTION_HORIZON_YEARS * MONTHS_PER_YEAR)) {
+        return null;
+    }
+    return dayMonthsLater(ledger.today, Math.max(1, months));
+}
+
+export function monthsLate(targetDay: string | null, finishDay: string | null) {
+    if (targetDay === null || finishDay === null || finishDay <= targetDay) {
+        return 0;
+    }
+    return Math.max(1, Math.round(daysBetween(targetDay, finishDay) / DAYS_PER_MONTH));
+}
+
+export interface Projection {
+    day: string;
+    lateMonths: number;
+}
+
+/** Where the goal lands at the average it has added, and how many months past its date that is. */
+export function projectedFinish(ledger: Ledger, view: GoalView): Projection | null {
+    const day = projectedDay(ledger, view, averageAdded(monthlyAdded(ledger, view)));
+    return day === null ? null : { day, lateMonths: monthsLate(view.targetDay, day) };
+}
+
+export interface PaceScenario {
+    amount: number;
+    finishDay: string | null;
+    kind: "current" | "needed" | "step";
+    monthsLate: number;
+}
+
+export interface PacePlan {
+    average: number;
+    extra: number;
+    needed: number;
+    scenarios: PaceScenario[];
+}
+
+function niceStep(value: number) {
+    if (!(value > 0)) {
+        return 1;
+    }
+    const power = 10 ** Math.floor(Math.log10(value));
+    return (STEP_FACTORS.find((factor) => value <= factor * power) ?? 10) * power;
+}
+
+/** The monthly amounts that would clear a dated goal, from the current average to a few rounded steps. */
+export function pacePlan(ledger: Ledger, view: GoalView): PacePlan | null {
+    const { pace, reached } = view.progress;
+    if (
+        !view.comparable ||
+        view.targetDay === null ||
+        view.targetDay <= ledger.today ||
+        reached ||
+        pace === null ||
+        pace.monthsLeft < 1
+    ) {
+        return null;
+    }
+    const raw = averageAdded(monthlyAdded(ledger, view));
+    const average = inMain(ledger, raw, view.account.currency).value;
+    const currentDay = projectedDay(ledger, view, raw);
+    const { targetDay } = view;
+    const monthsLeft = Math.min(pace.monthsLeft, wholeMonthsBefore(ledger.today, targetDay));
+    if (monthsLeft < 1) {
+        return null;
+    }
+    const needed = roundUpMoney(view.progress.remaining / monthsLeft, decimalsFor(ledger.currency));
+    const neededDay = finishFor(ledger, view, needed);
+    const scenarios: PaceScenario[] = [
+        {
+            amount: average,
+            finishDay: currentDay,
+            kind: "current",
+            monthsLate: monthsLate(targetDay, currentDay),
+        },
+        { amount: needed, finishDay: neededDay, kind: "needed", monthsLate: monthsLate(targetDay, neededDay) },
+    ];
+    const step = niceStep(needed / SCENARIO_DIVISOR);
+    let amount = Math.ceil(needed / step) * step;
+    for (let index = 0; index < SCENARIO_STEPS; index += 1) {
+        if (amount <= needed) {
+            amount += step;
+        }
+        const finishDay = finishFor(ledger, view, amount);
+        scenarios.push({ amount, finishDay, kind: "step", monthsLate: monthsLate(targetDay, finishDay) });
+        amount += step;
+    }
+    return {
+        average,
+        extra: Math.max(0, roundMoney(needed - average, decimalsFor(ledger.currency))),
+        needed,
+        scenarios,
+    };
+}
+
+export interface MonthTotal {
+    added: number;
+    current: boolean;
+    month: string;
+}
+
+export interface MonthTotals {
+    months: MonthTotal[];
+    partial: boolean;
+}
+
+/** Every active goal's added money by month, in the ledger's currency, leaving out deposits no rate can value. */
+export function addedByMonth(ledger: Ledger, views: readonly GoalView[]): MonthTotals {
+    const thisMonth = monthOf(ledger.today);
+    const sums = new Map<string, number>();
+    let partial = false;
+    for (const view of views) {
+        for (const month of monthlyAdded(ledger, view)) {
+            const { exact, value } = inMain(ledger, month.added, view.account.currency);
+            if (!exact) {
+                partial ||= month.added > 0;
+                continue;
+            }
+            sums.set(month.month, (sums.get(month.month) ?? 0) + value);
+        }
+    }
+    const decimals = decimalsFor(ledger.currency);
+    return {
+        months: Array.from({ length: MONTH_BARS }, (_, index) => {
+            const month = addMonths(thisMonth, index + 1 - MONTH_BARS);
+            return { added: roundMoney(sums.get(month) ?? 0, decimals), current: month === thisMonth, month };
+        }),
+        partial,
+    };
 }
 
 function snapped(days: string[], day: string) {
