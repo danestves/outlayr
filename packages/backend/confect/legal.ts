@@ -30,6 +30,9 @@ export const END_OF_NOVEMBER_NOTICE_AT_MS = Date.UTC(2026, 10, 30);
 // Bank plans sold in more countries are a new optional purchase: live on deploy, listed in the next monthly email.
 export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
 
+// Balances change what Stripe reads for every linked account, so the gate opens only on the day that notice is emailed.
+export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 28);
+
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const VOICE_KEYTERMS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
@@ -1714,6 +1717,43 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         document: "terms",
         effectiveAtMs: GLOBAL_BANK_PLANS_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 2),
+    },
+    {
+        changes: {
+            en: [
+                {
+                    detail: "Stripe also reads each linked account's balance as your bank reports it, when you link it and at most once a day after that. Our server keeps the latest balance until you unlink the account or delete your account, so the app can show what a linked credit card owes. Accounts linked before this share no balance until you sign in to the bank again.",
+                    label: "Linked bank balances",
+                },
+            ],
+            de: [
+                {
+                    detail: "Stripe liest außerdem den Kontostand jedes verknüpften Kontos, wie deine Bank ihn meldet, wenn du es verknüpfst, und danach höchstens einmal am Tag. Unser Server speichert den neuesten Kontostand, bis du die Verknüpfung aufhebst oder dein Konto löschst, damit die App zeigen kann, was du auf einer verknüpften Kreditkarte schuldest. Konten, die vorher verknüpft wurden, teilen keinen Kontostand, bis du dich erneut bei der Bank anmeldest.",
+                    label: "Kontostände verknüpfter Banken",
+                },
+            ],
+            es: [
+                {
+                    detail: "Stripe también lee el saldo de cada cuenta vinculada tal como lo reporta tu banco, cuando la vinculas y como máximo una vez al día después. Nuestro servidor guarda el saldo más reciente hasta que desvincules la cuenta o elimines tu cuenta, para que la app pueda mostrar cuánto debes en una tarjeta de crédito vinculada. Las cuentas vinculadas antes de esto no comparten su saldo hasta que vuelvas a iniciar sesión en el banco.",
+                    label: "Saldos de bancos vinculados",
+                },
+            ],
+            fr: [
+                {
+                    detail: "Stripe lit aussi le solde de chaque compte lié tel que votre banque l'indique, quand vous le liez, puis au plus une fois par jour. Notre serveur conserve le solde le plus récent jusqu'à ce que vous retiriez le lien ou supprimiez votre compte, pour que l'app puisse montrer ce que vous devez sur une carte de crédit liée. Les comptes liés avant ce changement ne partagent aucun solde tant que vous ne vous reconnectez pas à la banque.",
+                    label: "Soldes des banques liées",
+                },
+            ],
+            pt: [
+                {
+                    detail: "A Stripe também lê o saldo de cada conta vinculada como o seu banco o informa, quando você a vincula e no máximo uma vez por dia depois disso. Nosso servidor guarda o saldo mais recente até você desvincular a conta ou apagar sua conta, para que o app possa mostrar quanto você deve num cartão de crédito vinculado. Contas vinculadas antes disso não compartilham saldo até você entrar no banco de novo.",
+                    label: "Saldos de bancos vinculados",
+                },
+            ],
+        },
+        document: "privacy",
+        effectiveAtMs: DECEMBER_NOTICE_AT_MS,
+        postedAtMs: Date.UTC(2026, 11, 29),
     },
 ];
 

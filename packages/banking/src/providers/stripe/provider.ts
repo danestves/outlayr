@@ -27,8 +27,9 @@ const ACCOUNT_EVENTS = new Set([
 ]);
 
 const RefreshedAccount = Schema.Struct({
+    balance_refresh: Schema.optional(Schema.NullOr(Schema.Struct({ status: Schema.String }))),
     id: Schema.String,
-    transaction_refresh: Schema.NullOr(Schema.Struct({ status: Schema.String })),
+    transaction_refresh: Schema.optional(Schema.NullOr(Schema.Struct({ status: Schema.String }))),
 });
 
 const DECODE_REFRESHED = Schema.decodeUnknownEffect(RefreshedAccount);
@@ -41,12 +42,19 @@ const encode = (value: string) => encodeURIComponent(value);
 
 const accountPath = (accountId: string) => `/financial_connections/accounts/${encode(accountId)}`;
 
-const eventFor = (type: string, accountId: string, refreshStatus: string | undefined): Option.Option<BankingEvent> => {
+const eventFor = (
+    type: string,
+    accountId: string,
+    refresh: { readonly balance: string | undefined; readonly transactions: string | undefined }
+): Option.Option<BankingEvent> => {
     if (ACCOUNT_EVENTS.has(type)) {
         return Option.some({ accountId, kind: "account" });
     }
-    const refreshed = type === "financial_connections.account.refreshed_transactions" && refreshStatus === "succeeded";
-    return refreshed ? Option.some({ accountId, kind: "transactions" }) : Option.none();
+    if (type === "financial_connections.account.refreshed_transactions" && refresh.transactions === "succeeded") {
+        return Option.some({ accountId, kind: "transactions" });
+    }
+    const balanced = type === "financial_connections.account.refreshed_balance" && refresh.balance === "succeeded";
+    return balanced ? Option.some({ accountId, kind: "balance" }) : Option.none();
 };
 
 const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClient => ({
@@ -116,7 +124,10 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         const account = yield* DECODE_REFRESHED(event.data.object).pipe(
             Effect.mapError((cause) => failure("readWebhook", "transport", cause))
         );
-        return eventFor(event.type, account.id, account.transaction_refresh?.status);
+        return eventFor(event.type, account.id, {
+            balance: account.balance_refresh?.status,
+            transactions: account.transaction_refresh?.status,
+        });
     }),
     forgetUser: Effect.fn("StripeBanking.forgetUser")(function* forgetUser(userId: string, stored: readonly string[]) {
         const query = `metadata['${HOLDER_KEY}']:'${userId.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`;
@@ -151,7 +162,16 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         }
     }),
     institutions: () => Effect.succeed(CATCH_ALL),
-    startLink: Effect.fn("StripeBanking.startLink")(function* startLink({ holder, institution, repair }: LinkRequest) {
+    refreshBalance: (accountId) =>
+        stripeCall(key, Schema.Unknown, "refreshBalance", `${accountPath(accountId)}/refresh`, {
+            form: [["features[]", "balance"]],
+        }).pipe(Effect.asVoid),
+    startLink: Effect.fn("StripeBanking.startLink")(function* startLink({
+        balances,
+        holder,
+        institution,
+        repair,
+    }: LinkRequest) {
         const { country } = institution;
         if (!COUNTRIES.includes(country)) {
             return yield* failure("startLink", "rejected");
@@ -175,6 +195,12 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
                 ["account_holder[customer]", holder],
                 ["permissions[]", "transactions"],
                 ["prefetch[]", "transactions"],
+                ...(balances
+                    ? ([
+                          ["permissions[]", "balances"],
+                          ["prefetch[]", "balances"],
+                      ] as const)
+                    : []),
                 ...scope,
             ],
         });

@@ -3,6 +3,7 @@ import {
     BankAccount,
     BankAccountKind,
     BankAccountStatus,
+    BankBalance,
     BankingProviderName,
     BankTransaction,
     Institution,
@@ -14,6 +15,8 @@ import { Id } from "./_generated/id";
 export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
 
 export const BankAccountView = Schema.Struct({
+    balance: Schema.NullOr(BankBalance),
+    balances: Schema.Boolean,
     filesInto: Schema.NullOr(Schema.String),
     id: Id("bankAccounts"),
     institution: Schema.String,
@@ -77,6 +80,12 @@ export const PullTarget = Schema.Struct({
     userId: Schema.String,
 });
 
+export const AccountState = Schema.Struct({
+    balance: Schema.NullOr(BankBalance),
+    balances: Schema.Boolean,
+    status: BankAccountStatus,
+});
+
 export const HolderLookup = Schema.Union([
     Schema.Struct({ holder: Schema.String, kind: Schema.Literal("holder") }),
     Schema.Struct({ kind: Schema.Literal("none") }),
@@ -96,6 +105,9 @@ const SweepPage = { cursor: Schema.NullOr(Schema.String) };
 
 export default GroupSpec.make()
     .addFunction(FunctionSpec.publicQuery({ args: () => ({}), name: "overview", returns: () => BankOverview }))
+    .addFunction(
+        FunctionSpec.publicMutation({ args: () => ({}), name: "refreshBalances", returns: () => Schema.Number })
+    )
     .addFunction(
         FunctionSpec.publicAction({
             args: () => ({ institution: Id("bankInstitutions"), repair: Schema.NullOr(Id("bankAccounts")) }),
@@ -222,9 +234,16 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalMutation({
+            args: () => ({ ...AccountRef, ...AccountState.fields }),
+            name: "saveAccountState",
+            returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
             args: () => ({
                 accountId: Schema.String,
-                kind: Schema.Literals(["account", "transactions"]),
+                kind: Schema.Literals(["account", "balance", "transactions"]),
                 provider: BankingProviderName,
             }),
             name: "onEvent",
@@ -244,6 +263,9 @@ export default GroupSpec.make()
     .addFunction(FunctionSpec.internalAction({ args: () => AccountRef, name: "pull", returns: () => Schema.Null }))
     .addFunction(
         FunctionSpec.internalAction({ args: () => AccountRef, name: "refreshAccount", returns: () => Schema.Null })
+    )
+    .addFunction(
+        FunctionSpec.internalAction({ args: () => AccountRef, name: "requestBalance", returns: () => Schema.Null })
     )
     .addFunction(
         FunctionSpec.internalQuery({

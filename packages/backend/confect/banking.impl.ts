@@ -1,6 +1,12 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
-import type { BankAccount, BankingProviderName, Institution } from "@outlayr/banking/provider";
+import type {
+    BankAccount,
+    BankAccountStatus,
+    BankBalance,
+    BankingProviderName,
+    Institution,
+} from "@outlayr/banking/provider";
 import { isPerson } from "@outlayr/money/account-kind";
 import { entryRow } from "@outlayr/money/entry-row";
 import { DAY_MS, fixedOffset, utcOffsetOf, zoneCalendar } from "@outlayr/money/ledger-zone";
@@ -36,6 +42,7 @@ import {
 import { BANK_DEVICE_ID, configuredClients, toBankEntry } from "./banking";
 import type { BankEntry } from "./banking";
 import spec from "./banking.spec";
+import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { requireUserId } from "./lib/auth";
 import { authComponent } from "./lib/betterAuth";
@@ -57,6 +64,8 @@ type Entitled = Parameters<typeof hasBanking>[0];
 
 const WRITE_CHUNK = 100;
 const LAPSED_SCAN = 25;
+// Stripe charges per successful balance refresh, so one account has at most one a day however often asked.
+const BALANCE_REFRESH_MS = DAY_MS;
 // Matches the action time limit, so a crashed pull blocks its account for one run at most.
 const PULL_LEASE_MS = 10 * 60 * 1000;
 const REVIEW_TARGET_PAGE = 20;
@@ -97,6 +106,24 @@ export const rankInstitutions = <Row extends { readonly country: string }>(
     }
     const local = rows.filter((row) => row.country === region);
     return [...local, ...rows.filter((row) => row.country !== region)];
+};
+
+// Snapshots arrive out of order, so a late or null one must not erase a balance that is newer than it.
+export const nextBalance = (
+    stored: BankBalance | null,
+    incoming: BankBalance | null,
+    access: { readonly balances: boolean; readonly status: BankAccountStatus }
+): BankBalance | null => {
+    if (access.status === "disconnected" || !access.balances) {
+        return null;
+    }
+    if (incoming === null) {
+        return stored;
+    }
+    if (stored === null) {
+        return incoming;
+    }
+    return incoming.asOf >= stored.asOf ? incoming : stored;
 };
 
 type InstitutionDoc = Document.Document<typeof databaseSchema, "bankInstitutions">;
@@ -152,6 +179,8 @@ const overview = FunctionImpl.make(
             return {
                 access: yield* accessForUser(ctx, userId, configured),
                 accounts: rows.map((row) => ({
+                    balance: row.balance ?? null,
+                    balances: row.balances ?? false,
                     filesInto: row.filesInto ?? null,
                     id: row._id,
                     institution: row.institution,
@@ -164,6 +193,45 @@ const overview = FunctionImpl.make(
                     status: row.status,
                 })),
             };
+        },
+        Effect.catchTags({ Unauthenticated: dieAsConvexError }),
+        Effect.orDie
+    )
+);
+
+const refreshBalances = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "refreshBalances",
+    Effect.fn("Banking.refreshBalances")(
+        function* refreshBalances() {
+            const ctx = yield* MutationCtx;
+            const userId = yield* requireUserId(ctx);
+            const configured = yield* configuredClients();
+            if ((yield* accessForUser(ctx, userId, configured)) !== "allowed") {
+                return 0;
+            }
+            const reader = yield* DatabaseReader;
+            const writer = yield* DatabaseWriter;
+            const scheduler = yield* Scheduler;
+            const now = yield* Clock.currentTimeMillis;
+            const rows = yield* reader
+                .table("bankAccounts")
+                .index("by_userId", (q) => q.eq("userId", userId))
+                .collect();
+            let scheduled = 0;
+            for (const row of rows) {
+                if (row.status !== "active" || row.balances !== true) {
+                    continue;
+                }
+                if (row.balanceRequestedAt !== undefined && now - row.balanceRequestedAt < BALANCE_REFRESH_MS) {
+                    continue;
+                }
+                yield* writer.table("bankAccounts").patch(row._id, { balanceRequestedAt: now });
+                yield* scheduler.runAfter(Duration.zero, refs.internal.banking.requestBalance, { id: row._id });
+                scheduled += 1;
+            }
+            return scheduled;
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
         Effect.orDie
@@ -288,6 +356,8 @@ const startLink = FunctionImpl.make(
                 ({ holder } = saved);
             }
             const session = yield* match.client.startLink({
+                // The privacy notice dated this day adds balances; reading them before its email breaks that promise.
+                balances: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
                 holder,
                 institution: institution.institution,
                 repair: repaired !== null && repaired.provider === match.name ? repaired.accountId : null,
@@ -582,6 +652,8 @@ const saveAccounts = FunctionImpl.make(
             if (existing !== null && existing.userId !== userId) {
                 continue;
             }
+            const access = { balances: account.balances, status: account.status };
+            const justGranted = account.balances && (existing === null || existing.balances !== true);
             let id = existing?._id;
             let filesInto = existing?.filesInto ?? null;
             if (existing === null) {
@@ -602,6 +674,8 @@ const saveAccounts = FunctionImpl.make(
                 filesInto = linkedInto;
                 const inserted = yield* writer.table("bankAccounts").insert({
                     accountId: account.id,
+                    balance: nextBalance(null, account.balance, access),
+                    balances: account.balances,
                     filesInto,
                     institution: account.institution,
                     kind: account.kind,
@@ -616,6 +690,8 @@ const saveAccounts = FunctionImpl.make(
                 added.push(inserted);
             } else {
                 yield* writer.table("bankAccounts").patch(existing._id, {
+                    balance: nextBalance(existing.balance ?? null, account.balance, access),
+                    balances: account.balances,
                     institution: account.institution,
                     kind: account.kind,
                     last4: account.last4,
@@ -625,6 +701,11 @@ const saveAccounts = FunctionImpl.make(
             }
             if (id !== undefined && account.status === "active") {
                 yield* scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id });
+            }
+            // The link's prefetch already spent today's balance ask, and its webhook can arrive before this row exists.
+            if (id !== undefined && justGranted) {
+                yield* writer.table("bankAccounts").patch(id, { balanceRequestedAt: now });
+                yield* scheduler.runAfter(Duration.minutes(5), refs.internal.banking.refreshAccount, { id });
             }
         }
         if (created > 0) {
@@ -1432,6 +1513,23 @@ const setStatus = FunctionImpl.make(
     }, Effect.orDie)
 );
 
+const saveAccountState = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "saveAccountState",
+    Effect.fn("Banking.saveAccountState")(function* saveAccountState({ balance, balances, id, status }) {
+        const row = yield* getById((yield* DatabaseReader).table("bankAccounts").get(id));
+        if (row !== null) {
+            yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, {
+                balance: nextBalance(row.balance ?? null, balance, { balances, status }),
+                balances,
+                status,
+            });
+        }
+        return null;
+    }, Effect.orDie)
+);
+
 const dropBankEntriesBatch = Effect.fn("Banking.dropBankEntriesBatch")(function* dropBankEntriesBatch(
     bankAccountId: Id<"bankAccounts">
 ) {
@@ -1593,8 +1691,7 @@ const refreshAccount = FunctionImpl.make(
             if (match === undefined) {
                 return null;
             }
-            const status = yield* match.client.account(target.accountId).pipe(
-                Effect.map((account) => account.status),
+            const account = yield* match.client.account(target.accountId).pipe(
                 Effect.catchTags({
                     BankingError: (error) => {
                         if (error.reason === "disconnected") {
@@ -1606,11 +1703,16 @@ const refreshAccount = FunctionImpl.make(
                     },
                 })
             );
-            if (status === null) {
+            if (account === null) {
                 return null;
             }
-            yield* runMutation(refs.internal.banking.setStatus, { id, status });
-            if (target.status !== "active" && status === "active") {
+            yield* runMutation(refs.internal.banking.saveAccountState, {
+                balance: account.balance,
+                balances: account.balances,
+                id,
+                status: account.status,
+            });
+            if (target.status !== "active" && account.status === "active") {
                 const scheduler = yield* Scheduler;
                 yield* scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id });
             }
@@ -1640,6 +1742,45 @@ const refreshMirror = Effect.fn("Banking.refreshMirror")(function* refreshMirror
     });
     return true;
 });
+
+const requestBalance = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "requestBalance",
+    Effect.fn("Banking.requestBalance")(
+        function* requestBalance({ id }) {
+            const { runMutation } = yield* MutationRunner;
+            const { runQuery } = yield* QueryRunner;
+            const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
+            if (target === null || target.status !== "active") {
+                return null;
+            }
+            const configured = yield* configuredClients();
+            const match = configured.find(({ name }) => name === target.provider);
+            if (match === undefined) {
+                return null;
+            }
+            yield* match.client.refreshBalance(target.accountId).pipe(
+                Effect.catchTags({
+                    BankingError: (error) => {
+                        if (error.reason === "relink" || error.reason === "disconnected") {
+                            return runMutation(refs.internal.banking.setStatus, { id, status: error.reason }).pipe(
+                                Effect.asVoid
+                            );
+                        }
+                        // `rejected` means the provider has no refresh to give yet, which is not a failure to report.
+                        return error.reason === "rejected"
+                            ? Effect.void
+                            : Console.warn("[banking] balance refresh failed", error);
+                    },
+                })
+            );
+            return null;
+        },
+        Effect.provide(outboundHttp),
+        Effect.orDie
+    )
+);
 
 const lapsed = FunctionImpl.make(
     databaseSchema,
@@ -1948,7 +2089,7 @@ const syncInstitutions = FunctionImpl.make(
 );
 
 export default GroupImpl.make(databaseSchema, spec).pipe(
-    Layer.provide(overview),
+    Layer.provide(Layer.mergeAll(overview, refreshBalances)),
     Layer.provide(startLink),
     Layer.provide(finishLink),
     Layer.provide(unlink),
@@ -1962,9 +2103,9 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(Layer.mergeAll(claimPull, fileTransactions, releasePull)),
     Layer.provide(advanceCursor),
     Layer.provide(Layer.mergeAll(removeAccount, dropBankEntries)),
-    Layer.provide(Layer.mergeAll(setStatus, onEvent)),
+    Layer.provide(Layer.mergeAll(setStatus, saveAccountState, onEvent)),
     Layer.provide(pull),
-    Layer.provide(refreshAccount),
+    Layer.provide(Layer.mergeAll(refreshAccount, requestBalance)),
     Layer.provide(lapsed),
     Layer.provide(
         Layer.mergeAll(

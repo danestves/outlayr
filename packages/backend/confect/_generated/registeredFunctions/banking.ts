@@ -8,6 +8,7 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../..
 
 export default {
 ["overview"]: RegisteredConvexFunction.register({ ...definitions["overview"], handler: forward(definitions["overview"].handler) }),
+["refreshBalances"]: RegisteredConvexFunction.register({ ...definitions["refreshBalances"], handler: forward(definitions["refreshBalances"].handler) }),
 ["startLink"]: RegisteredConvexFunction.register({ ...definitions["startLink"], handler: forward(definitions["startLink"].handler) }),
 ["finishLink"]: RegisteredConvexFunction.register({ ...definitions["finishLink"], handler: forward(definitions["finishLink"].handler) }),
 ["searchInstitutions"]: RegisteredConvexFunction.register({ ...definitions["searchInstitutions"], handler: forward(definitions["searchInstitutions"].handler) }),
@@ -25,11 +26,13 @@ export default {
 ["releasePull"]: RegisteredConvexFunction.register({ ...definitions["releasePull"], handler: forward(definitions["releasePull"].handler) }),
 ["advanceCursor"]: RegisteredConvexFunction.register({ ...definitions["advanceCursor"], handler: forward(definitions["advanceCursor"].handler) }),
 ["setStatus"]: RegisteredConvexFunction.register({ ...definitions["setStatus"], handler: forward(definitions["setStatus"].handler) }),
+["saveAccountState"]: RegisteredConvexFunction.register({ ...definitions["saveAccountState"], handler: forward(definitions["saveAccountState"].handler) }),
 ["onEvent"]: RegisteredConvexFunction.register({ ...definitions["onEvent"], handler: forward(definitions["onEvent"].handler) }),
 ["removeAccount"]: RegisteredConvexFunction.register({ ...definitions["removeAccount"], handler: forward(definitions["removeAccount"].handler) }),
 ["dropBankEntries"]: RegisteredConvexFunction.register({ ...definitions["dropBankEntries"], handler: forward(definitions["dropBankEntries"].handler) }),
 ["pull"]: RegisteredConvexFunction.register({ ...definitions["pull"], handler: forward(definitions["pull"].handler) }),
 ["refreshAccount"]: RegisteredConvexFunction.register({ ...definitions["refreshAccount"], handler: forward(definitions["refreshAccount"].handler) }),
+["requestBalance"]: RegisteredConvexFunction.register({ ...definitions["requestBalance"], handler: forward(definitions["requestBalance"].handler) }),
 ["lapsed"]: RegisteredConvexFunction.register({ ...definitions["lapsed"], handler: forward(definitions["lapsed"].handler) }),
 ["sweep"]: RegisteredConvexFunction.register({ ...definitions["sweep"], handler: forward(definitions["sweep"].handler) }),
 ["linkedUsers"]: RegisteredConvexFunction.register({ ...definitions["linkedUsers"], handler: forward(definitions["linkedUsers"].handler) }),

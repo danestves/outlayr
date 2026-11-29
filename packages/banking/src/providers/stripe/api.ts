@@ -18,13 +18,24 @@ const AccountRefresh = Schema.Struct({
     status: Schema.Literals(["pending", "succeeded", "failed"]),
 });
 
+const AccountBalance = Schema.Struct({
+    as_of: Schema.Int,
+    current: Schema.Record(Schema.String, Schema.Int),
+});
+
 export const StripeAccount = Schema.Struct({
     authorization: Schema.optional(Schema.NullOr(Schema.String)),
+    // Null when the bank gives none or the account is disconnected.
+    balance: Schema.optional(Schema.NullOr(AccountBalance)),
+    balance_refresh: Schema.optional(
+        Schema.NullOr(Schema.Struct({ status: Schema.Literals(["pending", "succeeded", "failed"]) }))
+    ),
     category: Schema.Literals(["cash", "credit", "investment", "other"]),
     display_name: Schema.NullOr(Schema.String),
     id: Schema.String,
     institution_name: Schema.String,
     last4: Schema.NullOr(Schema.String),
+    permissions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     status: Schema.Literals(["active", "inactive", "disconnected"]),
     subscriptions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
     transaction_refresh: Schema.NullOr(AccountRefresh),

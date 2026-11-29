@@ -1,4 +1,4 @@
-import type { BankAccount, BankAccountStatus, BankTransaction } from "../../provider";
+import type { BankAccount, BankAccountStatus, BankBalance, BankTransaction } from "../../provider";
 import type { StripeAccount, StripeTransaction } from "./api";
 
 const statusOf = (status: StripeAccount["status"]): BankAccountStatus => {
@@ -8,7 +8,22 @@ const statusOf = (status: StripeAccount["status"]): BankAccountStatus => {
     return status === "inactive" ? "relink" : "disconnected";
 };
 
+const balanceOf = (raw: StripeAccount): BankBalance | null => {
+    if (raw.balance === undefined || raw.balance === null) {
+        return null;
+    }
+    // A bank can report several currencies, so pick by code instead of trusting the response's key order.
+    const [entry] = Object.entries(raw.balance.current).sort(([left], [right]) => left.localeCompare(right));
+    if (entry === undefined) {
+        return null;
+    }
+    const [currency, currentMinor] = entry;
+    return { asOf: raw.balance.as_of * 1000, currency: currency.toUpperCase(), currentMinor };
+};
+
 export const toBankAccount = (raw: StripeAccount): BankAccount => ({
+    balance: balanceOf(raw),
+    balances: raw.permissions?.includes("balances") ?? false,
     id: raw.id,
     institution: raw.institution_name,
     kind: raw.category,
