@@ -16,9 +16,15 @@ const cloud = vi.hoisted(() => {
     const calls: Record<string, unknown>[] = [];
     const claims: Record<string, unknown>[] = [];
     const targets = new Map<unknown, string>();
-    const state: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
+    const sets: Record<string, unknown>[] = [];
+    // Pauses or fails the first mutation whose name ends with this.
+    const state: { fail: string | null; hold: string | null; release: (() => void) | null } = {
+        fail: null,
+        hold: null,
+        release: null,
+    };
     const claim: { hold: boolean; release: (() => void) | null } = { hold: false, release: null };
-    return { calls, claim, claims, state, targets };
+    return { calls, claim, claims, sets, state, targets };
 });
 
 const account = vi.hoisted(() => ({ listeners: new Set<() => void>(), signedIn: true }));
@@ -58,7 +64,15 @@ vi.mock("./convex", () => ({
             }
             return Effect.succeed(null);
         }
+        const name = getFunctionName(ref);
         cloud.calls.push(args);
+        if (name.endsWith(":setTarget")) {
+            cloud.sets.push(args);
+        }
+        if (cloud.state.fail !== null && name.endsWith(cloud.state.fail)) {
+            cloud.state.fail = null;
+            return Effect.fail(new Error("offline"));
+        }
         // The server applies mutations in arrival order, so each one lands when it resolves.
         const apply = () => {
             if (typeof args.token === "string") {
@@ -68,7 +82,7 @@ vi.mock("./convex", () => ({
             }
             return true;
         };
-        if (cloud.state.hold && cloud.state.release === null) {
+        if (cloud.state.hold !== null && name.endsWith(cloud.state.hold) && cloud.state.release === null) {
             return Effect.tryPromise(
                 () =>
                     new Promise<boolean>((resolve) => {
@@ -100,14 +114,19 @@ vi.mock("@/data/app-meta-core", () => ({ Meta: { get: () => Effect.succeed(amoun
 
 const sync = () => Effect.runPromise(syncBudgetPush(db));
 
-beforeEach(() => {
+beforeEach(async () => {
     storeData.clear();
+    // A signed-out pass resets the once-per-session claim, so every test starts a fresh session.
+    account.signedIn = false;
+    await sync();
     cloud.calls.length = 0;
     cloud.claims.length = 0;
     cloud.claim.hold = false;
     cloud.claim.release = null;
     cloud.targets.clear();
-    cloud.state.hold = false;
+    cloud.sets.length = 0;
+    cloud.state.fail = null;
+    cloud.state.hold = null;
     cloud.state.release = null;
     account.signedIn = true;
     permission.granted = true;
@@ -116,9 +135,9 @@ beforeEach(() => {
 });
 
 test("clears the target when an opt-out lands while the registration is still pending", async () => {
-    cloud.state.hold = true;
+    cloud.state.hold = ":setTarget";
     const first = sync();
-    await vi.waitFor(() => expect(cloud.calls).toHaveLength(1));
+    await vi.waitFor(() => expect(cloud.sets).toHaveLength(1));
 
     setBudgetAlerts(false);
     cloud.state.release?.();
@@ -128,6 +147,20 @@ test("clears the target when an opt-out lands while the registration is still pe
     expect(cloud.targets.has("install-1")).toBe(false);
     expect(storeData.get("budgetPush")).toBeUndefined();
     expect(storeData.get("budgetPushDevice")).toBeUndefined();
+});
+
+test("retries the undo clear on the next pass when it fails after an opt-out", async () => {
+    cloud.state.hold = ":setTarget";
+    const first = sync();
+    await vi.waitFor(() => expect(cloud.sets).toHaveLength(1));
+    setBudgetAlerts(false);
+    cloud.state.fail = ":clearTarget";
+    cloud.state.release?.();
+    await first;
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+
+    await sync();
+    expect(cloud.targets.has("install-1")).toBe(false);
 });
 
 test("registers nothing while sign-out holds registration, and registers again after a failed sign-out", async () => {
@@ -186,7 +219,7 @@ test("makes the next account claim again when the last account's own clear lands
     account.signedIn = false;
     await sync();
     account.signedIn = true;
-    cloud.state.hold = true;
+    cloud.state.hold = ":clearTarget";
     const pending = sync();
     await vi.waitFor(() => expect(cloud.calls).toHaveLength(1));
     await Effect.runPromise(forgetBudgetPush());
@@ -213,19 +246,19 @@ test("lifts the sign-out hold once the account's session is gone", async () => {
 test("registers again when the language or the amount preference changes", async () => {
     await sync();
 
-    expect(cloud.calls[0]).toMatchObject({ hideAmounts: false, language: "en" });
+    expect(cloud.sets[0]).toMatchObject({ hideAmounts: false, language: "en" });
     expect(storeData.get("budgetPush")).toBe("production:tok:en:0");
 
     locale.language = "es";
     await sync();
 
-    expect(cloud.calls[1]).toMatchObject({ hideAmounts: false, language: "es" });
+    expect(cloud.sets[1]).toMatchObject({ hideAmounts: false, language: "es" });
     expect(storeData.get("budgetPush")).toBe("production:tok:es:0");
 
     amounts.hidden = true;
     await sync();
 
-    expect(cloud.calls[2]).toMatchObject({ hideAmounts: true, language: "es" });
+    expect(cloud.sets[2]).toMatchObject({ hideAmounts: true, language: "es" });
     expect(storeData.get("budgetPush")).toBe("production:tok:es:1");
 });
 

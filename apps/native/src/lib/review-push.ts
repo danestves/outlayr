@@ -114,7 +114,11 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
         if (yield* cloudMutation(api.reviewPush.setTarget, { deviceId, environment, token })) {
             // One client's mutations run in order, so this clear lands after the set it undoes.
             if (removals !== started) {
+                // The device key stays until the clear lands, so the next opt-out pass retries it.
+                store.remove(REVIEW_PUSH_KEY);
+                store.set(REVIEW_PUSH_DEVICE_KEY, deviceId);
                 yield* clearTarget(deviceId);
+                store.remove(REVIEW_PUSH_DEVICE_KEY);
                 return;
             }
             store.set(REVIEW_PUSH_KEY, address);

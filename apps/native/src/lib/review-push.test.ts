@@ -35,6 +35,7 @@ vi.mock("./convex", () => ({
             cloud.claims.push(args);
             return Effect.succeed(null);
         }
+        const isSet = getFunctionName(ref).endsWith(":setTarget");
         cloud.calls.push(args);
         // The server applies mutations in arrival order, so each one lands when it resolves.
         const apply = () => {
@@ -45,7 +46,7 @@ vi.mock("./convex", () => ({
             }
             return true;
         };
-        if (cloud.calls.length === 1) {
+        if (isSet && cloud.state.release === null) {
             return Effect.tryPromise(
                 () =>
                     new Promise<boolean>((resolve) => {
@@ -77,7 +78,7 @@ const sync = () => Effect.runPromise(syncReviewPush());
 
 test("keeps the target set when a pass overlaps an alerts toggle and has to undo itself", async () => {
     const first = sync();
-    await vi.waitFor(() => expect(cloud.calls).toHaveLength(1));
+    await vi.waitFor(() => expect(cloud.state.release).not.toBeNull());
 
     setReviewAlerts(false);
     setReviewAlerts(true);

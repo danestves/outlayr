@@ -124,9 +124,10 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
         if (yield* setTarget({ deviceId, environment, hideAmounts, language, token })) {
             // One client's mutations run in order, so this clear lands after the set it undoes.
             if (removals !== started) {
-                yield* clearTarget(deviceId);
-                // The cache may still name this address, which would skip the next pass's set.
+                // The device key stays until the clear lands, so the next opt-out pass retries it.
                 store.remove(BUDGET_PUSH_KEY);
+                store.set(BUDGET_PUSH_DEVICE_KEY, deviceId);
+                yield* clearTarget(deviceId);
                 store.remove(BUDGET_PUSH_DEVICE_KEY);
                 return;
             }
