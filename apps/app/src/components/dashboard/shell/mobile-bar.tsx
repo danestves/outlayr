@@ -4,12 +4,12 @@ import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocation } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { NavRail } from "panelui-web/nav-rail";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useOpenFlow } from "@/components/dashboard/accounts/flows";
 import { IconButton } from "@/components/ui/icon-button";
+import { Sidebar } from "@/components/ui/sidebar";
 
 import { AccountSheet } from "./account-menu";
 import { setPaletteOpen } from "./palette-open";
@@ -42,13 +42,13 @@ export function MobileBar() {
     }
     return (
         <header className="dash-mobile-bar bg-background border-border sticky top-0 z-20 flex items-center gap-1 border-b lg:hidden">
-            <NavRail.Trigger
+            <Sidebar.Trigger
                 collapseLabel={nav.close.value}
                 expandLabel={nav.open.value}
                 render={<Button size="icon-lg" variant="ghost" />}
             >
                 <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
-            </NavRail.Trigger>
+            </Sidebar.Trigger>
             <h1 className="text-app-heading min-w-0 truncate font-semibold">{title}</h1>
             <IconButton
                 className="text-muted-foreground ml-auto"

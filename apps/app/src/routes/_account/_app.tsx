@@ -48,6 +48,7 @@ import { activeProfileOf, profilesOf, profilesQuery } from "@/lib/profile-regist
 import { joinedProfileOf } from "@/lib/profile-sharing";
 import { removeProfileAndSwitch } from "@/lib/profile-switch";
 import { currentToken, onSessionChange, userOf } from "@/lib/session";
+import { currentSidebarCollapsed } from "@/lib/sidebar-state";
 import { watchSync } from "@/lib/sync-status";
 import { forgetProfileUnsent, dropOldCopy, forgetLedger } from "@/lib/unsent";
 
@@ -69,6 +70,7 @@ export const Route = createFileRoute("/_account/_app")({
         }
         context.session.token = token;
         const userId = userOf(token);
+        const sidebarCollapsed = currentSidebarCollapsed();
         const requestedProfileId = currentProfileId();
         let activeProfileId = requestedProfileId;
         let lostProfileId: string | null = null;
@@ -86,6 +88,7 @@ export const Route = createFileRoute("/_account/_app")({
                         opening: null,
                         profileId: activeProfileId,
                         ratesPublic,
+                        sidebarCollapsed,
                         synced: false,
                         userId,
                     };
@@ -109,6 +112,7 @@ export const Route = createFileRoute("/_account/_app")({
                     opening: null,
                     profileId: activeProfileId,
                     ratesPublic: false,
+                    sidebarCollapsed,
                     synced: false,
                     userId,
                 };
@@ -121,6 +125,7 @@ export const Route = createFileRoute("/_account/_app")({
             opening,
             profileId: activeProfileId,
             ratesPublic,
+            sidebarCollapsed,
             synced: true,
             userId,
         };

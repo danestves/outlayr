@@ -27,7 +27,6 @@
 @source "../node_modules/panelui-web/dist/components/kpi/index.js";
 @source "../node_modules/panelui-web/dist/components/label/index.js";
 @source "../node_modules/panelui-web/dist/components/menu/index.js";
-@source "../node_modules/panelui-web/dist/components/nav-rail/index.js";
 @source "../node_modules/panelui-web/dist/components/plot/index.js";
 @source "../node_modules/panelui-web/dist/components/radio-group/index.js";
 @source "../node_modules/panelui-web/dist/components/range-meter/index.js";
@@ -756,32 +755,6 @@ div:has(> * > .app-palette) > * {
 @utility app-chip-row {
     scrollbar-width: none;
     mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
-}
-
-/* On desktop the rail shares the page's ground, split from it by its edge rule. */
-@media (min-width: 64rem) {
-    .app-nav:not([data-mobile]) {
-        --muted: var(--color-app-bg);
-    }
-}
-
-/* Sidebar: a neutral active row whose accent bar sits on the rail's outer edge, folded or open. */
-.app-nav > [data-slot="nav-rail-indicator"] {
-    background-color: color-mix(in oklab, var(--color-app-ink) 7%, transparent);
-    box-shadow: none;
-}
-
-.app-nav > [data-slot="nav-rail-indicator"]::before {
-    display: block;
-    inset-block: 9px;
-    inset-inline-start: calc(-1 * var(--indicator-x, 8px));
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background-color: var(--color-app-tint);
-}
-
-.app-nav [data-slot="nav-rail-item"][data-active] [data-slot="nav-rail-icon"] {
-    color: var(--color-app-ink);
 }
 
 @keyframes app-badge-tick {

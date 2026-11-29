@@ -7,13 +7,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { Menu } from "panelui-web/menu";
-import { useNavRail } from "panelui-web/nav-rail";
 import { useToast } from "panelui-web/toast";
 import { useMemo, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { LogoMark } from "@/components/logo-mark";
 import { MenuContent } from "@/components/ui/menu-content";
+import { useSidebar } from "@/components/ui/sidebar";
 import { planQuery } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";
 import { activeProfileOf, profileLook, profilesOf, profilesQuery } from "@/lib/profile-registry";
@@ -49,7 +49,7 @@ export function ProfileSwitcher() {
     const plan = useQuery(planQuery);
     const navigate = useNavigate();
     const toast = useToast();
-    const { collapsed } = useNavRail();
+    const { collapsed } = useSidebar();
     const joinedProfiles = useJoinedProfiles();
     const joined = joinedProfileOf(joinedProfiles, profileId);
     const sharing = useProfileSharingEnabled();

@@ -1,7 +1,6 @@
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import { useNavRail } from "panelui-web/nav-rail";
 import { useContext, useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -9,6 +8,7 @@ import { useOpenFlow } from "@/components/dashboard/accounts/flows";
 import { catalogOf } from "@/components/dashboard/home/catalog";
 import { accountBalances } from "@/components/dashboard/home/model";
 import { AccountTile } from "@/components/ledger/tiles";
+import { useSidebar } from "@/components/ui/sidebar";
 import { periodOf } from "@/lib/dashboard-series-period";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
@@ -25,8 +25,8 @@ export function SidebarAccounts() {
     const add = useIntlayer("dashboard-accounts").actions.addAccount;
     const openFlow = useOpenFlow();
     const { money } = useDisplayFormat();
-    const { setMobileOpen } = useNavRail();
-    // Plain links skip NavRail.Item, which is what closes the mobile drawer on navigation.
+    const { setMobileOpen } = useSidebar();
+    // Plain links skip Sidebar.Item, which is what closes the mobile drawer on navigation.
     const close = () => setMobileOpen(false);
     const ledger = dashboard?.ledger;
     const balances = useMemo(() => {
@@ -51,7 +51,7 @@ export function SidebarAccounts() {
     return (
         // A short rail keeps the nav whole, since a scrolling nav hides Rules.
         // Each height fits the nav plus three accounts; the drawer has no user row.
-        <div className="mx-1.5 mb-1 pt-2 group-data-[collapsed]/nav-rail:hidden group-data-[mobile]/nav-rail:[@container(max-height:47.9375rem)]:hidden group-not-data-[mobile]/nav-rail:[@container(max-height:51.625rem)]:hidden">
+        <div className="mx-1.5 mb-1 pt-2 group-data-[collapsed]/sidebar:hidden group-data-[mobile]/sidebar:[@container(max-height:47.9375rem)]:hidden group-not-data-[mobile]/sidebar:[@container(max-height:51.625rem)]:hidden">
             <div className="flex h-7 items-center ps-1.5 pe-0.5">
                 <Link
                     activeOptions={{ exact: true }}
