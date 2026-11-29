@@ -195,21 +195,57 @@ export function StatusBadge({ amount, status }: { amount: string; status: LineSt
     }
 }
 
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
 /** Spent against the limit; past it the bar keeps the limit's share and the overflow reads in red. */
-export function UsedBar({ color, limit, spent }: { color: string; limit: number; spent: number }) {
+export function UsedBar({
+    color,
+    even,
+    limit,
+    projected,
+    spent,
+}: {
+    color: string;
+    /** What an even pace would have used by today, drawn as a tick. */
+    even?: number | null;
+    limit: number;
+    /** Where the window ends at today's rate, drawn where that lands. */
+    projected?: number | null;
+    spent: number;
+}) {
     const over = spent > limit;
     let share = 0;
     if (limit > 0) {
         share = Math.min(1, over ? limit / spent : spent / limit);
     }
+    let tick: number | null = null;
+    if (limit > 0 && even !== null && even !== undefined) {
+        tick = clamp(even / limit);
+    }
+    let marker: { at: number; tone: string } | null = null;
+    if (limit > 0 && projected !== null && projected !== undefined && projected > spent) {
+        marker = { at: clamp(projected / limit), tone: projected > limit ? BAD : MUTED_FILL };
+    }
     return (
         <span
             aria-hidden
-            className="flex h-2 w-full max-w-52.5 gap-0.5 overflow-hidden rounded-full"
+            className="relative flex h-2 w-full max-w-52.5 gap-0.5 overflow-hidden rounded-full"
             style={{ background: `color-mix(in oklab, ${color} 22%, transparent)` }}
         >
             <i className="block h-full rounded-full" style={{ background: color, width: `${share * 100}%` }} />
             {over ? <i className="block h-full flex-1 rounded-full" style={{ background: BAD }} /> : null}
+            {tick === null ? null : (
+                <i
+                    className="absolute inset-y-0 w-px"
+                    style={{ background: INK, left: `calc(${tick * 100}% - 1px)` }}
+                />
+            )}
+            {marker === null ? null : (
+                <i
+                    className="absolute inset-y-0 w-0.5"
+                    style={{ background: marker.tone, left: `calc(${marker.at * 100}% - 1px)` }}
+                />
+            )}
         </span>
     );
 }
@@ -328,6 +364,7 @@ function chartTop(value: number) {
 export function PaceChart({
     currency,
     daily,
+    fallbackWidth = PACE_UNMEASURED.width,
     from,
     height,
     label,
@@ -336,13 +373,15 @@ export function PaceChart({
 }: {
     currency: string;
     daily: readonly number[];
+    /** The width the unmeasured box draws at, for a panel narrower than the page. */
+    fallbackWidth?: number;
     from: string;
     height: number;
     label: string;
     limit: number | null;
     total: number;
 }) {
-    const [ref, { width }] = useBox<HTMLElement>(PACE_UNMEASURED);
+    const [ref, { width }] = useBox<HTMLElement>({ height: PACE_UNMEASURED.height, width: fallbackWidth });
     const { whole } = useWholeMoney(currency);
     const date = useDateFormat();
     const top = chartTop(Math.max(limit ?? 0, ...daily));
@@ -435,6 +474,7 @@ export function ChartLegend() {
 
 /** One bar per window, scaled to the larger of the limit and the biggest spend; `selected` is the one being read. */
 export function HistoryBars({
+    animate = false,
     bars,
     color,
     height,
@@ -442,6 +482,7 @@ export function HistoryBars({
     limitLine = false,
     selected,
 }: {
+    animate?: boolean;
     bars: readonly { key: string; label: string; spent: number }[];
     color: string;
     height: number;
@@ -455,9 +496,10 @@ export function HistoryBars({
             <div aria-hidden className="relative flex items-end gap-2" style={{ height }}>
                 {bars.map((bar, index) => (
                     <i
-                        className="block flex-1 rounded-t-xs"
+                        className={`block flex-1 rounded-t-xs ${animate ? "app-bar-scale-in" : ""}`}
                         key={bar.key}
                         style={{
+                            animationDelay: `${index * 30}ms`,
                             background: index === selected ? color : `color-mix(in oklab, ${color} 30%, transparent)`,
                             height: `${(bar.spent / top) * 100}%`,
                         }}
@@ -519,7 +561,7 @@ export function BudgetMenuItems({ line }: { line: BudgetLine }) {
 export function useMoney() {
     const { ledger } = useDashboard();
     const money = useGoalMoney();
-    return (amount: number, currency = ledger.currency) => money(amount, currency);
+    return (amount: number, currency = ledger.currency, sign?: "always" | "auto") => money(amount, currency, sign);
 }
 
 export function Note({
