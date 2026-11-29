@@ -1491,11 +1491,11 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Weekly recap",
                 },
                 {
-                    detail: "On an iPhone, a notification when new bank entries wait for review, at most once a day. It says only how many, never a merchant or amount. Our server keeps your iPhone's push address for it until you turn it off in Settings › Notifications, sign out, or delete your account. If your phone is offline when you sign out, our server keeps it until someone signs in to the app on that phone again.",
+                    detail: "On an iPhone, a notification when new bank entries wait for review, at most once a day. It says only how many, never a merchant or amount. Our server keeps your iPhone's push address for it until you turn it off in Settings › Notifications, sign out, or delete your account. If our server can't delete this data when you sign out, it keeps it until someone signs in to the app on that phone again.",
                     label: "Bank entries to review",
                 },
                 {
-                    detail: "On an iPhone, a notification when a budget that syncs reaches 80% and when it goes over, once each per budget period, also sent to people you share that profile with who have it on. It names the budget and shows what was spent and the limit unless Hide amounts is on, and Apple's push service can read it. Our server keeps your iPhone's push address, language and Hide amounts setting for it until you turn it off in Settings › Notifications, sign out, or delete your account. If your phone is offline when you sign out, our server keeps them until someone signs in to the app on that phone again.",
+                    detail: "On an iPhone, a notification when a budget that syncs reaches 80% and when it goes over, once each per budget period, also sent to people you share that profile with who have it on. It names the budget and shows what was spent and the limit unless Hide amounts is on, and Apple's push service can read it. Our server keeps your iPhone's push address, language and Hide amounts setting for it until you turn it off in Settings › Notifications, sign out, or delete your account. If our server can't delete this data when you sign out, it keeps it until someone signs in to the app on that phone again.",
                     label: "Budget alerts",
                 },
             ],
@@ -1517,11 +1517,11 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Wochenrückblick",
                 },
                 {
-                    detail: "Auf einem iPhone eine Mitteilung, wenn neue Bankeinträge auf deine Prüfung warten, höchstens einmal am Tag. Sie nennt nur, wie viele, nie einen Händler oder Betrag. Unser Server speichert dafür die Push-Adresse deines iPhones, bis du sie unter Einstellungen › Benachrichtigungen ausschaltest, dich abmeldest oder dein Konto löschst. Ist dein iPhone beim Abmelden offline, bleibt sie gespeichert, bis sich jemand wieder in der App auf diesem iPhone anmeldet.",
+                    detail: "Auf einem iPhone eine Mitteilung, wenn neue Bankeinträge auf deine Prüfung warten, höchstens einmal am Tag. Sie nennt nur, wie viele, nie einen Händler oder Betrag. Unser Server speichert dafür die Push-Adresse deines iPhones, bis du sie unter Einstellungen › Benachrichtigungen ausschaltest, dich abmeldest oder dein Konto löschst. Kann unser Server diese Daten beim Abmelden nicht löschen, bleiben sie gespeichert, bis sich jemand wieder in der App auf diesem iPhone anmeldet.",
                     label: "Zu prüfende Bankeinträge",
                 },
                 {
-                    detail: "Auf einem iPhone eine Mitteilung, wenn ein synchronisiertes Budget 80 % erreicht und wenn es überschritten wird, je einmal pro Budgetzeitraum, auch an Personen, mit denen du dieses Profil teilst und die sie eingeschaltet haben. Sie nennt das Budget und zeigt, was ausgegeben wurde, und das Limit, außer „Beträge ausblenden“ ist an, und Apples Push-Dienst kann sie lesen. Unser Server speichert dafür die Push-Adresse deines iPhones, deine Sprache und die Einstellung „Beträge ausblenden“, bis du sie unter Einstellungen › Benachrichtigungen ausschaltest, dich abmeldest oder dein Konto löschst. Ist dein iPhone beim Abmelden offline, bleiben diese Daten gespeichert, bis sich jemand wieder in der App auf diesem iPhone anmeldet.",
+                    detail: "Auf einem iPhone eine Mitteilung, wenn ein synchronisiertes Budget 80 % erreicht und wenn es überschritten wird, je einmal pro Budgetzeitraum, auch an Personen, mit denen du dieses Profil teilst und die sie eingeschaltet haben. Sie nennt das Budget und zeigt, was ausgegeben wurde, und das Limit, außer „Beträge ausblenden“ ist an, und Apples Push-Dienst kann sie lesen. Unser Server speichert dafür die Push-Adresse deines iPhones, deine Sprache und die Einstellung „Beträge ausblenden“, bis du sie unter Einstellungen › Benachrichtigungen ausschaltest, dich abmeldest oder dein Konto löschst. Kann unser Server diese Daten beim Abmelden nicht löschen, bleiben sie gespeichert, bis sich jemand wieder in der App auf diesem iPhone anmeldet.",
                     label: "Budget-Warnungen",
                 },
             ],
@@ -1543,11 +1543,11 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Resumen semanal",
                 },
                 {
-                    detail: "En un iPhone, un aviso cuando hay entradas nuevas del banco por revisar, como máximo una vez al día. Solo dice cuántas, nunca un comercio ni un monto. Nuestro servidor guarda la dirección push de tu iPhone para esto hasta que lo desactives en Configuración › Notificaciones, cierres sesión o elimines tu cuenta. Si tu iPhone no tiene conexión cuando cierras sesión, nuestro servidor la guarda hasta que alguien vuelva a iniciar sesión en la app en ese iPhone.",
+                    detail: "En un iPhone, un aviso cuando hay entradas nuevas del banco por revisar, como máximo una vez al día. Solo dice cuántas, nunca un comercio ni un monto. Nuestro servidor guarda la dirección push de tu iPhone para esto hasta que lo desactives en Configuración › Notificaciones, cierres sesión o elimines tu cuenta. Si nuestro servidor no puede borrar estos datos al cerrar sesión, los guarda hasta que alguien vuelva a iniciar sesión en la app en ese iPhone.",
                     label: "Entradas del banco por revisar",
                 },
                 {
-                    detail: "En un iPhone, una notificación cuando un presupuesto que se sincroniza llega al 80% y cuando se supera, una vez cada una por período del presupuesto, que también reciben quienes comparten ese perfil contigo y la tienen activada. Nombra el presupuesto y muestra lo gastado y el límite, salvo que Ocultar montos esté activado, y el servicio push de Apple puede leerla. Nuestro servidor guarda la dirección push de tu iPhone, tu idioma y el ajuste de Ocultar montos hasta que la desactives en Configuración › Notificaciones, cierres sesión o elimines tu cuenta. Si tu iPhone no tiene conexión cuando cierras sesión, nuestro servidor guarda estos datos hasta que alguien vuelva a iniciar sesión en la app en ese iPhone.",
+                    detail: "En un iPhone, una notificación cuando un presupuesto que se sincroniza llega al 80% y cuando se supera, una vez cada una por período del presupuesto, que también reciben quienes comparten ese perfil contigo y la tienen activada. Nombra el presupuesto y muestra lo gastado y el límite, salvo que Ocultar montos esté activado, y el servicio push de Apple puede leerla. Nuestro servidor guarda la dirección push de tu iPhone, tu idioma y el ajuste de Ocultar montos hasta que la desactives en Configuración › Notificaciones, cierres sesión o elimines tu cuenta. Si nuestro servidor no puede borrar estos datos al cerrar sesión, los guarda hasta que alguien vuelva a iniciar sesión en la app en ese iPhone.",
                     label: "Alertas de presupuesto",
                 },
             ],
@@ -1569,11 +1569,11 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Bilan de la semaine",
                 },
                 {
-                    detail: "Sur un iPhone, une notification quand de nouvelles opérations bancaires attendent d'être vérifiées, au plus une fois par jour. Elle indique seulement leur nombre, jamais un commerçant ni un montant. Notre serveur garde pour cela l'adresse push de votre iPhone jusqu'à ce que vous la désactiviez dans Réglages › Notifications, vous déconnectiez ou supprimiez votre compte. Si votre iPhone est hors ligne lors de la déconnexion, notre serveur la garde jusqu’à ce que quelqu’un se reconnecte à l’app sur cet iPhone.",
+                    detail: "Sur un iPhone, une notification quand de nouvelles opérations bancaires attendent d'être vérifiées, au plus une fois par jour. Elle indique seulement leur nombre, jamais un commerçant ni un montant. Notre serveur garde pour cela l'adresse push de votre iPhone jusqu'à ce que vous la désactiviez dans Réglages › Notifications, vous déconnectiez ou supprimiez votre compte. Si notre serveur ne peut pas supprimer ces données lors de la déconnexion, il les conserve jusqu’à ce que quelqu’un se reconnecte à l’app sur cet iPhone.",
                     label: "Opérations bancaires à vérifier",
                 },
                 {
-                    detail: "Sur un iPhone, une notification quand un budget synchronisé atteint 80 % et quand il est dépassé, une fois chacune par période du budget, envoyée aussi aux personnes avec qui vous partagez ce profil qui l’ont activée. Elle nomme le budget et indique le montant dépensé et la limite, sauf si Masquer les montants est activé, et le service push d’Apple peut la lire. Notre serveur conserve l’adresse push de votre iPhone, votre langue et le réglage Masquer les montants jusqu’à ce que vous la désactiviez dans Réglages › Notifications, vous déconnectiez ou supprimiez votre compte. Si votre iPhone est hors ligne lors de la déconnexion, notre serveur conserve ces données jusqu’à ce que quelqu’un se reconnecte à l’app sur cet iPhone.",
+                    detail: "Sur un iPhone, une notification quand un budget synchronisé atteint 80 % et quand il est dépassé, une fois chacune par période du budget, envoyée aussi aux personnes avec qui vous partagez ce profil qui l’ont activée. Elle nomme le budget et indique le montant dépensé et la limite, sauf si Masquer les montants est activé, et le service push d’Apple peut la lire. Notre serveur conserve l’adresse push de votre iPhone, votre langue et le réglage Masquer les montants jusqu’à ce que vous la désactiviez dans Réglages › Notifications, vous déconnectiez ou supprimiez votre compte. Si notre serveur ne peut pas supprimer ces données lors de la déconnexion, il les conserve jusqu’à ce que quelqu’un se reconnecte à l’app sur cet iPhone.",
                     label: "Alertes de budget",
                 },
             ],
@@ -1595,11 +1595,11 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Resumo semanal",
                 },
                 {
-                    detail: "Num iPhone, um aviso quando houver lançamentos novos do banco para revisar, no máximo uma vez por dia. Diz só quantos, nunca um estabelecimento ou valor. Nosso servidor guarda o endereço push do seu iPhone para isso até você desativar em Ajustes › Notificações, sair da conta ou excluir sua conta. Se o iPhone estiver sem conexão quando você sair, nosso servidor guarda o endereço até alguém entrar de novo no app nesse iPhone.",
+                    detail: "Num iPhone, um aviso quando houver lançamentos novos do banco para revisar, no máximo uma vez por dia. Diz só quantos, nunca um estabelecimento ou valor. Nosso servidor guarda o endereço push do seu iPhone para isso até você desativar em Ajustes › Notificações, sair da conta ou excluir sua conta. Se nosso servidor não conseguir apagar esses dados quando você sair, ele os guarda até alguém entrar de novo no app nesse iPhone.",
                     label: "Lançamentos do banco para revisar",
                 },
                 {
-                    detail: "Num iPhone, uma notificação quando um orçamento sincronizado chega a 80% e quando é estourado, uma vez cada por período do orçamento, enviada também para quem compartilha esse perfil com você e a tem ativada. Ela nomeia o orçamento e mostra o gasto e o limite, a menos que Ocultar valores esteja ativado, e o serviço push da Apple consegue lê-la. Nosso servidor guarda o endereço push do seu iPhone, seu idioma e o ajuste de Ocultar valores até você desativar em Ajustes › Notificações, sair da conta ou excluir sua conta. Se o iPhone estiver sem conexão quando você sair, nosso servidor guarda esses dados até alguém entrar de novo no app nesse iPhone.",
+                    detail: "Num iPhone, uma notificação quando um orçamento sincronizado chega a 80% e quando é estourado, uma vez cada por período do orçamento, enviada também para quem compartilha esse perfil com você e a tem ativada. Ela nomeia o orçamento e mostra o gasto e o limite, a menos que Ocultar valores esteja ativado, e o serviço push da Apple consegue lê-la. Nosso servidor guarda o endereço push do seu iPhone, seu idioma e o ajuste de Ocultar valores até você desativar em Ajustes › Notificações, sair da conta ou excluir sua conta. Se nosso servidor não conseguir apagar esses dados quando você sair, ele os guarda até alguém entrar de novo no app nesse iPhone.",
                     label: "Alertas de orçamento",
                 },
             ],
