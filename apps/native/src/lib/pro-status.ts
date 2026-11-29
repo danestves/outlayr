@@ -1,16 +1,29 @@
+import type { HeldPlan } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 
+import type { HeldProduct } from "@/domain/held-products";
 import type { ProStatus } from "@/domain/pro-status";
 import { onCustomerInfoUpdated, proTerm } from "@/lib/revenuecat";
 
 interface ProTermView {
+    /** Bank sync, from the add-on or a plan that includes it. */
+    readonly banking: boolean;
+    readonly held: readonly HeldProduct[];
     readonly manageUrl: string | null;
     readonly paidProductId: string | null;
+    readonly plan: HeldPlan | null;
     readonly status: ProStatus | null;
 }
 
-export const UNKNOWN_PRO_TERM: ProTermView = { manageUrl: null, paidProductId: null, status: null };
+export const UNKNOWN_PRO_TERM: ProTermView = {
+    banking: false,
+    held: [],
+    manageUrl: null,
+    paidProductId: null,
+    plan: null,
+    status: null,
+};
 
 export const proTermAtom = Atom.family((configured: boolean) =>
     Atom.make((get) => {

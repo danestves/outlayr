@@ -61,7 +61,6 @@ const STORED_TODAY = {
     currency: ["EUR"],
     currencyChosen: ["true"],
     dismissedSubscriptions: [JSON.stringify(["netflix|USD"]), "[]"],
-    exitOfferSeen: BOOL,
     notificationDebts: [
         JSON.stringify([
             {

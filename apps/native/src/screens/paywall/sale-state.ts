@@ -1,12 +1,60 @@
-interface SaleInput {
-    failed: boolean;
+import type { HeldPlan, Tier } from "@outlayr/money/pro-catalog";
+
+import type { Plans } from "@/domain/pro-plans";
+
+// upgrade moves a Pro subscription without bank sync to Pro + Banking; addon sells bank sync to a lifetime owner.
+export type PaywallMode = "addon" | "buy" | "pro" | "upgrade";
+
+interface ModeInput {
+    banking: boolean;
+    held: HeldPlan | null;
     isPro: boolean;
-    noCloud: boolean;
-    plans: readonly unknown[] | null;
+    plans: Plans | null;
 }
 
-export function saleStateOf({ failed, isPro, noCloud, plans }: SaleInput) {
-    if (isPro) {
+export function paywallModeOf({ banking, held, isPro, plans }: ModeInput): PaywallMode {
+    if (!isPro) {
+        return "buy";
+    }
+    if (banking || held?.tier !== "pro") {
+        return "pro";
+    }
+    // Until plans load, assume the offer exists so the screen shows loading, not "You have Pro".
+    if (held.period === "lifetime") {
+        return plans === null || plans.banking.length > 0 ? "addon" : "pro";
+    }
+    return plans === null || plans.pro_banking.length > 0 ? "upgrade" : "pro";
+}
+
+/** The tiers each mode shows as tiles, in order. */
+export function tiersOf(mode: PaywallMode, plans: Plans | null): Tier[] {
+    if (mode === "addon") {
+        return ["banking"];
+    }
+    if (mode === "upgrade") {
+        return ["pro", "pro_banking"];
+    }
+    if (mode === "pro" || plans === null) {
+        return [];
+    }
+    return (["pro", "pro_banking"] as const).filter((tier) => plans[tier].length > 0);
+}
+
+/** The tiers a mode can actually charge for. */
+export const buyableTiers = (mode: PaywallMode, plans: Plans | null): Tier[] =>
+    tiersOf(mode, plans).filter(
+        (tier) => (plans?.[tier].length ?? 0) > 0 && (mode !== "upgrade" || tier === "pro_banking")
+    );
+
+interface SaleInput {
+    failed: boolean;
+    mode: PaywallMode;
+    noCloud: boolean;
+    plans: Plans | null;
+}
+
+export function saleStateOf({ failed, mode, noCloud, plans }: SaleInput) {
+    if (mode === "pro") {
         return "pro";
     }
     if (noCloud) {
@@ -18,5 +66,5 @@ export function saleStateOf({ failed, isPro, noCloud, plans }: SaleInput) {
     if (plans === null) {
         return "loading";
     }
-    return plans.length === 0 ? "no_plans" : "ready";
+    return buyableTiers(mode, plans).length === 0 ? "no_plans" : "ready";
 }

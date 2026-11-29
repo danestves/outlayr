@@ -1,10 +1,13 @@
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
+import { grantsBanking, planOfProduct } from "@outlayr/money/pro-catalog";
+import type { Entitlement } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Platform } from "react-native";
-import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from "react-native-purchases";
+import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
+import { heldProducts } from "@/domain/held-products";
 import { proStatusOf } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
@@ -14,6 +17,8 @@ const API_KEY = Platform.select({
     android: ENV.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
     ios: ENV.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
 });
+
+const BANKING_ENTITLEMENT_ID = "banking" satisfies Entitlement;
 
 let configured = false;
 
@@ -75,9 +80,14 @@ export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
     const term = customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
     const paid = term !== undefined && term.periodType !== "TRIAL";
     const basePlan = term?.productPlanIdentifier ? `:${term.productPlanIdentifier}` : "";
+    const productId = term === undefined ? null : `${term.productIdentifier}${basePlan}`;
+    const plan = planOfProduct(productId);
     return {
+        banking: customerInfo.entitlements.active[BANKING_ENTITLEMENT_ID] !== undefined || grantsBanking(plan),
+        held: heldProducts(customerInfo.entitlements.active),
         manageUrl: customerInfo.managementURL,
-        paidProductId: paid ? `${term.productIdentifier}${basePlan}` : null,
+        paidProductId: paid ? productId : null,
+        plan,
         status: proStatusOf(term),
     };
 });
@@ -109,24 +119,19 @@ export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPack
     return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
 });
 
-export const eligibleForTrial = Effect.fn("RevenueCat.eligibleForTrial")(function* eligibleForTrial(
-    productIds: readonly string[]
-) {
-    if (productIds.length === 0) {
-        return new Set<string>();
-    }
-    const byProduct = yield* sdkCall(() => Purchases.checkTrialOrIntroductoryPriceEligibility([...productIds]));
-    return new Set(
-        Object.entries(byProduct)
-            .filter(([, value]) => value.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE)
-            .map(([productId]) => productId)
-    );
-});
-
+// Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
 export const purchaseAndCheckPro = Effect.fn("RevenueCat.purchaseAndCheckPro")(function* purchaseAndCheckPro(
-    pack: PurchasesPackage
+    pack: PurchasesPackage,
+    replaces: string | null = null
 ) {
-    const { customerInfo } = yield* duringHandoff(sdkCall(() => Purchases.purchasePackage(pack)));
+    const change =
+        replaces === null || Platform.OS !== "android"
+            ? null
+            : {
+                  oldProductIdentifier: replaces,
+                  replacementMode: Purchases.STORE_REPLACEMENT_MODE.CHARGE_PRORATED_PRICE,
+              };
+    const { customerInfo } = yield* duringHandoff(sdkCall(() => Purchases.purchasePackage(pack, null, change)));
     return hasProEntitlement(customerInfo);
 });
 

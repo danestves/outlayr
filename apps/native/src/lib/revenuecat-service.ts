@@ -20,7 +20,6 @@ import { isCloudAuthenticated, subscribeCloudAuthenticated } from "@/lib/convex"
 import { mirrorEntitlement } from "@/lib/entitlement-mirror";
 import {
     configureRevenueCat,
-    eligibleForTrial,
     getPackages,
     hasProEntitlement,
     identifyUser,
@@ -43,7 +42,6 @@ const Operation = Schema.Literals([
     "mirror",
     "refresh",
     "offerings",
-    "trial",
     "purchase",
     "restore",
 ]);
@@ -58,7 +56,6 @@ const FAILED = {
     purchase: "RevenueCat purchase failed",
     refresh: "RevenueCat entitlement read failed",
     restore: "RevenueCat restore failed",
-    trial: "RevenueCat trial eligibility read failed",
 } as const satisfies Record<typeof Operation.Type, string>;
 
 export class RevenueCatError extends Schema.TaggedError<RevenueCatError>()("RevenueCatError", {
@@ -115,7 +112,6 @@ const writeGuestClaim = (claim: GuestClaim | null) =>
 const revenueCatSdk = {
     cloudAuthenticated: isCloudAuthenticated,
     configureRevenueCat,
-    eligibleForTrial,
     getPackages,
     identifyUser,
     logOutUser,
@@ -182,10 +178,6 @@ type SessionError = RevenueCatError | RevenueCatSessionChanged;
 export class RevenueCat extends Context.Service<
     RevenueCat,
     {
-        readonly eligibleForTrial: (
-            account: string | null,
-            productIds: readonly string[]
-        ) => Effect.Effect<ReadonlySet<string>, SessionError>;
         readonly entitlement: Stream.Stream<Entitlement>;
         readonly follow: (session: Session) => Effect.Effect<void, never, Scope.Scope>;
         readonly getPackages: (
@@ -195,7 +187,8 @@ export class RevenueCat extends Context.Service<
         readonly mirror: (account: string | null) => Effect.Effect<boolean, RevenueCatError>;
         readonly purchase: (
             account: string | null,
-            pack: PurchasesPackage
+            pack: PurchasesPackage,
+            replaces?: string | null
         ) => Effect.Effect<typeof PurchaseOutcome.Type, SessionError>;
         readonly refresh: (account: string | null) => Effect.Effect<boolean, SessionError>;
         readonly restore: (account: string | null) => Effect.Effect<boolean, SessionError>;
@@ -345,7 +338,6 @@ const unconfigured = Effect.fn("RevenueCat.unconfigured")(function* unconfigured
         Stream.runDrain
     );
     return RevenueCat.of({
-        eligibleForTrial: () => Effect.succeed(new Set<string>()),
         entitlement: SubscriptionRef.changes(grant).pipe(
             Stream.map(({ pro }) => (pro ? GRANTED : UNCONFIGURED)),
             Stream.changes
@@ -606,8 +598,8 @@ export const make = Effect.gen(function* make() {
         Effect.catchTags({ RevenueCatSessionChanged: (error) => Effect.logWarning(error.message) })
     );
 
-    const purchaseOutcome = (pack: PurchasesPackage) =>
-        call("purchase", () => sdk.purchaseAndCheckPro(pack)).pipe(
+    const purchaseOutcome = (pack: PurchasesPackage, replaces: string | null) =>
+        call("purchase", () => sdk.purchaseAndCheckPro(pack, replaces)).pipe(
             Effect.map((pro): typeof PurchaseOutcome.Type => (pro ? "pro" : "unentitled")),
             Effect.catchTags({
                 RevenueCatError: (error) =>
@@ -683,12 +675,6 @@ export const make = Effect.gen(function* make() {
     });
 
     return RevenueCat.of({
-        eligibleForTrial: Effect.fn("RevenueCat.eligibleForTrial")(function* trialEligibility(account, productIds) {
-            return yield* forSession(
-                account,
-                call("trial", () => sdk.eligibleForTrial(productIds))
-            );
-        }),
         entitlement: SubscriptionRef.changes(ref).pipe(Stream.map(entitlementOf), Stream.changes),
         follow,
         getPackages: Effect.fn("RevenueCat.getPackages")(function* packages(account, offering) {
@@ -698,8 +684,8 @@ export const make = Effect.gen(function* make() {
             );
         }),
         mirror,
-        purchase: Effect.fn("RevenueCat.purchase")(function* purchase(account, pack) {
-            return yield* forSession(account, purchaseOutcome(pack), (state, outcome) =>
+        purchase: Effect.fn("RevenueCat.purchase")(function* purchase(account, pack, replaces = null) {
+            return yield* forSession(account, purchaseOutcome(pack, replaces), (state, outcome) =>
                 withPro(state, outcome === "pro")
             );
         }),

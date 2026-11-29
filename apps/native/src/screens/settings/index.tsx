@@ -11,6 +11,7 @@ import { AccountPanel } from "@/components/settings/account-panel";
 import { DataActions } from "@/components/settings/data-actions";
 import { FreePlanSection } from "@/components/settings/free-plan-section";
 import { InviteFriendsRow } from "@/components/settings/invite-row";
+import { ProPlanSection } from "@/components/settings/pro-plan-section";
 import { SegmentedRow } from "@/components/settings/segmented-row";
 import { SettingsFooterLinks } from "@/components/settings/settings-footer-links";
 import type { SettingsIconName } from "@/components/settings/settings-icons";
@@ -150,6 +151,7 @@ export function Settings() {
         <SettingsScreen onScroll={onScroll} scrollRef={scrollRef}>
             <AccountPanel />
             <FreePlanSection />
+            <ProPlanSection />
             <InviteFriendsRow />
 
             <SettingsSection

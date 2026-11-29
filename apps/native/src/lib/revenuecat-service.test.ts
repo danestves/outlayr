@@ -43,7 +43,6 @@ let disk: { destination: string | null } | null = null;
 const sdk = {
     cloudAuthenticated: vi.fn<() => boolean>(),
     configureRevenueCat: () => true,
-    eligibleForTrial: vi.fn<(productIds: readonly string[]) => Effect.Effect<Set<string>, PurchasesError>>(),
     getPackages: vi.fn<() => Effect.Effect<PurchasesPackage[], PurchasesError>>(),
     identifyUser: vi.fn<(accountId: string) => Effect.Effect<boolean, PurchasesError>>(),
     logOutUser: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
@@ -134,7 +133,6 @@ describe("revenueCat", () => {
         sdk.cloudAuthenticated.mockReturnValue(true);
         leaveSession = undefined;
         disk = null;
-        sdk.eligibleForTrial.mockReturnValue(Effect.succeed(new Set()));
         sdk.getPackages.mockReturnValue(Effect.succeed([]));
         sdk.identifyUser.mockReturnValue(Effect.succeed(false));
         sdk.logOutUser.mockReturnValue(Effect.succeed(false));

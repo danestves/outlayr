@@ -24,7 +24,6 @@ import { shareFile } from "@/lib/data-transfer";
 import { armLogoBackfill, cancelLogoBackfill } from "@/lib/logo-backfill";
 import { posthog } from "@/lib/posthog";
 import { Reminders } from "@/lib/reminders";
-import { proTerm } from "@/lib/revenuecat";
 import { RevenueCat } from "@/lib/revenuecat-service";
 import { reviewRemovals, setReviewAlerts, syncReviewPush } from "@/lib/review-push";
 import { appRuntime } from "@/lib/runtime";
@@ -232,25 +231,14 @@ export const buyPlanCommand = revenueCatFlow(
     "buy",
     Effect.fn("Paywall.buy")(function* buy(
         revenueCat: RevenueCat["Service"],
-        input: Billed & { readonly offer: PurchasesPackage }
+        input: Billed & { readonly offer: PurchasesPackage; readonly replaces: string | null }
     ) {
         const accountId = yield* billedAccount(input);
-        const outcome = yield* revenueCat.purchase(accountId, input.offer);
+        const outcome = yield* revenueCat.purchase(accountId, input.offer, input.replaces);
         const mirrored = outcome !== "pro" || (yield* revenueCat.mirror(accountId));
-        const trial =
-            outcome === "pro" &&
-            (yield* proTerm().pipe(
-                Effect.map(({ status }) => status?.kind === "trial"),
-                Effect.orElseSucceed(() => false)
-            ));
-        return { mirrored, outcome, trial };
+        return { mirrored, outcome };
     })
 );
-
-export const markExitOfferSeenCommand = createCommand({
-    execute: (db: Database) => Meta.set(db, "exitOfferSeen", true),
-    label: "paywall:exit-offer-seen",
-});
 
 export const markPaywallSeenCommand = createCommand({
     execute: (db: Database) => Meta.set(db, "paywallSeen", true),

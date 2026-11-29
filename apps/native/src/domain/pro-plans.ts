@@ -1,47 +1,23 @@
 import { decimalsFor } from "@outlayr/money/currency";
+import { planOfProduct } from "@outlayr/money/pro-catalog";
+import type { Period, Tier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
 import type { PurchasesPackage } from "react-native-purchases";
 
-import { trialEligible } from "./trial-eligibility";
-
-/** A paid first year the store will charge this customer before the plan renews at `priceString`. */
-export interface FirstYear {
-    percentOff: number;
-    price: string;
-}
-
 export interface Plan {
-    firstYear: FirstYear | null;
-    kind: PlanKind;
     offer: PurchasesPackage;
+    period: Period;
     perMonth: string | null;
     priceString: string;
     savingsPercent: number | null;
-    trialDays: number | null;
+    tier: Tier;
 }
 
-const ORDER = ["annual", "monthly", "lifetime"] as const;
+export type Plans = Readonly<Record<Tier, readonly Plan[]>>;
 
-export type PlanKind = (typeof ORDER)[number];
+export const NO_PLANS: Plans = { banking: [], pro: [], pro_banking: [] };
 
-function kindOf(packageType: string): PlanKind | null {
-    const lowered = packageType.toLowerCase();
-    return ORDER.find((kind) => kind === lowered) ?? null;
-}
-
-const DAYS_PER_UNIT = new Map<string, number>([
-    ["DAY", 1],
-    ["WEEK", 7],
-]);
-
-function trialDaysOf(offer: PurchasesPackage, eligible: ReadonlySet<string>): number | null {
-    const intro = offer.product.introPrice;
-    if (intro === null || intro.price > 0 || !trialEligible(offer, eligible)) {
-        return null;
-    }
-    const perUnit = DAYS_PER_UNIT.get(intro.periodUnit.toUpperCase());
-    return perUnit === undefined ? null : perUnit * intro.periodNumberOfUnits;
-}
+const ORDER = ["annual", "monthly", "lifetime"] as const satisfies readonly Period[];
 
 function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPackage | undefined): number | null {
     if (monthly === undefined) {
@@ -55,76 +31,35 @@ function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPacka
     return saved > 0 ? saved : null;
 }
 
-export function readPlans(
-    packages: readonly PurchasesPackage[],
-    eligibleForTrial: ReadonlySet<string> = new Set()
-): Plan[] {
-    const byKind = new Map<PlanKind, PurchasesPackage>();
+// Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
+export function readPlans(packages: readonly PurchasesPackage[]): Plans {
+    const found = new Map<`${Tier}:${Period}`, PurchasesPackage>();
     for (const offer of packages) {
-        const kind = kindOf(offer.packageType);
-        if (kind !== null && !byKind.has(kind)) {
-            byKind.set(kind, offer);
+        const held = planOfProduct(offer.product.identifier);
+        if (held !== null && !found.has(`${held.tier}:${held.period}`)) {
+            found.set(`${held.tier}:${held.period}`, offer);
         }
     }
-
-    const monthly = byKind.get("monthly");
-    return ORDER.flatMap((kind) => {
-        const offer = byKind.get(kind);
-        if (offer === undefined) {
-            return [];
-        }
-        return [
-            {
-                firstYear: kind === "annual" ? firstYearOf(offer, eligibleForTrial) : null,
-                kind,
-                offer,
-                perMonth: offer.product.pricePerMonthString,
-                priceString: offer.product.priceString,
-                savingsPercent: kind === "annual" ? savingsAgainstMonthly(offer, monthly) : null,
-                trialDays: trialDaysOf(offer, eligibleForTrial),
-            },
-        ];
-    });
-}
-
-// The paywall says "first year", so a monthly intro repeated for a few cycles must not qualify.
-function coversOneYear({
-    cycles,
-    periodNumberOfUnits,
-    periodUnit,
-}: NonNullable<PurchasesPackage["product"]["introPrice"]>): boolean {
-    const unit = periodUnit.toUpperCase();
-    return (
-        cycles === 1 &&
-        ((unit === "YEAR" && periodNumberOfUnits === 1) || (unit === "MONTH" && periodNumberOfUnits === 12))
-    );
-}
-
-function firstYearOf(offer: PurchasesPackage, eligible: ReadonlySet<string>): FirstYear | null {
-    const intro = offer.product.introPrice;
-    if (intro == null || intro.price <= 0 || !coversOneYear(intro) || !trialEligible(offer, eligible)) {
-        return null;
-    }
-    const percentOff = Math.round((1 - intro.price / offer.product.price) * 100);
-    return percentOff > 0 ? { percentOff, price: intro.priceString } : null;
-}
-
-/** A paid first year on the annual plan, sold once to someone about to leave the paywall. */
-export interface ExitOffer {
-    firstYear: string;
-    percentOff: number;
-    plan: Plan;
-}
-
-export function readExitOffer(
-    packages: readonly PurchasesPackage[],
-    eligibleForIntro: ReadonlySet<string>
-): ExitOffer | null {
-    const plan = readPlans(packages, eligibleForIntro).find((candidate) => candidate.kind === "annual");
-    if (plan?.firstYear == null) {
-        return null;
-    }
-    return { firstYear: plan.firstYear.price, percentOff: plan.firstYear.percentOff, plan };
+    const tierPlans = (tier: Tier): Plan[] => {
+        const monthly = found.get(`${tier}:monthly`);
+        return ORDER.flatMap((period) => {
+            const offer = found.get(`${tier}:${period}`);
+            if (offer === undefined) {
+                return [];
+            }
+            return [
+                {
+                    offer,
+                    period,
+                    perMonth: offer.product.pricePerMonthString,
+                    priceString: offer.product.priceString,
+                    savingsPercent: period === "annual" ? savingsAgainstMonthly(offer, monthly) : null,
+                    tier,
+                },
+            ];
+        });
+    };
+    return { banking: tierPlans("banking"), pro: tierPlans("pro"), pro_banking: tierPlans("pro_banking") };
 }
 
 export interface ProCost {
@@ -132,17 +67,18 @@ export interface ProCost {
     monthly: number;
 }
 
-export function heldPlan(plans: readonly Plan[], productId: string | null): Plan | null {
+export function heldPlan(plans: Plans, productId: string | null): Plan | null {
     if (productId === null) {
         return null;
     }
-    return plans.find((plan) => plan.kind !== "lifetime" && plan.offer.product.identifier === productId) ?? null;
+    const held = [...plans.pro, ...plans.pro_banking];
+    return held.find((plan) => plan.period !== "lifetime" && plan.offer.product.identifier === productId) ?? null;
 }
 
-export function monthlyCost({ kind, offer }: Plan): ProCost {
+export function monthlyCost({ offer, period }: Plan): ProCost {
     const { currencyCode, price } = offer.product;
     return {
         currency: currencyCode,
-        monthly: kind === "annual" ? roundMoney(price / 12, decimalsFor(currencyCode)) : price,
+        monthly: period === "annual" ? roundMoney(price / 12, decimalsFor(currencyCode)) : price,
     };
 }
