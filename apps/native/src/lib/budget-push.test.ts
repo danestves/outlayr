@@ -1,5 +1,6 @@
 import { getFunctionName } from "convex/server";
 import type { FunctionReference } from "convex/server";
+import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { beforeEach, expect, test, vi } from "vite-plus/test";
 
@@ -73,7 +74,7 @@ vi.mock("./convex", () => ({
         }
         if (cloud.state.fail !== null && name.endsWith(cloud.state.fail)) {
             cloud.state.fail = null;
-            return Effect.fail(new Error("offline"));
+            return Effect.fail(new Cause.UnknownError("offline"));
         }
         // The server applies mutations in arrival order, so each one lands when it resolves.
         const apply = () => {
