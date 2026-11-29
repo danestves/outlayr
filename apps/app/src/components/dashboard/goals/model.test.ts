@@ -677,11 +677,18 @@ describe("chart", () => {
 describe("goal draft", () => {
     it("requires a target date and still rejects one in the past", () => {
         const { ledger } = views([]);
-        const base = { accountId: "savings", amountText: "5000", name: "Trip" };
+        const base = { accountId: "savings", amountText: "5000", currency: "USD", name: "Trip" };
         expect(draftProblems(ledger, { ...base, day: null })).toStrictEqual(["date"]);
         expect(draftProblems(ledger, { ...base, day: "2027-01-01" })).toStrictEqual([]);
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" })).toContain("date");
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" }, "2020-01-01")).toStrictEqual([]);
+    });
+
+    it("parses the amount in the goal's currency rather than the ledger's", () => {
+        const { ledger } = views([], [], { currency: "USD", initialBalance: 0 }, NOW, { currency: "JPY" });
+        const draft = { accountId: "savings", amountText: "0.01", currency: "USD", day: "2027-01-01", name: "Trip" };
+        expect(draftProblems(ledger, draft)).toStrictEqual([]);
+        expect(draftProblems(ledger, { ...draft, currency: "JPY" })).toContain("amount");
     });
 
     it("rounds the empty state's nudge to the minor unit", () => {
@@ -725,6 +732,29 @@ describe("goal dialog preview", () => {
         const [view] = jpy.views;
         expect(view?.target).toBe(2);
         expect(view && editedTarget(jpy.ledger, view, 100)).toBe(15_000);
+    });
+
+    it("values an edited target the way the saved goal will, not at today's rate", () => {
+        const ves = views(
+            [
+                goal("trip", {
+                    currency: "VES",
+                    exchangeRate: 40,
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 4000,
+                    targetAmountUsd: 100,
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 50 },
+            NOW,
+            { rates: [{ quote: "VES", date: "2026-11-08", rate: 400 }] }
+        );
+        const [view] = ves.views;
+        expect(view?.target).toBe(100);
+        expect(view && editedTarget(ves.ledger, view, 4000)).toBe(100);
+        expect(view && editedTarget(ves.ledger, view, 8000)).toBe(200);
     });
 
     it("converts the balance with the deposit once so the preview cannot reach early", () => {

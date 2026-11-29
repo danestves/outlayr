@@ -12,7 +12,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { useId, useMemo, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { InputEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { DayField, FlowDialog, plainAmount } from "@/components/dashboard/accounts/fields";
@@ -72,13 +72,29 @@ const LOCKED =
 const FIGURE_INPUT = /[^\d\s.,-]/u;
 
 // A rejected key can stay visible until the next render, so stop the letter before it lands.
-const figuresOnly = (event: FormEvent<HTMLDivElement>) => {
-    // SAFETY: beforeinput is dispatched as an InputEvent, which carries the typed text.
-    const typed = (event.nativeEvent as InputEvent).data;
-    if (typed !== null && FIGURE_INPUT.test(typed)) {
+// Firefox fires the keypress fallback without native data, but React fills the synthetic event.
+const figuresOnly = (event: InputEvent<HTMLDivElement>) => {
+    if (event.data != null && FIGURE_INPUT.test(event.data)) {
         event.preventDefault();
     }
 };
+
+// The dialog stays mounted through its exit, so a second Enter must not send the row twice.
+function useSubmitOnce() {
+    const sent = useRef(false);
+    return {
+        claim: () => {
+            if (sent.current) {
+                return false;
+            }
+            sent.current = true;
+            return true;
+        },
+        release: () => {
+            sent.current = false;
+        },
+    };
+}
 
 function Locked({ row }: { row: Pick<AccountRow, "look" | "name"> }) {
     return (
@@ -421,27 +437,35 @@ function GoalForm({
     const format = useGoalMoney();
     const formId = useId();
     const save = useSaveGoal({ onClose, onSwitch, view });
+    const once = useSubmitOnce();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
-    const currency = view?.goal.currency ?? ledger.currency;
     const [accountId, setAccountId] = useState(view?.account.id ?? rows[0]?.id ?? null);
     const [name, setName] = useState(view?.name ?? "");
-    const [amountText, setAmountText] = useState(view ? plainAmount(view.goal.targetAmount, currency) : "");
     const [day, setDay] = useState<string | null>(view ? view.targetDay : addDays(ledger.today, DEFAULT_SPAN_DAYS));
     const [tried, setTried] = useState(false);
     const [failed, setFailed] = useState(false);
+    const account = rows.find((row) => row.id === accountId) ?? view?.account ?? null;
+    const currency = view?.goal.currency ?? ledger.currency;
+    const [amountText, setAmountText] = useState(view ? plainAmount(view.goal.targetAmount, currency) : "");
     if (!view && rows.length === 0) {
         return <NoAccounts onClose={onClose} />;
     }
-    const account = rows.find((row) => row.id === accountId) ?? view?.account ?? null;
     const target = parseAmount(amountText, decimalsFor(currency));
-    const problems = draftProblems(ledger, { accountId, amountText, day, name }, view?.targetDay ?? null);
+    const problems = draftProblems(ledger, { accountId, amountText, currency, day, name }, view?.targetDay ?? null);
     const shown = tried ? problems : [];
     const zero = format(0, currency);
     const saved = view ? view.saved : Math.max(0, account?.value ?? 0);
     const submit = (at: number) => {
         setTried(true);
         if (problems.length === 0 && account && day !== null) {
-            setFailed(!save({ account, day, name, target }, at));
+            if (!once.claim()) {
+                return;
+            }
+            const done = save({ account, day, name, target }, at);
+            setFailed(!done);
+            if (!done) {
+                once.release();
+            }
         }
     };
     const dim = shown.length > 0 || amountText.trim() === "";
@@ -554,10 +578,14 @@ function DeleteGoal({
 }) {
     const committer = useLedgerCommitter();
     const { cancel, delete: copy, detail } = useIntlayer("dashboard-goals");
+    const once = useSubmitOnce();
     const format = useGoalMoney();
     const navigate = useNavigate();
     const onDetail = useLocation({ select: (location) => location.pathname.startsWith("/goals/") });
     const remove = () => {
+        if (!once.claim()) {
+            return;
+        }
         onClose();
         committer.commitWithUndo([deletedGoal(view.goal, Date.now())], {
             after: onDetail
@@ -667,6 +695,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const copy = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const formId = useId();
+    const once = useSubmitOnce();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const [values, setValues] = useState<NewTransferValues>(() =>
         newTransferValues(ledger, view.account.id, 0, Date.now())
@@ -702,6 +731,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
         const draft = newTransferInput(current, values);
         if (draft === null) {
             setProblem("accounts");
+            return;
+        }
+        if (!once.claim()) {
             return;
         }
         const date = values.dateText === wallText(at, ledger) ? at : wallInstant(values.dateText, ledger);

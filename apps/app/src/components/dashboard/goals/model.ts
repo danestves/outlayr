@@ -236,12 +236,13 @@ export function neededPerMonth(ledger: Ledger, view: GoalView): number | null {
     return monthlyNeed(ledger, view.progress.remaining, view.targetDay).monthly;
 }
 
-/** The target typed in the goal's currency, read in the ledger's once, never scaled from a rounded figure. */
+/** The target typed in the goal's currency, valued as the saved goal will be:
+ * frozen at its own rate, then read once in the ledger's. */
 export function editedTarget(ledger: Ledger, view: GoalView, typed: number): number {
-    if (view.goal.currency === ledger.currency) {
-        return typed;
+    if (typed === view.goal.targetAmount) {
+        return view.target;
     }
-    return inMain(ledger, typed, view.goal.currency).value;
+    return frozenIn(ledger, view.goal, typed, refrozen(ledger.books, view.goal, typed)).value;
 }
 
 /** The goal's saved figure once a deposit lands: the grown balance is converted once, as the ledger reads it. */
@@ -678,6 +679,7 @@ export function goalChart(ledger: Ledger, view: GoalView, projection: string | n
 export interface GoalDraft {
     accountId: string | null;
     amountText: string;
+    currency: string;
     day: string | null;
     name: string;
 }
@@ -689,7 +691,7 @@ export function draftProblems(ledger: Ledger, draft: GoalDraft, keptDay: string 
     if (draft.accountId === null) {
         problems.push("account");
     }
-    if (!(parseAmount(draft.amountText, decimalsFor(ledger.currency)) > 0)) {
+    if (!(parseAmount(draft.amountText, decimalsFor(draft.currency)) > 0)) {
         problems.push("amount");
     }
     if (draft.day === null || (draft.day !== keptDay && !(draft.day > ledger.today))) {
