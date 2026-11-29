@@ -8,8 +8,10 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
+import { sellsBanking } from "@outlayr/money/pro-catalog";
+import type { Period } from "@outlayr/money/pro-catalog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useLoaderData, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -22,6 +24,8 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
+import { Notice, OfferCta, offerOf, ProOfferCard, useOfferCheckout } from "@/components/dashboard/paywall/pro-offer";
+import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
 import { limitsQuery, notionQuery, planQuery } from "@/lib/account-state";
@@ -189,6 +193,7 @@ function Term({ plan }: { plan: Held }) {
     const [lastPayment] = plan.payments;
     const shownPrice = plan.price ? money(plan.price.amount, plan.price.currency) : null;
     const period = plan.plan === "monthly" ? copy.perMonth : copy.perYear;
+    const title = plan.tier === "pro_banking" ? copy.proBanking : copy.pro;
     const nameRow = plan.plan ? <Fact label={copy.plan}>{copy.names[plan.plan]}</Fact> : null;
     const priceRow = shownPrice ? (
         <Fact label={copy.price}>
@@ -207,7 +212,7 @@ function Term({ plan }: { plan: Held }) {
                         {copy.granted.badge}
                     </Badge>
                 }
-                title={copy.pro}
+                title={title}
             >
                 <Fact label={copy.plan}>{copy.granted.plan}</Fact>
                 <Fact label={copy.granted.givenBy}>{copy.granted.admin}</Fact>
@@ -220,7 +225,7 @@ function Term({ plan }: { plan: Held }) {
             <SettingsCard
                 action={<Badge variant="outline">{copy.unbilled.badge}</Badge>}
                 footer={<Footer>{copy.unbilled.footer}</Footer>}
-                title={copy.pro}
+                title={title}
             >
                 <Fact label={copy.plan}>{copy.none}</Fact>
                 <Fact label={copy.unbilled.billing}>{copy.unbilled.off}</Fact>
@@ -235,7 +240,7 @@ function Term({ plan }: { plan: Held }) {
                         {copy.badge.lifetime}
                     </Badge>
                 }
-                title={copy.pro}
+                title={title}
             >
                 {nameRow}
                 {lastPayment ? (
@@ -280,7 +285,7 @@ function Term({ plan }: { plan: Held }) {
                         {copy.endsFooter}
                     </Footer>
                 }
-                title={copy.pro}
+                title={title}
             >
                 {nameRow}
                 {priceRow}
@@ -332,7 +337,7 @@ function Term({ plan }: { plan: Held }) {
                         </Footer>
                     ) : null
                 }
-                title={copy.pro}
+                title={title}
             >
                 {trial && plan.expiresAtMs !== null ? (
                     <div className="text-app-label px-4 py-3">
@@ -519,6 +524,173 @@ function StoreManaged({ lifetime, store }: { lifetime: boolean; store: keyof typ
     );
 }
 
+function BankSyncAddOn({ addOn }: { addOn: NonNullable<Held["addOn"]> }) {
+    const copy = useIntlayer("plan");
+    const { date, money } = useFormat();
+    const portal = usePortal();
+    const store = isManagedStore(addOn.store) ? addOn.store : null;
+    const expires = addOn.expiresAtMs === null ? null : date(addOn.expiresAtMs);
+    const ending = addOn.state === "ends" || addOn.state === "ended";
+    let badge: ReactNode = null;
+    if (expires !== null) {
+        badge = ending ? copy.badge.ends({ date: expires }) : copy.badge.renews({ date: expires });
+    }
+    return (
+        <SettingsCard
+            action={
+                badge ? (
+                    <Badge dot variant={ending ? "warning" : "success"}>
+                        {badge}
+                    </Badge>
+                ) : undefined
+            }
+            footer={
+                <Footer
+                    action={
+                        store ? (
+                            <Button
+                                size="sm"
+                                render={
+                                    <a
+                                        aria-label={copy.store[store].open.value}
+                                        href={STORE_URL[store]}
+                                        rel="noopener"
+                                        target="_blank"
+                                    />
+                                }
+                            >
+                                <HugeiconsIcon icon={LinkSquare02Icon} size={16} />
+                                {copy.store[store].open}
+                            </Button>
+                        ) : (
+                            <Button
+                                aria-busy={portal.isPending}
+                                disabled={portal.isPending}
+                                onClick={() => portal.mutate()}
+                                size="sm"
+                            >
+                                {portal.isPending ? copy.opening : copy.manageBilling}
+                            </Button>
+                        )
+                    }
+                >
+                    {copy.bankSync.footer}
+                </Footer>
+            }
+            title={copy.bankSync.title}
+        >
+            <Fact label={copy.price}>
+                <Figure>{addOn.price ? money(addOn.price.amount, addOn.price.currency) : copy.none}</Figure>
+            </Fact>
+        </SettingsCard>
+    );
+}
+
+function BankSyncStore({ store }: { store: keyof typeof STORE_URL }) {
+    const copy = useIntlayer("plan");
+    return (
+        <SettingsCard
+            footer={
+                <Button
+                    className="ml-auto"
+                    render={
+                        <a
+                            aria-label={copy.store[store].open.value}
+                            href={STORE_URL[store]}
+                            rel="noopener"
+                            target="_blank"
+                        />
+                    }
+                >
+                    <HugeiconsIcon icon={LinkSquare02Icon} size={16} />
+                    {copy.store[store].open}
+                </Button>
+            }
+            title={copy.bankSync.title}
+        >
+            <p className="text-app-muted text-app-label px-4 py-3">{copy.bankSync.storeSwitch}</p>
+        </SettingsCard>
+    );
+}
+
+function BankSync({ plan }: { plan: Held }) {
+    const copy = useIntlayer("plan");
+    const paywallCopy = useIntlayer("paywall");
+    const { country } = useLoaderData({ from: "__root__" });
+    const [open, setOpen] = useState(false);
+    const addon = plan.state === "lifetime";
+    const [period, setPeriod] = useState<Period>(() =>
+        !addon && plan.plan !== null && plan.plan !== "lifetime" ? plan.plan : "annual"
+    );
+    const buy = useOfferCheckout();
+    const portal = usePortal();
+    if (plan.addOn !== null) {
+        return <BankSyncAddOn addOn={plan.addOn} />;
+    }
+    if (plan.tier !== "pro" || plan.state === "granted" || plan.state === "unbilled" || !sellsBanking(country)) {
+        return null;
+    }
+    if (!addon && isManagedStore(plan.store)) {
+        return <BankSyncStore store={plan.store} />;
+    }
+    const mode: ProOfferMode = addon ? { kind: "addon" } : { kind: "upgrade" };
+    const title = copy.bankSync.add;
+    const unavailable = buy.isError || buy.data?.kind === "unavailable";
+    const onClick = () => {
+        const offer = offerOf(mode, period);
+        if (!offer) {
+            portal.mutate();
+            return;
+        }
+        buy.mutate(offer, {
+            onSuccess: (answer) => {
+                if (answer.kind === "signedOut") {
+                    window.location.assign("/login");
+                }
+            },
+        });
+    };
+    return (
+        <>
+            <SettingsCard
+                footer={
+                    <Button className="ml-auto" onClick={() => setOpen(true)}>
+                        {title}
+                    </Button>
+                }
+                title={copy.bankSync.title}
+            >
+                <p className="text-app-muted text-app-label px-4 py-3">{copy.bankSync.addBody}</p>
+            </SettingsCard>
+            <Dialog onOpenChange={(next) => next || setOpen(false)} open={open}>
+                <DialogContent
+                    className="max-w-[560px] border-0 bg-transparent p-0 shadow-none ring-0 max-sm:max-w-[calc(100dvw-1rem)]"
+                    showClose={false}
+                    variant="plain"
+                >
+                    <Dialog.Title className="sr-only">{copy.bankSync.title}</Dialog.Title>
+                    <ProOfferCard
+                        className="max-h-full overflow-y-auto"
+                        mode={mode}
+                        onPeriod={setPeriod}
+                        period={period}
+                    >
+                        {unavailable ? <Notice text={paywallCopy.plansUnavailable} /> : null}
+                        <OfferCta
+                            busy={addon ? buy.isPending : portal.isPending}
+                            busyLabel={copy.opening}
+                            disabled={addon && (buy.isPending || buy.data?.kind === "redirect")}
+                            mode={mode}
+                            onClick={onClick}
+                            period={period}
+                        />
+                    </ProOfferCard>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
 function Payments({ plan }: { plan: Held }) {
     const copy = useIntlayer("plan");
     const { date, money } = useFormat();
@@ -574,13 +746,24 @@ function Aside({ plan }: { plan: Held }) {
         return null;
     }
     if (plan.state === "granted") {
-        return <AlsoGives />;
+        return (
+            <>
+                <BankSync plan={plan} />
+                <AlsoGives />
+            </>
+        );
     }
     if (isManagedStore(plan.store)) {
-        return <StoreManaged lifetime={plan.state === "lifetime"} store={plan.store} />;
+        return (
+            <>
+                <BankSync plan={plan} />
+                <StoreManaged lifetime={plan.state === "lifetime"} store={plan.store} />
+            </>
+        );
     }
     return (
         <>
+            <BankSync plan={plan} />
             <AlsoGives />
             <Payments plan={plan} />
         </>
