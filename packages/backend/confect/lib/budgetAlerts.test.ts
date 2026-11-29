@@ -102,6 +102,19 @@ describe("budget alert copy", () => {
         expect(budgetAlertText(alert({ effectiveLimit: 5.65, spent: 4.52 }), "en", true).body).toContain("80%");
     });
 
+    it("writes amounts with the app's symbol and per-language separators", () => {
+        const amount = alert({ effectiveLimit: 300, spent: 240 });
+        expect(budgetAlertText(amount, "es", false).body).toBe("80% gastado: $240.00 de $300.00. Quedan 2 días.");
+
+        const spain = alert({ effectiveLimit: 1550, spent: 1240 });
+        expect(budgetAlertText(spain, "es-ES", false).body).toBe("80% gastado: $1.240,00 de $1.550,00. Quedan 2 días.");
+
+        const unknown = alert({ currency: "XYZ", effectiveLimit: 300, spent: 240 });
+        expect(budgetAlertText(unknown, "es", false).body).toBe(
+            "80% gastado: XYZ\u00A0240.00 de XYZ\u00A0300.00. Quedan 2 días."
+        );
+    });
+
     it("counts the days left inclusively and names the window's last day", () => {
         expect(budgetAlertText(alert({ to: "2026-03-31", today: "2026-03-31" }), "en", true).body).toContain(
             "Last day"

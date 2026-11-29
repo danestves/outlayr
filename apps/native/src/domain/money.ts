@@ -1,3 +1,4 @@
+import { AMOUNT_SEPARATORS, symbolPrefix as prefixSymbol } from "@outlayr/money/amount-text";
 import { CURRENCY_META, PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
@@ -17,19 +18,19 @@ export interface NumberLocale {
     tag: string;
 }
 
-const ENGLISH: NumberLocale = { decimal: ".", group: ",", tag: "en-US" };
+const ENGLISH: NumberLocale = { ...AMOUNT_SEPARATORS.en, tag: "en-US" };
 
 type DeviceNumbers = Pick<Locale, "decimalSeparator" | "digitGroupingSeparator" | "regionCode">;
 
 type RegionalLanguage = Exclude<Language, "en">;
 
 const REGIONAL_FALLBACK = {
-    de: { decimal: ",", group: ".", tag: "de-DE" },
-    es: { decimal: ".", group: ",", tag: "es-419" },
-    "es-ES": { decimal: ",", group: ".", tag: "es-ES" },
-    fr: { decimal: ",", group: "\u202F", tag: "fr-FR" },
-    pt: { decimal: ",", group: ".", tag: "pt-BR" },
-    "pt-PT": { decimal: ",", group: "\u00A0", tag: "pt-PT" },
+    de: { ...AMOUNT_SEPARATORS.de, tag: "de-DE" },
+    es: { ...AMOUNT_SEPARATORS.es, tag: "es-419" },
+    "es-ES": { ...AMOUNT_SEPARATORS["es-ES"], tag: "es-ES" },
+    fr: { ...AMOUNT_SEPARATORS.fr, tag: "fr-FR" },
+    pt: { ...AMOUNT_SEPARATORS.pt, tag: "pt-BR" },
+    "pt-PT": { ...AMOUNT_SEPARATORS["pt-PT"], tag: "pt-PT" },
 } satisfies Record<RegionalLanguage, NumberLocale>;
 
 export function regionalLocale(language: RegionalLanguage, device: DeviceNumbers | null): NumberLocale {
@@ -73,12 +74,7 @@ export function currencySymbol(code: string): string {
     return currencyDisplayFor(code).symbol;
 }
 
-/** CLDR's currency spacing, which Hermes' `Intl` cannot apply. */
-const SPACED_SYMBOL = /[^\p{S}]$/u;
-
-export function symbolPrefix(symbol: string): string {
-    return SPACED_SYMBOL.test(symbol) ? `${symbol}\u00A0` : symbol;
-}
+export { symbolPrefix } from "@outlayr/money/amount-text";
 
 const SHARED_SYMBOLS: ReadonlySet<string> = new Set(
     PICKABLE_CURRENCY_CODES.map((code) => CURRENCY_META[code].symbol).filter(
@@ -134,11 +130,11 @@ export function amountDigits(parts: AmountParts): string {
 export const AMOUNT_MASK = "••••";
 
 export function maskedAmount(code: string): string {
-    return `${symbolPrefix(currencySymbol(code))}${AMOUNT_MASK}`;
+    return `${prefixSymbol(currencySymbol(code))}${AMOUNT_MASK}`;
 }
 
 export function withCurrencySymbol(parts: AmountParts, digits: string): string {
-    return `${symbolPrefix(parts.symbol)}${digits}`;
+    return `${prefixSymbol(parts.symbol)}${digits}`;
 }
 
 export function formatAmount(
