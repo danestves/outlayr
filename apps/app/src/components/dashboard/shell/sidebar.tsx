@@ -66,6 +66,7 @@ function Destination({
             className={ITEM}
             href={to}
             icon={<HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />}
+            label={label}
             render={<Link to={to} />}
         >
             {label}

@@ -11,7 +11,7 @@ import { LedgerSettingsContext, useLedgerSettings } from "@/lib/ledger-settings"
 import { adoptLegacySidebarCollapsed, rememberSidebarCollapsed } from "@/lib/sidebar-state";
 
 import { FlowRoot } from "../accounts/flows";
-import { useDocked } from "../insights/use-wide";
+import { dockedNow, useDocked } from "../insights/use-wide";
 import { MobileBar } from "./mobile-bar";
 import { Sidebar as DashboardSidebar } from "./sidebar";
 import { OfflineBar } from "./status";
@@ -74,7 +74,7 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
                 >
                     {skip}
                 </a>
-                {roomy ? <SidebarMemory saved={savedCollapsed ?? null} /> : null}
+                <SidebarMemory saved={savedCollapsed ?? null} />
                 <FlowRoot>
                     <DashboardSidebar />
                     <div
@@ -102,7 +102,8 @@ function SidebarMemory({ saved }: { saved: boolean | null }) {
             return;
         }
         const legacy = adoptLegacySidebarCollapsed();
-        if (legacy !== null && legacy !== collapsed) {
+        // Below 1280px the shell owns the fold; the saved value is only the wide-screen choice.
+        if (legacy !== null && legacy !== collapsed && dockedNow()) {
             setCollapsed(legacy);
         }
     });

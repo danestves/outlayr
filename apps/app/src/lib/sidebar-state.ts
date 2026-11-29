@@ -45,17 +45,25 @@ const saveSidebarCollapsed = createServerFn({ method: "POST" })
     });
 
 /** A toggle never waits on the network; chaining makes the last answer the one the cookie keeps. */
-export function rememberSidebarCollapsed(collapsed: boolean) {
-    persisting = persisting.then(() => saveSidebarCollapsed({ data: collapsed })).catch(() => undefined);
+export function rememberSidebarCollapsed(collapsed: boolean, onSaved?: () => void) {
+    persisting = persisting
+        .then(() => saveSidebarCollapsed({ data: collapsed }))
+        .then(onSaved)
+        .catch(() => undefined);
 }
 
-/** The fold lived in `localStorage`, which a server render cannot read: hand it to the cookie once. */
+/** The fold lived in `localStorage`, which a server render cannot read: hand it to the cookie once it is saved. */
 export function adoptLegacySidebarCollapsed(): boolean | null {
     try {
         const stored = asCollapsed(window.localStorage.getItem(LEGACY_KEY));
-        window.localStorage.removeItem(LEGACY_KEY);
         if (stored !== null) {
-            rememberSidebarCollapsed(stored);
+            rememberSidebarCollapsed(stored, () => {
+                try {
+                    window.localStorage.removeItem(LEGACY_KEY);
+                } catch {
+                    // The cookie now outranks a key that blocked storage keeps.
+                }
+            });
         }
         return stored;
     } catch {

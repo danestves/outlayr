@@ -136,7 +136,7 @@ const RAIL = cn(
 
 const INDICATOR = cn(
     "pointer-events-none absolute top-(--indicator-y) left-(--indicator-x) z-0 h-(--indicator-h) w-(--indicator-w) rounded-[10px]",
-    "bg-[color-mix(in_oklab,var(--color-app-ink)_7%,transparent)]",
+    "bg-[color-mix(in_oklab,var(--color-app-ink)_7%,transparent)] opacity-0",
     "before:bg-app-tint before:absolute before:inset-y-[9px] before:start-[calc(-1*var(--indicator-x,8px))] before:block before:w-[3px] before:rounded-[0_3px_3px_0] before:content-['']",
     "data-ready:opacity-100",
     "data-ready:transition-[left,top,width,height] data-ready:duration-300 data-ready:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
@@ -724,6 +724,9 @@ function SidebarItem({
     const foldedName = name && badgeText ? `${name}, ${badgeText}` : name;
     const { onClick, ...rest } = props;
     const [tooltipAt, setTooltipAt] = useState<{ top: number; left?: number; right?: number } | null>(null);
+    if (!iconsOnly && tooltipAt !== null) {
+        setTooltipAt(null);
+    }
 
     // A folded label is placed against the viewport: the rail is a scroll container and would clip it.
     const showTooltip = (node: HTMLElement) => {
