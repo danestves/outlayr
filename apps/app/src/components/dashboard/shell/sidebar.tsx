@@ -38,8 +38,8 @@ type Path =
     | "/rules"
     | "/transactions";
 
-// Below this rail height the nav's rows no longer fit at full height.
-const ROW = "[@container(max-height:40.25rem)]:h-9";
+// Below this rail height the nav no longer fits at full row height, desktop user row included.
+const ROW = "[@container(max-height:43.5rem)]:h-9";
 
 const COUNT =
     "h-4.5 min-w-4.5 rounded-app-xs! bg-app-count font-app-mono leading-4.5 text-app-on-count group-data-[active]/item:bg-app-count group-data-[active]/item:text-app-on-count";
