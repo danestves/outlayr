@@ -240,7 +240,7 @@ function Body({ fmt, model }: { fmt: Fmt; model: YearModel }) {
     }));
     const label = copy.card.where.value;
     return (
-        <div className="mt-5 overflow-x-auto">
+        <div className="mt-5 min-w-0 overflow-x-auto">
             <div style={{ minWidth: LAYOUT.minWidth }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h2 className="text-app-title font-semibold">{copy.card.month}</h2>

@@ -57,77 +57,96 @@ export function MonthChart({ compact, label, layout, months, netColor, selected 
     return (
         <div className="relative w-full" ref={ref} style={{ height: HEIGHT }}>
             {width > 0 ? (
-                <svg aria-label={label} className="block" height={HEIGHT} role="img" width={width}>
-                    <rect
-                        fill="var(--color-app-hover)"
-                        height={HEIGHT - TOP}
-                        rx={6}
-                        width={slot}
-                        x={left + selected * slot}
-                        y={TOP}
-                    />
-                    {ticks.map((value) => (
-                        <g key={value}>
-                            <path
-                                d={`M${left} ${yOf(value)}H${left + plot}`}
-                                stroke="var(--color-border)"
-                                strokeWidth={1}
-                            />
-                            <text
-                                className="dash-figure fill-muted-foreground text-app-micro"
-                                style={{ textAnchor: "end" }}
-                                x={left - 10}
-                                y={yOf(value) + 4}
-                            >
-                                {value === 0 ? "0" : compact(value)}
-                            </text>
-                        </g>
-                    ))}
-                    {months.map((month, index) => {
-                        if (!month.active) {
-                            return null;
-                        }
-                        const centre = left + index * slot + slot / 2;
-                        const spentX = centre - bar - 1;
-                        const incomeX = centre + 1;
-                        const lit = index === selected;
-                        return (
-                            <g key={month.key}>
-                                <rect
-                                    fill="var(--color-app-strong)"
-                                    fillOpacity={lit ? 1 : DIM}
-                                    height={Math.max(Math.abs(zero - yOf(month.spent)), 1)}
-                                    rx={3}
-                                    width={bar}
-                                    x={spentX}
-                                    y={Math.min(zero, yOf(month.spent))}
-                                />
-                                <rect
-                                    fill="var(--color-app-income)"
-                                    fillOpacity={lit ? 1 : DIM}
-                                    height={Math.max(Math.abs(zero - yOf(month.income)), 1)}
-                                    rx={3}
-                                    width={bar}
-                                    x={incomeX}
-                                    y={Math.min(zero, yOf(month.income))}
+                <>
+                    <svg
+                        aria-label={label}
+                        className="absolute top-0 left-0 block"
+                        height={HEIGHT}
+                        role="img"
+                        width={width}
+                    >
+                        <rect
+                            fill="var(--color-app-hover)"
+                            height={HEIGHT - TOP}
+                            rx={6}
+                            width={slot}
+                            x={left + selected * slot}
+                            y={TOP}
+                        />
+                        {ticks.map((value) => (
+                            <g key={value}>
+                                <path
+                                    d={`M${left} ${yOf(value)}H${left + plot}`}
+                                    stroke="var(--color-border)"
+                                    strokeWidth={1}
                                 />
                             </g>
-                        );
-                    })}
-                    {points.length === 1 ? (
-                        <circle cx={points[0]?.split(" ")[0]} cy={points[0]?.split(" ")[1]} fill={netColor} r={3} />
-                    ) : null}
-                    {points.length > 1 ? (
-                        <path
-                            d={`M${points.join("L")}`}
-                            fill="none"
-                            stroke={netColor}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={LINE}
-                        />
-                    ) : null}
-                </svg>
+                        ))}
+                        {months.map((month, index) => {
+                            if (!month.active) {
+                                return null;
+                            }
+                            const centre = left + index * slot + slot / 2;
+                            const spentX = centre - bar - 1;
+                            const incomeX = centre + 1;
+                            const lit = index === selected;
+                            return (
+                                <g key={month.key}>
+                                    <rect
+                                        fill="var(--color-app-strong)"
+                                        fillOpacity={lit ? 1 : DIM}
+                                        height={Math.max(Math.abs(zero - yOf(month.spent)), 1)}
+                                        rx={3}
+                                        width={bar}
+                                        x={spentX}
+                                        y={Math.min(zero, yOf(month.spent))}
+                                    />
+                                    <rect
+                                        fill="var(--color-app-income)"
+                                        fillOpacity={lit ? 1 : DIM}
+                                        height={Math.max(Math.abs(zero - yOf(month.income)), 1)}
+                                        rx={3}
+                                        width={bar}
+                                        x={incomeX}
+                                        y={Math.min(zero, yOf(month.income))}
+                                    />
+                                </g>
+                            );
+                        })}
+                        {points.length === 1 ? (
+                            <circle cx={points[0]?.split(" ")[0]} cy={points[0]?.split(" ")[1]} fill={netColor} r={3} />
+                        ) : null}
+                        {points.length > 1 ? (
+                            <path
+                                d={`M${points.join("L")}`}
+                                fill="none"
+                                stroke={netColor}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={LINE}
+                            />
+                        ) : null}
+                    </svg>
+                    {/*
+                        The table pins its category column, so the chart pins the same strip of gutter,
+                        keeping its bars over the month columns.
+                    */}
+                    <div
+                        aria-hidden
+                        className="bg-background sticky left-0 z-10"
+                        style={{ width: left, height: HEIGHT }}
+                    >
+                        {ticks.map((value) => (
+                            <span
+                                className="dash-figure text-muted-foreground text-app-micro absolute right-2.5"
+                                key={value}
+                                style={{ top: yOf(value) - 8 }}
+                            >
+                                {value === 0 ? "0" : compact(value)}
+                            </span>
+                        ))}
+                    </div>
+                </>
             ) : null}
         </div>
     );
