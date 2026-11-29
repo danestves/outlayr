@@ -27,7 +27,6 @@
 @source "../node_modules/panelui-web/dist/components/kpi/index.js";
 @source "../node_modules/panelui-web/dist/components/label/index.js";
 @source "../node_modules/panelui-web/dist/components/menu/index.js";
-@source "../node_modules/panelui-web/dist/components/nav-rail/index.js";
 @source "../node_modules/panelui-web/dist/components/plot/index.js";
 @source "../node_modules/panelui-web/dist/components/radio-group/index.js";
 @source "../node_modules/panelui-web/dist/components/range-meter/index.js";
@@ -756,4 +755,61 @@ div:has(> * > .app-palette) > * {
 @utility app-chip-row {
     scrollbar-width: none;
     mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+}
+
+@keyframes app-badge-tick {
+    from {
+        opacity: 0;
+        transform: translateY(3px) scale(0.92);
+    }
+}
+
+.app-nav .app-badge {
+    animation: app-badge-tick var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-nav .app-search kbd {
+    transition: opacity var(--duration-app-dissolve) var(--ease-app-dissolve);
+}
+
+.app-nav .app-search:not(:hover) kbd {
+    opacity: 0.7;
+}
+
+.app-brand {
+    transition:
+        background-color 150ms var(--ease-app-dissolve),
+        scale 150ms var(--ease-app-dissolve);
+}
+
+.app-brand:active {
+    scale: 0.98;
+}
+
+.app-brand-chevron {
+    transition: color 150ms var(--ease-app-dissolve);
+}
+
+.app-brand:hover .app-brand-chevron,
+.app-brand[data-popup-open] .app-brand-chevron {
+    color: var(--color-app-ink);
+}
+
+.app-add {
+    transition:
+        background-color 150ms var(--ease-app-dissolve),
+        color 150ms var(--ease-app-dissolve);
+}
+
+.app-add svg {
+    transition: rotate var(--duration-app-dissolve) var(--ease-app-slide);
+}
+
+.app-add:hover svg {
+    rotate: 90deg;
+}
+
+.app-accounts-in > li {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(sibling-index() * 40ms);
 }

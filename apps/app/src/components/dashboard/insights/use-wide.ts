@@ -25,13 +25,12 @@ function subscribeDocked(onChange: () => void) {
     return () => query.removeEventListener("change", onChange);
 }
 
+/** The live answer, for a callback that runs during hydration, while `useDocked` still holds the server's. */
+export const dockedNow = () => window.matchMedia(DOCKED).matches;
+
 /** Where an entry opens beside the list instead of over it. */
 export function useDocked() {
-    return useSyncExternalStore(
-        subscribeDocked,
-        () => window.matchMedia(DOCKED).matches,
-        () => true
-    );
+    return useSyncExternalStore(subscribeDocked, dockedNow, () => true);
 }
 
 // 90rem: below it the findings panel covers the list instead of sitting beside it.

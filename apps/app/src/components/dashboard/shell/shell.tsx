@@ -1,16 +1,19 @@
-import { NavRail } from "panelui-web/nav-rail";
+import { useOnMount } from "@outlayr/shared/lifecycle";
+import { useMatch } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { Sidebar, useSidebar } from "@/components/ui/sidebar";
 import { accentCss } from "@/lib/accent";
 import { useProfileMirror } from "@/lib/account-state";
 import { LedgerSettingsContext, useLedgerSettings } from "@/lib/ledger-settings";
+import { adoptLegacySidebarCollapsed, rememberSidebarCollapsed } from "@/lib/sidebar-state";
 
 import { FlowRoot } from "../accounts/flows";
-import { useDocked } from "../insights/use-wide";
+import { dockedNow, useDocked } from "../insights/use-wide";
 import { MobileBar } from "./mobile-bar";
-import { Sidebar } from "./sidebar";
+import { Sidebar as DashboardSidebar } from "./sidebar";
 import { OfflineBar } from "./status";
 
 const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "End", "Home", "PageDown", "PageUp", " "]);
@@ -31,6 +34,11 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
     const { skip } = useIntlayer("dashboard-shell");
     const roomy = useDocked();
     const [unfolded, setUnfolded] = useState(false);
+    const savedCollapsed = useMatch({
+        from: "/_account/_app",
+        select: (match) => match.loaderData?.sidebarCollapsed,
+        shouldThrow: false,
+    });
     useProfileMirror();
     if (bare) {
         return (
@@ -47,12 +55,18 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
             <style>{accentCss(settings.accent)}</style>
             {/* Below 1280px the rail folds to icons so tables keep their columns; unfolding there lasts the visit and
                 leaves the saved wide-screen choice alone. */}
-            <NavRail.Provider
+            <Sidebar.Provider
                 className="app-shell ph-no-capture h-dvh min-h-0"
                 collapsed={roomy ? undefined : !unfolded}
-                onCollapsedChange={(collapsed) => (roomy ? null : setUnfolded(!collapsed))}
+                defaultCollapsed={savedCollapsed ?? false}
                 mobileBreakpoint="64rem"
-                storageKey="outlayr-nav-rail"
+                onCollapsedChange={(collapsed) => {
+                    if (roomy) {
+                        rememberSidebarCollapsed(collapsed);
+                        return;
+                    }
+                    setUnfolded(!collapsed);
+                }}
             >
                 <a
                     className="bg-foreground text-background focus:rounded-app-lg fixed top-3 left-3 z-50 -translate-y-24 px-3 py-2 text-sm font-semibold focus:translate-y-0"
@@ -60,21 +74,38 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
                 >
                     {skip}
                 </a>
-                <Sidebar />
-                <div
-                    className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
-                    data-scroll-restoration-id="dashboard-content"
-                    id="main"
-                    ref={forwardScrollKeys}
-                    tabIndex={-1}
-                >
-                    <FlowRoot>
+                <SidebarMemory saved={savedCollapsed ?? null} />
+                <FlowRoot>
+                    <DashboardSidebar />
+                    <div
+                        className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+                        data-scroll-restoration-id="dashboard-content"
+                        id="main"
+                        ref={forwardScrollKeys}
+                        tabIndex={-1}
+                    >
                         <MobileBar />
                         <OfflineBar />
                         {children}
-                    </FlowRoot>
-                </div>
-            </NavRail.Provider>
+                    </div>
+                </FlowRoot>
+            </Sidebar.Provider>
         </LedgerSettingsContext>
     );
+}
+
+/** Adopts the fold a visitor saved before the cookie existed, once. */
+function SidebarMemory({ saved }: { saved: boolean | null }) {
+    const { collapsed, setCollapsed } = useSidebar();
+    useOnMount(() => {
+        if (saved !== null) {
+            return;
+        }
+        const legacy = adoptLegacySidebarCollapsed();
+        // Below 1280px the shell owns the fold; the saved value is only the wide-screen choice.
+        if (legacy !== null && legacy !== collapsed && dockedNow()) {
+            setCollapsed(legacy);
+        }
+    });
+    return null;
 }

@@ -1,18 +1,19 @@
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
+import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon";
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { Menu } from "panelui-web/menu";
-import { useNavRail } from "panelui-web/nav-rail";
 import { useToast } from "panelui-web/toast";
 import { useMemo, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { LogoMark } from "@/components/logo-mark";
 import { MenuContent } from "@/components/ui/menu-content";
+import { useSidebar } from "@/components/ui/sidebar";
 import { planQuery } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";
 import { activeProfileOf, profileLook, profilesOf, profilesQuery } from "@/lib/profile-registry";
@@ -48,7 +49,7 @@ export function ProfileSwitcher() {
     const plan = useQuery(planQuery);
     const navigate = useNavigate();
     const toast = useToast();
-    const { collapsed } = useNavRail();
+    const { collapsed } = useSidebar();
     const joinedProfiles = useJoinedProfiles();
     const joined = joinedProfileOf(joinedProfiles, profileId);
     const sharing = useProfileSharingEnabled();
@@ -81,21 +82,29 @@ export function ProfileSwitcher() {
                 <Menu.Trigger
                     aria-label={`${copy.a11ySwitch.value}: ${name}`}
                     className={cn(
-                        "group/brand hover:bg-foreground/[0.04] focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-1.5 py-1 text-start transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-inset",
-                        collapsed && "flex-none justify-center gap-0 px-0"
+                        "app-brand group/brand hover:bg-foreground/[0.05] data-[popup-open]:bg-foreground/[0.05] focus-visible:ring-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset",
+                        collapsed && "relative size-9 flex-none justify-center gap-0 px-0"
                     )}
                 >
-                    <ProfileTile look={look} size="lg" />
+                    <LogoMark className="text-app-tint size-[22px] shrink-0" />
+                    {/* Folded, the space a person is in still shows, pinned to the mark. */}
+                    {collapsed && (active !== null || joined !== null) ? (
+                        <span className="ring-background absolute end-0.5 bottom-0.5 rounded-[5px] ring-2">
+                            <ProfileTile look={look} size="xs" />
+                        </span>
+                    ) : null}
                     {collapsed ? null : (
                         <>
-                            <span className="max-w-40 min-w-0 flex-1 truncate text-sm font-semibold tracking-[-0.01em]">
+                            <span aria-hidden="true" className="bg-app-rule h-4 w-px shrink-0 rotate-[18deg]" />
+                            <ProfileTile look={look} size="sm" />
+                            <span className="min-w-0 flex-1 truncate text-sm font-semibold tracking-[-0.01em]">
                                 {name}
                             </span>
                             <HugeiconsIcon
-                                className="text-muted-foreground shrink-0"
-                                icon={ArrowDown01Icon}
-                                size={14}
-                                strokeWidth={2}
+                                className="app-brand-chevron text-muted-foreground shrink-0"
+                                icon={UnfoldMoreIcon}
+                                size={16}
+                                strokeWidth={1.75}
                             />
                         </>
                     )}

@@ -26,19 +26,6 @@ export default {
                 ja: "口座",
                 ko: "계좌",
             }),
-            more: insert(
-                t({
-                    en: "+{{count}} more",
-                    de: "+{{count}} weitere",
-                    es: "+{{count}} más",
-                    fr: "+{{count}} de plus",
-                    pt: "+mais {{count}}",
-                    it: "+altri {{count}}",
-                    nl: "+nog {{count}}",
-                    ja: "ほか{{count}}件",
-                    ko: "{{count}}개 더",
-                })
-            ),
             netWorth: t({
                 en: "Net worth",
                 de: "Vermögen",
