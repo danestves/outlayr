@@ -20,6 +20,7 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
+import { PanelAside } from "../panel-aside";
 import { RollingMoney } from "../transactions/rolling-money";
 import { ICON_TILE } from "./accounts-ui";
 import { useAccountFlows } from "./flows";
@@ -345,7 +346,7 @@ export function AccountDock({
         dueLabel = days > 0 ? dock.dueIn({ count: days }) : dock.dueNow;
     }
     return (
-        <aside className="bg-card border-border rounded-app-xl sticky top-4 flex h-[calc(100dvh-2rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-xl:hidden">
+        <PanelAside animate={false}>
             <div className="border-border flex h-12 shrink-0 items-center gap-1 border-b px-4">
                 <span className="text-muted-foreground text-app-caption min-w-0 truncate font-mono tabular-nums">
                     {dock.position({ at: String(index + 1), total: String(rows.length) })}
@@ -535,6 +536,6 @@ export function AccountDock({
                     </Button>
                 </span>
             </div>
-        </aside>
+        </PanelAside>
     );
 }

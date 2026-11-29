@@ -18,6 +18,7 @@ import { periodOf } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
 import { viewTransition } from "@/lib/motion";
 
+import { PanelAside } from "../../panel-aside";
 import type { Usual } from "../answers";
 import { useInsightsFormat } from "../format";
 import { FIGURE, OnwardButton, Pill, stepStyle } from "../parts";
@@ -566,12 +567,12 @@ function Panel({
     );
     if (docked) {
         return (
-            <aside className="bg-card border-border rounded-app-xl app-dock-in sticky top-2 mt-2 flex h-[calc(100dvh-1rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-[90rem]:hidden">
+            <PanelAside animate from="90rem">
                 <PanelBar at={at} onClose={onClose} onStep={onStep} total={total} />
                 <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto px-4 [&::-webkit-scrollbar]:hidden">
                     {body}
                 </div>
-            </aside>
+            </PanelAside>
         );
     }
     return (
