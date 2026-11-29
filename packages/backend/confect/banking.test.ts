@@ -806,6 +806,379 @@ describe("bank filing", () => {
     });
 });
 
+describe("bank transfer pairing", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ now: NOW });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    interface PaymentPair {
+        card: Awaited<ReturnType<typeof insertBank>>;
+        cardLease: string;
+        checking: Awaited<ReturnType<typeof insertBank>>;
+        checkingLease: string;
+        userId: string;
+    }
+
+    const seedPaymentPair = async (
+        t: TestClient,
+        options: {
+            accounts?: Row<"accounts">[];
+            card?: Partial<WithoutSystemFields<Doc<"bankAccounts">>>;
+            checking?: Partial<WithoutSystemFields<Doc<"bankAccounts">>>;
+        } = {}
+    ): Promise<PaymentPair> => {
+        const userId = "user-1";
+        await seedLedger(t, userId, {
+            accounts: options.accounts ?? [
+                accountRow(userId, "checking"),
+                accountRow(userId, "card", { kind: "liability", name: "Sapphire" }),
+            ],
+        });
+        const checking = await insertBank(t, userId, {
+            accountId: "acct_checking",
+            filesInto: "checking",
+            kind: "cash",
+            last4: "4242",
+            name: "Checking",
+            ...options.checking,
+        });
+        const card = await insertBank(t, userId, {
+            accountId: "acct_card",
+            filesInto: "card",
+            kind: "credit",
+            last4: "9999",
+            name: "Sapphire",
+            ...options.card,
+        });
+        return {
+            card,
+            cardLease: await claimLease(t, card),
+            checking,
+            checkingLease: await claimLease(t, checking),
+            userId,
+        };
+    };
+
+    const paymentOut = (overrides: Partial<Tx> = {}) =>
+        bank({
+            accountId: "acct_checking",
+            amountMinor: -1234,
+            description: "Payment to Sapphire",
+            id: "tx_payment",
+            transactedAt: at("2027-01-03T15:00:00Z"),
+            ...overrides,
+        });
+
+    const paymentIn = (overrides: Partial<Tx> = {}) =>
+        bank({
+            accountId: "acct_card",
+            amountMinor: 1234,
+            description: "Payment received",
+            id: "tx_credit",
+            transactedAt: at("2027-01-05T15:00:00Z"),
+            ...overrides,
+        });
+
+    const transfersOf = (t: TestClient) => t.run((ctx) => ctx.db.query("transfers").collect());
+
+    it("files a checking payment to a card as one transfer two days later", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        const before = await storedEntry(t, pair.userId, outId);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        const transfers = await transfersOf(t);
+        expect(transfers).toHaveLength(1);
+        const [transfer] = transfers;
+        const out = await storedEntry(t, pair.userId, outId);
+        const received = await storedEntry(t, pair.userId, inId);
+        expect(transfer).toMatchObject({
+            date: at("2027-01-03T15:00:00Z"),
+            dateCreated: out?.deletedAt,
+            day: at("2027-01-03T00:00:00Z"),
+            deletedAt: null,
+            deviceId: "bank",
+            exchangeRate: 1,
+            exchangeRateType: null,
+            fromAccountId: "checking",
+            fromAmount: 12.34,
+            fromAmountUsd: 12.34,
+            fromCurrency: "USD",
+            month: at("2027-01-01T00:00:00Z"),
+            note: "Payment to Sapphire",
+            seq: 1004,
+            toAccountId: "card",
+            toAmount: 12.34,
+            toAmountUsd: 12.34,
+            toCurrency: "USD",
+            updatedAt: out?.deletedAt,
+            userId: pair.userId,
+        });
+        expect(out).toMatchObject({ seq: 1002, updatedAt: (before?.updatedAt ?? 0) + 2 });
+        expect(out?.deletedAt).toBe(received?.deletedAt);
+        expect(received).toMatchObject({ seq: 1003, updatedAt: (out?.deletedAt ?? 0) + 2 });
+        await expect(bankRecord(t, pair.userId, "bank:stripe:tx_payment")).resolves.toMatchObject({
+            transferId: transfer?.localId,
+        });
+        await expect(bankRecord(t, pair.userId, "bank:stripe:tx_credit")).resolves.toMatchObject({
+            transferId: transfer?.localId,
+        });
+        await expect(t.run((ctx) => ctx.db.get(pair.checking))).resolves.toMatchObject({ filedSeq: 1004 });
+        await expect(t.run((ctx) => ctx.db.get(pair.card))).resolves.toMatchObject({ filedSeq: 1004 });
+        expect((await nextSeqOf(t, pair.userId))?.nextSeq).toBe(1005);
+    });
+
+    it("leaves the rows alone when neither account is a liability", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t, {
+            accounts: [accountRow("user-1", "checking"), accountRow("user-1", "savings", { name: "Savings" })],
+            card: { filesInto: "savings" },
+        });
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({ deletedAt: null });
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("leaves the rows alone when the amounts differ", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ amountMinor: 1300 })]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(
+            storedEntry(t, pair.userId, await localIdOf(pair.userId, "bank:stripe:tx_credit"))
+        ).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("leaves the rows alone when the currencies differ", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ currency: "EUR" })]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(
+            storedEntry(t, pair.userId, await localIdOf(pair.userId, "bank:stripe:tx_credit"))
+        ).resolves.toMatchObject({ currency: "EUR", deletedAt: null });
+    });
+
+    it("leaves the rows alone when the dates are four days apart", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ transactedAt: at("2027-01-07T15:00:00Z") })]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(
+            storedEntry(t, pair.userId, await localIdOf(pair.userId, "bank:stripe:tx_credit"))
+        ).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("never pairs a pending entry, so a voided payment cannot leave a transfer", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.card, pair.cardLease, [paymentIn({ status: "pending" })]);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({ deletedAt: null });
+
+        await file(t, pair.card, pair.cardLease, [paymentIn({ amountMinor: 0, status: "void" })]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({ deletedAt: expect.any(Number) });
+    });
+
+    it("leaves the rows alone when the user edited one of them", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const first = await storedEntry(t, pair.userId, outId);
+        await t.run((ctx) =>
+            ctx.db.patch(first?._id ?? fail("expected the outflow"), { note: "Payment I made", updatedAt: NOW + 10 })
+        );
+
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({
+            deletedAt: null,
+            note: "Payment I made",
+        });
+    });
+
+    it("leaves the rows alone when the user deleted one of them", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const first = await storedEntry(t, pair.userId, outId);
+        await t.run((ctx) => ctx.db.patch(first?._id ?? fail("expected the outflow"), { deletedAt: 100 }));
+
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({ deletedAt: 100 });
+    });
+
+    it("leaves a row the user moved to another account alone", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const first = await storedEntry(t, pair.userId, outId);
+        await t.run((ctx) =>
+            ctx.db.patch(first?._id ?? fail("expected the outflow"), { accountId: "card", updatedAt: NOW + 10 })
+        );
+
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({
+            accountId: "card",
+            deletedAt: null,
+        });
+    });
+
+    it("pairs nothing when the outflow matches two inflows", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [
+            paymentIn(),
+            paymentIn({ id: "tx_credit_again", description: "Payment received again" }),
+        ]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("pairs nothing when the inflow matches two outflows", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+
+        await file(t, pair.checking, pair.checkingLease, [
+            paymentOut(),
+            paymentOut({ id: "tx_payment_again", description: "Payment to Sapphire again" }),
+        ]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("pairs nothing when both bank accounts file into the same ledger account", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t, {
+            accounts: [accountRow("user-1", "card", { kind: "liability", name: "Sapphire" })],
+            checking: { filesInto: "card" },
+        });
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("pairs nothing with a bank account that is not active", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t, { card: { status: "relink" } });
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+        await expect(
+            storedEntry(t, pair.userId, await localIdOf(pair.userId, "bank:stripe:tx_credit"))
+        ).resolves.toMatchObject({ deletedAt: null });
+    });
+
+    it("neither re-pairs nor revives the rows on a later pull", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+        const before = await transfersOf(t);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        const filed = await t.run((ctx) => ctx.db.get(pair.checking));
+        const outRow = await storedEntry(t, pair.userId, outId);
+        const inRow = await storedEntry(t, pair.userId, inId);
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(transfersOf(t)).resolves.toStrictEqual(before);
+        await expect(storedEntry(t, pair.userId, outId)).resolves.toMatchObject({
+            deletedAt: outRow?.deletedAt,
+            seq: 1002,
+        });
+        await expect(storedEntry(t, pair.userId, inId)).resolves.toMatchObject({
+            deletedAt: inRow?.deletedAt,
+            seq: 1003,
+        });
+        await expect(bankRecord(t, pair.userId, "bank:stripe:tx_credit")).resolves.toMatchObject({
+            transferId: before[0]?.localId,
+        });
+        await expect(t.run((ctx) => ctx.db.get(pair.checking))).resolves.toMatchObject({
+            filedSeq: filed?.filedSeq,
+        });
+        expect((await nextSeqOf(t, pair.userId))?.nextSeq).toBe(1005);
+    });
+
+    it("keeps a restored row out of a second transfer", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+        const outId = await localIdOf(pair.userId, "bank:stripe:tx_payment");
+        const inId = await localIdOf(pair.userId, "bank:stripe:tx_credit");
+        for (const localId of [outId, inId]) {
+            const restored = await storedEntry(t, pair.userId, localId);
+            await t.run((ctx) =>
+                ctx.db.patch(restored?._id ?? fail("expected the paired row"), {
+                    deletedAt: null,
+                    updatedAt: NOW + 20,
+                })
+            );
+        }
+
+        await file(t, pair.checking, pair.checkingLease, [paymentOut({ description: "Payment to Sapphire card" })]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ description: "Payment received on card" })]);
+
+        await expect(transfersOf(t)).resolves.toHaveLength(1);
+    });
+});
+
 describe("bank transaction linking", () => {
     beforeEach(() => {
         vi.useFakeTimers({ now: NOW });

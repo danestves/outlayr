@@ -9,7 +9,7 @@ import type {
     BankingProviderName,
     Institution,
 } from "@outlayr/banking/provider";
-import { isPerson } from "@outlayr/money/account-kind";
+import { isPerson, toAccountKind } from "@outlayr/money/account-kind";
 import { decimalsFor } from "@outlayr/money/currency";
 import { entryRow } from "@outlayr/money/entry-row";
 import { DAY_MS, fixedOffset, utcOffsetOf, zoneCalendar } from "@outlayr/money/ledger-zone";
@@ -18,6 +18,7 @@ import { containsTokens } from "@outlayr/money/match-card-account";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import type { RateLookup } from "@outlayr/money/rates";
 import { roundMoney } from "@outlayr/money/round";
+import { legColumns } from "@outlayr/money/transfer-row";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -76,6 +77,10 @@ const REVIEW_TARGET_PAGE = 20;
 const LINK_SPAN_MS = 4 * DAY_MS;
 const EXACT_SPAN_MS = 3 * DAY_MS;
 const LINK_AMOUNT_EPSILON = 0.005;
+// A card payment posts on both sides within a couple of days; the statement lag never reaches a week.
+const PAIR_SPAN_MS = 3 * DAY_MS;
+// A counterpart can have another match within PAIR_SPAN_MS of itself, so the scan reaches twice as far.
+const PAIR_SCAN_MS = 2 * PAIR_SPAN_MS;
 // A page files 100 entries, so each may read only a few rows' link status before the index-read budget runs out.
 const LINK_READS_PER_ENTRY = 8;
 const SUBSCRIPTION_PRICE_BAND = { max: 2, min: 0.5 } as const;
@@ -1536,6 +1541,213 @@ const alertReviewQueue = Effect.fn("Banking.alertReviewQueue")(function* alertRe
     });
 });
 
+interface PairCandidate {
+    account: AccountsDoc;
+    accountId: string;
+    amount: number;
+    amountUsd: number | null;
+    currency: string;
+    date: number;
+    entry: BankEntriesDoc;
+    income: boolean;
+    row: TransactionsDoc;
+}
+
+// The row still says what the bank wrote: the same three fields rewriteEntry treats as the user's once they differ.
+const uneditedSinceFiling = (record: BankEntriesDoc, row: TransactionsDoc) =>
+    row.amount === record.written.amount && row.date === record.written.date && row.note === record.written.note;
+
+const samePayment = (outflow: PairCandidate, inflow: PairCandidate) =>
+    outflow.accountId !== inflow.accountId &&
+    outflow.currency === inflow.currency &&
+    outflow.amount === inflow.amount &&
+    Math.abs(outflow.date - inflow.date) <= PAIR_SPAN_MS &&
+    (toAccountKind(outflow.account.kind) === "liability" || toAccountKind(inflow.account.kind) === "liability");
+
+const pairSpans = (anchors: readonly BankEntry[]) => {
+    const spans = anchors
+        .map((entry) => ({ end: entry.date + PAIR_SCAN_MS, start: entry.date - PAIR_SCAN_MS }))
+        .sort((left, right) => left.start - right.start);
+    const merged: { end: number; start: number }[] = [];
+    for (const span of spans) {
+        const last = merged.at(-1);
+        if (last !== undefined && span.start <= last.end) {
+            last.end = Math.max(last.end, span.end);
+        } else {
+            merged.push({ ...span });
+        }
+    }
+    return merged;
+};
+
+const filePair = Effect.fn("Banking.filePair")(function* filePair(
+    filing: Filing,
+    outflow: PairCandidate,
+    inflow: PairCandidate
+) {
+    const writer = yield* DatabaseWriter;
+    const localId = yield* keyedLocalId(filing.userId, `bank-transfer:${outflow.entry.key}:${inflow.entry.key}`);
+    const note = outflow.row.note.trim() === "" ? inflow.row.note : outflow.row.note;
+    const legs = legColumns(
+        {
+            date: DateTime.toDate(DateTime.makeUnsafe(outflow.date)),
+            exchangeRate: 1,
+            exchangeRateType: null,
+            fromAccountId: outflow.accountId,
+            fromAmount: outflow.amount,
+            fromCurrency: outflow.currency,
+            note,
+            toAccountId: inflow.accountId,
+            toAmount: inflow.amount,
+            toCurrency: inflow.currency,
+        },
+        outflow.amountUsd,
+        inflow.amountUsd,
+        { calendar: zoneCalendar(filing.offsetAt), now: DateTime.toDate(DateTime.makeUnsafe(filing.now)) }
+    );
+    for (const candidate of [outflow, inflow]) {
+        yield* writer.table("transactions").patch(candidate.row._id, {
+            deletedAt: filing.now,
+            seq: filing.seq + filing.filed.written,
+            updatedAt: candidate.row.updatedAt + 2,
+        });
+        filing.filed.written += 1;
+        filing.filed.instants.push(candidate.row.date);
+        // A row filed by this same pull stops being an entry: only its transfer remains to report.
+        const filedAt = filing.filed.entries.findIndex((entry) => entry.localId === candidate.row.localId);
+        if (filedAt !== -1) {
+            if (candidate.row.unreviewed === true) {
+                filing.filed.flagged -= 1;
+            }
+            filing.filed.entries.splice(filedAt, 1);
+        }
+    }
+    const seq = filing.seq + filing.filed.written;
+    yield* writer.table("transfers").insert({
+        ...legs,
+        createdBy: null,
+        date: legs.date.getTime(),
+        dateCreated: filing.now,
+        day: legs.day.getTime(),
+        deletedAt: null,
+        deviceId: BANK_DEVICE_ID,
+        localId,
+        month: legs.month.getTime(),
+        seq,
+        updatedAt: filing.now,
+        userId: filing.userId,
+    });
+    filing.filed.written += 1;
+    filing.filed.instants.push(outflow.date);
+    yield* writer.table("bankEntries").patch(outflow.entry._id, { transferId: localId });
+    yield* writer.table("bankEntries").patch(inflow.entry._id, { transferId: localId });
+});
+
+// A card payment lands twice, as an expense on the checking account and an income on the card, and only together do
+// the two rows say the money never left the user's accounts. A pair must be the only plausible one on both sides.
+const pairTransfers = Effect.fn("Banking.pairTransfers")(function* pairTransfers(
+    filing: Filing,
+    touched: readonly BankEntry[],
+    accounts: readonly AccountsDoc[]
+) {
+    const anchors = touched.filter((entry) => entry.status === "posted");
+    if (anchors.length === 0) {
+        return [];
+    }
+    const reader = yield* DatabaseReader;
+    const bankRows = yield* reader
+        .table("bankAccounts")
+        .index("by_userId", (q) => q.eq("userId", filing.userId))
+        .collect();
+    const banks = new Map(bankRows.map((bank) => [bank._id, bank]));
+    const ledger = new Map(
+        accounts.filter((account) => account.deletedAt === null).map((account) => [account.localId, account])
+    );
+    const seen = new Set<string>();
+    const candidates: PairCandidate[] = [];
+    for (const span of pairSpans(anchors)) {
+        const rows = yield* reader
+            .table("transactions")
+            .index("by_user_and_deletedAt_and_date", (q) =>
+                q.eq("userId", filing.userId).eq("deletedAt", null).gte("date", span.start).lte("date", span.end)
+            )
+            .collect();
+        for (const row of rows) {
+            if (seen.has(row._id)) {
+                continue;
+            }
+            seen.add(row._id);
+            const record = yield* getByIndex(
+                reader.table("bankEntries").get("by_userId_and_localId", filing.userId, row.localId)
+            );
+            if (
+                record === null ||
+                record.origin !== "filed" ||
+                record.status !== "posted" ||
+                record.transferId !== undefined ||
+                !uneditedSinceFiling(record, row)
+            ) {
+                continue;
+            }
+            const bank = banks.get(record.bankAccountId);
+            const accountId = bank?.filesInto ?? null;
+            if (bank === undefined || bank.status !== "active" || accountId === null) {
+                continue;
+            }
+            if (row.accountId !== accountId || row.currency === null) {
+                continue;
+            }
+            const account = ledger.get(accountId);
+            if (account === undefined) {
+                continue;
+            }
+            candidates.push({
+                account,
+                accountId,
+                amount: row.amount,
+                amountUsd: row.amountUsd,
+                currency: row.currency,
+                date: row.date,
+                entry: record,
+                income: row.income,
+                row,
+            });
+        }
+    }
+    const outflows = candidates.filter((candidate) => !candidate.income);
+    const inflows = candidates.filter((candidate) => candidate.income);
+    const matches = new Map<string, PairCandidate[]>();
+    for (const outflow of outflows) {
+        for (const inflow of inflows) {
+            if (!samePayment(outflow, inflow)) {
+                continue;
+            }
+            for (const [candidate, other] of [
+                [outflow, inflow],
+                [inflow, outflow],
+            ] as const) {
+                const known = matches.get(candidate.entry.key) ?? [];
+                known.push(other);
+                matches.set(candidate.entry.key, known);
+            }
+        }
+    }
+    const banksFiled = new Set<Id<"bankAccounts">>();
+    for (const outflow of outflows) {
+        const [inflow, ...others] = matches.get(outflow.entry.key) ?? [];
+        if (inflow === undefined || others.length > 0) {
+            continue;
+        }
+        if ((matches.get(inflow.entry.key) ?? []).length !== 1) {
+            continue;
+        }
+        yield* filePair(filing, outflow, inflow);
+        banksFiled.add(outflow.entry.bankAccountId);
+        banksFiled.add(inflow.entry.bankAccountId);
+    }
+    return [...banksFiled];
+});
+
 const fileTransactions = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -1609,6 +1821,7 @@ const fileTransactions = FunctionImpl.make(
             userId: row.userId,
         };
 
+        const touched: BankEntry[] = [];
         for (const tx of txs) {
             const entry = toBankEntry(row.provider, tx);
             if (entry === null) {
@@ -1618,6 +1831,7 @@ const fileTransactions = FunctionImpl.make(
             if (record !== null && recordMatches(record, entry)) {
                 continue;
             }
+            touched.push(entry);
             // A linked record names the user's own row; only a row the server filed lives under the key's id.
             const localId = record === null ? yield* keyedLocalId(row.userId, entry.key) : record.localId;
             const existing = yield* getByIndex(
@@ -1656,11 +1870,13 @@ const fileTransactions = FunctionImpl.make(
                 : rewriteEntry(filing, entry, existing, record);
         }
 
+        const pairedBanks = yield* pairTransfers(filing, touched, accountRows);
         if (filing.filed.written > 0) {
             yield* counter.advanceTo(counter.nextSeq + filing.filed.written);
-            yield* (yield* DatabaseWriter)
-                .table("bankAccounts")
-                .patch(id, { filedSeq: filing.seq + filing.filed.written - 1 });
+            const highestSeq = filing.seq + filing.filed.written - 1;
+            for (const bankId of new Set<Id<"bankAccounts">>([id, ...pairedBanks])) {
+                yield* (yield* DatabaseWriter).table("bankAccounts").patch(bankId, { filedSeq: highestSeq });
+            }
             yield* scheduleCellRefresh(row.userId, counter.cells, filing.filed.instants);
             yield* emitEntriesFiled(row.userId, filing.filed.entries, filing.now);
             yield* scheduleBudgetAlertCheck(row.userId);

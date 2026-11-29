@@ -19,6 +19,8 @@ export default Table.make(() =>
         // A linked record names a row the user logged before the bank reported it, so a void must not delete it.
         origin: Schema.Literals(["filed", "linked"]),
         status: BankTransactionStatus,
+        // Set when the two legs became one transfer, so a later pull neither pairs nor revives the rows.
+        transferId: Schema.optional(Schema.String),
         userId: Schema.String,
         // The values the bank last wrote to the row, or reported when it linked it, compared field by field.
         written: Schema.Struct({
