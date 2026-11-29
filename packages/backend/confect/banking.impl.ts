@@ -59,7 +59,7 @@ import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
 import { emitEntriesFiled } from "./lib/webhookEvents";
 import type { FiledEntry } from "./lib/webhookEvents";
 import { fold, keyedLocalId, MEMORY_WINDOW } from "./mcpEntries";
-import { accountBalancesOf, setting, storedZone } from "./mcpLedger.impl";
+import { setting, storedZone } from "./mcpLedger.impl";
 import { hasBanking, storeSubscriber } from "./revenuecat";
 
 type Entitled = Parameters<typeof hasBanking>[0];
@@ -133,20 +133,18 @@ export const nextBalance = (
 export const openingFromBank = ({
     balance,
     currency,
-    derived,
-    initialBalance,
+    history,
 }: {
     readonly balance: BankBalance;
     readonly currency: string;
-    readonly derived: number;
-    readonly initialBalance: number;
+    readonly history: number;
 }): number | null => {
     if (balance.currency !== currency) {
         return null;
     }
     const digits = decimalsFor(currency);
     const target = balance.currentMinor / 10 ** digits;
-    return roundMoney(target - (derived - initialBalance), digits);
+    return roundMoney(target - history, digits);
 };
 
 type InstitutionDoc = Document.Document<typeof databaseSchema, "bankInstitutions">;
@@ -646,8 +644,9 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     return { created: true, filesInto: localId };
 });
 
-// Sets the opening balance from the bank, once, and only on the account the server made for it. Waits for a cursor:
-// a pull before Stripe's first refresh finishes lists nothing, and anchoring then would count the history twice.
+// Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a pull
+// that finished after the snapshot: only that pull's history explains the balance, and an earlier or empty one
+// would subtract the wrong charges.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
     const row = yield* getById(reader.table("bankAccounts").get(id));
@@ -659,6 +658,8 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         row.status !== "active" ||
         balance === null ||
         row.cursor === undefined ||
+        row.pulledAt === undefined ||
+        row.pulledAt < balance.asOf ||
         filesInto === null
     ) {
         return null;
@@ -670,19 +671,32 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: yield* Clock.currentTimeMillis });
         return null;
     }
-    // The ledger read below scans every entry the user has, so skip it for a balance that can never apply.
+    // The entries read below are this card's alone, so skip reading them for a balance that can never apply.
     if (account === null || account.deletedAt !== null || account.currency !== balance.currency) {
         return null;
     }
-    const derived = (yield* accountBalancesOf(row.userId)).accounts.find((entry) => entry.id === filesInto)?.balance;
-    if (derived === undefined) {
-        return null;
+    const entries = yield* reader
+        .table("bankEntries")
+        .index("by_bankAccountId", (q) => q.eq("bankAccountId", id))
+        .collect();
+    let history = 0;
+    for (const entry of entries) {
+        if (entry.status !== "posted" || entry.date > balance.asOf) {
+            continue;
+        }
+        const ledger = yield* getByIndex(
+            reader.table("transactions").get("by_user_and_localId", row.userId, entry.localId)
+        );
+        if (ledger === null) {
+            continue;
+        }
+        // The bank counted even a row the user deleted, and its own amount is what the balance covered.
+        history += ledger.income ? entry.amount : -entry.amount;
     }
     const opening = openingFromBank({
         balance,
         currency: account.currency,
-        derived,
-        initialBalance: account.initialBalance,
+        history,
     });
     if (opening === null) {
         return null;
@@ -693,7 +707,8 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         initialBalance: opening,
         initialBalanceUsd: null,
         seq: counter.nextSeq,
-        updatedAt: now,
+        // One tick past the row's copy: a device's offline edit is newer, an untouched copy is not.
+        updatedAt: account.updatedAt + 1,
     });
     yield* counter.advanceTo(counter.nextSeq + 1);
     yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now });
