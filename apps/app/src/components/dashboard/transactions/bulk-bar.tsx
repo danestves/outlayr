@@ -33,6 +33,8 @@ import type { LedgerList } from "./use-ledger-list";
 
 const ACTION = "text-foreground text-app-label gap-1.5 px-2.5 font-medium whitespace-nowrap";
 const LIST = "max-h-80 overflow-y-auto";
+// The column narrows beside the rail and the dock; icons alone keep the bar inside it, labels stay for screen readers.
+const LABEL = "@max-4xl:sr-only";
 const nowMs = () => Date.now();
 
 function TagAction({ ids, list }: { ids: readonly string[]; list: LedgerList }) {
@@ -61,7 +63,7 @@ function TagAction({ ids, list }: { ids: readonly string[]; list: LedgerList }) 
         <Menu onOpenChange={(open) => (open ? null : setNeedle(""))}>
             <Menu.Trigger render={<Toolbar.Button className={ACTION} />}>
                 <HugeiconsIcon icon={HashtagIcon} size={14} strokeWidth={2} />
-                {bulk.addTag}
+                <span className={LABEL}>{bulk.addTag}</span>
             </Menu.Trigger>
             <MenuContent className="w-60" side="top" sideOffset={8}>
                 <Input
@@ -160,7 +162,7 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
                             <Menu>
                                 <Menu.Trigger render={<Toolbar.Button className={ACTION} />}>
                                     <HugeiconsIcon icon={Tag01Icon} size={14} strokeWidth={2} />
-                                    {words.bulk.setCategory}
+                                    <span className={LABEL}>{words.bulk.setCategory}</span>
                                 </Menu.Trigger>
                                 <MenuContent className={LIST} side="top" sideOffset={8}>
                                     {categories.map((option) => (
@@ -177,7 +179,7 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
                             <Menu>
                                 <Menu.Trigger render={<Toolbar.Button className={ACTION} />}>
                                     <HugeiconsIcon icon={CreditCardIcon} size={14} strokeWidth={2} />
-                                    {words.bulk.setAccount}
+                                    <span className={LABEL}>{words.bulk.setAccount}</span>
                                 </Menu.Trigger>
                                 <MenuContent className={LIST} side="top" sideOffset={8}>
                                     {openAccounts(ledger.books).map((row) => (
@@ -191,13 +193,13 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
                             <TagAction ids={ids} list={list} />
                             <Toolbar.Button className={ACTION} onClick={() => setRuling(true)}>
                                 <HugeiconsIcon icon={MagicWand01Icon} size={14} strokeWidth={2} />
-                                {bulk.createRule}
+                                <span className={LABEL}>{bulk.createRule}</span>
                             </Toolbar.Button>
                         </>
                     ) : null}
                     <Toolbar.Button className={ACTION} onClick={() => setConfirming(true)}>
                         <HugeiconsIcon icon={Delete02Icon} size={14} strokeWidth={2} />
-                        {words.bulk.delete}
+                        <span className={LABEL}>{words.bulk.delete}</span>
                     </Toolbar.Button>
                     <Toolbar.Separator />
                     <Toolbar.Button label={bulk.clear.value} onClick={onClear}>
