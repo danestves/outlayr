@@ -16,6 +16,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import type { AccountsDoc, BankEntriesDoc, TransactionsDoc } from "./_generated/docs";
@@ -49,9 +50,9 @@ import { emitEntriesFiled } from "./lib/webhookEvents";
 import type { FiledEntry } from "./lib/webhookEvents";
 import { fold, keyedLocalId, MEMORY_WINDOW } from "./mcpEntries";
 import { setting, storedZone } from "./mcpLedger.impl";
-import { isPro } from "./revenuecat";
+import { hasBanking, storeSubscriber } from "./revenuecat";
 
-type Entitled = Parameters<typeof isPro>[0];
+type Entitled = Parameters<typeof hasBanking>[0];
 
 const WRITE_CHUNK = 100;
 const LAPSED_SCAN = 25;
@@ -116,7 +117,7 @@ const accessForUser = Effect.fn("Banking.accessForUser")(function* accessForUser
     if (configured.length === 0) {
         return "unavailable" as const;
     }
-    return (yield* isPro(ctx, userId)) ? ("allowed" as const) : ("plan" as const);
+    return (yield* hasBanking(ctx, userId)) ? ("allowed" as const) : ("plan" as const);
 });
 
 const bankingUser = Effect.fn("Banking.user")(function* bankingUser() {
@@ -1695,6 +1696,56 @@ const sweep = FunctionImpl.make(
     )
 );
 
+const linkedUsers = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "linkedUsers",
+    Effect.fn("Banking.linkedUsers")(function* linkedUsers({ cursor }) {
+        const page = yield* (yield* DatabaseReader)
+            .table("bankAccounts")
+            .index("by_creation_time")
+            .paginate({ cursor, numItems: LAPSED_SCAN });
+        const linked = page.page.filter((row) => row.status !== "disconnected").map((row) => row.userId);
+        return { cursor: page.isDone ? null : page.continueCursor, userIds: [...new Set(linked)] };
+    }, Effect.orDie)
+);
+
+const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
+
+// Run once RevenueCat grants `banking` and before BANKING_ENTITLEMENT is set:
+// only a fresh read teaches the mirror about the new entitlement.
+const remirrorLinked = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "remirrorLinked",
+    Effect.fn("Banking.remirrorLinked")(
+        function* remirrorLinked({ cursor }) {
+            const { runMutation } = yield* MutationRunner;
+            const { runQuery } = yield* QueryRunner;
+            const { cursor: next, userIds } = yield* runQuery(refs.internal.banking.linkedUsers, { cursor });
+            if (next !== null) {
+                yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.remirrorLinked, {
+                    cursor: next,
+                });
+            }
+            for (const userId of userIds) {
+                const subscriber = yield* storeSubscriber(userId);
+                if (subscriber === null) {
+                    yield* Console.error(`[banking] ${userId} was not re-mirrored`);
+                    continue;
+                }
+                yield* runMutation(refs.internal.revenuecat.mirrorSubscriber, {
+                    appUserId: userId,
+                    subscriber: encodeSubscriber(subscriber),
+                });
+            }
+            return null;
+        },
+        Effect.provide(outboundHttp),
+        Effect.orDie
+    )
+);
+
 const institutionFor = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -1902,6 +1953,8 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(
         Layer.mergeAll(
             sweep,
+            linkedUsers,
+            remirrorLinked,
             searchInstitutions,
             syncInstitutions,
             institutionFor,

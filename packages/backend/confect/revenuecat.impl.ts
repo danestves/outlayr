@@ -1,4 +1,6 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
+import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
+import { Entitlement } from "@outlayr/money/pro-catalog";
 import type { RevenueCatSubscriber } from "convex-revenuecat";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -11,8 +13,8 @@ import { ActionCtx, Auth, MutationCtx, MutationRunner, QueryCtx, QueryRunner } f
 import { optionalBillingId } from "./lib/auth";
 import { revenueCatSecretKey } from "./lib/config";
 import { outboundHttp } from "./lib/http";
-import { forgetRevokedGrant, mirroredPro } from "./referrals";
-import { isPro, listsPro, revenuecat, storeSubscriber, syncLimiter } from "./revenuecat";
+import { forgetRevokedGrant } from "./referrals";
+import { isPro, listsEntitlement, revenuecat, storeSubscriber, syncLimiter } from "./revenuecat";
 import spec from "./revenuecat.spec";
 
 const decodeSubscriber = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
@@ -28,9 +30,20 @@ const mirrorSubscriber = FunctionImpl.make(
         const subscriber = decodeSubscriber(args.subscriber) as RevenueCatSubscriber;
         // `syncSubscriber` never removes, and a revoked entitlement is absent rather than expired, so the mirror is
         // cleared when it disagrees. The re-sync below runs in the same transaction.
-        const mirrored = listsPro(subscriber) ? null : yield* mirroredPro(ctx, args.appUserId);
-        if (mirrored !== null) {
-            yield* forgetRevokedGrant(mirrored);
+        const unlisted = Entitlement.literals.filter((entitlementId) => !listsEntitlement(subscriber, entitlementId));
+        const stale = yield* Effect.promise(() =>
+            Promise.all(
+                unlisted.map((entitlementId) =>
+                    revenuecat.getEntitlement(ctx, { appUserId: args.appUserId, entitlementId })
+                )
+            )
+        );
+        if (stale.some((row) => row !== null)) {
+            for (const row of stale) {
+                if (row?.entitlementId === PRO_ENTITLEMENT_ID) {
+                    yield* forgetRevokedGrant(row);
+                }
+            }
             yield* Effect.promise(() => revenuecat.deleteCustomer(ctx, { appUserId: args.appUserId }));
         }
         yield* Effect.promise(() => revenuecat.syncSubscriber(ctx, { appUserId: args.appUserId, subscriber }));

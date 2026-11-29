@@ -1,15 +1,16 @@
 import { FunctionSpec, GroupSpec } from "@confect/core";
+import { OfferId, Period, Tier } from "@outlayr/money/pro-catalog";
 import * as Schema from "effect/Schema";
 
 import { ProState } from "./proTerm";
 
-const Plan = Schema.Literals(["monthly", "annual", "lifetime"]);
+const Price = Schema.NullOr(Schema.Struct({ amount: Schema.Number, currency: Schema.String }));
 
 export default GroupSpec.make()
     .addFunction(
         FunctionSpec.internalAction({
             name: "createCheckout",
-            args: () => ({ country: Schema.NullOr(Schema.String), plan: Plan }),
+            args: () => ({ country: Schema.NullOr(Schema.String), offer: OfferId }),
             returns: () =>
                 Schema.Union([
                     Schema.Struct({ kind: Schema.Literal("redirect"), url: Schema.String }),
@@ -45,15 +46,18 @@ export default GroupSpec.make()
             returns: () =>
                 Schema.NullOr(
                     Schema.Struct({
+                        addOn: Schema.NullOr(
+                            Schema.Struct({ expiresAtMs: Schema.NullOr(Schema.Number), price: Price, state: ProState })
+                        ),
                         expiresAtMs: Schema.NullOr(Schema.Number),
                         payments: Schema.Array(
                             Schema.Struct({ amount: Schema.Number, atMs: Schema.Number, currency: Schema.String })
                         ),
-                        plan: Schema.NullOr(Plan),
-                        price: Schema.NullOr(Schema.Struct({ amount: Schema.Number, currency: Schema.String })),
+                        plan: Schema.NullOr(Period),
+                        price: Price,
                         state: Schema.Union([ProState, Schema.Literals(["granted", "unbilled"])]),
                         store: Schema.NullOr(Schema.String),
-                        trialAvailable: Schema.Boolean,
+                        tier: Schema.NullOr(Tier),
                     })
                 ),
         })

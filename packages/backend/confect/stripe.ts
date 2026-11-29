@@ -1,5 +1,6 @@
-import { PRO_PLANS, stripeMajorUnits } from "@outlayr/money/pro-prices";
-import type { ProPlan } from "@outlayr/money/pro-prices";
+import { planOfPriceKey } from "@outlayr/money/pro-catalog";
+import type { Period } from "@outlayr/money/pro-catalog";
+import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -15,7 +16,6 @@ const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-04-22.dahlia";
 const RECEIPTS_URL = "https://api.revenuecat.com/v1/receipts";
 const TIMEOUT = Duration.seconds(15);
-const TRIAL_DAYS = "3";
 const PAYMENTS_SHOWN = 12;
 
 export class StripeError extends Schema.TaggedError<StripeError>()("StripeError", {
@@ -104,10 +104,9 @@ export const priceIdForKey = Effect.fn("Stripe.priceIdForKey")(function* priceId
 export interface CheckoutInput {
     readonly appUserId: string;
     readonly customerId: string;
-    readonly plan: ProPlan;
+    readonly period: Period;
     readonly priceId: string;
     readonly siteUrl: string;
-    readonly trial: boolean;
 }
 export function checkoutForm(input: CheckoutInput) {
     const shared = {
@@ -119,17 +118,10 @@ export function checkoutForm(input: CheckoutInput) {
         "metadata[app_user_id]": input.appUserId,
         success_url: `${input.siteUrl}/?checkout={CHECKOUT_SESSION_ID}`,
     };
-    if (input.plan === "lifetime") {
+    if (input.period === "lifetime") {
         return { ...shared, mode: "payment" };
     }
-    const subscription = {
-        ...shared,
-        mode: "subscription",
-        "subscription_data[metadata][app_user_id]": input.appUserId,
-    };
-    return input.trial && input.plan === "annual"
-        ? { ...subscription, "subscription_data[trial_period_days]": TRIAL_DAYS }
-        : subscription;
+    return { ...shared, mode: "subscription", "subscription_data[metadata][app_user_id]": input.appUserId };
 }
 
 export const createCheckoutSession = Effect.fn("Stripe.createCheckoutSession")(function* createCheckoutSession(
@@ -187,8 +179,6 @@ export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(custo
     return url;
 });
 
-const LOOKUP_KEY_PLAN = /^pro_(monthly|annual|lifetime)_/u;
-
 export const catalogPrice = Effect.fn("Stripe.catalogPrice")(function* catalogPrice(priceId: string) {
     const price = yield* stripeCall(
         Schema.Struct({
@@ -198,10 +188,9 @@ export const catalogPrice = Effect.fn("Stripe.catalogPrice")(function* catalogPr
         }),
         `/prices/${encodeURIComponent(priceId)}`
     );
-    const planKey = price.lookup_key?.match(LOOKUP_KEY_PLAN)?.[1];
     const currency = price.currency.toUpperCase();
     return {
-        plan: PRO_PLANS.find((plan) => plan === planKey) ?? null,
+        plan: planOfPriceKey(price.lookup_key),
         price: price.unit_amount === null ? null : { amount: stripeMajorUnits(price.unit_amount, currency), currency },
     };
 });

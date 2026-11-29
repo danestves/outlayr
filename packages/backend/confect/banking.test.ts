@@ -1725,6 +1725,41 @@ describe("bank access", () => {
         await expect(t.query(internal.banking.accessFor, { userId: identity.userId })).resolves.toBe("plan");
     });
 
+    const syncHeld = async (t: TestClient, userId: string, entitlements: Record<string, string>) => {
+        const held = Object.entries(entitlements).map(([entitlementId, productId]) => [
+            entitlementId,
+            { expires_date: null, product_identifier: productId, purchase_date: new Date().toISOString() },
+        ]);
+        await t.run((ctx) =>
+            new RevenueCat(components.revenuecat).syncSubscriber(ctx, {
+                appUserId: userId,
+                subscriber: { entitlements: Object.fromEntries(held) },
+            })
+        );
+    };
+    const accessWith = async (entitlements: Record<string, string>) => {
+        configureStripe();
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        await syncHeld(t, identity.userId, entitlements);
+        return t.query(internal.banking.accessFor, { userId: identity.userId });
+    };
+
+    it("keeps bank sync on every Pro until RevenueCat grants banking", async () => {
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.v2.lifetime" })).resolves.toBe("allowed");
+    });
+
+    it("gives bank sync to banking and to Pro sold before the split, never to the new Pro alone", async () => {
+        vi.stubEnv("BANKING_ENTITLEMENT", "true");
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.v2.lifetime" })).resolves.toBe("plan");
+        await expect(accessWith({ pro: "rc_promo_pro_lifetime" })).resolves.toBe("plan");
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.lifetime" })).resolves.toBe("allowed");
+        await expect(accessWith({ pro: "outlayr_pro:yearly" })).resolves.toBe("allowed");
+        await expect(
+            accessWith({ banking: "com.tryoutlayr.app.banking.annual", pro: "com.tryoutlayr.app.pro.v2.lifetime" })
+        ).resolves.toBe("allowed");
+    });
+
     it("reports unavailable when no provider is configured", async () => {
         vi.stubEnv("STRIPE_BANKING_WEBHOOK_SECRET", "");
         vi.stubEnv("STRIPE_SECRET_KEY", "");

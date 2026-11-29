@@ -11,7 +11,7 @@ const input = {
 
 describe(checkoutForm, () => {
     it("tags the session and the subscription, or RevenueCat cannot find the buyer on renewal", () => {
-        const form = checkoutForm({ ...input, plan: "monthly", trial: false });
+        const form = checkoutForm({ ...input, period: "monthly" });
         expect(form).toMatchObject({
             "metadata[app_user_id]": "user-1",
             mode: "subscription",
@@ -19,15 +19,8 @@ describe(checkoutForm, () => {
         });
     });
 
-    it("gives the trial only to an eligible yearly buyer", () => {
-        const key = "subscription_data[trial_period_days]";
-        expect(checkoutForm({ ...input, plan: "annual", trial: true })).toMatchObject({ [key]: "3" });
-        expect(checkoutForm({ ...input, plan: "annual", trial: false })).not.toHaveProperty([key]);
-        expect(checkoutForm({ ...input, plan: "monthly", trial: true })).not.toHaveProperty([key]);
-    });
-
     it("sells lifetime as one payment with no subscription fields", () => {
-        const form = checkoutForm({ ...input, plan: "lifetime", trial: true });
+        const form = checkoutForm({ ...input, period: "lifetime" });
         expect(form.mode).toBe("payment");
         expect(Object.keys(form).filter((key) => key.startsWith("subscription_data"))).toStrictEqual([]);
     });

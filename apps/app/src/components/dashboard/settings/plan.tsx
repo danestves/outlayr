@@ -51,13 +51,14 @@ export const usePlan = () => useQuery(planQuery);
 type Held = NonNullable<ReturnType<typeof usePlan>["data"]>;
 
 const SAMPLE_PLAN: Held = {
+    addOn: null,
     expiresAtMs: 0,
     payments: [{ amount: 0, atMs: 0, currency: "USD" }],
     plan: "annual",
     price: { amount: 0, currency: "USD" },
     state: "renews",
     store: "stripe",
-    trialAvailable: false,
+    tier: "pro_banking",
 };
 
 const isManagedStore = (store: string | null): store is keyof typeof STORE_URL =>

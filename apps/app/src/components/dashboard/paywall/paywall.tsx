@@ -39,7 +39,6 @@ import { joinedLook, joinedProfileOf, useJoinedProfiles } from "@/lib/profile-sh
 import { switchToProfile } from "@/lib/profile-switch";
 import { currentToken } from "@/lib/session";
 
-const TRIAL_DAYS = 3;
 const PLANS = ["annual", "monthly", "lifetime"] as const;
 const TABLE = [
     { free: "30", key: "autoLog", pro: "infinity" },
@@ -267,7 +266,6 @@ function Offer({
     onBuy,
     onRestore,
     restoring,
-    trial,
 }: {
     busy: boolean;
     needsAccount: boolean;
@@ -275,7 +273,6 @@ function Offer({
     onBuy: (plan: ProPlan) => void;
     onRestore: () => void;
     restoring: boolean;
-    trial: boolean;
 }) {
     const copy = useIntlayer("paywall");
     const { locale } = useLocale();
@@ -297,14 +294,14 @@ function Offer({
         if (plan === "lifetime") {
             return copy.getLifetime({ price: prices.lifetime });
         }
-        return trial ? copy.startTrial : copy.continueWithYearly;
+        return copy.continueWithYearly;
     })();
     const note = (() => {
         if (plan === "monthly") {
             return copy.cancelAnytime;
         }
         if (plan === "annual") {
-            return trial ? copy.thenPerYear({ price: prices.annual }) : copy.chargedToday;
+            return copy.chargedToday;
         }
         return null;
     })();
@@ -320,33 +317,18 @@ function Offer({
                 </Tabs.List>
             </Tabs>
             <div className="mb-2 flex h-6 items-center gap-1.5">
-                {plan === "annual" ? (
-                    <>
-                        {trial ? <Badge variant="success">{copy.bestValue}</Badge> : null}
-                        <Badge variant="success">{copy.save({ percent: prices.saving })}</Badge>
-                    </>
-                ) : null}
+                {plan === "annual" ? <Badge variant="success">{copy.save({ percent: prices.saving })}</Badge> : null}
             </div>
             {plan === "annual" ? (
-                <>
-                    <Price
-                        amount={prices.annual}
-                        sub={
-                            <span className="font-mono">
-                                {prices.annualPerMonth} {copy.perMo}
-                            </span>
-                        }
-                        unit={copy.perYear}
-                    />
-                    {trial ? (
-                        <Timeline
-                            rows={[
-                                [copy.today, copy.proUnlocks],
-                                [copy.dayN({ day: TRIAL_DAYS }), copy.firstCharge],
-                            ]}
-                        />
-                    ) : null}
-                </>
+                <Price
+                    amount={prices.annual}
+                    sub={
+                        <span className="font-mono">
+                            {prices.annualPerMonth} {copy.perMo}
+                        </span>
+                    }
+                    unit={copy.perYear}
+                />
             ) : null}
             {plan === "monthly" ? (
                 <>
@@ -673,7 +655,7 @@ export function Paywall() {
     const buy = useMutation({
         mutationFn: async (chosen: ProPlan) => {
             track({ event: "purchase_started", properties: { plan: chosen } });
-            const answer = await startCheckout(chosen, await currentToken(session));
+            const answer = await startCheckout(`pro_${chosen}`, await currentToken(session));
             if (answer.kind === "redirect") {
                 window.location.assign(answer.url);
             }
@@ -801,7 +783,6 @@ export function Paywall() {
             onBuy={buy.mutate}
             onRestore={onRestore}
             restoring={restoring}
-            trial={plan.data.trialAvailable}
         />
     );
 }

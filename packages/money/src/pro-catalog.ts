@@ -121,6 +121,9 @@ export function planOfProduct(productId: string | null): HeldPlan | null {
     return isPeriod(legacy) ? { period: legacy, tier: "pro_banking" } : null;
 }
 
+export const grantsBanking = (plan: HeldPlan | null) =>
+    plan !== null && TIER_GRANTS[plan.tier].some((entitlement) => entitlement === "banking");
+
 type ProRow = readonly [currency: string, monthly: number, annual: number, lifetime: number];
 type BankingRow = readonly [
     currency: string,
@@ -395,6 +398,20 @@ export function offerPrice(country: string | null, offer: OfferId, channel: Chan
     }
     const amount = channel === "web" ? webAmount(store.amount, OFFERS[offer].period) : store.amount;
     return { amount, channel, currency: store.currency, offer };
+}
+
+const LEGACY_PRICE_KEY = /^pro_(\w+?)_[a-z]{3}_\d+$/u;
+const V2_PRICE_KEY = /^v2_(\w+)_[a-z]{3}_\d+$/u;
+const isOfferId = Schema.is(OfferId);
+
+// RevenueCat names a web purchase by its Stripe price id, so its plan lives in the price's lookup key.
+export function planOfPriceKey(lookupKey: string | null): HeldPlan | null {
+    const offer = lookupKey === null ? undefined : V2_PRICE_KEY.exec(lookupKey)?.[1];
+    if (isOfferId(offer)) {
+        return { period: OFFERS[offer].period, tier: OFFERS[offer].tier };
+    }
+    const legacy = lookupKey === null ? undefined : LEGACY_PRICE_KEY.exec(lookupKey)?.[1];
+    return isPeriod(legacy) ? { period: legacy, tier: "pro_banking" } : null;
 }
 
 // Prefixed so a new key never reads as a legacy pro_<period>_<currency>_<minor> key, which grants Pro + Banking.
