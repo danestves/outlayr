@@ -490,12 +490,19 @@ export function tagHeatOf(
     const prior = priorColumnsOf(ledger, span, USUAL_COLUMNS);
     const usual = prior.some((column) => column.from < firstDayOf(ledger)) ? null : prior.map(build);
     const usualAmounts = usual?.map(toAmounts) ?? null;
-    const base = shareBaseOf(amounts.at(-1), metric);
     const here = built.at(-1)?.groups ?? new Map<string, Group>();
     const top = rankedAcross(built)
         .filter((group) => group.id !== UNTAGGED_ID)
         .slice(0, HEAT_ROWS);
     const named = new Set(top.map((group) => group.id));
+    const last = built.at(-1);
+    // Tag rows overlap, so a net share is taken over the rows shown, with Other counted once.
+    const shown = last === undefined ? [] : [...named, UNTAGGED_ID].map((id) => last.groups.get(id)?.amount ?? 0);
+    const folded = last === undefined ? 0 : sum(ledger, foldedFlows(last, named));
+    const base =
+        metric === "net"
+            ? [...shown, folded].reduce((size, amount) => size + Math.abs(amount), 0)
+            : shareBaseOf(amounts.at(-1), metric);
     const rows = top.map((group) => rowOf(ledger, group, amounts, usualAmounts, base));
     if (built.some((column) => foldedFlows(column, named).length > 0)) {
         rows.push(foldedRow(ledger, built, usual, named, base));

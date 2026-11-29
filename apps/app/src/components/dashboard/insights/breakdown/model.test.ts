@@ -291,6 +291,49 @@ describe("tags folded into Other", () => {
     });
 });
 
+describe("a net share across folded tags", () => {
+    const ids = Array.from({ length: 10 }, (_, index) => `t${String(index + 1).padStart(2, "0")}`);
+    const tagged = prepareLedger(
+        books(
+            [
+                ...ids
+                    .slice(0, 8)
+                    .map((id, index) => entry(`tx-${id}`, `2026-10-0${index + 1}T12:00:00Z`, 1, "misc", true)),
+                entry("tx-shared", "2026-10-09T12:00:00Z", 100, "misc", true),
+                entry("tx-t09", "2026-10-10T12:00:00Z", 100, "misc"),
+                entry("tx-t10", "2026-10-11T12:00:00Z", 100, "misc"),
+            ],
+            [category("misc", "Misc")]
+        ),
+        NOW
+    );
+    const tagBooks = {
+        links: [
+            ...ids.slice(0, 8).map((id) => ({ deletedAt: null, tagId: id, transactionId: `tx-${id}` })),
+            { deletedAt: null, tagId: "t09", transactionId: "tx-shared" },
+            { deletedAt: null, tagId: "t10", transactionId: "tx-shared" },
+            { deletedAt: null, tagId: "t09", transactionId: "tx-t09" },
+            { deletedAt: null, tagId: "t10", transactionId: "tx-t10" },
+        ],
+        tags: ids.map((id, sortOrder) => ({ color: null, deletedAt: null, localId: id, name: id, sortOrder })),
+    };
+
+    it("divides by the rows shown, so Other stays a share even when its tags net to zero alone", () => {
+        const matrix = tagHeatOf(
+            tagged,
+            { accounts: [] },
+            periodOf("2026-10", 1),
+            { category: null, metric: "net" },
+            tagBooks
+        );
+        const other = matrix.rows.find((row) => row.id === OTHER_ID);
+
+        expect(other?.values.at(-1)).toBe(-100);
+        expect(other?.share).toBeCloseTo(100 / 108, 5);
+        expect(matrix.rows.every((row) => row.share <= 1)).toBe(true);
+    });
+});
+
 describe("tagged spending", () => {
     it("counts an entry with two tags once as tagged and in both tags, and leaves out a tag taken off it", () => {
         const flows = flowsOf(ledger, { accounts: [] }, "spent", "2026-09-01", "2026-10-20", null);
