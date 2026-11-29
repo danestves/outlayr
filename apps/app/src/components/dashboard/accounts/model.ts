@@ -1,3 +1,5 @@
+import { accountRowValues } from "@outlayr/money/account-balance";
+import type { BalanceRowInput } from "@outlayr/money/account-balance";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import type { AccountKind } from "@outlayr/money/account-kind";
 import { restate } from "@outlayr/money/account-overview";
@@ -103,6 +105,75 @@ export function accountRows(ledger: Ledger, overview: Overview): AccountRow[] {
             },
         ];
     });
+}
+
+export interface BalanceRow {
+    date: number;
+    localId: string;
+    signed: number | null;
+}
+
+interface DatedBalanceRow extends BalanceRowInput {
+    date: number;
+    localId: string;
+}
+
+/** The rows `accountBalances` counts for one account, valued the way it values them. */
+export function balanceRows(ledger: Ledger, accountId: string): BalanceRow[] {
+    const { books } = ledger;
+    const account = books.accounts.find((row) => row.localId === accountId);
+    if (!account) {
+        return [];
+    }
+    const since = ledger.opening?.cutoff ?? Number.NEGATIVE_INFINITY;
+    const rows: DatedBalanceRow[] = [];
+    const add = (
+        localId: string,
+        date: number,
+        amount: number,
+        amountUsd: number | null,
+        currency: string | null,
+        income: boolean
+    ) => {
+        if (date > ledger.now || date < since) {
+            return;
+        }
+        rows.push({ amount, amountUsd, currency, date, dateKey: utcDateString(date), income, localId });
+    };
+    for (const row of books.transactions) {
+        if (row.deletedAt !== null || row.accountId !== accountId) {
+            continue;
+        }
+        add(row.localId, row.date, row.amount, row.amountUsd, row.currency, row.income);
+    }
+    for (const row of books.transfers) {
+        if (row.deletedAt !== null) {
+            continue;
+        }
+        if (row.fromAccountId === accountId) {
+            add(row.localId, row.date, row.fromAmount, row.fromAmountUsd, row.fromCurrency, false);
+        }
+        if (row.toAccountId === accountId) {
+            add(row.localId, row.date, row.toAmount, row.toAmountUsd, row.toCurrency, true);
+        }
+    }
+    const plans = new Map(
+        books.installmentPlans.filter((row) => row.deletedAt === null).map((row) => [row.localId, row.accountId])
+    );
+    for (const row of books.outsidePayments) {
+        if (row.deletedAt !== null || plans.get(row.planId) !== accountId) {
+            continue;
+        }
+        add(row.localId, row.date, row.amount, row.amountUsd, account.currency, true);
+    }
+    for (const row of books.outsideMoves) {
+        if (row.deletedAt !== null || row.accountId !== accountId) {
+            continue;
+        }
+        add(row.localId, row.date, row.amount, row.amountUsd, account.currency, true);
+    }
+    const values = accountRowValues(rows, account.currency, ledger.rates);
+    return rows.map((row, index) => ({ date: row.date, localId: row.localId, signed: values[index] ?? null }));
 }
 
 /** A zero opening balance has no real date, so history starts at the first movement when that is earlier. */

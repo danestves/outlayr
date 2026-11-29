@@ -82,6 +82,7 @@ import {
     plansOn,
     accountRows,
     accountSeries,
+    balanceRows,
     checkedAge,
     flowsOf,
     inMain,
@@ -230,16 +231,20 @@ function BankSaysCell({ row }: { row: AccountRow }) {
     const { money, clockTime } = useDisplayFormat();
     const committer = useLedgerCommitter();
     const date = useDateFormat();
+    const [busy, setBusy] = useState(false);
     const linked = data ? linkedBankForAccount(data.accounts, row.id) : null;
-    const balance = linked?.balance ?? null;
+    const balance = linked?.account.balance ?? null;
     if (!linked || !balance) {
         return null;
     }
     const gap = bankBalanceGap({
         bank: balance,
-        computed: row.balance,
         currency: row.currency,
-        pending: linked.pending,
+        linkedCount: linked.count,
+        pendingIds: linked.account.pendingIds,
+        rows: balanceRows(ledger, row.id),
+        total: row.balance,
+        transactionsAsOf: linked.account.transactionsAsOf,
     });
     if (!gap) {
         return null;
@@ -255,20 +260,24 @@ function BankSaysCell({ row }: { row: AccountRow }) {
         ? { owed: detail.bankMoreOwed, plain: detail.bankMore }
         : { owed: detail.bankLessOwed, plain: detail.bankLess };
     const match = () => {
+        if (busy) {
+            return;
+        }
         const account = ledger.books.accounts.find((each) => each.localId === row.id);
         if (!account) {
             return;
         }
         // oxlint-disable-next-line react/purity -- runs on a click, not during render.
         const at = Date.now();
-        committer.commitWithUndo(
+        setBusy(true);
+        const commit = committer.commitWithUndo(
             checkedAccount(
                 committer.current().books,
                 account,
                 {
                     amount: gap.difference,
                     id: crypto.randomUUID(),
-                    note: detail.matchedBank({ bank: linked.institution }).value,
+                    note: detail.matchedBank({ bank: linked.account.institution }).value,
                 },
                 at
             ),
@@ -277,18 +286,23 @@ function BankSaysCell({ row }: { row: AccountRow }) {
                 text: flows.checkedAdjusted({ amount: difference, name: row.name }).value,
             }
         );
+        void commit.settled.then((outcome) => {
+            if (outcome.status === "failed") {
+                setBusy(false);
+            }
+        });
     };
     return (
         <KpiCell
             color="var(--color-app-warn)"
             icon={BankIcon}
-            label={detail.bankSays({ bank: linked.institution, when })}
+            label={detail.bankSays({ bank: linked.account.institution, when })}
             value={figure}
         >
             <span className="text-app-label text-muted-foreground min-w-0 truncate">
                 {(owed ? lineCopy.owed : lineCopy.plain)({ amount: difference })}
             </span>
-            <Button className="shrink-0" onClick={match} size="sm" variant="outline">
+            <Button className="shrink-0" disabled={busy} onClick={match} size="sm" variant="outline">
                 {detail.match}
             </Button>
         </KpiCell>

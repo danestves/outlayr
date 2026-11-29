@@ -2512,25 +2512,25 @@ describe("bank balances", () => {
         });
     });
 
-    it("reports the pending charges still in the ledger, leaving out a posted one and a deleted one", async () => {
+    it("lists the pending entries by ledger id and passes the history snapshot through", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);
         await seedLedger(t, owner.userId);
-        const id = await insertBank(t, owner.userId);
+        const id = await insertBank(t, owner.userId, { transactionsAsOf: NOW - 1000 });
         const lease = await claimLease(t, id);
         await file(t, id, lease, [
             bank({ amountMinor: -1000, id: "tx_posted" }),
             bank({ amountMinor: -24_015, id: "tx_pending", status: "pending" }),
-            bank({ amountMinor: -500, id: "tx_gone", status: "pending" }),
         ]);
-        const gone = await storedEntry(t, owner.userId, await localIdOf(owner.userId, "bank:stripe:tx_gone"));
-        await t.run((ctx) =>
-            ctx.db.patch(gone?._id ?? fail("expected the deleted pending charge"), { deletedAt: NOW })
-        );
 
         const overview = await authenticatedAs(t, owner).query(api.banking.overview, {});
 
-        expect(overview).toMatchObject({ accounts: [{ filesInto: "checking", pending: -240.15 }] });
+        const pendingId = await localIdOf(owner.userId, "bank:stripe:tx_pending");
+        const postedId = await localIdOf(owner.userId, "bank:stripe:tx_posted");
+        expect(overview).toMatchObject({
+            accounts: [{ filesInto: "checking", pendingIds: [pendingId], transactionsAsOf: NOW - 1000 }],
+        });
+        expect(overview.accounts[0]?.pendingIds).not.toContain(postedId);
     });
 });
 

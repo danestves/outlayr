@@ -14,10 +14,11 @@ function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount 
         last4: "4417",
         linkedAt: 1,
         name: "Checking",
-        pending: 0,
+        pendingIds: [],
         provider: "stripe",
         pulledAt: null,
         status: "active",
+        transactionsAsOf: null,
         ...overrides,
     };
 }

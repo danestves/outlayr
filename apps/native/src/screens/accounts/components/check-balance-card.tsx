@@ -84,6 +84,7 @@ export function CheckBalanceCard({ account, nowMs, onCheck, bank = null, gap = n
         return (
             <View className="bg-surface w-full flex-row items-center gap-3 rounded-2xl p-3.5">
                 <Pressable
+                    accessibilityLabel={t("accounts.check.action")}
                     accessibilityRole="button"
                     className="flex-1 flex-row items-center gap-3 active:opacity-60"
                     onPress={onCheck}

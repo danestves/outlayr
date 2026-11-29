@@ -8,47 +8,90 @@ const usd = (currentMinor: number, extra: { asOf?: number; currency?: string } =
     currentMinor,
 });
 
+const gap = (overrides: Partial<Parameters<typeof bankBalanceGap>[0]> = {}) =>
+    bankBalanceGap({
+        bank: usd(-124_015),
+        currency: "USD",
+        linkedCount: 1,
+        pendingIds: [],
+        rows: [],
+        total: -1000,
+        transactionsAsOf: 1000,
+        ...overrides,
+    });
+
 describe("the gap between the bank's balance and Outlayr's", () => {
     it("is nothing when the bank reports no balance", () => {
-        expect(bankBalanceGap({ bank: null, computed: -1240.15, currency: "USD", pending: 0 })).toBeNull();
+        expect(gap({ bank: null })).toBeNull();
     });
 
     it("is nothing when the bank reports another currency", () => {
-        const bank = usd(124_015, { currency: "EUR" });
-        expect(bankBalanceGap({ bank, computed: -1240.15, currency: "USD", pending: 0 })).toBeNull();
+        expect(gap({ bank: usd(124_015, { currency: "EUR" }) })).toBeNull();
     });
 
     it("is nothing when the two agree once rounded to minor units", () => {
-        expect(bankBalanceGap({ bank: usd(124_015), computed: 1240.15000001, currency: "USD", pending: 0 })).toBeNull();
+        expect(gap({ bank: usd(124_015), rows: [], total: 1240.15000001 })).toBeNull();
     });
 
-    it("is nothing when a pending charge still in the ledger explains the gap", () => {
+    it("leaves a posted charge dated after the snapshot out of the ledger's figure", () => {
         expect(
-            bankBalanceGap({ bank: usd(-100_000), computed: -1240.15, currency: "USD", pending: -240.15 })
+            gap({
+                bank: usd(-100_000),
+                rows: [{ date: 2000, localId: "later", signed: -240.15 }],
+                total: -1240.15,
+            })
         ).toBeNull();
     });
 
-    it("is negative when a card owes the bank more than Outlayr says", () => {
-        expect(bankBalanceGap({ bank: usd(-124_015), computed: -1000, currency: "USD", pending: 0 })).toStrictEqual({
-            bankAmount: -1240.15,
-            difference: -240.15,
-        });
+    it("is nothing when a pending charge the snapshot covers explains the gap", () => {
+        expect(
+            gap({
+                bank: usd(-100_000),
+                pendingIds: ["pending"],
+                rows: [{ date: 500, localId: "pending", signed: -240.15 }],
+                total: -1240.15,
+            })
+        ).toBeNull();
     });
 
-    it("is positive when an asset holds more at the bank", () => {
-        expect(bankBalanceGap({ bank: usd(520_000), computed: 5000, currency: "USD", pending: 0 })).toStrictEqual({
-            bankAmount: 5200,
-            difference: 200,
-        });
+    it("does not offset a pending charge dated after the snapshot twice", () => {
+        expect(
+            gap({
+                bank: usd(-100_000),
+                pendingIds: ["pending"],
+                rows: [{ date: 2000, localId: "pending", signed: -240.15 }],
+                total: -1240.15,
+            })
+        ).toBeNull();
+    });
+
+    it("is nothing while the transaction history trails the snapshot it would explain", () => {
+        expect(gap({ transactionsAsOf: 999 })).toBeNull();
+        expect(gap({ transactionsAsOf: null })).toBeNull();
+    });
+
+    it("is nothing when two bank accounts file into one ledger account", () => {
+        expect(gap({ linkedCount: 2 })).toBeNull();
+    });
+
+    it("is nothing when a row after the snapshot has no rate to value it", () => {
+        expect(
+            gap({ bank: usd(-100_000), rows: [{ date: 2000, localId: "later", signed: null }], total: -1240.15 })
+        ).toBeNull();
+    });
+
+    it("reads a deleted charge as more owed on a card and more held in an asset", () => {
+        expect(gap()).toStrictEqual({ bankAmount: -1240.15, difference: -240.15 });
+        expect(gap({ bank: usd(520_000), total: 5000 })).toStrictEqual({ bankAmount: 5200, difference: 200 });
     });
 
     it("reads a zero-decimal currency without cents", () => {
         const yen = usd(150_000, { currency: "JPY" });
-        expect(bankBalanceGap({ bank: yen, computed: 120_000, currency: "JPY", pending: 0 })).toStrictEqual({
+        expect(gap({ bank: yen, currency: "JPY", total: 120_000 })).toStrictEqual({
             bankAmount: 150_000,
             difference: 30_000,
         });
-        expect(bankBalanceGap({ bank: yen, computed: 150_000.4, currency: "JPY", pending: 0 })).toBeNull();
+        expect(gap({ bank: yen, currency: "JPY", total: 150_000.4 })).toBeNull();
     });
 });
 
@@ -71,6 +114,6 @@ describe("the bank account that files into a ledger account", () => {
     it("takes the newest balance when several file into the same account", () => {
         const older = linked(1000, "card");
         const newer = linked(2000, "card");
-        expect(linkedBankForAccount([newer, older], "card")).toBe(newer);
+        expect(linkedBankForAccount([older, newer], "card")).toStrictEqual({ account: newer, count: 2 });
     });
 });

@@ -24,11 +24,13 @@ export const BankAccountView = Schema.Struct({
     last4: Schema.NullOr(Schema.String),
     linkedAt: Schema.Number,
     name: Schema.String,
-    // Signed sum of this account's pending charges still in the ledger: the bank's posted figure omits them.
-    pending: Schema.Number,
+    // LocalIds of this bank account's entries still pending at the bank: its posted figure leaves them out.
+    pendingIds: Schema.Array(Schema.String),
     provider: BankingProviderName,
     pulledAt: Schema.NullOr(Schema.Number),
     status: BankAccountStatus,
+    // When the provider last refreshed the history a pull listed, which may trail the balance snapshot.
+    transactionsAsOf: Schema.NullOr(Schema.Number),
 });
 
 export const BankOverview = Schema.Struct({

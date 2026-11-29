@@ -142,7 +142,7 @@ function DebtDetail({ account, db, details, nowMs }: DetailProps) {
 function DetailBody({
     account,
     db,
-    details: { balance, cells, rates },
+    details: { balance, cells, rates, rows: balanceRows },
     nowMs,
     summary,
     toolbar,
@@ -163,22 +163,25 @@ function DetailBody({
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
     const bankOverview = useBankOverview();
-    const linkedBank = linkedBankForAccount(
+    const linked = linkedBankForAccount(
         bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
         account.id
     );
     const bankGap =
-        linkedBank === null
+        linked === null
             ? null
             : bankBalanceGap({
-                  bank: linkedBank.balance,
-                  computed: balance.total,
+                  bank: linked.account.balance,
                   currency: account.currency,
-                  pending: linkedBank.pending,
+                  linkedCount: linked.count,
+                  pendingIds: linked.account.pendingIds,
+                  rows: balanceRows,
+                  total: balance.total,
+                  transactionsAsOf: linked.account.transactionsAsOf,
               });
     const bankSays =
-        linkedBank?.balance != null && bankGap !== null
-            ? { asOf: linkedBank.balance.asOf, institution: linkedBank.institution }
+        linked?.account.balance != null && bankGap !== null
+            ? { asOf: linked.account.balance.asOf, institution: linked.account.institution }
             : null;
     const rows = mergeByRecency(
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),

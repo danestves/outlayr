@@ -103,6 +103,34 @@ export function settledAccountCellQuery(
         .groupBy(transactions.currency, transactions.income, UTC_DAY, LOCAL_DAY);
 }
 
+/** The rows `settledAccountCellQuery` sums, one by one, for callers that need each row's own date and id. */
+export function settledAccountRowQuery(
+    db: SpendDb,
+    accountId: string,
+    now: Date,
+    pending: PendingDeletes = NO_PENDING_DELETES
+) {
+    return db
+        .select({
+            accountId: transactions.accountId,
+            amount: transactions.amount,
+            amountUsd: transactions.amountUsd,
+            currency: transactions.currency,
+            date: transactions.date,
+            id: transactions.id,
+            income: transactions.income,
+        })
+        .from(transactions)
+        .where(
+            and(
+                isNull(transactions.deletedAt),
+                eq(transactions.accountId, accountId),
+                lte(transactions.date, now),
+                kept("transactions", pending)
+            )
+        );
+}
+
 // Bounded before grouping: a cell carries only a day key, so an entry scheduled for 23:00 today is indistinguishable
 // from one made at 09:00.
 export function settledAccountsCellQuery(db: SpendDb, now: Date, pending: PendingDeletes = NO_PENDING_DELETES) {

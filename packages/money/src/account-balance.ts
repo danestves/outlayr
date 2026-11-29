@@ -1,6 +1,6 @@
 import { valueCell } from "./currency-totals";
 import type { CurrencyCell } from "./currency-totals";
-import { convertUsdSum } from "./valuation";
+import { convertUsdSum, valueRowsIn } from "./valuation";
 import type { RateTable } from "./valuation";
 
 export interface AccountBalanceInput {
@@ -57,4 +57,35 @@ export function accountBalance(
         exact,
         total,
     };
+}
+
+export interface BalanceRowInput {
+    amount: number;
+    amountUsd: number | null;
+    currency: string | null;
+    /** UTC `YYYY-MM-DD` of the day the money moved. */
+    dateKey: string;
+    income: boolean;
+}
+
+/**
+ * Each row's signed share of {@link accountBalance}'s total, or null when no rate prices it. Rows sharing a
+ * currency, day and direction are valued as one cell, so their shares add up to what the balance counted.
+ */
+export function accountRowValues(
+    rows: readonly BalanceRowInput[],
+    currency: string,
+    rates: RateTable
+): (number | null)[] {
+    const values = valueRowsIn(rows, currency, rates);
+    return rows.map((row, index) => {
+        if (row.currency !== currency) {
+            const amountUsd = row.currency === "USD" ? row.amount : row.amountUsd;
+            if (amountUsd === null || (currency !== "USD" && rates.get(currency, row.dateKey) === null)) {
+                return null;
+            }
+        }
+        const value = values[index] ?? 0;
+        return row.income ? value : -value;
+    });
 }
