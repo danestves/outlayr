@@ -131,12 +131,12 @@ function MonthCell({ line, row }: { line: readonly number[]; row: AccountRow }) 
     if (row.creditLimit === null || row.creditLimit <= 0) {
         return <Cell className="text-muted-foreground">{card.noLimit}</Cell>;
     }
-    const used = Math.min(1, Math.max(0, -row.balance / row.creditLimit));
+    const ratio = Math.max(0, -row.balance / row.creditLimit);
     return (
         <Cell>
-            <Meter className="app-segment-in w-30" max={1} value={used} />
+            <Meter className="app-segment-in w-30" max={1} value={Math.min(1, ratio)} />
             <small className="text-muted-foreground mt-1 block font-mono text-xs leading-4 tabular-nums">
-                {detail.ofLimit({ limit: whole(row.creditLimit), percent: String(Math.round(used * 100)) })}
+                {detail.ofLimit({ limit: whole(row.creditLimit), percent: String(Math.round(ratio * 100)) })}
             </small>
         </Cell>
     );
@@ -342,7 +342,11 @@ export function AccountsTable({
               model.rows.map((row) => row.currency)
           )
         : [];
-    const archivedTotal = model.archived.reduce((sum, row) => sum + inMain(ledger, row.balance, row.currency).value, 0);
+    const archivedIn = model.archived.map((row) => inMain(ledger, row.balance, row.currency));
+    const archivedTotal = `${archivedIn.every((each) => each.exact) ? "" : "~"}${money(
+        archivedIn.reduce((sum, each) => sum + each.value, 0),
+        ledger.currency
+    )}`;
     const shown = tab === "archived" ? model.archived.length : visible.length;
     const every = all.length + model.archived.length;
     const count = (value: number) => value.toLocaleString(locale);
@@ -401,10 +405,10 @@ export function AccountsTable({
         );
     };
     const totalOf = (rows: readonly AccountRow[]) =>
-        money(
+        `${rows.every((each) => each.exact) ? "" : "~"}${money(
             rows.reduce((sum, each) => sum + each.value, 0),
             ledger.currency
-        );
+        )}`;
     const body = () => {
         if (tab === "archived") {
             if (model.archived.length === 0) {
@@ -429,7 +433,7 @@ export function AccountsTable({
                     <>
                         <GroupRow count={assets.length} label={table.cash} total={totalOf(assets)} />
                         {assets.map(renderRow)}
-                        <GroupRow count={cards.length} label={table.cards} total={totalOf(cards)} />
+                        <GroupRow count={cards.length} label={list.cards} total={totalOf(cards)} />
                         {cards.map(renderRow)}
                         <Table.Row className="hover:bg-app-hover relative">
                             <Table.Cell className="overflow-visible">
@@ -449,7 +453,7 @@ export function AccountsTable({
                             <Table.Cell />
                             <Table.Cell />
                             <Table.Cell align="end" className="text-muted-foreground font-mono tabular-nums">
-                                {money(archivedTotal, ledger.currency)}
+                                {archivedTotal}
                             </Table.Cell>
                         </Table.Row>
                     </>
@@ -484,7 +488,9 @@ export function AccountsTable({
                 </Tabs>
             </div>
             <div
+                aria-label={names[tab]}
                 className={`@container border-t ${tab === "archived" ? "" : "@max-2xl:[&_tr>*:nth-child(4)]:hidden"}`}
+                role="tabpanel"
                 {...rowsEnter}
             >
                 {body()}

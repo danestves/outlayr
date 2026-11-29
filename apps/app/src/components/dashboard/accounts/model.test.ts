@@ -113,7 +113,6 @@ describe("open cycle", () => {
             dueOn: "2026-11-25",
             progress: 30 / 31,
             closeAt: 31 / 55,
-            dueInDays: 25,
         });
     });
 
@@ -125,7 +124,6 @@ describe("open cycle", () => {
             dueOn: "2026-03-25",
             progress: 15 / 28,
             closeAt: 28 / 53,
-            dueInDays: 38,
         });
     });
 
@@ -137,7 +135,6 @@ describe("open cycle", () => {
             dueOn: "2026-03-05",
             progress: 10 / 28,
             closeAt: 28 / 33,
-            dueInDays: 23,
         });
     });
 });

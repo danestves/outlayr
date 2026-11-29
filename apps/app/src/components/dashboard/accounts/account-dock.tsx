@@ -15,7 +15,7 @@ import { useIntlayer } from "react-intlayer";
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
-import { addDays } from "@/lib/ledger";
+import { addDays, daysBetween } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
@@ -33,6 +33,9 @@ type DockRange = "30d" | "90d" | "1y";
 
 const DOCK_CHART = 778 / 232;
 const RECENT_ROWS = 5;
+// Keeps the close caption clear of the opened and due captions at either end of the bar.
+const CAPTION_MIN = 0.3;
+const CAPTION_MAX = 0.7;
 
 const RANGES: Record<DockRange, WorthRange> = {
     "30d": "month",
@@ -93,12 +96,17 @@ function EntryRows({ currency, rows }: { currency: string; rows: ReturnType<type
         const found = entry.categoryId ? ledger.categories.get(entry.categoryId) : undefined;
         const otherName = entry.other ? (ledger.accounts.get(entry.other)?.name ?? "") : "";
         let title: ReactNode = entry.title;
+        let chip: ReactNode = null;
         if (entry.adjustment) {
             title = detail.adjustmentRow;
+            chip = detail.adjustmentChip;
         } else if (entry.kind === "outbound") {
             title = list.transferTo({ name: otherName });
         } else if (entry.kind === "inbound") {
             title = entry.other ? detail.fromName({ name: otherName }) : detail.transfer;
+        }
+        if (entry.kind !== "entry" && !entry.adjustment) {
+            chip = detail.transfer;
         }
         return (
             <div className="flex items-center gap-2.5 border-b py-2.5 last:border-0" key={entry.id}>
@@ -116,7 +124,9 @@ function EntryRows({ currency, rows }: { currency: string; rows: ReturnType<type
                             </>
                         ) : (
                             <>
-                                {entry.adjustment ? detail.adjustmentChip : detail.transfer} · {date.day(entry.day)}
+                                {chip}
+                                {chip ? " · " : null}
+                                {date.day(entry.day)}
                             </>
                         )}
                     </small>
@@ -176,7 +186,7 @@ function CycleBar({ account, today }: { account: AccountRow; today: string }) {
                 </span>
                 <span
                     className="absolute top-0 -translate-x-1/2 text-center whitespace-nowrap"
-                    style={{ left: `${cycle.closeAt * 100}%` }}
+                    style={{ left: `${Math.min(CAPTION_MAX, Math.max(CAPTION_MIN, cycle.closeAt)) * 100}%` }}
                 >
                     {dock.closes}
                     <br />
@@ -280,6 +290,9 @@ export function AccountDock({
         [ledger, row]
     );
     const chart = useMemo(() => {
+        if (cardAccount) {
+            return { data: [], marked: -1 };
+        }
         const span = rangeDays(ledger, RANGES[range]);
         const [first = ledger.today] = span;
         const [opening, ...closes] = accountSeries(ledger, row.id, [addDays(first, -1), ...span]);
@@ -295,10 +308,10 @@ export function AccountDock({
                 ? -1
                 : data.findIndex((point, at) => at >= lead && point.day >= checkedDay);
         return { data, marked };
-    }, [checkedDay, ledger, range, row.id, row.kind]);
+    }, [cardAccount, checkedDay, ledger, range, row.id, row.kind]);
     const recent = useMemo(
-        () => accountEntries(ledger, row.id, row.openedDay, ledger.today),
-        [ledger, row.id, row.openedDay]
+        () => (cardAccount ? [] : accountEntries(ledger, row.id, row.openedDay, ledger.today)),
+        [cardAccount, ledger, row.id, row.openedDay]
     );
     const thisCycle = useMemo(() => {
         if (!statement) {
@@ -315,12 +328,22 @@ export function AccountDock({
     const kind = kindOf();
     const limit = row.creditLimit ?? 0;
     const available = Math.max(0, limit + row.balance);
-    const used = limit > 0 ? Math.min(1, Math.max(0, -row.balance / limit)) : 0;
+    const ratio = limit > 0 ? Math.max(0, -row.balance / limit) : 0;
+    const used = Math.min(1, ratio);
     const checkedLine = checkedDay === null ? check.never : dock.matched({ date: date.day(checkedDay) });
     const cycle =
         row.statementDay === null || row.paymentDay === null
             ? null
             : openCycle(row.statementDay, row.paymentDay, ledger.today);
+    let dueLabel: ReactNode = null;
+    if (statement?.overdue) {
+        dueLabel = detail.overdueSince({ date: date.day(statement.cycle.dueOn) });
+    } else if (statement && cycle) {
+        // An unpaid closed statement is what Pay card settles, so its deadline comes first.
+        const owing = statement.due !== null && statement.due > 0;
+        const days = daysBetween(ledger.today, owing ? statement.cycle.dueOn : cycle.dueOn);
+        dueLabel = days > 0 ? dock.dueIn({ count: days }) : dock.dueNow;
+    }
     return (
         <aside className="bg-card border-border rounded-app-xl sticky top-4 flex h-[calc(100dvh-2rem)] w-[392px] shrink-0 flex-col self-start overflow-hidden border max-xl:hidden">
             <div className="border-border flex h-12 shrink-0 items-center gap-1 border-b px-4">
@@ -372,7 +395,7 @@ export function AccountDock({
                                 <div className="text-app-caption text-muted-foreground mt-2 flex items-baseline font-mono tabular-nums">
                                     <span>
                                         {dock.usedLine({
-                                            percent: String(Math.round(used * 100)),
+                                            percent: String(Math.round(ratio * 100)),
                                             used: money(Math.max(0, -row.balance), row.currency),
                                         })}
                                     </span>
@@ -386,11 +409,7 @@ export function AccountDock({
                             <section className="mt-5 border-t pt-4">
                                 <header className="flex items-baseline gap-2">
                                     <h2 className="text-app-label font-semibold">{detail.statement}</h2>
-                                    <span className="text-muted-foreground text-app-caption ms-auto">
-                                        {cycle && cycle.dueInDays > 0
-                                            ? dock.dueIn({ count: String(cycle.dueInDays) })
-                                            : dock.dueNow}
-                                    </span>
+                                    <span className="text-muted-foreground text-app-caption ms-auto">{dueLabel}</span>
                                 </header>
                                 <CycleBar account={row} today={ledger.today} />
                                 <div className="text-app-caption text-muted-foreground mt-2 flex items-baseline font-mono tabular-nums">

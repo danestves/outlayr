@@ -11,7 +11,7 @@ import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useIntlayer } from "react-intlayer";
 
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
@@ -89,7 +89,7 @@ function Kpis({ model }: { model: AccountsModel }) {
     const gained = net - (model.before?.net ?? 0);
     const growth = model.before && model.before.net !== 0 ? gained / Math.abs(model.before.net) : null;
     const assets = model.assets.length;
-    const owed = Math.max(0, -model.cards.reduce((sum, row) => sum + row.value, 0));
+    const owed = model.cards.reduce((sum, row) => sum + Math.max(0, -row.value), 0);
     const credit = creditLine(ledger, model.cards);
     const used = model.cards.reduce((sum, row) => sum + (row.creditLimit === null ? 0 : Math.max(0, -row.value)), 0);
     const percent = credit && credit.limit > 0 ? Math.round((used / credit.limit) * PERCENT) : 0;
@@ -104,14 +104,14 @@ function Kpis({ model }: { model: AccountsModel }) {
                 to="/accounts/net-worth"
                 viewTransition={viewTransition("push-left")}
             >
-                <span className={LABEL}>{kpi.netWorth}</span>
-                <span className="flex min-w-0 items-baseline gap-2">
-                    <span className={VALUE}>
-                        <RollingMoney currency={ledger.currency} value={net} />
-                    </span>
+                <span className="flex h-4.5 min-w-0 items-center justify-between gap-2">
+                    <span className={LABEL}>{kpi.netWorth}</span>
                     {growth === null ? null : (
                         <Trend value={growth}>{`${growth > 0 ? "+" : ""}${(growth * PERCENT).toFixed(1)}%`}</Trend>
                     )}
+                </span>
+                <span className={VALUE}>
+                    <RollingMoney currency={ledger.currency} value={net} />
                 </span>
                 <span className="text-muted-foreground text-app-caption truncate">
                     {kpi.in30({ amount: money(gained, ledger.currency, "always") })}
@@ -132,7 +132,14 @@ function Kpis({ model }: { model: AccountsModel }) {
                     <RollingMoney currency={ledger.currency} value={owed} />
                 </span>
                 <span className="text-muted-foreground text-app-caption truncate">
-                    {credit ? detail.ofLimit({ limit: whole(credit.limit), percent: String(percent) }) : kpi.noCards}
+                    {credit ? (
+                        <>
+                            {credit.exact ? null : "~"}
+                            {detail.ofLimit({ limit: whole(credit.limit), percent: String(percent) })}
+                        </>
+                    ) : (
+                        kpi.noCards
+                    )}
                 </span>
             </div>
             <div className={CELL}>
@@ -294,12 +301,12 @@ export function AccountsScreen({
 }) {
     const { ledger } = useDashboard();
     const { actions, list } = useIntlayer("dashboard-accounts");
-    const { locale } = useLocale();
     const model = useAccountsModel();
     const { open, sort: saveSort } = useAccountFlows();
     const sort: AccountSort = storedSort(ledger);
     const docked = useDocked();
-    const [step, setStep] = useState<"next" | "prev" | undefined>(undefined);
+    // Tied to the row it moved to, so a Back or tab restore never replays the slide.
+    const [step, setStep] = useState<{ dir: "next" | "prev"; id: string } | undefined>(undefined);
     const assets = useMemo(() => sortRows(model.assets, sort), [model.assets, sort]);
     const cards = useMemo(() => sortRows(model.cards, sort), [model.cards, sort]);
     const all = useMemo(() => [...assets, ...cards], [assets, cards]);
@@ -308,7 +315,6 @@ export function AccountsScreen({
     const selected = visible.find((row) => row.id === account) ?? visible[0] ?? null;
     const index = selected ? visible.findIndex((row) => row.id === selected.id) : -1;
     const empty = all.length === 0;
-    const count = (value: number) => value.toLocaleString(locale);
 
     const onTab = (next: AccountsTab) => {
         setStep(undefined);
@@ -329,7 +335,7 @@ export function AccountsScreen({
         if (!next || next.id === selected?.id) {
             return;
         }
-        setStep(by === 1 ? "next" : "prev");
+        setStep({ dir: by === 1 ? "next" : "prev", id: next.id });
         onSearch({ account: next.id }, { replace: true });
     };
     useEventListener(
@@ -361,8 +367,8 @@ export function AccountsScreen({
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
                 <AccountsBar
                     subline={list.summary({
-                        accounts: count(all.length),
-                        currencies: count(new Set(all.map((row) => row.currency)).size),
+                        accounts: list.accountCount({ count: all.length }).value,
+                        currencies: list.currencyCount({ count: new Set(all.map((row) => row.currency)).size }).value,
                     })}
                     title={list.title}
                 >
@@ -417,7 +423,7 @@ export function AccountsScreen({
                     onStep={go}
                     row={selected}
                     rows={visible}
-                    step={step}
+                    step={step?.id === selected.id ? step.dir : undefined}
                 />
             ) : null}
         </main>

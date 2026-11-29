@@ -336,8 +336,6 @@ export interface OpenCycle {
     progress: number;
     /** Where the next close sits between the open and the payment due, 0 to 1. */
     closeAt: number;
-    /** Days to the payment this cycle will ask for, negative once it is late. */
-    dueInDays: number;
 }
 
 /** The cycle in flight: opened at the last close, closes next, paid after that. */
@@ -353,7 +351,6 @@ export function openCycle(statementDay: number, paymentDay: number, today: strin
         dueOn,
         progress: Math.min(1, Math.max(0, daysBetween(closedOn, today) / cycleDays)),
         closeAt: cycleDays / spanDays,
-        dueInDays: daysBetween(today, dueOn),
     };
 }
 

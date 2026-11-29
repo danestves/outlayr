@@ -2505,13 +2505,13 @@ const dashboardAccounts = {
                 ko: "카드 결제 예정",
             }),
             due30: t({
-                en: "Due in 30 days",
-                de: "Fällig in 30 Tagen",
-                es: "Vence en 30 días",
+                en: "Due within 30 days",
+                de: "Fällig innerhalb von 30 Tagen",
+                es: "Vence en los próximos 30 días",
                 fr: "À payer sous 30 jours",
-                pt: "Vence em 30 dias",
-                it: "In scadenza tra 30 giorni",
-                nl: "Vervalt over 30 dagen",
+                pt: "Vence nos próximos 30 dias",
+                it: "In scadenza entro 30 giorni",
+                nl: "Vervalt binnen 30 dagen",
                 ja: "30日以内の支払い",
                 ko: "30일 내 납부",
             }),
@@ -2528,19 +2528,34 @@ const dashboardAccounts = {
                     ko: "30일 동안 {{amount}}",
                 })
             ),
-            payments: insert(
-                t({
-                    en: "{{count}} payments, first {{date}}",
-                    de: "{{count}} Zahlungen, erste am {{date}}",
-                    es: "{{count}} pagos, el primero el {{date}}",
-                    fr: "{{count}} paiements, le premier le {{date}}",
-                    pt: "{{count}} pagamentos, o primeiro em {{date}}",
-                    it: "{{count}} pagamenti, il primo il {{date}}",
-                    nl: "{{count}} betalingen, eerste {{date}}",
-                    ja: "{{count}}件の支払い、最初は{{date}}",
-                    ko: "결제 {{count}}건, 첫 결제 {{date}}",
-                })
-            ),
+            payments: plural({
+                one: insert(
+                    t({
+                        en: "{{count}} payment, {{date}}",
+                        de: "{{count}} Zahlung am {{date}}",
+                        es: "{{count}} pago, el {{date}}",
+                        fr: "{{count}} paiement, le {{date}}",
+                        pt: "{{count}} pagamento, em {{date}}",
+                        it: "{{count}} pagamento, il {{date}}",
+                        nl: "{{count}} betaling, {{date}}",
+                        ja: "{{count}}件の支払い、{{date}}",
+                        ko: "결제 {{count}}건, {{date}}",
+                    })
+                ),
+                other: insert(
+                    t({
+                        en: "{{count}} payments, first {{date}}",
+                        de: "{{count}} Zahlungen, erste am {{date}}",
+                        es: "{{count}} pagos, el primero el {{date}}",
+                        fr: "{{count}} paiements, le premier le {{date}}",
+                        pt: "{{count}} pagamentos, o primeiro em {{date}}",
+                        it: "{{count}} pagamenti, il primo il {{date}}",
+                        nl: "{{count}} betalingen, eerste {{date}}",
+                        ja: "{{count}}件の支払い、最初は{{date}}",
+                        ko: "결제 {{count}}건, 첫 결제 {{date}}",
+                    })
+                ),
+            }),
             noPayments: t({
                 en: "No payments due",
                 de: "Keine Zahlungen fällig",
@@ -2869,17 +2884,73 @@ const dashboardAccounts = {
             }),
             summary: insert(
                 t({
-                    en: "{{accounts}} accounts in {{currencies}} currencies",
-                    de: "{{accounts}} Konten in {{currencies}} Währungen",
-                    es: "{{accounts}} cuentas en {{currencies}} monedas",
-                    fr: "{{accounts}} comptes en {{currencies}} devises",
-                    pt: "{{accounts}} contas em {{currencies}} moedas",
-                    it: "{{accounts}} conti in {{currencies}} valute",
-                    nl: "{{accounts}} rekeningen in {{currencies}} valuta's",
-                    ja: "{{accounts}}件の口座、{{currencies}}通貨",
-                    ko: "계좌 {{accounts}}개, {{currencies}}개 통화",
+                    en: "{{accounts}} in {{currencies}}",
+                    de: "{{accounts}} in {{currencies}}",
+                    es: "{{accounts}} en {{currencies}}",
+                    fr: "{{accounts}} en {{currencies}}",
+                    pt: "{{accounts}} em {{currencies}}",
+                    it: "{{accounts}} in {{currencies}}",
+                    nl: "{{accounts}} in {{currencies}}",
+                    ja: "{{accounts}}、{{currencies}}",
+                    ko: "{{accounts}}, {{currencies}}",
                 })
             ),
+            accountCount: plural({
+                one: insert(
+                    t({
+                        en: "{{count}} account",
+                        de: "{{count}} Konto",
+                        es: "{{count}} cuenta",
+                        fr: "{{count}} compte",
+                        pt: "{{count}} conta",
+                        it: "{{count}} conto",
+                        nl: "{{count}} rekening",
+                        ja: "{{count}}件の口座",
+                        ko: "계좌 {{count}}개",
+                    })
+                ),
+                other: insert(
+                    t({
+                        en: "{{count}} accounts",
+                        de: "{{count}} Konten",
+                        es: "{{count}} cuentas",
+                        fr: "{{count}} comptes",
+                        pt: "{{count}} contas",
+                        it: "{{count}} conti",
+                        nl: "{{count}} rekeningen",
+                        ja: "{{count}}件の口座",
+                        ko: "계좌 {{count}}개",
+                    })
+                ),
+            }),
+            currencyCount: plural({
+                one: insert(
+                    t({
+                        en: "{{count}} currency",
+                        de: "{{count}} Währung",
+                        es: "{{count}} moneda",
+                        fr: "{{count}} devise",
+                        pt: "{{count}} moeda",
+                        it: "{{count}} valuta",
+                        nl: "{{count}} valuta",
+                        ja: "{{count}}通貨",
+                        ko: "{{count}}개 통화",
+                    })
+                ),
+                other: insert(
+                    t({
+                        en: "{{count}} currencies",
+                        de: "{{count}} Währungen",
+                        es: "{{count}} monedas",
+                        fr: "{{count}} devises",
+                        pt: "{{count}} moedas",
+                        it: "{{count}} valute",
+                        nl: "{{count}} valuta's",
+                        ja: "{{count}}通貨",
+                        ko: "{{count}}개 통화",
+                    })
+                ),
+            }),
         },
         net: {
             accounts: plural({
@@ -3701,19 +3772,34 @@ const dashboardAccounts = {
                 ja: "30日間で",
                 ko: "30일 동안",
             }),
-            dueIn: insert(
-                t({
-                    en: "due in {{count}} days",
-                    de: "fällig in {{count}} Tagen",
-                    es: "vence en {{count}} días",
-                    fr: "à payer dans {{count}} jours",
-                    pt: "vence em {{count}} dias",
-                    it: "scade tra {{count}} giorni",
-                    nl: "vervalt over {{count}} dagen",
-                    ja: "{{count}}日後に期日",
-                    ko: "{{count}}일 후 납부",
-                })
-            ),
+            dueIn: plural({
+                one: insert(
+                    t({
+                        en: "due in {{count}} day",
+                        de: "fällig in {{count}} Tag",
+                        es: "vence en {{count}} día",
+                        fr: "à payer dans {{count}} jour",
+                        pt: "vence em {{count}} dia",
+                        it: "scade tra {{count}} giorno",
+                        nl: "vervalt over {{count}} dag",
+                        ja: "{{count}}日後に期日",
+                        ko: "{{count}}일 후 납부",
+                    })
+                ),
+                other: insert(
+                    t({
+                        en: "due in {{count}} days",
+                        de: "fällig in {{count}} Tagen",
+                        es: "vence en {{count}} días",
+                        fr: "à payer dans {{count}} jours",
+                        pt: "vence em {{count}} dias",
+                        it: "scade tra {{count}} giorni",
+                        nl: "vervalt over {{count}} dagen",
+                        ja: "{{count}}日後に期日",
+                        ko: "{{count}}일 후 납부",
+                    })
+                ),
+            }),
             dueNow: t({
                 en: "due now",
                 de: "jetzt fällig",
