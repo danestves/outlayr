@@ -59,6 +59,7 @@ const SPARK_WIDTH = 72;
 const SPARK_HEIGHT = 22;
 // The docked panel already draws the history, so the narrow table gives the spark column back.
 const SPARK_FOLD = "@max-[52rem]:[&_tr>*:nth-child(6)]:hidden";
+const SPENT_COLUMN = 2;
 
 const percent = (ratio: number) => `${Math.round(ratio * PERCENT)}%`;
 
@@ -502,18 +503,32 @@ function OpenRow({
     );
 }
 
-function GroupRow({ count, span, total }: { count: number; span: number; total: string }) {
+function GroupRow({ columns, count, total }: { columns: number; count: number; total: string }) {
     const { footer } = useIntlayer("dashboard-budgets");
+    // One cell per column, so the phone and narrow column folds hide the same cells as in the other rows.
     return (
         <Table.Row className="bg-muted/40 hover:bg-muted/40">
-            <Table.Cell className="text-app-label overflow-visible font-medium" colSpan={span}>
-                <span className="flex items-center gap-2 whitespace-nowrap">
-                    {footer.noLimit}
-                    <span className="dash-figure text-muted-foreground font-normal">{count}</span>
-                    <span className="dash-figure text-muted-foreground ms-auto">{total}</span>
-                </span>
-            </Table.Cell>
-            <Table.Cell />
+            {Array.from({ length: columns }, (_, index) => {
+                if (index === 0) {
+                    return (
+                        <Table.Cell
+                            className="text-app-label overflow-visible font-medium whitespace-nowrap"
+                            key={index}
+                        >
+                            {footer.noLimit}
+                            <span className="dash-figure text-muted-foreground ms-2 font-normal">{count}</span>
+                        </Table.Cell>
+                    );
+                }
+                if (index === SPENT_COLUMN) {
+                    return (
+                        <Table.Cell className={`${FIGURE} text-muted-foreground whitespace-nowrap`} key={index}>
+                            {total}
+                        </Table.Cell>
+                    );
+                }
+                return <Table.Cell key={index} />;
+            })}
         </Table.Row>
     );
 }
@@ -631,8 +646,8 @@ function BudgetTable({
                             <Fragment key={row.id}>
                                 {tab === "budgets" && index === openAt ? (
                                     <GroupRow
+                                        columns={head.length}
                                         count={openCount}
-                                        span={head.length - 1}
                                         total={money(model.totals.open)}
                                     />
                                 ) : null}
