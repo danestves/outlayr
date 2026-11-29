@@ -57,6 +57,8 @@ import type { BudgetRow, BudgetTab, BudgetsSearch, SetBudgetsSearch } from "./se
 const PERCENT = 100;
 const SPARK_WIDTH = 72;
 const SPARK_HEIGHT = 22;
+// The docked panel already draws the history, so the narrow table gives the spark column back.
+const SPARK_FOLD = "@max-[52rem]:[&_tr>*:nth-child(6)]:hidden";
 
 const percent = (ratio: number) => `${Math.round(ratio * PERCENT)}%`;
 
@@ -618,7 +620,12 @@ function BudgetTable({
                 <div className="flex min-w-0 items-end gap-2 px-3">
                     <BudgetTabs counts={counts} onTab={onTab} tab={tab} />
                 </div>
-                <div className="flex min-w-0 flex-col" data-budgets-list tabIndex={-1} {...rowsEnter}>
+                <div
+                    className={`@container flex min-w-0 flex-col ${ahead ? "" : SPARK_FOLD}`}
+                    data-budgets-list
+                    tabIndex={-1}
+                    {...rowsEnter}
+                >
                     <DataTable density="comfortable" head={head} numbers={0} phoneHidden={[2, 4, 5]}>
                         {rows.map((row, index) => (
                             <Fragment key={row.id}>
