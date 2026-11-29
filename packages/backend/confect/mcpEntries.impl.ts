@@ -92,7 +92,6 @@ const entryCategory = Effect.fn("McpEntries.category")(function* entryCategory(
     const descriptor = args.note?.trim() ?? "";
     const rule = descriptor ? yield* findMerchantRule(args.user.userId, descriptor, currency) : null;
     const defaultCategory = categories.find((row) => row.localId === rule?.categoryId);
-    const note = defaultCategory ? (rule?.displayName ?? descriptor) : descriptor;
     let category = defaultCategory;
     if (args.categoryId !== undefined) {
         category = categories.find((row) => row.localId === args.categoryId);
@@ -101,7 +100,7 @@ const entryCategory = Effect.fn("McpEntries.category")(function* entryCategory(
     } else if (!category) {
         const remembered = yield* filedBefore(
             args.user.userId,
-            note,
+            descriptor,
             args.kind === "income",
             new Set(categories.map((row) => row.localId))
         );
@@ -117,7 +116,8 @@ const entryCategory = Effect.fn("McpEntries.category")(function* entryCategory(
     if (!category) {
         return yield* new CategoryRequired({ choices: choicesOf(categories), kind: args.kind });
     }
-    return { category, note, rule: defaultCategory ? rule : null };
+    const ruled = defaultCategory !== undefined && category.localId === defaultCategory.localId;
+    return { category, note: ruled ? (rule?.displayName ?? descriptor) : descriptor, rule: ruled ? rule : null };
 });
 
 const logEntry = FunctionImpl.make(

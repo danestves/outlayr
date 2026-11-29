@@ -1,7 +1,9 @@
 import type { RateLookup } from "@outlayr/money/rates";
+import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "../_generated/services";
+import { CATEGORY_ICON_NAMES, isCategoryIconName } from "../categoryIcons";
 import { keyedLocalId } from "../mcpEntries";
 import { ManagementError } from "../mcpManagement";
 import { isPro } from "../revenuecat";
@@ -18,7 +20,6 @@ export const requirePro = Effect.fn("McpManagement.requirePro")(function* requir
 });
 
 export const managementError = (message: string) => new ManagementError({ message });
-const ICON_NAME = /^[A-Z][A-Za-z0-9]{0,79}$/;
 const HEX_COLOR = /^#[\da-f]{6}$/i;
 
 export function validateArtwork({
@@ -30,8 +31,8 @@ export function validateArtwork({
     color?: string | null;
     emoji?: string | null;
 }) {
-    if (icon != null && !ICON_NAME.test(icon)) {
-        return managementError("Use an Outlayr icon name such as Coffee02.");
+    if (icon != null && !isCategoryIconName(icon)) {
+        return managementError(`Use one of these Outlayr icon names: ${CATEGORY_ICON_NAMES.join(", ")}.`);
     }
     if (color != null && !HEX_COLOR.test(color)) {
         return managementError("Use a six-digit hex color such as #AE703A.");
@@ -46,6 +47,9 @@ export const handleErrors = Effect.catchTags({
     AccountDeleting: dieAsConvexError,
     ManagementError: dieAsConvexError,
 });
+
+const CREATE_REQUEST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const CREATE_REQUEST_PRUNE_BATCH = 4;
 
 export const createId = Effect.fn("McpManagement.createId")(function* createId(
     userId: string,
@@ -71,6 +75,17 @@ export const createId = Effect.fn("McpManagement.createId")(function* createId(
     }
     const writer = yield* DatabaseWriter;
     yield* writer.table("mcpCreateRequests").insert({ fingerprint, localId: id, userId });
+    // A retry after the cutoff still dedupes on the created row's localId, just without the fingerprint check.
+    const cutoff = (yield* Clock.currentTimeMillis) - CREATE_REQUEST_TTL_MS;
+    const oldest = yield* reader
+        .table("mcpCreateRequests")
+        .index("by_userId", (q) => q.eq("userId", userId))
+        .take(CREATE_REQUEST_PRUNE_BATCH);
+    for (const row of oldest) {
+        if (row._creationTime < cutoff) {
+            yield* writer.table("mcpCreateRequests").delete(row._id);
+        }
+    }
     return id;
 });
 

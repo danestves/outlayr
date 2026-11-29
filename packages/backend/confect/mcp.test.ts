@@ -335,6 +335,10 @@ describe("the MCP server", () => {
                 }),
             ])
         );
+        const groceryNotes = rows
+            .filter((row) => row.table === "transactions" && row.fields.categoryId === groceries.id)
+            .map((row) => row.fields.note);
+        expect(groceryNotes).toStrictEqual([note, note]);
         expect(defaulted.body.result?.content[0]?.text).toContain(coffee.id);
         expect(overridden.body.result?.content[0]?.text).toContain(groceries.id);
         expect(search.body.result?.content[0]?.text).toContain(note);
@@ -627,6 +631,14 @@ describe("the MCP server", () => {
         await expect(t.mutation(internal.mcpManagement.createBudget, { ...args, amount: 81 })).rejects.toThrow(
             "different request"
         );
+        await expect(
+            t.mutation(internal.mcpManagement.updateBudget, {
+                budgetId: year.id,
+                expectedVersion: year.version,
+                patch: { startDate: "2999-01-01" },
+                user,
+            })
+        ).rejects.toThrow("no later than today");
     });
 
     it("schedules a budget alert check when an assistant creates a budget", async () => {
@@ -687,5 +699,36 @@ describe("the MCP server", () => {
                 user,
             })
         ).rejects.toThrow("same kind");
+    });
+
+    it("recolors a category whose synced sibling shares its name, but refuses an icon the apps cannot draw", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const user = { connectionId: "test", scopes: ["ledger:manage"], userId: owner.userId };
+        const food = await t.mutation(internal.mcpManagement.createCategory, {
+            idempotencyKey: "food",
+            kind: "expense",
+            name: "Food",
+            user,
+        });
+        await t.run(async (ctx) => {
+            const row = await ctx.db
+                .query("categories")
+                .withIndex("by_user_and_seq", (q) => q.eq("userId", owner.userId))
+                .first();
+            if (row) {
+                const { _creationTime, _id, ...fields } = row;
+                await ctx.db.insert("categories", { ...fields, localId: "food-offline" });
+            }
+        });
+        const update = (patch: { color?: string; icon?: string }) =>
+            t.mutation(internal.mcpManagement.updateCategory, {
+                categoryId: food.id,
+                expectedVersion: food.version,
+                patch,
+                user,
+            });
+        await expect(update({ icon: "ShoppingCartPro" })).rejects.toThrow("Outlayr icon names");
+        await expect(update({ color: "#AE703A" })).resolves.toMatchObject({ color: "#AE703A", name: "Food" });
     });
 });

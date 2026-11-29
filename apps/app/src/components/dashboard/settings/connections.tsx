@@ -152,6 +152,9 @@ function useAccessLabel() {
         if (scopes.includes("ledger:manage")) {
             access.push(labels["ledger:manage"].title);
         }
+        if (access.length === 0) {
+            access.push(copy.read);
+        }
         return access.map((label) => (
             <span className="block" key={label.value}>
                 {label}

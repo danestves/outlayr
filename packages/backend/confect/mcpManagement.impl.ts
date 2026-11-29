@@ -194,7 +194,8 @@ const updateCategory = FunctionImpl.make(databaseSchema, spec, "updateCategory",
         ) {
             return categoryView(row);
         }
-        const problem = categoryProblem(live, categoryId, name, row.income, parentId);
+        const moved = name !== row.name || parentId !== row.parentId;
+        const problem = moved ? categoryProblem(live, categoryId, name, row.income, parentId) : null;
         if (problem !== null) {
             return yield* managementError(problem);
         }
@@ -262,6 +263,9 @@ const budgetAnchor = Effect.fn("McpManagement.budgetAnchor")(function* budgetAnc
         const instant = wallMidnight(requested);
         if (!Number.isFinite(instant) || isoDay(instant, 0) !== requested || requested < "1900-01-01") {
             return yield* managementError("Use a start date in YYYY-MM-DD form on or after 1900-01-01.");
+        }
+        if (requested > isoDay(now, offsetAt(now))) {
+            return yield* managementError("Use a start date no later than today.");
         }
         return fromWall(instant, offsetAt);
     }

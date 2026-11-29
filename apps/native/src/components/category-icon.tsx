@@ -372,6 +372,8 @@ import Wrench01Icon from "@hugeicons-pro/core-stroke-rounded/Wrench01Icon";
 import Yoga01Icon from "@hugeicons-pro/core-stroke-rounded/Yoga01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { IconSvgElement } from "@hugeicons/react-native";
+import { isCategoryIconName } from "@outlayr/backend/confect/categoryIcons";
+import type { CategoryIconName } from "@outlayr/backend/confect/categoryIcons";
 
 interface IconPair {
     solid: IconSvgElement;
@@ -379,7 +381,7 @@ interface IconPair {
 }
 
 // Keyed by the stored icon name, so a name this build no longer ships answers undefined.
-const REGISTRY = new Map<string, IconPair>([
+const REGISTRY = new Map<CategoryIconName, IconPair>([
     ["Agreement01", { solid: Agreement01Solid, stroke: Agreement01Icon }],
     ["Airplane01", { solid: Airplane01Solid, stroke: Airplane01Icon }],
     ["AlAqsaMosque", { solid: AlAqsaMosqueSolid, stroke: AlAqsaMosqueIcon }],
@@ -571,7 +573,7 @@ const REGISTRY = new Map<string, IconPair>([
 const FALLBACK: IconPair = { solid: MoreHorizontalCircle01Solid, stroke: MoreHorizontalCircle01Icon };
 
 function resolve(name: string | null | undefined): IconPair {
-    return (name ? REGISTRY.get(name) : undefined) ?? FALLBACK;
+    return (name && isCategoryIconName(name) ? REGISTRY.get(name) : undefined) ?? FALLBACK;
 }
 
 export type CategoryIconType = "stroke" | "solid";
