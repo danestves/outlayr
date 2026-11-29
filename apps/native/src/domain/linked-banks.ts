@@ -106,3 +106,15 @@ export function needsSignIn(overview: BankOverviewResult): LinkedBankAccount | n
         ? (overview.overview.accounts.find((account) => account.status === "relink") ?? null)
         : null;
 }
+
+/** The bank account to sign in again for balances: only an active one can relink, and only once the notice opens. */
+export function balanceSignInFor(overview: BankOverviewResult, accountId: string): LinkedBankAccount | null {
+    if (overview.kind !== "ready" || !overview.overview.balancesOpen) {
+        return null;
+    }
+    return (
+        overview.overview.accounts.find(
+            (account) => account.filesInto === accountId && account.status === "active" && !account.balances
+        ) ?? null
+    );
+}

@@ -245,6 +245,7 @@ const overview = FunctionImpl.make(
             return {
                 access: yield* accessForUser(ctx, userId, configured),
                 accounts,
+                balancesOpen: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
             };
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -452,20 +453,23 @@ const finishLink = FunctionImpl.make(
             if (existing.kind !== "holder") {
                 return { kind: "failed" as const };
             }
+            const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
             const accounts = yield* match.client.finishLink(existing.holder, sessionId, completion);
             const added = yield* runMutation(refs.internal.banking.saveAccounts, {
                 accounts,
                 provider,
                 userId: user.id,
             });
-            const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            // saveAccounts is what reactivates an account, so its status is read after the write.
+            const after = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
+            // An already active account can only be signing in again for balances, which saveAccounts grants.
             const repaired =
                 repair === null ||
                 (target !== null &&
+                    after !== null &&
                     target.userId === user.id &&
                     target.provider === provider &&
-                    target.status === "active");
+                    after.status === "active" &&
+                    (target.status !== "active" || after.balances));
             return { added, kind: "linked" as const, repaired };
         },
         Effect.provide(outboundHttp),
@@ -894,6 +898,7 @@ const pullTarget = FunctionImpl.make(
         }
         return {
             accountId: row.accountId,
+            balances: row.balances ?? false,
             cursor: row.cursor ?? null,
             institution: row.institution,
             last4: row.last4,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { banksScreen, byInstitution, needsSignIn } from "./linked-banks";
+import { banksScreen, balanceSignInFor, byInstitution, needsSignIn } from "./linked-banks";
 import type { BankOverviewView, BanksScreenInput, LinkedBankAccount } from "./linked-banks";
 
 function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount {
@@ -29,7 +29,7 @@ function input(overview: Partial<BankOverviewView>, overrides: Partial<BanksScre
         mode: "list",
         overview: {
             kind: "ready",
-            overview: { access: "allowed", accounts: [], ...overview },
+            overview: { access: "allowed", accounts: [], balancesOpen: true, ...overview },
         },
         personal: true,
         signedIn: true,
@@ -82,6 +82,31 @@ describe("byInstitution", () => {
             ["Chase", ["Checking", "Savings"]],
             ["Amex", ["Gold"]],
         ]);
+    });
+});
+
+describe("balanceSignInFor", () => {
+    it("offers a sign in only while the balance gate is open", () => {
+        const lacking = account({ filesInto: "checking" });
+        expect(balanceSignInFor(input({ accounts: [lacking], balancesOpen: false }).overview, "checking")).toBeNull();
+        expect(balanceSignInFor({ kind: "loading" }, "checking")).toBeNull();
+    });
+
+    it("skips an account that already shares balances", () => {
+        const granted = account({ balances: true, filesInto: "checking" });
+        expect(balanceSignInFor(input({ accounts: [granted] }).overview, "checking")).toBeNull();
+    });
+
+    it("skips an account that is not active", () => {
+        const expired = account({ filesInto: "checking", status: "relink" });
+        expect(balanceSignInFor(input({ accounts: [expired] }).overview, "checking")).toBeNull();
+    });
+
+    it("finds the account filing into the one on screen", () => {
+        const lacking = account({ filesInto: "checking" });
+        const ready = input({ accounts: [lacking] }).overview;
+        expect(balanceSignInFor(ready, "checking")).toBe(lacking);
+        expect(balanceSignInFor(ready, "savings")).toBeNull();
     });
 });
 

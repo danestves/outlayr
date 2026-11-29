@@ -38,6 +38,8 @@ export const BankAccountView = Schema.Struct({
 export const BankOverview = Schema.Struct({
     access: BankAccess,
     accounts: Schema.Array(BankAccountView),
+    // False until the privacy notice allowing balances is in force: a sign in before it grants nothing new.
+    balancesOpen: Schema.Boolean,
 });
 
 export const InstitutionView = Schema.Struct({
@@ -78,6 +80,7 @@ export const FinishedLink = Schema.Union([
 
 export const PullTarget = Schema.Struct({
     accountId: Schema.String,
+    balances: Schema.Boolean,
     cursor: Schema.NullOr(Schema.String),
     institution: Schema.String,
     last4: Schema.NullOr(Schema.String),

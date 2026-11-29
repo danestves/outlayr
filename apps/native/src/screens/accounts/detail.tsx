@@ -1,10 +1,12 @@
 import type { BottomSheetModal } from "@expo/ui/community/bottom-sheet";
+import ArrowRight01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowRight01Icon";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { SectionList } from "@legendapp/list/section-list";
 import { isPerson, toAccountKind } from "@outlayr/money/account-kind";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Alert, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 
 import { HeroNumber } from "@/components/amount-text";
 import { DaySectionHeader } from "@/components/day-section-header";
@@ -31,18 +33,23 @@ import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
+import { balanceSignInFor } from "@/domain/linked-banks";
+import type { LinkedBankAccount } from "@/domain/linked-banks";
 import { formatAmount } from "@/domain/money";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
 import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { STRIPE_READY } from "@/lib/stripe-link";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
 import { PayoffSummary } from "@/screens/debts/payoff-line";
 import { PersonHero, PersonToolbar } from "@/screens/debts/person-header";
 import { usePayoffPlan } from "@/screens/debts/use-payoff-plan";
+import { useColors } from "@/theme/use-colors";
 
 import { AccountBalanceChart } from "./components/account-balance-chart";
 import { AddCardDetailsLine } from "./components/add-card-details-line";
+import { BankBalanceSheet } from "./components/bank-balance-sheet";
 import { CardDetailsSheet } from "./components/card-details-sheet";
 import { CardLines, hasCardLines } from "./components/card-lines";
 import { CheckBalanceCard } from "./components/check-balance-card";
@@ -150,6 +157,7 @@ function DetailBody({
 }: DetailProps & { summary: ReactNode; toolbar: ReactNode }) {
     const router = useRouter();
     const t = useTranslation();
+    const colors = useColors();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const transactionRows = useAccountTransactions(db, account.id);
@@ -160,6 +168,8 @@ function DetailBody({
     const { pendingId, requestDelete } = useDeferredDelete("row");
     const checkSheetRef = useRef<BottomSheetModal>(null);
     const cardDetailsRef = useRef<BottomSheetModal>(null);
+    const balanceSheetRef = useRef<BottomSheetModal>(null);
+    const [balanceSignIn, setBalanceSignIn] = useState<LinkedBankAccount | null>(null);
     const moveRows = useOutsideMoveRows(db, account, t("debts.field.outside"));
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
@@ -187,6 +197,7 @@ function DetailBody({
         linked?.account.balance != null && bankGap !== null
             ? { asOf: linked.account.balance.asOf, institution: linked.account.institution }
             : null;
+    const relink = balanceSignInFor(bankOverview, account.id);
     const rows = mergeByRecency(
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
         liveMoves
@@ -278,6 +289,28 @@ function DetailBody({
                                     nowMs={nowMs}
                                     onCheck={() => checkSheetRef.current?.present()}
                                 />
+                                {relink !== null && STRIPE_READY ? (
+                                    <Pressable
+                                        accessibilityRole="button"
+                                        className="flex-row items-center justify-center gap-1 pt-2.5 active:opacity-60"
+                                        hitSlop={8}
+                                        onPress={() => {
+                                            setBalanceSignIn(relink);
+                                            balanceSheetRef.current?.present();
+                                        }}
+                                    >
+                                        <Text className="font-sans-semibold text-subtitle text-tint">
+                                            {t("accounts.bank.showBalance", { bank: relink.institution })}
+                                        </Text>
+                                        <Text className="text-muted text-subtitle">{t("accounts.bank.signIn")}</Text>
+                                        <HugeiconsIcon
+                                            color={colors.tint}
+                                            icon={ArrowRight01Icon}
+                                            size={14}
+                                            strokeWidth={2}
+                                        />
+                                    </Pressable>
+                                ) : null}
                             </View>
                             <AccountBalanceChart account={account} cells={cells} rates={rates} showCents={showCents} />
                             {liability ? <InstallmentSections account={account} db={db} nowMs={nowMs} /> : null}
@@ -305,12 +338,19 @@ function DetailBody({
                 stickySectionHeadersEnabled={false}
             />
             {person ? null : (
-                <CheckBalanceSheet
-                    account={account}
-                    balance={balance.total}
-                    onClose={() => checkSheetRef.current?.dismiss()}
-                    ref={checkSheetRef}
-                />
+                <>
+                    <CheckBalanceSheet
+                        account={account}
+                        balance={balance.total}
+                        onClose={() => checkSheetRef.current?.dismiss()}
+                        ref={checkSheetRef}
+                    />
+                    <BankBalanceSheet
+                        account={balanceSignIn}
+                        onClose={() => balanceSheetRef.current?.dismiss()}
+                        ref={balanceSheetRef}
+                    />
+                </>
             )}
             {liability ? (
                 <CardDetailsSheet
