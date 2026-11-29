@@ -60,20 +60,20 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
                 >
                     {skip}
                 </a>
-                <Sidebar />
-                <div
-                    className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
-                    data-scroll-restoration-id="dashboard-content"
-                    id="main"
-                    ref={forwardScrollKeys}
-                    tabIndex={-1}
-                >
-                    <FlowRoot>
+                <FlowRoot>
+                    <Sidebar />
+                    <div
+                        className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+                        data-scroll-restoration-id="dashboard-content"
+                        id="main"
+                        ref={forwardScrollKeys}
+                        tabIndex={-1}
+                    >
                         <MobileBar />
                         <OfflineBar />
                         {children}
-                    </FlowRoot>
-                </div>
+                    </div>
+                </FlowRoot>
             </NavRail.Provider>
         </LedgerSettingsContext>
     );

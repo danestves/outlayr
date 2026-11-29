@@ -581,6 +581,19 @@ const dashboard = {
                 ja: "貸し借り",
                 ko: "빌린 돈·빌려준 돈",
             }),
+            due: insert(
+                t({
+                    en: "{{count}} due",
+                    de: "{{count}} fällig",
+                    es: "{{count}} por pagar",
+                    fr: "{{count}} à payer",
+                    pt: "{{count}} a pagar",
+                    it: "{{count}} in scadenza",
+                    nl: "{{count}} te betalen",
+                    ja: "期日{{count}}件",
+                    ko: "납부 {{count}}건",
+                })
+            ),
             goals: t({
                 en: "Goals",
                 de: "Sparziele",

@@ -1,7 +1,7 @@
 import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon";
+import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import CalendarCheckIn01Icon from "@hugeicons/core-free-icons/CalendarCheckIn01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon";
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon";
 import Flag02Icon from "@hugeicons/core-free-icons/Flag02Icon";
 import HandCoinsIcon from "@hugeicons/core-free-icons/HandCoinsIcon";
@@ -39,18 +39,20 @@ type Path =
     | "/transactions";
 
 // Below this rail height the nav no longer fits at full row height, desktop user row included.
-const ROW = "[@container(max-height:43.5rem)]:h-9";
+const ROW = "h-8.5 [@container(max-height:40.1875rem)]:h-8";
 
-const COUNT =
-    "h-4.5 min-w-4.5 rounded-app-xs! bg-app-count font-app-mono leading-4.5 text-app-on-count group-data-[active]/item:bg-app-count group-data-[active]/item:text-app-on-count";
+const ITEM = `${ROW} font-normal text-foreground/80 hover:text-foreground data-active:text-foreground`;
+
+const BADGE =
+    "app-badge h-5 min-w-5 rounded-app-xs! bg-foreground/[0.07] font-app-mono text-[11px] text-foreground/75 group-data-[active]/item:bg-foreground/[0.09] group-data-[active]/item:text-foreground";
 
 function Destination({
-    count = null,
+    badge = null,
     icon,
     label,
     to,
 }: {
-    count?: number | null;
+    badge?: string | null;
     icon: IconSvgElement;
     label: string;
     to: Path;
@@ -61,13 +63,18 @@ function Destination({
     return (
         <NavRail.Item
             active={active}
-            className={ROW}
+            className={ITEM}
             href={to}
             icon={<HugeiconsIcon icon={icon} size={18} strokeWidth={1.5} />}
             render={<Link to={to} />}
         >
             {label}
-            {count ? <NavRail.Badge className={COUNT}>{count}</NavRail.Badge> : null}
+            {/* Keyed by its text so a new count replays the tick. */}
+            {badge ? (
+                <NavRail.Badge className={BADGE} key={badge}>
+                    {badge}
+                </NavRail.Badge>
+            ) : null}
         </NavRail.Item>
     );
 }
@@ -76,7 +83,7 @@ function Search({ onOpen }: { onOpen: () => void }) {
     const { nav } = useIntlayer("dashboard");
     return (
         <NavRail.Item
-            className={`${ROW} [&_[data-slot=nav-rail-label]]:flex [&_[data-slot=nav-rail-label]]:items-center`}
+            className={`${ITEM} app-search not-data-[icons-only]:border-app-rule not-data-[icons-only]:hover:border-foreground/20 mb-1.5 not-data-[icons-only]:border [&_[data-slot=nav-rail-label]]:flex [&_[data-slot=nav-rail-label]]:items-center`}
             icon={<HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.5} />}
             label={nav.search.value}
             onClick={() => {
@@ -85,9 +92,7 @@ function Search({ onOpen }: { onOpen: () => void }) {
             }}
         >
             {nav.search}
-            <kbd className="border-border bg-app-fill rounded-app-xs text-app-caption ml-auto border px-1.5 font-mono pointer-coarse:hidden">
-                ⌘K
-            </kbd>
+            <kbd className="text-muted-foreground font-app-mono ml-auto text-[11px] pointer-coarse:hidden">⌘K</kbd>
         </NavRail.Item>
     );
 }
@@ -107,16 +112,17 @@ export function Sidebar() {
     const { collapsed, mobile, setMobileOpen } = useNavRail();
     const toReview = useReviewCount();
     const { feed } = useNotices();
-    const due = feed ? feed.notices.filter((notice) => notice.kind === "recurring").length : null;
+    const due = feed ? feed.notices.filter((notice) => notice.kind === "recurring").length : 0;
     const close = () => setMobileOpen(false);
     return (
         // Only the expanded rail is a size container: collapsed, its tooltips are position fixed,
         // and containment would trap them.
         <NavRail
             aria-label={nav.label.value}
-            className="app-shell ph-no-capture not-data-collapsed:[container-type:size] max-lg:not-data-mobile:hidden lg:my-2 lg:ms-2 lg:h-auto"
+            className="app-shell app-nav ph-no-capture lg:border-app-rule not-data-collapsed:[container-type:size] max-lg:not-data-mobile:hidden lg:rounded-none lg:border-e lg:ring-0"
+            expandedWidth="15.5rem"
         >
-            <NavRail.Header>
+            <NavRail.Header className="pt-1 pb-2">
                 <ProfileSwitcher />
                 <Fold />
             </NavRail.Header>
@@ -125,18 +131,23 @@ export function Sidebar() {
                 <NavRail.Group label={nav.label.value}>
                     <Destination icon={DashboardSquare01Icon} label={nav.dashboard.value} to="/" />
                     <Destination
-                        count={toReview}
+                        badge={toReview ? String(toReview) : null}
                         icon={TransactionHistoryIcon}
                         label={nav.transactions.value}
                         to="/transactions"
                     />
-                    <Destination icon={CreditCardIcon} label={nav.accounts.value} to="/accounts" />
+                    <Destination icon={BankIcon} label={nav.accounts.value} to="/accounts" />
                     <Destination icon={Analytics01Icon} label={nav.insights.value} to="/insights" />
                 </NavRail.Group>
                 <NavRail.Group label={nav.plan.value}>
                     <Destination icon={PieChartIcon} label={nav.budgets.value} to="/budgets" />
                     <Destination icon={Flag02Icon} label={nav.goals.value} to="/goals" />
-                    <Destination count={due} icon={RepeatIcon} label={nav.recurring.value} to="/recurring" />
+                    <Destination
+                        badge={due > 0 ? nav.due({ count: String(due) }).value : null}
+                        icon={RepeatIcon}
+                        label={nav.recurring.value}
+                        to="/recurring"
+                    />
                     <Destination icon={HandCoinsIcon} label={nav.debts.value} to="/debts" />
                     <Destination icon={CalendarCheckIn01Icon} label={nav.installments.value} to="/installments" />
                 </NavRail.Group>
@@ -147,7 +158,12 @@ export function Sidebar() {
             </NavRail.Content>
             <NavRail.Footer>
                 <SidebarAccounts />
-                {mobile ? null : <UserMenu collapsed={collapsed} />}
+                {mobile ? null : (
+                    <>
+                        <div className="border-app-rule mx-1.5 border-t group-data-[collapsed]/nav-rail:hidden" />
+                        <UserMenu collapsed={collapsed} />
+                    </>
+                )}
             </NavRail.Footer>
             <NavRail.Rail label={nav.collapse.value} />
         </NavRail>
