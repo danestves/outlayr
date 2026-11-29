@@ -31,6 +31,8 @@ const account = vi.hoisted(() => ({ listeners: new Set<() => void>(), signedIn: 
 
 const permission = vi.hoisted(() => ({ granted: true }));
 
+const pushToken = vi.hoisted(() => ({ fails: false }));
+
 const amounts = vi.hoisted(() => ({ hidden: false }));
 
 const locale = vi.hoisted(() => ({ language: "en" }));
@@ -100,7 +102,12 @@ vi.mock("./convex", () => ({
 }));
 
 vi.mock("expo-notifications", () => ({
-    getDevicePushTokenAsync: async () => ({ data: "tok" }),
+    getDevicePushTokenAsync: async () => {
+        if (pushToken.fails) {
+            throw new Error("token timed out");
+        }
+        return { data: "tok" };
+    },
     getPermissionsAsync: async () => ({ granted: permission.granted }),
 }));
 
@@ -130,6 +137,7 @@ beforeEach(async () => {
     cloud.state.release = null;
     account.signedIn = true;
     permission.granted = true;
+    pushToken.fails = false;
     amounts.hidden = false;
     locale.language = "en";
 });
@@ -159,6 +167,26 @@ test("retries the undo clear on the next pass when it fails after an opt-out", a
     await first;
     expect(cloud.targets.get("install-1")).toBe("production:tok");
 
+    await sync();
+    expect(cloud.targets.has("install-1")).toBe(false);
+});
+
+test("clears its own target after a failed undo clear when the same account returns but can't register", async () => {
+    cloud.state.hold = ":setTarget";
+    const first = sync();
+    await vi.waitFor(() => expect(cloud.sets).toHaveLength(1));
+    await Effect.runPromise(forgetBudgetPush());
+    cloud.state.fail = ":clearTarget";
+    cloud.state.release?.();
+    await first;
+    // Signed out, the clear can't authenticate either.
+    cloud.state.fail = ":clearTarget";
+    account.signedIn = false;
+    await sync();
+    expect(cloud.targets.get("install-1")).toBe("production:tok");
+
+    account.signedIn = true;
+    pushToken.fails = true;
     await sync();
     expect(cloud.targets.has("install-1")).toBe(false);
 });

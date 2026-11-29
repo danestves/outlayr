@@ -93,8 +93,8 @@ export const syncBudgetPush = Effect.fn("BudgetPush.sync")(
             if (removals !== started) {
                 return;
             }
-            // Nothing cached means this account's own row may outlive a sign-out made offline; the claim leaves it.
-            if (store.get(BUDGET_PUSH_DEVICE_KEY) === null) {
+            // No address means no live registration: an own row left by a failed sign-out or undo clear may remain.
+            if (store.get(BUDGET_PUSH_KEY) === null) {
                 yield* clearTarget(deviceId);
                 if (removals !== started) {
                     return;
