@@ -3,6 +3,7 @@ import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import type { RateLookup } from "@outlayr/money/rates";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "../_generated/services";
 import { CATEGORY_ICON_NAMES, isCategoryIconName } from "../categoryIcons";
@@ -52,6 +53,7 @@ export const handleErrors = Effect.catchTags({
 
 const CREATE_REQUEST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CREATE_REQUEST_PRUNE_BATCH = 4;
+const encodeFingerprintInput = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 export const createId = Effect.fn("McpManagement.createId")(function* createId(
     userId: string,
@@ -63,7 +65,8 @@ export const createId = Effect.fn("McpManagement.createId")(function* createId(
         return yield* managementError("Use an idempotency key of 1 to 200 characters.");
     }
     const id = yield* keyedLocalId(userId, `${tool}:${key}`);
-    const fingerprint = yield* sha256Hex(JSON.stringify(input));
+    const encoded = yield* encodeFingerprintInput(input).pipe(Effect.orDie);
+    const fingerprint = yield* sha256Hex(encoded);
     const reader = yield* DatabaseReader;
     const request = yield* reader
         .table("mcpCreateRequests")

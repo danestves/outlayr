@@ -5,6 +5,7 @@ import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
 import { DAY_MS, fromWall, isoDay, monthWindow, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import * as Clock from "effect/Clock";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -313,7 +314,8 @@ const budgetLimit = Effect.fn("McpManagement.budgetLimit")(function* budgetLimit
         return yield* managementError("Use a positive budget amount within the ledger limit.");
     }
     const lookup = yield* writeRates();
-    const { amountUsd } = yield* frozenUsd(lookup, rounded, currency, new Date(anchor));
+    const rateDate = DateTime.toDate(DateTime.makeUnsafe(anchor));
+    const { amountUsd } = yield* frozenUsd(lookup, rounded, currency, rateDate);
     return { amount: rounded, amountUsd, currency };
 });
 

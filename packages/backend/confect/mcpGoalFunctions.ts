@@ -8,6 +8,7 @@ import { goalProgress, isPayoffPlan } from "@outlayr/money/savings-goal";
 import { valueExactIn } from "@outlayr/money/valuation";
 import type { RateTable } from "@outlayr/money/valuation";
 import * as Clock from "effect/Clock";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import type { SavingsGoalsDoc } from "./_generated/docs";
@@ -200,9 +201,10 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
         const targetDate = yield* targetDateOf(args.targetDate, now, offsetAt);
         const startAmount = account.balance;
         const lookup = yield* writeRates();
+        const rateDate = DateTime.toDate(DateTime.makeUnsafe(now));
         const [start, target] = yield* Effect.all([
-            frozenUsd(lookup, startAmount, currency, new Date(now)),
-            frozenUsd(lookup, targetAmount, currency, new Date(now)),
+            frozenUsd(lookup, startAmount, currency, rateDate),
+            frozenUsd(lookup, targetAmount, currency, rateDate),
         ]);
         if (start.amountUsd === null || target.amountUsd === null) {
             return yield* managementError("The goal currency needs an exchange rate before saving.");
@@ -245,7 +247,8 @@ const refreezeTarget = Effect.fn("McpGoals.refreezeTarget")(function* refreezeTa
         return (amount * row.targetAmountUsd) / row.targetAmount;
     }
     const lookup = yield* writeRates();
-    const { amountUsd } = yield* frozenUsd(lookup, amount, row.currency, new Date(row.dateCreated));
+    const rateDate = DateTime.toDate(DateTime.makeUnsafe(row.dateCreated));
+    const { amountUsd } = yield* frozenUsd(lookup, amount, row.currency, rateDate);
     if (amountUsd === null) {
         return yield* managementError("The goal currency needs an exchange rate before saving.");
     }
