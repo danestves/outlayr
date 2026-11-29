@@ -10,6 +10,7 @@ import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { mcp } from "./mcp";
 import { authenticatedAs, revokePro, seedAuthUser, seedProUser } from "./test.helpers";
+import type { SeededIdentity } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
 
@@ -51,7 +52,7 @@ async function connect(t: Client, userId: string, scopes?: string[]) {
     };
 }
 
-async function seedSavings(t: Client, owner: { userId: string }, settings: readonly (readonly [string, string])[]) {
+async function seedSavings(t: Client, owner: SeededIdentity, settings: readonly (readonly [string, string])[]) {
     await authenticatedAs(t, owner).mutation(api.sync.push, {
         deviceId: "phone",
         rows: [
