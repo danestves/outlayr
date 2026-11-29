@@ -635,6 +635,11 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation-delay: calc(var(--i, 0) * 26ms);
 }
 
+.app-row-in {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(var(--i, 0) * 24ms);
+}
+
 .app-days-in > button,
 .app-days-in > span > span {
     animation: app-fade-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;

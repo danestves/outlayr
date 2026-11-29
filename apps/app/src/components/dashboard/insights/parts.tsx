@@ -4,7 +4,7 @@ import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Kpi } from "panelui-web/kpi";
 import type { KpiGoodDirection } from "panelui-web/kpi";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import type { DashboardSearch } from "@/components/dashboard/shell/filters";
@@ -14,6 +14,12 @@ const PERCENT = 100;
 const TENTHS = 10;
 
 export const FIGURE = "dash-figure";
+
+/** A style that also carries the stagger index the motion classes read. */
+export const stepStyle = (index: number, style: CSSProperties = {}): CSSProperties & { "--i": number } => ({
+    "--i": index,
+    ...style,
+});
 export const NOTE = "text-muted-foreground text-app-label leading-5";
 export const STATEMENT = "text-app-title font-semibold";
 export const BADGE = "text-app-caption! h-6 rounded-app-xs px-2 font-medium";

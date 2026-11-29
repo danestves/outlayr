@@ -2,25 +2,25 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import { SUGGESTED_CATEGORY_PRESETS } from "@outlayr/money/category-rules";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { RollingMoney } from "@/components/dashboard/transactions/rolling-money";
 import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
 
 import { InsightsBar } from "../bar";
 import { useInsightsFormat } from "../format";
-import { Card, Change, FIGURE, Flat, GRID, KpiStrip, NOTE, Note, STATEMENT, Tray } from "../parts";
-import type { PacePoint } from "./model";
-import { PaceCard } from "./pace";
+import { Change, FIGURE, Flat, KpiStrip, NOTE, Note, Pill, STATEMENT, Track, Tray } from "../parts";
+import type { Tone } from "../parts";
 
 const DAYS = 31;
-const OPENING = 1800;
 const SPENT = 3210;
 const BEFORE = 3420;
 const INCOME = 4200;
-const WOBBLE = 14;
+const KEPT = INCOME - SPENT;
 const PRESET_COLORS = new Map(SUGGESTED_CATEGORY_PRESETS.expense.map((preset) => [preset.name, preset.color]));
 const CATEGORIES = (
     [
@@ -33,17 +33,29 @@ const CATEGORIES = (
     ] as const
 ).map((category) => ({ ...category, color: PRESET_COLORS.get(category.preset) ?? NEUTRAL_COLOR }));
 
-const climb = (index: number, end: number) => {
-    const edge = index === 0 || index === DAYS - 1;
-    return OPENING + (index / (DAYS - 1)) * (end - OPENING) + (edge ? 0 : (((index + 1) % 3) - 1) * WOBBLE);
-};
+interface SampleRowProps {
+    chip: string;
+    detail: string;
+    rank: number;
+    title: string;
+    tone: Tone;
+    visual: ReactNode;
+}
 
-function samplePoints(year: string): PacePoint[] {
-    return Array.from({ length: DAYS }, (_, index) => ({
-        day: `${year}-03-${String(index + 1).padStart(2, "0")}`,
-        spent: climb(index, SPENT),
-        usual: climb(index, BEFORE),
-    }));
+function SampleRow({ chip, detail, rank, title, tone, visual }: SampleRowProps) {
+    return (
+        <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 sm:grid-cols-[1.5rem_minmax(0,1fr)_7rem_auto]">
+            <span className={`${FIGURE} text-app-label text-muted-foreground`}>{rank}</span>
+            <span className="min-w-0">
+                <span className="text-app-label block truncate font-medium">{title}</span>
+                <span className="text-muted-foreground text-app-caption block truncate">{detail}</span>
+            </span>
+            <span className="hidden justify-self-end sm:block">{visual}</span>
+            <span className="flex justify-end">
+                <Pill tone={tone}>{chip}</Pill>
+            </span>
+        </div>
+    );
 }
 
 /** A made-up month, shown until the ledger has an entry of its own. */
@@ -53,17 +65,17 @@ export function SampleOverview() {
     const copy = useIntlayer("dashboard-insights-overview");
     const fmt = useInsightsFormat(ledger);
     const year = ledger.today.slice(0, 4);
-    const march = fmt.longMonth(`${year}-03-15`);
     const february = fmt.longMonth(`${year}-02-15`);
     const versus = copy.kpi.versus({ period: february });
-    const top = Math.max(...CATEGORIES.map((category) => category.spent));
+    const total = CATEGORIES.reduce((sum, category) => sum + category.spent, 0);
+    const grocery = copy.sample.categories.groceries.value;
+    const money = (value: number) => <RollingMoney currency={ledger.currency} value={value} />;
     return (
         <>
             <InsightsBar>
                 <Badge dot variant="warning">
                     {copy.sample.badge}
                 </Badge>
-                <span className={`${FIGURE} text-app-label ml-1 font-medium`}>{march}</span>
             </InsightsBar>
             <Tray className="mt-4 min-h-18 flex-row items-center gap-3 py-3 pr-4 pl-5">
                 <div className="min-w-0 flex-1">
@@ -86,7 +98,7 @@ export function SampleOverview() {
                                 </>
                             ),
                             label: copy.kpi.spent,
-                            value: fmt.amount(SPENT),
+                            value: money(SPENT),
                         },
                         {
                             foot: (
@@ -96,71 +108,106 @@ export function SampleOverview() {
                                 </>
                             ),
                             label: copy.kpi.income,
-                            value: fmt.amount(INCOME),
+                            value: money(INCOME),
                         },
                         {
                             foot: (
                                 <>
-                                    <Flat>{`${Math.round(((INCOME - SPENT) / INCOME) * 100)}%`}</Flat>
+                                    <Flat>{`${Math.round((KEPT / INCOME) * 100)}%`}</Flat>
                                     <Note>{copy.kpi.ofIncome}</Note>
                                 </>
                             ),
                             label: copy.kpi.kept,
-                            value: fmt.amount(INCOME - SPENT),
+                            value: money(KEPT),
                         },
                         {
                             foot: <Note>{copy.kpi.days({ count: String(DAYS) })}</Note>,
                             label: copy.kpi.byDay,
-                            value: fmt.amount(SPENT / DAYS),
+                            value: money(SPENT / DAYS),
                         },
                     ]}
                 />
             </div>
-            <div className={`${GRID} mt-4 flex-1`}>
-                <PaceCard
-                    aspectRatio={704 / 536}
-                    className="lg:col-span-2"
-                    headline={copy.sample.less({ amount: fmt.whole(BEFORE - SPENT), period: february })}
-                    label={copy.pace.chart.value}
-                    line={copy.sample.gaveBack({ amount: fmt.whole(140), category: copy.sample.categories.shopping })}
-                    names={{ spent: march, usual: february }}
-                    points={samplePoints(year)}
-                    usualShown
+            <div className="border-border bg-card rounded-app-xl mt-5 overflow-hidden border">
+                <SampleRow
+                    chip={fmt.signed(171.52)}
+                    detail={
+                        copy.findings.over.detail({
+                            amount: fmt.amount(171.52),
+                            limit: fmt.whole(600),
+                            spent: fmt.amount(771.52),
+                        }).value
+                    }
+                    rank={1}
+                    title={copy.findings.over.title({ category: grocery, limit: fmt.whole(600) }).value}
+                    tone="bad"
+                    visual={
+                        <Track className="bg-app-strong/40" color="var(--color-destructive)" max={700} value={771.52} />
+                    }
                 />
-                <Card
-                    action={<span className={NOTE}>{versus}</span>}
-                    panelClassName="divide-y-0"
-                    title={copy.where.title}
-                >
-                    {CATEGORIES.map((category) => (
-                        <div className="border-border border-t px-5 py-1.75 first:border-t-0" key={category.id}>
-                            <div className="text-app-label flex items-center font-medium">
-                                <span
-                                    aria-hidden
-                                    className="mr-2.25 size-2 rounded-xs"
-                                    style={{ background: category.color }}
+                <div className="border-border border-t">
+                    <SampleRow
+                        chip={fmt.signed(186.77)}
+                        detail={
+                            copy.findings.biggest.detail({
+                                amount: fmt.amount(186.77),
+                                category: grocery,
+                                date: fmt.date(`${year}-03-28`),
+                            }).value
+                        }
+                        rank={2}
+                        title={copy.findings.biggest.title({ name: "Costco" }).value}
+                        tone="flat"
+                        visual={
+                            <svg aria-hidden className="h-7 w-24" preserveAspectRatio="none" viewBox="0 0 96 28">
+                                <polyline
+                                    fill="none"
+                                    points="0,22 16,18 32,20 48,12 64,15 80,6 96,9"
+                                    stroke="var(--color-app-muted)"
+                                    strokeWidth={1.6}
                                 />
-                                {copy.sample.categories[category.id]}
-                                <span className={`${FIGURE} ml-auto font-normal`}>{fmt.whole(category.spent)}</span>
-                                <span
-                                    className={`${FIGURE} text-app-caption ml-2.5 w-12 text-right font-normal ${category.delta === 0 ? "text-muted-foreground" : "text-app-income"}`}
-                                >
-                                    {category.delta === 0 ? "0" : fmt.signedWhole(category.delta)}
-                                </span>
-                            </div>
+                            </svg>
+                        }
+                    />
+                </div>
+                <div className="border-border border-t">
+                    <SampleRow
+                        chip={fmt.signed(KEPT)}
+                        detail={
+                            copy.findings.kept.detail({ amount: fmt.amount(KEPT), income: fmt.amount(INCOME) }).value
+                        }
+                        rank={3}
+                        title={copy.findings.kept.title({ percent: String(Math.round((KEPT / INCOME) * 100)) }).value}
+                        tone="good"
+                        visual={
+                            <Track
+                                className="bg-app-strong/40"
+                                color="var(--color-app-income)"
+                                max={INCOME}
+                                value={KEPT}
+                            />
+                        }
+                    />
+                </div>
+            </div>
+            <div className="mt-5">
+                <div className="mb-2 flex items-center gap-3">
+                    <h2 className="text-app-title font-semibold">{copy.where.title}</h2>
+                    <span className={`${FIGURE} text-app-label ml-auto`}>{fmt.amount(total)}</span>
+                </div>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+                    {CATEGORIES.map((category) => (
+                        <div className="text-app-label flex min-w-0 items-center gap-2" key={category.id}>
                             <span
                                 aria-hidden
-                                className="mt-1.75 block h-1.5 overflow-hidden rounded-full"
-                                style={{ background: `color-mix(in oklab, ${category.color} 18%, transparent)` }}
-                            >
-                                <span
-                                    className="block h-full rounded-full"
-                                    style={{ background: category.color, width: `${(category.spent / top) * 100}%` }}
-                                />
-                            </span>
+                                className="size-2.5 shrink-0 rounded-xs"
+                                style={{ background: category.color }}
+                            />
+                            <span className="min-w-0 truncate">{copy.sample.categories[category.id]}</span>
+                            <span className={`${FIGURE} ml-auto whitespace-nowrap`}>{fmt.amount(category.spent)}</span>
                         </div>
                     ))}
-                </Card>
+                </div>
             </div>
         </>
     );

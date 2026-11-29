@@ -2,7 +2,7 @@ import { monthlyChargeCount } from "@outlayr/money/subscription-cost";
 
 import { round, rowsBetween, rowsOf, total } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, Scope } from "../../../../lib/dashboard-series-ledger";
-import { daysFrom, periodKeyIn, periodKindOf, periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
+import { daysFrom, periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
 import type { Overview } from "../../../ledger/overview";
@@ -139,24 +139,4 @@ export function axisOf(max: number) {
     const rows = Math.max(Math.ceil(max / step), 1);
     const half = step / 2;
     return { roomy: Math.ceil((max * HEADROOM) / half) * half, rows, step, top: rows * step };
-}
-
-export interface HistorySlot {
-    entries: number;
-    span: Period;
-    started: boolean;
-}
-
-/** The first spans of a ledger, the ones a usual needs before it can say anything. */
-export function historySlots(ledger: Ledger, scope: Scope, span: Period): HistorySlot[] {
-    const first = ledger.rows.reduce((day, row) => (row.day < day ? row.day : day), ledger.today);
-    const firstKey = periodKeyIn(periodKindOf(span.key) ?? "month", first, ledger);
-    return Array.from({ length: MIN_PRIOR_PERIODS }, (_, index) => {
-        const each = periodOf(shiftPeriodKey(firstKey, index), ledger.firstDayOfMonth);
-        return {
-            entries: rowsBetween(ledger, scope, each.from, each.to, false).length,
-            span: each,
-            started: each.from <= ledger.today,
-        };
-    });
 }
