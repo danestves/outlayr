@@ -1770,6 +1770,53 @@ describe("bank access", () => {
     });
 });
 
+describe("lapsed bank sweep", () => {
+    const sweepWith = async (revenuecat: Response) => {
+        configureStripe();
+        vi.stubEnv("REVENUECAT_SECRET_KEY", "sk_revenuecat_test");
+        vi.stubEnv("BANKING_ENTITLEMENT", "true");
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            const url = typeof input === "string" ? input : input.toString();
+            return url.startsWith("https://api.revenuecat.com/")
+                ? revenuecat.clone()
+                : Response.json({ error: { message: "No such account" } }, { status: 404 });
+        });
+        vi.stubGlobal("fetch", fetchMock);
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        const id = await insertBank(t, identity.userId);
+        await t.action(internal.banking.sweep, { cursor: null });
+        return t.run((ctx) => ctx.db.get(id));
+    };
+
+    it("keeps a link when RevenueCat does not answer, since the mirror may predate banking", async () => {
+        await expect(sweepWith(new Response(null, { status: 503 }))).resolves.not.toBeNull();
+    });
+
+    it("keeps a link RevenueCat now says includes bank sync", async () => {
+        const subscriber = {
+            entitlements: {
+                banking: {
+                    expires_date: null,
+                    product_identifier: "price_legacy",
+                    purchase_date: "2026-01-01T00:00:00Z",
+                },
+                pro: { expires_date: null, product_identifier: "price_legacy", purchase_date: "2026-01-01T00:00:00Z" },
+            },
+        };
+        await expect(sweepWith(Response.json({ subscriber }))).resolves.not.toBeNull();
+    });
+
+    it("cuts a link once RevenueCat confirms Pro without bank sync", async () => {
+        const subscriber = {
+            entitlements: {
+                pro: { expires_date: null, product_identifier: "price_v2", purchase_date: "2026-01-01T00:00:00Z" },
+            },
+        };
+        await expect(sweepWith(Response.json({ subscriber }))).resolves.toBeNull();
+    });
+});
+
 describe("bank institutions", () => {
     const failingStripe = () => {
         const original = bankingProviders.stripe;

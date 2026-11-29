@@ -47,7 +47,12 @@ export default GroupSpec.make()
                 Schema.NullOr(
                     Schema.Struct({
                         addOn: Schema.NullOr(
-                            Schema.Struct({ expiresAtMs: Schema.NullOr(Schema.Number), price: Price, state: ProState })
+                            Schema.Struct({
+                                expiresAtMs: Schema.NullOr(Schema.Number),
+                                price: Price,
+                                state: ProState,
+                                store: Schema.NullOr(Schema.String),
+                            })
                         ),
                         expiresAtMs: Schema.NullOr(Schema.Number),
                         payments: Schema.Array(

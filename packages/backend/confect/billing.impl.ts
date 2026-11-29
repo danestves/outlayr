@@ -95,7 +95,7 @@ const addOnOf = Effect.fn("Billing.addOnOf")(function* addOnOf(banking: ProTerm,
         return null;
     }
     const { price } = yield* priced(banking);
-    return { expiresAtMs: banking.expiresAtMs, price, state: banking.state };
+    return { expiresAtMs: banking.expiresAtMs, price, state: banking.state, store: banking.store };
 });
 
 const createCheckout = FunctionImpl.make(
@@ -241,7 +241,10 @@ const plan = FunctionImpl.make(
                 return yield* unbilledPlan(user.id);
             }
             const nowMs = yield* Clock.currentTimeMillis;
-            const isStripe = proTermOf(stored, nowMs).store === "stripe";
+            // A store's lifetime Pro can carry a Stripe add-on, whose payments and portal live in Stripe.
+            const isStripe = [proTermOf(stored, nowMs), proTermOf(stored, nowMs, "banking")].some(
+                ({ store }) => store === "stripe"
+            );
             const customerId = isStripe ? yield* findCustomer(user.id) : null;
             if (customerId !== null && (yield* withinLimit(user.id))) {
                 for (const sessionId of yield* paidSessionIds(customerId)) {

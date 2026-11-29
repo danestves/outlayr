@@ -40,6 +40,7 @@ import { PURGE_BATCH } from "./lib/account";
 import { requireUserId } from "./lib/auth";
 import { authComponent } from "./lib/betterAuth";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
+import { revenueCatSecretKey } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
 import { outboundHttp } from "./lib/http";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
@@ -1620,6 +1621,26 @@ const refreshAccount = FunctionImpl.make(
     )
 );
 
+const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
+
+// False when RevenueCat is set up but did not answer, so the mirror may predate `banking`.
+const refreshMirror = Effect.fn("Banking.refreshMirror")(function* refreshMirror(userId: string) {
+    if (Option.isNone(yield* revenueCatSecretKey)) {
+        return true;
+    }
+    const subscriber = yield* storeSubscriber(userId);
+    if (subscriber === null) {
+        yield* Console.error(`[banking] ${userId} was not re-mirrored`);
+        return false;
+    }
+    const { runMutation } = yield* MutationRunner;
+    yield* runMutation(refs.internal.revenuecat.mirrorSubscriber, {
+        appUserId: userId,
+        subscriber: encodeSubscriber(subscriber),
+    });
+    return true;
+});
+
 const lapsed = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -1662,12 +1683,18 @@ const sweep = FunctionImpl.make(
                 yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.sweep, { cursor: next });
             }
             const configured = yield* configuredClients();
+            const refreshed = new Map<string, boolean>();
             for (const id of ids) {
                 const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
                 if (target === null) {
                     continue;
                 }
-                // A renewal between lapsed and sweep must not cost the user a link.
+                // A renewal between lapsed and sweep, or a mirror that predates `banking`, must not cost a link.
+                const fresh = refreshed.get(target.userId) ?? (yield* refreshMirror(target.userId));
+                refreshed.set(target.userId, fresh);
+                if (!fresh) {
+                    continue;
+                }
                 if ((yield* runQuery(refs.internal.banking.accessFor, { userId: target.userId })) === "allowed") {
                     continue;
                 }
@@ -1710,17 +1737,14 @@ const linkedUsers = FunctionImpl.make(
     }, Effect.orDie)
 );
 
-const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
-
-// Run once RevenueCat grants `banking` and before BANKING_ENTITLEMENT is set:
-// only a fresh read teaches the mirror about the new entitlement.
+// Run once RevenueCat grants `banking`, before BANKING_ENTITLEMENT is set, so bank access is right in the app
+// from the flip. The sweep reads RevenueCat again itself before it cuts any link.
 const remirrorLinked = FunctionImpl.make(
     databaseSchema,
     spec,
     "remirrorLinked",
     Effect.fn("Banking.remirrorLinked")(
         function* remirrorLinked({ cursor }) {
-            const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const { cursor: next, userIds } = yield* runQuery(refs.internal.banking.linkedUsers, { cursor });
             if (next !== null) {
@@ -1729,15 +1753,7 @@ const remirrorLinked = FunctionImpl.make(
                 });
             }
             for (const userId of userIds) {
-                const subscriber = yield* storeSubscriber(userId);
-                if (subscriber === null) {
-                    yield* Console.error(`[banking] ${userId} was not re-mirrored`);
-                    continue;
-                }
-                yield* runMutation(refs.internal.revenuecat.mirrorSubscriber, {
-                    appUserId: userId,
-                    subscriber: encodeSubscriber(subscriber),
-                });
+                yield* refreshMirror(userId);
             }
             return null;
         },
