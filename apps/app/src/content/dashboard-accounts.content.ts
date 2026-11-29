@@ -899,6 +899,82 @@ const dashboardAccounts = {
                 ja: "ローン",
                 ko: "대출",
             }),
+            bankLess: insert(
+                t({
+                    en: "{{amount}} less",
+                    de: "{{amount}} weniger",
+                    es: "{{amount}} menos",
+                    fr: "{{amount}} de moins",
+                    pt: "{{amount}} a menos",
+                    it: "{{amount}} in meno",
+                    nl: "{{amount}} minder",
+                    ja: "{{amount}}少ない",
+                    ko: "{{amount}} 더 적음",
+                })
+            ),
+            bankLessOwed: insert(
+                t({
+                    en: "{{amount}} less owed",
+                    de: "{{amount}} weniger offen",
+                    es: "{{amount}} menos por pagar",
+                    fr: "{{amount}} de moins dû",
+                    pt: "{{amount}} a menos devido",
+                    it: "{{amount}} in meno da pagare",
+                    nl: "{{amount}} minder verschuldigd",
+                    ja: "{{amount}}少なく支払う必要あり",
+                    ko: "{{amount}} 덜 갚아야 함",
+                })
+            ),
+            bankMore: insert(
+                t({
+                    en: "{{amount}} more",
+                    de: "{{amount}} mehr",
+                    es: "{{amount}} más",
+                    fr: "{{amount}} de plus",
+                    pt: "{{amount}} a mais",
+                    it: "{{amount}} in più",
+                    nl: "{{amount}} meer",
+                    ja: "{{amount}}多い",
+                    ko: "{{amount}} 더 많음",
+                })
+            ),
+            bankMoreOwed: insert(
+                t({
+                    en: "{{amount}} more owed",
+                    de: "{{amount}} mehr offen",
+                    es: "{{amount}} más por pagar",
+                    fr: "{{amount}} de plus dû",
+                    pt: "{{amount}} a mais devido",
+                    it: "{{amount}} in più da pagare",
+                    nl: "{{amount}} meer verschuldigd",
+                    ja: "{{amount}}多く支払う必要あり",
+                    ko: "{{amount}} 더 갚아야 함",
+                })
+            ),
+            bankSays: insert(
+                t({
+                    en: "{{bank}} says · {{when}}",
+                    de: "{{bank}} meldet · {{when}}",
+                    es: "{{bank}} dice · {{when}}",
+                    fr: "{{bank}} indique · {{when}}",
+                    pt: "{{bank}} informa · {{when}}",
+                    it: "{{bank}} dice · {{when}}",
+                    nl: "{{bank}} meldt · {{when}}",
+                    ja: "{{bank}}の表示 · {{when}}",
+                    ko: "{{bank}} 표시 · {{when}}",
+                })
+            ),
+            match: t({
+                en: "Match",
+                de: "Abgleichen",
+                es: "Igualar",
+                fr: "Aligner",
+                pt: "Igualar",
+                it: "Allinea",
+                nl: "Afstemmen",
+                ja: "一致させる",
+                ko: "일치시키기",
+            }),
             matchedAt: insert(
                 t({
                     en: "Matched your bank at {{time}}",
@@ -911,6 +987,19 @@ const dashboardAccounts = {
                     nl: "Kwam om {{time}} overeen met je bank",
                     ja: "{{time}}に銀行と一致",
                     ko: "{{time}}에 은행과 일치함",
+                })
+            ),
+            matchedBank: insert(
+                t({
+                    en: "Matched {{bank}}",
+                    de: "Mit {{bank}} abgeglichen",
+                    es: "Igualado con {{bank}}",
+                    fr: "Aligné sur {{bank}}",
+                    pt: "Igualado com {{bank}}",
+                    it: "Allineato a {{bank}}",
+                    nl: "Afgestemd op {{bank}}",
+                    ja: "{{bank}}に合わせました",
+                    ko: "{{bank}}에 맞춤",
                 })
             ),
             matchedOn: insert(

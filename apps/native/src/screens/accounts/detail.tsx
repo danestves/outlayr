@@ -26,11 +26,13 @@ import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
 import { formatSignedAmount } from "@/domain/account-display";
+import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
 import { formatAmount } from "@/domain/money";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
+import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
@@ -160,6 +162,19 @@ function DetailBody({
     const moveRows = useOutsideMoveRows(db, account, t("debts.field.outside"));
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
+    const bankOverview = useBankOverview();
+    const linkedBank = linkedBankForAccount(
+        bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
+        account.id
+    );
+    const bankGap =
+        linkedBank === null
+            ? null
+            : bankBalanceGap({ bank: linkedBank.balance, computed: balance.total, currency: account.currency });
+    const bankSays =
+        linkedBank?.balance != null && bankGap !== null
+            ? { asOf: linkedBank.balance.asOf, institution: linkedBank.institution }
+            : null;
     const rows = mergeByRecency(
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
         liveMoves
@@ -246,6 +261,8 @@ function DetailBody({
                             <View className="w-full pt-3">
                                 <CheckBalanceCard
                                     account={account}
+                                    bank={bankSays}
+                                    gap={bankGap}
                                     nowMs={nowMs}
                                     onCheck={() => checkSheetRef.current?.present()}
                                 />
