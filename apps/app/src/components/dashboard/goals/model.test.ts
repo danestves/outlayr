@@ -6,8 +6,10 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
 import { accountRows } from "../accounts/model";
 import {
+    addedByMonth,
     contributions,
     editedGoal,
+    goalsSummary,
     goalViews,
     monthlyAdded,
     monthsLate,
@@ -157,6 +159,22 @@ describe("monthly added", () => {
     });
 });
 
+describe("added by month", () => {
+    it("counts one account's deposits once across its goals, from its earliest goal", () => {
+        const shared = views(
+            [
+                goal("early", { dateCreated: Date.parse("2026-01-01T12:00:00Z") }),
+                goal("late", { dateCreated: Date.parse("2026-03-01T12:00:00Z") }),
+            ],
+            [deposit("jan", "2026-01-15T12:00:00Z", 500), deposit("mar", "2026-03-15T12:00:00Z", 300)]
+        );
+        const { months } = addedByMonth(shared.ledger, shared.views);
+        expect(months.find((month) => month.month === "2026-01")?.added).toBe(500);
+        expect(months.find((month) => month.month === "2026-03")?.added).toBe(300);
+        expect(months.reduce((sum, month) => sum + month.added, 0)).toBe(800);
+    });
+});
+
 const booked = views(
     [goal("trip", { targetAmount: 12_000, targetAmountUsd: 12_000, targetDate: Date.parse("2027-11-01T12:00:00Z") })],
     [
@@ -205,6 +223,38 @@ describe("projection", () => {
         expect(view && projectedFinish(fresh.ledger, view)).toBeNull();
         const plan = view && pacePlan(fresh.ledger, view);
         expect(plan?.scenarios[0]).toMatchObject({ finishDay: null, kind: "current" });
+    });
+
+    it("does not project from the few days of an opening month", () => {
+        const partial = views(
+            [
+                goal("late-start", {
+                    dateCreated: Date.parse("2026-10-31T12:00:00Z"),
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 5000,
+                    targetAmountUsd: 5000,
+                    targetDate: Date.parse("2027-06-30T12:00:00Z"),
+                }),
+            ],
+            [deposit("first", "2026-10-31T18:00:00Z", 500)],
+            { currency: "USD", initialBalance: 0 },
+            Date.parse("2026-11-01T15:00:00Z")
+        );
+        const [view] = partial.views;
+        expect(view && monthlyAdded(partial.ledger, view)[0]).toMatchObject({ added: 500, month: "2026-10" });
+        expect(view && projectedFinish(partial.ledger, view)).toBeNull();
+        expect(view ? pacePlan(partial.ledger, view)?.scenarios[0] : undefined).toMatchObject({ finishDay: null });
+    });
+
+    it("names the next upcoming date, not one already past", () => {
+        const { ledger, views: found } = views([
+            goal("overdue", { targetDate: Date.parse("2026-10-01T12:00:00Z") }),
+            goal("upcoming", { targetDate: Date.parse("2027-03-01T12:00:00Z") }),
+        ]);
+        const summary = goalsSummary(ledger, found);
+        expect(summary.next?.id).toBe("upcoming");
+        expect(summary.upcoming.map(({ view }) => view.id)).toStrictEqual(["upcoming"]);
     });
 
     it("has no projection instead of throwing when the pace would land past the Date range", () => {
@@ -327,6 +377,78 @@ describe("pace plan", () => {
         const plan = view ? pacePlan(summer.ledger, view) : null;
         expect(plan?.needed).toBe(100);
         expect(plan?.scenarios[1]?.finishDay).toBe("2026-08-01");
+    });
+
+    it("needs the same calendar-month amount in the summary as in the panel", () => {
+        const summer = views(
+            [
+                goal("trip", {
+                    targetAmount: 1100,
+                    targetAmountUsd: 1100,
+                    targetDate: Date.parse("2026-08-31T12:00:00Z"),
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 1000 },
+            Date.parse("2026-07-01T15:00:00Z")
+        );
+        const [view] = summer.views;
+        expect(view?.progress.pace?.perMonth).toBe(50);
+        expect(goalsSummary(summer.ledger, summer.views).monthly).toBe(100);
+    });
+
+    it("clears a payment that divides exactly instead of rounding up to one more month", () => {
+        const exact = views(
+            [
+                goal("gift", {
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 300.3,
+                    targetAmountUsd: 300.3,
+                    targetDate: Date.parse("2027-02-15T12:00:00Z"),
+                }),
+            ],
+            [],
+            { currency: "USD", initialBalance: 0 }
+        );
+        const [view] = exact.views;
+        const plan = view ? pacePlan(exact.ledger, view) : null;
+        expect(plan?.needed).toBe(100.1);
+        expect(plan?.scenarios[1]).toMatchObject({ finishDay: "2027-02-08", monthsLate: 0 });
+    });
+
+    it("does not repeat an earlier row's finish day with a step", () => {
+        const flush = views(
+            [
+                goal("camp", {
+                    startAmount: 0,
+                    startAmountUsd: 0,
+                    targetAmount: 13_200,
+                    targetAmountUsd: 13_200,
+                    targetDate: Date.parse("2027-02-15T12:00:00Z"),
+                }),
+            ],
+            [
+                "2026-01-01",
+                "2026-02-01",
+                "2026-03-01",
+                "2026-04-01",
+                "2026-05-01",
+                "2026-06-01",
+                "2026-07-01",
+                "2026-08-01",
+                "2026-09-01",
+                "2026-10-01",
+            ].map((day, index) => deposit(`pay-${index}`, `${day}T12:00:00Z`, 1200)),
+            { currency: "USD", initialBalance: 0 }
+        );
+        const [view] = flush.views;
+        const plan = view ? pacePlan(flush.ledger, view) : null;
+        const days = (plan?.scenarios ?? []).map((scenario) => scenario.finishDay);
+        expect(new Set(days).size).toBe(days.length);
+        expect(
+            plan?.scenarios.some((scenario) => scenario.kind === "step" && scenario.finishDay === "2026-12-08")
+        ).toBe(false);
     });
 
     it("has no pace plan without a target date", () => {

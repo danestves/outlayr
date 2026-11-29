@@ -27,6 +27,7 @@ import {
     goalChart,
     monthOf,
     monthlyAdded,
+    neededPerMonth,
     pacePlan,
     projectedFinish,
     standingOf,
@@ -435,17 +436,12 @@ function SummaryBody({
     const covered = kept >= needed;
     const scale = Math.max(kept, needed, 1);
     const segments = active.flatMap((view) => {
-        const perMonth = view.progress.pace?.perMonth ?? 0;
+        const perMonth = neededPerMonth(ledger, view) ?? 0;
         return perMonth > 0
             ? [{ color: view.account.look.color ?? TINT, id: view.id, width: (perMonth / scale) * PERCENT }]
             : [];
     });
-    const upcoming = active
-        .flatMap((view) =>
-            view.targetDay === null || view.targetDay < ledger.today ? [] : [{ day: view.targetDay, view }]
-        )
-        .toSorted((a, b) => a.day.localeCompare(b.day))
-        .slice(0, 4);
+    const upcoming = summary.upcoming.slice(0, 4);
     return (
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-2">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -507,17 +503,18 @@ function SummaryBody({
                 {active.length === 0 ? (
                     <p className="text-muted-foreground text-app-label py-2">{copy.kpi.activeNone}</p>
                 ) : (
-                    active.map((view) => (
-                        <div className="text-app-label flex h-8 items-center gap-2.5 border-t" key={view.id}>
-                            <Dot color={view.account.look.color ?? TINT} />
-                            <span className="min-w-0 flex-1 truncate">{view.name}</span>
-                            <span className="dash-figure text-app-label flex-none">
-                                {view.progress.pace === null
-                                    ? copy.panel.none
-                                    : format(view.progress.pace.perMonth, ledger.currency)}
-                            </span>
-                        </div>
-                    ))
+                    active.map((view) => {
+                        const monthly = neededPerMonth(ledger, view);
+                        return (
+                            <div className="text-app-label flex h-8 items-center gap-2.5 border-t" key={view.id}>
+                                <Dot color={view.account.look.color ?? TINT} />
+                                <span className="min-w-0 flex-1 truncate">{view.name}</span>
+                                <span className="dash-figure text-app-label flex-none">
+                                    {monthly === null ? copy.panel.none : format(monthly, ledger.currency)}
+                                </span>
+                            </div>
+                        );
+                    })
                 )}
             </Section>
             <Section title={copy.panel.nextDates}>
@@ -586,6 +583,7 @@ export function GoalPanel({
     last,
     onClose,
     onStep,
+    openerOf,
     position,
     row,
     step,
@@ -596,6 +594,8 @@ export function GoalPanel({
     last: LastMonth;
     onClose: () => void;
     onStep: ((by: 1 | -1) => void) | null;
+    /** The row that opened the panel, or the list itself, for the sheet to hand focus back to. */
+    openerOf: (id: string) => HTMLElement | null;
     position: ReactNode;
     row: GoalView | null;
     step?: "next" | "prev";
@@ -653,6 +653,7 @@ export function GoalPanel({
         >
             <SheetContent
                 className={wide ? "sm:w-[min(24rem,calc(100vw-2*var(--sheet-gap)))]" : undefined}
+                finalFocus={() => openerOf(shown.id)}
                 showClose={false}
                 showGrabber={false}
                 size={wide ? "auto" : "full"}

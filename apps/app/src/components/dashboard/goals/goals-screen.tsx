@@ -35,6 +35,13 @@ const CHART_HEIGHT = 112;
 
 const ROW = "group relative hover:bg-app-hover aria-selected:bg-app-tint/10";
 
+/** Back to the row that opened the panel, or the list itself when a direct link has no row to start from. */
+function openerOf(id: string | null) {
+    const target =
+        id === null ? null : document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(id)}"]`);
+    return target ?? document.querySelector<HTMLElement>("[data-goals-list]");
+}
+
 // A pseudo-element on a table row lays out as an extra cell in Chrome, so the edge lives on the first cell.
 const FIRST =
     "max-w-60 group-aria-selected:shadow-[inset_2px_0_0_var(--color-app-tint)] rtl:group-aria-selected:shadow-[inset_-2px_0_0_var(--color-app-tint)]";
@@ -210,8 +217,12 @@ function ReachedGroup({
     const { ledger } = useDashboard();
     const format = useGoalMoney();
     const names = reached.map((view) => view.name).join(", ");
+    // A shared account counts once, as the active footer does.
     const total = reached.every((view) => view.savedCurrency === ledger.currency)
-        ? reached.reduce((sum, view) => sum + view.saved, 0)
+        ? [...new Map(reached.map((view) => [view.account.id, view.saved])).values()].reduce(
+              (sum, value) => sum + value,
+              0
+          )
         : null;
     return (
         <Table.Row aria-selected={selected} className="bg-muted/40 hover:bg-muted/40">
@@ -293,28 +304,33 @@ function GoalRow({
             <Table.Cell className="w-40">
                 {reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}
             </Table.Cell>
-            <Table.Cell className="w-28 text-end">
-                <span className="flex items-center justify-end gap-2">
-                    <span className="text-muted-foreground text-app-caption whitespace-nowrap">
-                        {view.targetDay ? monthYear(view.targetDay) : copy.panel.noDate}
-                    </span>
-                    {projection === null ? null : (
-                        <>
-                            <i
-                                aria-hidden
-                                className={`block size-1.5 rotate-45 rounded-xs ${projection.lateMonths > 0 ? "bg-app-spend" : "bg-muted-foreground"}`}
-                            />
-                            <span className="sr-only">
-                                {copy.chart.projected({ month: monthYear(projection.day) })}
-                            </span>
-                        </>
-                    )}
+            <Table.Cell className="w-32 text-end">
+                <span className="text-muted-foreground text-app-caption block whitespace-nowrap">
+                    {view.targetDay ? monthYear(view.targetDay) : copy.panel.noDate}
                 </span>
-                {projection !== null && projection.lateMonths > 0 ? (
-                    <small className="text-app-spend text-app-caption block whitespace-nowrap">
-                        {copy.panel.lateMonths({ count: projection.lateMonths })}
-                    </small>
-                ) : null}
+                {projection === null ? null : (
+                    <span className="text-app-micro mt-0.5 flex items-center justify-end gap-1 whitespace-nowrap">
+                        <i
+                            aria-hidden
+                            className={`block size-1.5 rotate-45 rounded-xs ${projection.lateMonths > 0 ? "bg-app-spend" : "bg-muted-foreground"}`}
+                        />
+                        <span
+                            aria-hidden
+                            className={projection.lateMonths > 0 ? "text-app-spend" : "text-muted-foreground"}
+                        >
+                            {monthYear(projection.day)}
+                        </span>
+                        {projection.lateMonths > 0 ? (
+                            <span aria-hidden className="text-app-spend">
+                                {copy.panel.lateShort({ count: projection.lateMonths })}
+                            </span>
+                        ) : null}
+                        <span className="sr-only">{copy.chart.projected({ month: monthYear(projection.day) })}</span>
+                        {projection.lateMonths > 0 ? (
+                            <span className="sr-only">{copy.panel.lateMonths({ count: projection.lateMonths })}</span>
+                        ) : null}
+                    </span>
+                )}
             </Table.Cell>
         </Table.Row>
     );
@@ -361,7 +377,7 @@ function GoalsTable({
         <Frame className="mt-4 mb-5 min-w-0 flex-1">
             <Frame.Panel className="flex-1 p-0">
                 <div
-                    className="@container flex min-w-0 flex-col [&_table]:table-fixed [&_th:nth-child(2)]:w-44 @min-[50rem]:[&_th:nth-child(2)]:w-52 [&_th:nth-child(3)]:w-32 [&_th:nth-child(4)]:w-40 [&_th:nth-child(5)]:w-28 @max-[43rem]:[&_tr>*:nth-child(2)]:hidden"
+                    className="@container flex min-w-0 flex-col [&_table]:table-fixed [&_th:nth-child(2)]:w-44 @min-[50rem]:[&_th:nth-child(2)]:w-52 [&_th:nth-child(3)]:w-32 [&_th:nth-child(4)]:w-40 [&_th:nth-child(5)]:w-32 @max-[43rem]:[&_tr>*:nth-child(2)]:hidden"
                     data-goals-list
                     tabIndex={-1}
                     {...rowsEnter}
@@ -488,15 +504,15 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
         setSearch({ goal: next.id }, { replace: true });
     };
     const closePanel = () => {
-        const id = selected?.id ?? null;
         if (selected?.progress.reached) {
             setExpanded(true);
         }
         setStep(undefined);
         setSearch({ goal: null });
-        const target =
-            id === null ? null : document.querySelector<HTMLElement>(`[data-recurring-opener="${CSS.escape(id)}"]`);
-        (target ?? document.querySelector<HTMLElement>("[data-goals-list]"))?.focus();
+        // The sheet holds the page inert until it unmounts, so it returns focus itself; the dock is already clear.
+        if (docked) {
+            openerOf(selected?.id ?? null)?.focus();
+        }
     };
     const position = index === -1 ? null : copy.panel.position({ at: String(index + 1), total: String(rows.length) });
     return (
@@ -535,6 +551,7 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
                     last={last}
                     onClose={closePanel}
                     onStep={index !== -1 && rows.length > 1 ? stepPanel : null}
+                    openerOf={openerOf}
                     position={position}
                     row={selected}
                     step={step !== undefined && step.id === selected?.id ? step.dir : undefined}

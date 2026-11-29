@@ -1629,6 +1629,19 @@ const dashboardGoals = {
                     ko: "{{count}}개월 지연",
                 })
             ),
+            lateShort: insert(
+                t({
+                    en: "+{{count}} mo",
+                    de: "+{{count}} Mon.",
+                    es: "+{{count}} mes",
+                    fr: "+{{count}} mois",
+                    pt: "+{{count}} mês",
+                    it: "+{{count}} mesi",
+                    nl: "+{{count}} mnd",
+                    ja: "+{{count}}か月",
+                    ko: "+{{count}}개월",
+                })
+            ),
             needed: t({
                 en: "Needed",
                 de: "Nötig",
