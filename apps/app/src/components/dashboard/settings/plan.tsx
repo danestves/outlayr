@@ -84,11 +84,12 @@ function useFormat() {
     };
 }
 
-function usePortal(flow?: "upgrade") {
+function usePortal(upgrade?: { country: string | null }) {
     const toast = useToast();
     const { failed } = useIntlayer("plan");
     return useMutation({
-        mutationFn: () => convexClient().action(api.billing.openPortal, flow ? { flow } : {}),
+        mutationFn: () =>
+            convexClient().action(api.billing.openPortal, upgrade ? { country: upgrade.country, flow: "upgrade" } : {}),
         onError: () => toast.add({ title: failed.value, type: "destructive" }),
         onSuccess: (url) => {
             if (url) {
@@ -623,7 +624,7 @@ function BankSync({ plan }: { plan: Held }) {
     const lifetime = plan.state === "lifetime";
     const heldAddOn = plan.addOn !== null && HELD_STATES.has(plan.addOn.state) ? plan.addOn : null;
     const buy = useOfferCheckout();
-    const portal = usePortal("upgrade");
+    const portal = usePortal({ country });
     if (heldAddOn !== null) {
         return <BankSyncAddOn addOn={heldAddOn} />;
     }
