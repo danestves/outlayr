@@ -23,6 +23,7 @@ export const purgeUserBatch = Effect.fn("Account.purgeUserBatch")(function* purg
         "webhookDeliveries",
         "webhookEvents",
         "inboundWrites",
+        "convertedPayments",
         "bankEntries",
         "bankAccounts",
         "merchantRules",

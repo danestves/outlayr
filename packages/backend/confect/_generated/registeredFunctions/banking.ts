@@ -8,6 +8,9 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../..
 
 export default {
 ["overview"]: RegisteredConvexFunction.register({ ...definitions["overview"], handler: forward(definitions["overview"].handler) }),
+["cardPayments"]: RegisteredConvexFunction.register({ ...definitions["cardPayments"], handler: forward(definitions["cardPayments"].handler) }),
+["confirmCardPayment"]: RegisteredConvexFunction.register({ ...definitions["confirmCardPayment"], handler: forward(definitions["confirmCardPayment"].handler) }),
+["dismissCardPayment"]: RegisteredConvexFunction.register({ ...definitions["dismissCardPayment"], handler: forward(definitions["dismissCardPayment"].handler) }),
 ["refreshBalances"]: RegisteredConvexFunction.register({ ...definitions["refreshBalances"], handler: forward(definitions["refreshBalances"].handler) }),
 ["startLink"]: RegisteredConvexFunction.register({ ...definitions["startLink"], handler: forward(definitions["startLink"].handler) }),
 ["finishLink"]: RegisteredConvexFunction.register({ ...definitions["finishLink"], handler: forward(definitions["finishLink"].handler) }),

@@ -19,6 +19,8 @@ const gap = (overrides: Partial<Parameters<typeof bankBalanceGap>[0]> = {}) =>
         syncedThrough: 0,
         total: -1000,
         transactionsAsOf: 1000,
+        transferLegs: [],
+        transferLegsComplete: true,
         ...overrides,
     });
 
@@ -126,6 +128,71 @@ describe("the gap between the bank's balance and Outlayr's", () => {
             difference: 30_000,
         });
         expect(gap({ bank: yen, currency: "JPY", total: 150_000.4 })).toBeNull();
+    });
+
+    it("places a transfer leg at the bank's own date while the row still carries the converted date", () => {
+        const transfer = { convertedDate: 500, foreign: false, localId: "transfer", signed: -240.15 };
+        // The bank posted the leg after the snapshot, so the row stays out of the ledger's snapshot figure.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...transfer, date: 500 }],
+                total: -1240.15,
+                transferLegs: [{ convertedDate: 500, date: 2000, transferId: "transfer" }],
+            })
+        ).toBeNull();
+        // The reverse: the ledger dated the row after the snapshot, but the bank posted it before.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...transfer, date: 2000 }],
+                total: -1240.15,
+                transferLegs: [{ convertedDate: 2000, date: 500, transferId: "transfer" }],
+            })
+        ).toStrictEqual({ bankAmount: -1000, difference: 240.15 });
+    });
+
+    it("is nothing when the leg list may be missing one", () => {
+        expect(gap({ transferLegsComplete: false })).toBeNull();
+        expect(gap({ transferLegsComplete: true })).not.toBeNull();
+    });
+
+    it("refuses a moved transfer whose dates disagree about the snapshot", () => {
+        const moved = { convertedDate: 400, foreign: false, localId: "transfer", signed: -240.15 };
+        // The bank posted the leg before the snapshot but the transfer now sits after it: neither date can place it.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...moved, date: 2000 }],
+                total: -1240.15,
+                transferLegs: [{ convertedDate: 400, date: 500, transferId: "transfer" }],
+            })
+        ).toBeNull();
+        // Moved, but both dates stay on the same side, so the row's own date is the safe placement.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...moved, date: 2000 }],
+                total: -1000,
+                transferLegs: [{ convertedDate: 400, date: 1500, transferId: "transfer" }],
+            })
+        ).toStrictEqual({ bankAmount: -1000, difference: -240.15 });
+    });
+
+    it("reads a leg posted eight days before the snapshot once the transfer moved after it", () => {
+        const day = 86_400_000;
+        const asOf = 10 * day;
+        const moved = { convertedDate: 2 * day, foreign: false, localId: "transfer", signed: -240.15 };
+        // The old overview dropped legs older than a week, so this row looked unmoved and reported a false gap.
+        expect(
+            gap({
+                bank: usd(-100_000, { asOf }),
+                rows: [{ ...moved, date: asOf + day }],
+                total: -1240.15,
+                transactionsAsOf: asOf,
+                transferLegs: [{ convertedDate: 2 * day, date: asOf - 8 * day, transferId: "transfer" }],
+            })
+        ).toBeNull();
     });
 });
 

@@ -16,6 +16,7 @@ import budgetPlans from "./tables/budgetPlans";
 import budgets from "./tables/budgets";
 import captureKeys from "./tables/captureKeys";
 import categories from "./tables/categories";
+import convertedPayments from "./tables/convertedPayments";
 import enrichmentJobs from "./tables/enrichmentJobs";
 import exchangeRates from "./tables/exchangeRates";
 import groundedSpend from "./tables/groundedSpend";
@@ -76,6 +77,7 @@ export default $defineSchema({
   budgets: $Table.tableDefinition(budgets),
   captureKeys: $Table.tableDefinition(captureKeys),
   categories: $Table.tableDefinition(categories),
+  convertedPayments: $Table.tableDefinition(convertedPayments),
   enrichmentJobs: $Table.tableDefinition(enrichmentJobs),
   exchangeRates: $Table.tableDefinition(exchangeRates),
   groundedSpend: $Table.tableDefinition(groundedSpend),

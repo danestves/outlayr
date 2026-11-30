@@ -8,7 +8,7 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Docs } from "./_generated/docs";
+import type { Docs, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
@@ -80,6 +80,39 @@ function createdByFor(
 }
 
 const isMoneyRow = (row: PushRow): row is Extract<PushRow, { table: MoneyTable }> => moneyTables.has(row.table);
+
+// A conversion is recorded in its own backend table, so the bank entry that named the pair can be deleted by a
+// disconnect and the server still knows which ledger rows it owns. A transfer's fee also carries a transferId but
+// has no row here, so a backup restore must be allowed to lift it.
+const convertedTransfer = Effect.fn("Sync.convertedTransfer")(function* convertedTransfer(
+    userId: string,
+    localId: string
+) {
+    const record = yield* (yield* DatabaseReader)
+        .table("convertedPayments")
+        .get("by_userId_and_localId", userId, localId)
+        .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+    return record?.transferId ?? null;
+});
+
+// The stored tombstone is the authority: the payload is never applied, and its era is lifted past the payload's so a
+// restore or a stale live copy loses on every client. The fresh seq hands the tombstone to the pushing device again.
+const reEmitConvertedTombstone = Effect.fn("Sync.reEmitConvertedTombstone")(function* reEmitConvertedTombstone(
+    stored: TransactionsDoc,
+    transferId: string,
+    incoming: { deletedAt: number | null; restoredAt?: number | null; updatedAt: number },
+    stamp: { now: number; seq: number }
+) {
+    const incomingEra = Math.max(incoming.deletedAt ?? 0, incoming.restoredAt ?? 0);
+    // Never lower the stored era: a device that already pulled a later one would reject the undo's restore.
+    const storedEra = Math.max(stored.deletedAt ?? 0, stored.restoredAt ?? 0);
+    yield* (yield* DatabaseWriter).table("transactions").patch(stored._id, {
+        deletedAt: Math.max(stamp.now, incomingEra, storedEra),
+        seq: stamp.seq,
+        transferId,
+        updatedAt: Math.max(stored.updatedAt, incoming.updatedAt) + 1,
+    });
+});
 
 const cellInstants = (row: PushRow, existing: SyncedDoc | null) =>
     isMoneyRow(row) ? [row.fields.date, ...(existing && "date" in existing ? [existing.date] : [])] : [];
@@ -251,11 +284,35 @@ const push = FunctionImpl.make(
             const filed = new Map<string, FiledEntry>();
             const movedCells: number[] = [];
             const reEmittedPolicyWinners = new Set<string>();
+            const reEmittedConverted = new Map<string, number>();
 
             // Rows are applied in order: `seq` is handed out one per accepted row, and two rows for the same localId
             // in one batch require the second lookup to observe the first row's upsert.
             for (const pushed of args.rows) {
                 const row = yield* withoutForeignPhoto(accountId, userId, pushed);
+                // Before every other rule: a converted original belongs to the server, so no payload (live, edit or
+                // tombstone) may overwrite or lift it. The stored tombstone is re-emitted once per batch, even when
+                // the payload would have lost, because the pushing device's cursor has to see it again.
+                if (row.table === "transactions") {
+                    const transferId = yield* convertedTransfer(userId, row.localId);
+                    if (transferId !== null) {
+                        const stored = yield* (yield* DatabaseReader)
+                            .table("transactions")
+                            .get("by_user_and_localId", userId, row.localId)
+                            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+                        if (stored !== null) {
+                            // A repeat in the same batch keeps its seq but may still lift the era.
+                            const seq = reEmittedConverted.get(row.localId) ?? nextSeq;
+                            yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq });
+                            if (seq === nextSeq) {
+                                nextSeq += 1;
+                                reEmittedConverted.set(row.localId, seq);
+                            }
+                        }
+                        skipped += 1;
+                        continue;
+                    }
+                }
                 const existing = yield* findExisting(userId, row);
                 const candidate = {
                     deletedAt: row.deletedAt,

@@ -114,8 +114,17 @@ Written for real in `packages/backend/confect/tables/`; the list of record is
 `SYNCED_TABLES` in `packages/backend/confect/lib/syncTables.ts`. Eighteen replicated tables
 (`categories`, `transactions`, `budgets`, `mainBudget`, `budgetPlans`, `savingsGoals`, `tags`,
 `transactionTags`, `transactionPhotos`, `transactionSplits`, `accounts`, `transfers`,
-`installmentPlans`, `installments`, `outsidePayments`, `outsideMoves`, `transactionAttachments`, `appMeta`), one control table (`syncState`), and the pre-existing server-owned
-`exchangeRates` unchanged.
+`installmentPlans`, `installments`, `outsidePayments`, `outsideMoves`,
+`transactionAttachments`, `appMeta`), one control table (`syncState`), and the pre-existing
+server-owned `exchangeRates` unchanged.
+
+One backend-only table sits outside the stream: `convertedPayments` (`userId`, `localId`,
+`transferId`) records each ledger row a confirmed card payment tombstoned and the transfer it
+became. It holds ids and no bank data, so disconnecting a bank leaves it and only account
+deletion removes it. `push` reads it to refuse every payload for a converted original,
+re-emitting the stored tombstone with a fresh `seq` so a stale backup's device pulls it again.
+A transfer's fee also carries a `transferId` but has no row here, so a backup restore still
+lifts it.
 
 Every replicated row carries:
 
@@ -129,10 +138,12 @@ deletedAt  v.union(v.number(), v.null()) // tombstone
 restoredAt v.optional(v.union(v.number(), v.null())) // last restore, see R1 in §4
 ```
 
-Two indexes per table and no more: `by_user_and_seq` (`["userId","seq"]`) is the pull
+Two indexes per table carry the protocol: `by_user_and_seq` (`["userId","seq"]`) is the pull
 cursor; `by_user_and_localId` (`["userId","localId"]`) is the push upsert lookup. Nothing
-else is indexed because nothing else queries these tables — every read the app performs
-runs against the local SQLite replica.
+else is indexed for sync — every read the app performs runs against the local SQLite
+replica. The one exception is a server feature that must find a row by a local reference
+(card payments read splits, tags, attachments, photos and installment plans by
+`transactionId`, and child fees by `feeForId`); those indexes serve that feature only.
 
 ### Where the local schema's assumptions translate, and where they don't
 

@@ -15,6 +15,14 @@ import { Id } from "./_generated/id";
 
 export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
 
+export const BankTransferLeg = Schema.Struct({
+    // The ledger date the transfer was created with, so a leg is placed only while the row still carries it.
+    convertedDate: Schema.Number,
+    // The bank's own date for this leg: posted when it has one, otherwise the transaction date.
+    date: Schema.Number,
+    transferId: Schema.String,
+});
+
 export const BankAccountView = Schema.Struct({
     balance: Schema.NullOr(BankBalance),
     balances: Schema.Boolean,
@@ -34,7 +42,30 @@ export const BankAccountView = Schema.Struct({
     status: BankAccountStatus,
     // When the provider last refreshed the history a pull listed, which may trail the balance snapshot.
     transactionsAsOf: Schema.NullOr(Schema.Number),
+    // Each synthetic transfer leg this bank still reports near the current snapshot, with the bank's date for it.
+    transferLegs: Schema.Array(BankTransferLeg),
+    // False when the leg read hit its cap, so any leg missing from this list must make the comparison refuse.
+    transferLegsComplete: Schema.Boolean,
 });
+
+const CardPaymentSide = Schema.Struct({
+    accountId: Schema.String,
+    amount: Schema.Number,
+    date: Schema.Number,
+    localId: Schema.String,
+});
+
+export const CardPaymentSuggestion = Schema.Struct({
+    currency: Schema.String,
+    inflow: CardPaymentSide,
+    outflow: CardPaymentSide,
+});
+
+export const CardPaymentResult = Schema.Union([
+    Schema.Struct({ kind: Schema.Literal("done") }),
+    // The pair no longer matches what the server suggested: the user edited, paired or dismissed a side.
+    Schema.Struct({ kind: Schema.Literal("changed") }),
+]);
 
 export const BankOverview = Schema.Struct({
     access: BankAccess,
@@ -120,6 +151,36 @@ const SweepPage = { cursor: Schema.NullOr(Schema.String) };
 
 export default GroupSpec.make()
     .addFunction(FunctionSpec.publicQuery({ args: () => ({}), name: "overview", returns: () => BankOverview }))
+    .addFunction(
+        FunctionSpec.publicQuery({
+            // `now` comes from the phone: the 45-day window is a read bound, not server state.
+            args: () => ({ now: Schema.Number }),
+            name: "cardPayments",
+            returns: () => Schema.Array(CardPaymentSuggestion),
+        })
+    )
+    .addFunction(
+        FunctionSpec.publicMutation({
+            // The amounts and dates the sheet showed: a corrected leg must not be converted behind the user's back.
+            args: () => ({
+                inflowAmount: Schema.Number,
+                inflowDate: Schema.Number,
+                inflowId: Schema.String,
+                outflowAmount: Schema.Number,
+                outflowDate: Schema.Number,
+                outflowId: Schema.String,
+            }),
+            name: "confirmCardPayment",
+            returns: () => CardPaymentResult,
+        })
+    )
+    .addFunction(
+        FunctionSpec.publicMutation({
+            args: () => ({ inflowId: Schema.String, outflowId: Schema.String }),
+            name: "dismissCardPayment",
+            returns: () => Schema.Boolean,
+        })
+    )
     .addFunction(
         FunctionSpec.publicMutation({ args: () => ({}), name: "refreshBalances", returns: () => Schema.Number })
     )

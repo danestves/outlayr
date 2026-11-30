@@ -43,6 +43,10 @@ export interface BankBalanceGapInput {
     syncedThrough: number;
     total: number;
     transactionsAsOf: number | null;
+    /** Each synthetic transfer leg the bank reports, with the date the transfer was created with. */
+    transferLegs: readonly { convertedDate: number; date: number; transferId: string }[];
+    /** False when the server may have missed a leg, so a comparison that places legs cannot trust them. */
+    transferLegsComplete: boolean;
 }
 
 /** The bank's figure against the ledger's, both signed the way the account shows them. */
@@ -56,8 +60,10 @@ export function bankBalanceGap({
     syncedThrough,
     total,
     transactionsAsOf,
+    transferLegs,
+    transferLegsComplete,
 }: BankBalanceGapInput): BankBalanceGap | null {
-    if (bank === null || bank.currency !== currency || linkedCount !== 1) {
+    if (bank === null || bank.currency !== currency || linkedCount !== 1 || !transferLegsComplete) {
         return null;
     }
     // Comparing before the filed rows arrive would bake a charge the device has not seen into the difference.
@@ -69,6 +75,7 @@ export function bankBalanceGap({
         return null;
     }
     const pending = new Set(pendingIds);
+    const legOf = new Map(transferLegs.map((leg) => [leg.transferId, leg]));
     let after = 0;
     let pendingAtSnapshot = 0;
     for (const row of rows) {
@@ -76,7 +83,19 @@ export function bankBalanceGap({
         if (row.signed === null) {
             return null;
         }
-        if (row.date > bank.asOf) {
+        // A transfer keeps the ledger's date, while the bank may have posted its leg on another day. That date is
+        // known for the converted date only; a moved transfer is placed by its own date when both agree on the side.
+        const leg = legOf.get(row.localId);
+        let { date } = row;
+        if (leg !== undefined) {
+            const { convertedDate, date: posted } = leg;
+            if (row.date === convertedDate) {
+                date = posted;
+            } else if (row.date > bank.asOf !== posted > bank.asOf) {
+                return null;
+            }
+        }
+        if (date > bank.asOf) {
             // A foreign row is rounded per row, so reconstructing the snapshot from it can disagree by a cent.
             if (row.foreign) {
                 return null;

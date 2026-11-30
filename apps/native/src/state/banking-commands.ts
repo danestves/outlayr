@@ -95,3 +95,36 @@ export const setFilesIntoCommand = createCommand({
         cloudMutation(api.banking.setFilesInto, { accountId, id }),
     label: "banking:setFilesInto",
 });
+
+export const confirmCardPaymentCommand = createCommand({
+    execute: ({
+        inflowAmount,
+        inflowDate,
+        inflowId,
+        outflowAmount,
+        outflowDate,
+        outflowId,
+    }: {
+        inflowAmount: number;
+        inflowDate: number;
+        inflowId: string;
+        outflowAmount: number;
+        outflowDate: number;
+        outflowId: string;
+    }) =>
+        cloudMutation(api.banking.confirmCardPayment, {
+            inflowAmount,
+            inflowDate,
+            inflowId,
+            outflowAmount,
+            outflowDate,
+            outflowId,
+        }),
+    label: "banking:confirmCardPayment",
+});
+
+export const dismissCardPaymentCommand = createCommand({
+    execute: ({ inflowId, outflowId }: { inflowId: string; outflowId: string }) =>
+        cloudMutation(api.banking.dismissCardPayment, { inflowId, outflowId }),
+    label: "banking:dismissCardPayment",
+});

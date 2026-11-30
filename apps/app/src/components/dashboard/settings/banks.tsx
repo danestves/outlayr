@@ -61,6 +61,8 @@ const SAMPLE_GROUP = {
             pulledAt: null,
             status: "active",
             transactionsAsOf: null,
+            transferLegs: [],
+            transferLegsComplete: true,
         },
     ],
     institution: "Bank",
