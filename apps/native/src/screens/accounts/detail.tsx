@@ -31,13 +31,15 @@ import type { Database } from "@/db/client";
 import { formatSignedAmount } from "@/domain/account-display";
 import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
+import { paymentSuggestionFor } from "@/domain/card-payments";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
-import { balanceSignInFor } from "@/domain/linked-banks";
+import { bankEntryShown, balanceSignInFor } from "@/domain/linked-banks";
 import type { LinkedBankAccount } from "@/domain/linked-banks";
 import { formatAmount } from "@/domain/money";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
 import { useBankOverview } from "@/hooks/use-bank-overview";
+import { useCardPayments } from "@/hooks/use-card-payments";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { STRIPE_READY } from "@/lib/stripe-link";
@@ -52,6 +54,8 @@ import { AddCardDetailsLine } from "./components/add-card-details-line";
 import { BankBalanceSheet } from "./components/bank-balance-sheet";
 import { CardDetailsSheet } from "./components/card-details-sheet";
 import { CardLines, hasCardLines } from "./components/card-lines";
+import { CardPaymentCard } from "./components/card-payment-card";
+import { CardPaymentSheet } from "./components/card-payment-sheet";
 import { CheckBalanceCard } from "./components/check-balance-card";
 import { CheckBalanceSheet } from "./components/check-balance-sheet";
 import { CheckMarker } from "./components/check-marker";
@@ -160,6 +164,7 @@ function DetailBody({
     const colors = useColors();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
+    const accounts = useAccounts(db);
     const transactionRows = useAccountTransactions(db, account.id);
     const transferRows = useAccountTransfers(db, account.id);
     const person = isPerson(account);
@@ -169,11 +174,16 @@ function DetailBody({
     const checkSheetRef = useRef<BottomSheetModal>(null);
     const cardDetailsRef = useRef<BottomSheetModal>(null);
     const balanceSheetRef = useRef<BottomSheetModal>(null);
+    const paymentSheetRef = useRef<BottomSheetModal>(null);
     const [balanceSignIn, setBalanceSignIn] = useState<LinkedBankAccount | null>(null);
     const moveRows = useOutsideMoveRows(db, account, t("debts.field.outside"));
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
     const bankOverview = useBankOverview();
+    const cardPayments = useCardPayments(!person && bankEntryShown(bankOverview, STRIPE_READY), nowMs);
+    const payment = paymentSuggestionFor(cardPayments, account.id);
+    const paymentFrom =
+        payment === null ? null : (accounts.find((row) => row.id === payment.outflow.accountId) ?? null);
     const syncedThrough = useMeta(db, "syncCursor");
     const linked = linkedBankForAccount(
         bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
@@ -192,6 +202,7 @@ function DetailBody({
                   syncedThrough,
                   total: balance.total,
                   transactionsAsOf: linked.account.transactionsAsOf,
+                  transferLegs: linked.account.transferLegs,
               });
     const bankSays =
         linked?.account.balance != null && bankGap !== null
@@ -289,6 +300,17 @@ function DetailBody({
                                     nowMs={nowMs}
                                     onCheck={() => checkSheetRef.current?.present()}
                                 />
+                                {payment === null || paymentFrom === null ? null : (
+                                    <View className="pt-2">
+                                        <CardPaymentCard
+                                            amount={payment.inflow.amount}
+                                            currency={payment.currency}
+                                            date={payment.outflow.date}
+                                            from={paymentFrom.name}
+                                            onPress={() => paymentSheetRef.current?.present()}
+                                        />
+                                    </View>
+                                )}
                                 {relink !== null && STRIPE_READY ? (
                                     <Pressable
                                         accessibilityRole="button"
@@ -349,6 +371,13 @@ function DetailBody({
                         account={balanceSignIn}
                         onClose={() => balanceSheetRef.current?.dismiss()}
                         ref={balanceSheetRef}
+                    />
+                    <CardPaymentSheet
+                        from={paymentFrom?.name ?? ""}
+                        onClose={() => paymentSheetRef.current?.dismiss()}
+                        ref={paymentSheetRef}
+                        suggestion={payment}
+                        to={account.name}
                     />
                 </>
             )}

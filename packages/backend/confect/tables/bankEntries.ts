@@ -11,6 +11,8 @@ export default Table.make(() =>
         amount: Schema.Number,
         bankAccountId: Id("bankAccounts"),
         date: Schema.Number,
+        // Set when the user says the two entries are not a payment, so the pair is never suggested again.
+        dismissedAt: Schema.optional(Schema.Number),
         key: Schema.String,
         localId: Schema.String,
         note: Schema.String,
@@ -33,5 +35,6 @@ export default Table.make(() =>
     .index("by_userId", ["userId", "key"])
     .index("by_userId_and_localId", ["userId", "localId"])
     .index("by_bankAccountId", ["bankAccountId"])
+    .index("by_bankAccountId_and_date", ["bankAccountId", "date"])
     .index("by_bankAccountId_and_postedAt", ["bankAccountId", "postedAt"])
     .index("by_bankAccountId_and_status", ["bankAccountId", "status"]);

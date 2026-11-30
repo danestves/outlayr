@@ -19,6 +19,7 @@ const gap = (overrides: Partial<Parameters<typeof bankBalanceGap>[0]> = {}) =>
         syncedThrough: 0,
         total: -1000,
         transactionsAsOf: 1000,
+        transferLegs: [],
         ...overrides,
     });
 
@@ -126,6 +127,28 @@ describe("the gap between the bank's balance and Outlayr's", () => {
             difference: 30_000,
         });
         expect(gap({ bank: yen, currency: "JPY", total: 150_000.4 })).toBeNull();
+    });
+
+    it("places a transfer leg at the bank's own date", () => {
+        const transfer = { foreign: false, localId: "transfer", signed: -240.15 };
+        // The bank posted the leg after the snapshot, so the row stays out of the ledger's snapshot figure.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...transfer, date: 500 }],
+                total: -1240.15,
+                transferLegs: [{ date: 2000, transferId: "transfer" }],
+            })
+        ).toBeNull();
+        // The reverse: the ledger dated the row after the snapshot, but the bank posted it before.
+        expect(
+            gap({
+                bank: usd(-100_000),
+                rows: [{ ...transfer, date: 2000 }],
+                total: -1240.15,
+                transferLegs: [{ date: 500, transferId: "transfer" }],
+            })
+        ).toStrictEqual({ bankAmount: -1000, difference: 240.15 });
     });
 });
 

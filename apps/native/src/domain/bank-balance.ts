@@ -43,6 +43,8 @@ export interface BankBalanceGapInput {
     syncedThrough: number;
     total: number;
     transactionsAsOf: number | null;
+    /** Each synthetic transfer leg the bank reports, dated the way the bank posted it. */
+    transferLegs: readonly { date: number; transferId: string }[];
 }
 
 /** The bank's figure against the ledger's, both signed the way the account shows them. */
@@ -56,6 +58,7 @@ export function bankBalanceGap({
     syncedThrough,
     total,
     transactionsAsOf,
+    transferLegs,
 }: BankBalanceGapInput): BankBalanceGap | null {
     if (bank === null || bank.currency !== currency || linkedCount !== 1) {
         return null;
@@ -69,6 +72,7 @@ export function bankBalanceGap({
         return null;
     }
     const pending = new Set(pendingIds);
+    const legDates = new Map(transferLegs.map((leg) => [leg.transferId, leg.date]));
     let after = 0;
     let pendingAtSnapshot = 0;
     for (const row of rows) {
@@ -76,7 +80,9 @@ export function bankBalanceGap({
         if (row.signed === null) {
             return null;
         }
-        if (row.date > bank.asOf) {
+        // A transfer keeps the ledger's date, while the bank may have posted its leg on another day.
+        const date = legDates.get(row.localId) ?? row.date;
+        if (date > bank.asOf) {
             // A foreign row is rounded per row, so reconstructing the snapshot from it can disagree by a cent.
             if (row.foreign) {
                 return null;

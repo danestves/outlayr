@@ -3,8 +3,11 @@ import registeredFunctions from "../confect/_generated/registeredFunctions/banki
 export const accessFor = registeredFunctions.accessFor;
 export const advanceCursor = registeredFunctions.advanceCursor;
 export const beginInstitutionSync = registeredFunctions.beginInstitutionSync;
+export const cardPayments = registeredFunctions.cardPayments;
 export const claimPull = registeredFunctions.claimPull;
+export const confirmCardPayment = registeredFunctions.confirmCardPayment;
 export const countInstitutionUse = registeredFunctions.countInstitutionUse;
+export const dismissCardPayment = registeredFunctions.dismissCardPayment;
 export const dropBankEntries = registeredFunctions.dropBankEntries;
 export const dropHolders = registeredFunctions.dropHolders;
 export const fileTransactions = registeredFunctions.fileTransactions;
