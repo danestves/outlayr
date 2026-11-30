@@ -24,14 +24,32 @@ vi.mock<typeof import("expo-secure-store")>(import("expo-secure-store"), async (
     setItemAsync: vi.fn<typeof import("expo-secure-store").setItemAsync>(),
 }));
 vi.mock("expo-sqlite", () => ({ deleteDatabaseAsync: vi.fn() }));
+const mockFiles = vi.hoisted(() => ({ present: new Set<string>() }));
 vi.mock<typeof import("expo-file-system")>(import("expo-file-system"), async (importOriginal) => {
-    const missing = class {
-        exists = false;
-    };
+    class Entry {
+        readonly name: string;
+        constructor(_parent: unknown, name = "") {
+            this.name = name;
+        }
+        get exists() {
+            return mockFiles.present.has(this.name);
+        }
+        delete() {
+            mockFiles.present.delete(this.name);
+        }
+    }
+    class SqliteDirectory extends Entry {
+        override get exists() {
+            return true;
+        }
+        list() {
+            return [...mockFiles.present].map((name) => new Entry(this, name));
+        }
+    }
     return {
         ...(await importOriginal()),
-        Directory: missing,
-        File: missing,
+        Directory: SqliteDirectory,
+        File: Entry,
         Paths: { document: {} },
     } as typeof import("expo-file-system");
 });
@@ -239,11 +257,17 @@ test("clears notifications when the badge cannot be set because badges are off",
     );
 });
 
-// A reinstall wipes the files but keeps the Keychain marker; failing here would stop every launch on the reset screen.
-test("clears sqlite when the database files are already gone", async () => {
+// A reinstall keeps the Keychain marker without the files, and a killed sweep can leave a ledger as sidecars only:
+// deleting a missing database throws, and a skipped WAL keeps ledger data past a "complete" reset.
+test("deletes each ledger it finds, and the sidecars of one whose database is already gone", async () => {
+    const orphan = "outlayr-00000000-0000-4000-8000-000000000001.db";
+    mockFiles.present = new Set(["outlayr.db", "outlayr.db-wal", `${orphan}-wal`, `${orphan}.ready`]);
+    vi.mocked(deleteDatabaseAsync).mockReset().mockResolvedValue();
+
     await Effect.runPromise(
         createNativeDeviceDataStores({ closeDatabase: Effect.void }).sqlite().pipe(Effect.provide(layer))
     );
 
-    expect(deleteDatabaseAsync).not.toHaveBeenCalled();
+    expect(vi.mocked(deleteDatabaseAsync).mock.calls).toStrictEqual([["outlayr.db"]]);
+    expect([...mockFiles.present]).toStrictEqual(["outlayr.db"]);
 });

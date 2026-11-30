@@ -6,6 +6,8 @@ import { DeletionResumeError, resumePersistedCloudDeletion } from "./deletion-re
 import { createDeviceResetGate } from "./device-data-reset";
 import { ProviderRevocationError } from "./provider-revocation";
 
+const CLOUD_RECOVERY_TIMEOUT = "30 seconds";
+
 const isCloudWrapper = Schema.is(Schema.Union([CloudError, DeletionResumeError, ProviderRevocationError]));
 
 export class DeviceRecoveryError extends Schema.TaggedError<DeviceRecoveryError>()("DeviceRecoveryError", {
@@ -26,7 +28,12 @@ export const recoverInterruptedReset = Effect.fn("DeviceResetRecovery.recover")(
     const { failures } = yield* createDeviceResetGate({
         closeDatabase: Effect.void,
         completeCloudDeletion: resumePersistedCloudDeletion({ clearOnComplete: false, required: true }).pipe(
-            Effect.asVoid
+            Effect.asVoid,
+            // This runs under the splash, and an offline poll never settles; the marker stays for Retry.
+            Effect.timeoutOrElse({
+                duration: CLOUD_RECOVERY_TIMEOUT,
+                orElse: () => Effect.fail(new DeletionResumeError({ reason: "unavailable" })),
+            })
         ),
     })
         .recover()

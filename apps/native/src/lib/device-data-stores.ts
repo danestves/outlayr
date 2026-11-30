@@ -29,7 +29,8 @@ import { SecureStorage } from "./secure-storage";
 import { sharedStore } from "./shared-store";
 import { INTENT_SNAPSHOT_KEY, PENDING_WRITES_KEY, PUSHED_PURCHASES_KEY, WALLET_PUSH_KEY } from "./widget-bridge";
 
-const PROFILE_DATABASE = /^outlayr-[0-9a-f-]{36}\.db$/;
+// Sidecars too: expo-sqlite removes the main file first, so a killed sweep can leave a ledger's WAL behind it.
+const PROFILE_LEDGER_FILE = /^(outlayr-[0-9a-f-]{36}\.db)(?:-wal|-shm|-journal|\.ready)?$/;
 const DELETION_SECRET_KEY = "outlayr.account-deletion-resume";
 const LEGACY_WATCH_NOTES_KEY = "watchNotes";
 const BETTER_AUTH_PREFIX = "outlayr";
@@ -183,10 +184,7 @@ const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* cl
         catch: failedStore("sqlite"),
         try: () =>
             sqliteDirectory.exists
-                ? sqliteDirectory
-                      .list()
-                      .map((entry) => entry.name)
-                      .filter((name) => PROFILE_DATABASE.test(name))
+                ? sqliteDirectory.list().flatMap((entry) => PROFILE_LEDGER_FILE.exec(entry.name)?.[1] ?? [])
                 : [],
     });
     yield* clearSync("sqlite", resetActiveProfile);
@@ -200,6 +198,7 @@ const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* cl
             for (const file of [
                 new File(sqliteDirectory, `${name}-wal`),
                 new File(sqliteDirectory, `${name}-shm`),
+                new File(sqliteDirectory, `${name}-journal`),
                 profileReadyMarker(name),
             ]) {
                 if (file.exists) {
