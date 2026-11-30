@@ -10,7 +10,7 @@ const ACCOUNT: StripeAccount = {
     institution_name: "Test Bank",
     last4: "4242",
     status: "active",
-    transaction_refresh: { id: "trr_1", status: "succeeded" },
+    transaction_refresh: { id: "trr_1", last_attempted_at: 1_800_000_000, status: "succeeded" },
 };
 
 const TRANSACTION: StripeTransaction = {

@@ -31,6 +31,7 @@ import { NoticesProvider } from "@/components/dashboard/shell/notifications";
 import { DashboardShell } from "@/components/dashboard/shell/shell";
 import { SessionExpired, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
 import { offerProfile, joinedProfilesQuery, profileMembersQuery } from "@/lib/account-state";
+import { useBankBalanceRefresh } from "@/lib/bank-balance-refresh";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { prepareLedger } from "@/lib/dashboard-series-ledger";
@@ -345,6 +346,7 @@ function ProfileLostNotice() {
 function LiveDashboard({ bare, books, children }: { bare: boolean; books: LedgerBooks; children: ReactNode }) {
     const loaded = Route.useLoaderData();
     useMissingRates(books);
+    useBankBalanceRefresh();
     const registry = useQuery(profilesQuery);
     const joined = useQuery(joinedProfilesQuery);
     const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);

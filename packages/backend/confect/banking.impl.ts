@@ -1,5 +1,6 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
+import type { PatchValue } from "@confect/server/DatabaseWriter";
 import type {
     BankAccount,
     BankAccountStatus,
@@ -8,12 +9,14 @@ import type {
     Institution,
 } from "@outlayr/banking/provider";
 import { isPerson } from "@outlayr/money/account-kind";
+import { decimalsFor } from "@outlayr/money/currency";
 import { entryRow } from "@outlayr/money/entry-row";
 import { DAY_MS, fixedOffset, utcOffsetOf, zoneCalendar } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { containsTokens } from "@outlayr/money/match-card-account";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import type { RateLookup } from "@outlayr/money/rates";
+import { roundMoney } from "@outlayr/money/round";
 import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -124,6 +127,25 @@ export const nextBalance = (
         return incoming;
     }
     return incoming.asOf >= stored.asOf ? incoming : stored;
+};
+
+// The opening balance that makes the account's derived balance land on the bank's figure; null when it counts another
+// currency, since converting here would pick a rate the ledger never stored.
+export const openingFromBank = ({
+    balance,
+    currency,
+    history,
+}: {
+    readonly balance: BankBalance;
+    readonly currency: string;
+    readonly history: number;
+}): number | null => {
+    if (balance.currency !== currency) {
+        return null;
+    }
+    const digits = decimalsFor(currency);
+    const target = balance.currentMinor / 10 ** digits;
+    return roundMoney(target - history, digits);
 };
 
 type InstitutionDoc = Document.Document<typeof databaseSchema, "bankInstitutions">;
@@ -623,6 +645,77 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     return { created: true, filesInto: localId };
 });
 
+// Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a
+// history Stripe refreshed at or after the snapshot: an older one can miss charges the snapshot already counted,
+// and the opening absorbs them only to count them again when they arrive.
+const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
+    const reader = yield* DatabaseReader;
+    const row = yield* getById(reader.table("bankAccounts").get(id));
+    const balance = row?.balance ?? null;
+    const filesInto = row?.filesInto ?? null;
+    if (
+        row === null ||
+        row.anchoredAt !== undefined ||
+        row.status !== "active" ||
+        balance === null ||
+        row.cursor === undefined ||
+        row.transactionsAsOf === undefined ||
+        row.transactionsAsOf < balance.asOf ||
+        filesInto === null
+    ) {
+        return null;
+    }
+    const account = yield* getByIndex(reader.table("accounts").get("by_user_and_localId", row.userId, filesInto));
+    const created = yield* keyedLocalId(row.userId, `bank-account:${row.provider}:${row.accountId}`);
+    // A matched account or one already funded is the user's own, so its opening is theirs; stop looking at it.
+    if (account !== null && (account.localId !== created || account.initialBalance !== 0)) {
+        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: yield* Clock.currentTimeMillis });
+        return null;
+    }
+    // The entries read below are this card's alone, so skip reading them for a balance that can never apply.
+    if (account === null || account.deletedAt !== null || account.currency !== balance.currency) {
+        return null;
+    }
+    const entries = yield* reader
+        .table("bankEntries")
+        .index("by_bankAccountId", (q) => q.eq("bankAccountId", id))
+        .collect();
+    let history = 0;
+    for (const entry of entries) {
+        if (entry.status !== "posted" || entry.date > balance.asOf) {
+            continue;
+        }
+        const ledger = yield* getByIndex(
+            reader.table("transactions").get("by_user_and_localId", row.userId, entry.localId)
+        );
+        if (ledger === null) {
+            continue;
+        }
+        // The bank counted even a row the user deleted, and its own amount is what the balance covered.
+        history += ledger.income ? entry.amount : -entry.amount;
+    }
+    const opening = openingFromBank({
+        balance,
+        currency: account.currency,
+        history,
+    });
+    if (opening === null) {
+        return null;
+    }
+    const now = yield* Clock.currentTimeMillis;
+    const counter = yield* seqCounter(row.userId);
+    yield* (yield* DatabaseWriter).table("accounts").patch(account._id, {
+        initialBalance: opening,
+        initialBalanceUsd: null,
+        seq: counter.nextSeq,
+        // One tick past the row's copy: a device's offline edit is newer, an untouched copy is not.
+        updatedAt: account.updatedAt + 1,
+    });
+    yield* counter.advanceTo(counter.nextSeq + 1);
+    yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, { anchoredAt: now });
+    return null;
+});
+
 const saveAccounts = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -645,6 +738,7 @@ const saveAccounts = FunctionImpl.make(
         const nextSortOrder = ledgerAccounts.reduce((highest, row) => Math.max(highest, row.sortOrder), -1) + 1;
         let created = 0;
         const added: Id<"bankAccounts">[] = [];
+        const touched: Id<"bankAccounts">[] = [];
         for (const account of accounts) {
             const existing = yield* getByIndex(
                 reader.table("bankAccounts").get("by_provider_and_accountId", provider, account.id)
@@ -699,6 +793,9 @@ const saveAccounts = FunctionImpl.make(
                     status: account.status,
                 });
             }
+            if (id !== undefined) {
+                touched.push(id);
+            }
             if (id !== undefined && account.status === "active") {
                 yield* scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id });
             }
@@ -710,6 +807,10 @@ const saveAccounts = FunctionImpl.make(
         }
         if (created > 0) {
             yield* counter.advanceTo(counter.nextSeq + created);
+        }
+        // After the counter settles: anchoring takes the next seq, which must not collide with the accounts just made.
+        for (const id of touched) {
+            yield* anchorOpening(id);
         }
         return added;
     }, Effect.orDie)
@@ -1480,19 +1581,24 @@ const advanceCursor = FunctionImpl.make(
     databaseSchema,
     spec,
     "advanceCursor",
-    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, to }) {
+    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, refreshedAt, to }) {
         const reader = yield* DatabaseReader;
         const row = yield* getById(reader.table("bankAccounts").get(id));
         if (row === null || row.pullLease?.token !== lease || (row.cursor ?? null) !== from) {
             return false;
         }
         const again = row.pullAgain === true;
-        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, {
+        let patch: PatchValue<Document.Document<typeof databaseSchema, "bankAccounts">> = {
             cursor: to ?? undefined,
             pullAgain: undefined,
             pullLease: undefined,
             pulledAt: yield* Clock.currentTimeMillis,
-        });
+        };
+        if (refreshedAt !== null) {
+            patch = { ...patch, transactionsAsOf: refreshedAt };
+        }
+        yield* (yield* DatabaseWriter).table("bankAccounts").patch(id, patch);
+        yield* anchorOpening(id);
         if (again) {
             yield* (yield* Scheduler).runAfter(Duration.zero, refs.internal.banking.pull, { id });
         }
@@ -1525,6 +1631,7 @@ const saveAccountState = FunctionImpl.make(
                 balances,
                 status,
             });
+            yield* anchorOpening(id);
         }
         return null;
     }, Effect.orDie)
@@ -1655,6 +1762,7 @@ const pull = FunctionImpl.make(
                     from: cursor,
                     id,
                     lease,
+                    refreshedAt: Option.getOrNull(outcome.page.refreshedAt),
                     to: Option.getOrNull(outcome.page.cursor),
                 });
                 return null;
