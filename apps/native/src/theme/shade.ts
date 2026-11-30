@@ -36,14 +36,8 @@ const PAPER_GROUND: Rgb = [0.949, 0.941, 0.918];
 const DARK_GROUND: Rgb = [0.09, 0.082, 0.059];
 /** The lightest and darkest planes a tile sits on per theme: `--surface`, then the
  *  light `--color-surface-tertiary` and the dark `--grouped-background`. */
-const LIGHT_PLANES: readonly Rgb[] = [
-    [0.973, 0.965, 0.945],
-    [0.922, 0.91, 0.878],
-];
-const DARK_PLANES: readonly Rgb[] = [
-    [0.165, 0.145, 0.106],
-    [0.055, 0.047, 0.031],
-];
+const LIGHT_PLANES = ["#f8f6f1", "#ebe8e0"].map(hexToRgb);
+const DARK_PLANES = ["#2a251b", "#0e0c08"].map(hexToRgb);
 
 /** Shades a tint until it clears the target on its wash over every plane of the theme. */
 export function glyphShade(hex: string, isDark: boolean): string {
@@ -52,9 +46,12 @@ export function glyphShade(hex: string, isDark: boolean): string {
         return hex;
     }
     const tint: Rgb = [parsed.r / 255, parsed.g / 255, parsed.b / 255];
-    // Checking one ground let a tile on dark `--surface` drop to 2.9:1.
-    const washes = (isDark ? DARK_PLANES : LIGHT_PLANES).map((plane) => mixRgb(tint, plane, 1 - TILE_WASH_OPACITY));
-    const worstContrast = (glyph: Rgb) => Math.min(...washes.map((wash) => contrastRatio(glyph, wash)));
+    // Checking one ground let a tile on dark `--surface` drop to 2.9:1. Both sides are measured as the 8-bit
+    // pixels the screen composites, since rounding alone can land a glyph under the target.
+    const washes = (isDark ? DARK_PLANES : LIGHT_PLANES).map((plane) =>
+        toBytes(mixRgb(tint, plane, 1 - TILE_WASH_OPACITY))
+    );
+    const worstContrast = (glyph: Rgb) => Math.min(...washes.map((wash) => contrastRatio(toBytes(glyph), wash)));
 
     if (worstContrast(tint) >= TARGET_CONTRAST) {
         return hex;
@@ -74,6 +71,19 @@ export function glyphShade(hex: string, isDark: boolean): string {
     }
     const shaded = mixRgb(tint, anchor, hi);
     return rgbToHex(worstContrast(shaded) >= TARGET_CONTRAST ? shaded : anchor);
+}
+
+function hexToRgb(hex: string): Rgb {
+    const parsed = parseHex(hex) ?? { b: 0, g: 0, r: 0 };
+    return [parsed.r / 255, parsed.g / 255, parsed.b / 255];
+}
+
+function byteUnit(v: number): number {
+    return Math.round(Math.max(0, Math.min(1, v)) * 255) / 255;
+}
+
+function toBytes(c: Rgb): Rgb {
+    return [byteUnit(c[0]), byteUnit(c[1]), byteUnit(c[2])];
 }
 
 function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {

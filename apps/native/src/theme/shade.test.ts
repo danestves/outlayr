@@ -86,16 +86,19 @@ describe("curtainShade", () => {
 
 describe("glyphShade", () => {
     it("clears the contrast target on its wash over every plane of the theme, for every palette tint", () => {
+        const misses: string[] = [];
         for (const isDark of [false, true]) {
             for (const hex of PALETTE) {
                 const shade = glyphShade(hex, isDark);
-                const ratio = Math.min(
-                    ...PLANES[isDark ? "dark" : "light"].map((plane) => contrast(shade, washOver(hex, plane)))
-                );
-                // The oracle rounds in 0-255 space (0.96 * 255 = 244.8); 0.1 absorbs the difference.
-                expect(ratio >= 3.4).toBeTruthy();
+                for (const plane of PLANES[isDark ? "dark" : "light"]) {
+                    const ratio = contrast(shade, washOver(hex, plane));
+                    if (ratio < 3.5) {
+                        misses.push(`${hex} on ${plane}: ${ratio.toFixed(3)}`);
+                    }
+                }
             }
         }
+        expect(misses).toStrictEqual([]);
     });
 
     it("leaves a tint that already contrasts untouched", () => {

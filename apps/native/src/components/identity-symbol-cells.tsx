@@ -11,7 +11,7 @@ export const SYMBOL_COLUMNS = 6;
 export const ICON_COLUMNS = 5;
 export const SYMBOL_GAP = 10;
 export const SYMBOL_MARGIN = 20;
-export const ICON_LABEL_HEIGHT = 14;
+const ICON_LABEL_LINE_HEIGHT = 14;
 const ICON_LABEL_GAP = 4;
 const ICON_LABEL_SIZE = 11;
 const SYMBOL_CELL_RADIUS = 10;
@@ -80,12 +80,12 @@ export function SymbolIconCell({
             </View>
             <Text
                 ellipsizeMode="tail"
-                numberOfLines={1}
+                numberOfLines={2}
                 style={{
                     color: selected ? colors.foreground : colors.muted,
                     fontSize: ICON_LABEL_SIZE,
                     fontWeight: selected ? "600" : "400",
-                    lineHeight: ICON_LABEL_HEIGHT,
+                    lineHeight: ICON_LABEL_LINE_HEIGHT,
                     marginTop: ICON_LABEL_GAP,
                     textAlign: "center",
                     width: size,
