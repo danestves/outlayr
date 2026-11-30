@@ -1942,6 +1942,47 @@ describe("card payment suggestions", () => {
         });
     });
 
+    it("never lowers a converted original's era when a stale copy follows a fast-clock push", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await grantPro(t, pair.owner);
+        await convertPair(t, pair, 1234);
+        const out = await storedRowOrFail(t, pair, await outflowId(pair));
+        const fastEra = (out.deletedAt ?? 0) + 100_000;
+
+        await restoreFromPhone(t, pair, out.localId, fastEra);
+        await restoreFromPhone(t, pair, out.localId, (out.deletedAt ?? 0) + 1);
+
+        // The device that pulled the fast era must still accept the undo's restore, which stamps past this one.
+        const stored = await storedRowOrFail(t, pair, out.localId);
+        expect(stored.deletedAt ?? 0).toBeGreaterThanOrEqual(fastEra);
+    });
+
+    it("lifts the era for every repeat of a converted original in one batch", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await grantPro(t, pair.owner);
+        await convertPair(t, pair, 1234);
+        const out = await storedRowOrFail(t, pair, await outflowId(pair));
+        const low = (out.deletedAt ?? 0) + 1;
+        const high = (out.deletedAt ?? 0) + 100_000;
+        const row = {
+            deletedAt: low,
+            fields: phoneFields(out, null),
+            localId: out.localId,
+            table: "transactions" as const,
+            updatedAt: out.updatedAt + 1,
+        };
+
+        await authenticatedAs(t, pair.owner).mutation(api.sync.push, {
+            deviceId: "phone",
+            rows: [row, { ...row, deletedAt: high }],
+        });
+
+        const stored = await storedRowOrFail(t, pair, out.localId);
+        expect(stored.deletedAt ?? 0).toBeGreaterThanOrEqual(high);
+    });
+
     it("accepts a backup restore of a transfer fee, which has no converted payment record", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);

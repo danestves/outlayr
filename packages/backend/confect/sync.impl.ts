@@ -104,8 +104,10 @@ const reEmitConvertedTombstone = Effect.fn("Sync.reEmitConvertedTombstone")(func
     stamp: { now: number; seq: number }
 ) {
     const incomingEra = Math.max(incoming.deletedAt ?? 0, incoming.restoredAt ?? 0);
+    // Never lower the stored era: a device that already pulled a later one would reject the undo's restore.
+    const storedEra = Math.max(stored.deletedAt ?? 0, stored.restoredAt ?? 0);
     yield* (yield* DatabaseWriter).table("transactions").patch(stored._id, {
-        deletedAt: Math.max(stamp.now, incomingEra),
+        deletedAt: Math.max(stamp.now, incomingEra, storedEra),
         seq: stamp.seq,
         transferId,
         updatedAt: Math.max(stored.updatedAt, incoming.updatedAt) + 1,
@@ -282,7 +284,7 @@ const push = FunctionImpl.make(
             const filed = new Map<string, FiledEntry>();
             const movedCells: number[] = [];
             const reEmittedPolicyWinners = new Set<string>();
-            const reEmittedConverted = new Set<string>();
+            const reEmittedConverted = new Map<string, number>();
 
             // Rows are applied in order: `seq` is handed out one per accepted row, and two rows for the same localId
             // in one batch require the second lookup to observe the first row's upsert.
@@ -294,15 +296,17 @@ const push = FunctionImpl.make(
                 if (row.table === "transactions") {
                     const transferId = yield* convertedTransfer(userId, row.localId);
                     if (transferId !== null) {
-                        if (!reEmittedConverted.has(row.localId)) {
-                            const stored = yield* (yield* DatabaseReader)
-                                .table("transactions")
-                                .get("by_user_and_localId", userId, row.localId)
-                                .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
-                            if (stored !== null) {
-                                yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq: nextSeq });
+                        const stored = yield* (yield* DatabaseReader)
+                            .table("transactions")
+                            .get("by_user_and_localId", userId, row.localId)
+                            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+                        if (stored !== null) {
+                            // A repeat in the same batch keeps its seq but may still lift the era.
+                            const seq = reEmittedConverted.get(row.localId) ?? nextSeq;
+                            yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq });
+                            if (seq === nextSeq) {
                                 nextSeq += 1;
-                                reEmittedConverted.add(row.localId);
+                                reEmittedConverted.set(row.localId, seq);
                             }
                         }
                         skipped += 1;
