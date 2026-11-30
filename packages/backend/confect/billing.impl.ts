@@ -1,5 +1,5 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
-import { proPrice, proPriceKey } from "@outlayr/money/pro-prices";
+import { grantsBanking, OFFERS, offerPrice, planOfProduct, webPriceKey } from "@outlayr/money/pro-catalog";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -13,8 +13,9 @@ import spec from "./billing.spec";
 import { authComponent } from "./lib/betterAuth";
 import { revenueCatSecretKey, siteUrl } from "./lib/config";
 import { outboundHttp } from "./lib/http";
-import { decodeProSubscriber, planOfStoreProduct, proTermOf } from "./proTerm";
-import { isPro, listsPro, storeSubscriber, syncLimiter } from "./revenuecat";
+import type { ProTerm } from "./proTerm";
+import { decodeProSubscriber, proTermOf } from "./proTerm";
+import { isPro, storeSubscriber, syncLimiter } from "./revenuecat";
 import {
     catalogPrice,
     createCheckoutSession,
@@ -69,14 +70,32 @@ const unbilledPlan = Effect.fn("Billing.unbilledPlan")(function* unbilledPlan(us
     }
     const pro = yield* isPro(yield* ActionCtx, userId);
     return {
+        addOn: null,
         expiresAtMs: null,
         payments: [],
         plan: null,
         price: null,
         state: pro ? ("granted" as const) : ("unbilled" as const),
         store: null,
-        trialAvailable: false,
+        tier: null,
     };
+});
+
+// RevenueCat names a web purchase by its Stripe price id, so only the price's lookup key says what it is.
+const priced = Effect.fn("Billing.priced")(function* priced(term: ProTerm) {
+    if (term.store === "stripe" && term.productId !== null) {
+        return yield* catalogPrice(term.productId);
+    }
+    return { plan: planOfProduct(term.productId), price: term.price };
+});
+
+// The add-on is the one way to hold bank sync from another product than Pro's.
+const addOnOf = Effect.fn("Billing.addOnOf")(function* addOnOf(banking: ProTerm, pro: ProTerm) {
+    if (banking.state === "none" || banking.productId === pro.productId) {
+        return null;
+    }
+    const { price } = yield* priced(banking);
+    return { expiresAtMs: banking.expiresAtMs, price, state: banking.state, store: banking.store };
 });
 
 const createCheckout = FunctionImpl.make(
@@ -84,7 +103,7 @@ const createCheckout = FunctionImpl.make(
     spec,
     "createCheckout",
     Effect.fn("Billing.createCheckout")(
-        function* createCheckout({ country, plan }) {
+        function* createCheckout({ country, offer }) {
             const user = yield* billingUser();
             if (user === null) {
                 return { kind: "signedOut" as const };
@@ -97,20 +116,31 @@ const createCheckout = FunctionImpl.make(
                 return { kind: "unavailable" as const };
             }
             const nowMs = yield* Clock.currentTimeMillis;
-            if (HELD.has(proTermOf(subscriber, nowMs).state)) {
+            const pro = proTermOf(subscriber, nowMs);
+            const { period, tier } = OFFERS[offer];
+            if (tier === "banking") {
+                const banking = proTermOf(subscriber, nowMs, "banking");
+                if (HELD.has(banking.state) || grantsBanking((yield* priced(pro)).plan)) {
+                    return { kind: "alreadyPro" as const };
+                }
+                // Subscribers move to Pro + Banking in the Stripe portal or their store instead.
+                if (pro.state !== "lifetime") {
+                    return { kind: "unavailable" as const };
+                }
+            } else if (HELD.has(pro.state)) {
                 return { kind: "alreadyPro" as const };
             }
-            const priceId = yield* priceIdForKey(proPriceKey(proPrice(country, plan)));
+            const price = offerPrice(country, offer, "web");
+            const priceId = price === null ? null : yield* priceIdForKey(webPriceKey(price));
             if (priceId === null) {
                 return { kind: "unavailable" as const };
             }
             const url = yield* createCheckoutSession({
                 appUserId: user.id,
                 customerId: yield* ensureCustomer(user),
-                plan,
+                period,
                 priceId,
                 siteUrl: yield* siteUrl,
-                trial: !listsPro(subscriber),
             });
             return { kind: "redirect" as const, url };
         },
@@ -179,13 +209,19 @@ const openPortal = FunctionImpl.make(
     spec,
     "openPortal",
     Effect.fn("Billing.openPortal")(
-        function* openPortal() {
+        function* openPortal({ country, flow }) {
             const user = yield* billingUser();
             if (user === null || !(yield* withinLimit(user.id))) {
                 return null;
             }
             const customerId = yield* findCustomer(user.id);
-            return customerId === null ? null : yield* portalUrl(customerId, yield* siteUrl);
+            return customerId === null
+                ? null
+                : yield* portalUrl(
+                      customerId,
+                      yield* siteUrl,
+                      flow === "upgrade" ? { country: country ?? null } : null
+                  );
         },
         Effect.provide(outboundHttp),
         Effect.catchTags({
@@ -211,7 +247,10 @@ const plan = FunctionImpl.make(
                 return yield* unbilledPlan(user.id);
             }
             const nowMs = yield* Clock.currentTimeMillis;
-            const isStripe = proTermOf(stored, nowMs).store === "stripe";
+            // A store's lifetime Pro can carry a Stripe add-on, whose payments and portal live in Stripe.
+            const isStripe = [proTermOf(stored, nowMs), proTermOf(stored, nowMs, "banking")].some(
+                ({ store }) => store === "stripe"
+            );
             const customerId = isStripe ? yield* findCustomer(user.id) : null;
             if (customerId !== null && (yield* withinLimit(user.id))) {
                 for (const sessionId of yield* paidSessionIds(customerId)) {
@@ -219,19 +258,18 @@ const plan = FunctionImpl.make(
                 }
             }
             const subscriber = customerId === null ? stored : ((yield* readProSubscriber(user.id)) ?? stored);
-            const { productId, ...term } = proTermOf(subscriber, yield* Clock.currentTimeMillis);
-            const catalog =
-                isStripe && productId !== null
-                    ? yield* catalogPrice(productId)
-                    : { plan: planOfStoreProduct(productId), price: term.price };
+            const now = yield* Clock.currentTimeMillis;
+            const term = proTermOf(subscriber, now);
+            const catalog = yield* priced(term);
             return {
+                addOn: yield* addOnOf(proTermOf(subscriber, now, "banking"), term),
                 expiresAtMs: term.expiresAtMs,
                 payments: customerId === null ? [] : yield* recentPayments(customerId),
-                plan: catalog.plan,
+                plan: catalog.plan?.period ?? null,
                 price: catalog.price,
                 state: term.state,
                 store: term.store,
-                trialAvailable: !listsPro(subscriber),
+                tier: catalog.plan?.tier ?? null,
             };
         },
         Effect.provide(outboundHttp),

@@ -1,4 +1,4 @@
-import type { ProPlan } from "@outlayr/money/pro-prices";
+import type { OfferId } from "@outlayr/money/pro-catalog";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -14,9 +14,9 @@ const decodeAnswer = Schema.decodeUnknownOption(
     ])
 );
 
-export async function startCheckout(plan: ProPlan, token: string | null) {
+export async function startCheckout(offer: OfferId, token: string | null) {
     const response = await fetch(`${convexUrls().convexSiteUrl}/billing/checkout`, {
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ offer }),
         headers: { Authorization: `Bearer ${token ?? ""}`, "Content-Type": "application/json" },
         method: "POST",
     });

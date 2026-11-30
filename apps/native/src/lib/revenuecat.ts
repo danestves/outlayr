@@ -1,10 +1,13 @@
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
+import { grantsBanking, planOfProduct } from "@outlayr/money/pro-catalog";
+import type { Entitlement } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Platform } from "react-native";
-import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from "react-native-purchases";
+import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
+import { heldProducts, productIdOf } from "@/domain/held-products";
 import { proStatusOf } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
@@ -15,12 +18,35 @@ const API_KEY = Platform.select({
     ios: ENV.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
 });
 
+const BANKING_ENTITLEMENT_ID = "banking" satisfies Entitlement;
+
 let configured = false;
 
 type CustomerInfoListener = (customerInfo: CustomerInfo) => void;
 
 export function hasProEntitlement(customerInfo: CustomerInfo | null): boolean {
     return customerInfo?.entitlements.active[PRO_ENTITLEMENT_ID] !== undefined;
+}
+
+function bankingAccess(customerInfo: CustomerInfo): boolean {
+    const { active } = customerInfo.entitlements;
+    const term = active[PRO_ENTITLEMENT_ID];
+    return (
+        active[BANKING_ENTITLEMENT_ID] !== undefined || grantsBanking(planOfProduct(term ? productIdOf(term) : null))
+    );
+}
+
+export interface PurchaseCheck {
+    /** The account now holds what the package sells. */
+    readonly confirmed: boolean;
+    readonly pro: boolean;
+}
+
+// Pro alone cannot confirm an upgrade or the add-on: the account already held it before buying.
+function checkPurchase(customerInfo: CustomerInfo, pack: PurchasesPackage): PurchaseCheck {
+    const pro = hasProEntitlement(customerInfo);
+    const needsBanking = grantsBanking(planOfProduct(pack.product.identifier));
+    return { confirmed: pro && (!needsBanking || bankingAccess(customerInfo)), pro };
 }
 
 export function configureRevenueCat(): boolean {
@@ -59,6 +85,12 @@ export const refreshProEntitlement = Effect.fn("RevenueCat.refreshProEntitlement
     return hasProEntitlement(yield* sdkCall(() => Purchases.getCustomerInfo()));
 });
 
+export const refreshPurchase = Effect.fn("RevenueCat.refreshPurchase")(function* refreshPurchase(
+    pack: PurchasesPackage
+) {
+    return checkPurchase(yield* sdkCall(() => Purchases.getCustomerInfo()), pack);
+});
+
 export const reloadProEntitlement = Effect.fn("RevenueCat.reloadProEntitlement")(function* reloadProEntitlement() {
     yield* sdkCall(() => Purchases.invalidateCustomerInfoCache());
     return yield* refreshProEntitlement();
@@ -74,11 +106,16 @@ export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
     const customerInfo = yield* sdkCall(() => Purchases.getCustomerInfo());
     const term = customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
     const paid = term !== undefined && term.periodType !== "TRIAL";
-    const basePlan = term?.productPlanIdentifier ? `:${term.productPlanIdentifier}` : "";
+    const productId = term === undefined ? null : productIdOf(term);
     return {
+        banking: bankingAccess(customerInfo),
+        held: heldProducts(customerInfo),
         manageUrl: customerInfo.managementURL,
-        paidProductId: paid ? `${term.productIdentifier}${basePlan}` : null,
+        paidProductId: paid ? productId : null,
+        productId,
+        plan: planOfProduct(productId),
         status: proStatusOf(term),
+        store: term?.store ?? null,
     };
 });
 
@@ -109,25 +146,21 @@ export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPack
     return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
 });
 
-export const eligibleForTrial = Effect.fn("RevenueCat.eligibleForTrial")(function* eligibleForTrial(
-    productIds: readonly string[]
+// Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
+// Time proration, because CHARGE_PRORATED_PRICE fails when the new plan costs less per month (yearly in Canada).
+export const purchaseAndCheck = Effect.fn("RevenueCat.purchaseAndCheck")(function* purchaseAndCheck(
+    pack: PurchasesPackage,
+    replaces: string | null = null
 ) {
-    if (productIds.length === 0) {
-        return new Set<string>();
-    }
-    const byProduct = yield* sdkCall(() => Purchases.checkTrialOrIntroductoryPriceEligibility([...productIds]));
-    return new Set(
-        Object.entries(byProduct)
-            .filter(([, value]) => value.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE)
-            .map(([productId]) => productId)
-    );
-});
-
-export const purchaseAndCheckPro = Effect.fn("RevenueCat.purchaseAndCheckPro")(function* purchaseAndCheckPro(
-    pack: PurchasesPackage
-) {
-    const { customerInfo } = yield* duringHandoff(sdkCall(() => Purchases.purchasePackage(pack)));
-    return hasProEntitlement(customerInfo);
+    const change =
+        replaces === null || Platform.OS !== "android"
+            ? null
+            : {
+                  oldProductIdentifier: replaces,
+                  replacementMode: Purchases.STORE_REPLACEMENT_MODE.WITH_TIME_PRORATION,
+              };
+    const { customerInfo } = yield* duringHandoff(sdkCall(() => Purchases.purchasePackage(pack, null, change)));
+    return checkPurchase(customerInfo, pack);
 });
 
 export const restoreAndCheckPro = Effect.fn("RevenueCat.restoreAndCheckPro")(function* restoreAndCheckPro() {

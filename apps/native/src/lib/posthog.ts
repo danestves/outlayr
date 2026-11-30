@@ -1,5 +1,3 @@
-import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 import { useSegments } from "expo-router";
 import PostHog from "posthog-react-native";
 import { Platform } from "react-native";
@@ -27,24 +25,6 @@ export const posthog =
 
 if (purchaseListener) {
     posthog?.setPersonProperties({ autolog_enabled: purchaseListener.apps().length > 0 });
-}
-
-const PAYWALL_FLAG = "paywall-redesign";
-
-export const PaywallVariant = Schema.Literals(["control", "redesign"]);
-
-const readVariant = Schema.decodeUnknownOption(PaywallVariant);
-
-/**
- * Control until the flag loads and for anyone opted out, so an unmeasured user keeps the shipped paywall. The read
- * is the experiment's exposure event, so call it once per paywall shown. Dev builds have no client: `?variant=` picks.
- */
-export function paywallVariant(devOverride?: string | string[]): typeof PaywallVariant.Type {
-    let flag: unknown = devOverride;
-    if (!__DEV__) {
-        flag = posthog === null || posthog.optedOut ? undefined : posthog.getFeatureFlag(PAYWALL_FLAG);
-    }
-    return Option.getOrElse(readVariant(flag), () => "control");
 }
 
 export function useScreenTracking() {

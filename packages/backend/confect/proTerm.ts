@@ -1,5 +1,5 @@
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
-import type { ProPlan } from "@outlayr/money/pro-prices";
+import type { Entitlement } from "@outlayr/money/pro-catalog";
 import * as Schema from "effect/Schema";
 
 const Dated = Schema.optional(Schema.NullOr(Schema.String));
@@ -49,8 +49,12 @@ export type ProTerm = typeof ProTerm.Type;
 const NO_PRO: ProTerm = { expiresAtMs: null, price: null, productId: null, state: "none", store: null };
 
 const msOf = (date: string | null | undefined) => (date ? Date.parse(date) : null);
-export function proTermOf(subscriber: typeof Subscriber.Type, nowMs: number): ProTerm {
-    const entitlement = subscriber?.entitlements?.[PRO_ENTITLEMENT_ID];
+export function proTermOf(
+    subscriber: typeof Subscriber.Type,
+    nowMs: number,
+    entitlementId: Entitlement = PRO_ENTITLEMENT_ID
+): ProTerm {
+    const entitlement = subscriber?.entitlements?.[entitlementId];
     if (!entitlement) {
         return NO_PRO;
     }
@@ -75,13 +79,4 @@ export function proTermOf(subscriber: typeof Subscriber.Type, nowMs: number): Pr
         return { ...held, state: "ends" };
     }
     return { ...held, state: subscription?.period_type === "trial" ? "trial" : "renews" };
-}
-
-const STORE_PLAN = /(monthly|annual|yearly|lifetime)/u;
-export function planOfStoreProduct(productId: string | null): ProPlan | null {
-    const plan = productId?.match(STORE_PLAN)?.[1];
-    if (plan === "yearly") {
-        return "annual";
-    }
-    return plan === "monthly" || plan === "annual" || plan === "lifetime" ? plan : null;
 }

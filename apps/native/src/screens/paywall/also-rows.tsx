@@ -5,8 +5,21 @@ import { Text } from "@/components/text";
 import { FREE_ACCOUNTS, FREE_CURRENCIES, FREE_FILLED_PER_MONTH, FREE_INSTALLMENT_APPS } from "@/domain/pro-limits";
 import { useTranslation } from "@/i18n/context";
 
-import { alsoHeadingFor } from "./top-block";
-import type { AlsoRow, TopBlock } from "./top-block";
+export type TopBlock =
+    | "accounts"
+    | "autolog"
+    | "currencies"
+    | "first_entry"
+    | "generic"
+    | "installment_apps"
+    | "onboarding"
+    | "sync";
+
+export type AlsoRow = "accounts" | "autolog" | "currencies" | "installments" | "sync";
+
+export function alsoHeadingFor(block: TopBlock): "pro.also.all" | "pro.also.gives" {
+    return block === "first_entry" || block === "generic" || block === "sync" ? "pro.also.gives" : "pro.also.all";
+}
 
 const FREE_COUNT = {
     accounts: FREE_ACCOUNTS,
