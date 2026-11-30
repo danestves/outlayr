@@ -656,12 +656,10 @@ export function Paywall({
     return (
         <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
             <BandChrome />
-            {hero}
-            <ScrollView
-                className="flex-1"
-                contentContainerStyle={{ paddingBottom: 16, paddingHorizontal: 20, paddingTop: 26 }}
-            >
-                {body}
+            {/* A pinned hero plus the dock outgrow short Android screens, which pushed the dock under the nav bar. */}
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+                {hero}
+                <View style={{ paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
             </ScrollView>
             {dock}
         </View>
