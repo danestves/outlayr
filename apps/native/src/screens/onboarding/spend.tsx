@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ScrollView } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 
 import { AmountNumpad } from "@/components/amount-numpad";
 import { FirstRun } from "@/components/first-run";
@@ -19,6 +21,7 @@ export function OnboardingSpend() {
     const t = useTranslation();
     const currency = useGlobalCurrency(db);
     const [value, setValue] = useState("");
+    const scrollRef = useRef<ScrollViewInstance>(null);
     const { clearFailed, failed, finish } = useFinishOnboarding();
     const amount = numpadToNumber(value);
 
@@ -41,7 +44,23 @@ export function OnboardingSpend() {
             skip={{ label: t("onboarding.spend.skip"), onPress: skip }}
             title={t("onboarding.spend.title")}
         >
-            <AmountNumpad code={currency} minorUnits={minorUnitsFor(currency)} onChange={setValue} value={value} />
+            {/* Scrolls only on phones too short for the keypad. Pinned to the end there, so the keys and the figure
+                stay in view and only the label, which repeats the title, scrolls away. */}
+            <ScrollView
+                alwaysBounceVertical={false}
+                className="flex-1"
+                contentContainerClassName="grow justify-center"
+                onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
+                ref={scrollRef}
+            >
+                <AmountNumpad
+                    code={currency}
+                    fill
+                    minorUnits={minorUnitsFor(currency)}
+                    onChange={setValue}
+                    value={value}
+                />
+            </ScrollView>
         </FirstRun>
     );
 }

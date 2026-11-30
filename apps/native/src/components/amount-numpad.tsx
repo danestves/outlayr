@@ -33,6 +33,8 @@ interface AmountNumpadProps {
     code: string;
     /** Replaces the field label above the display. */
     displayLabel?: string;
+    /** Android: keys size between 44dp and 56dp to the parent, a ScrollView whose content container grows. */
+    fill?: boolean;
     minorUnits: number;
     /** Overrides `numberEntryType` for a field that is not money, such as an exchange rate. */
     mode?: NumpadMode;

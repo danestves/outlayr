@@ -34,6 +34,17 @@ export const features = {
             { see: "What did you last pay for?" },
         ],
     },
+    "onboarding-spend": {
+        link: "/onboarding/spend",
+        proves: "The monthly spend step fits its keypad and Continue on screen, even on a small phone.",
+        says: ["the monthly spend step", "set my first budget during onboarding", "what goes out in a month"],
+        steps: [
+            { see: "Roughly what goes out in a month?" },
+            { press: 'label="5"' },
+            { press: 'label="0"' },
+            { see: "Continue" },
+        ],
+    },
     "onboarding-bank": {
         link: "/onboarding/bank",
         proves: "Right after buying Pro + Banking, a US or Canadian user is offered a bank link, with the ledger as the way out.",

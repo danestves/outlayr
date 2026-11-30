@@ -37,6 +37,7 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
     toneClass,
     mode: modeOverride,
     onChange,
+    fill = false,
     showDisplay = true,
 }) => {
     const colors = useColors();
@@ -61,7 +62,9 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
     };
 
     return (
-        <View>
+        // In `fill`, rows and the spacer start from zero and grow to their full size, so a scroll container's
+        // flexGrow can size them to the screen and scrolls only once the 44dp floor no longer fits.
+        <View className={fill ? "grow justify-center" : undefined}>
             {showDisplay ? (
                 <>
                     <View className="items-center pt-2">
@@ -69,7 +72,7 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
                             {displayLabel ?? t("transaction.field.amount")}
                         </Text>
                     </View>
-                    <View className="min-h-14 items-center justify-center px-4 pt-2 pb-7">
+                    <View className={`min-h-14 items-center justify-center px-4 pt-2 ${fill ? "" : "pb-7"}`}>
                         <Text
                             adjustsFontSizeToFit
                             numberOfLines={1}
@@ -78,24 +81,26 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
                             {`${symbol} ${formatFixed(numpadToNumber(value), minorUnits, language)}`}
                         </Text>
                     </View>
+                    {fill ? <View className="max-h-7 grow basis-0" /> : null}
                 </>
             ) : null}
-            <View className="gap-2">
-                {ROWS.map((row) => (
-                    <View className="flex-row gap-2" key={row.join(",")}>
-                        {row.map((key) => (
-                            <NumpadKeyTile
-                                glyph={key === "." ? locale.decimal : key}
-                                hidden={key === "." && (minorUnits === 0 || mode === "preDotted")}
-                                key={key}
-                                label={key}
-                                onLongPress={key === "back" ? () => press("clear") : undefined}
-                                onPress={() => press(key)}
-                            />
-                        ))}
-                    </View>
-                ))}
-            </View>
+            {ROWS.map((row, index) => (
+                <View
+                    className={`flex-row gap-2 ${index > 0 ? "mt-2" : ""} ${fill ? "max-h-14 min-h-11 grow basis-0" : "h-14"}`}
+                    key={row.join(",")}
+                >
+                    {row.map((key) => (
+                        <NumpadKeyTile
+                            glyph={key === "." ? locale.decimal : key}
+                            hidden={key === "." && (minorUnits === 0 || mode === "preDotted")}
+                            key={key}
+                            label={key}
+                            onLongPress={key === "back" ? () => press("clear") : undefined}
+                            onPress={() => press(key)}
+                        />
+                    ))}
+                </View>
+            ))}
         </View>
     );
 };
@@ -117,7 +122,7 @@ function NumpadKeyTile({
     const m3 = useMaterialColors();
     // Holds the separator's cell open so "0" stays centred under "8".
     if (hidden) {
-        return <View className="h-14 flex-1" />;
+        return <View className="flex-1" />;
     }
     const back = label === "back";
     const ink = back ? m3.onPrimaryContainer : m3.onSecondaryContainer;
@@ -129,7 +134,7 @@ function NumpadKeyTile({
             accessibilityLabel={back ? t("transaction.numpad.delete") : glyph}
             accessibilityRole="button"
             android_ripple={{ color: withAlpha(ink, PRESSED_ALPHA) }}
-            className={`h-14 flex-1 items-center justify-center overflow-hidden rounded-full ${
+            className={`flex-1 items-center justify-center overflow-hidden rounded-full ${
                 back ? "bg-m3-primary-container" : "bg-m3-secondary-container"
             }`}
             onAccessibilityAction={
