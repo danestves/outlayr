@@ -69,15 +69,14 @@ minimumReleaseAgeExclude:
 patchedDependencies:
     convex@1.50.0: patches/convex@1.50.0.patch
     "@convex-dev/better-auth@0.13.0": patches/@convex-dev__better-auth@0.13.0.patch
-    "@expo/ui@58.0.28": patches/@expo__ui@58.0.28.patch
-    "@hugeicons/react-native@1.0.16": patches/@hugeicons__react-native@1.0.16.patch
+    "@expo/ui@58.0.30": patches/@expo__ui@58.0.30.patch
     "@intlayer/engine@9.7.0": patches/@intlayer__engine@9.7.0.patch
     "@tanstack/ai-mcp@1.0.0": patches/@tanstack__ai-mcp@1.0.0.patch
-    expo-router@58.0.31: patches/expo-router@58.0.31.patch
-    expo-widgets@58.0.28: patches/expo-widgets@58.0.28.patch
+    expo-router@58.0.33: patches/expo-router@58.0.33.patch
+    expo-widgets@58.0.30: patches/expo-widgets@58.0.30.patch
     lru-cache@11.5.3: patches/lru-cache@11.5.3.patch
     number-flow-react-native@0.5.1: patches/number-flow-react-native@0.5.1.patch
-    panelui-native@1.4.0: patches/panelui-native@1.4.0.patch
+    panelui-native@1.5.0: patches/panelui-native@1.5.0.patch
     panelui-web@0.17.0: patches/panelui-web@0.17.0.patch
     panelui-web@0.18.0: patches/panelui-web@0.18.0.patch
     react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
