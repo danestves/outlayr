@@ -168,6 +168,8 @@ export function CurrencyPickerList({
                     keyboardDismissMode="on-drag"
                     keyboardShouldPersistTaps="handled"
                     keyExtractor={(row: CurrencyPickerRow) => row.key}
+                    // Android's entry sheet claims every vertical drag unless the list opts in.
+                    nestedScrollEnabled
                     // A copy in flight is pinned to where the list stood when it took off.
                     onScroll={travel === null ? undefined : () => setTravel(null)}
                     // `ReanimatedSwipeable` keeps its open/closed offset inside the row

@@ -1,14 +1,15 @@
 import type { MenuAction } from "@expo/ui/community/menu";
 import {
+    Box,
     DropdownMenu,
     DropdownMenuItem,
     HorizontalDivider,
     Icon,
-    RNHostView,
     Text as ComposeText,
 } from "@expo/ui/jetpack-compose";
+import { fillMaxSize } from "@expo/ui/jetpack-compose/modifiers";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { ImageSourcePropType } from "react-native";
 
 import { MaterialHost } from "@/components/material-host";
@@ -69,7 +70,7 @@ function MenuRow({ action, onChoose }: { action: MenuAction; onChoose: (id: stri
 }
 
 // Re-hosted in `MaterialHost`: the community `MenuView` renders a bare `Host`, taking the wallpaper's palette and
-// the system face. A trigger under 48dp grows its host by the difference and gives it back as negative margin.
+// the system face. A trigger under 48dp grows its touch area by the difference and gives it back as negative margin.
 export function MaterialMenu({
     accessibilityLabel,
     accessibilityValue,
@@ -88,28 +89,44 @@ export function MaterialMenu({
     };
 
     return (
-        <MaterialHost matchContents style={{ marginVertical: -slop }}>
-            <DropdownMenu color={m3.surfaceContainer} expanded={expanded} onDismissRequest={() => setExpanded(false)}>
+        <View style={{ marginVertical: -slop }}>
+            <Pressable
+                accessibilityLabel={accessibilityLabel}
+                accessibilityRole="button"
+                accessibilityState={{ expanded }}
+                accessibilityValue={accessibilityValue}
+                android_ripple={renderTrigger ? undefined : { color: withAlpha(m3.onSurface, PRESSED_ALPHA) }}
+                onPress={() => setExpanded(true)}
+                style={{ paddingVertical: slop }}
+            >
+                {({ pressed }) => (
+                    <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
+                        {renderTrigger ? renderTrigger({ pressed }) : children}
+                    </View>
+                )}
+            </Pressable>
+            {expanded ? <MenuPopup actions={actions} onChoose={choose} onClose={() => setExpanded(false)} /> : null}
+        </View>
+    );
+}
+
+// Mounted only while open, with an empty anchor over the trigger: an `RNHostView` trigger claims nested scrolling,
+// and Android's entry sheet then hands every drag to it instead of the stage's lists.
+function MenuPopup({
+    actions,
+    onChoose,
+    onClose,
+}: {
+    actions: readonly MenuAction[];
+    onChoose: (id: string) => void;
+    onClose: () => void;
+}) {
+    const m3 = useMaterialColors();
+    return (
+        <MaterialHost style={StyleSheet.absoluteFill}>
+            <DropdownMenu color={m3.surfaceContainer} expanded onDismissRequest={onClose}>
                 <DropdownMenu.Trigger>
-                    <RNHostView matchContents>
-                        <Pressable
-                            accessibilityLabel={accessibilityLabel}
-                            accessibilityRole="button"
-                            accessibilityState={{ expanded }}
-                            accessibilityValue={accessibilityValue}
-                            android_ripple={
-                                renderTrigger ? undefined : { color: withAlpha(m3.onSurface, PRESSED_ALPHA) }
-                            }
-                            onPress={() => setExpanded(true)}
-                            style={{ paddingVertical: slop }}
-                        >
-                            {({ pressed }) => (
-                                <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
-                                    {renderTrigger ? renderTrigger({ pressed }) : children}
-                                </View>
-                            )}
-                        </Pressable>
-                    </RNHostView>
+                    <Box modifiers={[fillMaxSize()]} />
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Items>
                     {actions
@@ -124,7 +141,7 @@ export function MaterialMenu({
                                 divider,
                                 ...rows
                                     .filter((row) => row.attributes?.hidden !== true)
-                                    .map((row) => <MenuRow action={row} key={actionId(row)} onChoose={choose} />),
+                                    .map((row) => <MenuRow action={row} key={actionId(row)} onChoose={onChoose} />),
                             ];
                         })}
                 </DropdownMenu.Items>
