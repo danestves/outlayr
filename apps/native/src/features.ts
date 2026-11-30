@@ -184,6 +184,17 @@ export const features = {
         says: ["edit my categories", "add a category", "manage category names"],
         steps: [{ see: "New category" }, { press: 'label="New category"' }, { see: "Category icon" }],
     },
+    "category-icon-picker": {
+        link: "/settings/categories",
+        proves: "The icon picker names every symbol under its glyph.",
+        says: ["pick a category icon", "change a category's icon", "the icon picker"],
+        steps: [
+            { press: 'label="New category"' },
+            { press: 'label="Category icon"' },
+            { see: "Restaurant" },
+            { see: "Groceries" },
+        ],
+    },
     "settings-appearance": {
         link: "/settings",
         proves: "Settings opens and shows the appearance controls.",

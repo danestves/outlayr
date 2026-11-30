@@ -36,4 +36,16 @@ describe("iconKeysMatching", () => {
         const keys = iconKeysMatching("");
         expect(keys).toHaveLength(new Set(keys).size);
     });
+
+    it("matches a localized label only when labelFor supplies one", () => {
+        const labels = new Map([
+            ["Coffee02", "Café de olla"],
+            ["Restaurant01", "Restaurante"],
+        ]);
+        const labelFor = (key: string) => labels.get(key) ?? "";
+
+        expect(iconKeysMatching("café", labelFor)).toContain("Coffee02");
+        expect(iconKeysMatching("olla", labelFor)).toContain("Coffee02");
+        expect(iconKeysMatching("olla")).not.toContain("Coffee02");
+    });
 });

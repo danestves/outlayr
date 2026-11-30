@@ -23,6 +23,8 @@ import {
 import type { IdentityPickerContentProps, IdentityTab } from "@/components/identity-picker-shared";
 import {
     ColorSwatch,
+    ICON_COLUMNS,
+    iconCellSize,
     SYMBOL_COLUMNS,
     SYMBOL_GAP,
     SYMBOL_MARGIN,
@@ -37,7 +39,12 @@ import { Text, TextInput } from "@/components/text";
 import { LINK_FOUND_LABEL, shownLinkStatus, useLinkLogo } from "@/components/use-link-logo";
 import type { LinkStatus } from "@/components/use-link-logo";
 import { CATEGORY_PALETTE } from "@/data/categories-core";
-import { CATEGORY_EMOJI_GROUPS, CATEGORY_ICON_GROUPS, iconKeysMatching } from "@/domain/category-icon-catalog";
+import {
+    CATEGORY_EMOJI_GROUPS,
+    CATEGORY_ICON_GROUPS,
+    categoryIconLabelKey,
+    iconKeysMatching,
+} from "@/domain/category-icon-catalog";
 import type { TranslateFn } from "@/i18n/context";
 import { useTranslation } from "@/i18n/context";
 import { chunkRows } from "@/lib/chunk";
@@ -66,10 +73,10 @@ type GridRow =
     | { key: string; kind: "header"; title: string }
     | { key: string; kind: "cells"; items: readonly string[] };
 
-function gridRows(groups: readonly { title: string; items: readonly string[] }[]): GridRow[] {
+function gridRows(groups: readonly { title: string; items: readonly string[] }[], columns: number): GridRow[] {
     return groups.flatMap((group) => [
         { key: `h:${group.title}`, kind: "header" as const, title: group.title },
-        ...chunkRows(group.items, SYMBOL_COLUMNS).map((items, index) => ({
+        ...chunkRows(group.items, columns).map((items, index) => ({
             items,
             key: `${group.title}:${index}`,
             kind: "cells" as const,
@@ -77,18 +84,24 @@ function gridRows(groups: readonly { title: string; items: readonly string[] }[]
     ]);
 }
 
-function glyphRows(tab: IdentityTab, query: string, t: TranslateFn): GridRow[] {
+function glyphRows(tab: IdentityTab, query: string, t: TranslateFn, labelFor: (key: string) => string): GridRow[] {
     if (tab === "emoji") {
-        return gridRows(CATEGORY_EMOJI_GROUPS.map((group) => ({ items: group.emoji, title: t(group.titleKey) })));
+        return gridRows(
+            CATEGORY_EMOJI_GROUPS.map((group) => ({ items: group.emoji, title: t(group.titleKey) })),
+            SYMBOL_COLUMNS
+        );
     }
     if (query.trim() !== "") {
-        return chunkRows(iconKeysMatching(query), SYMBOL_COLUMNS).map((items, index) => ({
+        return chunkRows(iconKeysMatching(query, labelFor), ICON_COLUMNS).map((items, index) => ({
             items,
             key: `q:${index}`,
             kind: "cells" as const,
         }));
     }
-    return gridRows(CATEGORY_ICON_GROUPS.map((group) => ({ items: group.keys, title: t(group.titleKey) })));
+    return gridRows(
+        CATEGORY_ICON_GROUPS.map((group) => ({ items: group.keys, title: t(group.titleKey) })),
+        ICON_COLUMNS
+    );
 }
 
 /** Picks apply as they are made, so the header's close button is the Done. */
@@ -106,11 +119,17 @@ export function IdentityPickerHost({
     const t = useTranslation();
     const m3 = useMaterialColors();
     const haptics = useHaptics();
-    const cell = symbolCellSize(width);
+    const iconCell = iconCellSize(width);
+    const emojiCell = symbolCellSize(width);
     const [tab, setTab] = useState<IdentityTab>(() => initialIdentityTab(value, tabs));
     const [query, setQuery] = useState("");
     const [photoFailed, setPhotoFailed] = useState(false);
     const glyphTint = tint ?? value.color ?? CATEGORY_PALETTE[0];
+
+    const labelFor = (key: string) => {
+        const labelKey = categoryIconLabelKey(key);
+        return labelKey === undefined ? "" : t(labelKey);
+    };
 
     const link = useLinkLogo((logo) => {
         onChange(withPhoto(value, logo.photoUri, logo.hue === null ? [] : [logo.hue]));
@@ -157,7 +176,8 @@ export function IdentityPickerHost({
         pickFromLibrary(value);
     };
 
-    const rows = tab === "photo" ? [] : glyphRows(tab, query, t);
+    const rows = tab === "photo" ? [] : glyphRows(tab, query, t, labelFor);
+    const cell = tab === "emoji" ? emojiCell : iconCell;
     // Glyph cells shrink below 48dp on narrow phones; the slop restores the target.
     const cellSlop = Math.max(0, (MIN_TARGET - cell) / 2);
 
@@ -214,6 +234,7 @@ export function IdentityPickerHost({
                                         hitSlop={cellSlop}
                                         iconKey={glyph}
                                         key={glyph}
+                                        label={labelFor(glyph)}
                                         onPress={() => pickGlyph(glyph)}
                                         selected={glyph === selected}
                                         size={cell}

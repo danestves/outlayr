@@ -19,6 +19,7 @@ type Common = typeof import("@/content/common.content").default;
 type Debts = typeof import("@/content/debts.content").default;
 type Domain = typeof import("@/content/domain.content").default;
 type Goals = typeof import("@/content/goals.content").default;
+type IconNames = typeof import("@/content/icon-names.content").default;
 type ImportSheet = typeof import("@/content/import.content").default;
 type Insights = typeof import("@/content/insights.content").default;
 type Installments = typeof import("@/content/installments.content").default;
@@ -62,6 +63,7 @@ export const DICTIONARY_KEYS = [
     "debts",
     "domain",
     "goals",
+    "iconNames",
     "import",
     "insights",
     "installments",
@@ -105,6 +107,7 @@ type Content =
     | Debts["content"]
     | Domain["content"]
     | Goals["content"]
+    | IconNames["content"]
     | ImportSheet["content"]
     | Insights["content"]
     | Installments["content"]

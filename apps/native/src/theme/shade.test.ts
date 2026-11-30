@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { SUGGESTED_CATEGORY_PRESETS } from "@/data/categories-core";
+import { CATEGORY_PALETTE, SUGGESTED_CATEGORY_PRESETS } from "@/data/categories-core";
 
 import { curtainShade, glyphShade, TILE_WASH_OPACITY, withAlpha } from "./shade";
 
@@ -20,12 +20,19 @@ function contrast(aHex: string, bHex: string): number {
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-function washOver(hex: string, isDark: boolean): string {
-    const v = hex.replace("#", "");
-    const int = Number.parseInt(v, 16);
-    const tint = [(int >> 16) & 255, (int >> 8) & 255, int & 255];
-    // Literals, so this stays independent of `shade.ts`.
-    const sheet = isDark ? [23, 21, 15] : [242, 240, 234];
+/** Literals from `global.css`, so this stays independent of `shade.ts`. */
+const PLANES = {
+    dark: ["#0e0c08", "#17150f", "#201d15", "#2a251b"],
+    light: ["#ebe8e0", "#efece4", "#f2f0ea", "#f8f6f1"],
+};
+
+function washOver(hex: string, planeHex: string): string {
+    const toBytes = (value: string) => {
+        const int = Number.parseInt(value.replace("#", ""), 16);
+        return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+    };
+    const tint = toBytes(hex);
+    const sheet = toBytes(planeHex);
     const t = 1 - TILE_WASH_OPACITY;
     return `#${tint
         .map((c, i) =>
@@ -37,9 +44,10 @@ function washOver(hex: string, isDark: boolean): string {
 }
 
 const PALETTE = [
-    ...new Set(
-        [...SUGGESTED_CATEGORY_PRESETS.expense, ...SUGGESTED_CATEGORY_PRESETS.income].map((preset) => preset.color)
-    ),
+    ...new Set([
+        ...CATEGORY_PALETTE,
+        ...[...SUGGESTED_CATEGORY_PRESETS.expense, ...SUGGESTED_CATEGORY_PRESETS.income].map((preset) => preset.color),
+    ]),
 ];
 
 describe("withAlpha", () => {
@@ -77,15 +85,20 @@ describe("curtainShade", () => {
 });
 
 describe("glyphShade", () => {
-    it("clears the contrast target against its own wash for every palette tint", () => {
+    it("clears the contrast target on its wash over every plane of the theme, for every palette tint", () => {
+        const misses: string[] = [];
         for (const isDark of [false, true]) {
             for (const hex of PALETTE) {
                 const shade = glyphShade(hex, isDark);
-                const ratio = contrast(shade, washOver(hex, isDark));
-                // The oracle rounds in 0-255 space (0.96 * 255 = 244.8); 0.1 absorbs the difference.
-                expect(ratio >= 3.4).toBeTruthy();
+                for (const plane of PLANES[isDark ? "dark" : "light"]) {
+                    const ratio = contrast(shade, washOver(hex, plane));
+                    if (ratio < 3.5) {
+                        misses.push(`${hex} on ${plane}: ${ratio.toFixed(3)}`);
+                    }
+                }
             }
         }
+        expect(misses).toStrictEqual([]);
     });
 
     it("leaves a tint that already contrasts untouched", () => {

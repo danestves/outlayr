@@ -53,6 +53,8 @@ import {
 import type { IdentityPickerContentProps, IdentityTab } from "@/components/identity-picker-shared";
 import {
     ColorSwatch,
+    ICON_COLUMNS,
+    iconCellSize,
     SYMBOL_COLUMNS,
     SYMBOL_GAP,
     SYMBOL_MARGIN,
@@ -63,7 +65,12 @@ import {
 import { LINK_FOUND_LABEL, shownLinkStatus, useLinkLogo } from "@/components/use-link-logo";
 import type { LinkStatus } from "@/components/use-link-logo";
 import { CATEGORY_PALETTE } from "@/data/categories-core";
-import { CATEGORY_EMOJI_GROUPS, CATEGORY_ICON_GROUPS, iconKeysMatching } from "@/domain/category-icon-catalog";
+import {
+    CATEGORY_EMOJI_GROUPS,
+    CATEGORY_ICON_GROUPS,
+    categoryIconLabelKey,
+    iconKeysMatching,
+} from "@/domain/category-icon-catalog";
 import { useTranslation } from "@/i18n/context";
 import { chunkRows } from "@/lib/chunk";
 import { outline } from "@/lib/swift-ui-geometry";
@@ -122,14 +129,19 @@ function IdentityPickerContent({
 }: IdentityPickerContentProps) {
     const { width } = useWindowDimensions();
     const t = useTranslation();
-    const cell = symbolCellSize(width);
+    const iconCell = iconCellSize(width);
+    const emojiCell = symbolCellSize(width);
     const [tab, setTab] = useState<IdentityTab>(() => initialIdentityTab(value, tabs));
     // Native state lets the clear button empty the field; React state recomputes the results.
     const queryState = useNativeState("");
     const [query, setQuery] = useState("");
     const [photoFailed, setPhotoFailed] = useState(false);
     const searching = query.trim() !== "";
-    const searchResults = searching ? iconKeysMatching(query) : [];
+    const labelFor = (key: string) => {
+        const labelKey = categoryIconLabelKey(key);
+        return labelKey === undefined ? "" : t(labelKey);
+    };
+    const searchResults = searching ? iconKeysMatching(query, labelFor) : [];
 
     const haptics = useHaptics();
     const colors = useColors();
@@ -207,7 +219,7 @@ function IdentityPickerContent({
                     <VStack alignment="leading" key={group.titleKey} spacing={SYMBOL_GAP}>
                         <GroupHeader title={t(group.titleKey)} />
                         <EmojiRows
-                            cell={cell}
+                            cell={emojiCell}
                             emojis={group.emoji}
                             onSelect={pickEmoji}
                             selectedEmoji={value.emoji ?? ""}
@@ -229,8 +241,9 @@ function IdentityPickerContent({
         panel = (
             <VStack alignment="leading" modifiers={[padding({ bottom: 24, horizontal: SYMBOL_MARGIN, top: 4 })]}>
                 <IconRows
-                    cell={cell}
+                    cell={iconCell}
                     keys={searchResults}
+                    labelFor={labelFor}
                     onSelect={pickIcon}
                     selectedIcon={value.icon ?? ""}
                     tint={glyphTint}
@@ -244,8 +257,9 @@ function IdentityPickerContent({
                     <VStack alignment="leading" key={group.titleKey} spacing={SYMBOL_GAP}>
                         <GroupHeader title={t(group.titleKey)} />
                         <IconRows
-                            cell={cell}
+                            cell={iconCell}
                             keys={group.keys}
+                            labelFor={labelFor}
                             onSelect={pickIcon}
                             selectedIcon={value.icon ?? ""}
                             tint={glyphTint}
@@ -335,22 +349,25 @@ function IconRows({
     tint,
     selectedIcon,
     cell,
+    labelFor,
     onSelect,
 }: {
     keys: readonly string[];
     tint: string;
     selectedIcon: string;
     cell: number;
+    labelFor: (key: string) => string;
     onSelect: (key: string) => void;
 }) {
     return (
         <VStack alignment="leading" spacing={SYMBOL_GAP}>
-            {chunkRows(keys, SYMBOL_COLUMNS).map((row, index) => (
-                <HStack key={String(index)} spacing={SYMBOL_GAP}>
+            {chunkRows(keys, ICON_COLUMNS).map((row, index) => (
+                <HStack alignment="top" key={String(index)} spacing={SYMBOL_GAP}>
                     {row.map((key) => (
                         <RNHostView key={key} matchContents>
                             <SymbolIconCell
                                 iconKey={key}
+                                label={labelFor(key)}
                                 onPress={() => onSelect(key)}
                                 selected={key === selectedIcon}
                                 size={cell}

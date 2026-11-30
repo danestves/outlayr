@@ -31,41 +31,59 @@ const TARGET_CONTRAST = 3.5;
 /** Normalized sRGB triple, each channel 0–1. */
 export type Rgb = readonly [number, number, number];
 
-/** Restated, not from `useColors`: no hook mid-bisection. `token-contrast.test.ts` keeps it honest. */
+/** Restated from `global.css`, not read from `useColors`: no hook mid-bisection. */
 const PAPER_GROUND: Rgb = [0.949, 0.941, 0.918];
 const DARK_GROUND: Rgb = [0.09, 0.082, 0.059];
+/** The lightest and darkest planes a tile sits on per theme: `--surface`, then the
+ *  light `--color-surface-tertiary` and the dark `--grouped-background`. */
+const LIGHT_PLANES = ["#f8f6f1", "#ebe8e0"].map(hexToRgb);
+const DARK_PLANES = ["#2a251b", "#0e0c08"].map(hexToRgb);
 
-/** Ports Swift's `CategoryTileShading.glyph`, bisecting exactly as Swift does. */
+/** Shades a tint until it clears the target on its wash over every plane of the theme. */
 export function glyphShade(hex: string, isDark: boolean): string {
     const parsed = parseHex(hex);
     if (!parsed) {
         return hex;
     }
     const tint: Rgb = [parsed.r / 255, parsed.g / 255, parsed.b / 255];
-    // The theme's own grounds, or the target contrast is one the tile never has.
-    const sheet: Rgb = isDark ? DARK_GROUND : PAPER_GROUND;
-    const wash = mixRgb(tint, sheet, 1 - TILE_WASH_OPACITY);
+    // Checking one ground let a tile on dark `--surface` drop to 2.9:1. Both sides are measured as the 8-bit
+    // pixels the screen composites, since rounding alone can land a glyph under the target.
+    const washes = (isDark ? DARK_PLANES : LIGHT_PLANES).map((plane) =>
+        toBytes(mixRgb(tint, plane, 1 - TILE_WASH_OPACITY))
+    );
+    const worstContrast = (glyph: Rgb) => Math.min(...washes.map((wash) => contrastRatio(toBytes(glyph), wash)));
 
-    if (contrastRatio(tint, wash) >= TARGET_CONTRAST) {
+    if (worstContrast(tint) >= TARGET_CONTRAST) {
         return hex;
     }
 
-    const ink: Rgb = DARK_GROUND;
-    const paper: Rgb = PAPER_GROUND;
-    const anchor = contrastRatio(ink, wash) >= contrastRatio(paper, wash) ? ink : paper;
+    const anchor = worstContrast(DARK_GROUND) >= worstContrast(PAPER_GROUND) ? DARK_GROUND : PAPER_GROUND;
 
     let lo = 0;
     let hi = 1;
     for (let index = 0; index < 10; index += 1) {
         const mid = (lo + hi) / 2;
-        if (contrastRatio(mixRgb(tint, anchor, mid), wash) >= TARGET_CONTRAST) {
+        if (worstContrast(mixRgb(tint, anchor, mid)) >= TARGET_CONTRAST) {
             hi = mid;
         } else {
             lo = mid;
         }
     }
     const shaded = mixRgb(tint, anchor, hi);
-    return rgbToHex(contrastRatio(shaded, wash) >= TARGET_CONTRAST ? shaded : anchor);
+    return rgbToHex(worstContrast(shaded) >= TARGET_CONTRAST ? shaded : anchor);
+}
+
+function hexToRgb(hex: string): Rgb {
+    const parsed = parseHex(hex) ?? { b: 0, g: 0, r: 0 };
+    return [parsed.r / 255, parsed.g / 255, parsed.b / 255];
+}
+
+function byteUnit(v: number): number {
+    return Math.round(Math.max(0, Math.min(1, v)) * 255) / 255;
+}
+
+function toBytes(c: Rgb): Rgb {
+    return [byteUnit(c[0]), byteUnit(c[1]), byteUnit(c[2])];
 }
 
 function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {
