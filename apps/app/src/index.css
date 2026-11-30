@@ -648,6 +648,17 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation-delay: calc(var(--i, 0) * 24ms);
 }
 
+/* The paywall's picks cross-fade their frame without moving, and the chosen dot's fill grows in. */
+.app-pick {
+    transition:
+        border-color var(--duration-app-dissolve) var(--ease-app-dissolve),
+        background-color var(--duration-app-dissolve) var(--ease-app-dissolve);
+}
+
+.app-pick-dot {
+    transition: scale var(--duration-app-dissolve) var(--ease-app-dissolve);
+}
+
 .app-days-in > button,
 .app-days-in > span > span {
     animation: app-fade-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;

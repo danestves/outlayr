@@ -11,7 +11,7 @@ type LaunchEvent =
           properties: LinkResult & { relink: boolean };
       }
     | { event: "paywall_viewed" }
-    | { event: "purchase_started"; properties: { plan: string } }
+    | { event: "purchase_started"; properties: { plan: string; tier: string } }
     | { event: "signed_in"; properties: { method: string } }
     | {
           event: "transaction_saved";
