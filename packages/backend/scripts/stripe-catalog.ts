@@ -1,4 +1,12 @@
-import { allWebPrices, OfferId, OFFERS, stripeProductId, TIER_GRANTS, webPriceKey } from "@outlayr/money/pro-catalog";
+import {
+    allWebPrices,
+    OfferId,
+    OFFERS,
+    portalTier,
+    stripeProductId,
+    TIER_GRANTS,
+    webPriceKey,
+} from "@outlayr/money/pro-catalog";
 import type { Entitlement, OfferPrice } from "@outlayr/money/pro-catalog";
 import { stripeMinorUnits } from "@outlayr/money/pro-prices";
 
@@ -151,6 +159,39 @@ for (const price of allWebPrices()) {
     }
 }
 console.log(`stripe: ${wanted.size} prices ready, ${existing.size} existed`);
+
+// Updates the configurations already named in STRIPE_UPGRADE_PORTAL_CONFIG and creates the tiers it lacks.
+const portalConfigs = process.env.STRIPE_UPGRADE_PORTAL_CONFIG?.split(",").filter(Boolean) ?? [];
+const portalTiers: Map<OfferId, string[]>[] = [];
+for (const [price, priceId] of wanted) {
+    if (price.offer === "pro_banking_monthly" || price.offer === "pro_banking_annual") {
+        const tier = portalTiers[portalTier(price)] ?? new Map<OfferId, string[]>();
+        portalTiers[portalTier(price)] = tier;
+        tier.set(price.offer, [...(tier.get(price.offer) ?? []), priceId]);
+    }
+}
+for (const [index, tier] of portalTiers.entries()) {
+    const body: Record<string, string> = {};
+    for (const [product, [offer, priceIds]] of [...tier].entries()) {
+        body[`features[subscription_update][products][${product}][product]`] = stripeProductId(offer);
+        for (const [position, priceId] of priceIds.entries()) {
+            body[`features[subscription_update][products][${product}][prices][${position}]`] = priceId;
+        }
+    }
+    const id = portalConfigs[index];
+    if (id) {
+        await stripe(`/billing_portal/configurations/${id}`, body);
+    } else {
+        const created = await stripe<{ id: string }>("/billing_portal/configurations", {
+            ...body,
+            "features[subscription_update][default_allowed_updates][0]": "price",
+            "features[subscription_update][enabled]": "true",
+            "features[subscription_update][proration_behavior]": "always_invoice",
+        });
+        portalConfigs[index] = created.id;
+    }
+}
+console.log(`STRIPE_UPGRADE_PORTAL_CONFIG=${portalConfigs.slice(0, portalTiers.length).join(",")}`);
 
 interface RevenueCatProduct {
     app_id: string;

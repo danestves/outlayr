@@ -40,13 +40,13 @@ Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the ex
 
 ## Upgrading to Pro + Banking
 
-A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price for that country, in the subscriber's currency and period, and Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
+A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price of the market whose Pro price the subscriber pays, in the same period, so browsing from another country never changes it. When several markets share that Pro price, the visitor's own wins, then the US. Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
 
-The session uses a separate portal configuration, named in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. That configuration has `subscription_update` on with price changes only, `always_invoice` proration, quantity changes off, and lists only the two `outlayr_v2_pro_banking_*` products with every price they have. A new Pro + Banking price must be added to it. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
+The session uses separate portal configurations, a comma-separated list in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. Each has `subscription_update` on with price changes only, `always_invoice` proration and quantity changes off, and lists only `outlayr_v2_pro_banking_*` prices. Stripe allows one price per product, currency and interval in a configuration, and several markets pay Pro + Banking in USD or EUR at different amounts, so configuration N holds the prices that `portalTier` ranks N: those with N cheaper prices for the same offer and currency. The catalog script updates the configurations already in the variable it is given, creates the missing tiers, and prints the list to set on Convex, so run it with the current value whenever a Pro + Banking price changes. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
 
 | | Sandbox | Live |
 |---|---|---|
-| Upgrade portal configuration | not created | `bpc_1UhICZ5mqHV6IxIjUNM9YLIW` |
+| Upgrade portal configurations | not created | `STRIPE_UPGRADE_PORTAL_CONFIG` on production Convex |
 
 ## Going live
 

@@ -7702,8 +7702,8 @@ const answers = {
                             {
                                 label: t({ en: "Privacy", es: "Privacidad" }),
                                 text: t({
-                                    en: "Bank linking only with Pro + Banking, in the US and Canada, and no inbox link. Your ledger stays on the phone unless you turn on sync, link a bank, or use a server feature such as voice or receipt capture",
-                                    es: "Vincula bancos solo con Pro + Banking, en EE. UU. y Canadá, y no se conecta al correo. Tu registro se queda en el teléfono, salvo que actives la sincronización, vincules un banco o uses una función del servidor, como registrar por voz o con un recibo",
+                                    en: "Bank linking only with Pro + Banking, for banks in the US and Canada, and no inbox link. Your ledger stays on the phone unless you turn on sync, link a bank, or use a server feature such as voice or receipt capture",
+                                    es: "Vincula bancos solo con Pro + Banking, para bancos de EE. UU. y Canadá, y no se conecta al correo. Tu registro se queda en el teléfono, salvo que actives la sincronización, vincules un banco o uses una función del servidor, como registrar por voz o con un recibo",
                                 }),
                             },
                             {

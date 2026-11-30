@@ -422,3 +422,10 @@ export function allWebPrices(): OfferPrice[] {
     const prices = countries.flatMap((country) => OfferId.literals.map((offer) => offerPrice(country, offer, "web")));
     return [...new Map(prices.map((price) => [webPriceKey(price), price])).values()];
 }
+
+// A Stripe portal configuration holds one price per product, currency and interval, so each price sharing
+// its currency with a cheaper one goes in its own configuration, numbered by this rank.
+export const portalTier = (price: OfferPrice) =>
+    allWebPrices().filter(
+        (other) => other.offer === price.offer && other.currency === price.currency && other.amount < price.amount
+    ).length;
