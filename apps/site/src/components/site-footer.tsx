@@ -30,12 +30,38 @@ const LISTINGS = [
     { href: "https://sellwithboost.com", key: "sellWithBoost" },
 ] as const;
 
+const LAUNCHED_TOOLS_URL = "https://launched.tools/tools/outlayr";
+
 const SOCIALS = [
     { href: INSTAGRAM_URL, icon: InstagramIcon, name: "Instagram" },
     { href: LINKEDIN_URL, icon: Linkedin01Icon, name: "LinkedIn" },
     { href: TIKTOK_URL, icon: TiktokIcon, name: "TikTok" },
     { href: X_URL, icon: NewTwitterIcon, name: "X" },
 ] as const;
+
+function LaunchedToolsBadge({ tone }: { tone: "dark" | "light" }) {
+    const isDark = tone === "dark";
+    return (
+        <a
+            aria-label="Featured on launched.tools, reviewed"
+            className={`inline-flex items-center gap-2 rounded-[10px] border border-[#D4D7C9] px-3 py-2 font-sans no-underline ${isDark ? "bg-[#15170F]" : "bg-white"}`}
+            href={LAUNCHED_TOOLS_URL}
+        >
+            <span className="inline-flex size-[22px] items-center justify-center rounded-md bg-[#C6F94E]">
+                <svg aria-hidden="true" height="13" viewBox="128 120 264 264" width="13">
+                    <path d="M214 120 L392 120 L392 298 Z" fill="#15170F" />
+                    <path d="M156 356 L322 190" fill="none" stroke="#15170F" strokeWidth="78" />
+                </svg>
+            </span>
+            <span className="flex flex-col leading-[1.2]">
+                <span className={`text-xs font-bold ${isDark ? "text-[#F5F6F0]" : "text-[#15170F]"}`}>
+                    Featured on launched.tools
+                </span>
+                <span className={`text-[10px] ${isDark ? "text-[#878C79]" : "text-[#686D5C]"}`}>REVIEWED ✓</span>
+            </span>
+        </a>
+    );
+}
 
 function Column({ children, title }: { children: ReactNode; title: ReactNode }) {
     return (
@@ -99,6 +125,21 @@ export function SiteFooter() {
                                 </li>
                             ))}
                         </ul>
+                        {/* The home footer keeps its dark sunrise ground in both themes. */}
+                        <div className="mt-6">
+                            {isHome ? (
+                                <LaunchedToolsBadge tone="dark" />
+                            ) : (
+                                <>
+                                    <div className="light-only">
+                                        <LaunchedToolsBadge tone="light" />
+                                    </div>
+                                    <div className="dark-only">
+                                        <LaunchedToolsBadge tone="dark" />
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     </div>
                     <nav aria-label={footer.nav.value} className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3">
                         <Column title={footer.product}>
