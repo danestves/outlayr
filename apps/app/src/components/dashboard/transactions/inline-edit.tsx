@@ -150,7 +150,7 @@ function CellEditor({ addon, align, initial, label, numeric, onCancel, onCommit,
                 </Input.Group>
             )}
             {error === null ? null : (
-                <Field.Error className="font-sans whitespace-nowrap" match>
+                <Field.Error className="max-w-full font-sans wrap-anywhere" match>
                     {error}
                 </Field.Error>
             )}
