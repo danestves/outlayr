@@ -14,7 +14,7 @@ intro: "Esta política explica qué recopila Outlayr, adónde va, cuánto tiempo
 - La app envía analíticas de uso y reportes de fallas a PostHog: qué pantallas abres, qué funciones usas y los errores. Nunca montos, comercios, notas ni nombres. Empieza desactivado si la región de tu dispositivo está en el EEE o el Reino Unido, y activado en el resto del mundo. Cámbialo en **Configuración › Compartir analíticas**. Nuestro servidor también le informa a PostHog el tamaño, el costo y la velocidad de cada solicitud a Anthropic, nunca su contenido, y solo la vincula a tu cuenta mientras Compartir analíticas está activado.
 - Este sitio web también usa PostHog, con una cookie. Si estás en el EEE o el Reino Unido, te pregunta primero. Cambia tu respuesta en el pie de página, en **Cookies**.
 - Con Outlayr Pro puedes conectar Notion para importar gastos de tus bases de datos de Notion. Guardamos cifrada en nuestros servidores la clave de acceso de Notion para que puedas volver a importar, hasta que desconectes Notion o elimines tu cuenta. Lo que leemos de Notion pasa por nuestro servidor hacia tu dispositivo y no se guarda.
-- Con Outlayr Pro, puedes vincular cuentas de bancos de Estados Unidos y Canadá a través de Stripe. Inicias sesión en tu banco en la pantalla de Stripe, y nunca vemos tus datos de acceso al banco. Nuestro servidor registra sus movimientos como entradas en tu registro sincronizado.
+- Con Pro + Banking, el complemento de sincronización bancaria o Outlayr Pro comprado antes del 28 de diciembre de 2026, puedes vincular cuentas de bancos de Estados Unidos y Canadá a través de Stripe. Inicias sesión en tu banco en la pantalla de Stripe, y nunca vemos tus datos de acceso al banco. Nuestro servidor registra sus movimientos como entradas en tu registro sincronizado.
 - Puedes conectar a tu cuenta un asistente de IA como Claude. Una vez que lo apruebas, puede leer lo que tus dispositivos sincronizaron y, con Outlayr Pro, agregar entradas. Lo que lee se rige por la política de privacidad de ese asistente. Nuestro servidor le dice a PostHog qué herramienta usó y cuánto tardó, nunca lo que leyó.
 - Si invitas amigos, cada uno ve tu nombre de pila en tu invitación, y tú ves su nombre de pila, si compraron Pro y cuándo. Nunca lo que registraron ni cuánto pagaron.
 - Con Outlayr Pro puedes compartir un perfil con hasta 5 personas. Todos en él ven y pueden cambiar el registro y las fotos de ese perfil, y ven los nombres de pila de las personas que están en él, también en las entradas que registraron.
@@ -54,10 +54,10 @@ Todos los tipos de datos que maneja Outlayr, en un solo lugar. Las secciones sig
 | El PDF de estado de cuenta que elijas y su texto | Importación de estados de cuenta en PDF | Nuestros servidores, Anthropic (Pro) | Se borra después de leerlo, a lo sumo unos 75 minutos si la importación no termina |
 | Clave de acceso de Notion (cifrada), ID de usuario de Notion | Conectar Notion (Pro) | Nuestros servidores | Hasta que desconectes Notion o elimines tu cuenta |
 | Nombres, columnas y filas de las bases de datos de Notion que elijas | Importación desde Notion (Pro) | Notion, nuestros servidores, tu dispositivo | No se conservan en nuestros servidores |
-| Nombre del banco, nombre de la cuenta, últimos 4 dígitos, tipo de cuenta, estado del vínculo, cuándo se vinculó y cuándo se actualizó por última vez, ID de cliente y de cuenta de Stripe | Vincular un banco (Pro) | Nuestros servidores, Stripe | Hasta que desvincules la cuenta o elimines tu cuenta de Outlayr. Stripe: su política |
-| Movimientos del banco: monto, moneda, descripción, fecha, estado | Vincular un banco (Pro) | Stripe, nuestros servidores, tus dispositivos | En nuestros servidores, como entradas en tu registro sincronizado, hasta que los borres o borres tu cuenta. Stripe: su política |
-| Tus datos de acceso al banco | Vincular un banco (Pro) | Stripe y tu banco | Nunca nos llegan |
-| Lo que escribes para buscar tu banco, y la región de tu teléfono | Vincular un banco (Pro) | Nuestros servidores | No se guardan |
+| Nombre del banco, nombre de la cuenta, últimos 4 dígitos, tipo de cuenta, estado del vínculo, cuándo se vinculó y cuándo se actualizó por última vez, ID de cliente y de cuenta de Stripe | Vincular un banco | Nuestros servidores, Stripe | Hasta que desvincules la cuenta o elimines tu cuenta de Outlayr. Stripe: su política |
+| Movimientos del banco: monto, moneda, descripción, fecha, estado | Vincular un banco | Stripe, nuestros servidores, tus dispositivos | En nuestros servidores, como entradas en tu registro sincronizado, hasta que los borres o borres tu cuenta. Stripe: su política |
+| Tus datos de acceso al banco | Vincular un banco | Stripe y tu banco | Nunca nos llegan |
+| Lo que escribes para buscar tu banco, y la región de tu teléfono | Vincular un banco | Nuestros servidores | No se guardan |
 | Nombre del comercio, una dirección web que agregas, una categoría general | Agregar sitio web | Nuestros servidores, compartido con todos | Se actualiza después de 90 días. No vinculado a ti |
 | Dirección web, dirección IP | Logos | Nuestros servidores (Cloudflare) | La dirección web se guarda con el logo; la dirección IP no se conserva |
 | Enlace de imagen, la imagen | Selector de ícono | Nuestros servidores (Cloudflare), compartido con todos | Se guarda con la imagen hasta que la eliminemos; la dirección IP no se conserva. No se vincula contigo |
@@ -185,7 +185,7 @@ Notion Labs, Inc. trata tu espacio de trabajo según [su propia política de pri
 
 ## Vincular un banco
 
-Con Outlayr Pro, puedes vincular cuentas de bancos de Estados Unidos y Canadá. No es parte del plan gratis, y necesita la sincronización activada. No se vincula nada hasta que lo inicias en la app.
+Con Pro + Banking, el complemento de sincronización bancaria o Outlayr Pro comprado antes del 28 de diciembre de 2026, puedes vincular cuentas de bancos de Estados Unidos y Canadá. No es parte del plan gratis, y necesita la sincronización activada. No se vincula nada hasta que lo inicias en la app.
 
 El vínculo funciona a través de Stripe Financial Connections. Buscas tu banco en la app: lo que escribes y la región de tu teléfono van a nuestro servidor para encontrar los bancos que coinciden, y no los guardamos. Luego inicias sesión en tu banco en la pantalla de Stripe, así que tus datos de acceso van a tu banco y a Stripe, nunca a nosotros. Stripe muestra ahí sus propios términos, y trata la conexión con tu banco y lo que lee de él según [su política de privacidad](https://stripe.com/es/privacy).
 
@@ -196,7 +196,7 @@ Cuando Stripe tiene movimientos nuevos, nuestro servidor lee de cada uno el mont
 En un iPhone, la app también le da a nuestro servidor su dirección push para avisarte cuando hay entradas nuevas del banco por revisar. La notificación solo dice cuántas son, nunca un comercio ni un monto, pasa por el servicio push de Apple y llega como máximo una vez al día. Desactívala en **Configuración › Notificaciones**, y la dirección push se borra de nuestro servidor.
 
 - **Desvincula** cualquier cuenta en la app. Nuestro servidor la desconecta en Stripe y borra su registro. Las entradas ya guardadas se quedan.
-- Si tu Pro termina, desconectamos tus cuentas en Stripe y no llega nada nuevo.
+- Si el plan que incluye bancos vinculados termina, desconectamos tus cuentas en Stripe y no llega nada nuevo.
 - Eliminar tu cuenta desconecta todas las cuentas en Stripe y elimina tu cliente de Stripe.
 
 ## Sugerencias, voz y recibos

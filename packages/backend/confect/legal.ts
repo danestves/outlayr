@@ -1475,7 +1475,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         changes: {
             en: [
                 {
-                    detail: "With Pro, link accounts at banks in the US and Canada through Stripe. You sign in on Stripe's screen, and we never see your bank login. What you type to find your bank and your phone's region go to our server and aren't kept. We keep each account's bank, name, and last 4 digits until you unlink it, and file its transactions into your synced ledger as entries, until you delete them or your account.",
+                    detail: "With Pro + Banking, the bank sync add-on, or Pro bought before December 28, 2026, link accounts at banks in the US and Canada through Stripe. You sign in on Stripe's screen, and we never see your bank login. What you type to find your bank and your phone's region go to our server and aren't kept. We keep each account's bank, name, and last 4 digits until you unlink it, and file its transactions into your synced ledger as entries, until you delete them or your account.",
                     label: "Linking a bank",
                 },
                 {
@@ -1505,7 +1505,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             de: [
                 {
-                    detail: "Mit Pro verknüpfst du Konten bei Banken in den USA und Kanada über Stripe. Du meldest dich auf dem Bildschirm von Stripe an, und wir sehen deine Bank-Zugangsdaten nie. Was du zur Banksuche eintippst und die Region deines Handys gehen an unseren Server und werden nicht gespeichert. Bank, Name und letzte 4 Ziffern jedes Kontos speichern wir, bis du die Verknüpfung aufhebst, und legen seine Umsätze als Einträge in deinem synchronisierten Haushaltsbuch ab, bis du sie oder dein Konto löschst.",
+                    detail: "Mit Pro + Banking, dem Bank-Sync-Zusatz oder Pro, das vor dem 28. Dezember 2026 gekauft wurde, verknüpfst du Konten bei Banken in den USA und Kanada über Stripe. Du meldest dich auf dem Bildschirm von Stripe an, und wir sehen deine Bank-Zugangsdaten nie. Was du zur Banksuche eintippst und die Region deines Handys gehen an unseren Server und werden nicht gespeichert. Bank, Name und letzte 4 Ziffern jedes Kontos speichern wir, bis du die Verknüpfung aufhebst, und legen seine Umsätze als Einträge in deinem synchronisierten Haushaltsbuch ab, bis du sie oder dein Konto löschst.",
                     label: "Bank verknüpfen",
                 },
                 {
@@ -1535,7 +1535,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             es: [
                 {
-                    detail: "Con Pro, vincula cuentas de bancos de Estados Unidos y Canadá a través de Stripe. Inicias sesión en la pantalla de Stripe, y nunca vemos tus datos de acceso al banco. Lo que escribes para buscar tu banco y la región de tu teléfono van a nuestro servidor y no se guardan. Guardamos el banco, el nombre y los últimos 4 dígitos de cada cuenta hasta que la desvincules, y registramos sus movimientos como entradas en tu registro sincronizado, hasta que las borres o borres tu cuenta.",
+                    detail: "Con Pro + Banking, el complemento de sincronización bancaria o Pro comprado antes del 28 de diciembre de 2026, vincula cuentas de bancos de Estados Unidos y Canadá a través de Stripe. Inicias sesión en la pantalla de Stripe, y nunca vemos tus datos de acceso al banco. Lo que escribes para buscar tu banco y la región de tu teléfono van a nuestro servidor y no se guardan. Guardamos el banco, el nombre y los últimos 4 dígitos de cada cuenta hasta que la desvincules, y registramos sus movimientos como entradas en tu registro sincronizado, hasta que las borres o borres tu cuenta.",
                     label: "Vincular un banco",
                 },
                 {
@@ -1565,7 +1565,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             fr: [
                 {
-                    detail: "Avec Pro, liez des comptes de banques aux États-Unis et au Canada via Stripe. Vous vous connectez sur l'écran de Stripe, et nous ne voyons jamais vos identifiants bancaires. Ce que vous tapez pour trouver votre banque et la région de votre téléphone vont à notre serveur et ne sont pas conservés. Nous gardons la banque, le nom et les 4 derniers chiffres de chaque compte jusqu'à ce que vous retiriez le lien, et enregistrons ses transactions comme opérations dans votre registre synchronisé, jusqu'à ce que vous les supprimiez ou supprimiez votre compte.",
+                    detail: "Avec Pro + Banking, le module complémentaire de synchronisation bancaire ou Pro acheté avant le 28 décembre 2026, liez des comptes de banques aux États-Unis et au Canada via Stripe. Vous vous connectez sur l'écran de Stripe, et nous ne voyons jamais vos identifiants bancaires. Ce que vous tapez pour trouver votre banque et la région de votre téléphone vont à notre serveur et ne sont pas conservés. Nous gardons la banque, le nom et les 4 derniers chiffres de chaque compte jusqu'à ce que vous retiriez le lien, et enregistrons ses transactions comme opérations dans votre registre synchronisé, jusqu'à ce que vous les supprimiez ou supprimiez votre compte.",
                     label: "Lier une banque",
                 },
                 {
@@ -1595,7 +1595,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             pt: [
                 {
-                    detail: "Com o Pro, vincule contas de bancos dos EUA e do Canadá pela Stripe. Você entra na tela da Stripe, e nunca vemos seus dados de acesso ao banco. O que você digita para procurar seu banco e a região do seu celular vão para o nosso servidor e não são guardados. Guardamos o banco, o nome e os últimos 4 dígitos de cada conta até você desvinculá-la, e registramos as transações como lançamentos no seu registro sincronizado, até você apagá-las ou apagar sua conta.",
+                    detail: "Com o Pro + Banking, o complemento de sincronização bancária ou o Pro comprado antes de 28 de dezembro de 2026, vincule contas de bancos dos EUA e do Canadá pela Stripe. Você entra na tela da Stripe, e nunca vemos seus dados de acesso ao banco. O que você digita para procurar seu banco e a região do seu celular vão para o nosso servidor e não são guardados. Guardamos o banco, o nome e os últimos 4 dígitos de cada conta até você desvinculá-la, e registramos as transações como lançamentos no seu registro sincronizado, até você apagá-las ou apagar sua conta.",
                     label: "Vincular um banco",
                 },
                 {
@@ -1626,39 +1626,54 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         },
         document: "privacy",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 10, 30),
+        postedAtMs: Date.UTC(2026, 11, 29),
     },
     {
         changes: {
             en: [
                 {
-                    label: "Linked banks need Pro. They are disconnected when it ends, and entries already filed stay.",
+                    detail: "Lifetime Pro owners can add them with the bank sync add-on, and Pro bought before December 28, 2026 keeps them. They are disconnected when the plan ends, and entries already filed stay.",
+                    label: "Linked banks come with Pro + Banking, sold in the US and Canada.",
                 },
+                { label: "Free trials are gone." },
+                { label: "Months from invites are Pro without linked banks." },
             ],
             de: [
                 {
-                    label: "Verknüpfte Banken brauchen Pro. Endet es, werden sie getrennt, und bereits erfasste Einträge bleiben.",
+                    detail: "Mit einem Lifetime-Kauf von Pro kannst du sie mit dem Bank-Sync-Zusatz hinzufügen, und Pro, das vor dem 28. Dezember 2026 gekauft wurde, behält sie. Endet der Plan, werden sie getrennt, und bereits erfasste Einträge bleiben.",
+                    label: "Verknüpfte Banken gibt es mit Pro + Banking, erhältlich in den USA und Kanada.",
                 },
+                { label: "Kostenlose Testphasen gibt es nicht mehr." },
+                { label: "Monate aus Einladungen sind Pro ohne verknüpfte Banken." },
             ],
             es: [
                 {
-                    label: "Los bancos vinculados requieren Pro. Se desconectan cuando termina, y las entradas ya guardadas se quedan.",
+                    detail: "Quienes tienen Pro de por vida pueden agregarlos con el complemento de sincronización bancaria, y el Pro comprado antes del 28 de diciembre de 2026 los conserva. Se desconectan cuando termina el plan, y las entradas ya guardadas se quedan.",
+                    label: "Los bancos vinculados vienen con Pro + Banking, que se vende en Estados Unidos y Canadá.",
                 },
+                { label: "Ya no hay pruebas gratis." },
+                { label: "Los meses por invitación son Pro sin bancos vinculados." },
             ],
             fr: [
                 {
-                    label: "Les banques liées nécessitent Pro. Elles sont déconnectées quand il prend fin, et les opérations déjà enregistrées restent.",
+                    detail: "Avec un achat à vie de Pro, vous pouvez les ajouter grâce au module complémentaire de synchronisation bancaire, et Pro acheté avant le 28 décembre 2026 les conserve. Elles sont déconnectées quand la formule prend fin, et les opérations déjà enregistrées restent.",
+                    label: "Les banques liées sont incluses dans Pro + Banking, vendu aux États-Unis et au Canada.",
                 },
+                { label: "Les essais gratuits disparaissent." },
+                { label: "Les mois obtenus par invitation sont Pro sans banques liées." },
             ],
             pt: [
                 {
-                    label: "Bancos vinculados exigem o Pro. Eles são desconectados quando ele termina, e os lançamentos já registrados continuam.",
+                    detail: "Quem tem uma compra vitalícia do Pro pode adicioná-los com o complemento de sincronização bancária, e o Pro comprado antes de 28 de dezembro de 2026 os mantém. Eles são desconectados quando o plano termina, e os lançamentos já registrados continuam.",
+                    label: "Bancos vinculados vêm com o Pro + Banking, vendido nos Estados Unidos e no Canadá.",
                 },
+                { label: "Os testes grátis acabaram." },
+                { label: "Meses de convites são Pro sem bancos vinculados." },
             ],
         },
         document: "terms",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 10, 29),
+        postedAtMs: Date.UTC(2026, 11, 29),
     },
 ];
 

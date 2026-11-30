@@ -18,7 +18,7 @@ const required = (name: string) => {
 };
 
 const stripeKey = required("STRIPE_SECRET_KEY");
-if (stripeKey.startsWith("sk_live") && !process.argv.includes("--live")) {
+if (/^[rs]k_live_/u.test(stripeKey) && !process.argv.includes("--live")) {
     throw new Error("Refusing a live Stripe key without --live");
 }
 const revenueCatKey = required("REVENUECAT_V2_SECRET_KEY");

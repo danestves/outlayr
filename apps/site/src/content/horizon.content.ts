@@ -135,7 +135,13 @@ const horizon = {
                 },
                 plan: {
                     label: t({ en: "Plan", de: "Tarif", es: "Plan", pt: "Plano", fr: "Offre" }),
-                    value: t({ en: "Pro", de: "Pro", es: "Pro", pt: "Pro", fr: "Pro" }),
+                    value: t({
+                        en: "Pro + Banking",
+                        de: "Pro + Banking",
+                        es: "Pro + Banking",
+                        pt: "Pro + Banking",
+                        fr: "Pro + Banking",
+                    }),
                 },
                 where: {
                     label: t({ en: "Where", de: "Wo", es: "Dónde", pt: "Onde", fr: "Où" }),
@@ -476,11 +482,11 @@ const horizon = {
                 fr: "Pro lève les limites et ajoute la synchronisation.",
             }),
             yearUnit: t({
-                en: "a year with 3 days free",
-                de: "im Jahr mit 3 Tagen gratis",
-                es: "al año con 3 días gratis",
-                pt: "por ano com 3 dias grátis",
-                fr: "par an avec 3 jours gratuits",
+                en: "a year",
+                de: "im Jahr",
+                es: "al año",
+                pt: "por ano",
+                fr: "par an",
             }),
         },
         source: {

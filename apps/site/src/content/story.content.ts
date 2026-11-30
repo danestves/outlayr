@@ -52,12 +52,53 @@ const story = {
                     fr: "Ou {{yearly}} par an, ou {{once}} une seule fois.",
                 })
             ),
-            trial: t({
-                en: "3 days free on yearly",
-                de: "3 Tage gratis beim Jahresabo",
-                es: "3 días gratis en el plan anual",
-                pt: "3 dias grátis no plano anual",
-                fr: "3 jours gratuits sur l'offre annuelle",
+            addOn: insert(
+                t({
+                    en: "Add bank sync for {{monthly}} a month or {{yearly}} a year.",
+                    de: "Füge Bank-Sync für {{monthly}} im Monat oder {{yearly}} im Jahr hinzu.",
+                    es: "Agrega la sincronización bancaria por {{monthly}} al mes o {{yearly}} al año.",
+                    pt: "Adicione a sincronização bancária por {{monthly}} por mês ou {{yearly}} por ano.",
+                    fr: "Ajoutez la synchronisation bancaire pour {{monthly}} par mois ou {{yearly}} par an.",
+                })
+            ),
+            addOnLead: t({
+                en: "Own Pro for life?",
+                de: "Pro auf Lebenszeit?",
+                es: "¿Tienes Pro de por vida?",
+                pt: "Tem o Pro vitalício?",
+                fr: "Vous avez Pro à vie ?",
+            }),
+            bankingFeatures: [
+                t({
+                    en: "Everything in Pro",
+                    de: "Alles aus Pro",
+                    es: "Todo lo de Pro",
+                    pt: "Tudo do Pro",
+                    fr: "Tout ce que comprend Pro",
+                }),
+                t({
+                    en: "Bank sync: linked US and Canada accounts log themselves",
+                    de: "Bank-Sync: verknüpfte Konten in den USA und Kanada erfassen sich selbst",
+                    es: "Sincronización bancaria: las cuentas vinculadas de EE. UU. y Canadá se registran solas",
+                    pt: "Sincronização bancária: contas vinculadas dos EUA e do Canadá se registram sozinhas",
+                    fr: "Synchronisation bancaire : les comptes liés aux États-Unis et au Canada s'enregistrent tout seuls",
+                }),
+            ],
+            bankingOther: insert(
+                t({
+                    en: "{{yearly}} a year. US and Canada only",
+                    de: "{{yearly}} im Jahr. Nur USA und Kanada",
+                    es: "{{yearly}} al año. Solo EE. UU. y Canadá",
+                    pt: "{{yearly}} por ano. Somente EUA e Canadá",
+                    fr: "{{yearly}} par an. États-Unis et Canada uniquement",
+                })
+            ),
+            noLimits: t({
+                en: "No limits",
+                de: "Keine Grenzen",
+                es: "Sin límites",
+                pt: "Sem limites",
+                fr: "Aucune limite",
             }),
             title: t({
                 en: "Free to start. Pro when you want more",
