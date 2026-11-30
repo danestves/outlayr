@@ -180,14 +180,6 @@ const log = {
             pt: "Não foi possível apagar o lançamento",
             "pt-PT": "Não foi possível apagar o registo",
         }),
-        "log.empty.action": t({
-            en: "Write your first line",
-            de: "Erste Zeile schreiben",
-            es: "Escribe tu primera línea",
-            fr: "Écrivez votre première ligne",
-            pt: "Escreva sua primeira linha",
-            "pt-PT": "Escreva a sua primeira linha",
-        }),
         "log.empty.autoLog": t({
             en: "Set up auto-log",
             de: "Auto-Erfassung einrichten",
@@ -195,14 +187,6 @@ const log = {
             fr: "Configurer la saisie auto",
             pt: "Configurar registro automático",
             "pt-PT": "Configurar registo automático",
-        }),
-        "log.empty.body": t({
-            en: "Your first entry sets the baseline everything else is measured against.",
-            de: "Dein erster Eintrag setzt die Basis, an der sich alles andere misst.",
-            es: "Tu primer registro define la base con la que se compara todo lo demás.",
-            fr: "Votre première opération sert de référence pour tout le reste.",
-            pt: "Seu primeiro lançamento define a base com que todo o resto é comparado.",
-            "pt-PT": "O seu primeiro registo define a base com que todo o resto é comparado.",
         }),
         "log.empty.import": t({
             en: "Bring data from another app",
