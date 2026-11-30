@@ -14,6 +14,7 @@ import { revealEntering } from "@/components/sentence/sentence-motion";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
+import { pacedWithInterest } from "@/data/payoff-plans";
 import { useNow } from "@/data/use-now";
 import { formatSentenceDate, formatTargetMonth } from "@/domain/dates";
 import { addLocalMonths, daysBetween, startOfLocalDay, tomorrowLocal } from "@/domain/local-day";
@@ -27,12 +28,15 @@ import { useHaptics } from "@/lib/use-haptics";
 import { CompactDatePicker } from "./compact-date-picker";
 import { SheetCommitButton } from "./sheet-commit-button";
 
+const WHOLE_UNIT_TOLERANCE = 1e-6;
+
 export interface GoalTarget {
     accountId: string;
     /** Null when it cannot be stated in `currency`; the sheet then drops the figures that depend on it. */
     balance: number | null;
     currency: string;
     existing?: { targetAmount: number; targetDate: Date } | null;
+    interestRate?: number | null;
     name: string;
     /** A sentence with `{account}` and `{date}` slots; the amount is fixed at zero. */
     payoff?: string;
@@ -151,7 +155,7 @@ function GoalTargetBody({
         });
     };
 
-    const { pace } = goalProgress(
+    const progress = goalProgress(
         target.balance ?? 0,
         amount,
         {
@@ -161,6 +165,7 @@ function GoalTargetBody({
         },
         minorUnits
     );
+    const pace = pacedWithInterest(progress.pace, progress.remaining, target.interestRate ?? 0, minorUnits);
 
     const demand = (() => {
         if (payoff) {
@@ -313,9 +318,11 @@ function payoffDemand(
     if (pace === null) {
         return null;
     }
+    // Whole units rounded up, matching the payment the debt's detail shows once the plan is saved.
+    const amount = money(Math.ceil(pace.perMonth - WHOLE_UNIT_TOLERANCE));
     if (pace.monthsLeft > 0) {
-        return t("debts.plan.demandMonth", { amount: money(pace.perMonth) });
+        return t("debts.plan.demandMonth", { amount });
     }
     const count = daysBetween(startOfLocalDay(nowMs), startOfLocalDay(date.getTime()));
-    return t("debts.plan.demandDays", { amount: money(pace.perMonth), count });
+    return t("debts.plan.demandDays", { amount, count });
 }

@@ -17,7 +17,7 @@ import { SheetHeaderIconButton, SheetHeaderTextButton } from "@/components/sheet
 import { Text } from "@/components/text";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { Account } from "@/data/accounts-core";
-import { tomorrowLocal } from "@/domain/local-day";
+import { addLocalMonths, payDays, tomorrowLocal } from "@/domain/local-day";
 import { formatAmount } from "@/domain/money";
 import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -160,6 +160,22 @@ export function NewDebt(props: NewDebtProps) {
                         <HeroNumber amount={form.amount} code={currency} showCents={showCents} sign="" still />
                     </Pressable>
 
+                    <PayBackByField form={form} />
+                    <View className="flex-row items-center gap-2">
+                        <View className="flex-1">
+                            <OutlinedTextField
+                                ground={m3.surface}
+                                keyboardType="decimal-pad"
+                                label={t("debts.interest.title")}
+                                onChangeText={form.setInterestRate}
+                                placeholder={t("debts.interest.empty")}
+                                returnKeyType="done"
+                                value={form.interestRateText}
+                            />
+                        </View>
+                        <Text className="text-body text-m3-on-surface-variant">%</Text>
+                    </View>
+
                     <View>
                         <OutlinedTextField
                             autoCapitalize="words"
@@ -221,7 +237,6 @@ export function NewDebt(props: NewDebtProps) {
                             withTime
                         />
                     )}
-                    <PayBackByField form={form} />
                     {form.before ? null : (
                         <OutlinedTextField
                             ground={m3.surface}
@@ -245,42 +260,66 @@ function PayBackByField({ form }: { form: ReturnType<typeof useNewDebtForm> }) {
     const t = useTranslation();
     const m3 = useMaterialColors();
     const label = t("debts.plan.payBackBy");
+    const shortcuts = [
+        { date: payDays(form.nowMs).monthEnd, label: t("debts.interest.endOfMonth") },
+        { date: addLocalMonths(form.nowMs, 3), label: t("debts.interest.threeMonths") },
+    ];
+    const chips = (
+        <View className="flex-row justify-end gap-4">
+            {shortcuts.map((shortcut) => (
+                <Pressable
+                    accessibilityLabel={shortcut.label}
+                    accessibilityRole="button"
+                    key={shortcut.label}
+                    onPress={() => form.choosePayBackBy(shortcut.date)}
+                >
+                    <Text className="font-sans-medium text-caption text-m3-primary py-1">{shortcut.label}</Text>
+                </Pressable>
+            ))}
+        </View>
+    );
     if (form.payBackBy === null) {
-        const empty = t("debts.plan.payBackByEmpty");
+        const empty = t("debts.interest.pickDate");
         return (
-            <OutlinedSelectField
-                accessibilityValue={empty}
-                dropdown={false}
-                ground={m3.surface}
-                label={label}
-                onPress={form.openPayBackBy}
-                value={
-                    <Text className="text-body text-m3-on-surface-variant" numberOfLines={1}>
-                        {empty}
-                    </Text>
-                }
-            />
+            <View>
+                <OutlinedSelectField
+                    accessibilityValue={empty}
+                    dropdown={false}
+                    ground={m3.surface}
+                    label={label}
+                    onPress={form.openPayBackBy}
+                    value={
+                        <Text className="text-body text-m3-on-surface-variant" numberOfLines={1}>
+                            {empty}
+                        </Text>
+                    }
+                />
+                {chips}
+            </View>
         );
     }
     return (
-        <OutlinedDateField
-            ground={m3.surface}
-            label={label}
-            onChange={form.setPayBackBy}
-            range={{ start: tomorrowLocal(form.nowMs) }}
-            trailing={
-                <Pressable
-                    accessibilityLabel={t("debts.plan.remove")}
-                    accessibilityRole="button"
-                    android_ripple={{ borderless: true, color: withAlpha(m3.onSurface, PRESSED_ALPHA), radius: 20 }}
-                    className="size-12 items-center justify-center"
-                    onPress={() => form.setPayBackBy(null)}
-                >
-                    <HugeiconsIcon color={m3.onSurfaceVariant} icon={Cancel01Icon} size={24} />
-                </Pressable>
-            }
-            value={form.payBackBy}
-        />
+        <View>
+            <OutlinedDateField
+                ground={m3.surface}
+                label={label}
+                onChange={form.setPayBackBy}
+                range={{ start: tomorrowLocal(form.nowMs) }}
+                trailing={
+                    <Pressable
+                        accessibilityLabel={t("debts.plan.remove")}
+                        accessibilityRole="button"
+                        android_ripple={{ borderless: true, color: withAlpha(m3.onSurface, PRESSED_ALPHA), radius: 20 }}
+                        className="size-12 items-center justify-center"
+                        onPress={() => form.setPayBackBy(null)}
+                    >
+                        <HugeiconsIcon color={m3.onSurfaceVariant} icon={Cancel01Icon} size={24} />
+                    </Pressable>
+                }
+                value={form.payBackBy}
+            />
+            {chips}
+        </View>
     );
 }
 

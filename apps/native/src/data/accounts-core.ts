@@ -29,6 +29,7 @@ export interface AccountInput {
     initialBalance?: number;
     /** Defaults to now: the account starts holding this balance today. */
     initialBalanceDate?: Date;
+    interestRate?: number | null;
     kind?: AccountKind;
     name: string;
     paymentDay?: number | null;
@@ -146,6 +147,7 @@ export const accountsRepo = {
                 initialBalance,
                 initialBalanceDate,
                 initialBalanceUsd,
+                interestRate: input.interestRate ?? null,
                 kind: input.kind ?? DEFAULT_ACCOUNT_KIND,
                 name: input.name,
                 paymentDay: input.paymentDay ?? null,

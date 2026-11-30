@@ -39,7 +39,7 @@ import {
 import { Stack } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { use } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, TextInput, View } from "react-native";
 
 import { AccountTile } from "@/components/account-tile";
 import { HeroNumber } from "@/components/amount-text";
@@ -48,7 +48,7 @@ import { toolbarIcon } from "@/components/toolbar-icons";
 import { BODY, ROW, rowLabel } from "@/components/transaction-form/style";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { Account } from "@/data/accounts-core";
-import { tomorrowLocal } from "@/domain/local-day";
+import { addLocalMonths, payDays, tomorrowLocal } from "@/domain/local-day";
 import { formatAmount } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
@@ -60,6 +60,7 @@ import { NewDebtSheets, present, useNewDebtForm } from "./new-debt-form";
 import type { NewDebtProps } from "./new-debt-form";
 
 const CAPTION = font({ textStyle: "footnote" });
+const SHORTCUT = font({ design: "rounded", textStyle: "footnote", weight: "medium" });
 const CHEVRON = font({ design: "rounded", textStyle: "footnote", weight: "semibold" });
 const SUGGESTION_TILE = 22;
 const PLACEHOLDER = { style: "tertiary", type: "hierarchical" } as const;
@@ -143,6 +144,10 @@ export function NewDebt(props: NewDebtProps) {
                 <ScrollView modifiers={[scrollDismissesKeyboard("immediately")]}>
                     <VStack modifiers={[padding({ horizontal: 20, top: 8 })]} spacing={0}>
                         <Divider modifiers={hairline} />
+                        <PayBackByField form={form} />
+                        <Divider modifiers={hairline} />
+                        <InterestRateField form={form} />
+                        <Divider modifiers={hairline} />
                         <PersonField
                             label={form.personLabel}
                             lockedName={form.lockedPerson?.name ?? null}
@@ -213,8 +218,6 @@ export function NewDebt(props: NewDebtProps) {
                                 </HStack>
                             </>
                         )}
-                        <Divider modifiers={hairline} />
-                        <PayBackByField form={form} />
                         {form.before ? null : (
                             <>
                                 <Divider modifiers={hairline} />
@@ -255,65 +258,113 @@ function PayBackByField({ form }: { form: ReturnType<typeof useNewDebtForm> }) {
     const colors = useColors();
     const dateLocale = useDatePickerLocale();
     const label = t("debts.plan.payBackBy");
-    const placeholder = t("debts.plan.payBackByEmpty");
+    const placeholder = t("debts.interest.pickDate");
     const empty = form.payBackBy === null;
+    const shortcuts = [
+        { date: payDays(form.nowMs).monthEnd, label: t("debts.interest.endOfMonth") },
+        { date: addLocalMonths(form.nowMs, 3), label: t("debts.interest.threeMonths") },
+    ];
     return (
-        <HStack
-            modifiers={[
-                ...ROW,
-                hitArea(outline.rectangle()),
-                onTapGesture(() => {
-                    if (empty) {
-                        form.openPayBackBy();
-                    }
-                }),
-            ]}
-            spacing={10}
-        >
-            <SwiftText modifiers={[BODY, rowLabel, accessibilityHidden(empty)]}>{label}</SwiftText>
+        <VStack alignment="leading" spacing={0}>
+            <HStack
+                modifiers={[
+                    ...ROW,
+                    hitArea(outline.rectangle()),
+                    onTapGesture(() => {
+                        if (empty) {
+                            form.openPayBackBy();
+                        }
+                    }),
+                ]}
+                spacing={10}
+            >
+                <SwiftText modifiers={[BODY, rowLabel, accessibilityHidden(empty)]}>{label}</SwiftText>
+                <Spacer />
+                <ZStack alignment="trailing">
+                    <DatePicker
+                        displayedComponents={["date"]}
+                        modifiers={[
+                            datePickerStyle("compact"),
+                            labelsHidden(),
+                            dateLocale,
+                            opacity(empty ? 0 : 1),
+                            accessibilityHidden(empty),
+                        ]}
+                        onDateChange={form.setPayBackBy}
+                        range={{ start: tomorrowLocal(form.nowMs) }}
+                        selection={form.payBackBy ?? tomorrowLocal(form.nowMs)}
+                    />
+                    <SwiftText
+                        modifiers={[
+                            BODY,
+                            lineLimit(1),
+                            foregroundStyle(PLACEHOLDER),
+                            opacity(empty ? 1 : 0),
+                            onTapGesture(form.openPayBackBy),
+                            accessibilityHidden(!empty),
+                            accessibilityAddTraits(["isButton"]),
+                            accessibilityLabel(label),
+                            accessibilityValue(placeholder),
+                        ]}
+                    >
+                        {placeholder}
+                    </SwiftText>
+                </ZStack>
+                {empty ? null : (
+                    <Image
+                        color={colors.muted}
+                        modifiers={[
+                            hitArea(outline.rectangle()),
+                            onTapGesture(() => form.setPayBackBy(null)),
+                            accessibilityLabel(t("debts.plan.remove")),
+                            accessibilityAddTraits(["isButton"]),
+                        ]}
+                        systemName="xmark.circle.fill"
+                    />
+                )}
+            </HStack>
+            <HStack modifiers={[padding({ bottom: 10 })]} spacing={16}>
+                <Spacer />
+                {shortcuts.map((shortcut) => (
+                    <SwiftText
+                        key={shortcut.label}
+                        modifiers={[
+                            SHORTCUT,
+                            lineLimit(1),
+                            foregroundStyle(colors.tint),
+                            onTapGesture(() => form.choosePayBackBy(shortcut.date)),
+                            accessibilityAddTraits(["isButton"]),
+                            accessibilityLabel(shortcut.label),
+                        ]}
+                    >
+                        {shortcut.label}
+                    </SwiftText>
+                ))}
+            </HStack>
+        </VStack>
+    );
+}
+
+function InterestRateField({ form }: { form: ReturnType<typeof useNewDebtForm> }) {
+    const t = useTranslation();
+    const colors = useColors();
+    return (
+        <HStack modifiers={ROW} spacing={4}>
+            <SwiftText modifiers={[BODY, rowLabel]}>{t("debts.interest.title")}</SwiftText>
             <Spacer />
-            <ZStack alignment="trailing">
-                <DatePicker
-                    displayedComponents={["date"]}
-                    modifiers={[
-                        datePickerStyle("compact"),
-                        labelsHidden(),
-                        dateLocale,
-                        opacity(empty ? 0 : 1),
-                        accessibilityHidden(empty),
-                    ]}
-                    onDateChange={form.setPayBackBy}
-                    range={{ start: tomorrowLocal(form.nowMs) }}
-                    selection={form.payBackBy ?? tomorrowLocal(form.nowMs)}
+            <RNHostView matchContents>
+                <TextInput
+                    accessibilityLabel={t("debts.interest.title")}
+                    keyboardType="decimal-pad"
+                    onChangeText={form.setInterestRate}
+                    placeholder={t("debts.interest.empty")}
+                    placeholderTextColor={colors.muted}
+                    selectionColor={colors.tint}
+                    style={{ color: colors.foreground, fontSize: 17, minWidth: 96, textAlign: "right" }}
+                    value={form.interestRateText}
                 />
-                <SwiftText
-                    modifiers={[
-                        BODY,
-                        lineLimit(1),
-                        foregroundStyle(PLACEHOLDER),
-                        opacity(empty ? 1 : 0),
-                        onTapGesture(form.openPayBackBy),
-                        accessibilityHidden(!empty),
-                        accessibilityAddTraits(["isButton"]),
-                        accessibilityLabel(label),
-                        accessibilityValue(placeholder),
-                    ]}
-                >
-                    {placeholder}
-                </SwiftText>
-            </ZStack>
-            {empty ? null : (
-                <Image
-                    color={colors.muted}
-                    modifiers={[
-                        hitArea(outline.rectangle()),
-                        onTapGesture(() => form.setPayBackBy(null)),
-                        accessibilityLabel(t("debts.plan.remove")),
-                        accessibilityAddTraits(["isButton"]),
-                    ]}
-                    systemName="xmark.circle.fill"
-                />
-            )}
+            </RNHostView>
+            <SwiftText modifiers={[BODY, rowLabel]}>%</SwiftText>
         </HStack>
     );
 }

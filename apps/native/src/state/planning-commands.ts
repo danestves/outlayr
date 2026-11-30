@@ -43,6 +43,8 @@ export interface DebtDraft {
     amount: number;
     category: Category | null;
     date: Date;
+    /** Annual fraction (0.18 = 18%), display only. `undefined` keeps the person's rate as it is. */
+    interestRate?: number | null;
     newName: string;
     note: string;
     person: Account | null;

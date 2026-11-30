@@ -30,6 +30,7 @@
         "./currency": "./src/currency.ts",
         "./currency-totals": "./src/currency-totals.ts",
         "./dates": "./src/dates.ts",
+        "./debt-interest": "./src/debt-interest.ts",
         "./erase": "./src/erase.ts",
         "./entry-deletion": "./src/entry-deletion.ts",
         "./entry-row": "./src/entry-row.ts",

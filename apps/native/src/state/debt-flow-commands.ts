@@ -1,5 +1,6 @@
 import * as Effect from "effect/Effect";
 
+import { accountsRepo } from "@/data/accounts-core";
 import { dropNotificationDebt } from "@/data/notification-debts";
 import type { Database } from "@/db/client";
 import { appRuntime } from "@/lib/runtime";
@@ -27,6 +28,12 @@ const saveDebt = Effect.fn("DebtFlow.saveDebt")(function* saveDebt(input: {
     payBackBy: Date | null;
 }) {
     const personId = yield* writeDebt(input.db, input.debt);
+    // Only a rate the form set or cleared is written; an untouched prefill must not race a newer one.
+    if (input.debt.interestRate !== undefined) {
+        yield* accountsRepo
+            .update(input.db, personId, { interestRate: input.debt.interestRate })
+            .pipe(warnAndContinue("[outlayr] debt interest not saved"));
+    }
     yield* dropNotificationDebt(input.db, input.fromPush).pipe(warnAndContinue("[outlayr] debt draft not dropped"));
     return yield* planAfter(input.db, personId, input.payBackBy);
 });

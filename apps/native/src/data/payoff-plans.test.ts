@@ -72,6 +72,24 @@ describe("payoffLines", () => {
         const ahead = payoffLines([visa], [{ ...card, balance: -1000 }], { displayCurrency: "USD", rates }, NOW);
         expect(ahead.get("visa")?.behind).toBeNull();
     });
+
+    it("asks for the interest-aware payment from a rate, and the plain split without one", () => {
+        // $4,800 left on 18 Oct with a plan to 1 Jun 2027: seven months at floor(days / 30.44).
+        const visa = {
+            ...plan,
+            accountId: "visa",
+            currency: "USD",
+            startAmount: -4800,
+            targetDate: new Date(2027, 5, 1),
+        };
+        const card = { ...row(-4800), id: "visa", kind: "liability" as const };
+        const valuation = { displayCurrency: "USD", rates: buildRateTable([]) };
+        const interestRates = new Map([["visa", 0.18]]);
+        const withRate = payoffLines([visa], [card], valuation, NOW, new Map(), interestRates).get("visa");
+        expect(withRate?.pace?.perMonth).toBe(727.47);
+        const plain = payoffLines([visa], [card], valuation, NOW).get("visa");
+        expect(plain?.pace?.perMonth).toBe(685.71);
+    });
 });
 
 const usd = { currency: "USD" } as const;

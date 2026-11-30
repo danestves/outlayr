@@ -32,6 +32,7 @@ import { withAlpha } from "@/theme/shade";
 import { useMaterialColors } from "@/theme/use-material-colors";
 
 import { personDeleteNotice } from "./debts-wording";
+import { useInterestRateAction } from "./interest-rate-action";
 import { payoffMenuActions } from "./payoff-menu-actions";
 import type { PayoffPlanControls } from "./use-payoff-plan";
 
@@ -52,9 +53,10 @@ interface PersonHeroProps {
     balance: number;
     plan: ReactNode;
     showCents: boolean;
+    terms: ReactNode;
 }
 
-export function PersonHero({ account, balance, plan, showCents }: PersonHeroProps) {
+export function PersonHero({ account, balance, plan, showCents, terms }: PersonHeroProps) {
     const router = useRouter();
     const t = useTranslation();
     const m3 = useMaterialColors();
@@ -71,6 +73,7 @@ export function PersonHero({ account, balance, plan, showCents }: PersonHeroProp
         <View className="items-center gap-1 pt-6 pb-4">
             <MonoLabel>{t(STANDING_LABEL[standing])}</MonoLabel>
             <HeroNumber amount={Math.abs(balance)} code={account.currency} showCents={showCents} sign="" />
+            {terms}
             {plan}
             <View className="w-full flex-row gap-3 pt-5">
                 <View className="flex-1">
@@ -97,6 +100,7 @@ export function PersonHero({ account, balance, plan, showCents }: PersonHeroProp
 export function PersonToolbar({ account, db, plan }: { account: Account; db: Database; plan: PayoffPlanControls }) {
     const t = useTranslation();
     const { requestDelete } = useDeferredDelete("account");
+    const interest = useInterestRateAction(account, db);
     const updateAccount = useAtomAction(
         updateAccountCommand,
         { onFailure: () => notifyFailure({ title: t("accounts.error.saveFailed") }) },
@@ -121,6 +125,7 @@ export function PersonToolbar({ account, db, plan }: { account: Account; db: Dat
                         {t("debts.person.rename")}
                     </Stack.Toolbar.MenuAction>
                     {payoffMenuActions(plan, t("debts.plan.payBackBy"), t)}
+                    {interest.action}
                     <Stack.Toolbar.MenuAction
                         destructive
                         onPress={() => requestDelete(account.id, personDeleteNotice(t, account.name))}
@@ -129,6 +134,7 @@ export function PersonToolbar({ account, db, plan }: { account: Account; db: Dat
                     </Stack.Toolbar.MenuAction>
                 </Stack.Toolbar.Menu>
             </Stack.Toolbar>
+            {interest.dialog}
             {renaming ? <RenameDialog name={account.name} onCancel={() => setRenaming(false)} onSave={rename} /> : null}
         </>
     );
