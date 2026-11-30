@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { interestRateText, readInterestRate } from "./interest-rate";
+import { intentFor, interestRateText, rateDraftFor, readInterestRate } from "./interest-rate";
 
 describe("readInterestRate", () => {
     it("reads a percent with either decimal mark as a fraction", () => {
@@ -36,5 +36,14 @@ describe("interestRateText", () => {
     it("writes the rate back in percent so it can be edited again", () => {
         expect(interestRateText(0.185, "en")).toBe("18.5");
         expect(interestRateText(0.18, "es")).toBe("18");
+    });
+});
+
+describe("rateDraftFor", () => {
+    it("hands a rate typed before any person to the first person picked, but never from one person to another", () => {
+        const typed = { intent: intentFor("18"), personId: null, text: "18" };
+        const forAna = rateDraftFor(typed, "ana");
+        expect(forAna).toStrictEqual({ intent: { kind: "set", rate: 0.18 }, personId: "ana", text: "18" });
+        expect(rateDraftFor(forAna, "bo")).toStrictEqual({ intent: { kind: "unchanged" }, personId: "bo", text: "" });
     });
 });

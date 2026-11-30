@@ -21,7 +21,8 @@ import { comesFromPerson, debtChoices, debtStanding } from "@/domain/debt-choice
 import { debtTheirSide, newPersonCurrency } from "@/domain/debt-rate";
 import type { DebtRate } from "@/domain/debt-rate";
 import type { DebtVerb } from "@/domain/debts";
-import { interestRateText, readInterestRate } from "@/domain/interest-rate";
+import { intentFor, interestRateText, rateDraftFor, UNCHANGED_RATE } from "@/domain/interest-rate";
+import type { RateDraft, RateIntent } from "@/domain/interest-rate";
 import { addLocalMonths } from "@/domain/local-day";
 import type { NotificationDebt } from "@/domain/meta-values";
 import { formatFixed, minorUnitsFor, roundToMinorUnits } from "@/domain/money";
@@ -125,28 +126,6 @@ const pushedVerbMissing = (pushed: NotificationDebt | null | undefined, choices:
 const pushedAmountFits = (pushed: NotificationDebt | null | undefined, currency: string) =>
     !pushed?.currency || pushed.currency === currency;
 
-// Prefilled from the person the debt lands on until the user types, so editing a debt starts from its rate.
-type RateIntent = { kind: "unchanged" } | { kind: "set"; rate: number } | { kind: "clear" } | { kind: "invalid" };
-
-interface RateDraft {
-    intent: RateIntent;
-    personId: string | null;
-    text: string;
-}
-
-const UNCHANGED_RATE: RateIntent = { kind: "unchanged" };
-
-function intentFor(text: string): RateIntent {
-    const rate = readInterestRate(text);
-    if (rate === undefined) {
-        return { kind: "invalid" };
-    }
-    if (rate === null) {
-        return { kind: "clear" };
-    }
-    return { kind: "set", rate };
-}
-
 function ratePatch(intent: RateIntent): number | null | undefined {
     if (intent.kind === "set") {
         return intent.rate;
@@ -162,15 +141,14 @@ function prefilledText(person: Account | null, language: Language): string {
     return rate === null || rate === undefined ? "" : interestRateText(rate, language);
 }
 
-// The rate belongs to the person the debt lands on: one typed for Ana must not follow to Bo.
 function useInterestRateField(person: Account | null, language: Language) {
     const personId = person?.id ?? null;
     const [draft, setDraft] = useState<RateDraft>({ intent: UNCHANGED_RATE, personId, text: "" });
     useOnChange([personId], () => {
-        setDraft({ intent: UNCHANGED_RATE, personId, text: "" });
+        setDraft((previous) => rateDraftFor(previous, personId));
     });
-    // The effect clears the stored draft after a switch; until then the id mismatch already reads as untouched.
-    const current = draft.personId === personId ? draft : { intent: UNCHANGED_RATE, personId, text: "" };
+    // The effect stores the switch; until then the same rule already reads the draft for the new person.
+    const current = rateDraftFor(draft, personId);
     const text = current.intent.kind === "unchanged" ? prefilledText(person, language) : current.text;
     return {
         canSave: current.intent.kind !== "invalid",

@@ -27,3 +27,41 @@ export function readInterestRate(text: string): number | null | undefined {
 export function interestRateText(rate: number, language: Language): string {
     return String(Number((rate * 100).toFixed(FRACTION_DIGITS))).replace(".", numberLocale(language).decimal);
 }
+
+// Prefilled from the person the debt lands on until the user types, so editing a debt starts from its rate.
+export type RateIntent =
+    | { kind: "unchanged" }
+    | { kind: "set"; rate: number }
+    | { kind: "clear" }
+    | { kind: "invalid" };
+
+export interface RateDraft {
+    intent: RateIntent;
+    personId: string | null;
+    text: string;
+}
+
+export const UNCHANGED_RATE: RateIntent = { kind: "unchanged" };
+
+export function intentFor(text: string): RateIntent {
+    const rate = readInterestRate(text);
+    if (rate === undefined) {
+        return { kind: "invalid" };
+    }
+    if (rate === null) {
+        return { kind: "clear" };
+    }
+    return { kind: "set", rate };
+}
+
+// The form puts the rate above the name, so one typed before any person waits for the first one.
+// A rate typed for Ana never follows to Bo.
+export function rateDraftFor(draft: RateDraft, personId: string | null): RateDraft {
+    if (draft.personId === personId) {
+        return draft;
+    }
+    if (draft.personId === null && draft.intent.kind !== "unchanged") {
+        return { ...draft, personId };
+    }
+    return { intent: UNCHANGED_RATE, personId, text: "" };
+}
