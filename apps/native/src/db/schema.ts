@@ -50,6 +50,8 @@ export const accounts = sqliteTable(
         }).notNull(),
         /** USD at `initialBalanceDate`'s rate, frozen at write; null when no rate existed. */
         initialBalanceUsd: real("initialBalanceUsd"),
+        /** Annual, stored as a fraction (0.18 = 18%). Display only: the balance never moves with it. */
+        interestRate: real("interestRate"),
         kind: text("kind").notNull().default("asset"),
         name: text("name").notNull(),
         paymentDay: integer("paymentDay"),

@@ -4,6 +4,7 @@ import { restate } from "@outlayr/money/account-overview";
 import type { OverviewRow } from "@outlayr/money/account-overview";
 import { valueCell } from "@outlayr/money/currency-totals";
 import { utcDateString } from "@outlayr/money/dates";
+import { paymentToFinish } from "@outlayr/money/debt-interest";
 import { goalProgress, isPayoffPlan } from "@outlayr/money/savings-goal";
 import type { GoalProgress } from "@outlayr/money/savings-goal";
 import type { RateTable } from "@outlayr/money/valuation";
@@ -211,11 +212,13 @@ export function payoffLines(
     rows: readonly OverviewRow[],
     { displayCurrency, rates }: Valuation,
     nowMs: number,
-    endings: ReadonlyMap<string, string> = new Map()
+    endings: ReadonlyMap<string, string> = new Map(),
+    interestRates: ReadonlyMap<string, number> = new Map()
 ): ReadonlyMap<string, PayoffLine> {
     const byId = new Map(rows.map((row) => [row.id, row]));
     const today = utcDateString(nowMs);
     const now = new Date(nowMs);
+    const minorUnits = minorUnitsFor(displayCurrency);
     const lines = new Map<string, PayoffLine>();
     for (const goal of goals) {
         const row = byId.get(goal.accountId);
@@ -229,7 +232,7 @@ export function payoffLines(
             row.balance,
             0,
             { now, startAmount: start.value, startDate: goal.dateCreated, targetDate: goal.targetDate },
-            minorUnitsFor(displayCurrency)
+            minorUnits
         );
         const valued = row.exact && start.exact;
         const standing = valued ? progress.standing : null;
@@ -238,11 +241,26 @@ export function payoffLines(
             endedOn,
             fraction: valued ? progress.fraction : null,
             goalId: goal.id,
-            pace: valued ? progress.pace : null,
+            pace: valued
+                ? payoffPace(progress.pace, progress.remaining, interestRates.get(row.id) ?? 0, minorUnits)
+                : null,
             reached: valued && progress.reached,
             targetDate: goal.targetDate,
             tick: standing?.elapsed ?? null,
         });
     }
     return lines;
+}
+
+// Rounded up, with or without a rate: a payment rounded down leaves the last cents owed past the date.
+export function payoffPace(
+    pace: GoalProgress["pace"],
+    remaining: number,
+    rate: number,
+    minorUnits: number
+): GoalProgress["pace"] {
+    if (pace === null || pace.monthsLeft === 0) {
+        return pace;
+    }
+    return { monthsLeft: pace.monthsLeft, perMonth: paymentToFinish(remaining, rate, pace.monthsLeft, minorUnits) };
 }

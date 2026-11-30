@@ -24,6 +24,7 @@ import { groupedRows } from "@/components/native/styles";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { DebtsScreenOverview, useDebtsOverview } from "@/data/debts";
 import type { PayoffLine } from "@/data/payoff-plans";
+import { useNow } from "@/data/use-now";
 import { formatSignedAmount } from "@/domain/account-display";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
@@ -105,6 +106,7 @@ export function DebtSections({ currency, debts }: SectionsProps) {
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const hidden = use(AmountsHiddenContext);
+    const nowMs = useNow();
     const [settledOpen, setSettledOpen] = useState(false);
     const rowGround = groupedRows(colors);
     const format = (amount: number) => formatSignedAmount(amount, currency, showCents, language);
@@ -116,7 +118,7 @@ export function DebtSections({ currency, debts }: SectionsProps) {
     const row = (item: DebtListRow) => {
         const subtitle = debtSubtitle(item, debts, wording);
         const line = debts.payoff.get(item.id);
-        const plan = payoffRowWording(item, line, currency, hidden, wording);
+        const plan = payoffRowWording(item, line, currency, hidden, nowMs, wording);
         const paidOff = subtitle.text === null && plan !== null && "paidOff" in plan ? plan.paidOff : null;
         return (
             <DebtRow
@@ -261,7 +263,7 @@ interface DebtRowProps {
     currency: string;
     format: (amount: number) => string;
     onOpen: (id: string) => void;
-    plan: { a11y: string; date: string; line: PayoffLine } | null;
+    plan: { a11y: string; date: string; line: PayoffLine; overdue: boolean } | null;
     row: DebtListRow;
     subtitle: string | null;
     subtitleColor: string;
@@ -298,7 +300,12 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
                             </View>
                         </RNHostView>
                         <SwiftText
-                            modifiers={[PLAN_DATE, monospacedDigit(), lineLimit(1), foregroundStyle(colors.muted)]}
+                            modifiers={[
+                                PLAN_DATE,
+                                monospacedDigit(),
+                                lineLimit(1),
+                                foregroundStyle(plan.overdue ? colors.expense : colors.muted),
+                            ]}
                         >
                             {plan.date}
                         </SwiftText>

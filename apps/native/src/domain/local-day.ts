@@ -38,7 +38,8 @@ export function payDays(nowMs: number): PayDays {
     }
     const today = new Date(nowMs);
     const thisMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    const monthEnd = thisMonthEnd > tomorrow ? thisMonthEnd : new Date(today.getFullYear(), today.getMonth() + 2, 0);
+    // The month's last day only slips to the next month once today is it.
+    const monthEnd = thisMonthEnd > today ? thisMonthEnd : new Date(today.getFullYear(), today.getMonth() + 2, 0);
     return { friday, monthEnd, tomorrow };
 }
 

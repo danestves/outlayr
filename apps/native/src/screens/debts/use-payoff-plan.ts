@@ -64,6 +64,7 @@ export function usePayoffPlan(db: Database, account: Account, balance: AccountBa
             balance: balance.exact ? balance.total : null,
             currency: account.currency,
             existing: live && { targetAmount: 0, targetDate: live.targetDate },
+            interestRate: account.interestRate,
             name: account.name,
             payoff: t(statedKey(account, balance.total)),
         });

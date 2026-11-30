@@ -107,6 +107,8 @@ export const accountFields = {
     initialBalance: Schema.Number,
     initialBalanceDate: Schema.Number,
     initialBalanceUsd: Schema.NullOr(Schema.Number),
+    /** Annual fraction (0.18 = 18%), display only. Optional so older builds still validate. */
+    interestRate: Schema.optional(Schema.NullOr(Schema.Number)),
     /** Optional for older builds; absent reads as `asset` (`@outlayr/money/account-kind`). */
     kind: Schema.optional(Schema.NullOr(Schema.String)),
     name: Schema.String,

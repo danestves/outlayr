@@ -21,6 +21,8 @@ import { comesFromPerson, debtChoices, debtStanding } from "@/domain/debt-choice
 import { debtTheirSide, newPersonCurrency } from "@/domain/debt-rate";
 import type { DebtRate } from "@/domain/debt-rate";
 import type { DebtVerb } from "@/domain/debts";
+import { intentFor, interestRateText, rateDraftFor, UNCHANGED_RATE } from "@/domain/interest-rate";
+import type { RateDraft, RateIntent } from "@/domain/interest-rate";
 import { addLocalMonths } from "@/domain/local-day";
 import type { NotificationDebt } from "@/domain/meta-values";
 import { formatFixed, minorUnitsFor, roundToMinorUnits } from "@/domain/money";
@@ -32,7 +34,7 @@ import { useCreateAccount, useOpenPaywall, usePayoffPlanGate, usePeopleCapped } 
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
-import { useLatest } from "@/lib/lifecycle";
+import { useLatest, useOnChange } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
@@ -124,8 +126,55 @@ const pushedVerbMissing = (pushed: NotificationDebt | null | undefined, choices:
 const pushedAmountFits = (pushed: NotificationDebt | null | undefined, currency: string) =>
     !pushed?.currency || pushed.currency === currency;
 
-function isDirty(edits: { amountText: string; name: string; note: string; payBackBy: Date | null }) {
-    return edits.amountText !== "" || edits.name.trim() !== "" || edits.note.trim() !== "" || edits.payBackBy !== null;
+function ratePatch(intent: RateIntent): number | null | undefined {
+    if (intent.kind === "set") {
+        return intent.rate;
+    }
+    if (intent.kind === "clear") {
+        return null;
+    }
+    return undefined;
+}
+
+function prefilledText(person: Account | null, language: Language): string {
+    const rate = person?.interestRate;
+    return rate === null || rate === undefined ? "" : interestRateText(rate, language);
+}
+
+function useInterestRateField(person: Account | null, language: Language) {
+    const personId = person?.id ?? null;
+    const [draft, setDraft] = useState<RateDraft>({ intent: UNCHANGED_RATE, personId, text: "" });
+    useOnChange([personId], () => {
+        setDraft((previous) => rateDraftFor(previous, personId));
+    });
+    // The effect stores the switch; until then the same rule already reads the draft for the new person.
+    const current = rateDraftFor(draft, personId);
+    const text = current.intent.kind === "unchanged" ? prefilledText(person, language) : current.text;
+    return {
+        canSave: current.intent.kind !== "invalid",
+        dirty: current.intent.kind !== "unchanged",
+        intent: current.intent,
+        setText: (value: string) => setDraft({ intent: intentFor(value), personId, text: value }),
+        // Empty, the placeholder stands alone; a pasted "18%" already carries its sign.
+        suffix: text !== "" && !text.includes("%"),
+        text,
+    };
+}
+
+function isDirty(edits: {
+    amountText: string;
+    interestRate: boolean;
+    name: string;
+    note: string;
+    payBackBy: Date | null;
+}) {
+    return (
+        edits.amountText !== "" ||
+        edits.interestRate ||
+        edits.name.trim() !== "" ||
+        edits.note.trim() !== "" ||
+        edits.payBackBy !== null
+    );
 }
 
 export function present(sheet: RefObject<BottomSheetModal | null>) {
@@ -188,7 +237,8 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
     const [date, setDate] = useState(() => (pushed ? new Date(pushed.date) : new Date()));
     const [note, setNoteState] = useState("");
     const [payBackBy, setPayBackByState] = useState<Date | null>(null);
-    const edits = { amountText, name, note, payBackBy };
+    const interest = useInterestRateField(person, language);
+    const edits = { amountText, interestRate: interest.dirty, name, note, payBackBy };
     const edit = (change: Partial<typeof edits>) => {
         onDirtyChange(isDirty({ ...edits, ...change }));
     };
@@ -208,6 +258,10 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
     const setPayBackBy = (value: Date | null) => {
         setPayBackByState(value);
         edit({ payBackBy: value });
+    };
+    const setInterestRate = (value: string) => {
+        interest.setText(value);
+        edit({ interestRate: true });
     };
     const [busy, setBusy] = useState(false);
     const [failure, setFailure] = useState<string | null>(null);
@@ -296,6 +350,7 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
             amount: draft.amount,
             category: soldOnCredit ? category : null,
             date,
+            interestRate: ratePatch(interest.intent),
             newName: draft.newName,
             note: note.trim(),
             person,
@@ -321,7 +376,8 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
         accountValue: account?.name ?? t(person === null ? "debts.field.before" : "debts.field.outside"),
         amountSheet,
         amountText: amountShown,
-        canSave: !busy && !verbUnset && draft.complete,
+        choosePayBackBy: (target: Date) => payoffGate(person?.id ?? null, () => setPayBackBy(target)),
+        canSave: !busy && !verbUnset && draft.complete && interest.canSave,
         category,
         categorySheet,
         choice,
@@ -339,6 +395,8 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
               }
             : null,
         failure,
+        interestRateText: interest.text,
+        interestSuffix: interest.suffix,
         lockedPerson,
         name,
         note,
@@ -353,6 +411,7 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
         setAmountText,
         setCategory,
         setDate,
+        setInterestRate,
         setName,
         setNewCurrency,
         setNote,

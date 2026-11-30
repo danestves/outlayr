@@ -1268,6 +1268,7 @@ describe("two devices against one account", () => {
             initialBalance: 250,
             initialBalanceDate: AT(4000),
             initialBalanceUsd: 270,
+            interestRate: 0.185,
             name: "Checking",
             paymentDay: 10,
             sortOrder: 2,
@@ -1290,6 +1291,7 @@ describe("two devices against one account", () => {
         expect(row.sortOrder).toBe(2);
         expect(row.checkedAt?.getTime()).toBe(5000);
         expect([row.creditLimit, row.statementDay, row.paymentDay]).toStrictEqual([5000, 25, 10]);
+        expect(row.interestRate).toBe(0.185);
         expect(row.imageUri).toBeNull();
         await expect(Effect.runPromise(outboxPendingCount(beta))).resolves.toBe(0);
     });

@@ -75,8 +75,19 @@ export function useDebtsOverview(
     return {
         ...debtsIn(accounts, overview, plans, valuation, nowMs),
         overview,
-        payoff: payoffLines(live, overview?.rows ?? [], valuation, nowMs, payoffEndings(live, accounts, cells, rates)),
+        payoff: payoffLines(
+            live,
+            overview?.rows ?? [],
+            valuation,
+            nowMs,
+            payoffEndings(live, accounts, cells, rates),
+            interestRatesOf(accounts)
+        ),
     };
+}
+
+function interestRatesOf(accounts: readonly Account[]): ReadonlyMap<string, number> {
+    return new Map(accounts.map((account) => [account.id, account.interestRate ?? 0]));
 }
 
 function payoffEndings(
@@ -132,7 +143,11 @@ export function useAccountPayoff(
         rates
     );
     const valuation = { displayCurrency: account.currency, rates };
-    return payoffLines(own, [row], valuation, nowMs, endings).get(account.id) ?? null;
+    return (
+        payoffLines(own, [row], valuation, nowMs, endings, new Map([[account.id, account.interestRate ?? 0]])).get(
+            account.id
+        ) ?? null
+    );
 }
 
 export interface LogOverview {

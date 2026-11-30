@@ -48,6 +48,7 @@ import { notifyFailure } from "@/lib/notify";
 import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
+import { DebtTerms } from "@/screens/debts/debt-terms";
 import { PayoffSummary } from "@/screens/debts/payoff-line";
 import { PersonHero, PersonToolbar } from "@/screens/debts/person-header";
 import { usePayoffPlan } from "@/screens/debts/use-payoff-plan";
@@ -117,6 +118,7 @@ function AccountDetailLoaded({ account, db }: { account: Account; db: Database }
             details={details}
             nowMs={nowMs}
             summary={null}
+            terms={null}
             toolbar={
                 <Stack.Toolbar placement="right">
                     <Stack.Toolbar.Button
@@ -152,11 +154,12 @@ function DebtDetail({ account, db, details, nowMs }: DetailProps) {
                         <PayoffSummary currency={account.currency} line={payoff} onPress={plan.open} />
                     ) : null
                 }
+                terms={<DebtTerms account={account} balance={balance.total} exact={balance.exact} line={payoff} />}
                 toolbar={
                     isPerson(account) ? (
                         <PersonToolbar account={account} db={db} plan={plan} />
                     ) : (
-                        <LiabilityToolbar account={account} plan={plan} />
+                        <LiabilityToolbar account={account} db={db} plan={plan} />
                     )
                 }
             />
@@ -171,8 +174,9 @@ function DetailBody({
     details: { balance, cells, rates, rows: balanceRows },
     nowMs,
     summary,
+    terms,
     toolbar,
-}: DetailProps & { summary: ReactNode; toolbar: ReactNode }) {
+}: DetailProps & { summary: ReactNode; terms: ReactNode; toolbar: ReactNode }) {
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
@@ -394,7 +398,13 @@ function DetailBody({
                 }
                 ListHeaderComponent={
                     person ? (
-                        <PersonHero account={account} balance={balance.total} plan={summary} showCents={showCents} />
+                        <PersonHero
+                            account={account}
+                            balance={balance.total}
+                            plan={summary}
+                            showCents={showCents}
+                            terms={terms}
+                        />
                     ) : (
                         <View className="items-center gap-1 pt-6 pb-4">
                             <View className="flex-row items-center gap-2">
@@ -410,6 +420,7 @@ function DetailBody({
                                     </View>
                                 )}
                             </View>
+                            {terms}
                             {accountLine}
                             {summary}
                             <View className="w-full pt-3">

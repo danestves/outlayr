@@ -15,6 +15,7 @@ import { Text } from "@/components/text";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { DebtsScreenOverview, useDebtsOverview } from "@/data/debts";
 import type { PayoffLine } from "@/data/payoff-plans";
+import { useNow } from "@/data/use-now";
 import { formatSignedAmount } from "@/domain/account-display";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { debtSubtitle, dueStripWording, payoffRowWording } from "@/screens/debts/debts-wording";
@@ -76,6 +77,7 @@ export function DebtSections({ currency, debts }: SectionsProps) {
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const hidden = use(AmountsHiddenContext);
+    const nowMs = useNow();
     const [settledOpen, setSettledOpen] = useState(false);
     const format = (amount: number) => formatSignedAmount(amount, currency, showCents, language);
 
@@ -85,7 +87,7 @@ export function DebtSections({ currency, debts }: SectionsProps) {
     const row = (item: DebtListRow) => {
         const subtitle = debtSubtitle(item, debts, wording);
         const line = debts.payoff.get(item.id);
-        const plan = payoffRowWording(item, line, currency, hidden, wording);
+        const plan = payoffRowWording(item, line, currency, hidden, nowMs, wording);
         const paidOff = subtitle.text === null && plan !== null && "paidOff" in plan ? plan.paidOff : null;
         return (
             <DebtRow
@@ -252,7 +254,7 @@ interface DebtRowProps {
     currency: string;
     format: (amount: number) => string;
     onOpen: (id: string) => void;
-    plan: { a11y: string; date: string; line: PayoffLine } | null;
+    plan: { a11y: string; date: string; line: PayoffLine; overdue: boolean } | null;
     row: DebtListRow;
     subtitle: string | null;
     tone: DebtSubtitle["tone"] | "paidOff";
@@ -290,7 +292,10 @@ function DebtRow({ currency, format, onOpen, plan, row, subtitle, tone }: DebtRo
                         <View className="flex-1">
                             <PayoffBar line={plan.line} />
                         </View>
-                        <Text className="text-caption text-m3-on-surface-variant tabular-nums" numberOfLines={1}>
+                        <Text
+                            className={`text-caption tabular-nums ${plan.overdue ? "text-m3-error" : "text-m3-on-surface-variant"}`}
+                            numberOfLines={1}
+                        >
                             {plan.date}
                         </Text>
                     </View>

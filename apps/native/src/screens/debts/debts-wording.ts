@@ -90,6 +90,11 @@ function planMoney(amount: number, currency: string, hidden: boolean, language: 
     return hidden ? maskedAmount(currency) : formatAmount(amount, currency, false, language);
 }
 
+// Rounded up, not to nearest: paying the amount the screen asks for must finish the debt.
+function paymentMoney(amount: number, currency: string, hidden: boolean, language: Language): string {
+    return hidden ? maskedAmount(currency) : formatAmount(Math.ceil(amount - 1e-6), currency, false, language);
+}
+
 export interface PayoffFacts {
     /** Null when on pace or ahead. */
     behind: string | null;
@@ -110,7 +115,7 @@ export function payoffFacts(
         return { behind, plan: null };
     }
     const date = formatSentenceDate(line.targetDate, language);
-    const amount = money(line.pace.perMonth);
+    const amount = paymentMoney(line.pace.perMonth, currency, hidden, language);
     if (line.pace.monthsLeft > 0) {
         return { behind, plan: t("debts.plan.perMonth", { amount, date }) };
     }
@@ -126,8 +131,9 @@ export function payoffRowWording(
     line: PayoffLine | undefined,
     currency: string,
     hidden: boolean,
+    nowMs: number,
     { language, t }: Pick<Wording, "language" | "t">
-): { a11y: string; date: string } | { paidOff: string } | null {
+): { a11y: string; date: string; overdue: boolean } | { paidOff: string } | null {
     if (line === undefined) {
         return null;
     }
@@ -143,5 +149,5 @@ export function payoffRowWording(
         line.behind === null
             ? t("debts.plan.row", { date })
             : t("debts.plan.rowBehind", { amount: planMoney(line.behind, currency, hidden, language), date });
-    return { a11y, date };
+    return { a11y, date, overdue: startOfLocalDay(line.targetDate.getTime()) < startOfLocalDay(nowMs) };
 }

@@ -53,14 +53,23 @@ describe("the Material date picker's UTC days", () => {
 });
 
 describe("payDays", () => {
-    it("offers tomorrow, the Friday after it, and a month end still ahead of tomorrow", () => {
+    it("offers tomorrow, the Friday after it, and a month end still ahead of today", () => {
         const days = (year: number, month: number, day: number) => {
             const { friday, monthEnd, tomorrow } = payDays(new Date(year, month, day, 15).getTime());
             return [tomorrow, friday, monthEnd].map((date) => `${date.getMonth() + 1}/${date.getDate()}`);
         };
         expect(days(2026, 9, 21)).toStrictEqual(["10/22", "10/23", "10/31"]);
         expect(days(2026, 9, 22)).toStrictEqual(["10/23", "10/30", "10/31"]);
-        expect(days(2026, 9, 30)).toStrictEqual(["10/31", "11/6", "11/30"]);
-        expect(days(2027, 1, 27)).toStrictEqual(["2/28", "3/5", "3/31"]);
+        expect(days(2026, 9, 30)).toStrictEqual(["10/31", "11/6", "10/31"]);
+        expect(days(2027, 1, 27)).toStrictEqual(["2/28", "3/5", "2/28"]);
+    });
+
+    it("keeps the last day of this month until today is that day", () => {
+        const monthEnd = (year: number, month: number, day: number) => {
+            const { monthEnd: end } = payDays(new Date(year, month, day, 15).getTime());
+            return `${end.getMonth() + 1}/${end.getDate()}`;
+        };
+        expect(monthEnd(2026, 10, 29)).toBe("11/30");
+        expect(monthEnd(2026, 10, 30)).toBe("12/31");
     });
 });
