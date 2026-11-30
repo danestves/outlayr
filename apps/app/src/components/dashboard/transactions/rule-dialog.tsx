@@ -27,7 +27,7 @@ import { removed, ruleProblems, runOf, saved } from "@/lib/rules";
 import type { FoldedRow } from "../home/rows";
 import { useRulesData, useRuleWrites } from "../rules/data";
 import { useCategoryLook } from "../rules/parts";
-import { merchantOf, useCategoryOptions } from "./entry-form";
+import { merchantOf, SUB_OPTION, useCategoryOptions } from "./entry-form";
 import { entryNotices } from "./use-delete";
 
 const ROW = "border-app-rule flex min-h-10 items-center gap-3 border-b py-1";
@@ -319,7 +319,12 @@ function RuleForm({ onCreated, onDone, picked }: RuleFormProps) {
                             </Select.Trigger>
                             <Select.Content className="max-h-80">
                                 {categories.map((option) => (
-                                    <Select.Item icon={option.icon} key={option.value} value={option.value}>
+                                    <Select.Item
+                                        className={option.parent ? SUB_OPTION : undefined}
+                                        icon={option.icon}
+                                        key={option.value}
+                                        value={option.value}
+                                    >
                                         {option.label}
                                     </Select.Item>
                                 ))}

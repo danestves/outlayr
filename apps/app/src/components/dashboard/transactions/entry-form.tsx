@@ -52,6 +52,7 @@ import { money } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { newLink } from "@/lib/rule-writes";
 import { newTransferValues, transferAccounts } from "@/lib/transfer-create";
+import { cn } from "@/lib/utils";
 
 import { useCategoryName } from "../home/format";
 import { useIncomingRules } from "../rules/incoming";
@@ -100,8 +101,12 @@ export function Slot({
 export interface PickOption {
     icon?: ReactNode;
     label: string;
+    /** The parent category's name, set on subcategories. */
+    parent?: string;
     value: string;
 }
+
+export const SUB_OPTION = "ps-7";
 
 export function Pick({
     bare = false,
@@ -140,7 +145,12 @@ export function Pick({
             </Select.Trigger>
             <Select.Content className={POPUP}>
                 {options.map((option) => (
-                    <Select.Item icon={option.icon} key={option.value} value={option.value}>
+                    <Select.Item
+                        className={option.parent ? SUB_OPTION : undefined}
+                        icon={option.icon}
+                        key={option.value}
+                        value={option.value}
+                    >
                         {option.label}
                     </Select.Item>
                 ))}
@@ -170,6 +180,8 @@ function SearchPick({
 }) {
     const { palette } = useIntlayer("dashboard-shell");
     const selected = options.find((option) => option.value === value) ?? null;
+    const [query, setQuery] = useState("");
+    const searching = query.trim() !== "";
     return (
         <Combobox.Root
             autoHighlight
@@ -177,6 +189,7 @@ function SearchPick({
             items={options}
             itemToStringLabel={(item) => item.label}
             itemToStringValue={(item) => item.value}
+            onInputValueChange={setQuery}
             onValueChange={(next) => next !== null && onPick(next.value)}
             value={selected}
         >
@@ -221,13 +234,21 @@ function SearchPick({
                         <Combobox.List className="mt-1 max-h-64 min-h-0 overflow-y-auto overscroll-contain">
                             {(option: PickOption) => (
                                 <Combobox.Item
-                                    className="data-highlighted:bg-accent data-highlighted:text-accent-foreground rounded-app-sm text-app-body flex min-h-8 cursor-default items-center gap-2 px-2 outline-none select-none"
+                                    className={cn(
+                                        "data-highlighted:bg-accent data-highlighted:text-accent-foreground rounded-app-sm text-app-body flex min-h-8 cursor-default items-center gap-2 px-2 outline-none select-none",
+                                        option.parent && !searching && SUB_OPTION
+                                    )}
                                     key={option.value}
                                     value={option}
                                 >
                                     {option.icon}
-                                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                                    <Combobox.ItemIndicator className="text-app-tint flex shrink-0">
+                                    <span className="min-w-0 truncate">{option.label}</span>
+                                    {searching && option.parent ? (
+                                        <span className="text-muted-foreground max-w-[45%] shrink-0 truncate">
+                                            {option.parent}
+                                        </span>
+                                    ) : null}
+                                    <Combobox.ItemIndicator className="text-app-tint ms-auto flex shrink-0">
                                         <HugeiconsIcon icon={Tick02Icon} size={16} />
                                     </Combobox.ItemIndicator>
                                 </Combobox.Item>
@@ -309,10 +330,15 @@ export function useCategoryOptions(
     });
     return live
         .filter((row) => row.parentId === null)
-        .flatMap((parent) => [
-            option(parent),
-            ...live.filter((row) => row.parentId === parent.localId).map((row) => option(row)),
-        ]);
+        .flatMap((parent) => {
+            const head = option(parent);
+            return [
+                head,
+                ...live
+                    .filter((row) => row.parentId === parent.localId)
+                    .map((row) => ({ ...option(row), parent: head.label })),
+            ];
+        });
 }
 
 /**

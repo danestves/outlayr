@@ -12,7 +12,7 @@ import { useDateFormat } from "@/components/dashboard/home/format";
 import { SettingsCard } from "@/components/dashboard/settings/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
-import { useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
 import { parseAmount } from "@/lib/account-writes";
 import { blankValues, createdEntry, draftOf, entryProblem, wallText } from "@/lib/entry-writes";
 import type { EntryProblem } from "@/lib/entry-writes";
@@ -149,7 +149,12 @@ export function FirstEntry({
                                     </Select.Trigger>
                                     <Select.Content alignItemWithTrigger={false} className="app-shell z-60">
                                         {options.map((option) => (
-                                            <Select.Item icon={option.icon} key={option.value} value={option.value}>
+                                            <Select.Item
+                                                className={option.parent ? SUB_OPTION : undefined}
+                                                icon={option.icon}
+                                                key={option.value}
+                                                value={option.value}
+                                            >
                                                 {option.label}
                                             </Select.Item>
                                         ))}

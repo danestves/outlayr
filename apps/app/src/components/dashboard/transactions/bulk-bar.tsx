@@ -25,7 +25,7 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { createdTag, findTag, linkRows, normalizeTagName, TAG_NAME_LIMIT } from "@/lib/rule-writes";
 
 import type { FoldedRow } from "../home/rows";
-import { merchantOf, useCategoryOptions } from "./entry-form";
+import { merchantOf, SUB_OPTION, useCategoryOptions } from "./entry-form";
 import { tally } from "./model";
 import { RuleDialog } from "./rule-dialog";
 import { entryNotices } from "./use-delete";
@@ -167,6 +167,7 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
                                 <MenuContent className={LIST} side="top" sideOffset={8}>
                                     {categories.map((option) => (
                                         <Menu.Item
+                                            className={option.parent ? SUB_OPTION : undefined}
                                             key={option.value}
                                             onClick={() => apply(toCategory(option.value, option.income))}
                                         >
