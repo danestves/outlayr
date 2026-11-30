@@ -1,4 +1,4 @@
-import { planOfPriceKey } from "@outlayr/money/pro-catalog";
+import { planOfPriceKey, stripeProductId } from "@outlayr/money/pro-catalog";
 import type { Period } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
@@ -10,7 +10,7 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-import { revenueCatStripePublicKey, stripeSecretKey } from "./lib/config";
+import { revenueCatStripePublicKey, stripeSecretKey, stripeUpgradePortalConfig } from "./lib/config";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -171,34 +171,81 @@ export const postReceipt = Effect.fn("Stripe.postReceipt")(function* postReceipt
     }
 });
 
+const Subscription = Schema.Struct({
+    id: Schema.String,
+    items: List(
+        Schema.Struct({
+            id: Schema.String,
+            price: Schema.Struct({
+                currency: Schema.String,
+                recurring: Schema.NullOr(Schema.Struct({ interval: Schema.String })),
+            }),
+        })
+    ),
+});
+
 const activeSubscription = Effect.fn("Stripe.activeSubscription")(function* activeSubscription(customerId: string) {
     const { data } = yield* stripeCall(
-        List(WithId),
+        List(Subscription),
         `/subscriptions?status=active&limit=1&customer=${encodeURIComponent(customerId)}`
+    );
+    return data[0] ?? null;
+});
+
+const UPGRADE_OFFER = { month: "pro_banking_monthly", year: "pro_banking_annual" } as const;
+
+const upgradePrice = Effect.fn("Stripe.upgradePrice")(function* upgradePrice(currency: string, interval: string) {
+    if (interval !== "month" && interval !== "year") {
+        return null;
+    }
+    const product = encodeURIComponent(stripeProductId(UPGRADE_OFFER[interval]));
+    const { data } = yield* stripeCall(
+        List(WithId),
+        `/prices?active=true&limit=1&currency=${encodeURIComponent(currency)}&product=${product}`
     );
     return data[0]?.id ?? null;
 });
 
-/** With `upgrade`, the portal opens on the plan switch for the active subscription, when there is one. */
+/**
+ * With `upgrade`, the portal opens on a confirm step that moves the active subscription to Pro + Banking
+ * in its own currency and period. Without that price or the upgrade configuration, the plain portal opens.
+ */
 export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
     customerId: string,
     siteUrl: string,
     upgrade = false
 ) {
+    const returnUrl = `${siteUrl}/settings/plan`;
     const session = (flow: Readonly<Record<string, string>>) =>
         stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
             customer: customerId,
-            return_url: `${siteUrl}/settings/plan`,
+            return_url: returnUrl,
             ...flow,
         });
-    const subscription = upgrade ? yield* activeSubscription(customerId) : null;
-    if (subscription === null) {
+    const configuration = upgrade ? yield* stripeUpgradePortalConfig : Option.none();
+    if (Option.isNone(configuration)) {
         return (yield* session({})).url;
     }
-    // Stripe refuses the flow while the portal configuration has plan switching off; the plain portal still opens.
+    const subscription = yield* activeSubscription(customerId);
+    // Stripe's confirm flow updates exactly one item.
+    const [item, ...rest] = subscription?.items.data ?? [];
+    const price =
+        item?.price.recurring && rest.length === 0
+            ? yield* upgradePrice(item.price.currency, item.price.recurring.interval)
+            : null;
+    if (subscription === null || item === undefined || price === null) {
+        return (yield* session({})).url;
+    }
+    // The upgrade configuration lists only the Pro + Banking prices; Stripe refuses anything else.
     const { url } = yield* session({
-        "flow_data[subscription_update][subscription]": subscription,
-        "flow_data[type]": "subscription_update",
+        configuration: configuration.value,
+        "flow_data[after_completion][redirect][return_url]": returnUrl,
+        "flow_data[after_completion][type]": "redirect",
+        "flow_data[subscription_update_confirm][items][0][id]": item.id,
+        "flow_data[subscription_update_confirm][items][0][price]": price,
+        "flow_data[subscription_update_confirm][items][0][quantity]": "1",
+        "flow_data[subscription_update_confirm][subscription]": subscription.id,
+        "flow_data[type]": "subscription_update_confirm",
     }).pipe(Effect.catchTags({ StripeError: () => session({}) }));
     return url;
 });
