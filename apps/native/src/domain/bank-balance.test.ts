@@ -178,6 +178,22 @@ describe("the gap between the bank's balance and Outlayr's", () => {
             })
         ).toStrictEqual({ bankAmount: -1000, difference: -240.15 });
     });
+
+    it("reads a leg posted eight days before the snapshot once the transfer moved after it", () => {
+        const day = 86_400_000;
+        const asOf = 10 * day;
+        const moved = { convertedDate: 2 * day, foreign: false, localId: "transfer", signed: -240.15 };
+        // The old overview dropped legs older than a week, so this row looked unmoved and reported a false gap.
+        expect(
+            gap({
+                bank: usd(-100_000, { asOf }),
+                rows: [{ ...moved, date: asOf + day }],
+                total: -1240.15,
+                transactionsAsOf: asOf,
+                transferLegs: [{ convertedDate: 2 * day, date: asOf - 8 * day, transferId: "transfer" }],
+            })
+        ).toBeNull();
+    });
 });
 
 describe("the bank account that files into a ledger account", () => {

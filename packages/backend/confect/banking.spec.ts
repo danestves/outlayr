@@ -161,7 +161,15 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.publicMutation({
-            args: () => ({ inflowId: Schema.String, outflowId: Schema.String }),
+            // The amounts and dates the sheet showed: a corrected leg must not be converted behind the user's back.
+            args: () => ({
+                inflowAmount: Schema.Number,
+                inflowDate: Schema.Number,
+                inflowId: Schema.String,
+                outflowAmount: Schema.Number,
+                outflowDate: Schema.Number,
+                outflowId: Schema.String,
+            }),
             name: "confirmCardPayment",
             returns: () => CardPaymentResult,
         })

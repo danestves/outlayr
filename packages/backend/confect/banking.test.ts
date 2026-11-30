@@ -895,11 +895,26 @@ describe("card payment suggestions", () => {
     const suggestionsFor = (t: TestClient, pair: PaymentPair, now = NOW) =>
         authenticatedAs(t, pair.owner).query(api.banking.cardPayments, { now });
 
-    const confirmPair = async (t: TestClient, pair: PaymentPair) =>
-        authenticatedAs(t, pair.owner).mutation(api.banking.confirmCardPayment, {
+    // Without a frozen copy the confirm reads the rows as they stand, which is what the sheet showed when it opened.
+    const confirmPair = async (
+        t: TestClient,
+        pair: PaymentPair,
+        shown?: { inflowAmount: number; inflowDate: number; outflowAmount: number; outflowDate: number }
+    ) => {
+        const inflow = await storedEntry(t, pair.userId, await inflowId(pair));
+        const outflow = await storedEntry(t, pair.userId, await outflowId(pair));
+        if (inflow === null || outflow === null) {
+            throw new Error("expected both rows of the pair");
+        }
+        return authenticatedAs(t, pair.owner).mutation(api.banking.confirmCardPayment, {
+            inflowAmount: shown?.inflowAmount ?? inflow.amount,
+            inflowDate: shown?.inflowDate ?? inflow.date,
             inflowId: await inflowId(pair),
+            outflowAmount: shown?.outflowAmount ?? outflow.amount,
+            outflowDate: shown?.outflowDate ?? outflow.date,
             outflowId: await outflowId(pair),
         });
+    };
 
     const dismissPair = async (t: TestClient, pair: PaymentPair) =>
         authenticatedAs(t, pair.owner).mutation(api.banking.dismissCardPayment, {
@@ -907,48 +922,77 @@ describe("card payment suggestions", () => {
             outflowId: await outflowId(pair),
         });
 
-    const restoreFromPhone = async (t: TestClient, pair: PaymentPair, localId: string, restoredAt: number) => {
+    // What a backup archive pushes back for one row: every field it stored, under the entry's own id.
+    const phoneFields = (row: Doc<"transactions">, transferId: string | null) => ({
+        accountId: row.accountId ?? null,
+        amount: row.amount,
+        amountUsd: row.amountUsd,
+        categoryId: row.categoryId,
+        currency: row.currency,
+        customColor: row.customColor,
+        date: row.date,
+        day: row.day,
+        details: row.details,
+        emoji: row.emoji,
+        exchangeRate: row.exchangeRate,
+        exchangeRateType: row.exchangeRateType,
+        feeForId: row.feeForId ?? null,
+        icon: row.icon,
+        imageColor: row.imageColor,
+        imageKey: row.imageKey,
+        income: row.income,
+        month: row.month,
+        note: row.note,
+        onceRecurring: row.onceRecurring,
+        recurringCoefficient: row.recurringCoefficient,
+        recurringEndDate: row.recurringEndDate,
+        recurringType: row.recurringType,
+        transferId,
+        unreviewed: row.unreviewed ?? false,
+    });
+
+    const storedRowOrFail = async (t: TestClient, pair: PaymentPair, localId: string) => {
         const row = await storedEntry(t, pair.userId, localId);
         if (row === null) {
-            throw new Error("expected a stored row to restore");
+            throw new Error(`expected a stored row for ${localId}`);
         }
+        return row;
+    };
+
+    const restoreFromPhone = async (
+        t: TestClient,
+        pair: PaymentPair,
+        localId: string,
+        restoredAt: number,
+        transferId: string | null = null
+    ) => {
+        const row = await storedRowOrFail(t, pair, localId);
         return authenticatedAs(t, pair.owner).mutation(api.sync.push, {
             deviceId: "phone",
             rows: [
                 {
                     deletedAt: null,
-                    fields: {
-                        accountId: row.accountId ?? null,
-                        amount: row.amount,
-                        amountUsd: row.amountUsd,
-                        categoryId: row.categoryId,
-                        currency: row.currency,
-                        customColor: row.customColor,
-                        date: row.date,
-                        day: row.day,
-                        details: row.details,
-                        emoji: row.emoji,
-                        exchangeRate: row.exchangeRate,
-                        exchangeRateType: row.exchangeRateType,
-                        icon: row.icon,
-                        imageColor: row.imageColor,
-                        imageKey: row.imageKey,
-                        income: row.income,
-                        month: row.month,
-                        note: row.note,
-                        onceRecurring: row.onceRecurring,
-                        recurringCoefficient: row.recurringCoefficient,
-                        recurringEndDate: row.recurringEndDate,
-                        recurringType: row.recurringType,
-                        transferId: null,
-                        unreviewed: row.unreviewed ?? false,
-                    },
+                    fields: phoneFields(row, transferId),
                     localId,
                     restoredAt,
                     table: "transactions",
                     updatedAt: row.updatedAt + 1,
                 },
             ],
+        });
+    };
+
+    const deleteFromPhone = async (
+        t: TestClient,
+        pair: PaymentPair,
+        localId: string,
+        deletedAt: number,
+        updatedAt: number
+    ) => {
+        const row = await storedRowOrFail(t, pair, localId);
+        return authenticatedAs(t, pair.owner).mutation(api.sync.push, {
+            deviceId: "phone",
+            rows: [{ deletedAt, fields: phoneFields(row, null), localId, table: "transactions", updatedAt }],
         });
     };
 
@@ -1217,6 +1261,29 @@ describe("card payment suggestions", () => {
         await expect(transfersOf(t)).resolves.toHaveLength(0);
     });
 
+    it("refuses a confirm when the bank corrected a leg after the sheet opened", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut({ amountMinor: -10_000 })]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ amountMinor: 10_000 })]);
+        const [shown] = await suggestionsFor(t, pair);
+        if (shown === undefined) {
+            throw new Error("expected the pair to be suggested");
+        }
+        await file(t, pair.checking, pair.checkingLease, [paymentOut({ amountMinor: -9000 })]);
+        await file(t, pair.card, pair.cardLease, [paymentIn({ amountMinor: 9000 })]);
+
+        await expect(
+            confirmPair(t, pair, {
+                inflowAmount: shown.inflow.amount,
+                inflowDate: shown.inflow.date,
+                outflowAmount: shown.outflow.amount,
+                outflowDate: shown.outflow.date,
+            })
+        ).resolves.toStrictEqual({ kind: "changed" });
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
+    });
+
     it("rejects a pair whose row the user deleted", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);
@@ -1239,10 +1306,24 @@ describe("card payment suggestions", () => {
         const client = authenticatedAs(t, pair.owner);
 
         await expect(
-            client.mutation(api.banking.confirmCardPayment, { inflowId: outId, outflowId: inId })
+            client.mutation(api.banking.confirmCardPayment, {
+                inflowAmount: 0,
+                inflowDate: 0,
+                inflowId: outId,
+                outflowAmount: 0,
+                outflowDate: 0,
+                outflowId: inId,
+            })
         ).resolves.toStrictEqual({ kind: "changed" });
         await expect(
-            client.mutation(api.banking.confirmCardPayment, { inflowId: outId, outflowId: outId })
+            client.mutation(api.banking.confirmCardPayment, {
+                inflowAmount: 0,
+                inflowDate: 0,
+                inflowId: outId,
+                outflowAmount: 0,
+                outflowDate: 0,
+                outflowId: outId,
+            })
         ).resolves.toStrictEqual({ kind: "changed" });
         await expect(transfersOf(t)).resolves.toHaveLength(0);
     });
@@ -1384,6 +1465,30 @@ describe("card payment suggestions", () => {
         expect(view?.transferLegsComplete).toBeTruthy();
     });
 
+    it("reports a leg posted more than a week before the snapshot", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t, {
+            checking: { balance: { asOf: at("2027-01-11T15:00:00Z"), currency: "USD", currentMinor: -1000 } },
+        });
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+        await expect(confirmPair(t, pair)).resolves.toStrictEqual({ kind: "done" });
+        const [transfer] = await transfersOf(t);
+
+        const overview = await authenticatedAs(t, pair.owner).query(api.banking.overview, {});
+        const view = overview.accounts.find((account) => account.id === pair.checking);
+
+        // The leg posted eight days before `asOf`; the old lookback dropped it and a moved transfer then showed a gap.
+        expect(view?.transferLegs).toStrictEqual([
+            {
+                convertedDate: at("2027-01-03T15:00:00Z"),
+                date: at("2027-01-03T15:00:00Z"),
+                transferId: transfer?.localId,
+            },
+        ]);
+        expect(view?.transferLegsComplete).toBeTruthy();
+    });
+
     it("does not pair a card debit with a checking credit", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);
@@ -1397,7 +1502,11 @@ describe("card payment suggestions", () => {
         await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
         await expect(
             authenticatedAs(t, pair.owner).mutation(api.banking.confirmCardPayment, {
+                inflowAmount: 0,
+                inflowDate: 0,
                 inflowId: await localIdOf(pair.userId, "bank:stripe:tx_deposit"),
+                outflowAmount: 0,
+                outflowDate: 0,
                 outflowId: await localIdOf(pair.userId, "bank:stripe:tx_purchase"),
             })
         ).resolves.toStrictEqual({ kind: "changed" });
@@ -1462,6 +1571,70 @@ describe("card payment suggestions", () => {
         await expect(transfersOf(t)).resolves.toHaveLength(0);
     });
 
+    it("keeps a recategorized row ineligible after a bank refresh rewrites its record", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        const first = await storedEntry(t, pair.userId, await outflowId(pair));
+        await t.run((ctx) =>
+            ctx.db.patch(first?._id ?? fail("expected the outflow"), { categoryId: "salary", updatedAt: NOW + 10 })
+        );
+        // Only the posting stamp moves, so the filer rewrites the record with the row's edited stamp.
+        await file(t, pair.checking, pair.checkingLease, [paymentOut({ postedAt: at("2027-01-04T15:00:00Z") })]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(bankRecord(t, pair.userId, "bank:stripe:tx_payment")).resolves.toMatchObject({
+            userEdited: true,
+        });
+        await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+        await expect(confirmPair(t, pair)).resolves.toStrictEqual({ kind: "changed" });
+    });
+
+    it("never suggests a row whose record predates the written stamp", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+        const record = await bankRecord(t, pair.userId, "bank:stripe:tx_payment");
+        if (!record) {
+            throw new Error("expected the outflow record");
+        }
+        // A build before the stamp cannot prove the rest of the row is still the bank's, so it is ineligible rather
+        // than falling back to the fields it happens to record.
+        await t.run((ctx) =>
+            ctx.db.patch(record._id, {
+                written: {
+                    amount: record.written.amount,
+                    categoryId: record.written.categoryId,
+                    date: record.written.date,
+                    imageKey: record.written.imageKey,
+                    note: record.written.note,
+                },
+            })
+        );
+
+        await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+    });
+
+    it("leaves a row alone when a dependent split exists", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+        const outflow = await storedEntry(t, pair.userId, await outflowId(pair));
+        await t.run((ctx) =>
+            ctx.db.insert("transactionSplits", {
+                ...envelope("split-1", pair.userId),
+                amount: 12.34,
+                categoryId: "groceries",
+                sortOrder: 0,
+                transactionId: outflow?.localId ?? fail("expected the outflow"),
+            })
+        );
+
+        await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+    });
+
     it("undoes the conversion and voids the credit when the bank voids it", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);
@@ -1513,6 +1686,26 @@ describe("card payment suggestions", () => {
         await expect(bankRecord(t, pair.userId, "bank:stripe:tx_credit")).resolves.toMatchObject({ amount: 100 });
     });
 
+    it("undoes the conversion when a corrected date breaks the pairing window", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await convertPair(t, pair, 1234);
+
+        await file(t, pair.card, pair.cardLease, [paymentIn({ transactedAt: at("2027-01-09T15:00:00Z") })]);
+
+        await expect(transfersOf(t)).resolves.toMatchObject([{ deletedAt: expect.any(Number) }]);
+        await expect(storedEntry(t, pair.userId, await outflowId(pair))).resolves.toMatchObject({
+            deletedAt: null,
+            transferId: null,
+        });
+        await expect(storedEntry(t, pair.userId, await inflowId(pair))).resolves.toMatchObject({
+            date: at("2027-01-09T15:00:00Z"),
+            deletedAt: null,
+            transferId: null,
+        });
+        await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+    });
+
     it("leaves a transfer the user edited alone when the bank voids a side", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);
@@ -1537,24 +1730,91 @@ describe("card payment suggestions", () => {
         await expect(bankRecord(t, pair.userId, "bank:stripe:tx_credit")).resolves.toMatchObject({ status: "void" });
     });
 
-    it("keeps a converted original deleted when a phone pushes a restore", async () => {
+    it("leaves the transfer alone when the other leg's account was disconnected", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await convertPair(t, pair, 1234);
+        const [transfer] = await transfersOf(t);
+
+        // Reconnecting starts with both accounts' records gone, so the survivor's pair is no longer whole.
+        await t.mutation(internal.banking.removeAccount, { id: pair.card });
+        await file(t, pair.checking, pair.checkingLease, [paymentOut({ amountMinor: -9000 })]);
+
+        await expect(transfersOf(t)).resolves.toMatchObject([{ deletedAt: null, localId: transfer?.localId }]);
+        await expect(storedEntry(t, pair.userId, await outflowId(pair))).resolves.toMatchObject({
+            deletedAt: expect.any(Number),
+            transferId: transfer?.localId,
+        });
+    });
+
+    it("answers a restored converted original with a newer tombstone every client pulls", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t);
         await grantPro(t, pair.owner);
         await convertPair(t, pair, 1234);
         const [transfer] = await transfersOf(t);
-        const out = await storedEntry(t, pair.userId, await outflowId(pair));
-        if (!out) {
-            throw new Error("expected the converted outflow");
-        }
+        const out = await storedRowOrFail(t, pair, await outflowId(pair));
+        const restoredAt = (out.deletedAt ?? 0) + 1000;
 
-        await expect(restoreFromPhone(t, pair, out.localId, (out.deletedAt ?? 0) + 1000)).resolves.toMatchObject({
+        await expect(restoreFromPhone(t, pair, out.localId, restoredAt)).resolves.toMatchObject({
             accepted: 0,
             skipped: 1,
         });
 
+        const stored = await storedRowOrFail(t, pair, out.localId);
+        expect(stored).toMatchObject({ restoredAt, transferId: transfer?.localId });
+        // The era is what a restore is judged by, and it now beats the client's: at the same era a tombstone wins.
+        expect(Math.max(stored.deletedAt ?? 0, stored.restoredAt ?? 0)).toBeGreaterThan(out.deletedAt ?? 0);
+        expect(stored.seq).toBeGreaterThan(out.seq);
+        expect(stored.updatedAt).toBeGreaterThan(out.updatedAt);
+        const page = await authenticatedAs(t, pair.owner).query(api.sync.pullSince, { cursor: 0 });
+        expect(page.rows.find((row) => row.table === "transactions" && row.localId === out.localId)).toMatchObject({
+            deletedAt: stored.deletedAt,
+            fields: { transferId: transfer?.localId },
+        });
+    });
+
+    it("accepts a backup restore of a transfer fee, which has no bank record", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await grantPro(t, pair.owner);
+        await insertEntry(
+            t,
+            transactionRow(pair.userId, "fee-1", {
+                deletedAt: NOW - 1000,
+                feeForId: "purchase-1",
+                transferId: "transfer-1",
+            })
+        );
+
+        // The fee carries the transfer's id like the originals do, and the old guard refused it for that alone.
+        await expect(restoreFromPhone(t, pair, "fee-1", NOW, "transfer-1")).resolves.toMatchObject({
+            accepted: 1,
+            skipped: 0,
+        });
+        await expect(storedEntry(t, pair.userId, "fee-1")).resolves.toMatchObject({
+            deletedAt: null,
+            transferId: "transfer-1",
+        });
+    });
+
+    it("keeps the transfer id when an offline delete of a converted original lands", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        await grantPro(t, pair.owner);
+        await convertPair(t, pair, 1234);
+        const [transfer] = await transfersOf(t);
+        const out = await storedRowOrFail(t, pair, await outflowId(pair));
+        const deletedAt = (out.deletedAt ?? 0) + 500;
+
+        await expect(deleteFromPhone(t, pair, out.localId, deletedAt, out.updatedAt + 5)).resolves.toMatchObject({
+            accepted: 1,
+            skipped: 0,
+        });
+
+        // The payload said null, but the bank record still names the transfer, so Recently Deleted keeps hiding it.
         await expect(storedEntry(t, pair.userId, out.localId)).resolves.toMatchObject({
-            deletedAt: out.deletedAt,
+            deletedAt,
             transferId: transfer?.localId,
         });
     });
@@ -1587,6 +1847,45 @@ describe("card payment suggestions", () => {
         await file(t, pair.card, pair.cardLease, [paymentIn()]);
 
         await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+    });
+
+    it("suggests nothing when one of two checking accounts hits the entry cap", async () => {
+        const t = setup();
+        const pair = await seedPaymentPair(t);
+        const other = await insertBank(t, pair.userId, {
+            accountId: "acct_checking_b",
+            filesInto: "checking",
+            kind: "cash",
+            last4: "1111",
+            name: "Checking B",
+        });
+        const otherLease = await claimLease(t, other);
+        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
+        await file(t, other, otherLease, [
+            paymentOut({ accountId: "acct_checking_b", id: "tx_payment_b", transactedAt: at("2026-12-29T15:00:00Z") }),
+        ]);
+        // The second account's page fills with newer entries, so the equal debit it holds may not be all it has.
+        await t.run(async (ctx) => {
+            for (let index = 0; index < 199; index += 1) {
+                await ctx.db.insert("bankEntries", {
+                    amount: 5 + index,
+                    bankAccountId: other,
+                    date: NOW + 2 * 86_400_000 + index,
+                    key: `bank:stripe:other_filler_${index}`,
+                    localId: `other_filler_${index}`,
+                    note: "Filler",
+                    origin: "filed",
+                    status: "pending",
+                    userId: pair.userId,
+                    written: { amount: 5 + index, date: NOW + 2 * 86_400_000 + index, note: "Filler" },
+                });
+            }
+        });
+        await file(t, pair.card, pair.cardLease, [paymentIn()]);
+
+        await expect(suggestionsFor(t, pair)).resolves.toStrictEqual([]);
+        await expect(confirmPair(t, pair)).resolves.toStrictEqual({ kind: "changed" });
+        await expect(transfersOf(t)).resolves.toHaveLength(0);
     });
 });
 describe("bank transaction linking", () => {

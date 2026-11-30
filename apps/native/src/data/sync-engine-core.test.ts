@@ -231,6 +231,8 @@ describe("incomingWinsLocally across a restore", () => {
         ["a delete that never saw the restore wins only if later", deleted(22), live(20, 20), true],
         ["a delete that never saw the restore loses if earlier", deleted(18), live(20, 20), false],
         ["a restore stamped at the delete's instant loses the tie", live(10, 10), deleted(10), false],
+        // The server answers a refused restore with a tombstone keeping the restore's stamp, so it converges.
+        ["a delete carrying the restore's own stamp wins the tie", deleted(10, 10), live(10, 10), true],
         ["an edit after the restore is plain R2", live(30, 20), live(20, 20), true],
     ])("%s", (_name, incoming, local, wins) => {
         expect(incomingWinsLocally(incoming, local, false)).toBe(wins);

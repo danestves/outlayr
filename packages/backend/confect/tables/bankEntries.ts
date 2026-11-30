@@ -27,6 +27,9 @@ export default Table.make(() =>
         status: BankTransactionStatus,
         // Set when the two legs became one transfer, so a later pull neither pairs nor revives the rows.
         transferId: Schema.optional(Schema.String),
+        // Sticky once any bank write found the row differed from what the filer left, so a later rewrite cannot
+        // make a user-edited row eligible again.
+        userEdited: Schema.optional(Schema.Literal(true)),
         userId: Schema.String,
         // The values the bank last wrote to the row, the row's updatedAt at that write, and the fields the bank
         // never reports: comparing the stamp is how a recategorized row stays out of a suggestion.

@@ -129,10 +129,12 @@ deletedAt  v.union(v.number(), v.null()) // tombstone
 restoredAt v.optional(v.union(v.number(), v.null())) // last restore, see R1 in §4
 ```
 
-Two indexes per table and no more: `by_user_and_seq` (`["userId","seq"]`) is the pull
+Two indexes per table carry the protocol: `by_user_and_seq` (`["userId","seq"]`) is the pull
 cursor; `by_user_and_localId` (`["userId","localId"]`) is the push upsert lookup. Nothing
-else is indexed because nothing else queries these tables — every read the app performs
-runs against the local SQLite replica.
+else is indexed for sync — every read the app performs runs against the local SQLite
+replica. The one exception is a server feature that must find a row by a local reference
+(card payments read splits, tags, attachments, photos and installment plans by
+`transactionId`, and child fees by `feeForId`); those indexes serve that feature only.
 
 ### Where the local schema's assumptions translate, and where they don't
 

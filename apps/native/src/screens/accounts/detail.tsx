@@ -290,7 +290,14 @@ function DetailBody({
         setPaymentBusy(true);
         const ids = { inflowId: pick.suggestion.inflow.localId, outflowId: pick.suggestion.outflow.localId };
         if (command === "confirm") {
-            confirmPayment(ids);
+            // The sheet keeps the values it showed, so a leg corrected since opening is refused instead of converted.
+            const shown = {
+                inflowAmount: pick.suggestion.inflow.amount,
+                inflowDate: pick.suggestion.inflow.date,
+                outflowAmount: pick.suggestion.outflow.amount,
+                outflowDate: pick.suggestion.outflow.date,
+            };
+            confirmPayment({ ...ids, ...shown });
             return;
         }
         dismissPayment(ids);

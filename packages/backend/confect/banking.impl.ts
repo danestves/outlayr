@@ -85,9 +85,12 @@ const CARD_PAYMENT_WINDOW_MS = 45 * DAY_MS;
 const CARD_PAYMENT_ROWS = 200;
 const CARD_PAYMENT_BANKS = 20;
 const CARD_PAYMENT_LIMIT = 20;
-// The bank may post a leg days after the transfer date the ledger kept, so the comparison reads this far back.
-const TRANSFER_LEG_LOOKBACK_MS = 7 * DAY_MS;
-const TRANSFER_LEG_ROWS = 100;
+// A survey that cannot read every row it needs refuses every suggestion, so this bounds the damage one page can do.
+const CARD_PAYMENT_READS = 300;
+// A dependent row proves the entry was shaped after filing, and more than this many is not worth reading to know.
+const DEPENDENT_ROWS = 4;
+// Every paired leg, however old: a transfer the user moved may carry a leg posted well before the snapshot.
+const TRANSFER_LEG_ROWS = 500;
 // A page files 100 entries, so each may read only a few rows' link status before the index-read budget runs out.
 const LINK_READS_PER_ENTRY = 8;
 const SUBSCRIPTION_PRICE_BAND = { max: 2, min: 0.5 } as const;
@@ -198,35 +201,31 @@ const deletingAccount = (userId: string) =>
         Effect.catchTags({ AccountDeleting: () => Effect.succeed(true) })
     );
 
-// A synthetic transfer keeps the ledger's own date, but the bank may post its leg days later, so the comparison
-// needs the bank's date for each leg near the snapshot. The index read bounds it; a full page means a leg may be
-// missing, and the caller refuses the comparison rather than misplace one.
+// A synthetic transfer keeps the ledger's own date, but the bank may post its leg another day, so the comparison
+// needs the bank's date for each leg. Every paired leg is read, however old, because the user may have moved the
+// transfer across the snapshot. A full page means a leg may be missing, and the caller refuses the comparison.
 const transferLegsFor = Effect.fn("Banking.transferLegsFor")(function* transferLegsFor(
-    bankAccountId: Id<"bankAccounts">,
-    asOf: number
+    bankAccountId: Id<"bankAccounts">
 ) {
     const reader = yield* DatabaseReader;
-    const from = asOf - TRANSFER_LEG_LOOKBACK_MS;
     const entries = yield* reader
         .table("bankEntries")
         .index("by_bankAccountId_and_transferId", (q) => q.eq("bankAccountId", bankAccountId).gte("transferId", ""))
         .take(TRANSFER_LEG_ROWS);
-    let complete = entries.length < TRANSFER_LEG_ROWS;
     const legs: { convertedDate: number; date: number; transferId: string }[] = [];
     for (const entry of entries) {
         if (entry.transferId === undefined) {
             continue;
         }
-        if (entry.pairedDate === undefined) {
-            complete = false;
-            continue;
-        }
-        const date = entry.postedAt ?? entry.date;
-        if (date >= from) {
-            legs.push({ convertedDate: entry.pairedDate, date, transferId: entry.transferId });
-        }
+        // A record paired before `pairedDate` existed falls back to its bank date, so a moved transfer still reaches
+        // the caller's disagreement check instead of being placed as if it never moved.
+        legs.push({
+            convertedDate: entry.pairedDate ?? entry.date,
+            date: entry.postedAt ?? entry.date,
+            transferId: entry.transferId,
+        });
     }
-    return { complete, legs: legs.sort((left, right) => left.date - right.date) };
+    return { complete: entries.length < TRANSFER_LEG_ROWS, legs: legs.sort((left, right) => left.date - right.date) };
 });
 
 const overview = FunctionImpl.make(
@@ -266,9 +265,7 @@ const overview = FunctionImpl.make(
                             postedLater = posted.filter((entry) => entry.status === "posted");
                         }
                         const transferLegs =
-                            balance === null
-                                ? { complete: true, legs: [] }
-                                : yield* transferLegsFor(row._id, balance.asOf);
+                            balance === null ? { complete: true, legs: [] } : yield* transferLegsFor(row._id);
                         return {
                             balance,
                             balances: row.balances ?? false,
@@ -1146,6 +1143,16 @@ const recordMatches = (record: BankEntriesDoc, entry: BankEntry) =>
     record.postedAt === entry.postedAt &&
     record.status === entry.status;
 
+// The row's updatedAt moves on every user write and the filer records it, so a mismatch means someone edited the
+// row after the last bank write. A record from before the stamp compares the fields the bank tracks instead.
+const differsFromFiling = (record: BankEntriesDoc, row: TransactionsDoc) =>
+    (record.written.updatedAt !== undefined && row.updatedAt !== record.written.updatedAt) ||
+    row.amount !== record.written.amount ||
+    row.date !== record.written.date ||
+    row.note !== record.written.note ||
+    (record.written.categoryId !== undefined && row.categoryId !== record.written.categoryId) ||
+    (record.written.imageKey !== undefined && row.imageKey !== record.written.imageKey);
+
 // A custom rate is the user's, so it survives while an official one follows the date the bank moved.
 const keptRateType = (row: TransactionsDoc) =>
     row.exchangeRateType === "custom" || row.exchangeRateType === "official" || row.exchangeRateType === "eur_reference"
@@ -1166,17 +1173,21 @@ const writeBankRecord = Effect.fn("Banking.writeBankRecord")(function* writeBank
     localId: string,
     record: BankEntriesDoc | null,
     written: WrittenRow,
-    origin: "filed" | "linked" = "filed"
+    origin: "filed" | "linked" = "filed",
+    userEdited = false
 ) {
     if (record !== null) {
-        yield* (yield* DatabaseWriter).table("bankEntries").patch(record._id, {
+        const patch = {
             amount: entry.amount,
             date: entry.date,
             note: entry.note,
             postedAt: entry.postedAt,
             status: entry.status,
             written,
-        });
+        };
+        yield* (yield* DatabaseWriter)
+            .table("bankEntries")
+            .patch(record._id, userEdited ? { ...patch, userEdited } : patch);
         return;
     }
     yield* (yield* DatabaseWriter).table("bankEntries").insert({
@@ -1549,14 +1560,24 @@ const rewriteEntry = Effect.fn("Banking.rewriteEntry")(function* rewriteEntry(
     const note = noteOwned ? existing.note : entry.note;
     const rewrote = amount !== existing.amount || date !== existing.date || note !== existing.note;
     const rewritten = rewrote ? yield* rewriteRow(filing, existing, { amount, date, note }) : null;
-    yield* writeBankRecord(filing, entry, existing.localId, record, {
-        amount: amountOwned ? record.written.amount : amount,
-        categoryId: existing.categoryId,
-        date: dateOwned ? record.written.date : date,
-        imageKey: existing.imageKey,
-        note: noteOwned ? record.written.note : (rewritten?.note ?? existing.note),
-        updatedAt: rewritten?.updatedAt ?? existing.updatedAt,
-    });
+    // The record is rewritten with this write's stamp, so this is the last moment a user edit can be told apart.
+    const userEdited = record.userEdited === true || differsFromFiling(record, existing);
+    yield* writeBankRecord(
+        filing,
+        entry,
+        existing.localId,
+        record,
+        {
+            amount: amountOwned ? record.written.amount : amount,
+            categoryId: existing.categoryId,
+            date: dateOwned ? record.written.date : date,
+            imageKey: existing.imageKey,
+            note: noteOwned ? record.written.note : (rewritten?.note ?? existing.note),
+            updatedAt: rewritten?.updatedAt ?? existing.updatedAt,
+        },
+        "filed",
+        userEdited
+    );
 });
 
 // A bank void or correction can reach rows a confirmed payment already tombstoned. While nobody has edited the
@@ -1615,11 +1636,16 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
     });
     filing.filed.written += 1;
     filing.filed.instants.push(transfer.date);
+    const stamps = new Map(restored.map((row) => [row.localId, row.updatedAt + 2]));
     for (const entry of records) {
+        // The undo bumped each row itself, so the record must move its stamp too or the next report would read the
+        // server's own write as a user edit.
+        const stamp = stamps.get(entry.localId);
         yield* writer.table("bankEntries").patch(entry._id, {
             pairedAt: undefined,
             pairedDate: undefined,
             transferId: undefined,
+            written: stamp === undefined ? entry.written : { ...entry.written, updatedAt: stamp },
         });
     }
     return { bankAccountIds: [...new Set(records.map((entry) => entry.bankAccountId))] };
@@ -1678,21 +1704,115 @@ interface CardPaymentSide {
     row: TransactionsDoc;
 }
 
-// The row still says what the bank wrote. A record stamped with the row's updatedAt compares exactly; one older
-// than the stamp falls back to the fields the bank reported plus the user-editable ones it never reports.
-const uneditedSinceFiling = (record: BankEntriesDoc, row: TransactionsDoc) => {
-    const { written } = record;
-    if (written.updatedAt !== undefined) {
-        return row.updatedAt === written.updatedAt;
+interface SurveyReads {
+    exhausted: boolean;
+    reads: number;
+}
+
+const surveyRead = (reads: SurveyReads) => {
+    reads.reads += 1;
+    if (reads.reads > CARD_PAYMENT_READS) {
+        reads.exhausted = true;
+    }
+    return !reads.exhausted;
+};
+
+// Splits, tags, attachments, photos and installment plans never bump the parent's updatedAt, so a row can carry
+// one while its stamp still matches. A child fee transaction is the same story from the other side.
+const editedLocally = Effect.fn("Banking.editedLocally")(function* editedLocally(
+    userId: string,
+    row: TransactionsDoc,
+    reads: SurveyReads
+) {
+    if (row.imageKey !== null) {
+        return true;
+    }
+    const reader = yield* DatabaseReader;
+    const found = (rows: readonly { deletedAt: number | null }[]) =>
+        rows.length >= DEPENDENT_ROWS || rows.some((candidate) => candidate.deletedAt === null);
+    if (
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("transactionSplits")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
+    ) {
+        return true;
+    }
+    if (
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("transactionTags")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
+    ) {
+        return true;
+    }
+    if (
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("transactionAttachments")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
+    ) {
+        return true;
+    }
+    if (
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("transactionPhotos")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
+    ) {
+        return true;
+    }
+    if (
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("installmentPlans")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
+    ) {
+        return true;
     }
     return (
-        row.amount === written.amount &&
-        row.date === written.date &&
-        row.note === written.note &&
-        (written.categoryId === undefined || row.categoryId === written.categoryId) &&
-        (written.imageKey === undefined || row.imageKey === written.imageKey)
+        !surveyRead(reads) ||
+        found(
+            yield* reader
+                .table("transactions")
+                .index("by_user_and_feeForId", (q) => q.eq("userId", userId).eq("feeForId", row.localId))
+                .take(DEPENDENT_ROWS)
+        )
     );
-};
+});
+
+// The row still says what the bank wrote. A record stamped with the row's updatedAt compares exactly; one without
+// the stamp predates it and is ineligible, because its fields cannot prove the user left everything else alone.
+const uneditedSinceFiling = Effect.fn("Banking.uneditedSinceFiling")(function* uneditedSinceFiling(
+    record: BankEntriesDoc,
+    row: TransactionsDoc,
+    userId: string,
+    reads: SurveyReads
+) {
+    if (record.userEdited === true) {
+        return false;
+    }
+    const stamp = record.written.updatedAt;
+    if (stamp === undefined || row.updatedAt !== stamp) {
+        return false;
+    }
+    return !(yield* editedLocally(userId, row, reads));
+});
 
 // The card takes the money in and the funding account pays it out. A debit on the card is a purchase, not a payment.
 const samePayment = (outflow: CardPaymentSide, inflow: CardPaymentSide) =>
@@ -1704,17 +1824,21 @@ const samePayment = (outflow: CardPaymentSide, inflow: CardPaymentSide) =>
     toAccountKind(outflow.account.kind) !== "liability";
 
 // One side of a suggested payment, or null when either the bank record or its ledger row no longer supports it.
-const cardPaymentSide = ({
+const cardPaymentSide = Effect.fn("Banking.cardPaymentSide")(function* cardPaymentSide({
     account,
     bank,
     entry,
+    reads,
     row,
+    userId,
 }: {
     account: AccountsDoc | null;
     bank: BankAccountsDoc | null;
     entry: BankEntriesDoc;
+    reads: SurveyReads;
     row: TransactionsDoc | null;
-}): CardPaymentSide | null => {
+    userId: string;
+}) {
     if (account === null || bank === null || row === null) {
         return null;
     }
@@ -1728,7 +1852,7 @@ const cardPaymentSide = ({
     if (entry.origin !== "filed" || entry.status !== "posted") {
         return null;
     }
-    if (!uneditedSinceFiling(entry, row)) {
+    if (!(yield* uneditedSinceFiling(entry, row, userId, reads))) {
         return null;
     }
     return {
@@ -1743,7 +1867,7 @@ const cardPaymentSide = ({
         income: row.income,
         row,
     };
-};
+});
 
 interface CardPaymentPair {
     inflow: CardPaymentSide;
@@ -1755,12 +1879,13 @@ const restoreStamp = (row: { deletedAt: number | null; restoredAt?: number | nul
     Math.max(now, Math.max(row.deletedAt ?? 0, row.restoredAt ?? 0) + 1);
 
 // Reads the entries a payment could pair, then a row only for entries with an equal amount on the other side.
-// A bank whose page filled may hide a twin, so nothing filed into that account is suggested.
+// Any page that fills, or a survey too big to read whole, may hide a twin, so nothing is suggested at all.
 const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* surveyCardPayments(
     userId: string,
     now: number
 ) {
     const reader = yield* DatabaseReader;
+    const reads: SurveyReads = { exhausted: false, reads: 0 };
     const bankRows = yield* reader
         .table("bankAccounts")
         .index("by_userId", (q) => q.eq("userId", userId))
@@ -1787,8 +1912,9 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
             .table("bankEntries")
             .index("by_bankAccountId_and_date", (q) => q.eq("bankAccountId", bank._id).gte("date", since), "desc")
             .take(CARD_PAYMENT_ROWS);
+        // A filled page may hide the twin that made or broke any pair, so no suggestion is safe for any account.
         if (entries.length >= CARD_PAYMENT_ROWS) {
-            continue;
+            return [];
         }
         for (const entry of entries) {
             if (
@@ -1810,22 +1936,29 @@ const surveyCardPayments = Effect.fn("Banking.surveyCardPayments")(function* sur
         amounts.set(entry.amount, (amounts.get(entry.amount) ?? 0) + 1);
     }
     const wanted = anchors.filter(({ entry }) => (amounts.get(entry.amount) ?? 0) > 1);
-    return (yield* Effect.all(
+    const sides = (yield* Effect.all(
         wanted.map(({ bank, entry }) =>
             Effect.gen(function* paymentSide() {
+                if (!surveyRead(reads)) {
+                    return null;
+                }
                 const row = yield* getByIndex(
                     reader.table("transactions").get("by_user_and_localId", userId, entry.localId)
                 );
-                return cardPaymentSide({
+                return yield* cardPaymentSide({
                     account: accounts.get(bank.filesInto ?? "") ?? null,
                     bank,
                     entry,
+                    reads,
                     row,
+                    userId,
                 });
             })
         ),
         { concurrency: 16 }
     )).filter((side) => side !== null);
+    // A survey that ran out of reads did not see every row it needed, so it cannot vouch for any pair.
+    return reads.exhausted ? [] : sides;
 });
 
 // A pair is offered only when each side names exactly one counterpart: a second equal credit means the bank moved
@@ -1996,7 +2129,7 @@ const confirmCardPayment = FunctionImpl.make(
     spec,
     "confirmCardPayment",
     Effect.fn("Banking.confirmCardPayment")(
-        function* confirmCardPayment({ inflowId, outflowId }) {
+        function* confirmCardPayment({ inflowAmount, inflowDate, inflowId, outflowAmount, outflowDate, outflowId }) {
             const ctx = yield* MutationCtx;
             const userId = yield* requireUserId(ctx);
             if ((yield* deletingAccount(userId)) || inflowId === outflowId) {
@@ -2009,6 +2142,15 @@ const confirmCardPayment = FunctionImpl.make(
                 (candidate) => candidate.outflow.row.localId === outflowId && candidate.inflow.row.localId === inflowId
             );
             if (pair === undefined) {
+                return { kind: "changed" as const };
+            }
+            // The sheet froze what it showed; a leg the bank or a device corrected since is not the one it confirmed.
+            if (
+                pair.outflow.amount !== outflowAmount ||
+                pair.outflow.date !== outflowDate ||
+                pair.inflow.amount !== inflowAmount ||
+                pair.inflow.date !== inflowDate
+            ) {
                 return { kind: "changed" as const };
             }
             const counter = yield* seqCounter(userId);
@@ -2068,6 +2210,23 @@ const dismissCardPayment = FunctionImpl.make(
     )
 );
 
+// The pairing window is a rule about the two bank dates, so a correction that moves a leg past it invalidates the
+// conversion just as a void or an amount change does.
+const pairedLegOutOfSpan = Effect.fn("Banking.pairedLegOutOfSpan")(function* pairedLegOutOfSpan(
+    filing: Filing,
+    record: BankEntriesDoc,
+    entry: BankEntry
+) {
+    if (record.transferId === undefined) {
+        return false;
+    }
+    const sibling = (yield* (yield* DatabaseReader)
+        .table("bankEntries")
+        .index("by_userId_and_transferId", (q) => q.eq("userId", filing.userId).eq("transferId", record.transferId))
+        .take(3)).find((candidate) => candidate.localId !== record.localId);
+    return sibling !== undefined && Math.abs(entry.date - sibling.date) > CARD_PAYMENT_SPAN_MS;
+});
+
 // A report the conversion no longer matches. "none" leaves the record alone, "kept" means the transfer is the
 // user's so only the record moves, and "reopened" hands back the restored row and cleared record.
 const reopenIfInvalidated = Effect.fn("Banking.reopenIfInvalidated")(function* reopenIfInvalidated(
@@ -2079,7 +2238,9 @@ const reopenIfInvalidated = Effect.fn("Banking.reopenIfInvalidated")(function* r
     if (record === null || record.transferId === undefined) {
         return { kind: "none" as const };
     }
-    if (!(entry.status === "void" || entry.amount !== record.amount)) {
+    const invalidated =
+        entry.status === "void" || entry.amount !== record.amount || (yield* pairedLegOutOfSpan(filing, record, entry));
+    if (!invalidated) {
         return { kind: "none" as const };
     }
     const undone = yield* undoCardPayment(filing, record);
