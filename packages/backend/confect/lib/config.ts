@@ -69,6 +69,9 @@ export const notionConfig = Config.all({
 
 export const revenueCatSecretKey = secret("REVENUECAT_SECRET_KEY");
 
+// Off until RevenueCat grants `banking` and every linked user has been re-mirrored; until then Pro includes bank sync.
+export const bankingEntitlement = Config.Boolean("BANKING_ENTITLEMENT").pipe(Config.withDefault(false));
+
 export const proAccounts = Config.String("PRO_ACCOUNTS").pipe(
     Config.withDefault(""),
     Config.map((value) =>
@@ -86,6 +89,7 @@ export const revenueCatMetricsConfig = Config.all({
 
 export const stripeSecretKey = secret("STRIPE_SECRET_KEY");
 export const revenueCatStripePublicKey = secret("REVENUECAT_STRIPE_PUBLIC_KEY");
+export const stripeUpgradePortalConfig = text("STRIPE_UPGRADE_PORTAL_CONFIG");
 
 export const gitHubToken = secret("GITHUB_TOKEN");
 

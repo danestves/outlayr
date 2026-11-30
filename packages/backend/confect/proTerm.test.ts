@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { planOfStoreProduct, proTermOf } from "./proTerm";
+import { proTermOf } from "./proTerm";
 
 const NOW = Date.parse("2026-11-08T00:00:00Z");
 const LATER = "2026-12-08T00:00:00Z";
@@ -46,14 +46,5 @@ describe(proTermOf, () => {
             non_subscriptions: { pro_lifetime: [{ store: "play_store" }] },
         };
         expect(proTermOf(lifetime, NOW)).toMatchObject({ state: "lifetime", store: "play_store" });
-    });
-});
-
-describe(planOfStoreProduct, () => {
-    it("reads the plan from App Store and Play ids, and not from an opaque one", () => {
-        expect(planOfStoreProduct("com.tryoutlayr.app.pro.annual")).toBe("annual");
-        expect(planOfStoreProduct("pro:monthly")).toBe("monthly");
-        expect(planOfStoreProduct("outlayr_premium_yearly")).toBe("annual");
-        expect(planOfStoreProduct("rc_promo_pro_custom")).toBeNull();
     });
 });

@@ -1,56 +1,60 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
+import type { Period, Tier } from "@outlayr/money/pro-catalog";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
+import { Platform } from "react-native";
 
-import { useDatabase } from "@/contexts/local-data-context";
 import { useRevenueCat } from "@/contexts/revenuecat-context";
-import { useAutologUsage } from "@/data/autolog-cap";
 import { paywallTriggerOf } from "@/domain/paywall-trigger";
 import type { PaywallTrigger } from "@/domain/paywall-trigger";
-import type { Plan, PlanKind } from "@/domain/pro-plans";
+import type { Plan, Plans } from "@/domain/pro-plans";
 import { proSellable } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useAuthSession } from "@/lib/auth-session";
 import { useOnUnmount } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
-import type { PaywallVariant } from "@/lib/posthog";
+import { proTermAtom, UNKNOWN_PRO_TERM } from "@/lib/pro-status";
 import { SILENT } from "@/state/atom-command";
 import { buyPlanCommand, confirmEntitlementCommand, restorePlanCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { purchaseNext, restoreNext } from "./purchase-result";
-import { saleStateOf } from "./sale-state";
-import { topBlockOf } from "./top-block";
+import { buyableTiers, paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
 
-function purchaseProperties(
-    plan: Plan | null,
-    variant: typeof PaywallVariant.Type,
-    trigger: typeof PaywallTrigger.Type,
-    exitOffer = false
-) {
-    const product = plan?.offer.product;
+function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Type) {
     return {
-        exit_offer: exitOffer,
-        period: product?.subscriptionPeriod ?? null,
-        plan: plan?.kind ?? null,
-        product_id: product?.identifier ?? null,
+        period: plan?.period ?? null,
+        product_id: plan?.offer.product.identifier ?? null,
+        tier: plan?.tier ?? null,
         trigger,
-        variant,
     };
 }
 
-// By kind, not list: a guest made at checkout reloads the plans, and a cancelled sheet keeps what was picked.
-function selectedKind(pick: PlanKind | null, plans: readonly Plan[] | null): PlanKind | null {
-    if (pick !== null && plans?.some((candidate) => candidate.kind === pick) === true) {
+// By tier and period, not list position: a guest made at checkout reloads the plans,
+// and a cancelled sheet keeps the pick.
+function pickTier(pick: Tier | null, buyable: readonly Tier[], trigger: typeof PaywallTrigger.Type): Tier | null {
+    if (pick !== null && buyable.includes(pick)) {
         return pick;
     }
-    const fallback = plans?.find((candidate) => candidate.kind === "annual") ?? plans?.[0];
-    return fallback?.kind ?? null;
+    const preferred = trigger === "banks" ? "pro_banking" : "pro";
+    return buyable.includes(preferred) ? preferred : (buyable[0] ?? null);
 }
 
-export type LeaveOutcome = "dismissed" | "pro";
+function pickPeriod(pick: Period | null, choices: readonly Plan[], preferred: Period): Period | null {
+    if (pick !== null && choices.some((choice) => choice.period === pick)) {
+        return pick;
+    }
+    return (choices.find((choice) => choice.period === preferred) ?? choices[0])?.period ?? null;
+}
+
+const DEVICE_STORE = Platform.OS === "ios" ? "APP_STORE" : "PLAY_STORE";
+
+const subscriptionOf = (productId: string | null) => productId?.split(":")[0] ?? null;
+
+// pro_banking: the purchase or restore included bank sync, so a bank can be linked next.
+export type LeaveOutcome = "dismissed" | "pro" | "pro_banking";
 
 export interface PaywallFlowOptions {
     /** Replaces closing the route, for a paywall shown as a step instead of a modal. */
@@ -58,41 +62,59 @@ export interface PaywallFlowOptions {
     trigger?: typeof PaywallTrigger.Type;
 }
 
-/** Plans, purchase, restore and the entitlement states both paywall variants render. */
-export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: PaywallFlowOptions = {}) {
+/** Plans, purchase, restore and the entitlement states the paywall renders. */
+export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const router = useRouter();
     const navigation = useNavigation();
     const entitlement = useRevenueCat();
     const isPro = entitlement.kind === "pro";
     const isMirrored = isPro && entitlement.mirrored;
+    const term = AsyncResult.getOrElse(
+        useAtomValue(proTermAtom(entitlement.kind !== "unconfigured")),
+        () => UNKNOWN_PRO_TERM
+    );
     const { accountId, billingId } = useAuthSession();
     const { trigger: triggerParam } = useLocalSearchParams<{ trigger?: string }>();
-    const autolog = useAutologUsage(useDatabase());
     const trigger = options.trigger ?? paywallTriggerOf(triggerParam);
-    const block = topBlockOf(trigger, autolog.used);
     const [busy, setBusy] = useState<"buy" | "confirm" | "restore" | null>(null);
     const [attempt, setAttempt] = useState(0);
     const loaded = useAtomValue(paywallPlansAtom({ accountId: billingId, attempt }));
-    const plans = AsyncResult.isSuccess(loaded) ? loaded.value : null;
+    const plans: Plans | null = AsyncResult.isSuccess(loaded) ? loaded.value : null;
     const failed = AsyncResult.isFailure(loaded);
-    const [pick, setPick] = useState<PlanKind | null>(null);
-    const selected = selectedKind(pick, plans);
-    const plan = plans?.find((candidate) => candidate.kind === selected) ?? null;
+    const mode = paywallModeOf({
+        banking: term.banking,
+        held: term.plan,
+        isPro,
+        plans,
+        sameStore: term.store === DEVICE_STORE,
+    });
+    const tiers = tiersOf(mode, plans);
+    const buyable = buyableTiers(mode, plans);
+    const [tierPick, setTierPick] = useState<Tier | null>(null);
+    const tier = pickTier(tierPick, buyable, trigger);
+    const choices = tier === null || plans === null ? [] : plans[tier];
+    const [periodPick, setPeriodPick] = useState<Period | null>(null);
+    // A switch keeps the billing period the subscriber chose; a new buyer starts on yearly.
+    const period = pickPeriod(periodPick, choices, mode === "upgrade" ? (term.plan?.period ?? "annual") : "annual");
+    const plan = choices.find((choice) => choice.period === period) ?? null;
     const [failure, setFailure] = useState<TranslationKey | null>(null);
-    const sale = useRef(purchaseProperties(null, variant, trigger));
+    const sale = useRef(purchaseProperties(null, trigger));
 
     const retry = () => {
         setAttempt((count) => count + 1);
     };
 
-    const select = (kind: PlanKind) => {
-        setPick(kind);
+    const selectTier = (next: Tier) => {
+        if (buyable.includes(next)) {
+            setTierPick(next);
+        }
     };
 
-    // Read by the exit offer's Back guard, which must let through the removal a leave starts.
-    const left = useRef(false);
+    const select = (next: Period) => {
+        setPeriodPick(next);
+    };
+
     const leave = (outcome: LeaveOutcome = "dismissed") => {
-        left.current = true;
         if (options.onLeave) {
             options.onLeave(outcome);
         } else if (navigation.isFocused()) {
@@ -117,18 +139,18 @@ export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: Pay
         buyPlanCommand,
         {
             onFailure: () => {
-                posthog?.capture("purchase_finished", { ...sale.current, outcome: "failed", trial: false });
+                posthog?.capture("purchase_finished", { ...sale.current, outcome: "failed" });
                 setFailure("pro.failedBody");
             },
             onSettled: () => setBusy(null),
-            onSuccess: ({ mirrored, outcome, trial }) => {
-                posthog?.capture("purchase_finished", { ...sale.current, outcome, trial });
+            onSuccess: ({ mirrored, outcome }) => {
+                posthog?.capture("purchase_finished", { ...sale.current, outcome });
                 const next = purchaseNext(outcome, mirrored);
                 if (next.failure !== null) {
                     setFailure(next.failure);
                 }
                 if (next.leave) {
-                    leave("pro");
+                    leave(sale.current.tier === null || sale.current.tier === "pro" ? "pro" : "pro_banking");
                 }
             },
         },
@@ -140,12 +162,12 @@ export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: Pay
             onFailure: () => setFailure("pro.restoreFailedBody"),
             onSettled: () => setBusy(null),
             onSuccess: ({ mirrored, restored }) => {
-                const next = restoreNext(restored, mirrored);
+                const next = restoreNext(restored, mirrored, mode === "addon" || mode === "upgrade");
                 if (next.failure !== null) {
                     setFailure(next.failure);
                 }
                 if (next.leave) {
-                    leave("pro");
+                    leave(term.banking ? "pro_banking" : "pro");
                 }
             },
         },
@@ -158,14 +180,6 @@ export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: Pay
         confirmEntitlement(billingId);
     };
 
-    const startPurchase = (target: Plan, exitOffer = false) => {
-        setBusy("buy");
-        setFailure(null);
-        sale.current = purchaseProperties(target, variant, trigger, exitOffer);
-        posthog?.capture("purchase_started", { ...sale.current, trial_days: target.trialDays });
-        buyPlan({ accountId, billingId, offer: target.offer });
-    };
-
     // A build without a backend cannot deliver Pro, so it takes no money for it.
     const noCloud = !proSellable();
 
@@ -173,11 +187,12 @@ export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: Pay
         if (plan === null) {
             return;
         }
-        startPurchase(plan);
-    };
-
-    const buyExitOffer = (target: Plan) => {
-        startPurchase(target, true);
+        setBusy("buy");
+        setFailure(null);
+        sale.current = purchaseProperties(plan, trigger);
+        posthog?.capture("purchase_started", sale.current);
+        const replaces = mode === "upgrade" ? subscriptionOf(term.productId) : null;
+        buyPlan({ accountId, billingId, offer: plan.offer, replaces });
     };
 
     const restore = () => {
@@ -186,41 +201,39 @@ export function usePaywallFlow(variant: typeof PaywallVariant.Type, options: Pay
         restorePlan({ accountId, billingId });
     };
 
-    const empty = failed || (plans !== null && plans.length === 0);
-    const pitches = !(isPro || noCloud);
-    const canBuy = pitches;
+    const saleState = saleStateOf({ failed, mode, noCloud, plans });
+    const canBuy = mode !== "pro" && !noCloud;
 
     useOnUnmount(() => {
-        const saleState = saleStateOf({ failed, isPro, noCloud, plans });
         if (saleState !== "pro") {
-            posthog?.capture("paywall_dismissed", { sale_state: saleState, trigger, variant });
+            posthog?.capture("paywall_dismissed", { mode, sale_state: saleState, trigger });
         }
     });
 
     return {
-        autolog,
-        block,
-        billingId,
         busy,
         buy,
-        buyExitOffer,
         canBuy,
+        choices,
         confirm,
-        empty,
+        empty: saleState === "plans_failed" || saleState === "no_plans",
         failure,
         isMirrored,
-        isPro,
         leave,
-        left,
-        logsWaiting: canBuy && block === "autolog" && autolog.waiting > 0,
+        manageUrl: term.manageUrl,
+        mode,
         noCloud,
         ownsLeave: options.onLeave !== undefined,
-        pitches,
+        period,
         plan,
         plans,
         restore,
         retry,
         select,
-        selected,
+        selectTier,
+        status: term.status,
+        tier,
+        tiers,
+        trigger,
     };
 }

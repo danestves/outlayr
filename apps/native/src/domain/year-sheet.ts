@@ -12,11 +12,11 @@ export function yearSheetRenewal({
     now,
     seenMs,
 }: {
-    held: { plan: Pick<Plan, "kind">; status: ProStatus } | null;
+    held: { plan: Pick<Plan, "period">; status: ProStatus } | null;
     now: Date;
     seenMs: number;
 }): Date | null {
-    if (held?.plan.kind !== "annual" || held.status.kind !== "renews") {
+    if (held?.plan.period !== "annual" || held.status.kind !== "renews") {
         return null;
     }
     const { on } = held.status;

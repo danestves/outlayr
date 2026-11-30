@@ -1725,6 +1725,41 @@ describe("bank access", () => {
         await expect(t.query(internal.banking.accessFor, { userId: identity.userId })).resolves.toBe("plan");
     });
 
+    const syncHeld = async (t: TestClient, userId: string, entitlements: Record<string, string>) => {
+        const held = Object.entries(entitlements).map(([entitlementId, productId]) => [
+            entitlementId,
+            { expires_date: null, product_identifier: productId, purchase_date: new Date().toISOString() },
+        ]);
+        await t.run((ctx) =>
+            new RevenueCat(components.revenuecat).syncSubscriber(ctx, {
+                appUserId: userId,
+                subscriber: { entitlements: Object.fromEntries(held) },
+            })
+        );
+    };
+    const accessWith = async (entitlements: Record<string, string>) => {
+        configureStripe();
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        await syncHeld(t, identity.userId, entitlements);
+        return t.query(internal.banking.accessFor, { userId: identity.userId });
+    };
+
+    it("keeps bank sync on every Pro until RevenueCat grants banking", async () => {
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.v2.lifetime" })).resolves.toBe("allowed");
+    });
+
+    it("gives bank sync to banking and to Pro sold before the split, never to the new Pro alone", async () => {
+        vi.stubEnv("BANKING_ENTITLEMENT", "true");
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.v2.lifetime" })).resolves.toBe("plan");
+        await expect(accessWith({ pro: "rc_promo_pro_lifetime" })).resolves.toBe("plan");
+        await expect(accessWith({ pro: "com.tryoutlayr.app.pro.lifetime" })).resolves.toBe("allowed");
+        await expect(accessWith({ pro: "outlayr_pro:yearly" })).resolves.toBe("allowed");
+        await expect(
+            accessWith({ banking: "com.tryoutlayr.app.banking.annual", pro: "com.tryoutlayr.app.pro.v2.lifetime" })
+        ).resolves.toBe("allowed");
+    });
+
     it("reports unavailable when no provider is configured", async () => {
         vi.stubEnv("STRIPE_BANKING_WEBHOOK_SECRET", "");
         vi.stubEnv("STRIPE_SECRET_KEY", "");
@@ -1732,6 +1767,53 @@ describe("bank access", () => {
         const identity = await seedAuthUser(t);
 
         await expect(t.query(internal.banking.accessFor, { userId: identity.userId })).resolves.toBe("unavailable");
+    });
+});
+
+describe("lapsed bank sweep", () => {
+    const sweepWith = async (revenuecat: Response) => {
+        configureStripe();
+        vi.stubEnv("REVENUECAT_SECRET_KEY", "sk_revenuecat_test");
+        vi.stubEnv("BANKING_ENTITLEMENT", "true");
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            const url = typeof input === "string" ? input : input.toString();
+            return url.startsWith("https://api.revenuecat.com/")
+                ? revenuecat.clone()
+                : Response.json({ error: { message: "No such account" } }, { status: 404 });
+        });
+        vi.stubGlobal("fetch", fetchMock);
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        const id = await insertBank(t, identity.userId);
+        await t.action(internal.banking.sweep, { cursor: null });
+        return t.run((ctx) => ctx.db.get(id));
+    };
+
+    it("keeps a link when RevenueCat does not answer, since the mirror may predate banking", async () => {
+        await expect(sweepWith(new Response(null, { status: 503 }))).resolves.not.toBeNull();
+    });
+
+    it("keeps a link RevenueCat now says includes bank sync", async () => {
+        const subscriber = {
+            entitlements: {
+                banking: {
+                    expires_date: null,
+                    product_identifier: "price_legacy",
+                    purchase_date: "2026-01-01T00:00:00Z",
+                },
+                pro: { expires_date: null, product_identifier: "price_legacy", purchase_date: "2026-01-01T00:00:00Z" },
+            },
+        };
+        await expect(sweepWith(Response.json({ subscriber }))).resolves.not.toBeNull();
+    });
+
+    it("cuts a link once RevenueCat confirms Pro without bank sync", async () => {
+        const subscriber = {
+            entitlements: {
+                pro: { expires_date: null, product_identifier: "price_v2", purchase_date: "2026-01-01T00:00:00Z" },
+            },
+        };
+        await expect(sweepWith(Response.json({ subscriber }))).resolves.toBeNull();
     });
 });
 

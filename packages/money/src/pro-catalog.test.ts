@@ -6,6 +6,7 @@ import {
     OfferId,
     OFFERS,
     offerPrice,
+    planOfPriceKey,
     planOfProduct,
     webPriceKey,
 } from "./pro-catalog";
@@ -122,5 +123,20 @@ describe("planOfProduct", () => {
         expect(planOfProduct("outlayr_pro_annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("outlayr_pro:yearly")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("outlayr_pro:monthly")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
+    });
+});
+
+describe("planOfPriceKey", () => {
+    it("reads the offer back from every web lookup key", () => {
+        for (const price of allWebPrices()) {
+            const { period, tier } = OFFERS[price.offer];
+            expect(planOfPriceKey(webPriceKey(price))).toStrictEqual({ period, tier });
+        }
+    });
+
+    it("keeps bank sync on the web prices sold before the split", () => {
+        expect(planOfPriceKey("pro_monthly_usd_499")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
+        expect(planOfPriceKey("pro_lifetime_eur_18999")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
+        expect(planOfPriceKey(null)).toBeNull();
     });
 });

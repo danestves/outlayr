@@ -24,10 +24,8 @@ export function StoreTerms({ plan }: StoreTermsProps) {
     const t = useTranslation();
     const m3 = useMaterialColors();
     const manage = useManagementUrl();
-    const renews = plan !== null && plan.kind !== "lifetime";
-    const terms = renews
-        ? [plan.trialDays === null ? null : t("pro.play.trial"), t("pro.play.renews")].filter(Boolean).join(" ")
-        : null;
+    const renews = plan !== null && plan.period !== "lifetime";
+    const terms = renews ? t("pro.play.renews") : null;
 
     if (terms === null && manage === null) {
         return null;

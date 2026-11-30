@@ -14,7 +14,7 @@ intro: "This policy explains what Outlayr collects, where it goes, how long it s
 - The app sends usage analytics and crash reports to PostHog: which screens you open, which features you use, and errors. Never amounts, merchants, notes, or names. It starts off if your device’s region is in the EEA or UK, and on everywhere else. Change it in **Settings › Share analytics**. Our server also tells PostHog the size, cost, and speed of each request to Anthropic, never what it contained, and links it to your account only while Share analytics is on.
 - This website uses PostHog too, with a cookie. If you’re in the EEA or UK, it asks first. Change your answer in the footer under **Cookies**.
 - With Outlayr Pro you can connect Notion to import expenses from your Notion databases. We keep Notion’s access key encrypted on our servers so you can import again, until you disconnect Notion or delete your account. What we read from Notion passes through our server to your device and isn’t stored.
-- With Outlayr Pro, you can link accounts at banks in the US and Canada through Stripe. You sign in to your bank on Stripe’s screen, and we never see your bank login. Our server files their transactions into your synced ledger as entries.
+- With Pro + Banking, the bank sync add-on, or Outlayr Pro bought before November 30, 2026, you can link accounts at banks in the US and Canada through Stripe. You sign in to your bank on Stripe’s screen, and we never see your bank login. Our server files their transactions into your synced ledger as entries.
 - You can connect an AI assistant such as Claude to your account. Once you approve it, it can read what your devices synced, and with Outlayr Pro add entries. What it reads is handled under that assistant’s privacy policy. Our server tells PostHog which tool it used and how long it took, never what it read.
 - If you invite friends, each one sees your first name on your invite, and you see their first name, whether they bought Pro, and when. Never what they logged or what they paid.
 - With Outlayr Pro you can share a profile with up to 5 people. Everyone in it sees and can change that profile’s ledger and photos, and sees the first names of the people in it, including on the entries they logged.
@@ -54,10 +54,10 @@ Every kind of data Outlayr handles, in one place. The sections below explain eac
 | A PDF statement you choose, and its text | Bank statement PDF import | Our servers, Anthropic (Pro) | Deleted after reading, at most about 75 minutes if the import never finishes |
 | Notion access key (encrypted), Notion user ID | Connect Notion (Pro) | Our servers | Until you disconnect Notion or delete your account |
 | Names, columns, and rows of the Notion databases you pick | Notion import (Pro) | Notion, our servers, your device | Not kept on our servers |
-| Bank name, account name, last 4 digits, account type, link status, when it was linked and last refreshed, Stripe customer and account IDs | Link a bank (Pro) | Our servers, Stripe | Until you unlink the account or delete your account. Stripe: its policy |
-| Bank transactions: amount, currency, description, date, status | Link a bank (Pro) | Stripe, our servers, your devices | On our servers, as entries in your synced ledger, until you delete them or your account. Stripe: its policy |
-| Your bank login | Link a bank (Pro) | Stripe and your bank | Never reaches us |
-| What you type to find your bank, and your phone’s region | Link a bank (Pro) | Our servers | Not kept |
+| Bank name, account name, last 4 digits, account type, link status, when it was linked and last refreshed, Stripe customer and account IDs | Link a bank | Our servers, Stripe | Until you unlink the account or delete your account. Stripe: its policy |
+| Bank transactions: amount, currency, description, date, status | Link a bank | Stripe, our servers, your devices | On our servers, as entries in your synced ledger, until you delete them or your account. Stripe: its policy |
+| Your bank login | Link a bank | Stripe and your bank | Never reaches us |
+| What you type to find your bank, and your phone’s region | Link a bank | Our servers | Not kept |
 | Merchant name, a web address you add, a general category | Add website | Our servers, shared with everyone | Refreshed after 90 days. Not linked to you |
 | Web address, IP address | Logos | Our servers (Cloudflare) | Web address stored with the logo; IP address not kept |
 | Image link, the image | Icon picker | Our servers (Cloudflare), shared with everyone | Kept with the image until removed; IP address not kept. Not linked to you |
@@ -185,7 +185,7 @@ Notion Labs, Inc. handles your workspace under [its own privacy policy](https://
 
 ## Linking a bank
 
-With Outlayr Pro, you can link accounts at banks in the United States and Canada. It isn’t part of the free plan, and it needs sync on. Nothing is linked until you start it in the app.
+With Pro + Banking, the bank sync add-on, or Outlayr Pro bought before November 30, 2026, you can link accounts at banks in the United States and Canada. It isn’t part of the free plan, and it needs sync on. Nothing is linked until you start it in the app.
 
 Linking runs through Stripe Financial Connections. You find your bank by searching in the app: what you type and your phone’s region go to our server to pick matching banks, and we don’t keep them. Then you sign in to your bank on Stripe’s screen, so your bank login goes to your bank and Stripe, never to us. Stripe shows its own terms there, and handles your bank connection and what it reads from your bank under [its privacy policy](https://stripe.com/privacy).
 
@@ -196,7 +196,7 @@ When Stripe has new transactions, our server reads each one’s amount, currency
 On an iPhone, the app also gives our server its push address so we can tell you when new bank entries wait for review. The notification says only how many there are, never a merchant or an amount, goes through Apple’s push service, and comes at most once a day. Turn it off in **Settings › Notifications**, which deletes the push address from our server.
 
 - **Unlink** any account in the app. Our server disconnects it at Stripe and deletes its record. Entries already filed stay.
-- If your Pro ends, we disconnect your accounts at Stripe, and nothing new arrives.
+- If the plan that includes linked banks ends, we disconnect your accounts at Stripe, and nothing new arrives.
 - Deleting your account disconnects every account at Stripe and deletes your Stripe customer.
 
 ## Suggestions, voice, and receipts

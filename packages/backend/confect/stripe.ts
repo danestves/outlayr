@@ -1,5 +1,6 @@
-import { PRO_PLANS, stripeMajorUnits } from "@outlayr/money/pro-prices";
-import type { ProPlan } from "@outlayr/money/pro-prices";
+import { offerPrice, planOfPriceKey, sellsBanking, webPriceKey } from "@outlayr/money/pro-catalog";
+import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
+import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -9,13 +10,12 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-import { revenueCatStripePublicKey, stripeSecretKey } from "./lib/config";
+import { revenueCatStripePublicKey, stripeSecretKey, stripeUpgradePortalConfig } from "./lib/config";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-04-22.dahlia";
 const RECEIPTS_URL = "https://api.revenuecat.com/v1/receipts";
 const TIMEOUT = Duration.seconds(15);
-const TRIAL_DAYS = "3";
 const PAYMENTS_SHOWN = 12;
 
 export class StripeError extends Schema.TaggedError<StripeError>()("StripeError", {
@@ -104,10 +104,9 @@ export const priceIdForKey = Effect.fn("Stripe.priceIdForKey")(function* priceId
 export interface CheckoutInput {
     readonly appUserId: string;
     readonly customerId: string;
-    readonly plan: ProPlan;
+    readonly period: Period;
     readonly priceId: string;
     readonly siteUrl: string;
-    readonly trial: boolean;
 }
 export function checkoutForm(input: CheckoutInput) {
     const shared = {
@@ -119,17 +118,10 @@ export function checkoutForm(input: CheckoutInput) {
         "metadata[app_user_id]": input.appUserId,
         success_url: `${input.siteUrl}/?checkout={CHECKOUT_SESSION_ID}`,
     };
-    if (input.plan === "lifetime") {
+    if (input.period === "lifetime") {
         return { ...shared, mode: "payment" };
     }
-    const subscription = {
-        ...shared,
-        mode: "subscription",
-        "subscription_data[metadata][app_user_id]": input.appUserId,
-    };
-    return input.trial && input.plan === "annual"
-        ? { ...subscription, "subscription_data[trial_period_days]": TRIAL_DAYS }
-        : subscription;
+    return { ...shared, mode: "subscription", "subscription_data[metadata][app_user_id]": input.appUserId };
 }
 
 export const createCheckoutSession = Effect.fn("Stripe.createCheckoutSession")(function* createCheckoutSession(
@@ -179,15 +171,86 @@ export const postReceipt = Effect.fn("Stripe.postReceipt")(function* postReceipt
     }
 });
 
-export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(customerId: string, siteUrl: string) {
-    const { url } = yield* stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
-        customer: customerId,
-        return_url: `${siteUrl}/settings/plan`,
-    });
-    return url;
+const Subscription = Schema.Struct({
+    id: Schema.String,
+    items: List(
+        Schema.Struct({
+            id: Schema.String,
+            price: Schema.Struct({ currency: Schema.String, lookup_key: Schema.NullOr(Schema.String) }),
+        })
+    ),
 });
 
-const LOOKUP_KEY_PLAN = /^pro_(monthly|annual|lifetime)_/u;
+const UPGRADE_OFFER = { annual: "pro_banking_annual", monthly: "pro_banking_monthly" } as const;
+
+// Only Pro without banks moves up, and only where Pro + Banking is sold, in the currency the buyer already pays.
+export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
+    const plan = planOfPriceKey(lookupKey);
+    if (!sellsBanking(country) || plan?.tier !== "pro" || plan.period === "lifetime") {
+        return null;
+    }
+    const price = offerPrice(country, UPGRADE_OFFER[plan.period], "web");
+    return price?.currency.toLowerCase() === currency.toLowerCase() ? price : null;
+}
+
+const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
+    customerId: string,
+    country: string | null
+) {
+    const { data } = yield* stripeCall(
+        List(Subscription),
+        `/subscriptions?status=active&limit=10&customer=${encodeURIComponent(customerId)}`
+    );
+    for (const subscription of data) {
+        // Stripe's confirm flow updates exactly one item.
+        const [item, ...rest] = subscription.items.data;
+        const offer =
+            item === undefined || rest.length > 0
+                ? null
+                : upgradeOffer(country, item.price.lookup_key, item.price.currency);
+        const priceId = offer === null ? null : yield* priceIdForKey(webPriceKey(offer));
+        if (item !== undefined && priceId !== null) {
+            return { itemId: item.id, priceId, subscriptionId: subscription.id };
+        }
+    }
+    return null;
+});
+
+/**
+ * With `upgrade`, the portal opens on a confirm step that moves a Pro subscription to Pro + Banking in its own
+ * currency and period. Without an eligible subscription or the upgrade configuration, the plain portal opens.
+ */
+export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
+    customerId: string,
+    siteUrl: string,
+    upgrade: { readonly country: string | null } | null = null
+) {
+    const returnUrl = `${siteUrl}/settings/plan`;
+    const session = (flow: Readonly<Record<string, string>>) =>
+        stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
+            customer: customerId,
+            return_url: returnUrl,
+            ...flow,
+        });
+    const configuration = upgrade === null ? Option.none() : yield* stripeUpgradePortalConfig;
+    const target =
+        upgrade === null || Option.isNone(configuration) ? null : yield* upgradeTarget(customerId, upgrade.country);
+    if (target === null || Option.isNone(configuration)) {
+        return (yield* session({})).url;
+    }
+    // The upgrade configuration lists only the Pro + Banking prices; Stripe refuses anything else.
+    const { url } = yield* session({
+        configuration: configuration.value,
+        "flow_data[after_completion][redirect][return_url]": returnUrl,
+        "flow_data[after_completion][type]": "redirect",
+        "flow_data[subscription_update_confirm][items][0][id]": target.itemId,
+        "flow_data[subscription_update_confirm][items][0][price]": target.priceId,
+        "flow_data[subscription_update_confirm][items][0][quantity]": "1",
+        "flow_data[subscription_update_confirm][subscription]": target.subscriptionId,
+        "flow_data[type]": "subscription_update_confirm",
+    }).pipe(Effect.catchTags({ StripeError: () => session({}) }));
+    return url;
+});
 
 export const catalogPrice = Effect.fn("Stripe.catalogPrice")(function* catalogPrice(priceId: string) {
     const price = yield* stripeCall(
@@ -198,10 +261,9 @@ export const catalogPrice = Effect.fn("Stripe.catalogPrice")(function* catalogPr
         }),
         `/prices/${encodeURIComponent(priceId)}`
     );
-    const planKey = price.lookup_key?.match(LOOKUP_KEY_PLAN)?.[1];
     const currency = price.currency.toUpperCase();
     return {
-        plan: PRO_PLANS.find((plan) => plan === planKey) ?? null,
+        plan: planOfPriceKey(price.lookup_key),
         price: price.unit_amount === null ? null : { amount: stripeMajorUnits(price.unit_amount, currency), currency },
     };
 });

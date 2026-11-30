@@ -256,6 +256,17 @@ export default GroupSpec.make()
     .addFunction(FunctionSpec.internalAction({ args: () => SweepPage, name: "sweep", returns: () => Schema.Null }))
     .addFunction(
         FunctionSpec.internalQuery({
+            args: () => SweepPage,
+            name: "linkedUsers",
+            returns: () =>
+                Schema.Struct({ cursor: Schema.NullOr(Schema.String), userIds: Schema.Array(Schema.String) }),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalAction({ args: () => SweepPage, name: "remirrorLinked", returns: () => Schema.Null })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
             args: () => ({ id: Id("bankInstitutions") }),
             name: "institutionFor",
             returns: () =>

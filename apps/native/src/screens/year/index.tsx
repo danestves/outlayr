@@ -39,7 +39,7 @@ export function Year({ preview }: { preview: boolean }) {
     const now = new Date(nowMs);
 
     const stored =
-        held?.plan.kind === "annual" && held.status.kind === "renews"
+        held?.plan.period === "annual" && held.status.kind === "renews"
             ? {
                   currency: held.plan.offer.product.currencyCode,
                   manageUrl: held.manageUrl,

@@ -84,11 +84,11 @@ const brand = {
                     }),
                     ok: true,
                     verdict: t({
-                        en: "Only if you choose to, with Pro, for banks in the US and Canada, through Stripe. Outlayr never sees your bank login",
-                        de: "Nur wenn du willst, mit Pro, für Banken in den USA und Kanada, über Stripe. Outlayr sieht deinen Bank-Login nie",
-                        es: "Solo si quieres, con Pro, para bancos de Estados Unidos y Canadá, a través de Stripe. Outlayr nunca ve tus datos de acceso al banco",
-                        pt: "Só se você quiser, com o Pro, para bancos dos EUA e do Canadá, pela Stripe. O Outlayr nunca vê o login do seu banco",
-                        fr: "Seulement si vous le voulez, avec Pro, pour les banques des États-Unis et du Canada, via Stripe. Outlayr ne voit jamais vos identifiants bancaires",
+                        en: "Only if you choose to, with Pro + Banking, for banks in the US and Canada, through Stripe. Outlayr never sees your bank login",
+                        de: "Nur wenn du willst, mit Pro + Banking, für Banken in den USA und Kanada, über Stripe. Outlayr sieht deinen Bank-Login nie",
+                        es: "Solo si quieres, con Pro + Banking, para bancos de Estados Unidos y Canadá, a través de Stripe. Outlayr nunca ve tus datos de acceso al banco",
+                        pt: "Só se você quiser, com o Pro + Banking, para bancos dos EUA e do Canadá, pela Stripe. O Outlayr nunca vê o login do seu banco",
+                        fr: "Seulement si vous le voulez, avec Pro + Banking, pour les banques des États-Unis et du Canada, via Stripe. Outlayr ne voit jamais vos identifiants bancaires",
                     }),
                 },
                 {
@@ -241,11 +241,11 @@ const brand = {
             }),
             price: insert(
                 t({
-                    en: "Free plan, no ads on any plan. Outlayr Pro is {{monthly}} a month, {{yearly}} a year with 3 days free, or {{once}} once. Prices vary by country.",
-                    de: "Gratis-Plan, in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat, {{yearly}} im Jahr mit 3 Tagen gratis oder {{once}} einmalig. Die Preise variieren je nach Land.",
-                    es: "Plan gratis, sin anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes, {{yearly}} al año con 3 días gratis o {{once}} una sola vez. Los precios varían según el país.",
-                    pt: "Plano grátis, sem anúncios em nenhum plano. O Outlayr Pro custa {{monthly}} por mês, {{yearly}} por ano com 3 dias grátis ou {{once}} uma única vez. Os preços variam por país.",
-                    fr: "Offre gratuite, sans publicité sur aucune offre. Outlayr Pro coûte {{monthly}} par mois, {{yearly}} par an avec 3 jours offerts, ou {{once}} en une seule fois. Les prix varient selon les pays.",
+                    en: "Free plan, no ads on any plan. Outlayr Pro is {{monthly}} a month, {{yearly}} a year, or {{once}} once. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Prices vary by country.",
+                    de: "Gratis-Plan, in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat, {{yearly}} im Jahr oder {{once}} einmalig. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Die Preise variieren je nach Land.",
+                    es: "Plan gratis, sin anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes, {{yearly}} al año o {{once}} una sola vez. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Los precios varían según el país.",
+                    pt: "Plano grátis, sem anúncios em nenhum plano. O Outlayr Pro custa {{monthly}} por mês, {{yearly}} por ano ou {{once}} uma única vez. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Os preços variam por país.",
+                    fr: "Offre gratuite, sans publicité sur aucune offre. Outlayr Pro coûte {{monthly}} par mois, {{yearly}} par an, ou {{once}} en une seule fois. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et 11,99 $CA par mois ou 69,99 $CA par an au Canada. Les prix varient selon les pays.",
                 })
             ),
             title: t({

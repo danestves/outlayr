@@ -50,7 +50,7 @@ import {
     yearStart,
 } from "./referrals";
 import spec from "./referrals.spec";
-import { grantPromotional, labelPromotional, listsPro, revenuecat, storeSubscriber } from "./revenuecat";
+import { grantPromotional, labelPromotional, listsEntitlement, revenuecat, storeSubscriber } from "./revenuecat";
 import type { RevenueCatError } from "./revenuecat";
 
 const FRIENDS_LIMIT = 100;
@@ -342,7 +342,7 @@ const redeem = FunctionImpl.make(
         const { runMutation } = yield* MutationRunner;
         const status = yield* runMutation(refs.internal.referrals.claim, {
             code,
-            hadPro: listsPro(subscriber),
+            hadPro: listsEntitlement(subscriber, "pro"),
             userId,
         });
         if (status === "claimed") {

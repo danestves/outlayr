@@ -1,6 +1,6 @@
 # Web billing
 
-Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant of record, and RevenueCat's Stripe integration grants the `pro` entitlement. RevenueCat Web Billing cannot do this: it allows one price per currency, and 97 regions pay different USD amounts.
+Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant of record, and RevenueCat's Stripe integration grants the `pro` and `banking` entitlements. RevenueCat Web Billing cannot do this: it allows one price per currency, and 97 regions pay different USD amounts.
 
 ## How a purchase flows
 
@@ -11,7 +11,9 @@ Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant
 
 ## The catalog
 
-`packages/money/src/pro-prices.ts` is the only price table. Each distinct plan, currency and amount is one Stripe price, lookup key `pro_<plan>_<currency>_<minor units>`, tax inclusive, and one RevenueCat product attached to `pro`.
+`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly, lifetime), Pro + Banking (monthly, yearly, US and Canada only) and the bank sync add-on for lifetime owners (monthly, yearly, US and Canada only). Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
+
+The old `outlayr_pro_*` products and their `pro_*` prices are off sale but still bill existing subscribers. They grant both entitlements, so people who bought the old Pro keep linked banks.
 
 RevenueCat keys Stripe products by price id. A purchase on a price it has no product for, including `price_data` at checkout, is recorded but grants nothing. So every price change needs the script, before the table change ships:
 
@@ -21,7 +23,7 @@ STRIPE_SECRET_KEY=... REVENUECAT_V2_SECRET_KEY=... REVENUECAT_PROJECT_ID=proj479
   node scripts/stripe-catalog.ts
 ```
 
-It is idempotent. A live key also needs `--live`. The RevenueCat key needs write on Products and Entitlements.
+It is idempotent. A live key (`sk_live_` or a restricted `rk_live_`) also needs `--live`. The Stripe key needs write on Products and Prices. The RevenueCat key needs write on Products and Entitlements, and both entitlements must exist first.
 
 Each row is the App Store price and currency for that country; countries with no App Store storefront keep their Google Play price. US Stripe accounts cannot charge GHS, IQD or JOD, which suits Ghana, Iraq and Jordan: the App Store sells there in USD. Adaptive Pricing does not cover them, so they see USD with no Stripe conversion fee, though their card issuer may charge its own. Managed Payments takes no tax liability for Iraq or Jordan, so any indirect tax there stays with us. It also refuses buyers in its restricted countries, Russia and China among them.
 
@@ -34,7 +36,17 @@ Each row is the App Store price and currency for that country; countries with no
 
 Stripe test mode does not support Managed Payments; use the sandbox. Sandbox events go to the `Convex | Staging` webhook, not production. Test with a throwaway user and delete the RevenueCat customer afterwards.
 
-Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the existing `REVENUECAT_SECRET_KEY`.
+Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the existing `REVENUECAT_SECRET_KEY`. `STRIPE_UPGRADE_PORTAL_CONFIG` is optional, see below.
+
+## Upgrading to Pro + Banking
+
+A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price for that country, in the subscriber's currency and period, and Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
+
+The session uses a separate portal configuration, named in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. That configuration has `subscription_update` on with price changes only, `always_invoice` proration, quantity changes off, and lists only the two `outlayr_v2_pro_banking_*` products with their USD and CAD prices. A new Pro + Banking price must be added to it. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
+
+| | Sandbox | Live |
+|---|---|---|
+| Upgrade portal configuration | not created | `bpc_1UhICZ5mqHV6IxIjUNM9YLIW` |
 
 ## Going live
 
@@ -43,7 +55,15 @@ Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the ex
 3. Live events reach Convex through the `Convex | Production (Stripe)` webhook, scoped to the Stripe app. RevenueCat refuses two webhooks with one URL, so it adds `?app=stripe`.
 4. Set the two Convex variables on production.
 5. In Stripe, set the support email, which is where refund requests escalate, and add the Terms and Privacy links in Checkout settings. A refund request left unanswered for 48 hours can be refunded by Stripe without us.
-6. Merge the legal changes and send the [policy email](./policy-change.md) before their effective date.
+6. Merge the legal changes after UTC midnight on their effective date and send that day's [policy email](./policy-change.md).
+
+### Pricing v2
+
+1. Run the script with the live key and `--live`. Done on 2026-11-29: 169 new prices and products, `banking` entitlement created.
+2. Create the upgrade portal configuration and set `STRIPE_UPGRADE_PORTAL_CONFIG` on production. Done on 2026-11-29.
+3. Merge the stack after UTC midnight on the Terms effective date, deploy the backend and the sites, and send that day's policy email. The Terms describe Pro + Banking from that date, so selling it earlier contradicts the Terms in force. If the send slips a day, move the effective dates first.
+4. Run `banking:remirrorLinked` with `{"cursor": null}` on production, then set `BANKING_ENTITLEMENT=true`. Until the flag is on, every Pro grants linked banks on the backend; flipping it before the remirror can lock out a legacy subscriber whose mirror predates `banking`. Invite months and `PRO_ACCOUNTS` grants carry no `banking`, so the nightly sweep disconnects their linked banks once the flag is on.
+5. Upgrade one real Pro subscription in each currency, USD and CAD, through Settings › Plan, then refund it. Stripe documents one price per product and interval in the portal, but it accepted this configuration with both currencies; if a session is refused, the plain portal opens instead, and each currency needs its own configuration.
 
 ## Traps
 

@@ -1,3 +1,5 @@
+import { offerPrice } from "@outlayr/money/pro-catalog";
+import type { OfferId } from "@outlayr/money/pro-catalog";
 import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/shared/urls";
@@ -91,10 +93,22 @@ function billed(price: string, billingDuration: string) {
 
 const IN_STOCK = "https://schema.org/InStock";
 
+const storePrice = (offer: OfferId) => {
+    const price = offerPrice(null, offer, "store");
+    if (price === null) {
+        throw new Error(`No US store price for ${offer}`);
+    }
+    return price.amount.toFixed(2);
+};
+
+const PRO_MONTHLY = storePrice("pro_monthly");
+const PRO_YEARLY = storePrice("pro_annual");
+const PRO_ONCE = storePrice("pro_lifetime");
+
 const PRO_OFFERS = [
-    { name: "Outlayr Pro, monthly", price: "9.99", priceSpecification: billed("9.99", "P1M") },
-    { name: "Outlayr Pro, yearly", price: "59.99", priceSpecification: billed("59.99", "P1Y") },
-    { name: "Outlayr Pro, once", price: "199.99" },
+    { name: "Outlayr Pro, monthly", price: PRO_MONTHLY, priceSpecification: billed(PRO_MONTHLY, "P1M") },
+    { name: "Outlayr Pro, yearly", price: PRO_YEARLY, priceSpecification: billed(PRO_YEARLY, "P1Y") },
+    { name: "Outlayr Pro, once", price: PRO_ONCE },
 ];
 
 function proOffers(locale: Locale) {

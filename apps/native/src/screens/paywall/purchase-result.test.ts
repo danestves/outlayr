@@ -26,4 +26,8 @@ describe("restoreNext", () => {
     it("reports a pending sync for a restored entitlement the server has not seen", () => {
         expect(restoreNext(true, false)).toStrictEqual({ failure: "pro.restorePendingBody", leave: false });
     });
+
+    it("keeps an upgrade or add-on open when the restore only finds the Pro already held", () => {
+        expect(restoreNext(true, true, true)).toStrictEqual({ failure: null, leave: false });
+    });
 });

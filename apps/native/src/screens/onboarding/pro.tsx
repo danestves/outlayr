@@ -9,7 +9,7 @@ import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { posthog } from "@/lib/posthog";
 import { useHaptics } from "@/lib/use-haptics";
-import { PaywallRedesign } from "@/screens/paywall/redesign";
+import { Paywall } from "@/screens/paywall";
 import type { LeaveOutcome } from "@/screens/paywall/use-paywall-flow";
 import { SILENT } from "@/state/atom-command";
 import { claimOnboardingAccountsCommand, finishOnboardingOfferCommand } from "@/state/onboarding-commands";
@@ -55,16 +55,16 @@ export function OnboardingPro() {
             return;
         }
         finishing.current = true;
-        // Linking the moment Pro starts gives the bank a trial's whole length to log charges before it ends.
-        if (outcome === "pro" && bankDue) {
+        // A plan without bank sync cannot link, so only Pro + Banking or the add-on leads to the bank step.
+        if (outcome === "pro_banking" && bankDue) {
             toBank(db);
             return;
         }
-        finish({ db, purchased: outcome === "pro" || isPro });
+        finish({ db, purchased: outcome !== "dismissed" || isPro });
     };
     useFocusEffect(() => {
-        posthog?.capture("paywall_viewed", { trigger: "onboarding", variant: "redesign" });
+        posthog?.capture("paywall_viewed", { trigger: "onboarding" });
         markSeen(db);
     });
-    return <PaywallRedesign onLeave={leave} trigger="onboarding" />;
+    return <Paywall onLeave={leave} trigger="onboarding" />;
 }

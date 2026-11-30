@@ -1,5 +1,7 @@
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
+import type { Entitlement } from "@outlayr/money/pro-catalog";
+import { grantsBanking, planOfProduct } from "@outlayr/money/pro-catalog";
 import { RevenueCat } from "convex-revenuecat";
 import type * as Cause from "effect/Cause";
 import * as Console from "effect/Console";
@@ -13,7 +15,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { components, internal } from "../convex/_generated/api";
-import { proAccounts, revenueCatSecretKey } from "./lib/config";
+import { bankingEntitlement, proAccounts, revenueCatSecretKey } from "./lib/config";
 
 const REVENUECAT_TIMEOUT = Duration.seconds(10);
 const SUBSCRIBERS_URL = "https://api.revenuecat.com/v1/subscribers";
@@ -82,6 +84,22 @@ export const isPro = Effect.fn("RevenueCat.isPro")(function* isPro(
         revenuecat.hasEntitlement(ctx, { appUserId: userId, entitlementId: PRO_ENTITLEMENT_ID })
     );
     return entitled || (yield* grantedPro(ctx, userId));
+});
+
+// Store and Play products sold before the split still grant bank sync when RevenueCat's mirror predates `banking`.
+export const hasBanking = Effect.fn("RevenueCat.hasBanking")(function* hasBanking(
+    ctx: Parameters<typeof isPro>[0],
+    userId: string
+) {
+    if (!(yield* Effect.orDie(bankingEntitlement))) {
+        return yield* isPro(ctx, userId);
+    }
+    const active = yield* Effect.promise(() => revenuecat.getActiveEntitlements(ctx, { appUserId: userId }));
+    return active.some(
+        ({ entitlementId, productId }) =>
+            entitlementId === "banking" ||
+            (entitlementId === PRO_ENTITLEMENT_ID && grantsBanking(planOfProduct(productId ?? null)))
+    );
 });
 
 export const requirePro = Effect.fn("RevenueCat.requirePro")(function* requirePro(
@@ -179,12 +197,13 @@ export const labelPromotional = Effect.fn("RevenueCat.labelPromotional")(functio
     );
 });
 
-/** Whether an authoritative payload still lists Pro at all, expired or not. */
-export const listsPro = Schema.is(
-    Schema.Struct({
-        entitlements: Schema.Struct({ [PRO_ENTITLEMENT_ID]: Schema.Record(Schema.String, Schema.Unknown) }),
-    })
-);
+const isListing = Schema.is(Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Unknown)));
+
+/** Whether an authoritative payload still lists the entitlement at all, expired or not. */
+export function listsEntitlement(subscriber: { readonly entitlements?: unknown }, entitlement: Entitlement) {
+    const listed = subscriber.entitlements;
+    return isListing(listed) && Object.hasOwn(listed, entitlement);
+}
 
 export const syncLimiter = new RateLimiter(components.rateLimiter, {
     billing: { capacity: 30, kind: "token bucket", period: HOUR, rate: 30 },

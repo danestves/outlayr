@@ -1,4 +1,4 @@
-import { proPrice } from "@outlayr/money/pro-prices";
+import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { Locale } from "@outlayr/shared/i18n";
 
 import { COUNTRY_CASTS, USD_RATES, US_HISPANIC } from "./country-casts";
@@ -72,7 +72,16 @@ export interface DemoCast extends CastRow {
 const BY_COUNTRY = new Map<string, CastRow>(Object.entries(COUNTRY_CASTS));
 const RATES = new Map<string, number>(Object.entries(USD_RATES));
 const COLORS = new Map<string, string | null>(Object.entries(LOGO_COLORS));
-const US_MONTHLY = proPrice(null, "monthly").amount;
+
+function storePro(country: string | null) {
+    const price = offerPrice(country, "pro_monthly", "store");
+    if (price === null) {
+        throw new Error(`No store price for Pro in ${country ?? "the US"}`);
+    }
+    return price;
+}
+
+const US_MONTHLY = storePro(null).amount;
 
 function usdRate(currency: string): number {
     const rate = currency === "USD" ? 1 : RATES.get(currency);
@@ -108,7 +117,7 @@ function marketCast(locale: Locale): DemoCast {
 }
 
 function castFor(country: string, row: CastRow, id = country): DemoCast {
-    const pro = proPrice(country, "monthly");
+    const pro = storePro(country);
     const fx = usdRate(row.currency);
     return {
         ...row,

@@ -1,6 +1,6 @@
 import type { BankingProviderName } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
-import { PRO_PLANS } from "@outlayr/money/pro-prices";
+import { OfferId } from "@outlayr/money/pro-catalog";
 import { RevenueCat } from "convex-revenuecat";
 import { httpRouter } from "convex/server";
 import * as Option from "effect/Option";
@@ -38,7 +38,7 @@ for (const name of Object.keys(bankingProviders) as BankingProviderName[]) {
     });
 }
 
-const decodeCheckoutBody = Schema.decodeUnknownOption(Schema.Struct({ plan: Schema.Literals(PRO_PLANS) }));
+const decodeCheckoutBody = Schema.decodeUnknownOption(Schema.Struct({ offer: OfferId }));
 
 const billingCors = async () => ({
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
@@ -60,8 +60,8 @@ http.route({
             return Response.json({ kind: "unavailable" }, { headers, status: 400 });
         }
         const country = request.headers.get("cf-ipcountry");
-        const { plan } = body.value;
-        return Response.json(await ctx.runAction(internal.billing.createCheckout, { country, plan }), { headers });
+        const { offer } = body.value;
+        return Response.json(await ctx.runAction(internal.billing.createCheckout, { country, offer }), { headers });
     }),
     method: "POST",
     path: "/billing/checkout",
