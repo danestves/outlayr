@@ -24,7 +24,7 @@ export function ArchivedAccounts() {
     const { db, restore, rows } = useArchivedRows();
 
     return (
-        <ScrollView className="bg-m3-surface flex-1">
+        <ScrollView className="bg-m3-surface flex-1" contentContainerClassName="pb-safe-offset-6">
             <View className="px-4 pt-2 pb-2">
                 <Eyebrow colors={colors}>{t("accounts.census", { count: rows.length })}</Eyebrow>
             </View>

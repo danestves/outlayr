@@ -21,7 +21,7 @@ export function CategoryReorder({ income }: { income: boolean }) {
     const accent = (parent: CategoryWithChildren) => (income ? colors.income : (parent.color ?? colors.foreground));
 
     return (
-        <ScrollView className="bg-m3-surface flex-1" contentContainerStyle={{ paddingBottom: 24 }}>
+        <ScrollView className="bg-m3-surface flex-1" contentContainerClassName="pb-safe-offset-6">
             <View className="px-4 pt-2 pb-2">
                 <Eyebrow colors={colors}>{t("categories.title")}</Eyebrow>
             </View>

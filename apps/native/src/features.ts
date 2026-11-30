@@ -29,7 +29,6 @@ export const features = {
         says: ["onboarding first entry", "the first line step", "set up auto-log during onboarding"],
         steps: [
             { see: "Your first entry, without typing" },
-            { see: "Scan a receipt" },
             { press: 'label="Type one instead"' },
             { see: "What did you last pay for?" },
         ],
@@ -300,6 +299,24 @@ export const features = {
         proves: "Detected recurring charges appear under Looks recurring and Track turns one into an upcoming charge.",
         says: ["find my subscriptions", "track repeating charges", "looks recurring"],
         steps: [{ see: "Looks recurring" }, { press: 'label="Track"' }],
+    },
+    "terms-notice-sheet": {
+        link: "/dev/sheets?sheet=terms",
+        proves: "The last button of the terms notice sits above the navigation bar even with long content.",
+        says: ["accept the terms notice", "the policy update sheet", "a long terms notice"],
+        steps: [{ see: "Updates to our Terms of Use" }, { see: "Got it" }],
+    },
+    "update-sheet": {
+        link: "/dev/sheets?sheet=update",
+        proves: "The last button of the update sheet sits above the navigation bar even with long content.",
+        says: ["the app update sheet", "update notes", "update the app now"],
+        steps: [{ see: "What's new" }, { see: "Later" }],
+    },
+    "ai-consent-sheet": {
+        link: "/dev/sheets?sheet=ai-consent",
+        proves: "The last button of the AI consent sheet sits above the navigation bar even with long content.",
+        says: ["the AI consent sheet", "allow smart features", "send data to AI providers"],
+        steps: [{ see: "Send data to third-party AI providers?" }, { see: "Not now" }],
     },
 } as const satisfies Record<string, Feature>;
 

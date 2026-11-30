@@ -220,6 +220,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "bareModal", name: "transactions/voice" },
             { chrome: "bareModal", name: "transactions/scan" },
             { chrome: "identityPicker", name: "transactions/identity" },
+            { chrome: "headless", name: "dev/sheets" },
         ],
     },
 ];

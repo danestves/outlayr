@@ -284,7 +284,7 @@ function BankSignInSheet({
                         </Text>
                         <Text className="text-muted text-subtitle leading-snug">{t("onboarding.bank.signInBody")}</Text>
                     </View>
-                    <View className="android:pb-safe gap-3 pt-5">
+                    <View className="gap-3 pt-5">
                         <ProviderSignInButtons busy={signIn.busy} disabled={restoring} start={start} />
                         {signIn.error === null ? null : (
                             <Text
