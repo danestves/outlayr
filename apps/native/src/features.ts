@@ -175,9 +175,21 @@ export const features = {
     },
     "new-debt": {
         link: "/debts/new",
-        proves: "The new debt sheet opens with its title.",
+        proves: "The new debt sheet takes a pay-back date and an interest rate, and the saved debt's row shows its pay-back date.",
         says: ["log money I lent someone", "record a debt", "track what I borrowed"],
-        steps: [{ see: "New Debt" }],
+        steps: [
+            { see: "Pay back by" },
+            { see: "Annual interest" },
+            { press: 'label="3 months"' },
+            { fill: ['label="Annual interest" editable="true"', "18"] },
+            { fill: ['text="Name"', "Ana"] },
+            { press: 'label="Edit amount"' },
+            { press: 'label="4"' },
+            { press: 'label="Done"' },
+            { press: 'label="Save"' },
+            { press: 'label="Balances"' },
+            { see: "Ana, By" },
+        ],
     },
     "new-owe": {
         link: "/debts/owe",

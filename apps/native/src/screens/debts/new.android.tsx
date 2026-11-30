@@ -173,7 +173,7 @@ export function NewDebt(props: NewDebtProps) {
                                 value={form.interestRateText}
                             />
                         </View>
-                        <Text className="text-body text-m3-on-surface-variant">%</Text>
+                        {form.interestSuffix ? <Text className="text-body text-m3-on-surface-variant">%</Text> : null}
                     </View>
 
                     <View>

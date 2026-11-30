@@ -364,7 +364,7 @@ function InterestRateField({ form }: { form: ReturnType<typeof useNewDebtForm> }
                     value={form.interestRateText}
                 />
             </RNHostView>
-            <SwiftText modifiers={[BODY, rowLabel]}>%</SwiftText>
+            {form.interestSuffix ? <SwiftText modifiers={[BODY, rowLabel]}>%</SwiftText> : null}
         </HStack>
     );
 }

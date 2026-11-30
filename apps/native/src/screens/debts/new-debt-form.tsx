@@ -171,12 +171,15 @@ function useInterestRateField(person: Account | null, language: Language) {
     });
     // The effect clears the stored draft after a switch; until then the id mismatch already reads as untouched.
     const current = draft.personId === personId ? draft : { intent: UNCHANGED_RATE, personId, text: "" };
+    const text = current.intent.kind === "unchanged" ? prefilledText(person, language) : current.text;
     return {
         canSave: current.intent.kind !== "invalid",
         dirty: current.intent.kind !== "unchanged",
         intent: current.intent,
         setText: (value: string) => setDraft({ intent: intentFor(value), personId, text: value }),
-        text: current.intent.kind === "unchanged" ? prefilledText(person, language) : current.text,
+        // Empty, the placeholder stands alone; a pasted "18%" already carries its sign.
+        suffix: text !== "" && !text.includes("%"),
+        text,
     };
 }
 
@@ -415,6 +418,7 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
             : null,
         failure,
         interestRateText: interest.text,
+        interestSuffix: interest.suffix,
         lockedPerson,
         name,
         note,
