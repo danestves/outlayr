@@ -10,7 +10,7 @@ import { useIntlayer } from "react-intlayer";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useCategoryLook, useShortDay } from "@/components/dashboard/rules/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { Pick, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { Pick, SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
@@ -127,7 +127,11 @@ export function CategoryChip({
             </Menu.Trigger>
             <MenuContent className="z-60 max-h-80 w-60 overflow-y-auto">
                 {options.map((option) => (
-                    <Menu.Item key={option.value} onClick={() => onPick({ id: option.value, kind: "existing" })}>
+                    <Menu.Item
+                        className={option.parent ? SUB_OPTION : undefined}
+                        key={option.value}
+                        onClick={() => onPick({ id: option.value, kind: "existing" })}
+                    >
                         {option.icon}
                         {option.label}
                     </Menu.Item>

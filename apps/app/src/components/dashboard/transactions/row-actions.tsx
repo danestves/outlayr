@@ -169,7 +169,7 @@ export function CategoryPicker({ children, row, writes }: { children: ReactNode;
                                 onClick={() => writes.categorize(row, option.value)}
                             >
                                 {option.icon}
-                                {option.label}
+                                <span className="min-w-0 truncate">{option.label}</span>
                                 {option.parent && query !== "" ? (
                                     <Menu.Description>{option.parent}</Menu.Description>
                                 ) : null}
