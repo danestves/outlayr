@@ -144,15 +144,6 @@ export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPack
     return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
 });
 
-const STOREFRONT_TIMEOUT_MS = 3000;
-
-// Play can keep retrying a disconnected billing client, so an unknown storefront hides bank plans instead of waiting.
-export const storefrontCountry = Effect.tryPromise(() => Purchases.getStorefront()).pipe(
-    Effect.timeout(STOREFRONT_TIMEOUT_MS),
-    Effect.map((storefront) => storefront?.countryCode ?? null),
-    Effect.orElseSucceed(() => null)
-);
-
 // Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
 // Time proration, because CHARGE_PRORATED_PRICE fails when the new plan costs less per month (yearly in Canada).
 export const purchaseAndCheck = Effect.fn("RevenueCat.purchaseAndCheck")(function* purchaseAndCheck(

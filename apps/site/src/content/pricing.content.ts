@@ -4,11 +4,11 @@ import type { Dictionary } from "intlayer";
 const pricing = {
     content: {
         bank: t({
-            en: "Linking a bank is optional, comes with Pro + Banking in the US and Canada, and Outlayr never sees your bank login.",
-            de: "Eine Bank zu verknüpfen ist optional, gehört in den USA und Kanada zu Pro + Banking, und Outlayr sieht deinen Bank-Login nie.",
-            es: "Vincular un banco es opcional, viene con Pro + Banking en EE. UU. y Canadá, y Outlayr nunca ve tus datos de acceso al banco.",
-            pt: "Vincular um banco é opcional, vem com o Pro + Banking nos EUA e no Canadá, e o Outlayr nunca vê o login do seu banco.",
-            fr: "Lier une banque est facultatif, est inclus dans Pro + Banking aux États-Unis et au Canada, et Outlayr ne voit jamais vos identifiants bancaires.",
+            en: "Linking a bank is optional, comes with Pro + Banking, for banks in the US and Canada, and Outlayr never sees your bank login.",
+            de: "Eine Bank zu verknüpfen ist optional, gehört zu Pro + Banking, für Banken in den USA und Kanada, und Outlayr sieht deinen Bank-Login nie.",
+            es: "Vincular un banco es opcional, viene con Pro + Banking, para bancos de EE. UU. y Canadá, y Outlayr nunca ve tus datos de acceso al banco.",
+            pt: "Vincular um banco é opcional, vem com o Pro + Banking, para bancos dos EUA e do Canadá, e o Outlayr nunca vê o login do seu banco.",
+            fr: "Lier une banque est facultatif, est inclus dans Pro + Banking, pour les banques aux États-Unis et au Canada, et Outlayr ne voit jamais vos identifiants bancaires.",
         }),
         cancel: t({
             en: "Cancel anytime from your app store, or buy it once.",

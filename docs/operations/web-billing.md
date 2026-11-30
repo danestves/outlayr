@@ -11,7 +11,7 @@ Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant
 
 ## The catalog
 
-`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly, lifetime), Pro + Banking (monthly, yearly, US and Canada only) and the bank sync add-on for lifetime owners (monthly, yearly, US and Canada only). Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
+`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly, lifetime), Pro + Banking (monthly, yearly) and the bank sync add-on for lifetime owners (monthly, yearly), in every country it lists. Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
 
 The old `outlayr_pro_*` products and their `pro_*` prices are off sale but still bill existing subscribers. They grant both entitlements, so people who bought the old Pro keep linked banks.
 
@@ -23,7 +23,7 @@ STRIPE_SECRET_KEY=... REVENUECAT_V2_SECRET_KEY=... REVENUECAT_PROJECT_ID=proj479
   node scripts/stripe-catalog.ts
 ```
 
-It is idempotent. A live key (`sk_live_` or a restricted `rk_live_`) also needs `--live`. The Stripe key needs write on Products and Prices. The RevenueCat key needs write on Products and Entitlements, and both entitlements must exist first.
+It is idempotent. A live key (`sk_live_` or a restricted `rk_live_`) also needs `--live`. The Stripe key needs write on Products, Prices and Customer portal. The RevenueCat key needs write on Products and Entitlements, and both entitlements must exist first.
 
 Each row is the App Store price and currency for that country; countries with no App Store storefront keep their Google Play price. US Stripe accounts cannot charge GHS, IQD or JOD, which suits Ghana, Iraq and Jordan: the App Store sells there in USD. Adaptive Pricing does not cover them, so they see USD with no Stripe conversion fee, though their card issuer may charge its own. Managed Payments takes no tax liability for Iraq or Jordan, so any indirect tax there stays with us. It also refuses buyers in its restricted countries, Russia and China among them.
 
@@ -40,13 +40,13 @@ Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the ex
 
 ## Upgrading to Pro + Banking
 
-A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price for that country, in the subscriber's currency and period, and Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
+A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price of the market whose Pro price the subscriber pays, in the same period, so browsing from another country never changes it. When several markets share that Pro price, the visitor's own wins, then the US. Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
 
-The session uses a separate portal configuration, named in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. That configuration has `subscription_update` on with price changes only, `always_invoice` proration, quantity changes off, and lists only the two `outlayr_v2_pro_banking_*` products with their USD and CAD prices. A new Pro + Banking price must be added to it. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
+The session uses separate portal configurations, a comma-separated list in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. Each has `subscription_update` on with price changes only, `always_invoice` proration and quantity changes off, and lists only `outlayr_v2_pro_banking_*` prices. Stripe allows one price per currency and interval, and at most 20 prices per product, in a configuration. Several markets pay Pro + Banking in USD or EUR at different amounts, so `portalSlot` ranks each price by amount within its currency and cuts each rank into groups of 20 currencies; configuration N holds slot N. The catalog script updates the configurations already in the variable it is given, creates the missing slots, and prints the list to set on Convex, so run it with the current value whenever a Pro + Banking price changes. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
 
 | | Sandbox | Live |
 |---|---|---|
-| Upgrade portal configuration | not created | `bpc_1UhICZ5mqHV6IxIjUNM9YLIW` |
+| Upgrade portal configurations | not created | `STRIPE_UPGRADE_PORTAL_CONFIG` on production Convex |
 
 ## Going live
 

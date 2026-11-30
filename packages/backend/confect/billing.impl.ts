@@ -142,7 +142,7 @@ const createCheckout = FunctionImpl.make(
                 return { kind: "alreadyPro" as const };
             }
             const price = offerPrice(country, offer, "web");
-            const priceId = price === null ? null : yield* priceIdForKey(webPriceKey(price));
+            const priceId = yield* priceIdForKey(webPriceKey(price));
             if (priceId === null) {
                 return { kind: "unavailable" as const };
             }

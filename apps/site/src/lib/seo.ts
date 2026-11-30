@@ -93,13 +93,7 @@ function billed(price: string, billingDuration: string) {
 
 const IN_STOCK = "https://schema.org/InStock";
 
-const storePrice = (offer: OfferId) => {
-    const price = offerPrice(null, offer, "store");
-    if (price === null) {
-        throw new Error(`No US store price for ${offer}`);
-    }
-    return price.amount.toFixed(2);
-};
+const storePrice = (offer: OfferId) => offerPrice(null, offer, "store").amount.toFixed(2);
 
 const PRO_MONTHLY = storePrice("pro_monthly");
 const PRO_YEARLY = storePrice("pro_annual");

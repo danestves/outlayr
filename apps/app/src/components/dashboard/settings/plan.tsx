@@ -8,7 +8,6 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
-import { sellsBanking } from "@outlayr/money/pro-catalog";
 import type { Period } from "@outlayr/money/pro-catalog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useSearch } from "@tanstack/react-router";
@@ -628,7 +627,7 @@ function BankSync({ plan }: { plan: Held }) {
     if (heldAddOn !== null) {
         return <BankSyncAddOn addOn={heldAddOn} />;
     }
-    if (plan.tier !== "pro" || plan.state === "granted" || plan.state === "unbilled" || !sellsBanking(country)) {
+    if (plan.tier !== "pro" || plan.state === "granted" || plan.state === "unbilled") {
         return null;
     }
     if (!lifetime && isManagedStore(plan.store)) {

@@ -1,6 +1,6 @@
 # Outlayr pricing
 
-Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies. It is on the App Store for iPhone, on Google Play for Android, and on the web at https://app.tryoutlayr.com with Pro. It is free to start, with no ads on any plan. Outlayr Pro raises the limits and adds sync. Pro + Banking, sold only in the US and Canada, adds bank linking. Cancel anytime from your app store, or buy it once.
+Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies. It is on the App Store for iPhone, on Google Play for Android, and on the web at https://app.tryoutlayr.com with Pro. It is free to start, with no ads on any plan. Outlayr Pro raises the limits and adds sync. Pro + Banking adds bank linking. Cancel anytime from your app store, or buy it once.
 
 | Plan | US price | Billing |
 |---|---|---|

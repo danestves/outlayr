@@ -74,11 +74,7 @@ const RATES = new Map<string, number>(Object.entries(USD_RATES));
 const COLORS = new Map<string, string | null>(Object.entries(LOGO_COLORS));
 
 function storePro(country: string | null) {
-    const price = offerPrice(country, "pro_monthly", "store");
-    if (price === null) {
-        throw new Error(`No store price for Pro in ${country ?? "the US"}`);
-    }
-    return price;
+    return offerPrice(country, "pro_monthly", "store");
 }
 
 const US_MONTHLY = storePro(null).amount;

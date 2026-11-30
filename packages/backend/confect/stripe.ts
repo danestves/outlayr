@@ -1,4 +1,4 @@
-import { offerPrice, planOfPriceKey, sellsBanking, webPriceKey } from "@outlayr/money/pro-catalog";
+import { CATALOG_COUNTRIES, offerPrice, planOfPriceKey, portalSlot, webPriceKey } from "@outlayr/money/pro-catalog";
 import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
@@ -181,16 +181,32 @@ const Subscription = Schema.Struct({
     ),
 });
 
-const UPGRADE_OFFER = { annual: "pro_banking_annual", monthly: "pro_banking_monthly" } as const;
+const UPGRADE = {
+    annual: { from: "pro_annual", to: "pro_banking_annual" },
+    monthly: { from: "pro_monthly", to: "pro_banking_monthly" },
+} as const;
 
-// Only Pro without banks moves up, and only where Pro + Banking is sold, in the currency the buyer already pays.
+/**
+ * Only Pro without banks moves up, priced for the market whose Pro price the buyer pays, so browsing from
+ * another country never changes it. Markets sharing that Pro price prefer the visitor's, then the US. A
+ * retired Pro price names no market, so the visitor's, the US or any other market charging its currency wins.
+ */
 export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
     const plan = planOfPriceKey(lookupKey);
-    if (!sellsBanking(country) || plan?.tier !== "pro" || plan.period === "lifetime") {
+    if (plan?.tier !== "pro" || plan.period === "lifetime") {
         return null;
     }
-    const price = offerPrice(country, UPGRADE_OFFER[plan.period], "web");
-    return price?.currency.toLowerCase() === currency.toLowerCase() ? price : null;
+    const { from, to } = UPGRADE[plan.period];
+    // A null market is the US, so collect matches instead of letting find's undefined and null blur.
+    const markets = [
+        ...[country, null, ...CATALOG_COUNTRIES].filter(
+            (candidate) => webPriceKey(offerPrice(candidate, from, "web")) === lookupKey
+        ),
+        ...[country, null, ...CATALOG_COUNTRIES].filter(
+            (candidate) => offerPrice(candidate, to, "web").currency.toLowerCase() === currency.toLowerCase()
+        ),
+    ];
+    return markets.map((market) => offerPrice(market, to, "web"))[0] ?? null;
 }
 
 const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
@@ -209,8 +225,8 @@ const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
                 ? null
                 : upgradeOffer(country, item.price.lookup_key, item.price.currency);
         const priceId = offer === null ? null : yield* priceIdForKey(webPriceKey(offer));
-        if (item !== undefined && priceId !== null) {
-            return { itemId: item.id, priceId, subscriptionId: subscription.id };
+        if (item !== undefined && offer !== null && priceId !== null) {
+            return { itemId: item.id, priceId, subscriptionId: subscription.id, slot: portalSlot(offer) };
         }
     }
     return null;
@@ -232,15 +248,17 @@ export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
             return_url: returnUrl,
             ...flow,
         });
-    const configuration = upgrade === null ? Option.none() : yield* stripeUpgradePortalConfig;
+    const configurations = upgrade === null ? Option.none() : yield* stripeUpgradePortalConfig;
     const target =
-        upgrade === null || Option.isNone(configuration) ? null : yield* upgradeTarget(customerId, upgrade.country);
-    if (target === null || Option.isNone(configuration)) {
+        upgrade === null || Option.isNone(configurations) ? null : yield* upgradeTarget(customerId, upgrade.country);
+    const configuration =
+        target === null || Option.isNone(configurations) ? undefined : configurations.value.split(",")[target.slot];
+    if (target === null || configuration === undefined) {
         return (yield* session({})).url;
     }
-    // The upgrade configuration lists only the Pro + Banking prices; Stripe refuses anything else.
+    // Each upgrade configuration lists only Pro + Banking prices of its slot; Stripe refuses anything else.
     const { url } = yield* session({
-        configuration: configuration.value,
+        configuration,
         "flow_data[after_completion][redirect][return_url]": returnUrl,
         "flow_data[after_completion][type]": "redirect",
         "flow_data[subscription_update_confirm][items][0][id]": target.itemId,

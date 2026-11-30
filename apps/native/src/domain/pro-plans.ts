@@ -1,5 +1,5 @@
 import { decimalsFor } from "@outlayr/money/currency";
-import { grantsBanking, OFFERS, planOfProduct, sellsBanking } from "@outlayr/money/pro-catalog";
+import { OFFERS, planOfProduct } from "@outlayr/money/pro-catalog";
 import type { Period, Tier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
 import type { PurchasesPackage } from "react-native-purchases";
@@ -35,20 +35,6 @@ function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPacka
 const FOR_SALE: ReadonlySet<string> = new Set(
     Object.values(OFFERS).flatMap(({ playProduct, storeProduct }) => [playProduct, storeProduct])
 );
-
-const ALPHA2 = new Map([
-    ["CAN", "CA"],
-    ["USA", "US"],
-]);
-
-// The store sells Pro + Banking everywhere its current subscribers live, so the app offers it only where banks link.
-// StoreKit names the storefront in ISO alpha-3, Play in alpha-2.
-export function forStorefront(packages: readonly PurchasesPackage[], countryCode: string | null): PurchasesPackage[] {
-    const country = countryCode === null ? null : (ALPHA2.get(countryCode) ?? countryCode);
-    return sellsBanking(country)
-        ? [...packages]
-        : packages.filter((offer) => !grantsBanking(planOfProduct(offer.product.identifier)));
-}
 
 // Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
 export function readPlans(packages: readonly PurchasesPackage[]): Plans {
