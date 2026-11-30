@@ -110,11 +110,8 @@ function PlanRow({
             <View style={{ alignItems: "baseline", flexDirection: "row", gap: 6 }}>
                 <Text
                     adjustsFontSizeToFit
-                    className={
-                        selected
-                            ? "font-sans-bold text-[24px] leading-[30px] tracking-tight"
-                            : "font-sans-semibold text-[17px] leading-[22px]"
-                    }
+                    // One size for every row, so selecting a plan never reflows its neighbours.
+                    className="font-sans-bold text-[19px] leading-[24px] tracking-tight"
                     minimumFontScale={0.6}
                     numberOfLines={1}
                     style={{ color: PAYWALL.ink, fontVariant: ["tabular-nums"] }}
