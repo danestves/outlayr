@@ -19,6 +19,29 @@ vp run --filter @outlayr/files deploy
 
 To take the Worker out of the path, delete the `app.tryoutlayr.com/photos/*` route in the Cloudflare dashboard; the app route answers again at once. Native reads from the Worker only when its build sets `EXPO_PUBLIC_FILES_URL=https://files.tryoutlayr.com`; without it, it keeps calling `photos:readUrls`, so keep that function until every installed version sets it.
 
+## Uploads
+
+Uploads skip the Worker: `photos:requestUpload` hands the client a signed bucket URL and the client `PUT`s the bytes to R2. The web app needs the bucket's CORS rule for that, and a bucket created or restored without it fails every web upload with "The photo couldn't be uploaded" while native keeps working. Set it with `wrangler r2 bucket cors set outlayr-files --file cors.json`:
+
+```json
+{
+    "rules": [
+        {
+            "allowed": { "origins": ["https://app.tryoutlayr.com"], "methods": ["PUT"], "headers": ["content-type"] },
+            "maxAgeSeconds": 3600
+        }
+    ]
+}
+```
+
+Check it with a preflight; a `204` with `Access-Control-Allow-Origin` means it holds, a `403` "CORS not configured for this bucket" means it is gone:
+
+```sh
+curl -si -X OPTIONS "https://<account id>.r2.cloudflarestorage.com/outlayr-files/probe.jpg" \
+    -H "Origin: https://app.tryoutlayr.com" -H "Access-Control-Request-Method: PUT" \
+    -H "Access-Control-Request-Headers: content-type"
+```
+
 ## Limits
 
 A token stays valid for its full lifetime (`CONVEX_JWT_SECONDS`, a day) after its session is signed out or revoked, because the Worker never asks Convex about the session. A person removed from a shared profile can keep loading a shared photo for up to five minutes, the Worker's grant cache, plus whatever their browser cached. A photo from before the bucket is a redirect to a Convex file URL, which stays valid for whoever kept it until the file is deleted.
