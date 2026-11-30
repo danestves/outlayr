@@ -16,6 +16,10 @@ export default Table.make(() =>
         key: Schema.String,
         localId: Schema.String,
         note: Schema.String,
+        // The conversion stamp: the transfer's updatedAt when the pair became a transfer, compared before undoing
+        // it. `pairedDate` is the ledger date the transfer was created with, so a leg is placed without reading it.
+        pairedAt: Schema.optional(Schema.Number),
+        pairedDate: Schema.optional(Schema.Number),
         // When the bank posted it, in ms; a charge still pending at a snapshot carries none.
         postedAt: Schema.optional(Schema.Number),
         // A linked record names a row the user logged before the bank reported it, so a void must not delete it.
@@ -24,17 +28,23 @@ export default Table.make(() =>
         // Set when the two legs became one transfer, so a later pull neither pairs nor revives the rows.
         transferId: Schema.optional(Schema.String),
         userId: Schema.String,
-        // The values the bank last wrote to the row, or reported when it linked it, compared field by field.
+        // The values the bank last wrote to the row, the row's updatedAt at that write, and the fields the bank
+        // never reports: comparing the stamp is how a recategorized row stays out of a suggestion.
         written: Schema.Struct({
             amount: Schema.Number,
+            categoryId: Schema.optional(Schema.NullOr(Schema.String)),
             date: Schema.Number,
+            imageKey: Schema.optional(Schema.NullOr(Schema.String)),
             note: Schema.String,
+            updatedAt: Schema.optional(Schema.Number),
         }),
     })
 )
     .index("by_userId", ["userId", "key"])
     .index("by_userId_and_localId", ["userId", "localId"])
+    .index("by_userId_and_transferId", ["userId", "transferId"])
     .index("by_bankAccountId", ["bankAccountId"])
     .index("by_bankAccountId_and_date", ["bankAccountId", "date"])
     .index("by_bankAccountId_and_postedAt", ["bankAccountId", "postedAt"])
-    .index("by_bankAccountId_and_status", ["bankAccountId", "status"]);
+    .index("by_bankAccountId_and_status", ["bankAccountId", "status"])
+    .index("by_bankAccountId_and_transferId", ["bankAccountId", "transferId"]);

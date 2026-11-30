@@ -81,6 +81,14 @@ function createdByFor(
 
 const isMoneyRow = (row: PushRow): row is Extract<PushRow, { table: MoneyTable }> => moneyTables.has(row.table);
 
+// A transaction a confirmed bank payment tombstoned carries the transfer's id. Reviving one would bring back a leg
+// of a movement the transfer still holds, so a restore that never saw the conversion is refused.
+const conversionTombstone = (existing: SyncedDoc | null) =>
+    existing !== null &&
+    "transferId" in existing &&
+    (existing.transferId ?? null) !== null &&
+    existing.deletedAt !== null;
+
 const cellInstants = (row: PushRow, existing: SyncedDoc | null) =>
     isMoneyRow(row) ? [row.fields.date, ...(existing && "date" in existing ? [existing.date] : [])] : [];
 
@@ -257,6 +265,10 @@ const push = FunctionImpl.make(
             for (const pushed of args.rows) {
                 const row = yield* withoutForeignPhoto(accountId, userId, pushed);
                 const existing = yield* findExisting(userId, row);
+                if (row.table === "transactions" && row.deletedAt === null && conversionTombstone(existing)) {
+                    skipped += 1;
+                    continue;
+                }
                 const candidate = {
                     deletedAt: row.deletedAt,
                     deviceId: args.deviceId,

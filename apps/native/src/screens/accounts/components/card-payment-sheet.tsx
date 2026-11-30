@@ -1,9 +1,8 @@
 import { BottomSheetModal, BottomSheetView } from "@expo/ui/community/bottom-sheet";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-rounded/Cancel01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import * as Cause from "effect/Cause";
 import { Button } from "panelui-native/components/button";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { Ref } from "react";
 import { View } from "react-native";
 
@@ -15,20 +14,30 @@ import { formatSentenceDate } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { notifyFailure } from "@/lib/notify";
-import { useHaptics } from "@/lib/use-haptics";
-import { confirmCardPaymentCommand, dismissCardPaymentCommand } from "@/state/banking-commands";
-import { useAtomAction } from "@/state/use-atom-action";
 
 interface CardPaymentSheetProps {
+    busy: boolean;
+    changed: boolean;
     from: string;
     onClose: () => void;
+    onConfirm: () => void;
+    onDismiss: () => void;
     ref?: Ref<BottomSheetModal>;
     suggestion: CardPaymentSuggestionView | null;
     to: string;
 }
 
-export function CardPaymentSheet({ from, onClose, ref, suggestion, to }: CardPaymentSheetProps) {
+export function CardPaymentSheet({
+    busy,
+    changed,
+    from,
+    onClose,
+    onConfirm,
+    onDismiss,
+    ref,
+    suggestion,
+    to,
+}: CardPaymentSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
 
@@ -44,9 +53,13 @@ export function CardPaymentSheet({ from, onClose, ref, suggestion, to }: CardPay
                 <BottomSheetView style={{ paddingBottom: 28 }}>
                     {suggestion === null ? null : (
                         <CardPaymentBody
+                            busy={busy}
+                            changed={changed}
                             from={from}
                             key={presentation}
                             onClose={onClose}
+                            onConfirm={onConfirm}
+                            onDismiss={onDismiss}
                             suggestion={suggestion}
                             to={to}
                         />
@@ -58,75 +71,22 @@ export function CardPaymentSheet({ from, onClose, ref, suggestion, to }: CardPay
 }
 
 interface CardPaymentBodyProps {
+    busy: boolean;
+    changed: boolean;
     from: string;
     onClose: () => void;
+    onConfirm: () => void;
+    onDismiss: () => void;
     suggestion: CardPaymentSuggestionView;
     to: string;
 }
 
-function CardPaymentBody({ from, onClose, suggestion, to }: CardPaymentBodyProps) {
+function CardPaymentBody({ busy, changed, from, onClose, onConfirm, onDismiss, suggestion, to }: CardPaymentBodyProps) {
     const t = useTranslation();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
-    const haptics = useHaptics();
-    const inFlight = useRef(false);
-    const [busy, setBusy] = useState(false);
     const amount = formatAmount(suggestion.inflow.amount, suggestion.currency, showCents, language);
     const date = formatSentenceDate(new Date(suggestion.outflow.date), language);
-
-    const failed = (cause: Cause.Cause<unknown>) => {
-        console.error("Failed to convert the card payment", Cause.squash(cause));
-        haptics("error");
-        notifyFailure({ title: t("accounts.error.saveFailed") });
-    };
-
-    const confirm = useAtomAction(confirmCardPaymentCommand, {
-        onFailure: failed,
-        onSettled: () => {
-            inFlight.current = false;
-            setBusy(false);
-        },
-        onSuccess: (result) => {
-            if (result.kind === "done") {
-                haptics("success");
-                onClose();
-                return;
-            }
-            haptics("error");
-            notifyFailure({ title: t("accounts.error.saveFailed") });
-        },
-    });
-
-    const dismiss = useAtomAction(dismissCardPaymentCommand, {
-        onFailure: failed,
-        onSettled: () => {
-            inFlight.current = false;
-            setBusy(false);
-        },
-        onSuccess: (saved) => {
-            if (saved) {
-                haptics("success");
-                onClose();
-                return;
-            }
-            haptics("error");
-            notifyFailure({ title: t("accounts.error.saveFailed") });
-        },
-    });
-
-    const run = (command: "confirm" | "dismiss") => {
-        if (inFlight.current) {
-            return;
-        }
-        inFlight.current = true;
-        setBusy(true);
-        const ids = { inflowId: suggestion.inflow.localId, outflowId: suggestion.outflow.localId };
-        if (command === "confirm") {
-            confirm(ids);
-            return;
-        }
-        dismiss(ids);
-    };
 
     return (
         <View>
@@ -156,11 +116,16 @@ function CardPaymentBody({ from, onClose, suggestion, to }: CardPaymentBodyProps
                 <Text className="text-muted text-body leading-snug">
                     {t("accounts.payment.body", { amount, date, from, to })}
                 </Text>
+                {changed ? (
+                    <Text accessibilityRole="alert" className="text-warning-foreground text-body leading-snug">
+                        {t("accounts.payment.changed")}
+                    </Text>
+                ) : null}
                 <Button
                     className="rounded-full"
                     disabled={busy}
                     fullWidth
-                    onPress={() => run("confirm")}
+                    onPress={onConfirm}
                     size="lg"
                     variant="primary"
                 >
@@ -170,7 +135,7 @@ function CardPaymentBody({ from, onClose, suggestion, to }: CardPaymentBodyProps
                     className="rounded-full"
                     disabled={busy}
                     fullWidth
-                    onPress={() => run("dismiss")}
+                    onPress={onDismiss}
                     size="lg"
                     variant="secondary"
                 >

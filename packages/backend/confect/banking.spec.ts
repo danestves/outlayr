@@ -16,6 +16,8 @@ import { Id } from "./_generated/id";
 export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
 
 export const BankTransferLeg = Schema.Struct({
+    // The ledger date the transfer was created with, so a leg is placed only while the row still carries it.
+    convertedDate: Schema.Number,
     // The bank's own date for this leg: posted when it has one, otherwise the transaction date.
     date: Schema.Number,
     transferId: Schema.String,
@@ -42,6 +44,8 @@ export const BankAccountView = Schema.Struct({
     transactionsAsOf: Schema.NullOr(Schema.Number),
     // Each synthetic transfer leg this bank still reports near the current snapshot, with the bank's date for it.
     transferLegs: Schema.Array(BankTransferLeg),
+    // False when the leg read hit its cap, so any leg missing from this list must make the comparison refuse.
+    transferLegsComplete: Schema.Boolean,
 });
 
 const CardPaymentSide = Schema.Struct({

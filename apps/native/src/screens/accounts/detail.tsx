@@ -3,6 +3,7 @@ import ArrowRight01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowRight01Ico
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { SectionList } from "@legendapp/list/section-list";
 import { isPerson, toAccountKind } from "@outlayr/money/account-kind";
+import * as Cause from "effect/Cause";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -32,6 +33,7 @@ import { formatSignedAmount } from "@/domain/account-display";
 import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
 import { paymentSuggestionFor } from "@/domain/card-payments";
+import type { CardPaymentSuggestionView } from "@/domain/card-payments";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
 import { bankEntryShown, balanceSignInFor } from "@/domain/linked-banks";
@@ -42,11 +44,15 @@ import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useCardPayments } from "@/hooks/use-card-payments";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { notifyFailure } from "@/lib/notify";
 import { STRIPE_READY } from "@/lib/stripe-link";
+import { useHaptics } from "@/lib/use-haptics";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
 import { PayoffSummary } from "@/screens/debts/payoff-line";
 import { PersonHero, PersonToolbar } from "@/screens/debts/person-header";
 import { usePayoffPlan } from "@/screens/debts/use-payoff-plan";
+import { confirmCardPaymentCommand, dismissCardPaymentCommand } from "@/state/banking-commands";
+import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
 import { AccountBalanceChart } from "./components/account-balance-chart";
@@ -86,6 +92,14 @@ interface DetailProps {
     db: Database;
     details: ReturnType<typeof useAccountBalanceDetails>;
     nowMs: number;
+}
+
+// What the sheet shows after a tap: the pair and names frozen then, plus the attempt that owns any completion.
+interface PaymentPick {
+    attempt: number;
+    from: string;
+    suggestion: CardPaymentSuggestionView;
+    to: string;
 }
 
 function AccountDetailLoaded({ account, db }: { account: Account; db: Database }) {
@@ -184,6 +198,104 @@ function DetailBody({
     const payment = paymentSuggestionFor(cardPayments, account.id);
     const paymentFrom =
         payment === null ? null : (accounts.find((row) => row.id === payment.outflow.accountId) ?? null);
+    const [paymentPick, setPaymentPick] = useState<PaymentPick | null>(null);
+    const [paymentBusy, setPaymentBusy] = useState(false);
+    const [paymentChanged, setPaymentChanged] = useState(false);
+    // Both refs outlive a closed sheet: an attempt still running blocks a second one, and its completion cannot
+    // dismiss a sheet opened after it.
+    const paymentAttempt = useRef(0);
+    const paymentInFlight = useRef(false);
+    const paymentRequest = useRef<number | null>(null);
+    const haptics = useHaptics();
+
+    const closePayment = () => {
+        paymentAttempt.current += 1;
+        setPaymentChanged(false);
+        paymentSheetRef.current?.dismiss();
+    };
+
+    const openPayment = () => {
+        if (payment === null || paymentFrom === null) {
+            return;
+        }
+        paymentAttempt.current += 1;
+        setPaymentPick({
+            attempt: paymentAttempt.current,
+            from: paymentFrom.name,
+            suggestion: payment,
+            to: account.name,
+        });
+        setPaymentChanged(false);
+        paymentSheetRef.current?.present();
+    };
+
+    const paymentIsCurrent = (attempt: number | null) => attempt !== null && attempt === paymentAttempt.current;
+
+    const paymentFailed = (cause: Cause.Cause<unknown>) => {
+        console.error("Failed to convert the card payment", Cause.squash(cause));
+        if (!paymentIsCurrent(paymentRequest.current)) {
+            return;
+        }
+        haptics("error");
+        notifyFailure({ title: t("accounts.error.saveFailed") });
+    };
+
+    const settlePayment = () => {
+        paymentInFlight.current = false;
+        paymentRequest.current = null;
+        setPaymentBusy(false);
+    };
+
+    const confirmPayment = useAtomAction(confirmCardPaymentCommand, {
+        onFailure: paymentFailed,
+        onSettled: settlePayment,
+        onSuccess: (result) => {
+            if (!paymentIsCurrent(paymentRequest.current)) {
+                return;
+            }
+            if (result.kind === "done") {
+                haptics("success");
+                closePayment();
+                return;
+            }
+            haptics("error");
+            setPaymentChanged(true);
+        },
+    });
+
+    const dismissPayment = useAtomAction(dismissCardPaymentCommand, {
+        onFailure: paymentFailed,
+        onSettled: settlePayment,
+        onSuccess: (saved) => {
+            if (!paymentIsCurrent(paymentRequest.current)) {
+                return;
+            }
+            if (saved) {
+                haptics("success");
+                closePayment();
+                return;
+            }
+            haptics("error");
+            setPaymentChanged(true);
+        },
+    });
+
+    const runPayment = (command: "confirm" | "dismiss") => {
+        const pick = paymentPick;
+        if (pick === null || paymentInFlight.current) {
+            return;
+        }
+        paymentInFlight.current = true;
+        paymentRequest.current = pick.attempt;
+        setPaymentBusy(true);
+        const ids = { inflowId: pick.suggestion.inflow.localId, outflowId: pick.suggestion.outflow.localId };
+        if (command === "confirm") {
+            confirmPayment(ids);
+            return;
+        }
+        dismissPayment(ids);
+    };
+
     const syncedThrough = useMeta(db, "syncCursor");
     const linked = linkedBankForAccount(
         bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
@@ -203,6 +315,7 @@ function DetailBody({
                   total: balance.total,
                   transactionsAsOf: linked.account.transactionsAsOf,
                   transferLegs: linked.account.transferLegs,
+                  transferLegsComplete: linked.account.transferLegsComplete,
               });
     const bankSays =
         linked?.account.balance != null && bankGap !== null
@@ -307,7 +420,7 @@ function DetailBody({
                                             currency={payment.currency}
                                             date={payment.outflow.date}
                                             from={paymentFrom.name}
-                                            onPress={() => paymentSheetRef.current?.present()}
+                                            onPress={openPayment}
                                         />
                                     </View>
                                 )}
@@ -373,11 +486,15 @@ function DetailBody({
                         ref={balanceSheetRef}
                     />
                     <CardPaymentSheet
-                        from={paymentFrom?.name ?? ""}
-                        onClose={() => paymentSheetRef.current?.dismiss()}
+                        busy={paymentBusy}
+                        changed={paymentChanged}
+                        from={paymentPick?.from ?? ""}
+                        onClose={closePayment}
+                        onConfirm={() => runPayment("confirm")}
+                        onDismiss={() => runPayment("dismiss")}
                         ref={paymentSheetRef}
-                        suggestion={payment}
-                        to={account.name}
+                        suggestion={paymentPick?.suggestion ?? null}
+                        to={paymentPick?.to ?? ""}
                     />
                 </>
             )}

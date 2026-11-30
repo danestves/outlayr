@@ -22,6 +22,7 @@ function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount 
         status: "active",
         transactionsAsOf: null,
         transferLegs: [],
+        transferLegsComplete: true,
         ...overrides,
     };
 }

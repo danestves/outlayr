@@ -133,6 +133,15 @@ const accounts = {
             fr: "Déplacez {amount} de {from} vers {to} le {date}.",
             pt: "Mova {amount} de {from} para {to} em {date}.",
         }),
+        "accounts.payment.changed": t({
+            en: "This payment changed. Check it again.",
+            de: "Diese Zahlung hat sich geändert. Prüfe sie noch einmal.",
+            es: "Este pago cambió. Revísalo de nuevo.",
+            "es-ES": "Este pago ha cambiado. Revísalo de nuevo.",
+            fr: "Ce paiement a changé. Vérifiez-le à nouveau.",
+            pt: "Este pagamento mudou. Confira de novo.",
+            "pt-PT": "Este pagamento mudou. Verifique novamente.",
+        }),
         "accounts.payment.dismiss": t({
             en: "Not a payment",
             de: "Keine Zahlung",

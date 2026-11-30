@@ -250,6 +250,7 @@ function BankSaysCell({ row }: { row: AccountRow }) {
         total: row.balance,
         transactionsAsOf: linked.account.transactionsAsOf,
         transferLegs: linked.account.transferLegs,
+        transferLegsComplete: linked.account.transferLegsComplete,
     });
     if (!gap) {
         return null;
