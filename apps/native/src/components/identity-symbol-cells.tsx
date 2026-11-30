@@ -8,16 +8,22 @@ import { glyphShade, TILE_WASH_OPACITY, withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
 export const SYMBOL_COLUMNS = 6;
+export const ICON_COLUMNS = 5;
 export const SYMBOL_GAP = 10;
 export const SYMBOL_MARGIN = 20;
+export const ICON_LABEL_HEIGHT = 14;
+const ICON_LABEL_GAP = 4;
+const ICON_LABEL_SIZE = 11;
 const SYMBOL_CELL_RADIUS = 10;
 const EMOJI_SIZE = 26;
 const GLYPH_SIZE = 20;
-const TRAILING_DIGITS = /\d+$/;
-const INNER_CAPITAL = /\B(?=[A-Z])/g;
 
 export function symbolCellSize(width: number): number {
     return Math.floor((width - SYMBOL_MARGIN * 2 - SYMBOL_GAP * (SYMBOL_COLUMNS - 1)) / SYMBOL_COLUMNS);
+}
+
+export function iconCellSize(width: number): number {
+    return Math.floor((width - SYMBOL_MARGIN * 2 - SYMBOL_GAP * (ICON_COLUMNS - 1)) / ICON_COLUMNS);
 }
 
 interface SymbolCellProps {
@@ -45,31 +51,48 @@ function useCellStyle(tint: string, selected: boolean, size: number) {
 
 export function SymbolIconCell({
     iconKey,
+    label,
     tint,
     selected,
     size,
     hitSlop,
     onPress,
-}: SymbolCellProps & { iconKey: string }) {
+}: SymbolCellProps & { iconKey: string; label: string }) {
     const colors = useColors();
     const { theme } = useTheme();
     const isDark = theme === "dark";
     return (
         <Pressable
-            accessibilityLabel={iconKey.replace(TRAILING_DIGITS, "").replaceAll(INNER_CAPITAL, " ")}
-            accessibilityLanguage="en"
+            accessibilityLabel={label}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             hitSlop={hitSlop}
             onPress={onPress}
-            style={useCellStyle(tint, selected, size)}
+            style={{ alignItems: "center" }}
         >
-            <CategoryIcon
-                color={selected ? glyphShade(tint, isDark) : colors.muted}
-                name={iconKey}
-                size={GLYPH_SIZE}
-                type="solid"
-            />
+            <View style={useCellStyle(tint, selected, size)}>
+                <CategoryIcon
+                    color={selected ? glyphShade(tint, isDark) : colors.muted}
+                    name={iconKey}
+                    size={GLYPH_SIZE}
+                    type="solid"
+                />
+            </View>
+            <Text
+                ellipsizeMode="tail"
+                numberOfLines={1}
+                style={{
+                    color: selected ? colors.foreground : colors.muted,
+                    fontSize: ICON_LABEL_SIZE,
+                    fontWeight: selected ? "600" : "400",
+                    lineHeight: ICON_LABEL_HEIGHT,
+                    marginTop: ICON_LABEL_GAP,
+                    textAlign: "center",
+                    width: size,
+                }}
+            >
+                {label}
+            </Text>
         </Pressable>
     );
 }
