@@ -73,7 +73,7 @@ describe("payoffLines", () => {
         expect(ahead.get("visa")?.behind).toBeNull();
     });
 
-    it("asks for the interest-aware payment from a rate, and the plain split without one", () => {
+    it("asks for the interest-aware payment from a rate, and the plain split rounded up without one", () => {
         // $4,800 left on 18 Oct with a plan to 1 Jun 2027: seven months at floor(days / 30.44).
         const visa = {
             ...plan,
@@ -88,7 +88,7 @@ describe("payoffLines", () => {
         const withRate = payoffLines([visa], [card], valuation, NOW, new Map(), interestRates).get("visa");
         expect(withRate?.pace?.perMonth).toBe(727.47);
         const plain = payoffLines([visa], [card], valuation, NOW).get("visa");
-        expect(plain?.pace?.perMonth).toBe(685.71);
+        expect(plain?.pace?.perMonth).toBe(685.72);
     });
 });
 

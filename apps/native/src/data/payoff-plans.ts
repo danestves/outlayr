@@ -242,7 +242,7 @@ export function payoffLines(
             fraction: valued ? progress.fraction : null,
             goalId: goal.id,
             pace: valued
-                ? pacedWithInterest(progress.pace, progress.remaining, interestRates.get(row.id) ?? 0, minorUnits)
+                ? payoffPace(progress.pace, progress.remaining, interestRates.get(row.id) ?? 0, minorUnits)
                 : null,
             reached: valued && progress.reached,
             targetDate: goal.targetDate,
@@ -252,14 +252,14 @@ export function payoffLines(
     return lines;
 }
 
-// One per-month figure: with interest it is the amount that clears the debt by the date.
-export function pacedWithInterest(
+// Rounded up, with or without a rate: a payment rounded down leaves the last cents owed past the date.
+export function payoffPace(
     pace: GoalProgress["pace"],
     remaining: number,
     rate: number,
     minorUnits: number
 ): GoalProgress["pace"] {
-    if (pace === null || rate <= 0 || pace.monthsLeft === 0) {
+    if (pace === null || pace.monthsLeft === 0) {
         return pace;
     }
     return { monthsLeft: pace.monthsLeft, perMonth: paymentToFinish(remaining, rate, pace.monthsLeft, minorUnits) };

@@ -14,7 +14,7 @@ import { revealEntering } from "@/components/sentence/sentence-motion";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
-import { pacedWithInterest } from "@/data/payoff-plans";
+import { payoffPace } from "@/data/payoff-plans";
 import { useNow } from "@/data/use-now";
 import { formatSentenceDate, formatTargetMonth } from "@/domain/dates";
 import { addLocalMonths, daysBetween, startOfLocalDay, tomorrowLocal } from "@/domain/local-day";
@@ -165,7 +165,9 @@ function GoalTargetBody({
         },
         minorUnits
     );
-    const pace = pacedWithInterest(progress.pace, progress.remaining, target.interestRate ?? 0, minorUnits);
+    const pace = payoff
+        ? payoffPace(progress.pace, progress.remaining, target.interestRate ?? 0, minorUnits)
+        : progress.pace;
 
     const demand = (() => {
         if (payoff) {
