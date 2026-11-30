@@ -24,6 +24,17 @@ vi.mock<typeof import("expo-secure-store")>(import("expo-secure-store"), async (
     setItemAsync: vi.fn<typeof import("expo-secure-store").setItemAsync>(),
 }));
 vi.mock("expo-sqlite", () => ({ deleteDatabaseAsync: vi.fn() }));
+vi.mock<typeof import("expo-file-system")>(import("expo-file-system"), async (importOriginal) => {
+    const missing = class {
+        exists = false;
+    };
+    return {
+        ...(await importOriginal()),
+        Directory: missing,
+        File: missing,
+        Paths: { document: {} },
+    } as typeof import("expo-file-system");
+});
 vi.mock<Partial<typeof import("./photo-storage")>>(import("./photo-storage"), () => ({ clearStoredPhotos: vi.fn() }));
 vi.mock<Partial<typeof import("./widget-bridge")>>(import("./widget-bridge"), () => ({
     INTENT_SNAPSHOT_KEY: "intentSnapshot",
@@ -40,6 +51,7 @@ import {
     setBadgeCountAsync,
 } from "expo-notifications";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import { deleteDatabaseAsync } from "expo-sqlite";
 
 import {
     beginDeviceReset,
@@ -222,5 +234,16 @@ test("clears notifications when the badge cannot be set because badges are off",
     vi.mocked(dismissAllNotificationsAsync).mockResolvedValue();
     vi.mocked(setBadgeCountAsync).mockResolvedValue(false);
 
-    await Effect.runPromise(createNativeDeviceDataStores({ closeDatabase: Effect.void }).notifications());
+    await Effect.runPromise(
+        createNativeDeviceDataStores({ closeDatabase: Effect.void }).notifications().pipe(Effect.provide(layer))
+    );
+});
+
+// A reinstall wipes the files but keeps the Keychain marker; failing here would stop every launch on the reset screen.
+test("clears sqlite when the database files are already gone", async () => {
+    await Effect.runPromise(
+        createNativeDeviceDataStores({ closeDatabase: Effect.void }).sqlite().pipe(Effect.provide(layer))
+    );
+
+    expect(deleteDatabaseAsync).not.toHaveBeenCalled();
 });

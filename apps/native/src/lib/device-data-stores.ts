@@ -90,7 +90,7 @@ export interface NativeDeviceDataStoreDependencies<E = never> {
 
 const failedStore = (store: DeviceStore) => (cause: unknown) => new DeviceStoreError({ cause, store });
 
-const clearSync = (store: DeviceStore, run: () => void) => Effect.try({ catch: failedStore(store), try: run });
+const clearSync = <A>(store: DeviceStore, run: () => A) => Effect.try({ catch: failedStore(store), try: run });
 
 const clearAsync = <A>(store: DeviceStore, run: () => Promise<A>) =>
     Effect.tryPromise({ catch: failedStore(store), try: run });
@@ -192,7 +192,10 @@ const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* cl
     yield* clearSync("sqlite", resetActiveProfile);
     yield* clearSync("sqlite", resetJoinedProfiles);
     for (const name of new Set([PERSONAL_DATABASE, ...names])) {
-        yield* clearAsync("sqlite", () => deleteDatabaseAsync(name));
+        // A reinstall keeps the Keychain marker but not the files, and deleting a missing database throws "not found".
+        if (yield* clearSync("sqlite", () => new File(sqliteDirectory, name).exists)) {
+            yield* clearAsync("sqlite", () => deleteDatabaseAsync(name));
+        }
         yield* clearSync("sqlite", () => {
             for (const file of [
                 new File(sqliteDirectory, `${name}-wal`),
