@@ -143,7 +143,7 @@ const seedFrom = (seed: Seed, draft: ScheduleDraft): Seed => ({
     amountUsd: draft.amount === seed.amount && draft.currency === seed.currency ? seed.amountUsd : null,
     categoryId: draft.categoryId,
     currency: draft.currency,
-    details: draft.details,
+    details: draft.details.trim() || null,
     income: draft.income,
     note: draft.note.trim(),
     recurringCoefficient: draft.every,
