@@ -80,6 +80,8 @@ export function StepAccount({
     return (
         <ScrollView
             keyboardShouldPersistTaps="handled"
+            // Android's edit form is a native sheet that claims every vertical drag unless the list opts in.
+            nestedScrollEnabled
             scrollEnabled={!largeText}
             showsVerticalScrollIndicator={false}
             style={largeText ? undefined : { maxHeight: MAX_LIST_HEIGHT }}
