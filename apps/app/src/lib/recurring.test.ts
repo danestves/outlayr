@@ -388,6 +388,7 @@ describe("recurring writes", () => {
             currency: "USD",
             // The form sends the picked day at the ledger's noon, not the charge's own time.
             date: Date.parse("2027-02-28T16:00:00Z"),
+            details: "",
             endDate: null,
             every: 1,
             income: false,
@@ -400,6 +401,33 @@ describe("recurring writes", () => {
             Date.parse("2027-03-01T15:00:00Z")
         );
         expect(modelOf(edited).schedules.map((schedule) => schedule.next?.day)).toEqual(["2027-03-31"]);
+    });
+
+    it("gives the next charge an edited note and leaves the logged one's note alone", () => {
+        const ledger = ledgerWith([doc("tmo", "2026-10-25T18:00:00Z", { ...monthly, details: "Family plan" })]);
+        const [tmo] = modelOf(ledger).schedules;
+        if (!tmo?.next) {
+            throw new Error("expected a next charge");
+        }
+        const draft = {
+            accountId: "chase",
+            amount: 65,
+            categoryId: "subs",
+            currency: "USD",
+            date: tmo.next.at,
+            details: "Two lines now",
+            endDate: null,
+            every: 1,
+            income: false,
+            note: "T-Mobile",
+            type: RECURRING_TYPE.monthly,
+        };
+        const edited = applied(ledger, editedSchedule(ledger, tmo, draft, NOW).rows);
+        expect(edited.books.transactions.map((row) => [row.localId === "tmo", row.details])).toEqual([
+            [true, "Family plan"],
+            [false, "Two lines now"],
+        ]);
+        expect(modelOf(edited).schedules.map((schedule) => schedule.seed.details)).toEqual(["Two lines now"]);
     });
 
     it("undoes one pause without dropping a pause made after it", () => {

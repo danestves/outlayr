@@ -20,6 +20,7 @@ export interface ScheduleDraft {
     currency: string;
     /** The first charge for a new chain, the next one for an edit. */
     date: number;
+    details: string;
     endDate: number | null;
     every: number;
     income: boolean;
@@ -38,13 +39,13 @@ export function draftProblems(draft: ScheduleDraft): DraftProblem[] {
     ].filter((problem) => problem !== null);
 }
 
-const entryDraftOf = (draft: ScheduleDraft, details: string): EntryDraft => ({
+const entryDraftOf = (draft: ScheduleDraft): EntryDraft => ({
     accountId: draft.accountId,
     amount: draft.amount,
     categoryId: draft.categoryId,
     currency: draft.currency,
     date: draft.date,
-    details,
+    details: draft.details,
     fee: null,
     feeNote: "",
     income: draft.income,
@@ -128,7 +129,7 @@ const afterCharge = (ledger: Ledger, schedule: Schedule, charge: Charge): Charge
 };
 
 export const createdSchedule = (ledger: Ledger, draft: ScheduleDraft, at: number) =>
-    createdEntry(ledger, crypto.randomUUID(), entryDraftOf(draft, ""), at);
+    createdEntry(ledger, crypto.randomUUID(), entryDraftOf(draft), at);
 
 export interface Outcome {
     book?: (book: RecurringBook) => RecurringBook;
@@ -142,6 +143,7 @@ const seedFrom = (seed: Seed, draft: ScheduleDraft): Seed => ({
     amountUsd: draft.amount === seed.amount && draft.currency === seed.currency ? seed.amountUsd : null,
     categoryId: draft.categoryId,
     currency: draft.currency,
+    details: draft.details.trim() || null,
     income: draft.income,
     note: draft.note.trim(),
     recurringCoefficient: draft.every,
@@ -158,7 +160,6 @@ const keepsAnchor = (ledger: Ledger, schedule: Schedule, draft: ScheduleDraft) =
 /** A pending charge is edited in place; a logged one keeps its amount and the chain restarts at the next charge. */
 export function editedSchedule(ledger: Ledger, schedule: Schedule, draft: ScheduleDraft, at: number): Outcome {
     const { carrier, pause } = schedule;
-    const details = carrier?.details ?? schedule.seed.details ?? "";
     if (pause) {
         return {
             book: (book) => ({
@@ -167,13 +168,11 @@ export function editedSchedule(ledger: Ledger, schedule: Schedule, draft: Schedu
                     each.fromId === pause.fromId ? { ...each, seed: seedFrom(each.seed, draft) } : each
                 ),
             }),
-            rows: carrier
-                ? editedEntry(ledger, carrier, entryDraftOf({ ...draft, date: carrier.date }, details), at)
-                : [],
+            rows: carrier ? editedEntry(ledger, carrier, entryDraftOf({ ...draft, date: carrier.date }), at) : [],
         };
     }
     if (carrier && carrier.date > ledger.now) {
-        return { rows: editedEntry(ledger, carrier, entryDraftOf(draft, details), at) };
+        return { rows: editedEntry(ledger, carrier, entryDraftOf(draft), at) };
     }
     return {
         rows: [
@@ -182,7 +181,7 @@ export function editedSchedule(ledger: Ledger, schedule: Schedule, draft: Schedu
                 ledger,
                 crypto.randomUUID(),
                 {
-                    ...entryDraftOf(draft, details),
+                    ...entryDraftOf(draft),
                     recurringAnchorDay: keepsAnchor(ledger, schedule, draft) ? schedule.chain.anchor : undefined,
                 },
                 at
