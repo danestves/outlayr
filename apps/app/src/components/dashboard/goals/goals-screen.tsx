@@ -454,6 +454,9 @@ function GoalsTable({
             {active.length === 0 ? null : (
                 <Frame.Footer className="flex flex-wrap items-center gap-2">
                     <span className="text-muted-foreground text-app-label">{copy.sections.active}</span>
+                    {active.some((view) => !view.comparable) ? (
+                        <span className="text-muted-foreground text-app-caption">{copy.kpi.noRate}</span>
+                    ) : null}
                     <span className="ms-auto flex items-center gap-4">
                         <span className="dash-figure text-app-label font-medium">
                             {saved === null ? "–" : format(saved, ledger.currency)}

@@ -348,16 +348,18 @@ function SummaryBody({
                 </span>
             </p>
             <Section title={copy.panel.capacity}>
-                <div className="bg-app-fill flex h-2.5 overflow-hidden rounded-full">
-                    {segments.map((segment) => (
-                        <i
-                            className="block h-full flex-none"
-                            key={segment.id}
-                            style={{ background: segment.color, width: `${segment.width}%` }}
-                        />
-                    ))}
-                    {free > 0 && !summary.partial ? <i className="block h-full flex-1" /> : null}
-                </div>
+                {summary.partial ? null : (
+                    <div className="bg-app-fill flex h-2.5 overflow-hidden rounded-full">
+                        {segments.map((segment) => (
+                            <i
+                                className="block h-full flex-none"
+                                key={segment.id}
+                                style={{ background: segment.color, width: `${segment.width}%` }}
+                            />
+                        ))}
+                        {free > 0 ? <i className="block h-full flex-1" /> : null}
+                    </div>
+                )}
                 <div className="text-muted-foreground text-app-caption mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                     <span>
                         {copy.panel.needed}{" "}
