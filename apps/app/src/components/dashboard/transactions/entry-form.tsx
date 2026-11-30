@@ -244,7 +244,9 @@ function SearchPick({
                                     {option.icon}
                                     <span className="min-w-0 truncate">{option.label}</span>
                                     {searching && option.parent ? (
-                                        <span className="text-muted-foreground min-w-0 truncate">{option.parent}</span>
+                                        <span className="text-muted-foreground max-w-[45%] shrink-0 truncate">
+                                            {option.parent}
+                                        </span>
                                     ) : null}
                                     <Combobox.ItemIndicator className="text-app-tint ms-auto flex shrink-0">
                                         <HugeiconsIcon icon={Tick02Icon} size={16} />

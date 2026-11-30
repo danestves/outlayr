@@ -171,7 +171,9 @@ export function CategoryPicker({ children, row, writes }: { children: ReactNode;
                                 {option.icon}
                                 <span className="min-w-0 truncate">{option.label}</span>
                                 {option.parent && query !== "" ? (
-                                    <Menu.Description>{option.parent}</Menu.Description>
+                                    <Menu.Description className="max-w-[45%] shrink-0">
+                                        {option.parent}
+                                    </Menu.Description>
                                 ) : null}
                             </Menu.Item>
                         ))}
