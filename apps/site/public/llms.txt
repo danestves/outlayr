@@ -203,7 +203,7 @@ One question per page, answered in the first sentence, with steps on iPhone and 
 - [Help](https://tryoutlayr.com/help): every help article
 - [How does Apple Pay logging work?](https://tryoutlayr.com/help/how-does-apple-pay-logging-work): the Shortcuts automation on iPhone, Google Wallet and bank notifications on Android, and the free plan's 30 entries a month, shared with voice entries and receipt scans
 - [Can I track expenses in several currencies?](https://tryoutlayr.com/help/can-i-track-expenses-in-several-currencies): yes, 165 currencies, a currency per account, and totals at each purchase day's rate
-- [Does Outlayr link my bank?](https://tryoutlayr.com/help/does-outlayr-link-my-bank): only if you choose to, with Pro + Banking, for banks in the US and Canada; how to log without a bank connection and import a CSV or, with Pro, a bank statement PDF
+- [Does Outlayr link my bank?](https://tryoutlayr.com/help/does-outlayr-link-my-bank): only if you choose to, on a plan with linked banks (Pro + Banking, or the bank sync add-on for lifetime Pro), for banks in the US and Canada; how to log without a bank connection and import a CSV or, with Pro, a bank statement PDF
 - [How do I add an expense by voice?](https://tryoutlayr.com/help/how-do-i-add-an-expense-by-voice): Speak an entry, languages, and the free plan's 30 entries a month, shared with bank alerts and receipt scans
 - [How do I scan a receipt?](https://tryoutlayr.com/help/how-do-i-scan-a-receipt): Scan a receipt, what it reads, and the entry limits
 - [How do subscription reminders work?](https://tryoutlayr.com/help/how-do-subscription-reminders-work): a reminder on the day or up to a week before, and charges that log themselves

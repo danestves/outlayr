@@ -23,7 +23,7 @@ STRIPE_SECRET_KEY=... REVENUECAT_V2_SECRET_KEY=... REVENUECAT_PROJECT_ID=proj479
   node scripts/stripe-catalog.ts
 ```
 
-It is idempotent. A live key (`sk_live_` or a restricted `rk_live_`) also needs `--live`. The Stripe key needs write on Products and Prices. The RevenueCat key needs write on Products and Entitlements, and both entitlements must exist first.
+It is idempotent. A live key (`sk_live_` or a restricted `rk_live_`) also needs `--live`. The Stripe key needs write on Products, Prices and Customer portal. The RevenueCat key needs write on Products and Entitlements, and both entitlements must exist first.
 
 Each row is the App Store price and currency for that country; countries with no App Store storefront keep their Google Play price. US Stripe accounts cannot charge GHS, IQD or JOD, which suits Ghana, Iraq and Jordan: the App Store sells there in USD. Adaptive Pricing does not cover them, so they see USD with no Stripe conversion fee, though their card issuer may charge its own. Managed Payments takes no tax liability for Iraq or Jordan, so any indirect tax there stays with us. It also refuses buyers in its restricted countries, Russia and China among them.
 

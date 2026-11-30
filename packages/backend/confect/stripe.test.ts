@@ -29,36 +29,40 @@ describe(checkoutForm, () => {
 });
 
 const keyOf = (country: string, offer: OfferId) => webPriceKey(offerPrice(country, offer, "web"));
+const currencyOf = (country: string, offer: OfferId) => offerPrice(country, offer, "web").currency;
 
 describe(upgradeOffer, () => {
     it("moves Pro to Pro + Banking in the same period and currency", () => {
-        expect(upgradeOffer("CA", keyOf("CA", "pro_annual"))).toMatchObject({
+        expect(upgradeOffer("CA", keyOf("CA", "pro_annual"), currencyOf("CA", "pro_annual"))).toMatchObject({
             currency: "CAD",
             offer: "pro_banking_annual",
         });
-        expect(upgradeOffer("MX", keyOf("MX", "pro_monthly"))).toStrictEqual(
+        expect(upgradeOffer("MX", keyOf("MX", "pro_monthly"), currencyOf("MX", "pro_monthly"))).toStrictEqual(
             offerPrice("MX", "pro_banking_monthly", "web")
         );
     });
 
     it("keeps the price of the market the buyer pays in while they browse from another", () => {
-        expect(upgradeOffer("US", keyOf("MX", "pro_annual"))).toStrictEqual(
+        expect(upgradeOffer("US", keyOf("MX", "pro_annual"), currencyOf("MX", "pro_annual"))).toStrictEqual(
             offerPrice("MX", "pro_banking_annual", "web")
         );
-        expect(upgradeOffer("US", keyOf("AR", "pro_monthly"))).toStrictEqual(
+        expect(upgradeOffer("US", keyOf("AR", "pro_monthly"), currencyOf("AR", "pro_monthly"))).toStrictEqual(
             offerPrice("AR", "pro_banking_monthly", "web")
         );
-        expect(upgradeOffer("AR", keyOf("US", "pro_monthly"))).toStrictEqual(
+        expect(upgradeOffer("AR", keyOf("US", "pro_monthly"), currencyOf("US", "pro_monthly"))).toStrictEqual(
             offerPrice("US", "pro_banking_monthly", "web")
         );
     });
 
     it("never swaps a bank sync add-on or a plan that already has banks for a pricier one", () => {
-        expect(upgradeOffer("US", keyOf("US", "banking_monthly"))).toBeNull();
-        expect(upgradeOffer("US", "pro_monthly_usd_499")).toBeNull();
+        expect(upgradeOffer("US", keyOf("US", "banking_monthly"), currencyOf("US", "banking_monthly"))).toBeNull();
+        expect(upgradeOffer("US", "pro_monthly_usd_499", "usd")).toBeNull();
     });
 
-    it("refuses a Pro price the catalog never sold", () => {
-        expect(upgradeOffer("US", "v2_pro_monthly_usd_1")).toBeNull();
+    it("still upgrades a retired Pro price in the visitor's currency, and refuses any other currency", () => {
+        expect(upgradeOffer("US", "v2_pro_monthly_usd_459", "usd")).toStrictEqual(
+            offerPrice("US", "pro_banking_monthly", "web")
+        );
+        expect(upgradeOffer("CA", "v2_pro_monthly_eur_459", "eur")).toBeNull();
     });
 });

@@ -176,7 +176,7 @@ const Subscription = Schema.Struct({
     items: List(
         Schema.Struct({
             id: Schema.String,
-            price: Schema.Struct({ lookup_key: Schema.NullOr(Schema.String) }),
+            price: Schema.Struct({ currency: Schema.String, lookup_key: Schema.NullOr(Schema.String) }),
         })
     ),
 });
@@ -188,18 +188,25 @@ const UPGRADE = {
 
 /**
  * Only Pro without banks moves up, priced for the market whose Pro price the buyer pays, so browsing from
- * another country never changes it. Markets sharing that Pro price prefer the visitor's, then the US.
+ * another country never changes it. Markets sharing that Pro price prefer the visitor's, then the US. A
+ * retired Pro price names no market, so it takes the visitor's or the US price when the currency matches.
  */
-export function upgradeOffer(country: string | null, lookupKey: string | null): OfferPrice | null {
+export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
     const plan = planOfPriceKey(lookupKey);
     if (plan?.tier !== "pro" || plan.period === "lifetime") {
         return null;
     }
     const { from, to } = UPGRADE[plan.period];
-    const market = [country, null, ...CATALOG_COUNTRIES].find(
-        (candidate) => webPriceKey(offerPrice(candidate, from, "web")) === lookupKey
-    );
-    return market === undefined ? null : offerPrice(market, to, "web");
+    // A null market is the US, so collect matches instead of letting find's undefined and null blur.
+    const markets = [
+        ...[country, null, ...CATALOG_COUNTRIES].filter(
+            (candidate) => webPriceKey(offerPrice(candidate, from, "web")) === lookupKey
+        ),
+        ...[country, null].filter(
+            (candidate) => offerPrice(candidate, to, "web").currency.toLowerCase() === currency.toLowerCase()
+        ),
+    ];
+    return markets.map((market) => offerPrice(market, to, "web"))[0] ?? null;
 }
 
 const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
@@ -213,7 +220,10 @@ const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
     for (const subscription of data) {
         // Stripe's confirm flow updates exactly one item.
         const [item, ...rest] = subscription.items.data;
-        const offer = item === undefined || rest.length > 0 ? null : upgradeOffer(country, item.price.lookup_key);
+        const offer =
+            item === undefined || rest.length > 0
+                ? null
+                : upgradeOffer(country, item.price.lookup_key, item.price.currency);
         const priceId = offer === null ? null : yield* priceIdForKey(webPriceKey(offer));
         if (item !== undefined && offer !== null && priceId !== null) {
             return { itemId: item.id, priceId, subscriptionId: subscription.id, tier: portalTier(offer) };

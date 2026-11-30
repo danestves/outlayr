@@ -27,6 +27,9 @@ export const WEBHOOKS_EFFECTIVE_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 // Bank linking ships as an optional feature, so it goes live on deploy and is listed in the next monthly email.
 export const END_OF_NOVEMBER_NOTICE_AT_MS = Date.UTC(2026, 10, 30);
 
+// Bank plans sold in more countries are a new optional purchase: live on deploy, listed in the next monthly email.
+export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
+
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const VOICE_KEYTERMS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
@@ -1674,6 +1677,43 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         document: "terms",
         effectiveAtMs: END_OF_NOVEMBER_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 1),
+    },
+    {
+        changes: {
+            en: [
+                {
+                    detail: "Linked banks still work with banks in the US and Canada.",
+                    label: "Pro + Banking and the bank sync add-on are sold in every country.",
+                },
+            ],
+            de: [
+                {
+                    detail: "Verknüpfte Banken funktionieren weiterhin mit Banken in den USA und Kanada.",
+                    label: "Pro + Banking und der Bank-Sync-Zusatz sind in allen Ländern erhältlich.",
+                },
+            ],
+            es: [
+                {
+                    detail: "Los bancos vinculados siguen funcionando con bancos de Estados Unidos y Canadá.",
+                    label: "Pro + Banking y el complemento de sincronización bancaria se venden en todos los países.",
+                },
+            ],
+            fr: [
+                {
+                    detail: "Les banques liées fonctionnent toujours avec les banques des États-Unis et du Canada.",
+                    label: "Pro + Banking et le module complémentaire de synchronisation bancaire sont vendus dans tous les pays.",
+                },
+            ],
+            pt: [
+                {
+                    detail: "Os bancos vinculados continuam funcionando com bancos dos Estados Unidos e do Canadá.",
+                    label: "O Pro + Banking e o complemento de sincronização bancária são vendidos em todos os países.",
+                },
+            ],
+        },
+        document: "terms",
+        effectiveAtMs: GLOBAL_BANK_PLANS_AT_MS,
+        postedAtMs: Date.UTC(2026, 11, 2),
     },
 ];
 
