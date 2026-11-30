@@ -75,7 +75,7 @@ describe("the Pro email", () => {
             entitlementId: "pro",
             expiresAtMs: Date.UTC(2027, 9, 30),
             isSandbox: false,
-            productId: "outlayr_pro:yearly",
+            productId: "pro:annual",
             sourceEventType: "INITIAL_PURCHASE",
             store: "PLAY_STORE",
         };

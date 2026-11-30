@@ -3,7 +3,7 @@ import type { OfferId } from "@outlayr/money/pro-catalog";
 import type { PurchasesPackage } from "react-native-purchases";
 import { describe, expect, it } from "vite-plus/test";
 
-import { heldPlan, readPlans } from "./pro-plans";
+import { forStorefront, heldPlan, readPlans } from "./pro-plans";
 
 function offer(productId: string, price: number, packageType = "CUSTOM"): PurchasesPackage {
     // SAFETY: `readPlans` reads only the product fields set here.
@@ -72,5 +72,21 @@ describe("heldPlan", () => {
 
         expect(heldPlan(plans, OFFERS.pro_banking_monthly.storeProduct)?.tier).toBe("pro_banking");
         expect(heldPlan(plans, OFFERS.pro_lifetime.storeProduct)).toBeNull();
+    });
+});
+
+describe("forStorefront", () => {
+    const offering = [ios("pro_monthly", 4.99), ios("pro_banking_monthly", 9.99), ios("banking_monthly", 2.99)];
+    const sold = (countryCode: string | null) =>
+        forStorefront(offering, countryCode).map((pack) => pack.product.identifier);
+
+    it("offers linked banks in a US or Canadian storefront, in either code length", () => {
+        expect(sold("USA")).toHaveLength(3);
+        expect(sold("CA")).toHaveLength(3);
+    });
+
+    it("sells only Pro where no bank provider links accounts, or the storefront is unknown", () => {
+        expect(sold("MEX")).toStrictEqual([OFFERS.pro_monthly.storeProduct]);
+        expect(sold(null)).toStrictEqual([OFFERS.pro_monthly.storeProduct]);
     });
 });

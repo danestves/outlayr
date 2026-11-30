@@ -59,13 +59,13 @@ export const OFFERS = {
     },
     pro_banking_annual: {
         period: "annual",
-        playProduct: "outlayr_pro:yearly",
+        playProduct: "pro:annual",
         storeProduct: `${APP}.pro.annual`,
         tier: "pro_banking",
     },
     pro_banking_monthly: {
         period: "monthly",
-        playProduct: "outlayr_pro:monthly",
+        playProduct: "pro:monthly",
         storeProduct: `${APP}.pro.monthly`,
         tier: "pro_banking",
     },
@@ -98,6 +98,8 @@ export const stripeProductId = (offer: OfferId) => `${STRIPE_PRODUCT_PREFIX}v2_$
 const RETIRED_STORE_PRODUCTS = {
     [`${APP}.pro.annual.offer`]: { period: "annual", tier: "pro_banking" },
     [`${APP}.pro.lifetime`]: { period: "lifetime", tier: "pro_banking" },
+    "pro:annual-offer": { period: "annual", tier: "pro_banking" },
+    pro_lifetime: { period: "lifetime", tier: "pro_banking" },
 } satisfies Record<string, HeldPlan>;
 
 const BY_PRODUCT = new Map<string, HeldPlan>([
@@ -123,6 +125,12 @@ export function planOfProduct(productId: string | null): HeldPlan | null {
 
 export const grantsBanking = (plan: HeldPlan | null) =>
     plan !== null && TIER_GRANTS[plan.tier].some((entitlement) => entitlement === "banking");
+
+// Older RevenueCat SDKs report the old Play Pro by its bare subscription id, monthly and yearly alike.
+const BARE_PLAY_PRO = "pro";
+
+export const productGrantsBanking = (productId: string | null) =>
+    productId === BARE_PLAY_PRO || grantsBanking(planOfProduct(productId));
 
 type ProRow = readonly [currency: string, monthly: number, annual: number, lifetime: number];
 type BankingRow = readonly [
