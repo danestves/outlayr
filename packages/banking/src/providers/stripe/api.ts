@@ -50,6 +50,10 @@ export const StripeTransaction = Schema.Struct({
     description: Schema.String,
     id: Schema.String,
     status: Schema.Literals(["pending", "posted", "void"]),
+    status_transitions: Schema.Struct({
+        posted_at: Schema.NullOr(Schema.Int),
+        void_at: Schema.NullOr(Schema.Int),
+    }),
     transacted_at: Schema.Int,
 });
 export type StripeTransaction = typeof StripeTransaction.Type;

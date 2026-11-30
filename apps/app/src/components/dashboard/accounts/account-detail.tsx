@@ -25,6 +25,8 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistoryIcon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { entryLook } from "@outlayr/money/ledger-log";
+import { isoDay } from "@outlayr/money/ledger-zone";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -43,14 +45,19 @@ import { takesPayoffPlan } from "@/components/dashboard/debts/model";
 import { Empty } from "@/components/dashboard/home/empty";
 import { timeOfDay, titled, useDateFormat, useMonthYear, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { EntrySheet, editableDoc } from "@/components/dashboard/transactions/entry-sheet";
 import type { EntryStart } from "@/components/dashboard/transactions/entry-sheet";
 import { rowOf } from "@/components/dashboard/transactions/model";
 import { deleteToasts, useDeleteEntries } from "@/components/dashboard/transactions/use-delete";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
+import { bankOverviewQuery } from "@/lib/account-state";
+import { checkedAccount } from "@/lib/account-writes";
+import { bankBalanceGap, linkedBankForAccount } from "@/lib/bank-balance";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { addDays } from "@/lib/ledger";
+import { useSyncedThrough } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
@@ -76,6 +83,7 @@ import {
     plansOn,
     accountRows,
     accountSeries,
+    balanceRows,
     checkedAge,
     flowsOf,
     inMain,
@@ -217,6 +225,91 @@ const note = (children: ReactNode, tone = "text-muted-foreground") => (
     <span className={`${tone} text-app-label min-w-0 truncate`}>{children}</span>
 );
 
+function BankSaysCell({ row }: { row: AccountRow }) {
+    const { ledger } = useDashboard();
+    const { detail, flows } = useIntlayer("dashboard-accounts");
+    const { data } = useQuery(bankOverviewQuery);
+    const { money, clockTime } = useDisplayFormat();
+    const committer = useLedgerCommitter();
+    const date = useDateFormat();
+    const [busy, setBusy] = useState(false);
+    const syncedThrough = useSyncedThrough();
+    const linked = data ? linkedBankForAccount(data.accounts, row.id) : null;
+    const balance = linked?.account.balance ?? null;
+    if (!linked || !balance) {
+        return null;
+    }
+    const gap = bankBalanceGap({
+        bank: balance,
+        currency: row.currency,
+        filedSeq: linked.account.filedSeq,
+        linkedCount: linked.count,
+        pendingIds: linked.account.pendingIds,
+        rows: balanceRows(ledger, row.id),
+        syncedThrough,
+        total: row.balance,
+        transactionsAsOf: linked.account.transactionsAsOf,
+    });
+    if (!gap) {
+        return null;
+    }
+    const owed = row.kind !== "asset";
+    const offset = ledger.offsetAt(balance.asOf);
+    const day = isoDay(balance.asOf, offset);
+    const when = day === ledger.today ? clockTime(timeOfDay(balance.asOf, offset)) : date.day(day);
+    const figure = money(gap.bankAmount, row.currency);
+    const difference = money(Math.abs(gap.difference), row.currency);
+    const more = owed ? gap.difference < 0 : gap.difference > 0;
+    const lineCopy = more
+        ? { owed: detail.bankMoreOwed, plain: detail.bankMore }
+        : { owed: detail.bankLessOwed, plain: detail.bankLess };
+    const match = () => {
+        if (busy) {
+            return;
+        }
+        const account = ledger.books.accounts.find((each) => each.localId === row.id);
+        if (!account) {
+            return;
+        }
+        // oxlint-disable-next-line react/purity -- runs on a click, not during render.
+        const at = Date.now();
+        setBusy(true);
+        const commit = committer.commitWithUndo(
+            checkedAccount(
+                committer.current().books,
+                account,
+                {
+                    amount: gap.difference,
+                    id: crypto.randomUUID(),
+                    note: detail.matchedBank({ bank: linked.account.institution }).value,
+                },
+                at,
+                balance.asOf
+            ),
+            {
+                failed: flows.checkFailed({ name: row.name }).value,
+                text: flows.checkedAdjusted({ amount: difference, name: row.name }).value,
+            }
+        );
+        void commit.settled.then(() => setBusy(false));
+    };
+    return (
+        <KpiCell
+            color="var(--color-app-warn)"
+            icon={BankIcon}
+            label={detail.bankSays({ bank: linked.account.institution, when })}
+            value={figure}
+        >
+            <span className="text-app-label text-muted-foreground min-w-0 truncate">
+                {(owed ? lineCopy.owed : lineCopy.plain)({ amount: difference })}
+            </span>
+            <Button className="shrink-0" disabled={busy} onClick={match} size="sm" variant="outline">
+                {detail.match}
+            </Button>
+        </KpiCell>
+    );
+}
+
 function BankKpis({ row }: { row: AccountRow }) {
     const { ledger } = useDashboard();
     const { columns, detail } = useIntlayer("dashboard-accounts");
@@ -273,6 +366,7 @@ function BankKpis({ row }: { row: AccountRow }) {
                     })
                 )}
             </KpiCell>
+            <BankSaysCell row={row} />
             {rate ? (
                 <KpiCell
                     color={IN_MAIN}
@@ -340,6 +434,7 @@ function CardKpis({ row }: { row: AccountRow }) {
             >
                 {note(detail.owedLine)}
             </KpiCell>
+            <BankSaysCell row={row} />
             <KpiCell
                 color={overdue ? SPEND : "var(--color-app-warn)"}
                 icon={overdue ? AlertCircleIcon : Note01Icon}

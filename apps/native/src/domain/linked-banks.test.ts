@@ -7,6 +7,7 @@ function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount 
     return {
         balance: null,
         balances: false,
+        filedSeq: null,
         id: "bank-1" as LinkedBankAccount["id"],
         filesInto: null,
         institution: "Chase",
@@ -14,9 +15,11 @@ function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount 
         last4: "4417",
         linkedAt: 1,
         name: "Checking",
+        pendingIds: [],
         provider: "stripe",
         pulledAt: null,
         status: "active",
+        transactionsAsOf: null,
         ...overrides,
     };
 }

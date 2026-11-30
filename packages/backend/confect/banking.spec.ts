@@ -17,6 +17,8 @@ export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
 export const BankAccountView = Schema.Struct({
     balance: Schema.NullOr(BankBalance),
     balances: Schema.Boolean,
+    // The highest sync seq a pull wrote into the ledger for this bank account; null when none has filed yet.
+    filedSeq: Schema.NullOr(Schema.Number),
     filesInto: Schema.NullOr(Schema.String),
     id: Id("bankAccounts"),
     institution: Schema.String,
@@ -24,9 +26,13 @@ export const BankAccountView = Schema.Struct({
     last4: Schema.NullOr(Schema.String),
     linkedAt: Schema.Number,
     name: Schema.String,
+    // LocalIds of this bank account's entries still pending at the bank: its posted figure leaves them out.
+    pendingIds: Schema.Array(Schema.String),
     provider: BankingProviderName,
     pulledAt: Schema.NullOr(Schema.Number),
     status: BankAccountStatus,
+    // When the provider last refreshed the history a pull listed, which may trail the balance snapshot.
+    transactionsAsOf: Schema.NullOr(Schema.Number),
 });
 
 export const BankOverview = Schema.Struct({

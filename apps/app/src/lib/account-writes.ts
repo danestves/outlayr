@@ -187,7 +187,8 @@ export function checkedAccount(
     books: Pick<LedgerBooks, "exchangeRates">,
     account: Account,
     adjustment: { amount: number; id: string; note: string } | null,
-    at: number
+    at: number,
+    adjustmentAt = at
 ): CommitRow[] {
     const stamp = nextRow("accounts", account, { checkedAt: at }, at);
     if (adjustment === null || adjustment.amount === 0) {
@@ -200,8 +201,9 @@ export function checkedAccount(
                 accountId: account.localId,
                 adjustment: true,
                 amount: adjustment.amount,
-                amountUsd: frozenUsd(books, adjustment.amount, account.currency, at),
-                date: at,
+                amountUsd: frozenUsd(books, adjustment.amount, account.currency, adjustmentAt),
+                // A bank match belongs to the snapshot it explains, or the comparison counts it as a later row.
+                date: adjustmentAt,
                 note: adjustment.note,
             },
             localId: adjustment.id,

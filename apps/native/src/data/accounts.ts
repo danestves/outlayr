@@ -1,5 +1,5 @@
-import { accountBalance } from "@outlayr/money/account-balance";
-import type { AccountBalance } from "@outlayr/money/account-balance";
+import { accountBalance, accountRowValues } from "@outlayr/money/account-balance";
+import type { AccountBalance, BalanceRowInput } from "@outlayr/money/account-balance";
 import { isPerson } from "@outlayr/money/account-kind";
 import { accountsOverview, balanceIn } from "@outlayr/money/account-overview";
 import type { AccountCellRow, DisplayedBalance, AccountsOverview } from "@outlayr/money/account-overview";
@@ -19,19 +19,27 @@ import type { NetWorthSeriesPoint } from "@/domain/net-worth-series";
 
 import type { Account } from "./accounts-core";
 import { useGlobalCurrency, useMeta } from "./app-meta";
-import { settledAccountCellQuery, settledAccountsCellQuery, toCurrencyCell } from "./cell-query";
+import {
+    settledAccountCellQuery,
+    settledAccountRowQuery,
+    settledAccountsCellQuery,
+    toCurrencyCell,
+} from "./cell-query";
 import type { CellRow } from "./cell-query";
 import { useLiveQuery } from "./live-query";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
 import { accountTransactionsQuery } from "./transactions-core";
 import {
+    settledOutsideMoveRowQuery,
     settledOutsideMoveQuery,
     settledOutsideMovesQuery,
     settledOutsidePaymentQuery,
+    settledOutsidePaymentRowQuery,
     settledOutsidePaymentsQuery,
     settledTransferInboundQuery,
     settledTransferOutboundQuery,
+    settledTransferRowQuery,
     settledTransfersQuery,
     toTransferCell,
 } from "./transfer-cells";
@@ -115,6 +123,117 @@ export function useSettledAccountCells(db: Database, accountId: string, nowMs: n
     return plottedCells(rows, outbound, inbound, [...outside, ...moves]);
 }
 
+interface SettledBalanceRow extends BalanceRowInput {
+    date: number;
+    foreign: boolean;
+    localId: string;
+}
+
+/** The same rows `useSettledAccountCells` sums, one by one, so a comparison can place each on its own date. */
+function useSettledAccountRows(
+    db: Database,
+    account: Pick<Account, "currency" | "id">,
+    nowMs: number
+): SettledBalanceRow[] {
+    const settledAt = new Date(nowMs);
+    const pending = usePendingDeletes();
+    const entries = useLiveQuery(
+        transactions,
+        () => settledAccountRowQuery(db, account.id, settledAt, pending),
+        [account.id, settledAt, pending],
+        nowMs
+    );
+    const transferRows = useLiveQuery(
+        transfers,
+        () => settledTransferRowQuery(db, account.id, settledAt, pending),
+        [account.id, settledAt, pending],
+        nowMs
+    );
+    const outsideRows = useLiveQuery(
+        outsidePayments,
+        () => settledOutsidePaymentRowQuery(db, account.id, settledAt, pending),
+        [account.id, settledAt, pending],
+        nowMs
+    );
+    const moveRows = useLiveQuery(
+        outsideMoves,
+        () => settledOutsideMoveRowQuery(db, account.id, settledAt, pending),
+        [account.id, settledAt, pending],
+        nowMs
+    );
+    const rows: SettledBalanceRow[] = entries.map((row) => ({
+        amount: row.amount,
+        amountUsd: row.amountUsd,
+        currency: row.currency,
+        date: row.date.getTime(),
+        dateKey: utcDateString(row.date.getTime()),
+        foreign: row.currency !== account.currency,
+        income: row.income,
+        localId: row.id,
+    }));
+    for (const row of transferRows) {
+        const date = row.date.getTime();
+        if (row.fromAccountId === account.id) {
+            rows.push({
+                amount: row.fromAmount,
+                amountUsd: row.fromAmountUsd,
+                currency: row.fromCurrency,
+                date,
+                dateKey: utcDateString(date),
+                foreign: row.fromCurrency !== account.currency,
+                income: false,
+                localId: row.id,
+            });
+        }
+        if (row.toAccountId === account.id) {
+            rows.push({
+                amount: row.toAmount,
+                amountUsd: row.toAmountUsd,
+                currency: row.toCurrency,
+                date,
+                dateKey: utcDateString(date),
+                foreign: row.toCurrency !== account.currency,
+                income: true,
+                localId: row.id,
+            });
+        }
+    }
+    for (const row of outsideRows) {
+        const date = row.date.getTime();
+        rows.push({
+            amount: row.amount,
+            amountUsd: row.amountUsd,
+            currency: account.currency,
+            date,
+            dateKey: utcDateString(date),
+            foreign: false,
+            income: true,
+            localId: row.id,
+        });
+    }
+    for (const row of moveRows) {
+        const date = row.date.getTime();
+        rows.push({
+            amount: row.amount,
+            amountUsd: row.amountUsd,
+            currency: account.currency,
+            date,
+            dateKey: utcDateString(date),
+            foreign: false,
+            income: true,
+            localId: row.id,
+        });
+    }
+    return rows;
+}
+
+export interface AccountBalanceValueRow {
+    date: number;
+    foreign: boolean;
+    localId: string;
+    signed: number | null;
+}
+
 type PlottedRow = Omit<CellRow, "income"> & { plotDay: string };
 
 function plottedCells(
@@ -165,6 +284,7 @@ interface AccountBalanceDetails {
     balance: AccountBalance;
     cells: PlottedCell[];
     rates: RateTable;
+    rows: AccountBalanceValueRow[];
 }
 
 export function useAccountBalanceDetails(
@@ -173,9 +293,21 @@ export function useAccountBalanceDetails(
     nowMs: number
 ): AccountBalanceDetails {
     const cells = useSettledAccountCells(db, account.id, nowMs);
+    const rows = useSettledAccountRows(db, account, nowMs);
     const { rates } = useValuationIn(db, account.currency);
     const balance = accountBalance(account, cells, rates);
-    return { balance, cells, rates };
+    const values = accountRowValues(rows, account.currency, rates);
+    return {
+        balance,
+        cells,
+        rates,
+        rows: rows.map((row, index) => ({
+            date: row.date,
+            foreign: row.foreign,
+            localId: row.localId,
+            signed: values[index] ?? null,
+        })),
+    };
 }
 
 export function useAccountBalance(

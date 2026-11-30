@@ -20,17 +20,20 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useAccountTransfers } from "@/data/account-transfers";
 import { useAccountBalanceDetails, useAccounts, useAccountTransactions } from "@/data/accounts";
 import type { Account } from "@/data/accounts-core";
+import { useMeta } from "@/data/app-meta";
 import { useAccountPayoff, useOutsideMoveRows } from "@/data/debts";
 import { useOutsidePaymentRows, usePendingPurchaseRows } from "@/data/installment-reads";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
 import { formatSignedAmount } from "@/domain/account-display";
+import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
 import { monthAbbrevTitle } from "@/domain/dates";
 import { groupByDay } from "@/domain/day-sections";
 import { formatAmount } from "@/domain/money";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
+import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
@@ -140,7 +143,7 @@ function DebtDetail({ account, db, details, nowMs }: DetailProps) {
 function DetailBody({
     account,
     db,
-    details: { balance, cells, rates },
+    details: { balance, cells, rates, rows: balanceRows },
     nowMs,
     summary,
     toolbar,
@@ -160,6 +163,30 @@ function DetailBody({
     const moveRows = useOutsideMoveRows(db, account, t("debts.field.outside"));
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
+    const bankOverview = useBankOverview();
+    const syncedThrough = useMeta(db, "syncCursor");
+    const linked = linkedBankForAccount(
+        bankOverview.kind === "ready" ? bankOverview.overview.accounts : [],
+        account.id
+    );
+    const bankGap =
+        linked === null
+            ? null
+            : bankBalanceGap({
+                  bank: linked.account.balance,
+                  currency: account.currency,
+                  filedSeq: linked.account.filedSeq,
+                  linkedCount: linked.count,
+                  pendingIds: linked.account.pendingIds,
+                  rows: balanceRows,
+                  syncedThrough,
+                  total: balance.total,
+                  transactionsAsOf: linked.account.transactionsAsOf,
+              });
+    const bankSays =
+        linked?.account.balance != null && bankGap !== null
+            ? { asOf: linked.account.balance.asOf, institution: linked.account.institution }
+            : null;
     const rows = mergeByRecency(
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
         liveMoves
@@ -246,6 +273,8 @@ function DetailBody({
                             <View className="w-full pt-3">
                                 <CheckBalanceCard
                                     account={account}
+                                    bank={bankSays}
+                                    gap={bankGap}
                                     nowMs={nowMs}
                                     onCheck={() => checkSheetRef.current?.present()}
                                 />

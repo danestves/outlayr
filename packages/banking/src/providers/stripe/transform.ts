@@ -32,12 +32,18 @@ export const toBankAccount = (raw: StripeAccount): BankAccount => ({
     status: statusOf(raw.status),
 });
 
-export const toBankTransaction = (raw: StripeTransaction): BankTransaction => ({
-    accountId: raw.account,
-    amountMinor: raw.amount,
-    currency: raw.currency.toUpperCase(),
-    description: raw.description,
-    id: raw.id,
-    status: raw.status,
-    transactedAt: raw.transacted_at * 1000,
-});
+export const toBankTransaction = (raw: StripeTransaction): BankTransaction => {
+    const base = {
+        accountId: raw.account,
+        amountMinor: raw.amount,
+        currency: raw.currency.toUpperCase(),
+        description: raw.description,
+        id: raw.id,
+        status: raw.status,
+        transactedAt: raw.transacted_at * 1000,
+    };
+    if (raw.status_transitions.posted_at === null) {
+        return base;
+    }
+    return { ...base, postedAt: raw.status_transitions.posted_at * 1000 };
+};

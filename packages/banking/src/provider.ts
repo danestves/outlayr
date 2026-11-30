@@ -48,6 +48,8 @@ export const BankTransaction = Schema.Struct({
     description: Schema.String,
     // Stable from pending to posted to void, so a re-pull updates one entry instead of adding another.
     id: Schema.String,
+    // When the bank posted it, in ms; absent while it is still pending.
+    postedAt: Schema.optional(Schema.Number),
     status: BankTransactionStatus,
     transactedAt: Schema.Int,
 });

@@ -14,6 +14,8 @@ export default Table.make(() =>
         balances: Schema.optional(Schema.Boolean),
         cursor: Schema.optional(Schema.String),
         filesInto: Schema.optional(Schema.NullOr(Schema.String)),
+        // The highest sync seq a pull wrote into the ledger for this bank account, so a client can wait for it.
+        filedSeq: Schema.optional(Schema.Number),
         institution: Schema.String,
         kind: BankAccountKind,
         last4: Schema.NullOr(Schema.String),

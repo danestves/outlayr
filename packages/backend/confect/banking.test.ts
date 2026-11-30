@@ -255,6 +255,7 @@ const stripeFetch = () =>
                         description: "Coffee",
                         id: "tx_1",
                         status: "posted",
+                        status_transitions: { posted_at: null, void_at: null },
                         transacted_at: at("2027-01-04T15:00:00Z") / 1000,
                     },
                 ],
@@ -362,6 +363,7 @@ describe("bank filing", () => {
         const row = await t.run((ctx) => ctx.db.get(id));
         expect(row).toMatchObject({
             cursor: "refresh_1",
+            filedSeq: 1000,
             transactionsAsOf: at("2027-01-04T15:00:00Z"),
         });
         expect(row?.pulledAt).toBeGreaterThanOrEqual(NOW);
@@ -410,6 +412,17 @@ describe("bank filing", () => {
             updatedAt: first?.updatedAt,
         });
         await expect(t.run((ctx) => ctx.db.query("bankEntries").collect())).resolves.toHaveLength(1);
+    });
+
+    it("records the highest seq a pull filed so a device can wait for its rows", async () => {
+        const t = setup();
+        await seedLedger(t, "user-1");
+        const id = await insertBank(t, "user-1");
+        const lease = await claimLease(t, id);
+
+        await file(t, id, lease, [bank({ id: "tx_a" }), bank({ amountMinor: -500, id: "tx_b" })]);
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ filedSeq: 1001 });
     });
 
     it("flags a fresh entry for review, leaves history alone, and keeps the flag through a bank patch", async () => {
@@ -2511,6 +2524,44 @@ describe("bank balances", () => {
             balances: true,
         });
     });
+
+    it("lists the pending entries by ledger id and passes the history snapshot through", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        const id = await insertBank(t, owner.userId, { transactionsAsOf: NOW - 1000 });
+        const lease = await claimLease(t, id);
+        await file(t, id, lease, [
+            bank({ amountMinor: -1000, id: "tx_posted" }),
+            bank({ amountMinor: -24_015, id: "tx_pending", status: "pending" }),
+        ]);
+
+        const overview = await authenticatedAs(t, owner).query(api.banking.overview, {});
+
+        const pendingId = await localIdOf(owner.userId, "bank:stripe:tx_pending");
+        const postedId = await localIdOf(owner.userId, "bank:stripe:tx_posted");
+        expect(overview).toMatchObject({
+            accounts: [{ filesInto: "checking", pendingIds: [pendingId], transactionsAsOf: NOW - 1000 }],
+        });
+        expect(overview.accounts[0]?.pendingIds).not.toContain(postedId);
+    });
+
+    it("counts a charge that posted after the snapshot as still pending", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        const id = await insertBank(t, owner.userId, {
+            balance: { asOf: NOW - 1000, currency: "USD", currentMinor: -5000 },
+        });
+        const lease = await claimLease(t, id);
+        await file(t, id, lease, [bank({ status: "pending", transactedAt: NOW - 3000 })]);
+        await file(t, id, lease, [bank({ postedAt: NOW, status: "posted", transactedAt: NOW - 3000 })]);
+
+        const overview = await authenticatedAs(t, owner).query(api.banking.overview, {});
+        const localId = await localIdOf(owner.userId, "bank:stripe:tx_1");
+
+        expect(overview.accounts[0]).toMatchObject({ filedSeq: 1000, pendingIds: [localId] });
+    });
 });
 
 describe("bank opening anchor", () => {
@@ -2646,6 +2697,35 @@ describe("bank opening anchor", () => {
         await storeBalance(t, row._id, -5000, { asOf: NOW - 1000 });
 
         await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -40 });
+    });
+
+    it("leaves a charge pending at the snapshot out of the opening after it posts", async () => {
+        const t = setup();
+        const row = await linkedCard(t);
+        const localId = filesIntoOf(row);
+        const lease = await claimLease(t, row._id);
+        await file(t, row._id, lease, [
+            bank({ amountMinor: -1000, id: "tx_posted_late", status: "pending", transactedAt: NOW - 3000 }),
+        ]);
+        await file(t, row._id, lease, [
+            bank({
+                amountMinor: -1000,
+                id: "tx_posted_late",
+                postedAt: NOW,
+                status: "posted",
+                transactedAt: NOW - 3000,
+            }),
+        ]);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            id: row._id,
+            lease,
+            refreshedAt: NOW,
+            to: "c1",
+        });
+        await storeBalance(t, row._id, -5000, { asOf: NOW - 1000 });
+
+        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -50 });
     });
 
     it("waits for a Stripe refresh at or after the snapshot", async () => {

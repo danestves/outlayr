@@ -65,6 +65,7 @@ export function createLedgerSync<Table extends string>({
     const restored = new Map<string, number>();
     const reaching = new Set<{ resolve: () => void; seq: number }>();
     const awaiting = new Set<{ reject: (error: Error) => void; resolve: () => void }>();
+    const listeners = new Set<() => void>();
     let phase: "idle" | "opening" | "running" | "stopped" = "idle";
     let cursor = 0;
     let vouched = 0;
@@ -131,9 +132,16 @@ export function createLedgerSync<Table extends string>({
         onStale();
     };
 
+    const notify = () => {
+        for (const listener of listeners) {
+            listener();
+        }
+    };
+
     const land = (to: number, receipts: readonly Promise<void>[]) => {
         if (receipts.length === 0 && lagging === 0) {
             applied = to;
+            notify();
             return;
         }
         const mine = run;
@@ -144,6 +152,7 @@ export function createLedgerSync<Table extends string>({
                 if (run === mine) {
                     applied = to;
                     lagging -= 1;
+                    notify();
                 }
             });
         landing.catch(() => undefined);
@@ -286,6 +295,7 @@ export function createLedgerSync<Table extends string>({
         vouched = cursor;
         lagging = 0;
         landing = Promise.resolve();
+        notify();
         const watch = source.head();
         const next: Watching<number> = { heard: false, watch };
         head = next;
@@ -348,6 +358,14 @@ export function createLedgerSync<Table extends string>({
         saved: (): typeof SavedCursor.Type => ({
             cursor: begun || restored.size === 0 ? applied : Math.min(...restored.values()),
         }),
+        // The seq the tables show: applied moves only once every receipt for the rows up to it has landed.
+        syncedThrough: () => (begun || restored.size === 0 ? applied : Math.min(...restored.values())),
+        subscribe: (listener: () => void) => {
+            listeners.add(listener);
+            return () => {
+                listeners.delete(listener);
+            };
+        },
         landed: async () => {
             await synced();
             await landing;

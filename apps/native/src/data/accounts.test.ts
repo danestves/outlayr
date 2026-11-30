@@ -10,7 +10,7 @@ import type { Database } from "@/db/client";
 import { accounts, transactions, transfers } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { openingForBalance, useAccountBalance, useSettledAccountCells } from "./accounts";
+import { openingForBalance, useAccountBalance, useAccountBalanceDetails, useSettledAccountCells } from "./accounts";
 import { settledAccountCellQuery, settledAccountsCellQuery, toCurrencyCell, toCurrencyCells } from "./cell-query";
 import type { CellRow } from "./cell-query";
 import { useLogOverviewIn } from "./debts";
@@ -227,6 +227,46 @@ describe("useSettledAccountCells", () => {
                 unconvertedAmount: 0,
                 unconvertedCount: 0,
             },
+        ]);
+    });
+});
+
+describe("useAccountBalanceDetails", () => {
+    beforeEach(() => {
+        mockUseLiveQuery.mockReset();
+    });
+
+    it("marks a row in another currency as foreign", () => {
+        mockUseLiveQuery
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([
+                {
+                    amount: 10,
+                    amountUsd: 10,
+                    currency: "EUR",
+                    date: JUNE_1,
+                    id: "euro",
+                    income: false,
+                },
+            ])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([])
+            .mockReturnValueOnce([]);
+
+        const { result } = renderHook(() =>
+            useAccountBalanceDetails(
+                makeDb(),
+                { currency: "USD", id: "account-1", initialBalance: 0 },
+                JUNE_1.getTime()
+            )
+        );
+
+        expect(result.current.rows).toStrictEqual([
+            { date: JUNE_1.getTime(), foreign: true, localId: "euro", signed: -10 },
         ]);
     });
 });

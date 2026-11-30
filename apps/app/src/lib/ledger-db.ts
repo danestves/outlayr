@@ -136,6 +136,13 @@ export function ledgerSync(db: DbClient) {
     return engine;
 }
 
+/** The seq the ledger tables show, so a bank comparison waits for the rows a pull filed. */
+export function useSyncedThrough(): number {
+    const db = useDbClient();
+    const sync = ledgerSync(db);
+    return useSyncExternalStore(sync.subscribe, sync.syncedThrough, sync.syncedThrough);
+}
+
 interface Storing<Row> {
     getKey: (row: Row) => string;
     keepsDeleted: boolean;

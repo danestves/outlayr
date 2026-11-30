@@ -20,6 +20,7 @@ const TRANSACTION: StripeTransaction = {
     description: "COFFEE SHOP",
     id: "fctxn_1",
     status: "posted",
+    status_transitions: { posted_at: 1_800_000_100, void_at: null },
     transacted_at: 1_800_000_000,
 };
 
@@ -33,6 +34,17 @@ describe("toBankTransaction", () => {
         const transaction = toBankTransaction(TRANSACTION);
         expect(transaction.currency).toBe("USD");
         expect(transaction.transactedAt).toBe(1_800_000_000_000);
+    });
+
+    it("carries when the bank posted it, and nothing while it is pending", () => {
+        expect(toBankTransaction(TRANSACTION).postedAt).toBe(1_800_000_100_000);
+        expect(
+            toBankTransaction({
+                ...TRANSACTION,
+                status: "pending",
+                status_transitions: { posted_at: null, void_at: null },
+            }).postedAt
+        ).toBeUndefined();
     });
 });
 

@@ -1,5 +1,5 @@
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
-import { and, count, eq, isNull, lte, sql, sum } from "drizzle-orm";
+import { and, count, eq, isNull, lte, or, sql, sum } from "drizzle-orm";
 
 import type { SpendDb } from "@/data/budget-spent";
 import { accounts, installmentPlans, outsideMoves, outsidePayments, transfers } from "@/db/schema";
@@ -228,6 +228,74 @@ export function settledOutsideMovesQuery(db: SpendDb, now: Date, pending: Pendin
         .innerJoin(accounts, eq(accounts.id, outsideMoves.accountId))
         .where(settledMoves(now, pending))
         .groupBy(outsideMoves.accountId, accounts.currency, MOVE_UTC_DAY, MOVE_LOCAL_DAY);
+}
+
+/** The transfer legs `settledTransfer*Query` group by day, one transfer at a time. */
+export function settledTransferRowQuery(
+    db: SpendDb,
+    accountId: string,
+    now: Date,
+    pending: PendingDeletes = NO_PENDING_DELETES
+) {
+    return db
+        .select({
+            date: transfers.date,
+            fromAccountId: transfers.fromAccountId,
+            fromAmount: transfers.fromAmount,
+            fromAmountUsd: transfers.fromAmountUsd,
+            fromCurrency: transfers.fromCurrency,
+            id: transfers.id,
+            toAccountId: transfers.toAccountId,
+            toAmount: transfers.toAmount,
+            toAmountUsd: transfers.toAmountUsd,
+            toCurrency: transfers.toCurrency,
+        })
+        .from(transfers)
+        .where(
+            and(
+                isNull(transfers.deletedAt),
+                or(eq(transfers.fromAccountId, accountId), eq(transfers.toAccountId, accountId)),
+                lte(transfers.date, now),
+                kept("transfers", pending)
+            )
+        );
+}
+
+/** The outside payments `settledOutsidePaymentQuery` sums, one by one. */
+export function settledOutsidePaymentRowQuery(
+    db: SpendDb,
+    accountId: string,
+    now: Date,
+    pending: PendingDeletes = NO_PENDING_DELETES
+) {
+    return db
+        .select({
+            amount: outsidePayments.amount,
+            amountUsd: outsidePayments.amountUsd,
+            date: outsidePayments.date,
+            id: outsidePayments.id,
+        })
+        .from(outsidePayments)
+        .innerJoin(installmentPlans, eq(installmentPlans.id, outsidePayments.planId))
+        .where(and(settledOutside(now, pending), eq(installmentPlans.accountId, accountId)));
+}
+
+/** The outside moves `settledOutsideMoveQuery` sums, one by one. */
+export function settledOutsideMoveRowQuery(
+    db: SpendDb,
+    accountId: string,
+    now: Date,
+    pending: PendingDeletes = NO_PENDING_DELETES
+) {
+    return db
+        .select({
+            amount: outsideMoves.amount,
+            amountUsd: outsideMoves.amountUsd,
+            date: outsideMoves.date,
+            id: outsideMoves.id,
+        })
+        .from(outsideMoves)
+        .where(and(settledMoves(now, pending), eq(outsideMoves.accountId, accountId)));
 }
 
 export function toTransferCell(row: Omit<CellRow, "income">, income: boolean): CurrencyCell {
