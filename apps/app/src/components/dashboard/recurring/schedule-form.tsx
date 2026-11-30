@@ -35,7 +35,7 @@ import type { DraftProblem, ScheduleDraft } from "@/lib/recurring-writes";
 
 import { amountText, FlowDialog } from "../accounts/fields";
 import { Glyph } from "../accounts/glyph";
-import { Pick, useCategoryOptions } from "../transactions/entry-form";
+import { NoteSlot, Pick, useCategoryOptions } from "../transactions/entry-form";
 import { ScheduleTile, useDay, useRepeatText } from "./parts";
 
 const NO_ACCOUNT = "none";
@@ -61,6 +61,7 @@ interface Values {
     accountId: string | null;
     amountText: string;
     categoryId: string | null;
+    details: string;
     endDay: string | null;
     every: number;
     income: boolean;
@@ -365,6 +366,7 @@ function valuesOf(schedule: Schedule | null, today: string): Values {
             accountId: null,
             amountText: "",
             categoryId: null,
+            details: "",
             endDay: null,
             every: 1,
             income: false,
@@ -379,6 +381,7 @@ function valuesOf(schedule: Schedule | null, today: string): Values {
         accountId: seed.accountId,
         amountText: amountText(seed.amount, seed.currency ?? "USD"),
         categoryId: seed.categoryId,
+        details: schedule.carrier?.details ?? seed.details ?? "",
         endDay: chain.endDay,
         every: chain.every,
         income: seed.income,
@@ -448,6 +451,7 @@ function FormView({
         categoryId: values.categoryId,
         currency,
         date: fromWall(wallNoon(values.startDay), offsetAt),
+        details: values.details,
         endDate: values.endDay === null ? null : fromWall(wallNoon(values.endDay), offsetAt),
         every: values.every,
         income: values.income,
@@ -564,6 +568,7 @@ function FormView({
                 <Slot error={problems.has("ending") ? errors.ending : null} label={copy.fields.ending}>
                     <EndingField onChange={(endDay) => set({ endDay })} values={values} />
                 </Slot>
+                <NoteSlot onChange={(details) => set({ details })} quiet={false} text={values.details} />
                 <Slot label={copy.fields.nextCharges}>
                     <PreviewList
                         amount={shownAmount}

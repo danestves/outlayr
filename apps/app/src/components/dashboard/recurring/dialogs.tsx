@@ -348,6 +348,7 @@ export function ConfirmDialog({
                       categoryId,
                       currency: candidate.currency,
                       date: fromWall(wallNoon(day), ledger.offsetAt),
+                      details: "",
                       endDate: null,
                       every: picked.every,
                       income: candidate.income,
