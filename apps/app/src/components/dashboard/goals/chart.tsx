@@ -1,10 +1,11 @@
 import { Plot, usePlot, xOf, yOf } from "panelui-web/plot";
+import type { PlotDatum } from "panelui-web/plot";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { Y_LABEL, useMonthShort } from "@/components/dashboard/accounts/worth-chart";
-import { useMonthYear, useWholeMoney } from "@/components/dashboard/home/format";
+import { useDateFormat, useMonthYear, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 
 import type { GoalChart, GoalView } from "./model";
@@ -93,9 +94,32 @@ export function GoalChartLegend({ projected }: { projected: string | null }) {
 export function GoalChartPlot({ chart, ratio, view }: { chart: GoalChart; ratio: number; view: GoalView }) {
     const copy = useIntlayer("dashboard-goals").chart;
     const short = useMonthShort();
+    const date = useDateFormat();
+    const monthYear = useMonthYear();
+    const format = useGoalMoney();
+    const { ledger } = useDashboard();
     const axis = useAxisMoney();
     const { reached } = view.progress;
     const color = reached ? INCOME : TINT;
+    const spoken = (_datum: PlotDatum, index: number) => {
+        const point = chart.data[index];
+        if (point === undefined) {
+            return "";
+        }
+        const parts = [date.full(point.day)];
+        if (point.balance !== null) {
+            parts.push(`${copy.balance.value} ${format(point.balance, ledger.currency)}`);
+        }
+        if (point.pace !== null) {
+            parts.push(`${copy.pace.value} ${format(point.pace, ledger.currency)}`);
+        }
+        if (point.projected !== null) {
+            parts.push(
+                `${copy.projected({ month: monthYear(point.day) }).value} ${format(point.projected, ledger.currency)}`
+            );
+        }
+        return parts.join(", ");
+    };
     const marked = useMemo(
         () =>
             chart.data.map((datum, index) => ({
@@ -107,7 +131,7 @@ export function GoalChartPlot({ chart, ratio, view }: { chart: GoalChart; ratio:
     const months = new Set(chart.data.map((datum) => String(datum.day).slice(0, 7))).size;
     const values = chart.data.flatMap((datum) => [datum.balance, datum.pace, datum.projected]);
     const known = values.filter((value): value is number => value !== null);
-    const floor = reached ? Math.floor(Math.min(...known) / THOUSAND) * THOUSAND : 0;
+    const floor = reached ? Math.floor(Math.min(view.target, ...known) / THOUSAND) * THOUSAND : 0;
     const top = Math.max(view.target, ...known);
     return (
         <Plot
@@ -115,6 +139,7 @@ export function GoalChartPlot({ chart, ratio, view }: { chart: GoalChart; ratio:
             curve="linear"
             data={marked}
             label={(reached ? copy.reachedTitle : copy.title).value}
+            labelForDatum={spoken}
             xDataKey="day"
             yDomain={[floor, top]}
         >
