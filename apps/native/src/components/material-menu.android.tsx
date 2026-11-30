@@ -7,6 +7,7 @@ import {
     Icon,
     Text as ComposeText,
 } from "@expo/ui/jetpack-compose";
+import { fillMaxSize } from "@expo/ui/jetpack-compose/modifiers";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { ImageSourcePropType } from "react-native";
@@ -109,8 +110,8 @@ export function MaterialMenu({
     );
 }
 
-// Mounted only while open, with an empty anchor: an `RNHostView` trigger claims nested scrolling, and Android's
-// entry sheet then hands every drag to it instead of the stage's lists.
+// Mounted only while open, with an empty anchor over the trigger: an `RNHostView` trigger claims nested scrolling,
+// and Android's entry sheet then hands every drag to it instead of the stage's lists.
 function MenuPopup({
     actions,
     onChoose,
@@ -122,10 +123,10 @@ function MenuPopup({
 }) {
     const m3 = useMaterialColors();
     return (
-        <MaterialHost matchContents style={styles.anchor}>
+        <MaterialHost style={StyleSheet.absoluteFill}>
             <DropdownMenu color={m3.surfaceContainer} expanded onDismissRequest={onClose}>
                 <DropdownMenu.Trigger>
-                    <Box />
+                    <Box modifiers={[fillMaxSize()]} />
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Items>
                     {actions
@@ -148,6 +149,3 @@ function MenuPopup({
         </MaterialHost>
     );
 }
-
-// Below the trigger, where Compose drops a menu from its anchor.
-const styles = StyleSheet.create({ anchor: { bottom: 0, left: 0, position: "absolute" } });
