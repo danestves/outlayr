@@ -20,10 +20,6 @@ describe("web prices", () => {
         for (const [country, offer] of pairs) {
             const store = offerPrice(country, offer, "store");
             const web = offerPrice(country, offer, "web");
-            if (!store || !web) {
-                expect(web).toBe(store);
-                continue;
-            }
             expect(web.currency).toBe(store.currency);
             if (OFFERS[offer].period === "monthly") {
                 expect(web.amount).toBe(store.amount);
@@ -38,9 +34,6 @@ describe("web prices", () => {
         for (const [country, offer] of pairs) {
             const store = offerPrice(country, offer, "store");
             const web = offerPrice(country, offer, "web");
-            if (!store || !web) {
-                continue;
-            }
             if (Number.isInteger(store.amount)) {
                 expect(web.amount % 1).toBe(0);
             }
@@ -49,7 +42,7 @@ describe("web prices", () => {
     });
 
     it("prices the US plans the paywall shows", () => {
-        const us = (offer: OfferId) => offerPrice("US", offer, "web")?.amount;
+        const us = (offer: OfferId) => offerPrice("US", offer, "web").amount;
         expect(us("pro_monthly")).toBe(4.99);
         expect(us("pro_annual")).toBe(27.99);
         expect(us("pro_lifetime")).toBe(75.99);
@@ -61,9 +54,6 @@ describe("web prices", () => {
         const seen = new Map<string, string>();
         for (const [country, offer] of pairs) {
             const price = offerPrice(country, offer, "web");
-            if (!price) {
-                continue;
-            }
             const key = webPriceKey(price);
             const identity = `${price.offer} ${price.currency} ${price.amount}`;
             expect(seen.get(key) ?? identity).toBe(identity);
@@ -75,24 +65,21 @@ describe("web prices", () => {
 });
 
 describe("offerPrice", () => {
-    it("sells bank sync only where a provider links accounts", () => {
-        expect(offerPrice("MX", "pro_banking_annual", "store")).toBeNull();
-        expect(offerPrice("ES", "banking_monthly", "web")).toBeNull();
-        expect(offerPrice(null, "banking_monthly", "store")).toBeNull();
-        expect(offerPrice("CA", "pro_banking_monthly", "store")).toMatchObject({ amount: 11.99, currency: "CAD" });
-    });
-
     it("reads the country codes Cloudflare sends", () => {
-        expect(offerPrice("GB", "pro_annual", "store")?.currency).toBe("GBP");
-        expect(offerPrice("FR", "pro_annual", "store")?.currency).toBe("EUR");
-        expect(offerPrice("RS", "pro_annual", "store")?.currency).toBe("EUR");
+        expect(offerPrice("GB", "pro_annual", "store").currency).toBe("GBP");
+        expect(offerPrice("FR", "pro_annual", "store").currency).toBe("EUR");
+        expect(offerPrice("RS", "pro_annual", "store").currency).toBe("EUR");
         for (const country of CATALOG_COUNTRIES) {
             expect(Intl.getCanonicalLocales(`und-${country}`)).toStrictEqual([`und-${country}`]);
         }
     });
 
-    it("charges an unknown country the US Pro price", () => {
-        expect(offerPrice("XX", "pro_annual", "store")).toMatchObject({ amount: 29.99, currency: "USD" });
+    it("charges a null or unknown country the US price for every offer", () => {
+        for (const offer of OfferId.literals) {
+            const us = offerPrice("US", offer, "store");
+            expect(offerPrice("XX", offer, "store")).toStrictEqual(us);
+            expect(offerPrice(null, offer, "store")).toStrictEqual(us);
+        }
     });
 });
 

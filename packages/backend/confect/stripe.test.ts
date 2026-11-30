@@ -28,13 +28,7 @@ describe(checkoutForm, () => {
     });
 });
 
-const keyOf = (country: string, offer: OfferId) => {
-    const price = offerPrice(country, offer, "web");
-    if (price === null) {
-        throw new Error(`no ${offer} price for ${country}`);
-    }
-    return webPriceKey(price);
-};
+const keyOf = (country: string, offer: OfferId) => webPriceKey(offerPrice(country, offer, "web"));
 
 describe(upgradeOffer, () => {
     it("moves Pro to Pro + Banking in the same period and currency", () => {
@@ -43,6 +37,7 @@ describe(upgradeOffer, () => {
             offer: "pro_banking_annual",
         });
         expect(upgradeOffer("US", keyOf("US", "pro_monthly"), "usd")?.offer).toBe("pro_banking_monthly");
+        expect(upgradeOffer("MX", keyOf("MX", "pro_annual"), "mxn")?.offer).toBe("pro_banking_annual");
     });
 
     it("never swaps a bank sync add-on or a plan that already has banks for a pricier one", () => {
@@ -50,8 +45,7 @@ describe(upgradeOffer, () => {
         expect(upgradeOffer("US", "pro_monthly_usd_499", "usd")).toBeNull();
     });
 
-    it("refuses buyers outside the US and Canada, or a currency the catalog does not charge there", () => {
-        expect(upgradeOffer("MX", keyOf("US", "pro_monthly"), "usd")).toBeNull();
+    it("refuses a currency the catalog does not charge in that country", () => {
         expect(upgradeOffer("CA", keyOf("US", "pro_monthly"), "usd")).toBeNull();
     });
 });

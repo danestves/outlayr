@@ -6,9 +6,6 @@ import { proPrices } from "./pro-prices";
 
 const storeText = (country: string, offer: OfferId, locale: string) => {
     const price = offerPrice(country, offer, "store");
-    if (price === null) {
-        throw new Error(`No store price for ${offer} in ${country}`);
-    }
     return new Intl.NumberFormat(locale, {
         currency: price.currency,
         style: "currency",
@@ -41,10 +38,10 @@ describe("proPrices", () => {
     it("quotes the US banking offers at the catalog prices", () => {
         for (const country of [null, "US"]) {
             const { banking } = proPrices(country, "en");
-            expect(banking?.addOnMonthly).toBe("$2.99");
-            expect(banking?.addOnYearly).toBe("$24.99");
-            expect(`${banking?.monthly.whole}${banking?.monthly.fraction}`).toBe("$9.99");
-            expect(banking?.yearly).toBe("$59.99");
+            expect(banking.addOnMonthly).toBe("$2.99");
+            expect(banking.addOnYearly).toBe("$24.99");
+            expect(`${banking.monthly.whole}${banking.monthly.fraction}`).toBe("$9.99");
+            expect(banking.yearly).toBe("$59.99");
         }
     });
 
@@ -52,17 +49,11 @@ describe("proPrices", () => {
         const prices = proPrices("CA", "en");
         expect(prices.country).toBe("CA");
         expect(prices.zero).toBe("$0");
-        expect(`${prices.banking?.monthly.whole}${prices.banking?.monthly.fraction}`).toBe(
+        expect(`${prices.banking.monthly.whole}${prices.banking.monthly.fraction}`).toBe(
             storeText("CA", "pro_banking_monthly", "en-CA")
         );
-        expect(prices.banking?.yearly).toBe(storeText("CA", "pro_banking_annual", "en-CA"));
-        expect(prices.banking?.addOnMonthly).toBe(storeText("CA", "banking_monthly", "en-CA"));
-        expect(prices.banking?.addOnYearly).toBe(storeText("CA", "banking_annual", "en-CA"));
-    });
-
-    it("sells no banking outside the US and Canada", () => {
-        const prices = proPrices("MX", "es");
-        expect(prices.country).toBe("MX");
-        expect(prices.banking).toBeNull();
+        expect(prices.banking.yearly).toBe(storeText("CA", "pro_banking_annual", "en-CA"));
+        expect(prices.banking.addOnMonthly).toBe(storeText("CA", "banking_monthly", "en-CA"));
+        expect(prices.banking.addOnYearly).toBe(storeText("CA", "banking_annual", "en-CA"));
     });
 });

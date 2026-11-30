@@ -11,7 +11,7 @@ Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant
 
 ## The catalog
 
-`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly, lifetime), Pro + Banking (monthly, yearly, US and Canada only) and the bank sync add-on for lifetime owners (monthly, yearly, US and Canada only). Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
+`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly, lifetime), Pro + Banking (monthly, yearly) and the bank sync add-on for lifetime owners (monthly, yearly), in every country it lists. Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
 
 The old `outlayr_pro_*` products and their `pro_*` prices are off sale but still bill existing subscribers. They grant both entitlements, so people who bought the old Pro keep linked banks.
 
@@ -42,7 +42,7 @@ Convex needs `STRIPE_SECRET_KEY` and `REVENUECAT_STRIPE_PUBLIC_KEY`, plus the ex
 
 A Stripe subscriber upgrades from Settings › Plan. `billing.openPortal({ country, flow: "upgrade" })` opens the portal's `subscription_update_confirm` step on the Pro + Banking web price for that country, in the subscriber's currency and period, and Stripe charges the prorated difference at once. Only a single-item subscription to a v2 Pro price qualifies, so a bank sync add-on or a legacy plan never moves.
 
-The session uses a separate portal configuration, named in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. That configuration has `subscription_update` on with price changes only, `always_invoice` proration, quantity changes off, and lists only the two `outlayr_v2_pro_banking_*` products with their USD and CAD prices. A new Pro + Banking price must be added to it. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
+The session uses a separate portal configuration, named in `STRIPE_UPGRADE_PORTAL_CONFIG`, so the default one keeps plan switching off and Manage billing never offers other prices. That configuration has `subscription_update` on with price changes only, `always_invoice` proration, quantity changes off, and lists only the two `outlayr_v2_pro_banking_*` products with every price they have. A new Pro + Banking price must be added to it. Without the variable, a matching price, or with a refusal from Stripe, the plain portal opens.
 
 | | Sandbox | Live |
 |---|---|---|

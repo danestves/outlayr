@@ -286,9 +286,6 @@ function StaticTile({
 function OfferTiles({ mode, prices }: { mode: ProOfferMode; prices: Prices }) {
     const copy = useIntlayer("paywall");
     const radioName = useId();
-    if (prices.proBanking === null) {
-        return null;
-    }
     const banking = prices.proBanking;
     if (mode.kind === "buy") {
         return (
@@ -323,11 +320,7 @@ function OfferTiles({ mode, prices }: { mode: ProOfferMode; prices: Prices }) {
             <StaticTile
                 current={false}
                 name={name}
-                price={
-                    mode.kind === "addon" && prices.addon
-                        ? prices.addon.figures.annualPerMonth
-                        : banking.figures.annualPerMonth
-                }
+                price={mode.kind === "addon" ? prices.addon.figures.annualPerMonth : banking.figures.annualPerMonth}
                 selected
             />
         </div>
@@ -496,11 +489,11 @@ function OfferPeriods({
         return null;
     }
     const proTier = mode.kind === "buy" && mode.tier === "pro";
-    const annual = proTier ? prices.pro : (prices.proBanking ?? prices.pro);
+    const annual = proTier ? prices.pro : prices.proBanking;
     const saving =
         mode.kind === "buy" ? copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth }) : null;
     const rows: { figure: PaywallFigure; note: ReactNode; offer: Period; unit: ReactNode }[] = [];
-    if (mode.kind === "addon" && prices.addon) {
+    if (mode.kind === "addon") {
         rows.push(
             { figure: prices.addon.figures.annual, note: null, offer: "annual", unit: copy.perYear },
             { figure: prices.addon.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
@@ -609,7 +602,7 @@ export function OfferCta({
     const { country } = useLoaderData({ from: "__root__" });
     const prices = paywallPrices(country, locale);
     let label: ReactNode;
-    if (mode.kind === "addon" && prices.addon) {
+    if (mode.kind === "addon") {
         label =
             period === "annual"
                 ? copy.ctaAddonYear({ price: prices.addon.annual })
@@ -618,19 +611,13 @@ export function OfferCta({
         label = copy.ctaSwitch;
     } else if (period === "monthly") {
         label = copy.ctaSubscribeMonth({
-            price:
-                mode.kind === "buy" && mode.tier === "pro_banking"
-                    ? (prices.proBanking?.monthly ?? prices.pro.monthly)
-                    : prices.pro.monthly,
+            price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.monthly : prices.pro.monthly,
         });
     } else if (period === "lifetime") {
         label = copy.ctaBuyOnce({ price: prices.pro.lifetime });
     } else {
         label = copy.ctaSubscribeYear({
-            price:
-                mode.kind === "buy" && mode.tier === "pro_banking"
-                    ? (prices.proBanking?.annual ?? prices.pro.annual)
-                    : prices.pro.annual,
+            price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.annual : prices.pro.annual,
         });
     }
     return (
@@ -706,7 +693,7 @@ export function ProOfferCard({
     } else if (mode.kind === "upgrade") {
         note = copy.noteProrated;
         centered = true;
-    } else if (mode.tier === "pro_banking" && prices.addon) {
+    } else if (mode.tier === "pro_banking") {
         note = copy.noteNoLifetime({ price: prices.addon.monthly });
     }
     return (

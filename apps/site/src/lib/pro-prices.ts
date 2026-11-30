@@ -1,4 +1,4 @@
-import { CATALOG_COUNTRIES, offerPrice, sellsBanking } from "@outlayr/money/pro-catalog";
+import { CATALOG_COUNTRIES, offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
@@ -46,13 +46,7 @@ export function proPrices(country: string | null, language: Locale) {
         formats.set(currency, format);
         return format;
     };
-    const storePrice = (offer: OfferId) => {
-        const price = offerPrice(region, offer, "store");
-        if (price === null) {
-            throw new Error(`No store price for ${offer} in ${region}`);
-        }
-        return price;
-    };
+    const storePrice = (offer: OfferId) => offerPrice(region, offer, "store");
     const partsOf = (offer: OfferId) => {
         const { amount, currency } = storePrice(offer);
         return dollarSign(formatFor(currency).formatToParts(amount));
@@ -60,14 +54,12 @@ export function proPrices(country: string | null, language: Locale) {
     const text = (offer: OfferId) => joined(partsOf(offer));
 
     const proCurrency = storePrice("pro_monthly").currency;
-    const banking = sellsBanking(region)
-        ? {
-              addOnMonthly: text("banking_monthly"),
-              addOnYearly: text("banking_annual"),
-              monthly: splitCents(partsOf("pro_banking_monthly")),
-              yearly: text("pro_banking_annual"),
-          }
-        : null;
+    const banking = {
+        addOnMonthly: text("banking_monthly"),
+        addOnYearly: text("banking_annual"),
+        monthly: splitCents(partsOf("pro_banking_monthly")),
+        yearly: text("pro_banking_annual"),
+    };
 
     return {
         banking,

@@ -1,4 +1,4 @@
-import { CATALOG_COUNTRIES, offerPrice, sellsBanking } from "@outlayr/money/pro-catalog";
+import { CATALOG_COUNTRIES, offerPrice } from "@outlayr/money/pro-catalog";
 
 const MONTHS_PER_YEAR = 12;
 
@@ -28,12 +28,9 @@ const savingOf = (annual: number, monthly: number) => Math.round((1 - annual / (
 const monthlyOf = (annual: number) => annual / MONTHS_PER_YEAR;
 
 export function paywallPrices(country: string | null, language: string) {
-    const [proMonthly, proAnnual, proLifetime] = (["pro_monthly", "pro_annual", "pro_lifetime"] as const).map((offer) =>
-        offerPrice(country, offer, "web")
-    );
-    if (!proMonthly || !proAnnual || !proLifetime) {
-        throw new Error("Pro has a price in every country, falling back to the US one");
-    }
+    const proMonthly = offerPrice(country, "pro_monthly", "web");
+    const proAnnual = offerPrice(country, "pro_annual", "web");
+    const proLifetime = offerPrice(country, "pro_lifetime", "web");
     const locale = localeOf(country, language);
     const format = formatter(locale, proMonthly.currency);
     const { currency } = proMonthly;
@@ -52,40 +49,33 @@ export function paywallPrices(country: string | null, language: string) {
         saving: savingOf(proAnnual.amount, proMonthly.amount),
     };
 
-    const banking = sellsBanking(country);
-    const proBankingMonthly = banking ? offerPrice(country, "pro_banking_monthly", "web") : null;
-    const proBankingAnnual = banking ? offerPrice(country, "pro_banking_annual", "web") : null;
-    const addonMonthly = banking ? offerPrice(country, "banking_monthly", "web") : null;
-    const addonAnnual = banking ? offerPrice(country, "banking_annual", "web") : null;
+    const proBankingMonthly = offerPrice(country, "pro_banking_monthly", "web");
+    const proBankingAnnual = offerPrice(country, "pro_banking_annual", "web");
+    const addonMonthly = offerPrice(country, "banking_monthly", "web");
+    const addonAnnual = offerPrice(country, "banking_annual", "web");
 
     return {
-        addon:
-            addonMonthly && addonAnnual
-                ? {
-                      annual: format.format(addonAnnual.amount),
-                      annualPerMonth: format.format(monthlyOf(addonAnnual.amount)),
-                      figures: {
-                          annual: figure(addonAnnual.amount),
-                          annualPerMonth: figure(monthlyOf(addonAnnual.amount)),
-                          monthly: figure(addonMonthly.amount),
-                      },
-                      monthly: format.format(addonMonthly.amount),
-                  }
-                : null,
+        addon: {
+            annual: format.format(addonAnnual.amount),
+            annualPerMonth: format.format(monthlyOf(addonAnnual.amount)),
+            figures: {
+                annual: figure(addonAnnual.amount),
+                annualPerMonth: figure(monthlyOf(addonAnnual.amount)),
+                monthly: figure(addonMonthly.amount),
+            },
+            monthly: format.format(addonMonthly.amount),
+        },
         pro,
-        proBanking:
-            proBankingMonthly && proBankingAnnual
-                ? {
-                      annual: format.format(proBankingAnnual.amount),
-                      annualPerMonth: format.format(monthlyOf(proBankingAnnual.amount)),
-                      figures: {
-                          annual: figure(proBankingAnnual.amount),
-                          annualPerMonth: figure(monthlyOf(proBankingAnnual.amount)),
-                          monthly: figure(proBankingMonthly.amount),
-                      },
-                      monthly: format.format(proBankingMonthly.amount),
-                      saving: savingOf(proBankingAnnual.amount, proBankingMonthly.amount),
-                  }
-                : null,
+        proBanking: {
+            annual: format.format(proBankingAnnual.amount),
+            annualPerMonth: format.format(monthlyOf(proBankingAnnual.amount)),
+            figures: {
+                annual: figure(proBankingAnnual.amount),
+                annualPerMonth: figure(monthlyOf(proBankingAnnual.amount)),
+                monthly: figure(proBankingMonthly.amount),
+            },
+            monthly: format.format(proBankingMonthly.amount),
+            saving: savingOf(proBankingAnnual.amount, proBankingMonthly.amount),
+        },
     };
 }

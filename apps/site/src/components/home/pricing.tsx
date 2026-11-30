@@ -31,7 +31,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean }) {
             <p className="text-muted mt-6 max-w-[680px] text-lg delay-200" data-reveal>
                 {pricing.lead}
             </p>
-            <div className={`mt-16 grid gap-4 ${banking ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+            <div className="mt-16 grid gap-4 lg:grid-cols-3">
                 <div className="bg-surface flex flex-col rounded-3xl p-6 md:p-8" data-reveal>
                     <div className="min-h-40">
                         <h3 className="text-lg font-semibold">{horizon.free}</h3>
@@ -80,41 +80,37 @@ export function Pricing({ standalone = false }: { standalone?: boolean }) {
                         ))}
                     </ul>
                 </div>
-                {banking ? (
-                    <div
-                        className="bg-tint text-background relative flex flex-col rounded-3xl p-6 delay-200 md:p-8"
-                        data-reveal
-                    >
-                        <div className="min-h-40">
-                            <h3 className="text-lg font-semibold">Pro + Banking</h3>
-                            <p className="mt-4 flex items-baseline gap-2">
-                                <span className="text-5xl font-semibold tracking-tight">
-                                    {banking.monthly.whole}
-                                    <span className="text-2xl opacity-80">{banking.monthly.fraction}</span>
-                                </span>
-                                <span className="text-base opacity-80">{pricing.month}</span>
-                            </p>
-                            <p className="mt-3 text-sm opacity-80">
-                                {pricing.bankingOther({ yearly: banking.yearly })}
-                            </p>
-                        </div>
-                        <ul className="mt-8 flex flex-col gap-3 text-base">
-                            {pricing.bankingFeatures.map((feature) => (
-                                <li className="flex gap-3" key={feature.value}>
-                                    <Icon className="mt-1 shrink-0" name="check" />
-                                    {feature}
-                                </li>
-                            ))}
-                        </ul>
-                        <span aria-hidden="true" className="mt-8 block h-px bg-current/20" />
-                        <p className="mt-5 text-sm">
-                            <span className="font-semibold">{pricing.addOnLead}</span>{" "}
-                            <span className="opacity-80">
-                                {pricing.addOn({ monthly: banking.addOnMonthly, yearly: banking.addOnYearly })}
+                <div
+                    className="bg-tint text-background relative flex flex-col rounded-3xl p-6 delay-200 md:p-8"
+                    data-reveal
+                >
+                    <div className="min-h-40">
+                        <h3 className="text-lg font-semibold">Pro + Banking</h3>
+                        <p className="mt-4 flex items-baseline gap-2">
+                            <span className="text-5xl font-semibold tracking-tight">
+                                {banking.monthly.whole}
+                                <span className="text-2xl opacity-80">{banking.monthly.fraction}</span>
                             </span>
+                            <span className="text-base opacity-80">{pricing.month}</span>
                         </p>
+                        <p className="mt-3 text-sm opacity-80">{pricing.bankingOther({ yearly: banking.yearly })}</p>
                     </div>
-                ) : null}
+                    <ul className="mt-8 flex flex-col gap-3 text-base">
+                        {pricing.bankingFeatures.map((feature) => (
+                            <li className="flex gap-3" key={feature.value}>
+                                <Icon className="mt-1 shrink-0" name="check" />
+                                {feature}
+                            </li>
+                        ))}
+                    </ul>
+                    <span aria-hidden="true" className="mt-8 block h-px bg-current/20" />
+                    <p className="mt-5 text-sm">
+                        <span className="font-semibold">{pricing.addOnLead}</span>{" "}
+                        <span className="opacity-80">
+                            {pricing.addOn({ monthly: banking.addOnMonthly, yearly: banking.addOnYearly })}
+                        </span>
+                    </p>
+                </div>
             </div>
             <p className="text-muted mt-6 text-sm">
                 {prices.country

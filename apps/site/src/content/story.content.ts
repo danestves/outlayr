@@ -86,11 +86,11 @@ const story = {
             ],
             bankingOther: insert(
                 t({
-                    en: "{{yearly}} a year. US and Canada only",
-                    de: "{{yearly}} im Jahr. Nur USA und Kanada",
-                    es: "{{yearly}} al año. Solo EE. UU. y Canadá",
-                    pt: "{{yearly}} por ano. Somente EUA e Canadá",
-                    fr: "{{yearly}} par an. États-Unis et Canada uniquement",
+                    en: "{{yearly}} a year",
+                    de: "{{yearly}} im Jahr",
+                    es: "{{yearly}} al año",
+                    pt: "{{yearly}} por ano",
+                    fr: "{{yearly}} par an",
                 })
             ),
             noLimits: t({

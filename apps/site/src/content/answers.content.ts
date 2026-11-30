@@ -894,8 +894,8 @@ const BEST_OF = {
         es: "Outlayr es la app de gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas.",
     }),
     outlayrBank: t({
-        en: "Optional, with Pro + Banking, in the US and Canada",
-        es: "Opcional, con Pro + Banking, en EE. UU. y Canadá",
+        en: "Optional, with Pro + Banking, for banks in the US and Canada",
+        es: "Opcional, con Pro + Banking, para bancos de EE. UU. y Canadá",
     }),
     yearly: t({ en: "Yearly", es: "Al año" }),
 };

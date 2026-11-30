@@ -1,4 +1,4 @@
-import { offerPrice, planOfPriceKey, sellsBanking, webPriceKey } from "@outlayr/money/pro-catalog";
+import { offerPrice, planOfPriceKey, webPriceKey } from "@outlayr/money/pro-catalog";
 import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
@@ -183,14 +183,14 @@ const Subscription = Schema.Struct({
 
 const UPGRADE_OFFER = { annual: "pro_banking_annual", monthly: "pro_banking_monthly" } as const;
 
-// Only Pro without banks moves up, and only where Pro + Banking is sold, in the currency the buyer already pays.
+// Only Pro without banks moves up, in the currency the buyer already pays.
 export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
     const plan = planOfPriceKey(lookupKey);
-    if (!sellsBanking(country) || plan?.tier !== "pro" || plan.period === "lifetime") {
+    if (plan?.tier !== "pro" || plan.period === "lifetime") {
         return null;
     }
     const price = offerPrice(country, UPGRADE_OFFER[plan.period], "web");
-    return price?.currency.toLowerCase() === currency.toLowerCase() ? price : null;
+    return price.currency.toLowerCase() === currency.toLowerCase() ? price : null;
 }
 
 const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
