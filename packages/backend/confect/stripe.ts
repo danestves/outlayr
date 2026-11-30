@@ -189,7 +189,7 @@ const UPGRADE = {
 /**
  * Only Pro without banks moves up, priced for the market whose Pro price the buyer pays, so browsing from
  * another country never changes it. Markets sharing that Pro price prefer the visitor's, then the US. A
- * retired Pro price names no market, so it takes the visitor's or the US price when the currency matches.
+ * retired Pro price names no market, so the visitor's, the US or any other market charging its currency wins.
  */
 export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
     const plan = planOfPriceKey(lookupKey);
@@ -202,7 +202,7 @@ export function upgradeOffer(country: string | null, lookupKey: string | null, c
         ...[country, null, ...CATALOG_COUNTRIES].filter(
             (candidate) => webPriceKey(offerPrice(candidate, from, "web")) === lookupKey
         ),
-        ...[country, null].filter(
+        ...[country, null, ...CATALOG_COUNTRIES].filter(
             (candidate) => offerPrice(candidate, to, "web").currency.toLowerCase() === currency.toLowerCase()
         ),
     ];

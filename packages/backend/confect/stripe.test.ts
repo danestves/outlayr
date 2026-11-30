@@ -59,10 +59,11 @@ describe(upgradeOffer, () => {
         expect(upgradeOffer("US", "pro_monthly_usd_499", "usd")).toBeNull();
     });
 
-    it("still upgrades a retired Pro price in the visitor's currency, and refuses any other currency", () => {
+    it("still upgrades a retired Pro price in a currency the catalog charges, and refuses any other", () => {
         expect(upgradeOffer("US", "v2_pro_monthly_usd_459", "usd")).toStrictEqual(
             offerPrice("US", "pro_banking_monthly", "web")
         );
-        expect(upgradeOffer("CA", "v2_pro_monthly_eur_459", "eur")).toBeNull();
+        expect(upgradeOffer("US", "v2_pro_monthly_eur_399", "eur")?.currency).toBe("EUR");
+        expect(upgradeOffer("US", "v2_pro_monthly_xxx_399", "xxx")).toBeNull();
     });
 });
