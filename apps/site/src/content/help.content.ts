@@ -226,13 +226,13 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "Only if you choose to. With Pro, you can link accounts at banks in the US and Canada through Stripe. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.",
-                    es: "Solo si tú quieres. Con Pro, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas.",
+                    en: "Only if you choose to. With Pro + Banking or the bank sync add-on, you can link accounts at banks in the US and Canada through Stripe. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.",
+                    es: "Solo si tú quieres. Con Pro + Banking o el complemento de sincronización bancaria, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas.",
                 }),
                 meta: {
                     description: t({
-                        en: "Linking a bank is optional and needs Pro. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
-                        es: "Vincular un banco es opcional y requiere Pro. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
+                        en: "Linking a bank is optional and needs Pro + Banking or the bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
+                        es: "Vincular un banco es opcional y requiere Pro + Banking o el complemento de sincronización bancaria. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
                     }),
                     title: t({
                         en: "Does Outlayr link my bank account?",

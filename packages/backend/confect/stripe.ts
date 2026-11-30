@@ -1,5 +1,5 @@
-import { planOfPriceKey } from "@outlayr/money/pro-catalog";
-import type { Period } from "@outlayr/money/pro-catalog";
+import { offerPrice, planOfPriceKey, sellsBanking, webPriceKey } from "@outlayr/money/pro-catalog";
+import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -10,7 +10,7 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-import { revenueCatStripePublicKey, stripeSecretKey } from "./lib/config";
+import { revenueCatStripePublicKey, stripeSecretKey, stripeUpgradePortalConfig } from "./lib/config";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-04-22.dahlia";
@@ -171,11 +171,84 @@ export const postReceipt = Effect.fn("Stripe.postReceipt")(function* postReceipt
     }
 });
 
-export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(customerId: string, siteUrl: string) {
-    const { url } = yield* stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
-        customer: customerId,
-        return_url: `${siteUrl}/settings/plan`,
-    });
+const Subscription = Schema.Struct({
+    id: Schema.String,
+    items: List(
+        Schema.Struct({
+            id: Schema.String,
+            price: Schema.Struct({ currency: Schema.String, lookup_key: Schema.NullOr(Schema.String) }),
+        })
+    ),
+});
+
+const UPGRADE_OFFER = { annual: "pro_banking_annual", monthly: "pro_banking_monthly" } as const;
+
+// Only Pro without banks moves up, and only where Pro + Banking is sold, in the currency the buyer already pays.
+export function upgradeOffer(country: string | null, lookupKey: string | null, currency: string): OfferPrice | null {
+    const plan = planOfPriceKey(lookupKey);
+    if (!sellsBanking(country) || plan?.tier !== "pro" || plan.period === "lifetime") {
+        return null;
+    }
+    const price = offerPrice(country, UPGRADE_OFFER[plan.period], "web");
+    return price?.currency.toLowerCase() === currency.toLowerCase() ? price : null;
+}
+
+const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
+    customerId: string,
+    country: string | null
+) {
+    const { data } = yield* stripeCall(
+        List(Subscription),
+        `/subscriptions?status=active&limit=10&customer=${encodeURIComponent(customerId)}`
+    );
+    for (const subscription of data) {
+        // Stripe's confirm flow updates exactly one item.
+        const [item, ...rest] = subscription.items.data;
+        const offer =
+            item === undefined || rest.length > 0
+                ? null
+                : upgradeOffer(country, item.price.lookup_key, item.price.currency);
+        const priceId = offer === null ? null : yield* priceIdForKey(webPriceKey(offer));
+        if (item !== undefined && priceId !== null) {
+            return { itemId: item.id, priceId, subscriptionId: subscription.id };
+        }
+    }
+    return null;
+});
+
+/**
+ * With `upgrade`, the portal opens on a confirm step that moves a Pro subscription to Pro + Banking in its own
+ * currency and period. Without an eligible subscription or the upgrade configuration, the plain portal opens.
+ */
+export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
+    customerId: string,
+    siteUrl: string,
+    upgrade: { readonly country: string | null } | null = null
+) {
+    const returnUrl = `${siteUrl}/settings/plan`;
+    const session = (flow: Readonly<Record<string, string>>) =>
+        stripeCall(Schema.Struct({ url: Schema.String }), "/billing_portal/sessions", {
+            customer: customerId,
+            return_url: returnUrl,
+            ...flow,
+        });
+    const configuration = upgrade === null ? Option.none() : yield* stripeUpgradePortalConfig;
+    const target =
+        upgrade === null || Option.isNone(configuration) ? null : yield* upgradeTarget(customerId, upgrade.country);
+    if (target === null || Option.isNone(configuration)) {
+        return (yield* session({})).url;
+    }
+    // The upgrade configuration lists only the Pro + Banking prices; Stripe refuses anything else.
+    const { url } = yield* session({
+        configuration: configuration.value,
+        "flow_data[after_completion][redirect][return_url]": returnUrl,
+        "flow_data[after_completion][type]": "redirect",
+        "flow_data[subscription_update_confirm][items][0][id]": target.itemId,
+        "flow_data[subscription_update_confirm][items][0][price]": target.priceId,
+        "flow_data[subscription_update_confirm][items][0][quantity]": "1",
+        "flow_data[subscription_update_confirm][subscription]": target.subscriptionId,
+        "flow_data[type]": "subscription_update_confirm",
+    }).pipe(Effect.catchTags({ StripeError: () => session({}) }));
     return url;
 });
 

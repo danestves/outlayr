@@ -7,7 +7,7 @@ const NOW = new Date(2026, 10, 5, 9);
 const IN_FIVE_DAYS = new Date(2026, 10, 10, 9);
 const LAST_YEAR = new Date(2025, 10, 10, 9).getTime();
 
-const annual = (status: ProStatus) => ({ plan: { kind: "annual" as const }, status });
+const annual = (status: ProStatus) => ({ plan: { period: "annual" as const }, status });
 
 describe("yearSheetRenewal", () => {
     it("opens for a yearly plan that renews within a week", () => {
@@ -32,7 +32,7 @@ describe("yearSheetRenewal", () => {
 
         expect(
             yearSheetRenewal({
-                held: { plan: { kind: "monthly" }, status: { kind: "renews", on } },
+                held: { plan: { period: "monthly" }, status: { kind: "renews", on } },
                 now: NOW,
                 seenMs: 0,
             })

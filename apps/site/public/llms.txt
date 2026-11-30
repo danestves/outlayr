@@ -5,10 +5,10 @@
 ## Key facts
 
 - Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.
-- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once.
+- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking, sold only in the US and Canada, is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada.
 - Platforms: iPhone (iOS 18 or later) on the App Store, Android on Google Play, and the web at https://app.tryoutlayr.com with Pro.
 - Currencies: 165. Totals convert to your main currency at the rate from the day of each purchase.
-- Bank connection: optional, with Outlayr Pro, for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries.
+- Bank connection: optional, with Outlayr Pro + Banking, for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. If you own Pro for life, bank sync is a $2.99 a month or $24.99 a year add-on in the US, or CAD 3.99 a month or CAD 28.99 a year in Canada.
 - Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
@@ -39,8 +39,9 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 ## Plans
 
 - Free: logging, budgets, goals, insights, subscriptions, debts, installments, and widgets. 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 installment apps, 2 payoff plans, 2 category budgets, and 2 account currencies.
-- Outlayr Pro: unlimited bank alerts, voice entries and receipt scans, accounts and people, installment apps, payoff plans, category budgets, and account currencies, sync across devices, receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection (the Notion export zip imports on any plan), profiles besides Personal, each with its own ledger and shareable with up to 5 people under the owner's Pro, bank linking in the US and Canada, web merchant lookup, and 5 app icons on iPhone.
-- Pro is billed monthly or yearly, or bought once. US prices: $9.99 a month, $59.99 a year with 3 days free, or $199.99 once. Prices vary by country and the app store shows yours before purchase.
+- Outlayr Pro: unlimited bank alerts, voice entries and receipt scans, accounts and people, installment apps, payoff plans, category budgets, and account currencies, sync across devices, receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection (the Notion export zip imports on any plan), profiles besides Personal, each with its own ledger and shareable with up to 5 people under the owner's Pro, web merchant lookup, and 5 app icons on iPhone.
+- Pro + Banking: everything in Pro plus bank sync, where linked accounts in the US and Canada log themselves. Sold only in the US and Canada. Pro owners who bought it for life can add bank sync for $2.99 a month or $24.99 a year in the US, or CAD 3.99 a month or CAD 28.99 a year in Canada.
+- Pro is billed monthly or yearly, or bought once. US prices: $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year. Prices vary by country and the app store shows yours before purchase.
 
 ## Privacy
 

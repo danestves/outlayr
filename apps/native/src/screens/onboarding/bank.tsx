@@ -77,7 +77,7 @@ const SAMPLE: readonly {
     },
 ];
 
-/** Only a trial that just started gets the step, and only where a bank can be linked and an account made. */
+/** Only where a bank can be linked and an account made; the caller checks the purchase included bank sync. */
 export function useOnboardingBankDue(): boolean {
     const region = useRegionCode();
     const { accountId } = useAuthSession();

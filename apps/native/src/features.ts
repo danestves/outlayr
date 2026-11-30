@@ -36,8 +36,8 @@ export const features = {
     },
     "onboarding-bank": {
         link: "/onboarding/bank",
-        proves: "Right after the trial starts, a US or Canadian user is offered a bank link, with the ledger as the way out.",
-        says: ["link a bank during onboarding", "the trial bank step", "connect my bank after the paywall"],
+        proves: "Right after buying Pro + Banking, a US or Canadian user is offered a bank link, with the ledger as the way out.",
+        says: ["link a bank during onboarding", "the onboarding bank step", "connect my bank after the paywall"],
         steps: [{ see: "Let your bank log your charges" }, { see: "Link a bank" }, { see: "Not now, open my ledger" }],
     },
     "onboarding-bank-linked": {
