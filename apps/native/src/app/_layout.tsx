@@ -45,7 +45,6 @@ import { translateNow } from "@/i18n/runtime";
 import { AuthSessionProvider, useAuthSession } from "@/lib/auth-session";
 import { cloudRuntime } from "@/lib/cloud-runtime";
 import { setCloudSession } from "@/lib/convex";
-import { DeviceResetRecovery } from "@/lib/device-reset-recovery";
 import { LedgerAdoptionProvider, useLedgerAdoption } from "@/lib/ledger-adoption";
 import { useMirror, useWhen } from "@/lib/lifecycle";
 import { isBudgetPush } from "@/lib/notification-taps";
@@ -205,39 +204,37 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
     if (localShellReady({ data: status, fontsLoaded })) {
         return (
             <LedgerAdoptionProvider>
-                <DeviceResetRecovery>
-                    <RouteGate hideSplash={hideSplash} splashHidden={splashHidden}>
-                        <BackgroundWork />
-                        <StatusBar style={isDark ? "light" : "dark"} />
+                <RouteGate hideSplash={hideSplash} splashHidden={splashHidden}>
+                    <BackgroundWork />
+                    <StatusBar style={isDark ? "light" : "dark"} />
 
-                        <ThemeProvider
-                            value={{
-                                ...base,
-                                // `primary` too, or React Navigation keeps its own iOS blue on native toolbar buttons.
-                                colors: {
-                                    ...base.colors,
-                                    background: background ?? base.colors.background,
-                                    border: border ?? base.colors.border,
-                                    card: card ?? base.colors.card,
-                                    primary: primary ?? base.colors.primary,
-                                    text: text ?? base.colors.text,
-                                },
-                                dark: isDark,
-                            }}
-                        >
-                            <AuthCover>
-                                <AppLockGate>
-                                    <RootStack />
-                                    <Analytics />
-                                    <UpdateSheet />
-                                    <AiConsentSheet />
-                                    <PolicyNoticeSheet />
-                                    <CelebrationConfetti />
-                                </AppLockGate>
-                            </AuthCover>
-                        </ThemeProvider>
-                    </RouteGate>
-                </DeviceResetRecovery>
+                    <ThemeProvider
+                        value={{
+                            ...base,
+                            // `primary` too, or React Navigation keeps its own iOS blue on native toolbar buttons.
+                            colors: {
+                                ...base.colors,
+                                background: background ?? base.colors.background,
+                                border: border ?? base.colors.border,
+                                card: card ?? base.colors.card,
+                                primary: primary ?? base.colors.primary,
+                                text: text ?? base.colors.text,
+                            },
+                            dark: isDark,
+                        }}
+                    >
+                        <AuthCover>
+                            <AppLockGate>
+                                <RootStack />
+                                <Analytics />
+                                <UpdateSheet />
+                                <AiConsentSheet />
+                                <PolicyNoticeSheet />
+                                <CelebrationConfetti />
+                            </AppLockGate>
+                        </AuthCover>
+                    </ThemeProvider>
+                </RouteGate>
             </LedgerAdoptionProvider>
         );
     }

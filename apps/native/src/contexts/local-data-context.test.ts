@@ -9,10 +9,13 @@ import { Meta } from "@/data/app-meta-core";
 import * as LocalDatabase from "@/data/local-database";
 import type { Database } from "@/db/client";
 import { testDatabase, withAsyncTransactions } from "@/db/test-database";
+import { DeviceRecoveryError } from "@/lib/device-reset-recovery";
 import { appRuntime } from "@/lib/runtime";
 
+const mockRecover = vi.fn<() => Effect.Effect<{ failures: string[] }>>(() => Effect.succeed({ failures: [] }));
 vi.mock("expo-localization", () => ({ getLocales: () => [] }));
 vi.mock("@/lib/active-profile", () => ({ activeProfileId: () => undefined }));
+vi.mock("@/lib/device-data-reset", () => ({ createDeviceResetGate: () => ({ recover: mockRecover }) }));
 
 function emptyDatabase(): Database {
     const sqlite = new BetterSqlite3(":memory:");
@@ -26,8 +29,9 @@ function closedDatabase(): Database {
     return testDatabase(sqlite);
 }
 
-function registryOpening(connections: Database[]): AtomRegistry.AtomRegistry {
+function registryOpening(connections: Database[], opened: () => void = () => {}): AtomRegistry.AtomRegistry {
     const openConnection = () => {
+        opened();
         const next = connections.shift();
         if (next === undefined) {
             throw new Error("opened more connections than the test planned");
@@ -72,5 +76,37 @@ describe("local data", () => {
         expect(state.db).toBe(fresh);
         await expect(Effect.runPromise(Meta.get(fresh, "firstLaunch"))).resolves.toBe(true);
         await expect(Effect.runPromise(Meta.get(fresh, "onboardingGateMigrated"))).resolves.toBe(true);
+    });
+
+    // A reset that closes the handle under a mounted reader crashes every launch with "Access to closed resource".
+    it("finishes an interrupted reset before it opens a connection", async () => {
+        const steps: string[] = [];
+        mockRecover.mockReturnValueOnce(
+            Effect.sync(() => {
+                steps.push("recover");
+                return { failures: [] };
+            })
+        );
+        const state = await settled(registryOpening([emptyDatabase()], () => steps.push("open")));
+
+        expect(state.status).toBe("ready");
+        expect(steps).toStrictEqual(["recover", "open"]);
+    });
+
+    it("opens nothing onto a half-erased device, and retries the reset first", async () => {
+        const opened = vi.fn();
+        mockRecover.mockReturnValueOnce(Effect.succeed({ failures: ["photos"] }));
+        const registry = registryOpening([emptyDatabase()], opened);
+
+        const failed = await settled(registry);
+        expect(failed.status).toBe("error");
+        expect(failed.error).toBeInstanceOf(DeviceRecoveryError);
+        expect(failed.error?.message).toBe("Device cleanup incomplete: photos");
+        expect(opened).not.toHaveBeenCalled();
+
+        registry.refresh(localDataAtom);
+        await expect(settled(registry)).resolves.toMatchObject({ status: "ready" });
+        expect(mockRecover).toHaveBeenCalledTimes(2);
+        expect(opened).toHaveBeenCalledOnce();
     });
 });

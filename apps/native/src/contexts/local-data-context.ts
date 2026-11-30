@@ -9,6 +9,7 @@ import { use } from "react";
 
 import { LocalDatabase, LocalDatabaseError } from "@/data/local-database";
 import type { Database } from "@/db/client";
+import type { DeviceRecoveryError } from "@/lib/device-reset-recovery";
 import { appRuntime } from "@/lib/runtime";
 
 export type LocalDataStatus = "opening" | "ready" | "error";
@@ -22,13 +23,20 @@ export interface LocalDataContextValue {
 }
 
 export const localDataAtom = appRuntime
-    .atom(LocalDatabase.pipe(Effect.flatMap((local) => local.open())))
+    .atom(
+        // Imported lazily: the reset reaches every device store, a native graph no consumer of this module should load.
+        Effect.promise(() => import("@/lib/device-reset-recovery")).pipe(
+            Effect.flatMap((recovery) => recovery.recoverInterruptedReset()),
+            Effect.andThen(LocalDatabase),
+            Effect.flatMap((local) => local.open())
+        )
+    )
     .pipe(Atom.keepAlive, Atom.withLabel("local-data:open"));
 
 const OPENING = { db: null, error: null, status: "opening" } as const;
 
 export function localDataState(
-    result: AsyncResult.AsyncResult<Database, LocalDatabaseError>
+    result: AsyncResult.AsyncResult<Database, DeviceRecoveryError | LocalDatabaseError>
 ): Omit<LocalDataContextValue, "retry"> {
     if (result.waiting || AsyncResult.isInitial(result)) {
         return OPENING;

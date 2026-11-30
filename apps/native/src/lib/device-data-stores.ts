@@ -29,7 +29,8 @@ import { SecureStorage } from "./secure-storage";
 import { sharedStore } from "./shared-store";
 import { INTENT_SNAPSHOT_KEY, PENDING_WRITES_KEY, PUSHED_PURCHASES_KEY, WALLET_PUSH_KEY } from "./widget-bridge";
 
-const PROFILE_DATABASE = /^outlayr-[0-9a-f-]{36}\.db$/;
+// Sidecars too: expo-sqlite removes the main file first, so a killed sweep can leave a ledger's WAL behind it.
+const PROFILE_LEDGER_FILE = /^(outlayr-[0-9a-f-]{36}\.db)(?:-wal|-shm|-journal|\.ready)?$/;
 const DELETION_SECRET_KEY = "outlayr.account-deletion-resume";
 const LEGACY_WATCH_NOTES_KEY = "watchNotes";
 const BETTER_AUTH_PREFIX = "outlayr";
@@ -90,7 +91,7 @@ export interface NativeDeviceDataStoreDependencies<E = never> {
 
 const failedStore = (store: DeviceStore) => (cause: unknown) => new DeviceStoreError({ cause, store });
 
-const clearSync = (store: DeviceStore, run: () => void) => Effect.try({ catch: failedStore(store), try: run });
+const clearSync = <A>(store: DeviceStore, run: () => A) => Effect.try({ catch: failedStore(store), try: run });
 
 const clearAsync = <A>(store: DeviceStore, run: () => Promise<A>) =>
     Effect.tryPromise({ catch: failedStore(store), try: run });
@@ -183,20 +184,21 @@ const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* cl
         catch: failedStore("sqlite"),
         try: () =>
             sqliteDirectory.exists
-                ? sqliteDirectory
-                      .list()
-                      .map((entry) => entry.name)
-                      .filter((name) => PROFILE_DATABASE.test(name))
+                ? sqliteDirectory.list().flatMap((entry) => PROFILE_LEDGER_FILE.exec(entry.name)?.[1] ?? [])
                 : [],
     });
     yield* clearSync("sqlite", resetActiveProfile);
     yield* clearSync("sqlite", resetJoinedProfiles);
     for (const name of new Set([PERSONAL_DATABASE, ...names])) {
-        yield* clearAsync("sqlite", () => deleteDatabaseAsync(name));
+        // A reinstall keeps the Keychain marker but not the files, and deleting a missing database throws "not found".
+        if (yield* clearSync("sqlite", () => new File(sqliteDirectory, name).exists)) {
+            yield* clearAsync("sqlite", () => deleteDatabaseAsync(name));
+        }
         yield* clearSync("sqlite", () => {
             for (const file of [
                 new File(sqliteDirectory, `${name}-wal`),
                 new File(sqliteDirectory, `${name}-shm`),
+                new File(sqliteDirectory, `${name}-journal`),
                 profileReadyMarker(name),
             ]) {
                 if (file.exists) {
@@ -215,9 +217,9 @@ function clearCache(): void {
 const clearNotifications = Effect.fn("DeviceStores.clearNotifications")(function* clearNotifications() {
     yield* clearAsync("notifications", () => cancelAllScheduledNotificationsAsync());
     yield* clearAsync("notifications", () => dismissAllNotificationsAsync());
-    if (!(yield* clearAsync("notifications", () => setBadgeCountAsync(0)))) {
-        return yield* failedStore("notifications")(new Error("Unable to clear the application badge"));
-    }
+    // `false` means badges are off (iOS) or the launcher has none (Android), so no badge shows. Failing on it would
+    // keep the reset marker, and rerun the reset, on every launch of a reinstall, which starts with badges off.
+    yield* clearAsync("notifications", () => setBadgeCountAsync(0));
 });
 
 export function createNativeDeviceDataStores<E>({
