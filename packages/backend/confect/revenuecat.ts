@@ -1,7 +1,7 @@
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import type { Entitlement } from "@outlayr/money/pro-catalog";
-import { grantsBanking, planOfProduct } from "@outlayr/money/pro-catalog";
+import { productGrantsBanking } from "@outlayr/money/pro-catalog";
 import { RevenueCat } from "convex-revenuecat";
 import type * as Cause from "effect/Cause";
 import * as Console from "effect/Console";
@@ -98,7 +98,7 @@ export const hasBanking = Effect.fn("RevenueCat.hasBanking")(function* hasBankin
     return active.some(
         ({ entitlementId, productId }) =>
             entitlementId === "banking" ||
-            (entitlementId === PRO_ENTITLEMENT_ID && grantsBanking(planOfProduct(productId ?? null)))
+            (entitlementId === PRO_ENTITLEMENT_ID && productGrantsBanking(productId ?? null))
     );
 });
 

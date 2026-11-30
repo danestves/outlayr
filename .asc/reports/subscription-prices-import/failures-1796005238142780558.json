@@ -1,0 +1,39 @@
+{
+    "schemaVersion": 1,
+    "command": "subscriptions pricing prices import",
+    "subscriptionId": "6840816044",
+    "inputFile": "/tmp/claude-1001/-home-hephaestus--t3-worktrees-outlayr-t3-5caf49b9-4cca2c93365425cc/16ea5877-b6f9-43a5-8a8f-3a7209995326/scratchpad/asc/v2m.csv",
+    "failed": 3,
+    "generatedAt": "2026-11-30T02:20:38Z",
+    "results": [
+        {
+            "row": 65,
+            "territory": "HKG",
+            "price": "38",
+            "preserveCurrentPrice": false,
+            "preserveCurrentPriceSet": false,
+            "planType": "UPFRONT",
+            "status": "failed",
+            "error": "resolve price points for territory \"HKG\": retry limit exceeded after 4 retries: rate limited by App Store Connect (status 429): The request rate limit has been reached.: We've received too many requests for this API. Please wait and try again or slow down your request rate."
+        },
+        {
+            "row": 129,
+            "territory": "POL",
+            "price": "21.99",
+            "preserveCurrentPrice": false,
+            "preserveCurrentPriceSet": false,
+            "planType": "UPFRONT",
+            "status": "failed",
+            "error": "resolve price points for territory \"POL\": page 3: retry limit exceeded after 4 retries: rate limited by App Store Connect (status 429): The request rate limit has been reached.: We've received too many requests for this API. Please wait and try again or slow down your request rate."
+        },
+        {
+            "row": 171,
+            "price": "5.99",
+            "preserveCurrentPrice": false,
+            "preserveCurrentPriceSet": false,
+            "planType": "UPFRONT",
+            "status": "failed",
+            "error": "territory \"XK\" could not be mapped to an App Store Connect territory ID"
+        }
+    ]
+}

@@ -4,10 +4,11 @@ import {
     allWebPrices,
     CATALOG_COUNTRIES,
     OfferId,
-    OFFERS,
     offerPrice,
+    OFFERS,
     planOfPriceKey,
     planOfProduct,
+    productGrantsBanking,
     webPriceKey,
 } from "./pro-catalog";
 
@@ -123,9 +124,16 @@ describe("planOfProduct", () => {
         expect(planOfProduct("outlayr_pro_annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("pro:annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("pro:monthly")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
-        expect(planOfProduct("pro")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
         expect(planOfProduct("pro:annual-offer")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
+    });
+});
+
+describe("productGrantsBanking", () => {
+    it("keeps bank sync for the old Play Pro whether RevenueCat names its base plan or not", () => {
+        expect(productGrantsBanking("pro")).toBeTruthy();
+        expect(productGrantsBanking("pro:annual")).toBeTruthy();
+        expect(productGrantsBanking(OFFERS.pro_monthly.playProduct)).toBeFalsy();
     });
 });
 

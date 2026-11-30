@@ -1,5 +1,5 @@
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
-import { grantsBanking, planOfProduct } from "@outlayr/money/pro-catalog";
+import { planOfProduct, productGrantsBanking } from "@outlayr/money/pro-catalog";
 import type { Entitlement } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -8,7 +8,6 @@ import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
-import { forStorefront } from "@/domain/pro-plans";
 import { proStatusOf } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
@@ -32,9 +31,7 @@ export function hasProEntitlement(customerInfo: CustomerInfo | null): boolean {
 function bankingAccess(customerInfo: CustomerInfo): boolean {
     const { active } = customerInfo.entitlements;
     const term = active[PRO_ENTITLEMENT_ID];
-    return (
-        active[BANKING_ENTITLEMENT_ID] !== undefined || grantsBanking(planOfProduct(term ? productIdOf(term) : null))
-    );
+    return active[BANKING_ENTITLEMENT_ID] !== undefined || productGrantsBanking(term ? productIdOf(term) : null);
 }
 
 export interface PurchaseCheck {
@@ -46,7 +43,7 @@ export interface PurchaseCheck {
 // Pro alone cannot confirm an upgrade or the add-on: the account already held it before buying.
 function checkPurchase(customerInfo: CustomerInfo, pack: PurchasesPackage): PurchaseCheck {
     const pro = hasProEntitlement(customerInfo);
-    const needsBanking = grantsBanking(planOfProduct(pack.product.identifier));
+    const needsBanking = productGrantsBanking(pack.product.identifier);
     return { confirmed: pro && (!needsBanking || bankingAccess(customerInfo)), pro };
 }
 
@@ -144,12 +141,17 @@ export const logOutUser = Effect.fn("RevenueCat.logOutUser")(function* logOutUse
 
 export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPackages(offering?: string) {
     const { all, current } = yield* sdkCall(() => Purchases.getOfferings());
-    const storefront = yield* Effect.tryPromise(() => Purchases.getStorefront()).pipe(Effect.orElseSucceed(() => null));
-    return forStorefront(
-        (offering === undefined ? current : all[offering])?.availablePackages ?? [],
-        storefront?.countryCode ?? null
-    );
+    return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
 });
+
+const STOREFRONT_TIMEOUT_MS = 3000;
+
+// Play can keep retrying a disconnected billing client, so an unknown storefront hides bank plans instead of waiting.
+export const storefrontCountry = Effect.tryPromise(() => Purchases.getStorefront()).pipe(
+    Effect.timeout(STOREFRONT_TIMEOUT_MS),
+    Effect.map((storefront) => storefront?.countryCode ?? null),
+    Effect.orElseSucceed(() => null)
+);
 
 // Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
 // Time proration, because CHARGE_PRORATED_PRICE fails when the new plan costs less per month (yearly in Canada).
