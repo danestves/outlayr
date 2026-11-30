@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { BankAccount, Institution } from "@outlayr/banking/provider";
+import type { BankAccount, Institution, LinkRequest } from "@outlayr/banking/provider";
 import { BankingError } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
@@ -18,7 +18,8 @@ import { api, components, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { toBankEntry } from "./banking";
-import { rankInstitutions } from "./banking.impl";
+import { nextBalance, rankInstitutions } from "./banking.impl";
+import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { incomingWins } from "./lib/syncTables";
 import { keyedLocalId } from "./mcpEntries";
@@ -261,11 +262,13 @@ const stripeFetch = () =>
             });
         }
         return Response.json({
+            balance: { as_of: at("2027-01-04T15:00:00Z") / 1000, current: { usd: -45_000 } },
             category: "cash",
             display_name: "Checking",
             id: "acct_1",
             institution_name: "Bank",
             last4: "4242",
+            permissions: ["transactions", "balances"],
             status: "active",
             subscriptions: ["transactions"],
             transaction_refresh: { id: "refresh_1", status: "succeeded" },
@@ -1341,6 +1344,8 @@ describe("bank accounts", () => {
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
                 {
+                    balance: null,
+                    balances: false,
                     id: "acct_1",
                     institution: "Chase",
                     kind: "credit",
@@ -1387,6 +1392,8 @@ describe("bank accounts", () => {
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
                 {
+                    balance: null,
+                    balances: false,
                     id: "acct_1",
                     institution: "Chase",
                     kind: "credit",
@@ -1426,6 +1433,8 @@ describe("bank accounts", () => {
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
                 {
+                    balance: null,
+                    balances: false,
                     id: "acct_1",
                     institution: "Chase",
                     kind: "credit",
@@ -1465,6 +1474,8 @@ describe("bank accounts", () => {
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
                 {
+                    balance: null,
+                    balances: false,
                     id: "acct_1",
                     institution: "Chase",
                     kind: "credit",
@@ -1491,6 +1502,8 @@ describe("bank accounts", () => {
         const t = setup();
         await seedLedger(t, "user-1");
         const linked: BankAccount = {
+            balance: null,
+            balances: false,
             id: "acct_1",
             institution: "Bank",
             kind: "cash",
@@ -2085,6 +2098,42 @@ describe("bank link", () => {
         };
     };
 
+    it("asks the bank for balances only once the privacy notice naming them is in force", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow({})));
+        const asked: boolean[] = [];
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            startLink: (request: LinkRequest) => {
+                                asked.push(request.balances);
+                                return Effect.succeed({ clientSecret: "secret", id: "fcs_1", kind: "sdk" as const });
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair: null });
+            vi.setSystemTime(DECEMBER_NOTICE_AT_MS);
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair: null });
+        } finally {
+            bankingProviders.stripe = original;
+        }
+
+        expect(asked).toStrictEqual([false, true]);
+    });
+
     it("reports only the accounts a link inserted, so relinking the same one adds none", async () => {
         configureStripe();
         const t = setup();
@@ -2094,6 +2143,8 @@ describe("bank link", () => {
             ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
         );
         const account: BankAccount = {
+            balance: null,
+            balances: false,
             id: "acct_1",
             institution: "Chase",
             kind: "credit",
@@ -2129,6 +2180,56 @@ describe("bank link", () => {
         }
     });
 
+    it("counts the link's prefetch as today's balance ask and rechecks it once", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const restore = stubFinishLink([
+            {
+                balance: { asOf: 1, currency: "USD", currentMinor: 500 },
+                balances: true,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "cash",
+                last4: "1111",
+                name: "Checking",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+            const row = await t.run((ctx) =>
+                ctx.db
+                    .query("bankAccounts")
+                    .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                    .unique()
+            );
+            expect(row).toMatchObject({
+                balance: { asOf: 1, currency: "USD", currentMinor: 500 },
+                balanceRequestedAt: row?.linkedAt,
+                balances: true,
+            });
+            await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+            const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+            expect(
+                scheduled
+                    .filter(({ name }) => name === "banking:refreshAccount")
+                    .map(({ scheduledTime }) => scheduledTime)
+            ).toStrictEqual([(row?.linkedAt ?? 0) + 5 * 60 * 1000]);
+        } finally {
+            restore();
+        }
+    });
+
     it("reports a repair the link left in relink, so the app does not call it fixed", async () => {
         configureStripe();
         const t = setup();
@@ -2139,7 +2240,16 @@ describe("bank link", () => {
         );
         const repair = await insertBank(t, owner.userId, { status: "relink" });
         const restore = stubFinishLink([
-            { id: "acct_2", institution: "Chase", kind: "cash", last4: "1111", name: "Checking", status: "active" },
+            {
+                balance: null,
+                balances: false,
+                id: "acct_2",
+                institution: "Chase",
+                kind: "cash",
+                last4: "1111",
+                name: "Checking",
+                status: "active",
+            },
         ]);
         try {
             const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
@@ -2164,7 +2274,16 @@ describe("bank link", () => {
         );
         const repair = await insertBank(t, owner.userId, { status: "relink" });
         const restore = stubFinishLink([
-            { id: "acct_1", institution: "Chase", kind: "credit", last4: "9999", name: "Sapphire", status: "active" },
+            {
+                balance: null,
+                balances: false,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
         ]);
         try {
             const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
@@ -2246,5 +2365,121 @@ describe("bank events", () => {
             })
         ).resolves.toBeNull();
         await expect(t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).resolves.toStrictEqual([]);
+    });
+});
+
+describe("nextBalance", () => {
+    const older = { asOf: 1000, currency: "USD", currentMinor: 100 };
+    const newer = { asOf: 2000, currency: "USD", currentMinor: 200 };
+    const allowed = { balances: true, status: "active" } as const;
+
+    it("clears the balance when access is gone, even if the snapshot is newer", () => {
+        expect(nextBalance(older, newer, { balances: true, status: "disconnected" })).toBeNull();
+        expect(nextBalance(older, newer, { balances: false, status: "active" })).toBeNull();
+    });
+
+    it("keeps the stored balance when the snapshot is null or older", () => {
+        expect(nextBalance(older, null, allowed)).toBe(older);
+        expect(nextBalance(newer, older, allowed)).toBe(newer);
+    });
+
+    it("takes the snapshot when nothing is stored or it is newer, a tie going to the snapshot", () => {
+        expect(nextBalance(null, older, allowed)).toBe(older);
+        expect(nextBalance(older, newer, allowed)).toBe(newer);
+        expect(nextBalance(older, { ...older, currentMinor: 300 }, allowed)).toStrictEqual({
+            ...older,
+            currentMinor: 300,
+        });
+    });
+});
+
+describe("bank balances", () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ now: NOW });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("asks the provider for one balance refresh a day per account, not on every ask", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, { balances: true });
+        const refreshed: string[] = [];
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            refreshBalance: (accountId: string) => {
+                                refreshed.push(accountId);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(1);
+            const requested = await t.run((ctx) => ctx.db.get(id));
+            expect(requested?.balanceRequestedAt).toBeGreaterThanOrEqual(NOW);
+            await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+            await t.finishAllScheduledFunctions(vi.runAllTimers);
+            expect(refreshed).toStrictEqual(["acct_1"]);
+
+            vi.setSystemTime(NOW + 24 * 60 * 60 * 1000 + 1000);
+            await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(1);
+            await t.finishAllScheduledFunctions(vi.runAllTimers);
+            expect(refreshed).toStrictEqual(["acct_1", "acct_1"]);
+        } finally {
+            bankingProviders.stripe = original;
+        }
+    });
+
+    it("asks only for an active account that granted balances", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await insertBank(t, owner.userId, { balances: false });
+        await insertBank(t, owner.userId, { accountId: "acct_2", balances: true, status: "relink" });
+
+        await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+        const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+        expect(scheduled.filter(({ name }) => name === "banking:requestBalance")).toHaveLength(0);
+    });
+
+    it("leaves a user without Pro on nothing, even with a linked account", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await insertBank(t, owner.userId, { balances: true });
+
+        await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+    });
+
+    it("stores the balance a balance event reports", async () => {
+        configureStripe();
+        const t = setup();
+        const id = await insertBank(t, "user-1", { balances: true });
+        vi.stubGlobal("fetch", stripeFetch());
+
+        await expect(
+            t.mutation(internal.banking.onEvent, { accountId: "acct_1", kind: "balance", provider: "stripe" })
+        ).resolves.toBeNull();
+        await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({
+            balance: {
+                asOf: at("2027-01-04T15:00:00Z"),
+                currency: "USD",
+                currentMinor: -45_000,
+            },
+            balances: true,
+        });
     });
 });

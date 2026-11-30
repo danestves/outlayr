@@ -1,11 +1,15 @@
 import { Table } from "@confect/core";
-import { BankAccountKind, BankAccountStatus, BankingProviderName } from "@outlayr/banking/provider";
+import { BankAccountKind, BankAccountStatus, BankBalance, BankingProviderName } from "@outlayr/banking/provider";
 import * as Schema from "effect/Schema";
 
 // The account localId in Personal that new bank entries attach to; null until a link matches or creates one.
 export default Table.make(() =>
     Schema.Struct({
         accountId: Schema.String,
+        balance: Schema.optional(Schema.NullOr(BankBalance)),
+        // Last time we asked the provider for a refresh, which caps the paid call at one a day.
+        balanceRequestedAt: Schema.optional(Schema.Number),
+        balances: Schema.optional(Schema.Boolean),
         cursor: Schema.optional(Schema.String),
         filesInto: Schema.optional(Schema.NullOr(Schema.String)),
         institution: Schema.String,

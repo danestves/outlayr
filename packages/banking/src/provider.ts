@@ -15,7 +15,19 @@ export type BankAccountKind = typeof BankAccountKind.Type;
 export const BankAccountStatus = Schema.Literals(["active", "relink", "disconnected"]);
 export type BankAccountStatus = typeof BankAccountStatus.Type;
 
+// Minor units keep the bank's sign: positive means money the holder has, negative means debt the holder owes.
+export const BankBalance = Schema.Struct({
+    asOf: Schema.Int,
+    currency: Schema.String.check(Schema.isPattern(/^[A-Z]{3}$/)),
+    currentMinor: Schema.Int,
+});
+export type BankBalance = typeof BankBalance.Type;
+
 export const BankAccount = Schema.Struct({
+    // Null when the bank reports none, even with the permission granted.
+    balance: Schema.NullOr(BankBalance),
+    // Whether the user granted balance access; links made before it was requested need a relink.
+    balances: Schema.Boolean,
     id: Schema.String,
     institution: Schema.String,
     kind: BankAccountKind,
@@ -44,7 +56,7 @@ export type BankTransaction = typeof BankTransaction.Type;
 // Signals only: events arrive late, twice or out of order, so read the account or pull from the cursor.
 export interface BankingEvent {
     readonly accountId: string;
-    readonly kind: "account" | "transactions";
+    readonly kind: "account" | "balance" | "transactions";
 }
 
 export class BankingError extends Schema.TaggedError<BankingError>()("BankingError", {
@@ -73,6 +85,8 @@ export const Institution = Schema.Struct({
 export type Institution = typeof Institution.Type;
 
 export interface LinkRequest {
+    // Ask for balance access too; off until the policy that names balances is in force.
+    readonly balances: boolean;
     readonly holder: string;
     readonly institution: Institution;
     // The provider's id of a linked account whose sign-in expired; a provider with an update flow repairs
@@ -107,6 +121,8 @@ export interface BankingClient {
     readonly forgetUser: (userId: string, holders: readonly string[]) => Call<void>;
     // Every bank the provider can link today; a bank missing from a successful call is retired from search.
     readonly institutions: () => Call<readonly Institution[]>;
+    // Asks the provider for a fresh balance; providers may reject while one is not available yet.
+    readonly refreshBalance: (accountId: string) => Call<void>;
     readonly startLink: (request: LinkRequest) => Call<LinkSession>;
     // An account with no finished refresh yet returns no transactions and keeps the cursor.
     readonly transactions: (accountId: string, cursor: Option.Option<string>) => Call<TransactionPage>;

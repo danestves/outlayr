@@ -52,6 +52,12 @@ const read = async (body: string) =>
 const refreshed = (status: string) =>
     event("financial_connections.account.refreshed_transactions", { id: "fca_1", transaction_refresh: { status } });
 
+const balanced = (status: string) =>
+    event("financial_connections.account.refreshed_balance", {
+        balance_refresh: { last_attempted_at: 1_800_000_000, status },
+        id: "fca_1",
+    });
+
 interface Recorded {
     readonly body: string;
     readonly method: string;
@@ -91,6 +97,16 @@ describe("readWebhook", () => {
 
     it("skips a refresh that failed, so the cursor is not pulled for nothing", async () => {
         await expect(read(refreshed("failed"))).resolves.toStrictEqual(Option.none());
+    });
+
+    it("reports the account whose balance refreshed", async () => {
+        await expect(read(balanced("succeeded"))).resolves.toStrictEqual(
+            Option.some({ accountId: "fca_1", kind: "balance" })
+        );
+    });
+
+    it("skips a balance refresh that failed", async () => {
+        await expect(read(balanced("failed"))).resolves.toStrictEqual(Option.none());
     });
 
     it("reports a deactivated account as an account change, not a status to apply", async () => {
@@ -177,6 +193,7 @@ describe("startLink", () => {
         const session = await Effect.runPromise(
             client(ENV)
                 .startLink({
+                    balances: true,
                     holder: "cus_1",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                     repair: null,
@@ -186,9 +203,34 @@ describe("startLink", () => {
 
         expect(session).toStrictEqual({ clientSecret: "secret", id: "fcs_1", kind: "sdk" });
         const [request] = http.requests;
-        expect(
-            request === undefined ? [] : new URLSearchParams(request.body).getAll("filters[countries][]")
-        ).toStrictEqual(["CA"]);
+        if (request === undefined) {
+            throw new Error("expected the session request");
+        }
+        const form = new URLSearchParams(request.body);
+        expect(form.getAll("filters[countries][]")).toStrictEqual(["CA"]);
+        expect(form.getAll("permissions[]")).toStrictEqual(["transactions", "balances"]);
+        expect(form.getAll("prefetch[]")).toStrictEqual(["transactions", "balances"]);
+    });
+
+    it("asks only for transactions while balances are off", async () => {
+        const http = stubHttp(() =>
+            Response.json({ account_holder: { customer: "cus_1" }, client_secret: "secret", id: "fcs_1" })
+        );
+
+        await Effect.runPromise(
+            client(ENV)
+                .startLink({
+                    balances: false,
+                    holder: "cus_1",
+                    institution: { catchAll: true, country: "US", id: "US", logo: null, name: "US banks" },
+                    repair: null,
+                })
+                .pipe(Effect.provide(http.layer))
+        );
+
+        const form = new URLSearchParams(http.requests[0]?.body);
+        expect(form.getAll("permissions[]")).toStrictEqual(["transactions"]);
+        expect(form.getAll("prefetch[]")).toStrictEqual(["transactions"]);
     });
 
     it("relinks the expired account with its authorization instead of a country filter", async () => {
@@ -202,6 +244,7 @@ describe("startLink", () => {
         const session = await Effect.runPromise(
             client(ENV)
                 .startLink({
+                    balances: true,
                     holder: "cus_1",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                     repair: "fca_1",
@@ -222,6 +265,7 @@ describe("startLink", () => {
             failureReason(
                 client(ENV)
                     .startLink({
+                        balances: true,
                         holder: "cus_1",
                         institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                         repair: "fca_1",
@@ -238,6 +282,7 @@ describe("startLink", () => {
             failureReason(
                 client(ENV)
                     .startLink({
+                        balances: true,
                         holder: "cus_1",
                         institution: { catchAll: true, country: "GB", id: "GB", logo: null, name: "UK banks" },
                         repair: null,
@@ -245,6 +290,30 @@ describe("startLink", () => {
                     .pipe(Effect.provide(http.layer))
             )
         ).resolves.toBe("rejected");
+    });
+});
+
+describe("refreshBalance", () => {
+    it("posts the balance feature to the account's refresh endpoint", async () => {
+        const http = stubHttp(() => Response.json({}));
+
+        await Effect.runPromise(client(ENV).refreshBalance("fca_1").pipe(Effect.provide(http.layer)));
+
+        const [request] = http.requests;
+        if (request === undefined) {
+            throw new Error("expected a refresh request");
+        }
+        expect(request.method).toBe("POST");
+        expect(request.url).toBe("https://api.stripe.com/v1/financial_connections/accounts/fca_1/refresh");
+        expect(new URLSearchParams(request.body).getAll("features[]")).toStrictEqual(["balance"]);
+    });
+
+    it("surfaces a rejection as the client's failure, not a success", async () => {
+        const http = stubHttp(() => Response.json({ error: "not yet" }, { status: 400 }));
+
+        await expect(failureReason(client(ENV).refreshBalance("fca_1").pipe(Effect.provide(http.layer)))).resolves.toBe(
+            "rejected"
+        );
     });
 });
 
