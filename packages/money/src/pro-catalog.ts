@@ -423,9 +423,22 @@ export function allWebPrices(): OfferPrice[] {
     return [...new Map(prices.map((price) => [webPriceKey(price), price])).values()];
 }
 
-// A Stripe portal configuration holds one price per product, currency and interval, so each price sharing
-// its currency with a cheaper one goes in its own configuration, numbered by this rank.
-export const portalTier = (price: OfferPrice) =>
-    allWebPrices().filter(
-        (other) => other.offer === price.offer && other.currency === price.currency && other.amount < price.amount
-    ).length;
+const PORTAL_PRICES_PER_PRODUCT = 20;
+
+// A Stripe portal configuration holds at most 20 prices per product and one per currency and interval, so
+// prices are ranked by amount within their currency, then each rank is cut into slots of 20 currencies.
+export function portalSlot(price: OfferPrice): number {
+    const peers = allWebPrices().filter((other) => other.offer === price.offer);
+    const rankOf = (target: OfferPrice) =>
+        peers.filter((other) => other.currency === target.currency && other.amount < target.amount).length;
+    const rank = rankOf(price);
+    const slotsBefore = Array.from({ length: rank }, (_, lower) =>
+        Math.ceil(peers.filter((other) => rankOf(other) === lower).length / PORTAL_PRICES_PER_PRODUCT)
+    ).reduce((sum, slots) => sum + slots, 0);
+    const position = peers
+        .filter((other) => rankOf(other) === rank)
+        .map((other) => other.currency)
+        .sort()
+        .indexOf(price.currency);
+    return slotsBefore + Math.floor(position / PORTAL_PRICES_PER_PRODUCT);
+}

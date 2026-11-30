@@ -1,4 +1,4 @@
-import { CATALOG_COUNTRIES, offerPrice, planOfPriceKey, portalTier, webPriceKey } from "@outlayr/money/pro-catalog";
+import { CATALOG_COUNTRIES, offerPrice, planOfPriceKey, portalSlot, webPriceKey } from "@outlayr/money/pro-catalog";
 import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
@@ -226,7 +226,7 @@ const upgradeTarget = Effect.fn("Stripe.upgradeTarget")(function* upgradeTarget(
                 : upgradeOffer(country, item.price.lookup_key, item.price.currency);
         const priceId = offer === null ? null : yield* priceIdForKey(webPriceKey(offer));
         if (item !== undefined && offer !== null && priceId !== null) {
-            return { itemId: item.id, priceId, subscriptionId: subscription.id, tier: portalTier(offer) };
+            return { itemId: item.id, priceId, subscriptionId: subscription.id, slot: portalSlot(offer) };
         }
     }
     return null;
@@ -252,11 +252,11 @@ export const portalUrl = Effect.fn("Stripe.portalUrl")(function* portalUrl(
     const target =
         upgrade === null || Option.isNone(configurations) ? null : yield* upgradeTarget(customerId, upgrade.country);
     const configuration =
-        target === null || Option.isNone(configurations) ? undefined : configurations.value.split(",")[target.tier];
+        target === null || Option.isNone(configurations) ? undefined : configurations.value.split(",")[target.slot];
     if (target === null || configuration === undefined) {
         return (yield* session({})).url;
     }
-    // Each upgrade configuration lists only Pro + Banking prices of its tier; Stripe refuses anything else.
+    // Each upgrade configuration lists only Pro + Banking prices of its slot; Stripe refuses anything else.
     const { url } = yield* session({
         configuration,
         "flow_data[after_completion][redirect][return_url]": returnUrl,

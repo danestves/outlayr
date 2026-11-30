@@ -8,6 +8,7 @@ import {
     OFFERS,
     planOfPriceKey,
     planOfProduct,
+    portalSlot,
     productGrantsBanking,
     webPriceKey,
 } from "./pro-catalog";
@@ -136,5 +137,18 @@ describe("planOfPriceKey", () => {
         expect(planOfPriceKey("pro_monthly_usd_499")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
         expect(planOfPriceKey("pro_lifetime_eur_18999")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
         expect(planOfPriceKey(null)).toBeNull();
+    });
+});
+
+describe(portalSlot, () => {
+    it("never puts more than 20 prices of a product, or two of one currency, in a portal configuration", () => {
+        const slots = Map.groupBy(
+            allWebPrices().filter((price) => price.offer.startsWith("pro_banking")),
+            (price) => `${price.offer} ${portalSlot(price)}`
+        );
+        for (const prices of slots.values()) {
+            expect(prices.length).toBeLessThanOrEqual(20);
+            expect(new Set(prices.map((price) => price.currency)).size).toBe(prices.length);
+        }
     });
 });
