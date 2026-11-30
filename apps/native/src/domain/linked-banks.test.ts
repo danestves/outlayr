@@ -1,6 +1,7 @@
+import { DECEMBER_NOTICE_AT_MS } from "@outlayr/backend/confect/legal";
 import { describe, expect, it } from "vite-plus/test";
 
-import { banksScreen, byInstitution, needsSignIn } from "./linked-banks";
+import { balanceSignInFor, banksScreen, byInstitution, needsSignIn, repairFailure, repairTarget } from "./linked-banks";
 import type { BankOverviewView, BanksScreenInput, LinkedBankAccount } from "./linked-banks";
 
 function account(overrides: Partial<LinkedBankAccount> = {}): LinkedBankAccount {
@@ -29,7 +30,7 @@ function input(overview: Partial<BankOverviewView>, overrides: Partial<BanksScre
         mode: "list",
         overview: {
             kind: "ready",
-            overview: { access: "allowed", accounts: [], ...overview },
+            overview: { access: "allowed", accounts: [], balancesOpenAt: DECEMBER_NOTICE_AT_MS, ...overview },
         },
         personal: true,
         signedIn: true,
@@ -82,6 +83,67 @@ describe("byInstitution", () => {
             ["Chase", ["Checking", "Savings"]],
             ["Amex", ["Gold"]],
         ]);
+    });
+});
+
+describe("balanceSignInFor", () => {
+    const OPEN = DECEMBER_NOTICE_AT_MS;
+
+    it("offers a sign in only once the phone's clock reaches the notice", () => {
+        const lacking = account({ filesInto: "checking" });
+        expect(balanceSignInFor(input({ accounts: [lacking] }).overview, "checking", OPEN - 1)).toBeNull();
+        expect(
+            balanceSignInFor(input({ accounts: [lacking], balancesOpenAt: OPEN + 1000 }).overview, "checking", OPEN)
+        ).toBeNull();
+        expect(balanceSignInFor({ kind: "loading" }, "checking", OPEN)).toBeNull();
+        expect(balanceSignInFor(input({ accounts: [lacking] }).overview, "checking", OPEN)).toBe(lacking);
+    });
+
+    it("skips an account that already shares balances", () => {
+        const granted = account({ balances: true, filesInto: "checking" });
+        expect(balanceSignInFor(input({ accounts: [granted] }).overview, "checking", OPEN)).toBeNull();
+    });
+
+    it("skips an account that is not active", () => {
+        const expired = account({ filesInto: "checking", status: "relink" });
+        expect(balanceSignInFor(input({ accounts: [expired] }).overview, "checking", OPEN)).toBeNull();
+    });
+
+    it("stays quiet when two active accounts file into the ledger account", () => {
+        const lacking = account({ filesInto: "checking" });
+        const granted = account({ balances: true, filesInto: "checking", id: "bank-2" as LinkedBankAccount["id"] });
+        expect(balanceSignInFor(input({ accounts: [lacking, granted] }).overview, "checking", OPEN)).toBeNull();
+        const expired = account({ filesInto: "checking", id: "bank-3" as LinkedBankAccount["id"], status: "relink" });
+        expect(balanceSignInFor(input({ accounts: [lacking, expired] }).overview, "checking", OPEN)).toBe(lacking);
+    });
+
+    it("finds the account filing into the one on screen", () => {
+        const lacking = account({ filesInto: "checking" });
+        const ready = input({ accounts: [lacking] }).overview;
+        expect(balanceSignInFor(ready, "checking", OPEN)).toBe(lacking);
+        expect(balanceSignInFor(ready, "savings", OPEN)).toBeNull();
+    });
+});
+
+describe("repairTarget", () => {
+    it("tells a stale repair id from no repair at all", () => {
+        const linked = account();
+        expect(repairTarget([linked], undefined)).toStrictEqual({ kind: "none" });
+        expect(repairTarget([linked], linked.id)).toStrictEqual({ account: linked, kind: "found" });
+        expect(repairTarget([linked], "gone")).toStrictEqual({ kind: "missing" });
+    });
+});
+
+describe("repairFailure", () => {
+    const repair = "bank-1" as LinkedBankAccount["id"];
+    const added = ["bank-2" as LinkedBankAccount["id"]];
+
+    it("fails an unfixed repair even when the link added another account", () => {
+        expect(repairFailure({ added, kind: "linked", repaired: false }, repair)).toBe("unrepaired");
+        expect(repairFailure({ added: [], kind: "linked", repaired: false }, repair)).toBe("expired");
+        expect(repairFailure({ added, kind: "linked", repaired: true }, repair)).toBeNull();
+        expect(repairFailure({ added, kind: "linked", repaired: false }, null)).toBeNull();
+        expect(repairFailure({ kind: "failed" }, repair)).toBeNull();
     });
 });
 

@@ -2104,12 +2104,19 @@ describe("bank link", () => {
         vi.useRealTimers();
     });
 
-    const stubFinishLink = (accounts: readonly BankAccount[]) => {
+    const stubLink = (accounts: readonly BankAccount[], sessionId = "fcs_1") => {
         const original = bankingProviders.stripe;
         bankingProviders.stripe = {
             connect: original.connect.pipe(
                 Config.map((client) =>
-                    client.pipe(Option.map((value) => ({ ...value, finishLink: () => Effect.succeed(accounts) })))
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            finishLink: () => Effect.succeed(accounts),
+                            startLink: () =>
+                                Effect.succeed({ clientSecret: "secret", id: sessionId, kind: "sdk" as const }),
+                        }))
+                    )
                 )
             ),
         };
@@ -2154,6 +2161,19 @@ describe("bank link", () => {
         expect(asked).toStrictEqual([false, true]);
     });
 
+    it("tells the phone when balance relinking opens, on its own clock", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+
+        await expect(authenticatedAs(t, owner).query(api.banking.overview, {})).resolves.toMatchObject({
+            balancesOpenAt: DECEMBER_NOTICE_AT_MS,
+        });
+        vi.setSystemTime(DECEMBER_NOTICE_AT_MS);
+        await expect(authenticatedAs(t, owner).query(api.banking.overview, {})).resolves.toMatchObject({
+            balancesOpenAt: DECEMBER_NOTICE_AT_MS,
+        });
+    });
+
     it("reports only the accounts a link inserted, so relinking the same one adds none", async () => {
         configureStripe();
         const t = setup();
@@ -2172,7 +2192,7 @@ describe("bank link", () => {
             name: "Sapphire",
             status: "active",
         };
-        const restore = stubFinishLink([account]);
+        const restore = stubLink([account]);
         try {
             const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
                 completion: null,
@@ -2208,7 +2228,7 @@ describe("bank link", () => {
         await t.run((ctx) =>
             ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
         );
-        const restore = stubFinishLink([
+        const restore = stubLink([
             {
                 balance: { asOf: 1, currency: "USD", currentMinor: 500 },
                 balances: true,
@@ -2259,7 +2279,8 @@ describe("bank link", () => {
             ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
         );
         const repair = await insertBank(t, owner.userId, { status: "relink" });
-        const restore = stubFinishLink([
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
             {
                 balance: null,
                 balances: false,
@@ -2272,6 +2293,7 @@ describe("bank link", () => {
             },
         ]);
         try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
             const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
                 completion: null,
                 provider: "stripe",
@@ -2293,7 +2315,8 @@ describe("bank link", () => {
             ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
         );
         const repair = await insertBank(t, owner.userId, { status: "relink" });
-        const restore = stubFinishLink([
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
             {
                 balance: null,
                 balances: false,
@@ -2306,6 +2329,7 @@ describe("bank link", () => {
             },
         ]);
         try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
             const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
                 completion: null,
                 provider: "stripe",
@@ -2314,6 +2338,234 @@ describe("bank link", () => {
             });
             expect(linked).toMatchObject({ kind: "linked", repaired: true });
             await expect(t.run((ctx) => ctx.db.get(repair))).resolves.toMatchObject({ status: "active" });
+        } finally {
+            restore();
+        }
+    });
+
+    it("judges a reconnect by its start when a webhook reactivates the account first", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { status: "relink" });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            await t.mutation(internal.banking.saveAccountState, {
+                balance: null,
+                balances: false,
+                id: repair,
+                status: "active",
+            });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_1",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: true });
+        } finally {
+            restore();
+        }
+    });
+
+    it("reports a repair on an active account as fixed once the relink grants balances", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { balances: false });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: true,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_1",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: true });
+        } finally {
+            restore();
+        }
+    });
+
+    it("reports a repair on an active account the relink left without balances as not fixed", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { balances: false });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_1",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: false });
+        } finally {
+            restore();
+        }
+    });
+
+    it("does not lend a link's intent to another account", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { status: "relink" });
+        const other = await insertBank(t, owner.userId, {
+            accountId: "acct_2",
+            balances: false,
+            name: "Savings",
+            status: "active",
+        });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                id: "acct_2",
+                institution: "Chase",
+                kind: "cash",
+                last4: "2222",
+                name: "Savings",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: other,
+                sessionId: "fcs_1",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: false });
+        } finally {
+            restore();
+        }
+    });
+
+    it("does not lend a link's intent to another session", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { status: "relink" });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_2",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: false });
+        } finally {
+            restore();
+        }
+    });
+
+    it("reports an expired repair as fixed without waiting on balances", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const repair = await insertBank(t, owner.userId, { balances: true, status: "relink" });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                id: "acct_1",
+                institution: "Chase",
+                kind: "credit",
+                last4: "9999",
+                name: "Sapphire",
+                status: "active",
+            },
+        ]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            const linked = await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_1",
+            });
+            expect(linked).toMatchObject({ kind: "linked", repaired: true });
         } finally {
             restore();
         }

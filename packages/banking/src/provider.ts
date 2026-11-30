@@ -15,6 +15,10 @@ export type BankAccountKind = typeof BankAccountKind.Type;
 export const BankAccountStatus = Schema.Literals(["active", "relink", "disconnected"]);
 export type BankAccountStatus = typeof BankAccountStatus.Type;
 
+// Why a repair link started: an expired sign-in needs access, an already active account needs balance permission.
+export const BankLinkIntent = Schema.Literals(["access", "balances"]);
+export type BankLinkIntent = typeof BankLinkIntent.Type;
+
 // Minor units keep the bank's sign: positive means money the holder has, negative means debt the holder owes.
 export const BankBalance = Schema.Struct({
     asOf: Schema.Int,

@@ -1,4 +1,9 @@
-import type { BankAccountView, BankOverview, InstitutionView } from "@outlayr/backend/confect/banking.spec";
+import type {
+    BankAccountView,
+    BankOverview,
+    FinishedLink,
+    InstitutionView,
+} from "@outlayr/backend/confect/banking.spec";
 
 export type BankOverviewView = typeof BankOverview.Type;
 export type BankInstitution = typeof InstitutionView.Type;
@@ -105,4 +110,43 @@ export function needsSignIn(overview: BankOverviewResult): LinkedBankAccount | n
     return overview.kind === "ready"
         ? (overview.overview.accounts.find((account) => account.status === "relink") ?? null)
         : null;
+}
+
+/** The bank account to sign in again for balances: one active account filing into it, once the notice opens. */
+export function balanceSignInFor(
+    overview: BankOverviewResult,
+    accountId: string,
+    nowMs: number
+): LinkedBankAccount | null {
+    if (overview.kind !== "ready" || nowMs < overview.overview.balancesOpenAt) {
+        return null;
+    }
+    const filing = overview.overview.accounts.filter(
+        (account) => account.filesInto === accountId && account.status === "active"
+    );
+    const [only] = filing;
+    // Two active accounts into one ledger account hide the comparison, so a balance promise would be empty.
+    return filing.length === 1 && only !== undefined && !only.balances ? only : null;
+}
+
+export type RepairTarget = { kind: "found"; account: LinkedBankAccount } | { kind: "missing" } | { kind: "none" };
+
+/** Tells a repair id whose account is gone from no repair id at all, so a stale route never starts a new link. */
+export function repairTarget(accounts: readonly LinkedBankAccount[], repair: string | undefined): RepairTarget {
+    if (repair === undefined) {
+        return { kind: "none" };
+    }
+    const account = accounts.find((candidate) => candidate.id === repair);
+    return account === undefined ? { kind: "missing" } : { account, kind: "found" };
+}
+
+/** A requested repair that came back unfixed fails even when the same link added other accounts. */
+export function repairFailure(
+    outcome: typeof FinishedLink.Type,
+    repair: LinkedBankAccount["id"] | null
+): "expired" | "unrepaired" | null {
+    if (repair === null || outcome.kind !== "linked" || outcome.repaired) {
+        return null;
+    }
+    return outcome.added.length === 0 ? "expired" : "unrepaired";
 }

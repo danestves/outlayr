@@ -18,6 +18,8 @@ export default {
 ["holderFor"]: RegisteredConvexFunction.register({ ...definitions["holderFor"], handler: forward(definitions["holderFor"].handler) }),
 ["holdersOf"]: RegisteredConvexFunction.register({ ...definitions["holdersOf"], handler: forward(definitions["holdersOf"].handler) }),
 ["saveHolder"]: RegisteredConvexFunction.register({ ...definitions["saveHolder"], handler: forward(definitions["saveHolder"].handler) }),
+["saveLinkIntent"]: RegisteredConvexFunction.register({ ...definitions["saveLinkIntent"], handler: forward(definitions["saveLinkIntent"].handler) }),
+["linkIntentFor"]: RegisteredConvexFunction.register({ ...definitions["linkIntentFor"], handler: forward(definitions["linkIntentFor"].handler) }),
 ["dropHolders"]: RegisteredConvexFunction.register({ ...definitions["dropHolders"], handler: forward(definitions["dropHolders"].handler) }),
 ["saveAccounts"]: RegisteredConvexFunction.register({ ...definitions["saveAccounts"], handler: forward(definitions["saveAccounts"].handler) }),
 ["pullTarget"]: RegisteredConvexFunction.register({ ...definitions["pullTarget"], handler: forward(definitions["pullTarget"].handler) }),

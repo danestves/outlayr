@@ -5,6 +5,7 @@ import {
     BankAccountStatus,
     BankBalance,
     BankingProviderName,
+    BankLinkIntent,
     BankTransaction,
     Institution,
 } from "@outlayr/banking/provider";
@@ -38,6 +39,8 @@ export const BankAccountView = Schema.Struct({
 export const BankOverview = Schema.Struct({
     access: BankAccess,
     accounts: Schema.Array(BankAccountView),
+    // When the privacy notice allowing balances takes effect; the phone compares it with its own clock.
+    balancesOpenAt: Schema.Number,
 });
 
 export const InstitutionView = Schema.Struct({
@@ -78,12 +81,18 @@ export const FinishedLink = Schema.Union([
 
 export const PullTarget = Schema.Struct({
     accountId: Schema.String,
+    balances: Schema.Boolean,
     cursor: Schema.NullOr(Schema.String),
     institution: Schema.String,
     last4: Schema.NullOr(Schema.String),
     provider: BankingProviderName,
     status: BankAccountStatus,
     userId: Schema.String,
+});
+
+export const PendingLink = Schema.Struct({
+    intent: BankLinkIntent,
+    repair: Id("bankAccounts"),
 });
 
 export const AccountState = Schema.Struct({
@@ -175,6 +184,26 @@ export default GroupSpec.make()
             args: () => ({ holder: Schema.String, provider: BankingProviderName, userId: Schema.String }),
             name: "saveHolder",
             returns: () => SavedHolder,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => ({
+                intent: BankLinkIntent,
+                provider: BankingProviderName,
+                repair: Id("bankAccounts"),
+                sessionId: Schema.String,
+                userId: Schema.String,
+            }),
+            name: "saveLinkIntent",
+            returns: () => Schema.Boolean,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            args: () => ({ provider: BankingProviderName, sessionId: Schema.String, userId: Schema.String }),
+            name: "linkIntentFor",
+            returns: () => Schema.NullOr(PendingLink),
         })
     )
     .addFunction(

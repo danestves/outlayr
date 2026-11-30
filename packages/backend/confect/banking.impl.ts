@@ -5,6 +5,7 @@ import type {
     BankAccount,
     BankAccountStatus,
     BankBalance,
+    BankLinkIntent,
     BankingProviderName,
     Institution,
 } from "@outlayr/banking/provider";
@@ -245,6 +246,7 @@ const overview = FunctionImpl.make(
             return {
                 access: yield* accessForUser(ctx, userId, configured),
                 accounts,
+                balancesOpenAt: DECEMBER_NOTICE_AT_MS,
             };
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
@@ -408,6 +410,10 @@ const startLink = FunctionImpl.make(
                 }
                 ({ holder } = saved);
             }
+            let intent: BankLinkIntent | null = null;
+            if (repaired !== null && repaired.provider === match.name) {
+                intent = repaired.status === "active" ? "balances" : "access";
+            }
             const session = yield* match.client.startLink({
                 // The privacy notice dated this day adds balances; reading them before its email breaks that promise.
                 balances: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
@@ -415,6 +421,20 @@ const startLink = FunctionImpl.make(
                 institution: institution.institution,
                 repair: repaired !== null && repaired.provider === match.name ? repaired.accountId : null,
             });
+            // Decide the intent now: a webhook can reactivate the account before finishLink reads it,
+            // which would hide a reconnect.
+            if (intent !== null && repair !== null) {
+                const saved = yield* runMutation(refs.internal.banking.saveLinkIntent, {
+                    intent,
+                    provider: match.name,
+                    repair,
+                    sessionId: session.id,
+                    userId: user.id,
+                });
+                if (!saved) {
+                    return { kind: "failed" as const };
+                }
+            }
             yield* runMutation(refs.internal.banking.countInstitutionUse, { id: institutionId });
             return { ...session, provider: match.name };
         },
@@ -452,20 +472,33 @@ const finishLink = FunctionImpl.make(
             if (existing.kind !== "holder") {
                 return { kind: "failed" as const };
             }
+            const started =
+                repair === null
+                    ? null
+                    : yield* runQuery(refs.internal.banking.linkIntentFor, {
+                          provider,
+                          sessionId,
+                          userId: user.id,
+                      });
+            const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
             const accounts = yield* match.client.finishLink(existing.holder, sessionId, completion);
             const added = yield* runMutation(refs.internal.banking.saveAccounts, {
                 accounts,
                 provider,
                 userId: user.id,
             });
-            const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            // saveAccounts is what reactivates an account, so its status is read after the write.
+            const after = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
+            // The intent recorded at start decides what repaired means, since saveAccounts refreshes status after it.
             const repaired =
                 repair === null ||
-                (target !== null &&
+                (started !== null &&
+                    started.repair === repair &&
+                    target !== null &&
+                    after !== null &&
                     target.userId === user.id &&
                     target.provider === provider &&
-                    target.status === "active");
+                    after.status === "active" &&
+                    (started.intent === "access" || after.balances));
             return { added, kind: "linked" as const, repaired };
         },
         Effect.provide(outboundHttp),
@@ -577,6 +610,44 @@ const saveHolder = FunctionImpl.make(
         }
         yield* (yield* DatabaseWriter).table("bankHolders").insert({ holder, provider, userId });
         return { holder, kind: "saved" as const };
+    }, Effect.orDie)
+);
+
+const saveLinkIntent = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "saveLinkIntent",
+    Effect.fn("Banking.saveLinkIntent")(function* saveLinkIntent({ intent, provider, repair, sessionId, userId }) {
+        if (yield* deletingAccount(userId)) {
+            return false;
+        }
+        const row = yield* getByIndex(
+            (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
+        );
+        if (row === null) {
+            return false;
+        }
+        yield* (yield* DatabaseWriter).table("bankHolders").patch(row._id, {
+            pendingLink: { intent, repair, sessionId },
+        });
+        return true;
+    }, Effect.orDie)
+);
+
+const linkIntentFor = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "linkIntentFor",
+    Effect.fn("Banking.linkIntentFor")(function* linkIntentFor({ provider, sessionId, userId }) {
+        const row = yield* getByIndex(
+            (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
+        );
+        const pending = row?.pendingLink ?? null;
+        // A second sign-in replaces the first, so only the session that started this link speaks for it.
+        if (pending === null || pending.sessionId !== sessionId) {
+            return null;
+        }
+        return { intent: pending.intent, repair: pending.repair };
     }, Effect.orDie)
 );
 
@@ -894,6 +965,7 @@ const pullTarget = FunctionImpl.make(
         }
         return {
             accountId: row.accountId,
+            balances: row.balances ?? false,
             cursor: row.cursor ?? null,
             institution: row.institution,
             last4: row.last4,
@@ -2249,7 +2321,7 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(setFilesInto),
     Layer.provide(accessFor),
     Layer.provide(holderFor),
-    Layer.provide(saveHolder),
+    Layer.provide(Layer.mergeAll(saveHolder, saveLinkIntent, linkIntentFor)),
     Layer.provide(saveAccounts),
     Layer.provide(pullTarget),
     Layer.provide(Layer.mergeAll(holdersOf, dropHolders)),
