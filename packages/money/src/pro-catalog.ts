@@ -59,13 +59,13 @@ export const OFFERS = {
     },
     pro_banking_annual: {
         period: "annual",
-        playProduct: "outlayr_pro:yearly",
+        playProduct: "pro:annual",
         storeProduct: `${APP}.pro.annual`,
         tier: "pro_banking",
     },
     pro_banking_monthly: {
         period: "monthly",
-        playProduct: "outlayr_pro:monthly",
+        playProduct: "pro:monthly",
         storeProduct: `${APP}.pro.monthly`,
         tier: "pro_banking",
     },
@@ -95,9 +95,13 @@ const isPeriod = Schema.is(Period);
 export const stripeProductId = (offer: OfferId) => `${STRIPE_PRODUCT_PREFIX}v2_${offer}`;
 
 // Off sale, but their owners keep everything the old single Pro included.
+// Older RevenueCat SDKs report a Play subscription by its bare id, so `pro` carries no base plan.
 const RETIRED_STORE_PRODUCTS = {
     [`${APP}.pro.annual.offer`]: { period: "annual", tier: "pro_banking" },
     [`${APP}.pro.lifetime`]: { period: "lifetime", tier: "pro_banking" },
+    pro: { period: "monthly", tier: "pro_banking" },
+    "pro:annual-offer": { period: "annual", tier: "pro_banking" },
+    pro_lifetime: { period: "lifetime", tier: "pro_banking" },
 } satisfies Record<string, HeldPlan>;
 
 const BY_PRODUCT = new Map<string, HeldPlan>([

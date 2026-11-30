@@ -45,9 +45,7 @@ describe("heldProducts", () => {
 
     it("lists Pro + Banking once though it carries both entitlements and a purchase record", () => {
         const held = heldProducts(
-            purchases({ banking: term("outlayr_pro", "yearly"), pro: term("outlayr_pro", "yearly") }, [
-                "outlayr_pro:yearly",
-            ])
+            purchases({ banking: term("pro", "annual"), pro: term("pro", "annual") }, ["pro:annual"])
         );
 
         expect(plans(held)).toStrictEqual([{ period: "annual", tier: "pro_banking" }]);
@@ -65,7 +63,7 @@ describe("heldProducts", () => {
         const yearly = OFFERS.pro_annual.storeProduct;
         const held = heldProducts({
             ...purchases({ pro: term(yearly) }, [yearly]),
-            subscriptionsByProductIdentifier: { outlayr_pro: subscription("outlayr_pro", "yearly") },
+            subscriptionsByProductIdentifier: { pro: subscription("pro", "annual") },
         });
 
         expect(plans(held)).toStrictEqual([

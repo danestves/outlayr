@@ -5,10 +5,10 @@ import { billing } from "./billing";
 describe("billing", () => {
     it("links a Play subscription by its subscription id, not its base plan", () => {
         expect(
-            billing({ expiresAtMs: 1, familyShared: false, productId: "outlayr_pro:yearly", store: "PLAY_STORE" })
+            billing({ expiresAtMs: 1, familyShared: false, productId: "pro:annual", store: "PLAY_STORE" })
         ).toStrictEqual({
             kind: "subscription",
-            manageUrl: "https://play.google.com/store/account/subscriptions?sku=outlayr_pro&package=com.tryoutlayr.app",
+            manageUrl: "https://play.google.com/store/account/subscriptions?sku=pro&package=com.tryoutlayr.app",
             renewsAtMs: 1,
             storeName: "Google Play",
         });

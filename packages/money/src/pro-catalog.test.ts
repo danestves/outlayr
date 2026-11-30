@@ -121,8 +121,11 @@ describe("planOfProduct", () => {
             tier: "pro_banking",
         });
         expect(planOfProduct("outlayr_pro_annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
-        expect(planOfProduct("outlayr_pro:yearly")).toStrictEqual({ period: "annual", tier: "pro_banking" });
-        expect(planOfProduct("outlayr_pro:monthly")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
+        expect(planOfProduct("pro:annual")).toStrictEqual({ period: "annual", tier: "pro_banking" });
+        expect(planOfProduct("pro:monthly")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
+        expect(planOfProduct("pro")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
+        expect(planOfProduct("pro:annual-offer")).toStrictEqual({ period: "annual", tier: "pro_banking" });
+        expect(planOfProduct("pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
     });
 });
 

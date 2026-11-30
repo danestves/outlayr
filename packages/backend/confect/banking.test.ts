@@ -1754,7 +1754,7 @@ describe("bank access", () => {
         await expect(accessWith({ pro: "com.tryoutlayr.app.pro.v2.lifetime" })).resolves.toBe("plan");
         await expect(accessWith({ pro: "rc_promo_pro_lifetime" })).resolves.toBe("plan");
         await expect(accessWith({ pro: "com.tryoutlayr.app.pro.lifetime" })).resolves.toBe("allowed");
-        await expect(accessWith({ pro: "outlayr_pro:yearly" })).resolves.toBe("allowed");
+        await expect(accessWith({ pro: "pro:annual" })).resolves.toBe("allowed");
         await expect(
             accessWith({ banking: "com.tryoutlayr.app.banking.annual", pro: "com.tryoutlayr.app.pro.v2.lifetime" })
         ).resolves.toBe("allowed");

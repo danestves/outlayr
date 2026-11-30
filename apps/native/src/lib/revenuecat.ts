@@ -8,6 +8,7 @@ import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
+import { forStorefront } from "@/domain/pro-plans";
 import { proStatusOf } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
@@ -143,7 +144,11 @@ export const logOutUser = Effect.fn("RevenueCat.logOutUser")(function* logOutUse
 
 export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPackages(offering?: string) {
     const { all, current } = yield* sdkCall(() => Purchases.getOfferings());
-    return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
+    const storefront = yield* Effect.tryPromise(() => Purchases.getStorefront()).pipe(Effect.orElseSucceed(() => null));
+    return forStorefront(
+        (offering === undefined ? current : all[offering])?.availablePackages ?? [],
+        storefront?.countryCode ?? null
+    );
 });
 
 // Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
