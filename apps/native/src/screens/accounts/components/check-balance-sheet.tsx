@@ -1,10 +1,6 @@
 import { BottomSheetModal, BottomSheetView } from "@expo/ui/community/bottom-sheet";
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowLeft01Icon";
-import Cancel01Icon from "@hugeicons-pro/core-stroke-rounded/Cancel01Icon";
-import { HugeiconsIcon } from "@hugeicons/react-native";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import * as Cause from "effect/Cause";
-import { Button } from "panelui-native/components/button";
 import { useState } from "react";
 import type { Ref } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
@@ -15,6 +11,7 @@ import { InlineFailure } from "@/components/form/inline-failure";
 import { GrowToContent } from "@/components/import-sheet/grow-to-content";
 import { MonoLabel } from "@/components/mono-label";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
+import { SheetTitleBar } from "@/components/sheet-title-bar";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
 import { useDatabase } from "@/contexts/local-data-context";
@@ -112,7 +109,7 @@ function CheckBody({ account, balance, onClose }: Omit<CheckBalanceSheetProps, "
 
     return (
         <View>
-            <SheetBar
+            <SheetTitleBar
                 onBack={fixing ? () => setFixing(false) : undefined}
                 onClose={onClose}
                 title={t("accounts.check.title", { account: account.name })}
@@ -205,46 +202,6 @@ function CheckBody({ account, balance, onClose }: Omit<CheckBalanceSheetProps, "
                     </View>
                 )}
             </GrowToContent>
-        </View>
-    );
-}
-
-function SheetBar({ onBack, onClose, title }: { onBack?: () => void; onClose: () => void; title: string }) {
-    const t = useTranslation();
-
-    return (
-        <View className="flex-row items-center px-5 py-2">
-            <View className="absolute inset-0 items-center justify-center px-16" pointerEvents="none">
-                <Text
-                    accessibilityRole="header"
-                    className="text-foreground text-headline font-medium"
-                    numberOfLines={1}
-                >
-                    {title}
-                </Text>
-            </View>
-            {onBack ? (
-                <Button
-                    accessibilityLabel={t("common.back")}
-                    className="rounded-full"
-                    onPress={onBack}
-                    size="icon"
-                    variant="secondary"
-                >
-                    <HugeiconsIcon icon={ArrowLeft01Icon} size={22} />
-                </Button>
-            ) : null}
-            <View className="ml-auto">
-                <Button
-                    accessibilityLabel={t("common.close")}
-                    className="rounded-full"
-                    onPress={onClose}
-                    size="icon"
-                    variant="secondary"
-                >
-                    <HugeiconsIcon icon={Cancel01Icon} size={22} />
-                </Button>
-            </View>
         </View>
     );
 }

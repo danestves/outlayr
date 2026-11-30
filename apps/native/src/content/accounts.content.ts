@@ -77,6 +77,13 @@ const accounts = {
             fr: "Ajouter un compte",
             pt: "Adicionar conta",
         }),
+        "accounts.card.addDetails": t({
+            en: "Add limit and due dates",
+            de: "Limit und Termine hinzufügen",
+            es: "Agrega límite y fechas",
+            fr: "Ajouter limite et dates",
+            pt: "Adicionar limite e datas",
+        }),
         "accounts.card.available": t({
             en: "{amount} available of {limit}",
             de: "{amount} verfügbar von {limit}",
@@ -90,6 +97,13 @@ const accounts = {
             es: "corte del {date}",
             fr: "relevé du {date}",
             pt: "fatura de {date}",
+        }),
+        "accounts.card.detailsTitle": t({
+            en: "Card details",
+            de: "Kartendetails",
+            es: "Datos de la tarjeta",
+            fr: "Détails de la carte",
+            pt: "Dados do cartão",
         }),
         "accounts.card.due": t({
             en: "{amount} due {date}",
