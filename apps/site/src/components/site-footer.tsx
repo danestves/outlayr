@@ -57,7 +57,7 @@ function LaunchedToolsBadge({ tone }: { tone: "dark" | "light" }) {
                 <span className={`text-xs font-bold ${isDark ? "text-[#F5F6F0]" : "text-[#15170F]"}`}>
                     Featured on launched.tools
                 </span>
-                <span className="text-[10px] text-[#878C79]">REVIEWED ✓</span>
+                <span className={`text-[10px] ${isDark ? "text-[#878C79]" : "text-[#686D5C]"}`}>REVIEWED ✓</span>
             </span>
         </a>
     );
