@@ -560,6 +560,20 @@ const accounts = {
             fr: "Du relevé du {date}.",
             pt: "Da fatura de {date}.",
         }),
+        "accounts.reminder.closeBody": t({
+            en: "Purchases after tomorrow go on the next statement.",
+            de: "Käufe ab übermorgen kommen auf die nächste Abrechnung.",
+            es: "Lo que compres después de mañana entra en el próximo estado de cuenta.",
+            fr: "Les achats après demain figureront sur le prochain relevé.",
+            pt: "As compras depois de amanhã entram na próxima fatura.",
+        }),
+        "accounts.reminder.closeTitle": t({
+            en: "{card} closes tomorrow",
+            de: "{card} schließt morgen ab",
+            es: "{card} cierra mañana",
+            fr: "{card} se clôture demain",
+            pt: "{card} fecha amanhã",
+        }),
         "accounts.reminder.title": t({
             en: "{card} is due tomorrow",
             de: "{card} ist morgen fällig",

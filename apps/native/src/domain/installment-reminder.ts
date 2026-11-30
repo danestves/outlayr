@@ -6,6 +6,7 @@ import { translate } from "@/i18n/translate";
 import type { TranslationParams } from "@/i18n/translate";
 import type { DatedReminder } from "@/lib/reminders";
 
+import { nextStatementCloseOn, statementCloseAfter } from "./card-statement";
 import { formatSentenceDate } from "./dates";
 import { formatAmount } from "./money";
 import type { TimeOfDay } from "./reminder";
@@ -19,7 +20,14 @@ export const DEBT_REMINDER_PREFIX = "outlayr.debt-due.";
 
 export const CARD_REMINDER_PREFIX = "outlayr.card-due.";
 
-const OWN_PREFIXES = [INSTALLMENT_REMINDER_PREFIX, DEBT_REMINDER_PREFIX, CARD_REMINDER_PREFIX] as const;
+export const CARD_CLOSE_REMINDER_PREFIX = "outlayr.card-close.";
+
+const OWN_PREFIXES = [
+    INSTALLMENT_REMINDER_PREFIX,
+    DEBT_REMINDER_PREFIX,
+    CARD_REMINDER_PREFIX,
+    CARD_CLOSE_REMINDER_PREFIX,
+] as const;
 
 const isOwn = (id: string) => OWN_PREFIXES.some((prefix) => id.startsWith(prefix));
 
@@ -162,5 +170,49 @@ export function cardNotice(
         fireAt: notice.fireAt,
         id: `${CARD_REMINDER_PREFIX}${notice.accountId}`,
         title: say("accounts.reminder.title", { card: notice.card }),
+    };
+}
+
+export interface CardCloseCandidate {
+    accountId: string;
+    card: string;
+    statementDay: number | null;
+}
+
+export interface CardCloseNoticeInput {
+    accountId: string;
+    card: string;
+    fireAt: Date;
+}
+
+export function cardCloseReminders(
+    cards: readonly CardCloseCandidate[],
+    now: Date,
+    time: TimeOfDay
+): CardCloseNoticeInput[] {
+    return cards.flatMap((card) => {
+        if (card.statementDay === null) {
+            return [];
+        }
+        const close = nextStatementCloseOn(card.statementDay, now.getTime());
+        const soonest = reminderFireAt(close, 1, time);
+        // On closing day the current close has no future eve left, so arm the next one instead of waiting a sweep.
+        const fireAt =
+            soonest.getTime() > now.getTime()
+                ? soonest
+                : reminderFireAt(statementCloseAfter(close, card.statementDay), 1, time);
+        return fireAt.getTime() > now.getTime() ? [{ accountId: card.accountId, card: card.card, fireAt }] : [];
+    });
+}
+
+export function cardCloseNotice(notice: CardCloseNoticeInput, language: Language = runtimeLanguage()): DatedReminder {
+    const say = (key: TranslatableKey, params: TranslationParams) =>
+        translate(key, { catalog: CATALOGS[language], fallback: EN, params });
+    return {
+        body: say("accounts.reminder.closeBody", {}),
+        data: { account: notice.accountId, open: "account" },
+        fireAt: notice.fireAt,
+        id: `${CARD_CLOSE_REMINDER_PREFIX}${notice.accountId}`,
+        title: say("accounts.reminder.closeTitle", { card: notice.card }),
     };
 }

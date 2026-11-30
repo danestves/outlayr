@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    CARD_CLOSE_REMINDER_PREFIX,
+    cardCloseReminders,
     cuotaNotice,
     cuotaReminders,
     DEBT_REMINDER_PREFIX,
@@ -69,6 +71,29 @@ describe("cuotaNotice", () => {
     });
 });
 
+describe("cardCloseReminders", () => {
+    const card = (accountId: string, statementDay: number | null) => ({ accountId, card: "Visa", statementDay });
+
+    it("fires the day before the next close, clamped to the month's last day", () => {
+        const now = new Date(2027, 3, 10, 9, 0);
+        const armed = cardCloseReminders([card("visa", 31), card("amex", 25)], now, EIGHT_AM);
+        expect(armed.map((row) => [row.accountId, row.fireAt])).toStrictEqual([
+            ["visa", new Date(2027, 3, 29, 8, 0)],
+            ["amex", new Date(2027, 3, 24, 8, 0)],
+        ]);
+    });
+
+    it("arms next month's eve when the sweep runs on closing day", () => {
+        const now = new Date(2027, 3, 25, 12, 0);
+        const [armed] = cardCloseReminders([card("amex", 25)], now, EIGHT_AM);
+        expect(armed?.fireAt).toStrictEqual(new Date(2027, 4, 24, 8, 0));
+    });
+
+    it("schedules nothing for a card without a closing day", () => {
+        expect(cardCloseReminders([card("loan", null)], new Date(2027, 3, 10), EIGHT_AM)).toStrictEqual([]);
+    });
+});
+
 describe("installmentReminderCap", () => {
     it("takes what the other reminders leave of iOS's 64, never more than its own share", () => {
         const others = (count: number) => Array.from({ length: count }, (_, index) => `outlayr.sub-due.${index}`);
@@ -79,7 +104,7 @@ describe("installmentReminderCap", () => {
 });
 
 describe("orphanedInstallmentReminderIds", () => {
-    it("cancels only cuota and debt notices the sweep dropped", () => {
+    it("cancels only notices this sweep owns", () => {
         const kept = installmentReminderId("kept");
         const paid = installmentReminderId("paid");
         const paidBack = `${DEBT_REMINDER_PREFIX}goal-1`;
@@ -89,5 +114,10 @@ describe("orphanedInstallmentReminderIds", () => {
                 [kept, paid, paidBack, "outlayr.daily-reminder.1", "outlayr.sub-due.x"]
             )
         ).toStrictEqual([paid, paidBack]);
+    });
+
+    it("cancels a card's close notice once it no longer schedules one", () => {
+        const close = `${CARD_CLOSE_REMINDER_PREFIX}visa`;
+        expect(orphanedInstallmentReminderIds([], [close, "outlayr.daily-reminder.1"])).toStrictEqual([close]);
     });
 });

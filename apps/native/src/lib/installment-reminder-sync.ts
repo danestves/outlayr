@@ -14,6 +14,8 @@ import { loadValuationIn } from "@/data/valuation-source";
 import type { Database } from "@/db/client";
 import { accounts } from "@/db/schema";
 import {
+    cardCloseNotice,
+    cardCloseReminders,
     cardNotice,
     cuotaNotice,
     cuotaReminders,
@@ -125,6 +127,19 @@ const cardNotices = Effect.fn("InstallmentReminderSync.cardNotices")(function* c
     return notices;
 });
 
+const cardCloseNotices = Effect.fn("InstallmentReminderSync.cardCloseNotices")(function* cardCloseNotices(
+    db: Database,
+    now: Date,
+    time: TimeOfDay
+) {
+    const cards = (yield* accountsRepo.listActive(db))
+        .filter((account) => toAccountKind(account.kind) === "liability")
+        .map((account) => ({ accountId: account.id, card: account.name, statementDay: account.statementDay }));
+    return cardCloseReminders(cards, now, time).map((notice) => cardCloseNotice(notice));
+});
+
+const byTime = (a: DatedReminder, b: DatedReminder) => a.fireAt.getTime() - b.fireAt.getTime();
+
 const dueNotices = Effect.fn("InstallmentReminderSync.dueNotices")(function* dueNotices(
     db: Database,
     now: Date,
@@ -147,7 +162,10 @@ const dueNotices = Effect.fn("InstallmentReminderSync.dueNotices")(function* due
     );
     const cuotas: DatedReminder[] = yield* cuotaNotices(db, now, time, cap, hideAmounts);
     const cards = yield* cardNotices(db, now, time, hideAmounts);
-    return [...cuotas, ...debts, ...cards].sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime()).slice(0, cap);
+    const closes = yield* cardCloseNotices(db, now, time);
+    // Payment notices claim the cap first: a missed due date costs money, a missed close only a heads-up.
+    const payments = [...cuotas, ...debts, ...cards].sort(byTime).slice(0, cap);
+    return [...payments, ...closes.sort(byTime).slice(0, cap - payments.length)].sort(byTime);
 });
 
 const reconcileInstallmentReminders = Effect.fn("InstallmentReminderSync.reconcile")(
