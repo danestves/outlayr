@@ -215,9 +215,9 @@ function clearCache(): void {
 const clearNotifications = Effect.fn("DeviceStores.clearNotifications")(function* clearNotifications() {
     yield* clearAsync("notifications", () => cancelAllScheduledNotificationsAsync());
     yield* clearAsync("notifications", () => dismissAllNotificationsAsync());
-    if (!(yield* clearAsync("notifications", () => setBadgeCountAsync(0)))) {
-        return yield* failedStore("notifications")(new Error("Unable to clear the application badge"));
-    }
+    // `false` means badges are off (iOS) or the launcher has none (Android), so no badge shows. Failing on it would
+    // keep the reset marker, and rerun the reset, on every launch of a reinstall, which starts with badges off.
+    yield* clearAsync("notifications", () => setBadgeCountAsync(0));
 });
 
 export function createNativeDeviceDataStores<E>({

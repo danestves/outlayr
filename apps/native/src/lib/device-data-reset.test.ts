@@ -34,6 +34,11 @@ vi.mock<Partial<typeof import("./widget-bridge")>>(import("./widget-bridge"), ()
 
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import {
+    cancelAllScheduledNotificationsAsync,
+    dismissAllNotificationsAsync,
+    setBadgeCountAsync,
+} from "expo-notifications";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
 
 import {
@@ -209,4 +214,13 @@ test("still deletes every credential key when one delete fails, and reports the 
 
     expect(failure).toMatchObject({ _tag: "DeviceStoreError", store: "credentials" });
     expect(eraseKey).toHaveBeenCalledTimes(5);
+});
+
+// A reinstall starts with badges off, where iOS answers `false`; a failure here keeps the reset marker for good.
+test("clears notifications when the badge cannot be set because badges are off", async () => {
+    vi.mocked(cancelAllScheduledNotificationsAsync).mockResolvedValue();
+    vi.mocked(dismissAllNotificationsAsync).mockResolvedValue();
+    vi.mocked(setBadgeCountAsync).mockResolvedValue(false);
+
+    await Effect.runPromise(createNativeDeviceDataStores({ closeDatabase: Effect.void }).notifications());
 });

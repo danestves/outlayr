@@ -204,8 +204,9 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
 
     if (localShellReady({ data: status, fontsLoaded })) {
         return (
-            <LedgerAdoptionProvider>
-                <DeviceResetRecovery>
+            // Recovery closes the database it sweeps, so nothing that reads it may mount before recovery settles.
+            <DeviceResetRecovery>
+                <LedgerAdoptionProvider>
                     <RouteGate hideSplash={hideSplash} splashHidden={splashHidden}>
                         <BackgroundWork />
                         <StatusBar style={isDark ? "light" : "dark"} />
@@ -237,8 +238,8 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
                             </AuthCover>
                         </ThemeProvider>
                     </RouteGate>
-                </DeviceResetRecovery>
-            </LedgerAdoptionProvider>
+                </LedgerAdoptionProvider>
+            </DeviceResetRecovery>
         );
     }
 

@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as Schema from "effect/Schema";
+import { hideAsync } from "expo-splash-screen";
 import { use } from "react";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -17,11 +18,13 @@ import { useTranslation } from "@/i18n/context";
 import { CloudError } from "./cloud-error";
 import { DeletionResumeError, resumePersistedCloudDeletion } from "./deletion-resume";
 import { createDeviceResetGate } from "./device-data-reset";
+import { useWhen } from "./lifecycle";
 import { ProviderRevocationError } from "./provider-revocation";
 import { appRuntime } from "./runtime";
 import type { SecureStorageError } from "./secure-storage";
 
 export class DeviceRecoveryError extends Schema.TaggedError<DeviceRecoveryError>()("DeviceRecoveryError", {
+    closed: Schema.optional(Schema.Boolean),
     failures: Schema.optional(Schema.Array(Schema.String)),
     reason: Schema.Literals(["incomplete", "unavailable"]),
 }) {
@@ -55,7 +58,7 @@ const recoverDevice = Effect.fn("DeviceResetRecovery.recover")(function* recover
         ),
     }).recover();
     if (result.failures.length > 0) {
-        return yield* new DeviceRecoveryError({ failures: result.failures, reason: "incomplete" });
+        return yield* new DeviceRecoveryError({ closed, failures: result.failures, reason: "incomplete" });
     }
     if (closed) {
         reopen();
@@ -77,8 +80,16 @@ export function DeviceResetRecovery({ children }: { children: ReactNode }) {
     const recovery = deviceRecoveryAtom(db);
     const result = useAtomValue(recovery);
 
-    if (AsyncResult.isFailure(result) && !result.waiting) {
+    const failed = AsyncResult.isFailure(result) && !result.waiting;
+    // `RouteGate` hides the splash, and it stays unmounted while this screen shows.
+    useWhen(failed, () => {
+        void hideAsync();
+    });
+
+    if (failed) {
         const squashed = Cause.squash(result.cause);
+        // The sweep closed this handle, so a retry needs a fresh one: rerunning on it fails at `sqlite` forever.
+        const reopen = squashed instanceof DeviceRecoveryError && squashed.closed === true;
         const failure = isCloudWrapper(squashed) && squashed.cause instanceof Error ? squashed.cause : squashed;
         const message = failure instanceof Error ? failure.message : String(failure);
         return (
@@ -90,7 +101,13 @@ export function DeviceResetRecovery({ children }: { children: ReactNode }) {
                 <Pressable
                     accessibilityRole="button"
                     className="bg-accent rounded-full px-6 py-3"
-                    onPress={() => registry.refresh(recovery)}
+                    onPress={() => {
+                        if (reopen) {
+                            registry.refresh(localDataAtom);
+                        } else {
+                            registry.refresh(recovery);
+                        }
+                    }}
                 >
                     <Text className="font-sans-semibold text-accent-foreground text-subtitle">{t("common.retry")}</Text>
                 </Pressable>
