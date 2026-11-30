@@ -213,19 +213,23 @@ const transferLegsFor = Effect.fn("Banking.transferLegsFor")(function* transferL
         .index("by_bankAccountId_and_transferId", (q) => q.eq("bankAccountId", bankAccountId).gte("transferId", ""))
         .take(TRANSFER_LEG_ROWS);
     const legs: { convertedDate: number; date: number; transferId: string }[] = [];
+    let complete = entries.length < TRANSFER_LEG_ROWS;
     for (const entry of entries) {
         if (entry.transferId === undefined) {
             continue;
         }
-        // A record paired before `pairedDate` existed falls back to its bank date, so a moved transfer still reaches
-        // the caller's disagreement check instead of being placed as if it never moved.
+        // Without the conversion date a moved transfer can't be told from an unmoved one, so refuse the comparison.
+        if (entry.pairedDate === undefined) {
+            complete = false;
+            continue;
+        }
         legs.push({
-            convertedDate: entry.pairedDate ?? entry.date,
+            convertedDate: entry.pairedDate,
             date: entry.postedAt ?? entry.date,
             transferId: entry.transferId,
         });
     }
-    return { complete: entries.length < TRANSFER_LEG_ROWS, legs: legs.sort((left, right) => left.date - right.date) };
+    return { complete, legs: legs.sort((left, right) => left.date - right.date) };
 });
 
 const overview = FunctionImpl.make(

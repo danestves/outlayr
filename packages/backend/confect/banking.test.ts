@@ -1465,7 +1465,7 @@ describe("card payment suggestions", () => {
         expect(view?.transferLegsComplete).toBeTruthy();
     });
 
-    it("reports a leg paired before the paired date was recorded at the bank's own date", async () => {
+    it("refuses the comparison for a leg paired before the paired date was recorded", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t, {
             checking: { balance: { asOf: at("2027-01-04T15:00:00Z"), currency: "USD", currentMinor: -1000 } },
@@ -1473,7 +1473,6 @@ describe("card payment suggestions", () => {
         await file(t, pair.checking, pair.checkingLease, [paymentOut({ postedAt: at("2027-01-05T15:00:00Z") })]);
         await file(t, pair.card, pair.cardLease, [paymentIn()]);
         await expect(confirmPair(t, pair)).resolves.toStrictEqual({ kind: "done" });
-        const [transfer] = await transfersOf(t);
         const record = await bankRecord(t, pair.userId, "bank:stripe:tx_payment");
         if (record === null) {
             throw new Error("expected the outflow record");
@@ -1483,15 +1482,8 @@ describe("card payment suggestions", () => {
         const overview = await authenticatedAs(t, pair.owner).query(api.banking.overview, {});
         const view = overview.accounts.find((account) => account.id === pair.checking);
 
-        // No stored conversion date means the bank's own date, not an incomplete set that blocks the comparison.
-        expect(view?.transferLegs).toStrictEqual([
-            {
-                convertedDate: at("2027-01-03T15:00:00Z"),
-                date: at("2027-01-05T15:00:00Z"),
-                transferId: transfer?.localId,
-            },
-        ]);
-        expect(view?.transferLegsComplete).toBeTruthy();
+        expect(view?.transferLegs).toStrictEqual([]);
+        expect(view?.transferLegsComplete).toBeFalsy();
     });
 
     it("reports a leg posted more than a week before the snapshot", async () => {
