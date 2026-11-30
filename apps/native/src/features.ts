@@ -106,6 +106,19 @@ export const features = {
         says: ["the log", "my transactions list", "the home screen"],
         steps: [{ see: "Log" }],
     },
+    "log-empty-first-entry": {
+        link: "/",
+        proves: "With nothing logged, the Log itself takes the first entry: the sentence, its numpad, Save and voice.",
+        says: ["the empty log", "first entry from the log", "nothing logged yet"],
+        steps: [
+            { see: "Nothing logged yet" },
+            { press: 'label="Amount"' },
+            { press: 'label="1"' },
+            { press: 'label="2"' },
+            { see: "$12.00" },
+            { press: 'label="Save"' },
+        ],
+    },
     "review-inbox": {
         link: "/",
         proves: "Unconfirmed bank and auto-log entries sit on top of the Log, open in their own sheet, and confirm in one tap.",

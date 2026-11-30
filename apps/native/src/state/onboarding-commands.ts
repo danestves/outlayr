@@ -21,38 +21,42 @@ import type { EntryDraft } from "./entry-commit";
 
 const recordFirstEntrySaved = Effect.fn("Onboarding.recordFirstEntrySaved")(function* recordFirstEntrySaved(
     db: Database,
-    method: "manual" | "scan"
+    method: "manual" | "scan",
+    source: "onboarding" | "form"
 ) {
     const now = yield* DateTime.nowAsDate;
     yield* Effect.all([
         Meta.set(db, "secondEntryNudgeSavedAt", now.getTime()),
         Meta.set(db, "secondEntryNudgeArmedAt", 0),
     ]).pipe(Effect.catchCause((cause) => Effect.logError("Marking the second-entry nudge failed", cause)));
-    posthog?.capture("onboarding_first_entry", { outcome: "saved", method });
+    if (source === "onboarding") {
+        posthog?.capture("onboarding_first_entry", { outcome: "saved", method });
+    }
 });
 
 export const saveFirstEntryCommand = createRuntimeCommand(appRuntime, {
     execute: Effect.fn("Onboarding.saveFirstEntry")(function* saveFirstEntry(input: {
         db: Database;
         draft: Omit<EntryDraft, "date">;
+        source: "onboarding" | "form";
     }) {
         const now = yield* DateTime.nowAsDate;
         const outcome = yield* commitEntry({
             db: input.db,
             draft: { ...input.draft, date: now },
-            source: "onboarding",
+            source: input.source,
         });
         if (outcome.kind === "failed") {
             return false;
         }
-        yield* recordFirstEntrySaved(input.db, "manual");
+        yield* recordFirstEntrySaved(input.db, "manual", input.source);
         return true;
     }),
     label: "onboarding:save-first-entry",
 });
 
 export const saveScanFirstEntryCommand = createRuntimeCommand(appRuntime, {
-    execute: (db: Database) => recordFirstEntrySaved(db, "scan"),
+    execute: (db: Database) => recordFirstEntrySaved(db, "scan", "onboarding"),
     label: "onboarding:save-scan-entry",
 });
 
