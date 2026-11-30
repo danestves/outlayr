@@ -131,7 +131,7 @@ export function GoalChartPlot({ chart, ratio, view }: { chart: GoalChart; ratio:
     const months = new Set(chart.data.map((datum) => String(datum.day).slice(0, 7))).size;
     const values = chart.data.flatMap((datum) => [datum.balance, datum.pace, datum.projected]);
     const known = values.filter((value): value is number => value !== null);
-    const floor = reached ? Math.floor(Math.min(...known) / THOUSAND) * THOUSAND : 0;
+    const floor = reached ? Math.floor(Math.min(view.target, ...known) / THOUSAND) * THOUSAND : 0;
     const top = Math.max(view.target, ...known);
     return (
         <Plot

@@ -460,6 +460,9 @@ describe("summary", () => {
         expect(summary.partial).toBe(true);
         expect(summary.toGo).toBe(0);
         expect(summary.monthly).toBe(0);
+        const totals = activeTotals(unrated.ledger, unrated.views);
+        expect(totals).toStrictEqual({ saved: 0, target: 0 });
+        expect((totals.target ?? 0) - (totals.saved ?? 0)).toBe(summary.toGo);
     });
 });
 
@@ -574,7 +577,8 @@ describe("pace plan", () => {
             Date.parse("2026-07-01T15:00:00Z")
         );
         const [view] = summer.views;
-        expect(view?.progress.pace?.perMonth).toBe(50);
+        const plan = view ? pacePlan(summer.ledger, view) : null;
+        expect(plan?.needed).toBe(100);
         expect(goalsSummary(summer.ledger, summer.views).monthly).toBe(100);
     });
 
@@ -640,6 +644,14 @@ describe("pace plan", () => {
 });
 
 describe("chart", () => {
+    it("draws no pace line for a goal with no target date", () => {
+        const undated = views([goal("open", { targetDate: null })]);
+        const [view] = undated.views;
+        const chart = view && goalChart(undated.ledger, view, null);
+        expect(chart?.data.some((datum) => datum.pace !== null)).toBe(false);
+        expect(chart?.data.some((datum) => datum.balance !== null)).toBe(true);
+    });
+
     it("keeps a projection past today when the target date is already behind", () => {
         const late = views(
             [

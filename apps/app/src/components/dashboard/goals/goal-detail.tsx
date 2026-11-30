@@ -102,13 +102,20 @@ function Summary({ view }: { view: GoalView }) {
                 <span className="text-muted-foreground text-app-label">
                     {copy.detail.ofTarget({ amount: format(view.target, view.targetCurrency) })}
                 </span>
-                <span className="dash-figure text-muted-foreground text-app-label">{percentOf(view)}%</span>
+                {view.comparable ? (
+                    <span className="dash-figure text-muted-foreground text-app-label">{percentOf(view)}%</span>
+                ) : null}
             </p>
-            <GoalBar className="mt-2" even={even} reached={reached} value={view.progress.fraction} />
+            {view.comparable ? (
+                <GoalBar className="mt-2" even={even} reached={reached} value={view.progress.fraction} />
+            ) : null}
             <div className="text-muted-foreground text-app-caption mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <span>
-                    {copy.columns.saved} <b className="dash-figure text-foreground font-medium">{percentOf(view)}%</b>
-                </span>
+                {view.comparable ? (
+                    <span>
+                        {copy.columns.saved}{" "}
+                        <b className="dash-figure text-foreground font-medium">{percentOf(view)}%</b>
+                    </span>
+                ) : null}
                 {pacePercent === null ? null : (
                     <span>
                         {copy.chart.pace} <b className="dash-figure text-foreground font-medium">{pacePercent}%</b>

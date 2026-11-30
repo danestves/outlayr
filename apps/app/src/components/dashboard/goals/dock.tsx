@@ -190,12 +190,14 @@ function GoalBody({
                 </span>
             </p>
             <Section title={copy.chart.progress}>
-                <GoalBar even={even} reached={reached} value={view.progress.fraction} />
+                {view.comparable ? <GoalBar even={even} reached={reached} value={view.progress.fraction} /> : null}
                 <div className="text-muted-foreground text-app-caption mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                    <span>
-                        {copy.columns.saved}{" "}
-                        <b className="dash-figure text-foreground font-medium">{percentOf(view)}%</b>
-                    </span>
+                    {view.comparable ? (
+                        <span>
+                            {copy.columns.saved}{" "}
+                            <b className="dash-figure text-foreground font-medium">{percentOf(view)}%</b>
+                        </span>
+                    ) : null}
                     {pacePercent === null ? null : (
                         <span>
                             {copy.chart.pace} <b className="dash-figure text-foreground font-medium">{pacePercent}%</b>
@@ -354,7 +356,7 @@ function SummaryBody({
                             style={{ background: segment.color, width: `${segment.width}%` }}
                         />
                     ))}
-                    {free > 0 ? <i className="block h-full flex-1" /> : null}
+                    {free > 0 && !summary.partial ? <i className="block h-full flex-1" /> : null}
                 </div>
                 <div className="text-muted-foreground text-app-caption mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                     <span>
@@ -365,12 +367,16 @@ function SummaryBody({
                         {copy.panel.kept}{" "}
                         <b className="dash-figure text-foreground font-medium">{format(kept, ledger.currency)}</b>
                     </span>
-                    <span>
-                        {copy.panel.free}{" "}
-                        <b className={`dash-figure font-medium ${free > 0 ? "text-app-income" : "text-foreground"}`}>
-                            {format(free, ledger.currency)}
-                        </b>
-                    </span>
+                    {summary.partial ? null : (
+                        <span>
+                            {copy.panel.free}{" "}
+                            <b
+                                className={`dash-figure font-medium ${free > 0 ? "text-app-income" : "text-foreground"}`}
+                            >
+                                {format(free, ledger.currency)}
+                            </b>
+                        </span>
+                    )}
                 </div>
             </Section>
             <Section right={format(needed, ledger.currency)} title={copy.panel.neededAMonth}>

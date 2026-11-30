@@ -321,17 +321,18 @@ export interface ActiveTotals {
 
 /** The footer's savings and targets, counted per account so they leave the same gap as the summary's `toGo`. */
 export function activeTotals(ledger: Ledger, views: readonly GoalView[]): ActiveTotals {
+    const counted = views.filter((view) => view.comparable);
     const saved = new Map<string, number>();
     const target = new Map<string, number>();
-    for (const view of views) {
+    for (const view of counted) {
         saved.set(view.account.id, view.saved);
         target.set(view.account.id, Math.max(target.get(view.account.id) ?? 0, view.target));
     }
     return {
-        saved: views.every((view) => view.savedCurrency === ledger.currency)
+        saved: counted.every((view) => view.savedCurrency === ledger.currency)
             ? [...saved.values()].reduce((sum, value) => sum + value, 0)
             : null,
-        target: views.every((view) => view.targetCurrency === ledger.currency)
+        target: counted.every((view) => view.targetCurrency === ledger.currency)
             ? [...target.values()].reduce((sum, value) => sum + value, 0)
             : null,
     };
@@ -654,7 +655,7 @@ export function goalChart(ledger: Ledger, view: GoalView, projection: string | n
     const data = days.map((day, index): ChartDatum => {
         const elapsed = daysBetween(startDay, day);
         const pace =
-            reached || day > targetDay
+            reached || view.targetDay === null || day > targetDay
                 ? null
                 : view.start + (view.target - view.start) * Math.min(1, Math.max(0, elapsed / span));
         const projected =

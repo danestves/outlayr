@@ -154,7 +154,17 @@ function Kpis({ income, summary }: { income: number; summary: GoalsSummary }) {
     );
 }
 
-function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]; needed: number; partial: boolean }) {
+function AddedChart({
+    months,
+    needed,
+    partial,
+    targetPartial,
+}: {
+    months: readonly MonthTotal[];
+    needed: number;
+    partial: boolean;
+    targetPartial: boolean;
+}) {
     const copy = useIntlayer("dashboard-goals");
     const { ledger } = useDashboard();
     const format = useGoalMoney();
@@ -170,14 +180,18 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
                 </Frame.Title>
                 <Frame.Action className="row-span-1 self-center justify-self-end max-sm:col-start-1 max-sm:row-start-2 max-sm:mt-2 max-sm:justify-self-start">
                     <span className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
-                        <span className={item}>
-                            <i aria-hidden className="bg-app-income block size-2 rounded-xs" />
-                            {copy.monthly.enough}
-                        </span>
-                        <span className={item}>
-                            <i aria-hidden className="bg-app-spend block size-2 rounded-xs" />
-                            {copy.monthly.short}
-                        </span>
+                        {targetPartial ? null : (
+                            <>
+                                <span className={item}>
+                                    <i aria-hidden className="bg-app-income block size-2 rounded-xs" />
+                                    {copy.monthly.enough}
+                                </span>
+                                <span className={item}>
+                                    <i aria-hidden className="bg-app-spend block size-2 rounded-xs" />
+                                    {copy.monthly.short}
+                                </span>
+                            </>
+                        )}
                         <span className={item}>
                             <i aria-hidden className="border-app-ink/60 block w-3.5 border-t border-dashed" />
                             {copy.monthly.needed({ amount: format(needed, ledger.currency) })}
@@ -187,21 +201,24 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
             </Frame.Header>
             <Frame.Panel className="px-4 pt-2 pb-3">
                 <div className="relative flex items-end gap-2" style={{ height: CHART_HEIGHT }}>
-                    {months.map((month) => (
-                        <span className="flex h-full min-w-0 flex-1 items-end" key={month.month}>
-                            <i
-                                aria-hidden
-                                className={`block w-full rounded-t-xs ${month.added >= needed ? "bg-app-income" : "bg-app-spend"} ${month.current ? "" : "opacity-60"}`}
-                                style={{
-                                    height: `${Math.max((month.added / top) * PERCENT, month.added > 0 ? 2 : 0)}%`,
-                                }}
-                                title={format(month.added, ledger.currency)}
-                            />
-                            <span className="sr-only">
-                                {monthYear(`${month.month}-15`)}: {format(month.added, ledger.currency)}
+                    {months.map((month) => {
+                        const tone = month.added >= needed ? "bg-app-income" : "bg-app-spend";
+                        return (
+                            <span className="flex h-full min-w-0 flex-1 items-end" key={month.month}>
+                                <i
+                                    aria-hidden
+                                    className={`block w-full rounded-t-xs ${targetPartial ? "bg-app-ink" : tone} ${month.current ? "" : "opacity-60"}`}
+                                    style={{
+                                        height: `${Math.max((month.added / top) * PERCENT, month.added > 0 ? 2 : 0)}%`,
+                                    }}
+                                    title={format(month.added, ledger.currency)}
+                                />
+                                <span className="sr-only">
+                                    {monthYear(`${month.month}-15`)}: {format(month.added, ledger.currency)}
+                                </span>
                             </span>
-                        </span>
-                    ))}
+                        );
+                    })}
                     {needed > 0 ? (
                         <i
                             aria-hidden
@@ -220,7 +237,7 @@ function AddedChart({ months, needed, partial }: { months: readonly MonthTotal[]
                         </span>
                     ))}
                 </div>
-                {partial ? (
+                {partial || targetPartial ? (
                     <p className="text-muted-foreground text-app-caption mt-1.5">{copy.monthly.noRate}</p>
                 ) : null}
             </Frame.Panel>
@@ -309,17 +326,19 @@ function GoalRow({
                 </button>
             </Table.Cell>
             <Table.Cell className="w-44 @min-[50rem]:w-52">
-                <span className="flex items-center gap-2.5">
-                    <GoalBar
-                        className="w-24 @min-[50rem]:w-32"
-                        even={even}
-                        reached={reached}
-                        value={view.progress.fraction}
-                    />
-                    <span className="dash-figure text-muted-foreground text-app-label w-9 text-end">
-                        {percentOf(view)}%
+                {view.comparable ? (
+                    <span className="flex items-center gap-2.5">
+                        <GoalBar
+                            className="w-24 @min-[50rem]:w-32"
+                            even={even}
+                            reached={reached}
+                            value={view.progress.fraction}
+                        />
+                        <span className="dash-figure text-muted-foreground text-app-label w-9 text-end">
+                            {percentOf(view)}%
+                        </span>
                     </span>
-                </span>
+                ) : null}
             </Table.Cell>
             <Table.Cell className={`${FIGURE} w-32 whitespace-nowrap`}>
                 {format(view.saved, view.savedCurrency)}
@@ -563,7 +582,12 @@ function GoalsBody({ search, setSearch }: { search: GoalsSearch; setSearch: SetG
                     <>
                         <Kpis income={last.income} summary={summary} />
                         {active.length === 0 ? null : (
-                            <AddedChart months={added.months} needed={summary.monthly} partial={added.partial} />
+                            <AddedChart
+                                months={added.months}
+                                needed={summary.monthly}
+                                partial={added.partial}
+                                targetPartial={summary.partial}
+                            />
                         )}
                         <GoalsTable
                             active={active}
