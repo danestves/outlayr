@@ -362,7 +362,7 @@ function IconRows({
     return (
         <VStack alignment="leading" spacing={SYMBOL_GAP}>
             {chunkRows(keys, ICON_COLUMNS).map((row, index) => (
-                <HStack key={String(index)} spacing={SYMBOL_GAP}>
+                <HStack alignment="top" key={String(index)} spacing={SYMBOL_GAP}>
                     {row.map((key) => (
                         <RNHostView key={key} matchContents>
                             <SymbolIconCell
