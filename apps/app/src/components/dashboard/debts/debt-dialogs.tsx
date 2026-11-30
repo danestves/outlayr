@@ -17,7 +17,7 @@ import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
-import { focusAmount, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { focusAmount, SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
 import { MoneyField } from "@/components/ui/money-field";
 import { deletedAccount, frozenUsd } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -453,7 +453,12 @@ function CategoryField({
                 </Select.Trigger>
                 <Select.Content className={POPUP}>
                     {options.map((option) => (
-                        <Select.Item icon={option.icon} key={option.value} value={option.value}>
+                        <Select.Item
+                            className={option.parent ? SUB_OPTION : undefined}
+                            icon={option.icon}
+                            key={option.value}
+                            value={option.value}
+                        >
                             {option.label}
                         </Select.Item>
                     ))}

@@ -21,7 +21,7 @@ import { bulkEdited, toCategory } from "@/lib/bulk-writes";
 import type { LedgerRow } from "@/lib/dashboard-series-ledger";
 
 import type { FoldedRow } from "../home/rows";
-import { merchantOf, useCategoryOptions } from "./entry-form";
+import { merchantOf, SUB_OPTION, useCategoryOptions } from "./entry-form";
 import { entryNotices } from "./use-delete";
 
 export function useRowWrites() {
@@ -163,9 +163,16 @@ export function CategoryPicker({ children, row, writes }: { children: ReactNode;
                     {options
                         .filter((option) => option.label.toLocaleLowerCase().includes(query))
                         .map((option) => (
-                            <Menu.Item key={option.value} onClick={() => writes.categorize(row, option.value)}>
+                            <Menu.Item
+                                className={option.parent && query === "" ? SUB_OPTION : undefined}
+                                key={option.value}
+                                onClick={() => writes.categorize(row, option.value)}
+                            >
                                 {option.icon}
                                 {option.label}
+                                {option.parent && query !== "" ? (
+                                    <Menu.Description>{option.parent}</Menu.Description>
+                                ) : null}
                             </Menu.Item>
                         ))}
                 </div>
