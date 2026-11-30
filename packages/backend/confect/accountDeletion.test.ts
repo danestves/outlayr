@@ -317,6 +317,30 @@ describe("deleting a password account", () => {
         return { resumeSecret, t };
     }
 
+    it("purges the converted payment records with the account", async () => {
+        const t = convexTest(schema, modules);
+        rateLimiterTest.register(t);
+        revenuecatTest.register(t);
+        const owner = await seedAuthUser(t);
+        await t.run((ctx) =>
+            ctx.db.insert("convertedPayments", { localId: "row", transferId: "transfer", userId: owner.userId })
+        );
+        const { resumeSecret } = await authenticatedAs(t, owner).mutation(api.accountDeletion.prepare, {});
+        await expect(t.mutation(api.accountDeletion.recordCredentialOnly, { resumeSecret })).resolves.toMatchObject({
+            phase: "providersRevoked",
+        });
+
+        // The purge stops at the first table with rows, so the records go on this pass and the phase waits for
+        // the next.
+        await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).resolves.toMatchObject({
+            phase: "providersRevoked",
+        });
+        await expect(t.run((ctx) => ctx.db.query("convertedPayments").collect())).resolves.toHaveLength(0);
+        await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).resolves.toMatchObject({
+            phase: "purged",
+        });
+    });
+
     it("goes on to the purge with no provider to revoke", async () => {
         const { resumeSecret, t } = await preparedFor();
 

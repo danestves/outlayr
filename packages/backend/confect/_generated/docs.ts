@@ -16,6 +16,7 @@ export type BudgetPlansDoc = Document.Document<typeof schemaDefinition, "budgetP
 export type BudgetsDoc = Document.Document<typeof schemaDefinition, "budgets">;
 export type CaptureKeysDoc = Document.Document<typeof schemaDefinition, "captureKeys">;
 export type CategoriesDoc = Document.Document<typeof schemaDefinition, "categories">;
+export type ConvertedPaymentsDoc = Document.Document<typeof schemaDefinition, "convertedPayments">;
 export type EnrichmentJobsDoc = Document.Document<typeof schemaDefinition, "enrichmentJobs">;
 export type ExchangeRatesDoc = Document.Document<typeof schemaDefinition, "exchangeRates">;
 export type GroundedSpendDoc = Document.Document<typeof schemaDefinition, "groundedSpend">;
@@ -76,6 +77,7 @@ export interface Docs {
   budgets: BudgetsDoc;
   captureKeys: CaptureKeysDoc;
   categories: CategoriesDoc;
+  convertedPayments: ConvertedPaymentsDoc;
   enrichmentJobs: EnrichmentJobsDoc;
   exchangeRates: ExchangeRatesDoc;
   groundedSpend: GroundedSpendDoc;

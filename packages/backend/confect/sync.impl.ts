@@ -8,7 +8,7 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import type { Docs } from "./_generated/docs";
+import type { Docs, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
@@ -81,56 +81,35 @@ function createdByFor(
 
 const isMoneyRow = (row: PushRow): row is Extract<PushRow, { table: MoneyTable }> => moneyTables.has(row.table);
 
-// The bank record, not the transaction, says a confirmed payment converted this row: a transfer's fee also carries
-// a transferId but has no bank entry, so a backup restore must be allowed to lift it.
-const convertedOriginal = Effect.fn("Sync.convertedOriginal")(function* convertedOriginal(
+// A conversion is recorded in its own backend table, so the bank entry that named the pair can be deleted by a
+// disconnect and the server still knows which ledger rows it owns. A transfer's fee also carries a transferId but
+// has no row here, so a backup restore must be allowed to lift it.
+const convertedTransfer = Effect.fn("Sync.convertedTransfer")(function* convertedTransfer(
     userId: string,
     localId: string
 ) {
     const record = yield* (yield* DatabaseReader)
-        .table("bankEntries")
+        .table("convertedPayments")
         .get("by_userId_and_localId", userId, localId)
         .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
     return record?.transferId ?? null;
 });
 
-// A converted original is decided by the bank record. A live restore is answered with a newer tombstone, and an
-// incoming tombstone keeps the bank's transfer id; every other row is left to the normal conflict rules.
-const conversionOutcome = Effect.fn("Sync.conversionOutcome")(function* conversionOutcome(
-    row: PushRow,
-    existing: SyncedDoc | null,
-    candidate: { deletedAt: number | null; deviceId: string; restoredAt?: number | null; updatedAt: number },
-    stamp: { now: number; nextSeq: number; userId: string }
+// The stored tombstone is the authority: the payload is never applied, and its era is lifted past the payload's so a
+// restore or a stale live copy loses on every client. The fresh seq hands the tombstone to the pushing device again.
+const reEmitConvertedTombstone = Effect.fn("Sync.reEmitConvertedTombstone")(function* reEmitConvertedTombstone(
+    stored: TransactionsDoc,
+    transferId: string,
+    incoming: { deletedAt: number | null; restoredAt?: number | null; updatedAt: number },
+    stamp: { now: number; seq: number }
 ) {
-    if (
-        row.table !== "transactions" ||
-        existing === null ||
-        (row.deletedAt === null && !("deletedAt" in existing && existing.deletedAt !== null))
-    ) {
-        return { kind: "none" as const };
-    }
-    const transferId = yield* convertedOriginal(stamp.userId, row.localId);
-    if (transferId === null) {
-        return { kind: "none" as const };
-    }
-    if (row.deletedAt !== null) {
-        return { kind: "tombstone" as const, transferId };
-    }
-    // A restore that loses anyway converges on the pull, so only one that wins needs an answer.
-    if (!incomingWins(candidate, versioned(existing))) {
-        return { kind: "revive" as const, wrote: false };
-    }
-    // SAFETY: the lookup used `row.table`, which this branch matched against "transactions".
-    const stored = existing as Docs["transactions"];
-    // At the same era a tombstone wins, so keeping the restore's stamp is enough to converge every client.
+    const incomingEra = Math.max(incoming.deletedAt ?? 0, incoming.restoredAt ?? 0);
     yield* (yield* DatabaseWriter).table("transactions").patch(stored._id, {
-        deletedAt: stamp.now,
-        restoredAt: Math.max(stored.restoredAt ?? 0, row.restoredAt ?? 0),
-        seq: stamp.nextSeq,
+        deletedAt: Math.max(stamp.now, incomingEra),
+        seq: stamp.seq,
         transferId,
-        updatedAt: Math.max(stored.updatedAt, row.updatedAt) + 1,
+        updatedAt: Math.max(stored.updatedAt, incoming.updatedAt) + 1,
     });
-    return { kind: "revive" as const, wrote: true };
 });
 
 const cellInstants = (row: PushRow, existing: SyncedDoc | null) =>
@@ -303,11 +282,33 @@ const push = FunctionImpl.make(
             const filed = new Map<string, FiledEntry>();
             const movedCells: number[] = [];
             const reEmittedPolicyWinners = new Set<string>();
+            const reEmittedConverted = new Set<string>();
 
             // Rows are applied in order: `seq` is handed out one per accepted row, and two rows for the same localId
             // in one batch require the second lookup to observe the first row's upsert.
             for (const pushed of args.rows) {
-                let row = yield* withoutForeignPhoto(accountId, userId, pushed);
+                const row = yield* withoutForeignPhoto(accountId, userId, pushed);
+                // Before every other rule: a converted original belongs to the server, so no payload (live, edit or
+                // tombstone) may overwrite or lift it. The stored tombstone is re-emitted once per batch, even when
+                // the payload would have lost, because the pushing device's cursor has to see it again.
+                if (row.table === "transactions") {
+                    const transferId = yield* convertedTransfer(userId, row.localId);
+                    if (transferId !== null) {
+                        if (!reEmittedConverted.has(row.localId)) {
+                            const stored = yield* (yield* DatabaseReader)
+                                .table("transactions")
+                                .get("by_user_and_localId", userId, row.localId)
+                                .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+                            if (stored !== null) {
+                                yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq: nextSeq });
+                                nextSeq += 1;
+                                reEmittedConverted.add(row.localId);
+                            }
+                        }
+                        skipped += 1;
+                        continue;
+                    }
+                }
                 const existing = yield* findExisting(userId, row);
                 const candidate = {
                     deletedAt: row.deletedAt,
@@ -315,20 +316,6 @@ const push = FunctionImpl.make(
                     restoredAt: "restoredAt" in row ? row.restoredAt : undefined,
                     updatedAt: row.updatedAt,
                 };
-                // Both a revive and a tombstone need the bank record, and both are rare next to a live edit, so the
-                // extra read stays off the common path.
-                const conversion = yield* conversionOutcome(row, existing, candidate, { now, nextSeq, userId });
-                if (conversion.kind === "revive") {
-                    if (conversion.wrote) {
-                        nextSeq += 1;
-                    }
-                    skipped += 1;
-                    continue;
-                }
-                if (conversion.kind === "tombstone" && row.table === "transactions") {
-                    // An offline delete must not drop the link that hides the row from Recently Deleted.
-                    row = { ...row, fields: { ...row.fields, transferId: conversion.transferId } };
-                }
                 const policyTieDecision = transactionPolicyTieDecision(row, existing);
                 if (policyTieDecision === "existing") {
                     const key = `${row.table}:${row.localId}`;

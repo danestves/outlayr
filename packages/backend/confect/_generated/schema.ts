@@ -15,6 +15,7 @@ import budgetPlans from "./tables/budgetPlans";
 import budgets from "./tables/budgets";
 import captureKeys from "./tables/captureKeys";
 import categories from "./tables/categories";
+import convertedPayments from "./tables/convertedPayments";
 import enrichmentJobs from "./tables/enrichmentJobs";
 import exchangeRates from "./tables/exchangeRates";
 import groundedSpend from "./tables/groundedSpend";
@@ -75,6 +76,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly budgets: typeof budgets;
   readonly captureKeys: typeof captureKeys;
   readonly categories: typeof categories;
+  readonly convertedPayments: typeof convertedPayments;
   readonly enrichmentJobs: typeof enrichmentJobs;
   readonly exchangeRates: typeof exchangeRates;
   readonly groundedSpend: typeof groundedSpend;
@@ -134,6 +136,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   budgets,
   captureKeys,
   categories,
+  convertedPayments,
   enrichmentJobs,
   exchangeRates,
   groundedSpend,

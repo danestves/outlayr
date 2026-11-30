@@ -114,8 +114,17 @@ Written for real in `packages/backend/confect/tables/`; the list of record is
 `SYNCED_TABLES` in `packages/backend/confect/lib/syncTables.ts`. Eighteen replicated tables
 (`categories`, `transactions`, `budgets`, `mainBudget`, `budgetPlans`, `savingsGoals`, `tags`,
 `transactionTags`, `transactionPhotos`, `transactionSplits`, `accounts`, `transfers`,
-`installmentPlans`, `installments`, `outsidePayments`, `outsideMoves`, `transactionAttachments`, `appMeta`), one control table (`syncState`), and the pre-existing server-owned
-`exchangeRates` unchanged.
+`installmentPlans`, `installments`, `outsidePayments`, `outsideMoves`,
+`transactionAttachments`, `appMeta`), one control table (`syncState`), and the pre-existing
+server-owned `exchangeRates` unchanged.
+
+One backend-only table sits outside the stream: `convertedPayments` (`userId`, `localId`,
+`transferId`) records each ledger row a confirmed card payment tombstoned and the transfer it
+became. It holds ids and no bank data, so disconnecting a bank leaves it and only account
+deletion removes it. `push` reads it to refuse every payload for a converted original,
+re-emitting the stored tombstone with a fresh `seq` so a stale backup's device pulls it again.
+A transfer's fee also carries a `transferId` but has no row here, so a backup restore still
+lifts it.
 
 Every replicated row carries:
 

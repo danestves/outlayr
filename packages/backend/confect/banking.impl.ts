@@ -1560,8 +1560,10 @@ const rewriteEntry = Effect.fn("Banking.rewriteEntry")(function* rewriteEntry(
     const note = noteOwned ? existing.note : entry.note;
     const rewrote = amount !== existing.amount || date !== existing.date || note !== existing.note;
     const rewritten = rewrote ? yield* rewriteRow(filing, existing, { amount, date, note }) : null;
-    // The record is rewritten with this write's stamp, so this is the last moment a user edit can be told apart.
-    const userEdited = record.userEdited === true || differsFromFiling(record, existing);
+    // The record is rewritten with this write's stamp, so this is the last moment a user edit can be told apart. A
+    // legacy record has no stamp to prove the row is still the bank's, so it stays ineligible from here on.
+    const stamped = record.written.updatedAt;
+    const userEdited = record.userEdited === true || stamped === undefined || differsFromFiling(record, existing);
     yield* writeBankRecord(
         filing,
         entry,
@@ -1573,7 +1575,7 @@ const rewriteEntry = Effect.fn("Banking.rewriteEntry")(function* rewriteEntry(
             date: dateOwned ? record.written.date : date,
             imageKey: existing.imageKey,
             note: noteOwned ? record.written.note : (rewritten?.note ?? existing.note),
-            updatedAt: rewritten?.updatedAt ?? existing.updatedAt,
+            updatedAt: rewritten?.updatedAt ?? stamped,
         },
         "filed",
         userEdited
@@ -1647,6 +1649,13 @@ const undoCardPayment = Effect.fn("Banking.undoCardPayment")(function* undoCardP
             transferId: undefined,
             written: stamp === undefined ? entry.written : { ...entry.written, updatedAt: stamp },
         });
+        // The rows are the user's again, so the push guard must stop answering for them.
+        const converted = yield* getByIndex(
+            reader.table("convertedPayments").get("by_userId_and_localId", filing.userId, entry.localId)
+        );
+        if (converted !== null) {
+            yield* writer.table("convertedPayments").delete(converted._id);
+        }
     }
     return { bankAccountIds: [...new Set(records.map((entry) => entry.bankAccountId))] };
 });
@@ -2060,6 +2069,17 @@ const convertCardPayment = Effect.fn("Banking.convertCardPayment")(function* con
             transferId: localId,
             updatedAt: side.row.updatedAt + 2,
         });
+        // Backend-only, so a disconnect that deletes the bank entry cannot take the conversion with it.
+        const converted = yield* getByIndex(
+            (yield* DatabaseReader).table("convertedPayments").get("by_userId_and_localId", userId, side.row.localId)
+        );
+        yield* converted === null
+            ? writer.table("convertedPayments").insert({
+                  localId: side.row.localId,
+                  transferId: localId,
+                  userId,
+              })
+            : writer.table("convertedPayments").patch(converted._id, { transferId: localId });
         written += 1;
     }
     const transfer = {
