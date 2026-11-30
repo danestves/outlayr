@@ -4,14 +4,13 @@ import { Pressable, View } from "react-native";
 import { CategoryIcon } from "@/components/category-icon";
 import { Text } from "@/components/text";
 import { useTranslation } from "@/i18n/context";
-import { glyphShade, withAlpha } from "@/theme/shade";
+import { glyphShade, TILE_WASH_OPACITY, withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
 export const SYMBOL_COLUMNS = 6;
 export const SYMBOL_GAP = 10;
 export const SYMBOL_MARGIN = 20;
 const SYMBOL_CELL_RADIUS = 10;
-const SYMBOL_SELECTED_WASH = 0.18;
 const EMOJI_SIZE = 26;
 const GLYPH_SIZE = 20;
 const TRAILING_DIGITS = /\d+$/;
@@ -34,7 +33,7 @@ function useCellStyle(tint: string, selected: boolean, size: number) {
     return {
         alignItems: "center" as const,
         // `colors.surface`, not the grouped-cell colour, which is lighter than the sheet these sit on.
-        backgroundColor: selected ? withAlpha(tint, SYMBOL_SELECTED_WASH) : colors.surface,
+        backgroundColor: selected ? withAlpha(tint, TILE_WASH_OPACITY) : colors.surface,
         borderColor: tint,
         borderRadius: SYMBOL_CELL_RADIUS,
         borderWidth: selected ? 2 : 0,
