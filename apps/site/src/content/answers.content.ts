@@ -145,11 +145,11 @@ const OUTLAYR = {
         fr: "iPhone et Android, plus le Web avec Pro",
     }),
     price: t({
-        en: "Free. Pro is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once in the US. Prices vary by country",
-        de: "Gratis. Pro kostet in den USA 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Die Preise unterscheiden sich je nach Land",
-        es: "Gratis. Pro cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago en Estados Unidos. Los precios cambian según el país",
-        pt: "Grátis. O Pro custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único nos EUA. Os preços variam por país",
-        fr: "Gratuit. Pro coûte 9,99 $ US par mois, 59,99 $ US par an avec 3 jours gratuits ou 199,99 $ US en un seul paiement aux États-Unis. Les prix varient selon le pays",
+        en: "Free. Pro is $4.99 a month, $29.99 a year, or $79.99 once in the US. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Prices vary by country",
+        de: "Gratis. Pro kostet in den USA 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Die Preise unterscheiden sich je nach Land",
+        es: "Gratis. Pro cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago en Estados Unidos. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Los precios cambian según el país",
+        pt: "Grátis. O Pro custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único nos EUA. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Os preços variam por país",
+        fr: "Gratuit. Pro coûte 4,99 $ US par mois, 29,99 $ US par an ou 79,99 $ US en un seul paiement aux États-Unis. Pro + Banking coûte 9,99 $ US par mois ou 59,99 $ US par an aux États-Unis, et 11,99 $ CA par mois ou 69,99 $ CA par an au Canada. Les prix varient selon le pays",
     }),
 };
 
@@ -227,11 +227,11 @@ const LICENSE_ROW = {
 
 const COST_FAQ = {
     answer: t({
-        en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once. Your app store shows the price for your country.",
-        de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Dein App Store zeigt den Preis für dein Land.",
-        es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago. Tu tienda de apps muestra el precio de tu país.",
-        pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único. Sua loja de apps mostra o preço do seu país.",
-        fr: "Le suivi des dépenses est gratuit, avec les budgets, les objectifs, les abonnements et les widgets. L'offre gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 9,99 $ US par mois, 59,99 $ US par an avec 3 jours gratuits ou 199,99 $ US en un seul paiement. Votre boutique d'applications affiche le prix de votre pays.",
+        en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+        de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+        es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+        pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
+        fr: "Le suivi des dépenses est gratuit, avec les budgets, les objectifs, les abonnements et les widgets. L'offre gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $ US par mois, 29,99 $ US par an ou 79,99 $ US en un seul paiement. Votre boutique d'applications affiche le prix de votre pays.",
     }),
     question: t({
         en: "How much does Outlayr cost?",
@@ -894,8 +894,8 @@ const BEST_OF = {
         es: "Outlayr es la app de gastos que no necesita tu banco: registra con una frase, tu voz, un recibo o Apple Pay, en cualquiera de 165 monedas.",
     }),
     outlayrBank: t({
-        en: "Optional, with Pro, in the US and Canada",
-        es: "Opcional, con Pro, en EE. UU. y Canadá",
+        en: "Optional, with Pro + Banking, in the US and Canada",
+        es: "Opcional, con Pro + Banking, en EE. UU. y Canadá",
     }),
     yearly: t({ en: "Yearly", es: "Al año" }),
 };
@@ -4431,9 +4431,9 @@ const answers = {
                             {
                                 label: LABELS.canada,
                                 text: t({
-                                    en: "Set CAD as your main currency. Entries are typed, said, scanned, imported from your bank's CSV, or, with Pro, pulled from a bank you link through Stripe",
-                                    es: "Pon CAD como moneda principal. Los registros se escriben, se dictan, se escanean, se importan del CSV de tu banco o, con Pro, llegan de un banco que vinculas a través de Stripe",
-                                    fr: "Choisissez le CAD comme devise principale. Les opérations se saisissent au clavier, à la voix, par scan, par import du CSV de votre banque ou, avec Pro, depuis une banque liée via Stripe",
+                                    en: "Set CAD as your main currency. Entries are typed, said, scanned, imported from your bank's CSV, or, with Pro + Banking, pulled from a bank you link through Stripe",
+                                    es: "Pon CAD como moneda principal. Los registros se escriben, se dictan, se escanean, se importan del CSV de tu banco o, con Pro + Banking, llegan de un banco que vinculas a través de Stripe",
+                                    fr: "Choisissez le CAD comme devise principale. Les opérations se saisissent au clavier, à la voix, par scan, par import du CSV de votre banque ou, avec Pro + Banking, depuis une banque liée via Stripe",
                                 }),
                             },
                             { label: LABELS.watch, text: OUTLAYR_WATCH },
@@ -5115,8 +5115,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Only if you choose to: with Pro, Outlayr links banks in the US and Canada through Stripe. Otherwise it logs what you type, say, or scan, your CSV files, and on iPhone and Android the purchase notifications you turn on. Spendee and Wallet by BudgetBakers also pull in bank transactions in Premium, and YNAB imports from select US, Canadian, UK, and EU banks.",
-                            es: "Solo si tú quieres: con Pro, Outlayr vincula bancos de EE. UU. y Canadá a través de Stripe. Si no, registra lo que escribes, dices o escaneas, tus archivos CSV y, en iPhone y Android, las notificaciones de compra que actives. Spendee y Wallet by BudgetBakers también traen los movimientos del banco en Premium, y YNAB importa desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE.",
+                            en: "Only if you choose to: with Pro + Banking, Outlayr links banks in the US and Canada through Stripe. Otherwise it logs what you type, say, or scan, your CSV files, and on iPhone and Android the purchase notifications you turn on. Spendee and Wallet by BudgetBakers also pull in bank transactions in Premium, and YNAB imports from select US, Canadian, UK, and EU banks.",
+                            es: "Solo si tú quieres: con Pro + Banking, Outlayr vincula bancos de EE. UU. y Canadá a través de Stripe. Si no, registra lo que escribes, dices o escaneas, tus archivos CSV y, en iPhone y Android, las notificaciones de compra que actives. Spendee y Wallet by BudgetBakers también traen los movimientos del banco en Premium, y YNAB importa desde algunos bancos de EE. UU., Canadá, Reino Unido y la UE.",
                         }),
                         question: t({
                             en: "Does Outlayr connect to my bank?",
@@ -5659,8 +5659,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "All seven are free to start. Among the annual prices published in US dollars, Money Manager's sync is $19.99, Finy Plus $24.99, Spendee Plus $27.99, and Outlayr Pro $59.99 in the US. For Mobills, Monefy, and Wallet, and for any price in pesos, check your app store in Mexico.",
-                            es: "Las siete son gratis para empezar. Entre los precios anuales publicados en dólares, la sincronización de Money Manager cuesta US$19.99, Finy Plus US$24.99, Spendee Plus US$27.99 y Outlayr Pro US$59.99 en Estados Unidos. Para Mobills, Monefy y Wallet, y para ver cualquier precio en pesos, revisa tu tienda de apps en México.",
+                            en: "All seven are free to start. Among the annual prices published in US dollars, Money Manager's sync is $19.99, Finy Plus $24.99, Spendee Plus $27.99, and Outlayr Pro $29.99 in the US. For Mobills, Monefy, and Wallet, and for any price in pesos, check your app store in Mexico.",
+                            es: "Las siete son gratis para empezar. Entre los precios anuales publicados en dólares, la sincronización de Money Manager cuesta US$19.99, Finy Plus US$24.99, Spendee Plus US$27.99 y Outlayr Pro US$29.99 en Estados Unidos. Para Mobills, Monefy y Wallet, y para ver cualquier precio en pesos, revisa tu tienda de apps en México.",
                         }),
                         question: t({
                             en: "How much does expense management software cost in Mexico?",
@@ -6113,10 +6113,10 @@ const answers = {
                             {
                                 label: LABELS.price,
                                 text: t({
-                                    en: "Free. Pro is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once in the US. Prices vary by country",
-                                    de: "Gratis. Pro kostet in den USA 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Die Preise unterscheiden sich je nach Land",
-                                    es: "Gratis. Pro cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago en Estados Unidos. Los precios cambian según el país",
-                                    pt: "Grátis. O Pro custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único nos Estados Unidos. Os preços mudam conforme o país",
+                                    en: "Free. Pro is $4.99 a month, $29.99 a year, or $79.99 once in the US. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Prices vary by country",
+                                    de: "Gratis. Pro kostet in den USA 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Die Preise unterscheiden sich je nach Land",
+                                    es: "Gratis. Pro cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago en Estados Unidos. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Los precios cambian según el país",
+                                    pt: "Grátis. O Pro custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único nos Estados Unidos. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Os preços mudam conforme o país",
                                 }),
                             },
                             {
@@ -6375,10 +6375,10 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once. Your app store shows the price for your country.",
-                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Dein App Store zeigt den Preis für dein Land.",
-                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago. Tu tienda de apps muestra el precio de tu país.",
-                            pt: "Registrar gastos é grátis, assim como orçamentos, metas, assinaturas e widgets. O plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro aumenta esses limites e adiciona a sincronização. Nos Estados Unidos, custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único. Sua loja de apps mostra o preço do seu país.",
+                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+                            pt: "Registrar gastos é grátis, assim como orçamentos, metas, assinaturas e widgets. O plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro aumenta esses limites e adiciona a sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
                         }),
                         question: t({
                             en: "How much does Outlayr cost?",
@@ -6732,11 +6732,11 @@ const answers = {
                             {
                                 label: LABELS.price,
                                 text: t({
-                                    en: "Free. Pro is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once in the US. Prices vary by country",
-                                    de: "Gratis. Pro kostet in den USA 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Die Preise unterscheiden sich je nach Land",
-                                    es: "Gratis. Pro cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago en Estados Unidos. Los precios cambian según el país",
-                                    pt: "Grátis. O Pro custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único nos EUA. Os preços variam por país",
-                                    fr: "Gratuit. Pro coûte 9,99 $US par mois, 59,99 $US par an avec 3 jours gratuits ou 199,99 $US en un seul paiement aux États-Unis. Les prix varient selon le pays",
+                                    en: "Free. Pro is $4.99 a month, $29.99 a year, or $79.99 once in the US. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Prices vary by country",
+                                    de: "Gratis. Pro kostet in den USA 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Die Preise unterscheiden sich je nach Land",
+                                    es: "Gratis. Pro cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago en Estados Unidos. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Los precios cambian según el país",
+                                    pt: "Grátis. O Pro custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único nos EUA. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Os preços variam por país",
+                                    fr: "Gratuit. Pro coûte 4,99 $US par mois, 29,99 $US par an ou 79,99 $US en un seul paiement aux États-Unis. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et 11,99 $CA par mois ou 69,99 $CA par an au Canada. Les prix varient selon le pays",
                                 }),
                             },
                             {
@@ -6770,9 +6770,9 @@ const answers = {
                             {
                                 label: FRANCE.quebec,
                                 text: t({
-                                    en: "Works the same, with Canadian banks linkable with Pro, and it is offered in 175 countries and regions, Canada included",
-                                    es: "Funciona igual, con bancos canadienses que se pueden vincular con Pro, y se ofrece en 175 países y regiones, Canadá incluido",
-                                    fr: "Fonctionne de la même façon, avec les banques canadiennes à lier avec Pro, et l'app est proposée dans 175 pays et régions, dont le Canada",
+                                    en: "Works the same, with Canadian banks linkable with Pro + Banking, and it is offered in 175 countries and regions, Canada included",
+                                    es: "Funciona igual, con bancos canadienses que se pueden vincular con Pro + Banking, y se ofrece en 175 países y regiones, Canadá incluido",
+                                    fr: "Fonctionne de la même façon, avec les banques canadiennes à lier avec Pro + Banking, et l'app est proposée dans 175 pays et régions, dont le Canada",
                                 }),
                             },
                             {
@@ -7061,9 +7061,9 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Bankin' lists 350+ banks in France, the UK, Spain, and Germany; Belgium is not among its 4 countries. Linxo lists close to 320 banks and account types. Finary syncs 2 accounts free and unlimited on paid plans. Wallet by BudgetBakers syncs in Premium. YNAB imports directly from select EU banks. Outlayr links only US and Canadian banks, with Pro; on Android it can log purchases from your bank app's notifications.",
-                            es: "Bankin' anuncia más de 350 bancos en Francia, Reino Unido, España y Alemania; Bélgica no está entre sus 4 países. Linxo anuncia cerca de 320 bancos y tipos de cuenta. Finary sincroniza 2 cuentas gratis e ilimitadas en sus planes de pago. Wallet by BudgetBakers sincroniza en Premium. YNAB importa directamente desde algunos bancos de la UE. Outlayr solo vincula bancos de EE. UU. y Canadá, con Pro; en Android puede registrar compras desde las notificaciones de la app de tu banco.",
-                            fr: "Bankin' annonce plus de 350 banques en France, au Royaume-Uni, en Espagne et en Allemagne ; la Belgique ne fait pas partie de ses 4 pays. Linxo annonce près de 320 banques et types de comptes. Finary synchronise 2 comptes gratuitement et sans limite dans ses offres payantes. Wallet by BudgetBakers synchronise en Premium. YNAB importe directement depuis certaines banques de l'UE. Outlayr ne lie que des banques américaines et canadiennes, avec Pro ; sur Android, il peut enregistrer les achats à partir des notifications de l'app de votre banque.",
+                            en: "Bankin' lists 350+ banks in France, the UK, Spain, and Germany; Belgium is not among its 4 countries. Linxo lists close to 320 banks and account types. Finary syncs 2 accounts free and unlimited on paid plans. Wallet by BudgetBakers syncs in Premium. YNAB imports directly from select EU banks. Outlayr links only US and Canadian banks, with Pro + Banking; on Android it can log purchases from your bank app's notifications.",
+                            es: "Bankin' anuncia más de 350 bancos en Francia, Reino Unido, España y Alemania; Bélgica no está entre sus 4 países. Linxo anuncia cerca de 320 bancos y tipos de cuenta. Finary sincroniza 2 cuentas gratis e ilimitadas en sus planes de pago. Wallet by BudgetBakers sincroniza en Premium. YNAB importa directamente desde algunos bancos de la UE. Outlayr solo vincula bancos de EE. UU. y Canadá, con Pro + Banking; en Android puede registrar compras desde las notificaciones de la app de tu banco.",
+                            fr: "Bankin' annonce plus de 350 banques en France, au Royaume-Uni, en Espagne et en Allemagne ; la Belgique ne fait pas partie de ses 4 pays. Linxo annonce près de 320 banques et types de comptes. Finary synchronise 2 comptes gratuitement et sans limite dans ses offres payantes. Wallet by BudgetBakers synchronise en Premium. YNAB importe directement depuis certaines banques de l'UE. Outlayr ne lie que des banques américaines et canadiennes, avec Pro + Banking ; sur Android, il peut enregistrer les achats à partir des notifications de l'app de votre banque.",
                         }),
                         question: t({
                             en: "Which budget app connects to my bank?",
@@ -7073,11 +7073,11 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $9.99 a month, $59.99 a year with 3 days free, or $199.99 once. Your app store shows the price for your country.",
-                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 9,99 $ im Monat, 59,99 $ im Jahr mit 3 Tagen gratis oder einmalig 199,99 $. Dein App Store zeigt den Preis für dein Land.",
-                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$9.99 al mes, US$59.99 al año con 3 días gratis o US$199.99 en un solo pago. Tu tienda de apps muestra el precio de tu país.",
-                            pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 9,99 por mês, US$ 59,99 por ano com 3 dias grátis ou US$ 199,99 em pagamento único. Sua loja de apps mostra o preço do seu país.",
-                            fr: "La saisie, les budgets, les objectifs, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 9,99 $US par mois, 59,99 $US par an avec 3 jours gratuits ou 199,99 $US en un seul paiement. Votre boutique d'apps affiche le prix de votre pays.",
+                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr oder einmalig 79,99 $. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+                            pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano ou US$ 79,99 em pagamento único. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
+                            fr: "La saisie, les budgets, les objectifs, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $US par mois, 29,99 $US par an ou 79,99 $US en un seul paiement. Votre boutique d'apps affiche le prix de votre pays.",
                         }),
                         question: t({
                             en: "How much does Outlayr cost?",
@@ -7702,8 +7702,8 @@ const answers = {
                             {
                                 label: t({ en: "Privacy", es: "Privacidad" }),
                                 text: t({
-                                    en: "Bank linking only with Pro, in the US and Canada, and no inbox link. Your ledger stays on the phone unless you turn on sync, link a bank, or use a server feature such as voice or receipt capture",
-                                    es: "Vincula bancos solo con Pro, en EE. UU. y Canadá, y no se conecta al correo. Tu registro se queda en el teléfono, salvo que actives la sincronización, vincules un banco o uses una función del servidor, como registrar por voz o con un recibo",
+                                    en: "Bank linking only with Pro + Banking, in the US and Canada, and no inbox link. Your ledger stays on the phone unless you turn on sync, link a bank, or use a server feature such as voice or receipt capture",
+                                    es: "Vincula bancos solo con Pro + Banking, en EE. UU. y Canadá, y no se conecta al correo. Tu registro se queda en el teléfono, salvo que actives la sincronización, vincules un banco o uses una función del servidor, como registrar por voz o con un recibo",
                                 }),
                             },
                             {
@@ -8717,8 +8717,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "No. Monefy never links a bank, and in Outlayr it's optional, with Pro for US and Canadian banks. In Lunch Money, PocketSmith, Spendee, Toshl Finance, and Wallet the bank link is optional, and in most of them it comes with a paid plan.",
-                            es: "No. Monefy nunca se vincula a un banco, y en Outlayr es opcional, con Pro para bancos de EE. UU. y Canadá. En Lunch Money, PocketSmith, Spendee, Toshl Finance y Wallet la conexión al banco es opcional, y en la mayoría viene con un plan de pago.",
+                            en: "No. Monefy never links a bank, and in Outlayr it's optional, with Pro + Banking for US and Canadian banks. In Lunch Money, PocketSmith, Spendee, Toshl Finance, and Wallet the bank link is optional, and in most of them it comes with a paid plan.",
+                            es: "No. Monefy nunca se vincula a un banco, y en Outlayr es opcional, con Pro + Banking para bancos de EE. UU. y Canadá. En Lunch Money, PocketSmith, Spendee, Toshl Finance y Wallet la conexión al banco es opcional, y en la mayoría viene con un plan de pago.",
                         }),
                         question: t({
                             en: "Do I have to link my bank to budget in several currencies?",
@@ -8811,12 +8811,12 @@ const answers = {
                                     es: "Sí, sin anuncios. 30 alertas del banco, notas de voz y recibos al mes",
                                 }),
                             },
-                            { label: BEST_OF.monthly, text: t({ en: "$9.99", es: "US$9.99" }) },
+                            { label: BEST_OF.monthly, text: t({ en: "$4.99", es: "US$4.99" }) },
                             {
                                 label: BEST_OF.yearly,
                                 text: t({
-                                    en: "$59.99 with 3 days free, or $199.99 once",
-                                    es: "US$59.99 con 3 días gratis, o US$199.99 en un solo pago",
+                                    en: "$29.99, or $79.99 once",
+                                    es: "US$29.99, o US$79.99 en un solo pago",
                                 }),
                             },
                             { label: BEST_OF.bank, text: BEST_OF.outlayrBank },
@@ -9312,8 +9312,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes, at every app here that lists both, though Lunch Money lets you choose to pay more. YNAB is $14.99 a month or $109 a year, EveryDollar $17.99 or $79.99, Goodbudget $10 or $80, and Outlayr $9.99 or $59.99. Pay monthly only if you aren't sure you'll keep the app.",
-                            es: "Sí, en todas las apps de esta lista que muestran ambos, aunque Lunch Money te deja elegir pagar más. YNAB cuesta US$14.99 al mes o US$109 al año, EveryDollar US$17.99 o US$79.99, Goodbudget US$10 o US$80, y Outlayr US$9.99 o US$59.99. Paga mes a mes solo si no estás seguro de quedarte con la app.",
+                            en: "Yes, at every app here that lists both, though Lunch Money lets you choose to pay more. YNAB is $14.99 a month or $109 a year, EveryDollar $17.99 or $79.99, Goodbudget $10 or $80, and Outlayr $4.99 or $29.99. Pay monthly only if you aren't sure you'll keep the app.",
+                            es: "Sí, en todas las apps de esta lista que muestran ambos, aunque Lunch Money te deja elegir pagar más. YNAB cuesta US$14.99 al mes o US$109 al año, EveryDollar US$17.99 o US$79.99, Goodbudget US$10 o US$80, y Outlayr US$4.99 o US$29.99. Paga mes a mes solo si no estás seguro de quedarte con la app.",
                         }),
                         question: t({
                             en: "Is a yearly plan cheaper than paying monthly?",
@@ -9322,8 +9322,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Rocket Money's free plan links U.S. banks to find subscriptions. EveryDollar, Goodbudget, and Spendee keep bank connection for their paid plans, and Monarch, Copilot Money, YNAB, PocketGuard, and Lunch Money have no free plan. Outlayr links US and Canadian banks only with Pro.",
-                            es: "El plan gratis de Rocket Money vincula bancos de EE. UU. para encontrar suscripciones. EveryDollar, Goodbudget y Spendee dejan la conexión al banco para sus planes de pago, y Monarch, Copilot Money, YNAB, PocketGuard y Lunch Money no tienen plan gratis. Outlayr vincula bancos de EE. UU. y Canadá solo con Pro.",
+                            en: "Rocket Money's free plan links U.S. banks to find subscriptions. EveryDollar, Goodbudget, and Spendee keep bank connection for their paid plans, and Monarch, Copilot Money, YNAB, PocketGuard, and Lunch Money have no free plan. Outlayr links US and Canadian banks only with Pro + Banking.",
+                            es: "El plan gratis de Rocket Money vincula bancos de EE. UU. para encontrar suscripciones. EveryDollar, Goodbudget y Spendee dejan la conexión al banco para sus planes de pago, y Monarch, Copilot Money, YNAB, PocketGuard y Lunch Money no tienen plan gratis. Outlayr vincula bancos de EE. UU. y Canadá solo con Pro + Banking.",
                         }),
                         question: t({
                             en: "Which free budget apps link a bank?",
@@ -9333,8 +9333,8 @@ const answers = {
                     COST_FAQ,
                 ],
                 lead: t({
-                    en: "In the US, the cheapest yearly plan of each budget app here costs $27.99 to $109, and 5 of the 10 also have a free plan. Outlayr is ours: free, or $59.99 a year for Pro, and linking a bank is optional.",
-                    es: "En EE. UU., el plan anual más barato de cada app de presupuesto de esta lista cuesta de US$27.99 a US$109, y 5 de las 10 también tienen un plan gratis. Outlayr es nuestra: gratis, o US$59.99 al año por Pro, y vincular un banco es opcional.",
+                    en: "In the US, the cheapest yearly plan of each budget app here costs $27.99 to $109, and 5 of the 10 also have a free plan. Outlayr is ours: free, or $29.99 a year for Pro, and linking a bank is optional with Pro + Banking.",
+                    es: "En EE. UU., el plan anual más barato de cada app de presupuesto de esta lista cuesta de US$27.99 a US$109, y 5 de las 10 también tienen un plan gratis. Outlayr es nuestra: gratis, o US$29.99 al año por Pro, y vincular un banco es opcional con Pro + Banking.",
                 }),
                 meta: {
                     description: t({
@@ -10565,8 +10565,8 @@ const answers = {
                                     es: "Conecta cuentas bancarias de Estados Unidos a través de Plaid",
                                 }),
                                 t({
-                                    en: "Optional, with Pro, for US and Canadian banks through Stripe",
-                                    es: "Opcional, con Pro, para bancos de EE. UU. y Canadá a través de Stripe",
+                                    en: "Optional, with Pro + Banking, for US and Canadian banks through Stripe",
+                                    es: "Opcional, con Pro + Banking, para bancos de EE. UU. y Canadá a través de Stripe",
                                 }),
                             ],
                             label: t({ en: "Bank linking", es: "Conexión al banco" }),
@@ -10658,8 +10658,8 @@ const answers = {
                     {
                         label: t({ en: "Bank link", es: "Conexión al banco" }),
                         text: t({
-                            en: "Optional, with Pro, for banks in the US and Canada through Stripe",
-                            es: "Opcional, con Pro, para bancos de EE. UU. y Canadá a través de Stripe",
+                            en: "Optional, with Pro + Banking, for banks in the US and Canada through Stripe",
+                            es: "Opcional, con Pro + Banking, para bancos de EE. UU. y Canadá a través de Stripe",
                         }),
                     },
                     {
@@ -10711,8 +10711,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Only if you choose to, with Pro and a bank in the US or Canada. Otherwise you keep your accounts, cards, and cash as accounts you name yourself, and you fill them in.",
-                            es: "Solo si tú quieres, con Pro y un banco de EE. UU. o Canadá. Si no, tus cuentas, tarjetas y efectivo son cuentas con el nombre que tú les pongas, y las llenas tú.",
+                            en: "Only if you choose to, with Pro + Banking and a bank in the US or Canada. Otherwise you keep your accounts, cards, and cash as accounts you name yourself, and you fill them in.",
+                            es: "Solo si tú quieres, con Pro + Banking y un banco de EE. UU. o Canadá. Si no, tus cuentas, tarjetas y efectivo son cuentas con el nombre que tú les pongas, y las llenas tú.",
                         }),
                         question: t({
                             en: "Does Outlayr connect to my bank?",
@@ -11842,8 +11842,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Logging, budgets, goals, and subscriptions are free, and so is importing the rows whose Mint category matches one of yours by name. Matching the other Mint category names to yours with AI, and creating a category for any still unmatched, needs Outlayr Pro, which is $9.99 a month, $59.99 a year, or $199.99 once in the United States.",
-                            es: "Registrar, los presupuestos, las metas y las suscripciones son gratis, igual que importar las filas cuya categoría de Mint coincide por nombre con una de las tuyas. Asignar los demás nombres de categoría de Mint a los tuyos con IA, y crear una categoría para los que sigan sin coincidir, requiere Outlayr Pro, que en Estados Unidos cuesta US$9.99 al mes, US$59.99 al año o US$199.99 en un solo pago.",
+                            en: "Logging, budgets, goals, and subscriptions are free, and so is importing the rows whose Mint category matches one of yours by name. Matching the other Mint category names to yours with AI, and creating a category for any still unmatched, needs Outlayr Pro, which is $4.99 a month, $29.99 a year, or $79.99 once in the United States.",
+                            es: "Registrar, los presupuestos, las metas y las suscripciones son gratis, igual que importar las filas cuya categoría de Mint coincide por nombre con una de las tuyas. Asignar los demás nombres de categoría de Mint a los tuyos con IA, y crear una categoría para los que sigan sin coincidir, requiere Outlayr Pro, que en Estados Unidos cuesta US$4.99 al mes, US$29.99 al año o US$79.99 en un solo pago.",
                         }),
                         question: t({
                             en: "Is Outlayr free like Mint was?",
