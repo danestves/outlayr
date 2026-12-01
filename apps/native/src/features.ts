@@ -312,6 +312,17 @@ export const features = {
         says: ["the app update sheet", "update notes", "update the app now"],
         steps: [{ see: "What's new" }, { see: "Later" }],
     },
+    "sync-session-ended": {
+        link: "/dev/sheets?sheet=session-ended",
+        proves: "A device whose session the server refused shows Session ended, keeps its waiting count, and Sign in again opens sign-in.",
+        says: ["sync stopped after my session expired", "sign in again to sync", "session ended"],
+        steps: [
+            { see: "Session ended" },
+            { see: "Waiting to sync" },
+            { press: 'label="Sign in again"' },
+            { see: "Not signed in" },
+        ],
+    },
     "ai-consent-sheet": {
         link: "/dev/sheets?sheet=ai-consent",
         proves: "The last button of the AI consent sheet sits above the navigation bar even with long content.",

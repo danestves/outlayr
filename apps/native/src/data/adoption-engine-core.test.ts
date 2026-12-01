@@ -161,6 +161,16 @@ describe("replaceLocalFromAccount", () => {
         expect(rows.map((row) => row.id)).toStrictEqual(["local"]);
     });
 
+    it("leaves the phone's ledger alone when the session is gone", async () => {
+        await addTransaction(db, "local", new Date(50));
+        const signedOut: PullFn = asCloudCall(async () => null);
+
+        await expect(Effect.runPromise(replaceLocalFromAccount(db, signedOut))).rejects.toThrow();
+
+        const rows = await db.select().from(transactions);
+        expect(rows.map((row) => row.id)).toStrictEqual(["local"]);
+    });
+
     it("rolls the wipe back when the account's rows cannot be written", async () => {
         const atomic = transactionalDatabase();
         const server = makeServer();

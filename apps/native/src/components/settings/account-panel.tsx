@@ -254,6 +254,7 @@ function SyncCell({ stacked }: { stacked: boolean }) {
         enabled: sync.enabled,
         paused: syncPaused(sync.enabled, proEntitled),
         pending: sync.pending,
+        signedOut: sync.signedOut,
         syncedAt: sync.syncedAt,
     });
     const value = syncLabel.count === undefined ? t(syncLabel.key) : t(syncLabel.key, { count: syncLabel.count });
@@ -279,8 +280,9 @@ function SyncCell({ stacked }: { stacked: boolean }) {
 function SignedOutSyncCell({ stacked }: { stacked: boolean }) {
     const router = useRouter();
     const t = useTranslation();
+    const sync = useSyncStatus(useDatabase());
     const label = t("settings.row.sync");
-    const value = t("common.off");
+    const value = sync.enabled && sync.signedOut ? t("settings.sync.sessionEnded") : t("common.off");
     const hint = t("settings.panel.signInToSync");
     return (
         <Cell

@@ -191,6 +191,7 @@ const STORED_TODAY = {
     syncEnabled: BIT,
     syncReread: ["installmentPlans,installments,outsidePayments,transfers"],
     syncRestoresReread: ["1"],
+    syncSignedOut: BIT,
     syncedAt: ["1762650000000"],
     termsNoticeSeen: ["2"],
     timeZone: ["America/Caracas"],

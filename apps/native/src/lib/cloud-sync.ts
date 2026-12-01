@@ -10,7 +10,7 @@ import { profileArgs } from "@/domain/profiles";
 import { activeProfileId } from "./active-profile";
 import type { CloudError } from "./cloud-error";
 import { cloudRuntime } from "./cloud-runtime";
-import { cloudMutation, cloudQuery } from "./convex";
+import { cloudMutation, cloudQuery, isCloudAccount } from "./convex";
 import { activeLedgerIsJoined, requestJoinedReconcile } from "./joined-profiles";
 
 export interface SyncTransport {
@@ -34,12 +34,23 @@ const noteMembershipLost = (error: CloudError) =>
         }
     });
 
-const watched = <A>(call: Effect.Effect<A, CloudError>) => call.pipe(Effect.tapError(noteMembershipLost));
+// A null answer means the server dropped this device's session, so the cached account must be re-checked too.
+const nudgeSessionCheck = () => {
+    if (isCloudAccount()) {
+        cloudRuntime?.authClient.$store.notify("$sessionSignal");
+    }
+};
+
+const watched = <A>(call: Effect.Effect<A | null, CloudError>) =>
+    call.pipe(
+        Effect.tap((answer) => (answer === null ? Effect.sync(nudgeSessionCheck) : Effect.void)),
+        Effect.tapError(noteMembershipLost)
+    );
 
 export function syncTransport(): SyncTransport {
     return {
-        pull: (args) => watched(cloudQuery("sync:pullSince", { ...args, ...profileArgs(activeProfileId()) })),
-        push: (args) => watched(cloudMutation("sync:push", { ...args, ...profileArgs(activeProfileId()) })),
+        pull: (args) => watched(cloudQuery("sync:pullSinceV2", { ...args, ...profileArgs(activeProfileId()) })),
+        push: (args) => watched(cloudMutation("sync:pushV2", { ...args, ...profileArgs(activeProfileId()) })),
     };
 }
 

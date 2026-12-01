@@ -9,6 +9,7 @@ import { activeProfileId } from "@/lib/active-profile";
 import { syncTransport } from "@/lib/cloud-sync";
 import { inboundWritesTransport } from "@/lib/cloud-webhooks";
 
+import { Meta } from "./app-meta-core";
 import { pullInboundWrites } from "./inbound-writes";
 import { acquireDrains, closeDrains, reopenDrains } from "./pending-writes";
 import { deletedProfilesOwed, retireProfiles } from "./profile-registry";
@@ -18,7 +19,7 @@ import { getSyncCursor, isSyncEnabled, outboxPendingCount, setSyncedAt } from ".
 import type { SyncOutboxError } from "./sync-outbox-core";
 import { invalidateAll } from "./table-invalidation";
 
-const SyncStage = Schema.Literals(["pass", "count", "cursor", "gate", "stamp"]);
+const SyncStage = Schema.Literals(["pass", "count", "cursor", "gate", "stamp", "signedOut"]);
 
 export class SyncError extends Schema.TaggedError<SyncError>()("SyncError", {
     cause: Schema.Defect(),
@@ -52,9 +53,9 @@ const failedAt = (stage: typeof SyncStage.Type) => (cause: unknown) =>
 
 const surfaced =
     (stage: typeof SyncStage.Type) =>
-    <A>(effect: Effect.Effect<A, SyncCoreError | SyncOutboxError>): Effect.Effect<A, SyncError> =>
+    <A>(effect: Effect.Effect<A, SyncCoreError | SyncOutboxError | SyncError>): Effect.Effect<A, SyncError> =>
         effect.pipe(
-            Effect.mapError((error) => failedAt(stage)(error.cause)),
+            Effect.mapError((error) => (error instanceof SyncError ? error : failedAt(stage)(error.cause))),
             Effect.catchDefect((defect) => Effect.fail(failedAt(stage)(defect)))
         );
 
@@ -63,7 +64,17 @@ export const make = Effect.gen(function* make() {
 
     const sync = Effect.fn("SyncStore.sync")(function* sync(db: Database) {
         const inbox = yield* InboxTransport;
-        const { tables } = yield* runSync(db, transport).pipe(surfaced("pass"));
+        const { tables } = yield* runSync(db, transport).pipe(
+            // Before `surfaced` folds a dead session into a pass failure: the flag is the one failure Settings shows.
+            Effect.catchTags({
+                SyncSignedOut: (error) =>
+                    Meta.set(db, "syncSignedOut", true).pipe(
+                        Effect.mapError(failedAt("signedOut")),
+                        Effect.andThen(Effect.fail(failedAt("signedOut")(error)))
+                    ),
+            }),
+            surfaced("pass")
+        );
         // Outside the write transaction, so nothing repaints rows a rollback is about to remove.
         yield* Effect.try({ catch: failedAt("pass"), try: () => invalidateAll(tables) });
         // A tombstone can arrive in this pass, after the registry opened. Retiring writes held files and routes, so it

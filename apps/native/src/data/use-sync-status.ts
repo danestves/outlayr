@@ -10,21 +10,23 @@ export interface SyncStatus {
     /** The device-local switch, which outlives any entitlement. */
     enabled: boolean;
     pending: number;
+    signedOut: boolean;
     syncedAt: Date | null;
 }
 
 /**
- * No error state by design (`docs/internals/convex-sync.md` §8.7): a stalled queue shows as a pending count that
- * stops falling.
+ * Signed out is the one failure shown; any other stall shows as a pending count that stops falling.
  */
 export function useSyncStatus(db: Database): SyncStatus {
     const pendingRows = useLiveQuery(outbox, () => db.select({ total: count() }).from(outbox));
     const enabled = useMeta(db, "syncEnabled");
+    const signedOut = useMeta(db, "syncSignedOut");
     const syncedAt = useMeta(db, "syncedAt");
 
     return {
         enabled,
         pending: pendingRows[0]?.total ?? 0,
+        signedOut,
         syncedAt: syncedAt === null ? null : new Date(syncedAt),
     };
 }

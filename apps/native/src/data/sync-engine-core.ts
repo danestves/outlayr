@@ -34,6 +34,9 @@ export class SyncCoreError extends Schema.TaggedError<SyncCoreError>()("SyncCore
     stage: SyncCoreStage,
 }) {}
 
+/** The server answered null: the account's session is gone, so this pass must change nothing. */
+export class SyncSignedOut extends Schema.TaggedError<SyncSignedOut>()("SyncSignedOut", {}) {}
+
 const failedAt = (stage: typeof SyncCoreStage.Type) => (cause: unknown) =>
     new SyncCoreError({ cause, message: `Sync ${stage} failed`, stage });
 
@@ -91,13 +94,13 @@ export interface PulledRow extends WireRow {
 export type PushFn = (args: {
     deviceId: string;
     rows: WireRow[];
-}) => Effect.Effect<{ accepted: number; skipped: number; nextSeq: number }, CloudError>;
+}) => Effect.Effect<{ accepted: number; skipped: number; nextSeq: number } | null, CloudError>;
 
 export type PullFn = (args: {
     cursor: number;
     limit: number;
     tables?: readonly SyncedTable[];
-}) => Effect.Effect<{ rows: PulledRow[]; cursor: number; hasMore: boolean }, CloudError>;
+}) => Effect.Effect<{ rows: PulledRow[]; cursor: number; hasMore: boolean } | null, CloudError>;
 
 export type LocalValue = Date | WireValue;
 
@@ -275,7 +278,11 @@ export const drainOutbox = Effect.fn("SyncCore.drainOutbox")(function* drainOutb
         }
 
         if (rows.length > 0) {
-            yield* push({ deviceId, rows }).pipe(Effect.mapError(failedAt("push")));
+            const answer = yield* push({ deviceId, rows }).pipe(Effect.mapError(failedAt("push")));
+            // Before the delete loop: a dead session must leave every queued row where it is.
+            if (answer === null) {
+                return yield* new SyncSignedOut();
+            }
             pushed += rows.length;
         }
 
@@ -710,6 +717,10 @@ const walkLog = Effect.fn("SyncCore.walkLog")(function* walkLog(
 
     for (;;) {
         const page = yield* fetchPage(cursor);
+        // Not a caught-up page: returning here would let `pullAndApply` retire the re-read markers.
+        if (page === null) {
+            return yield* new SyncSignedOut();
+        }
         if (page.rows.length === 0) {
             break;
         }

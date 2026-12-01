@@ -166,6 +166,8 @@ const BOOKKEEPING = defineMeta({
     syncDeviceId: { default: null, schema: Schema.String, scope: "device" },
     // The outbox triggers read it, so a ledger that never syncs never queues a row.
     syncEnabled: { default: false, schema: BitText, scope: "device" },
+    // Set when the server refused a pass for a dead session; cleared by the next clean pass.
+    syncSignedOut: { default: false, schema: BitText, scope: "device" },
     // Comma-separated table names; deleted when the re-read completes.
     syncReread: { default: null, schema: Schema.String, scope: "device" },
     syncRestoresReread: { default: false, schema: BitText, scope: "device" },

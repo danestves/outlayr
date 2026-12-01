@@ -1,4 +1,5 @@
 import * as Cause from "effect/Cause";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -38,12 +39,13 @@ const syncTracked = (on: boolean) => () => posthog?.capture("setting_changed", {
 export function Sync() {
     const db = useDatabase();
     const t = useTranslation();
+    const router = useRouter();
     const openPaywall = useOpenPaywall();
     const entitled = useProEntitled();
     const { language } = useLanguage();
     const { accountId } = useAuthSession();
     const { status } = useLedgerAdoption();
-    const { enabled, pending, syncedAt } = useSyncStatus(db);
+    const { enabled, pending, signedOut, syncedAt } = useSyncStatus(db);
     const { use24Hour } = useDisplaySettings().state;
     const [busy, setBusy] = useState(false);
     const handlers = {
@@ -66,7 +68,7 @@ export function Sync() {
         syncedAt,
     });
     const owned = ownsSyncSwitch(capability.kind, status);
-    const presentation = syncPresentation(capability.kind, enabled, entitled);
+    const presentation = syncPresentation(capability.kind, enabled, entitled, signedOut);
 
     const toggle = (next: boolean) => {
         if (next && !entitled) {
@@ -93,7 +95,15 @@ export function Sync() {
                 footer={t(owned ? "settings.sync.footer" : "settings.sync.needsAccount")}
                 title={t("settings.sync.section")}
             >
-                <AccountRow />
+                {enabled && signedOut ? (
+                    <LinkRow
+                        icon="UserCircle"
+                        onPress={() => router.push("/settings/account")}
+                        title={t("settings.sync.signInAgain")}
+                    />
+                ) : (
+                    <AccountRow />
+                )}
                 {owned ? (
                     <ToggleRow icon="Cloud" onValueChange={toggle} title={t("settings.sync.toggle")} value={enabled} />
                 ) : null}
@@ -101,16 +111,16 @@ export function Sync() {
 
             {busy ? <Text className="text-muted text-subtitle pt-2">{t("settings.sync.working")}</Text> : null}
 
-            {capability.kind === "active" ? (
+            {capability.kind === "active" || (enabled && signedOut) ? (
                 <SettingsSection title={t("settings.sync.statusSection")}>
-                    <LinkRow icon="Cloud" title={t("settings.sync.waiting")} value={String(capability.pending)} />
+                    <LinkRow icon="Cloud" title={t("settings.sync.waiting")} value={String(pending)} />
                     <LinkRow
                         icon="CalendarClock"
                         title={t("settings.sync.lastSynced")}
                         value={
-                            capability.syncedAt == null
+                            syncedAt == null
                                 ? t("settings.sync.neverSynced")
-                                : `${formatDayHeader(capability.syncedAt, undefined, language)} ${formatTime(capability.syncedAt, use24Hour, language)}`
+                                : `${formatDayHeader(syncedAt, undefined, language)} ${formatTime(syncedAt, use24Hour, language)}`
                         }
                     />
                 </SettingsSection>
