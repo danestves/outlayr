@@ -8,6 +8,7 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
+import type { MutationCtx as ConvexMutationCtx, QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
 import type { Docs, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import databaseSchema from "./_generated/schema";
@@ -252,6 +253,141 @@ const withoutForeignPhoto = Effect.fn("Sync.withoutForeignPhoto")(function* with
     return { ...row, fields: { ...row.fields, imageKey: null } } as Row;
 });
 
+interface PushArgs {
+    readonly deviceId: string;
+    readonly profileId?: string;
+    readonly rows: readonly PushRow[];
+}
+
+const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationCtx, accountId: string, args: PushArgs) {
+    const writer = yield* DatabaseWriter;
+    const ledger = yield* resolveLedger(accountId, args.profileId);
+    // A joined profile rides on its owner's Pro, and goes with the owner's account.
+    yield* requirePro(ctx, ledger.ownerId);
+    yield* refuseWhileDeleting(accountId);
+    if (ledger.joined) {
+        yield* refuseWhileDeleting(ledger.ownerId);
+    }
+
+    if (args.rows.length > PUSH_BATCH_LIMIT) {
+        return yield* new PushTooLarge({ limit: PUSH_BATCH_LIMIT, rows: args.rows.length });
+    }
+
+    const userId = ledger.key;
+    const now = yield* Clock.currentTimeMillis;
+    const counter = yield* seqCounter(userId);
+    let { nextSeq } = counter;
+    let accepted = 0;
+    let skipped = 0;
+    let loggedEntry = false;
+    let budgetTouched = false;
+    const filed = new Map<string, FiledEntry>();
+    const movedCells: number[] = [];
+    const reEmittedPolicyWinners = new Set<string>();
+    const reEmittedConverted = new Map<string, number>();
+
+    // Rows are applied in order: `seq` is handed out one per accepted row, and two rows for the same localId
+    // in one batch require the second lookup to observe the first row's upsert.
+    for (const pushed of args.rows) {
+        const row = yield* withoutForeignPhoto(accountId, userId, pushed);
+        // Before every other rule: a converted original belongs to the server, so no payload (live, edit or
+        // tombstone) may overwrite or lift it. The stored tombstone is re-emitted once per batch, even when
+        // the payload would have lost, because the pushing device's cursor has to see it again.
+        if (row.table === "transactions") {
+            const transferId = yield* convertedTransfer(userId, row.localId);
+            if (transferId !== null) {
+                const stored = yield* (yield* DatabaseReader)
+                    .table("transactions")
+                    .get("by_user_and_localId", userId, row.localId)
+                    .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+                if (stored !== null) {
+                    // A repeat in the same batch keeps its seq but may still lift the era.
+                    const seq = reEmittedConverted.get(row.localId) ?? nextSeq;
+                    yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq });
+                    if (seq === nextSeq) {
+                        nextSeq += 1;
+                        reEmittedConverted.set(row.localId, seq);
+                    }
+                }
+                skipped += 1;
+                continue;
+            }
+        }
+        const existing = yield* findExisting(userId, row);
+        const candidate = {
+            deletedAt: row.deletedAt,
+            deviceId: args.deviceId,
+            restoredAt: "restoredAt" in row ? row.restoredAt : undefined,
+            updatedAt: row.updatedAt,
+        };
+        const policyTieDecision = transactionPolicyTieDecision(row, existing);
+        if (policyTieDecision === "existing") {
+            const key = `${row.table}:${row.localId}`;
+            if (!reEmittedPolicyWinners.has(key)) {
+                // SAFETY: the tie decision is null for every table but "transactions", where `existing`
+                // came from.
+                const winner = existing as Docs["transactions"];
+                yield* writer.table("transactions").patch(winner._id, { seq: nextSeq });
+                movedCells.push(winner.date);
+                nextSeq += 1;
+                reEmittedPolicyWinners.add(key);
+            }
+            skipped += 1;
+            continue;
+        }
+        if (policyTieDecision === null && !incomingWins(candidate, existing ? versioned(existing) : null)) {
+            // The pull hands the winner back, so the losing device converges without pushing again.
+            skipped += 1;
+            continue;
+        }
+
+        yield* upsert(row, existing, {
+            accountId,
+            deviceId: args.deviceId,
+            seq: nextSeq,
+            userId,
+        });
+        movedCells.push(...cellInstants(row, existing));
+        nextSeq += 1;
+        accepted += 1;
+        if (
+            row.table === "transactions" ||
+            row.table === "budgets" ||
+            row.table === "mainBudget" ||
+            row.table === "categories"
+        ) {
+            budgetTouched = true;
+        }
+        if (row.table === "profiles" && row.deletedAt !== null && args.profileId === undefined) {
+            yield* endSharing(accountId, row.localId, now);
+        }
+        if (row.table === "transactions" && row.deletedAt === null) {
+            // A later row for an entry filed earlier in this batch replaces it, so the event shows what
+            // was kept.
+            if (existing === null || filed.has(row.localId)) {
+                filed.set(row.localId, { ...row.fields, localId: row.localId, updatedAt: row.updatedAt });
+            }
+            if (existing === null) {
+                loggedEntry = true;
+            }
+        } else if (row.table === "transactions") {
+            filed.delete(row.localId);
+        }
+    }
+
+    yield* counter.advanceTo(nextSeq);
+    yield* scheduleCellRefresh(userId, counter.cells, movedCells);
+    if (loggedEntry) {
+        yield* noteLoggedDay(accountId);
+    }
+    yield* emitEntriesFiled(userId, [...filed.values()], now);
+    if (budgetTouched) {
+        yield* scheduleBudgetAlertCheck(userId);
+    }
+
+    return { accepted, nextSeq, skipped };
+});
+
 const push = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -259,133 +395,8 @@ const push = FunctionImpl.make(
     Effect.fn("Sync.push")(
         function* push(args) {
             const ctx = yield* MutationCtx;
-            const writer = yield* DatabaseWriter;
             const accountId = yield* requireUserId(ctx);
-            const ledger = yield* resolveLedger(accountId, args.profileId);
-            // A joined profile rides on its owner's Pro, and goes with the owner's account.
-            yield* requirePro(ctx, ledger.ownerId);
-            yield* refuseWhileDeleting(accountId);
-            if (ledger.joined) {
-                yield* refuseWhileDeleting(ledger.ownerId);
-            }
-
-            if (args.rows.length > PUSH_BATCH_LIMIT) {
-                return yield* new PushTooLarge({ limit: PUSH_BATCH_LIMIT, rows: args.rows.length });
-            }
-
-            const userId = ledger.key;
-            const now = yield* Clock.currentTimeMillis;
-            const counter = yield* seqCounter(userId);
-            let { nextSeq } = counter;
-            let accepted = 0;
-            let skipped = 0;
-            let loggedEntry = false;
-            let budgetTouched = false;
-            const filed = new Map<string, FiledEntry>();
-            const movedCells: number[] = [];
-            const reEmittedPolicyWinners = new Set<string>();
-            const reEmittedConverted = new Map<string, number>();
-
-            // Rows are applied in order: `seq` is handed out one per accepted row, and two rows for the same localId
-            // in one batch require the second lookup to observe the first row's upsert.
-            for (const pushed of args.rows) {
-                const row = yield* withoutForeignPhoto(accountId, userId, pushed);
-                // Before every other rule: a converted original belongs to the server, so no payload (live, edit or
-                // tombstone) may overwrite or lift it. The stored tombstone is re-emitted once per batch, even when
-                // the payload would have lost, because the pushing device's cursor has to see it again.
-                if (row.table === "transactions") {
-                    const transferId = yield* convertedTransfer(userId, row.localId);
-                    if (transferId !== null) {
-                        const stored = yield* (yield* DatabaseReader)
-                            .table("transactions")
-                            .get("by_user_and_localId", userId, row.localId)
-                            .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
-                        if (stored !== null) {
-                            // A repeat in the same batch keeps its seq but may still lift the era.
-                            const seq = reEmittedConverted.get(row.localId) ?? nextSeq;
-                            yield* reEmitConvertedTombstone(stored, transferId, row, { now, seq });
-                            if (seq === nextSeq) {
-                                nextSeq += 1;
-                                reEmittedConverted.set(row.localId, seq);
-                            }
-                        }
-                        skipped += 1;
-                        continue;
-                    }
-                }
-                const existing = yield* findExisting(userId, row);
-                const candidate = {
-                    deletedAt: row.deletedAt,
-                    deviceId: args.deviceId,
-                    restoredAt: "restoredAt" in row ? row.restoredAt : undefined,
-                    updatedAt: row.updatedAt,
-                };
-                const policyTieDecision = transactionPolicyTieDecision(row, existing);
-                if (policyTieDecision === "existing") {
-                    const key = `${row.table}:${row.localId}`;
-                    if (!reEmittedPolicyWinners.has(key)) {
-                        // SAFETY: the tie decision is null for every table but "transactions", where `existing`
-                        // came from.
-                        const winner = existing as Docs["transactions"];
-                        yield* writer.table("transactions").patch(winner._id, { seq: nextSeq });
-                        movedCells.push(winner.date);
-                        nextSeq += 1;
-                        reEmittedPolicyWinners.add(key);
-                    }
-                    skipped += 1;
-                    continue;
-                }
-                if (policyTieDecision === null && !incomingWins(candidate, existing ? versioned(existing) : null)) {
-                    // The pull hands the winner back, so the losing device converges without pushing again.
-                    skipped += 1;
-                    continue;
-                }
-
-                yield* upsert(row, existing, {
-                    accountId,
-                    deviceId: args.deviceId,
-                    seq: nextSeq,
-                    userId,
-                });
-                movedCells.push(...cellInstants(row, existing));
-                nextSeq += 1;
-                accepted += 1;
-                if (
-                    row.table === "transactions" ||
-                    row.table === "budgets" ||
-                    row.table === "mainBudget" ||
-                    row.table === "categories"
-                ) {
-                    budgetTouched = true;
-                }
-                if (row.table === "profiles" && row.deletedAt !== null && args.profileId === undefined) {
-                    yield* endSharing(accountId, row.localId, now);
-                }
-                if (row.table === "transactions" && row.deletedAt === null) {
-                    // A later row for an entry filed earlier in this batch replaces it, so the event shows what
-                    // was kept.
-                    if (existing === null || filed.has(row.localId)) {
-                        filed.set(row.localId, { ...row.fields, localId: row.localId, updatedAt: row.updatedAt });
-                    }
-                    if (existing === null) {
-                        loggedEntry = true;
-                    }
-                } else if (row.table === "transactions") {
-                    filed.delete(row.localId);
-                }
-            }
-
-            yield* counter.advanceTo(nextSeq);
-            yield* scheduleCellRefresh(userId, counter.cells, movedCells);
-            if (loggedEntry) {
-                yield* noteLoggedDay(accountId);
-            }
-            yield* emitEntriesFiled(userId, [...filed.values()], now);
-            if (budgetTouched) {
-                yield* scheduleBudgetAlertCheck(userId);
-            }
-
-            return { accepted, nextSeq, skipped };
+            return yield* pushFor(ctx, accountId, args);
         },
         Effect.catchTags({
             AccountDeleting: dieAsConvexError,
@@ -393,6 +404,30 @@ const push = FunctionImpl.make(
             ProRequired: dieAsConvexError,
             PushTooLarge: dieAsConvexError,
             Unauthenticated: dieAsConvexError,
+        }),
+        Effect.orDie
+    )
+);
+
+// A dead session answers null, so the device keeps its queue instead of reading the refusal as an accepted push.
+const pushV2 = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "pushV2",
+    Effect.fn("Sync.pushV2")(
+        function* pushV2(args) {
+            const ctx = yield* MutationCtx;
+            const accountId = yield* optionalUserId(ctx);
+            if (accountId === null) {
+                return null;
+            }
+            return yield* pushFor(ctx, accountId, args);
+        },
+        Effect.catchTags({
+            AccountDeleting: dieAsConvexError,
+            NotProfileMember: dieNotProfileMember,
+            ProRequired: dieAsConvexError,
+            PushTooLarge: dieAsConvexError,
         }),
         Effect.orDie
     )
@@ -416,9 +451,53 @@ const readSeqRange = Effect.fn("Sync.readSeqRange")(function* readSeqRange(
     return docs.map((doc) => toWire(table, doc));
 });
 
-// One counter stamps every table, so a range `need` wide costs about `need` reads; capping each table at `need` keeps
-// truncation safe. Pages are in seq order, not foreign-key order, so the applier runs with foreign keys off. A
-// `tables` walk's cursor cannot vouch for the tables it omits.
+interface PullSinceArgs {
+    readonly cursor: number;
+    readonly limit?: number;
+    readonly profileId?: string;
+    readonly tables?: readonly SyncedTable[];
+}
+
+const pullSinceFor = Effect.fn("Sync.pullSinceFor")(function* pullSinceFor(
+    ctx: ConvexQueryCtx,
+    accountId: string,
+    args: PullSinceArgs
+) {
+    const ledger = yield* resolveLedger(accountId, args.profileId);
+    yield* requirePro(ctx, ledger.ownerId);
+    const userId = ledger.key;
+    const limit = Math.min(Math.max(Math.trunc(args.limit ?? PULL_PAGE_LIMIT), 1), PULL_PAGE_MAX);
+    const tables: readonly SyncedTable[] = args.tables ?? SYNCED_TABLES;
+
+    // One counter stamps every table, so a range `need` wide costs about `need` reads; capping each table at `need`
+    // keeps truncation safe. Pages are in seq order, not foreign-key order, so the applier runs with foreign keys off.
+    // A `tables` walk's cursor cannot vouch for the tables it omits.
+    const rows: ReturnType<typeof toWire>[] = [];
+    let after = args.cursor;
+    let span = limit;
+    let bounded = tables.length > 1;
+    for (let step = 0; ; step += 1) {
+        const need = limit - rows.length;
+        const through = bounded && step < PULL_SEQ_SPANS ? after + span : null;
+        const range = { after, take: need, through };
+        const pages = yield* Effect.all(
+            tables.map((table) => readSeqRange(table, userId, range)),
+            { concurrency: "unbounded" }
+        );
+        const merged = pages.flat().sort((a, b) => a.seq - b.seq);
+        rows.push(...merged.slice(0, need));
+        if (through === null || merged.length >= need) {
+            const last = rows.at(-1);
+            return { cursor: last ? last.seq : args.cursor, hasMore: merged.length >= need, rows };
+        }
+        // An empty range is the head of the log or a wide gap; the unbounded read answers either.
+        bounded = merged.length > 0;
+        after = through;
+        // Sized by the density seen so far, the next range holds about the rows still missing.
+        span = Math.ceil(((limit - rows.length) * (after - args.cursor)) / Math.max(rows.length, 1));
+    }
+});
+
 const pullSince = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -427,41 +506,34 @@ const pullSince = FunctionImpl.make(
         function* pullSince(args) {
             const ctx = yield* QueryCtx;
             const accountId = yield* requireUserId(ctx);
-            const ledger = yield* resolveLedger(accountId, args.profileId);
-            yield* requirePro(ctx, ledger.ownerId);
-            const userId = ledger.key;
-            const limit = Math.min(Math.max(Math.trunc(args.limit ?? PULL_PAGE_LIMIT), 1), PULL_PAGE_MAX);
-            const tables: readonly SyncedTable[] = args.tables ?? SYNCED_TABLES;
-
-            const rows: ReturnType<typeof toWire>[] = [];
-            let after = args.cursor;
-            let span = limit;
-            let bounded = tables.length > 1;
-            for (let step = 0; ; step += 1) {
-                const need = limit - rows.length;
-                const through = bounded && step < PULL_SEQ_SPANS ? after + span : null;
-                const range = { after, take: need, through };
-                const pages = yield* Effect.all(
-                    tables.map((table) => readSeqRange(table, userId, range)),
-                    { concurrency: "unbounded" }
-                );
-                const merged = pages.flat().sort((a, b) => a.seq - b.seq);
-                rows.push(...merged.slice(0, need));
-                if (through === null || merged.length >= need) {
-                    const last = rows.at(-1);
-                    return { cursor: last ? last.seq : args.cursor, hasMore: merged.length >= need, rows };
-                }
-                // An empty range is the head of the log or a wide gap; the unbounded read answers either.
-                bounded = merged.length > 0;
-                after = through;
-                // Sized by the density seen so far, the next range holds about the rows still missing.
-                span = Math.ceil(((limit - rows.length) * (after - args.cursor)) / Math.max(rows.length, 1));
-            }
+            return yield* pullSinceFor(ctx, accountId, args);
         },
         Effect.catchTags({
             NotProfileMember: dieNotProfileMember,
             ProRequired: dieAsConvexError,
             Unauthenticated: dieAsConvexError,
+        }),
+        Effect.orDie
+    )
+);
+
+// A dead session answers null, never an empty page a device would read as having nothing left to pull.
+const pullSinceV2 = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "pullSinceV2",
+    Effect.fn("Sync.pullSinceV2")(
+        function* pullSinceV2(args) {
+            const ctx = yield* QueryCtx;
+            const accountId = yield* optionalUserId(ctx);
+            if (accountId === null) {
+                return null;
+            }
+            return yield* pullSinceFor(ctx, accountId, args);
+        },
+        Effect.catchTags({
+            NotProfileMember: dieNotProfileMember,
+            ProRequired: dieAsConvexError,
         }),
         Effect.orDie
     )
@@ -561,7 +633,9 @@ const currentSeq = FunctionImpl.make(
 
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(push),
+    Layer.provide(pushV2),
     Layer.provide(pullSince),
+    Layer.provide(pullSinceV2),
     Layer.provide(pullRecent),
     Layer.provide(currentSeq),
     GroupImpl.finalize

@@ -35,6 +35,7 @@ import {
     PUSH_BATCH_LIMIT,
     pullAndApply,
     runSync,
+    SyncSignedOut,
 } from "./sync-engine-core";
 import type { PullFn, PulledRow, PushFn, WireRow } from "./sync-engine-core";
 import { getSyncCursor, outboxPendingCount, setSyncCursor, setSyncEnabled } from "./sync-outbox-core";
@@ -1738,6 +1739,62 @@ describe("an account from a build that predates account kinds", () => {
             throw new Error("expected row");
         }
         expect(row.kind).toBe("asset");
+    });
+});
+
+describe("a signed-out server answer", () => {
+    const emptyPush: PushFn = asCloudCall(async () => ({ accepted: 0, nextSeq: 1, skipped: 0 }));
+
+    it("keeps the cursor and the re-read markers when a pull answers null", async () => {
+        const db = makeDb();
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await Effect.runPromise(setSyncCursor(db, 4));
+        await Effect.runPromise(Meta.set(db, "syncReread", "transactions"));
+        await Effect.runPromise(Meta.set(db, "syncRestoresReread", true));
+
+        const error = await Effect.runPromise(
+            runSync(db, { pull: asCloudCall(async () => null), push: emptyPush }).pipe(Effect.flip)
+        );
+
+        expect(error).toBeInstanceOf(SyncSignedOut);
+        await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(4);
+        await expect(Effect.runPromise(Meta.get(db, "syncReread"))).resolves.toBe("transactions");
+        await expect(Effect.runPromise(Meta.get(db, "syncRestoresReread"))).resolves.toBe(true);
+    });
+
+    it("keeps every queued row when a push answers null", async () => {
+        const db = makeDb();
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await addTransaction(db, "t1");
+        await addTransaction(db, "t2");
+
+        const error = await Effect.runPromise(
+            runSync(db, {
+                pull: asCloudCall(async ({ cursor }: Parameters<PullFn>[0]) => ({ cursor, hasMore: false, rows: [] })),
+                push: asCloudCall(async () => null),
+            }).pipe(Effect.flip)
+        );
+
+        expect(error).toBeInstanceOf(SyncSignedOut);
+        await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(2);
+        await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(0);
+    });
+
+    it("keeps a page that landed before a null answer and fails the pass", async () => {
+        const db = makeDb();
+        await Effect.runPromise(setSyncEnabled(db, true));
+        let calls = 0;
+        const pull: PullFn = asCloudCall(async () => {
+            calls += 1;
+            return calls === 1 ? { cursor: 1, hasMore: true, rows: [txRow("t1", 1, 5000)] } : null;
+        });
+
+        const error = await Effect.runPromise(runSync(db, { pull, push: emptyPush }).pipe(Effect.flip));
+
+        expect(error).toBeInstanceOf(SyncSignedOut);
+        const rows = await db.select().from(transactions);
+        expect(rows.map((row) => row.id)).toStrictEqual(["t1"]);
+        await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(1);
     });
 });
 

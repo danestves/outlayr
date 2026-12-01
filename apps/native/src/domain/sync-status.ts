@@ -13,6 +13,7 @@ export interface SyncLabel {
         | "settings.sync.pending"
         | "settings.sync.pendingOne"
         | "settings.sync.paused"
+        | "settings.sync.signedOut"
         | "settings.sync.off";
 }
 
@@ -20,6 +21,7 @@ export interface SyncLabelProbe {
     enabled: boolean;
     paused: boolean;
     pending: number;
+    signedOut: boolean;
     syncedAt: Date | null;
 }
 
@@ -83,11 +85,14 @@ export function effectiveCapabilityStatus(probe: CapabilityStatusProbe): Effecti
     return { kind: "active", pending: probe.pending, syncedAt: probe.syncedAt };
 }
 
-// The pending count is the only failure signal, by design: see §8.7 of `docs/internals/convex-sync.md`.
-export function syncStatusLabel({ enabled, paused, pending, syncedAt }: SyncLabelProbe): SyncLabel {
+// Signed out is the one failure shown; any other stall shows as a pending count that stops falling.
+export function syncStatusLabel({ enabled, paused, pending, signedOut, syncedAt }: SyncLabelProbe): SyncLabel {
     // Turning sync off DELETES the outbox, so `pending` reads 0 the moment the switch moves.
     if (!enabled) {
         return { key: "settings.sync.off" };
+    }
+    if (signedOut) {
+        return { key: "settings.sync.signedOut" };
     }
     if (paused) {
         return { key: "settings.sync.paused" };
@@ -115,10 +120,15 @@ export function syncPaused(syncEnabled: boolean, proEntitled: boolean): boolean 
 export function syncPresentation(
     kind: EffectiveCapabilityStatus["kind"],
     syncEnabled: boolean,
-    proEntitled: boolean
+    proEntitled: boolean,
+    signedOut: boolean
 ): SyncPresentation {
     if (kind === "unavailable") {
         return { detail: "settings.account.unavailableDetail", title: "settings.account.unavailable" };
+    }
+    // A dead session outranks the account and the entitlement: signing in again is the only thing that unblocks it.
+    if (syncEnabled && signedOut) {
+        return { detail: "settings.sync.sessionEndedDetail", title: "settings.sync.sessionEnded" };
     }
     if (kind === "accountRequired") {
         return { detail: "settings.sync.needsAccount", title: "settings.account.notSignedIn" };

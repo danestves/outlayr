@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
@@ -6,9 +7,12 @@ import { View } from "react-native";
 import { AiConsentPromptSheet } from "@/components/ai-consent";
 import { PolicyNoticeSheetView } from "@/components/policy-notice-sheet";
 import { UpdateSheetView } from "@/components/update-sheet";
+import { useDatabase } from "@/contexts/local-data-context";
+import { Meta } from "@/data/app-meta-core";
+import { useOnMount } from "@/lib/lifecycle";
 import { TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
 
-const SHEETS = ["terms", "update", "ai-consent"] as const;
+const SHEETS = ["terms", "update", "ai-consent", "session-ended"] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
 
 export function DevSheets() {
@@ -38,6 +42,22 @@ export function DevSheets() {
                 <UpdateSheetView onApply={close} onDismiss={close} open state="idle" update={UPDATE_FIXTURE} />
             ) : null}
             {sheet === "ai-consent" ? <AiConsentPromptSheet onAnswer={close} open /> : null}
+            {sheet === "session-ended" ? <SessionEndedFixture /> : null}
         </View>
     );
+}
+
+// A server-refused session cannot be staged on a simulator, so this writes the two flags a refused pass leaves.
+function SessionEndedFixture() {
+    const db = useDatabase();
+    const router = useRouter();
+    useOnMount(() => {
+        void Effect.runPromise(
+            Meta.set(db, "syncEnabled", true).pipe(
+                Effect.andThen(Meta.set(db, "syncSignedOut", true)),
+                Effect.andThen(Effect.sync(() => router.replace("/settings/sync")))
+            )
+        );
+    });
+    return null;
 }

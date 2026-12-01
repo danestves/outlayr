@@ -1179,6 +1179,68 @@ describe("pullSince", () => {
     });
 });
 
+describe("signed-out answers", () => {
+    const revoked = (identity: SeededIdentity) => ({ ...identity, sessionId: "session-that-was-revoked" });
+
+    it("answers pushV2 with null and writes nothing, while push keeps throwing", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        await pushAs(t, owner, DEVICE_A, [transactionRow("live", 100)]);
+
+        await expect(
+            authenticatedAs(t, revoked(owner)).mutation(api.sync.pushV2, {
+                deviceId: DEVICE_B,
+                rows: [transactionRow("revoked", 200)],
+            })
+        ).resolves.toBeNull();
+        await expect(
+            t.mutation(api.sync.pushV2, { deviceId: DEVICE_B, rows: [transactionRow("signed-out", 300)] })
+        ).resolves.toBeNull();
+        await expect(
+            authenticatedAs(t, revoked(owner)).mutation(api.sync.push, {
+                deviceId: DEVICE_B,
+                rows: [transactionRow("refused", 400)],
+            })
+        ).rejects.toThrow(ConvexError);
+
+        const stored = await t.run((ctx) => ctx.db.query("transactions").collect());
+        expect(stored.map((row) => row.localId)).toStrictEqual(["live"]);
+    });
+
+    it("answers pullSinceV2 with null, never an empty page", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        await pushAs(t, owner, DEVICE_A, [transactionRow("t1", 100)]);
+
+        await expect(authenticatedAs(t, revoked(owner)).query(api.sync.pullSinceV2, { cursor: 0 })).resolves.toBeNull();
+        await expect(t.query(api.sync.pullSinceV2, { cursor: 0 })).resolves.toBeNull();
+        await expect(authenticatedAs(t, revoked(owner)).query(api.sync.pullSince, { cursor: 0 })).rejects.toThrow(
+            ConvexError
+        );
+    });
+
+    it("answers the same as the originals while the session is live", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        await pushAs(t, owner, DEVICE_A, [transactionRow("t1", 100)]);
+
+        const [legacy, live] = await Promise.all([
+            authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: 0 }),
+            authenticatedAs(t, owner).query(api.sync.pullSinceV2, { cursor: 0 }),
+        ]);
+        expect(live).toStrictEqual(legacy);
+
+        const pushed = await authenticatedAs(t, owner).mutation(api.sync.pushV2, {
+            deviceId: DEVICE_A,
+            rows: [transactionRow("t2", 200)],
+        });
+        expect(pushed).toStrictEqual({ accepted: 1, nextSeq: 3, skipped: 0 });
+        await expect(authenticatedAs(t, owner).query(api.sync.pullSinceV2, { cursor: 1 })).resolves.toMatchObject({
+            rows: [{ localId: "t2" }],
+        });
+    });
+});
+
 describe("currentSeq", () => {
     it("is zero for an account that has never pushed", async () => {
         const t = harness();

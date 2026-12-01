@@ -46,6 +46,10 @@ const readAccountLog = Effect.fn("AdoptionEngine.readAccountLog")(function* read
     let cursor = 0;
     for (;;) {
         const page = yield* pullPage(pull, cursor);
+        // A null answer means the session died, not that the account is empty: adoption must stop, not wipe.
+        if (page === null) {
+            return yield* new AdoptionEngineError({ cause: new Error("signed out"), operation: "pull" });
+        }
         for (const row of page.rows) {
             latest.set(rowKey(row.table, row.localId), row);
         }
@@ -213,6 +217,15 @@ export const discardAccountLedger = Effect.fn("AdoptionEngine.discardAccountLedg
                 deviceId,
                 rows: tombstones.slice(i, i + PUSH_BATCH_LIMIT),
             })
-            .pipe(Effect.mapError((cause) => new AdoptionEngineError({ cause, operation: "push" })));
+            .pipe(
+                Effect.mapError((cause) => new AdoptionEngineError({ cause, operation: "push" })),
+                // Null means nothing was accepted, so continuing would tombstone the rest of the log behind a
+                // dead session.
+                Effect.flatMap((answer) =>
+                    answer === null
+                        ? Effect.fail(new AdoptionEngineError({ cause: new Error("signed out"), operation: "push" }))
+                        : Effect.void
+                )
+            );
     }
 });

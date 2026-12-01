@@ -41,6 +41,8 @@ export const setSyncEnabled = Effect.fn("SyncOutbox.setSyncEnabled")(function* s
         db,
         Effect.gen(function* write() {
             yield* Meta.set(db, "syncEnabled", enabled).pipe(Effect.mapError(failedAt("gate")));
+            // A switch moved by hand ends any session-ended notice: the next pass starts from a clean gate.
+            yield* Meta.set(db, "syncSignedOut", false).pipe(Effect.mapError(failedAt("gate")));
             if (!enabled) {
                 yield* query("gate", () => db.delete(outbox));
             }
@@ -167,6 +169,8 @@ export const enqueueAllForSync = Effect.fn("SyncOutbox.enqueueAllForSync")(funct
 
 export const setSyncedAt = Effect.fn("SyncOutbox.setSyncedAt")(function* setSyncedAt(db: Database, at: Date) {
     yield* Meta.set(db, "syncedAt", at.getTime()).pipe(Effect.mapError(failedAt("stamp")));
+    // Only a clean pass stamps, so it is also what retires the session-ended notice.
+    yield* Meta.set(db, "syncSignedOut", false).pipe(Effect.mapError(failedAt("stamp")));
 });
 
 export const resetSyncForAccountSwitch = Effect.fn("SyncOutbox.resetSyncForAccountSwitch")(
@@ -190,6 +194,7 @@ export const resetSyncForAccountSwitch = Effect.fn("SyncOutbox.resetSyncForAccou
                     "syncEnabled",
                     "syncReread",
                     "syncRestoresReread",
+                    "syncSignedOut",
                 ]);
             }),
             failedAt("reset")
