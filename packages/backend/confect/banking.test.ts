@@ -3108,7 +3108,10 @@ describe("bank access", () => {
         await expect(accessWith({ pro: "com.tryoutlayr.app.pro.lifetime" })).resolves.toBe("allowed");
         await expect(accessWith({ pro: "pro:annual" })).resolves.toBe("allowed");
         await expect(
-            accessWith({ banking: "com.tryoutlayr.app.banking.annual", pro: "com.tryoutlayr.app.pro.v2.lifetime" })
+            accessWith({
+                banking: "com.tryoutlayr.app.banking.addon.annual",
+                pro: "com.tryoutlayr.app.pro.v2.lifetime",
+            })
         ).resolves.toBe("allowed");
     });
 

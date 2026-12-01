@@ -38,17 +38,18 @@ const APP = "com.tryoutlayr.app";
 
 // Pro + Banking keeps the original product ids so current subscribers stay where they are.
 // Play ids are "subscription:base-plan", the way RevenueCat reports them.
+// App Review wants the bank sync add-on in the Pro group (3.1.2(b)), and a product can't change groups.
 export const OFFERS = {
     banking_annual: {
         period: "annual",
         playProduct: "outlayr_banking:yearly",
-        storeProduct: `${APP}.banking.annual`,
+        storeProduct: `${APP}.banking.addon.annual`,
         tier: "banking",
     },
     banking_monthly: {
         period: "monthly",
         playProduct: "outlayr_banking:monthly",
-        storeProduct: `${APP}.banking.monthly`,
+        storeProduct: `${APP}.banking.addon.monthly`,
         tier: "banking",
     },
     pro_annual: {
