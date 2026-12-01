@@ -379,7 +379,7 @@ function ProStatusDock({ flow }: { flow: PaywallFlow }) {
                 <Cta
                     busy={action.kind === "confirm" && checking}
                     busyLabel={t("pro.checking")}
-                    disabled={flow.busy !== null}
+                    disabled={flow.busy !== null || (action.kind === "confirm" && checking)}
                     label={t(action.label, action.params)}
                     onPress={action.kind === "confirm" ? flow.confirm : () => openWebLink(action.url)}
                     testID={action.kind === "confirm" ? "paywall-confirm" : "paywall-manage"}

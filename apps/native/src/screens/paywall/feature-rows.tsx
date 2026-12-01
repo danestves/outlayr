@@ -8,7 +8,7 @@ import type { FeatureIconName } from "./paywall-icons";
 import { FeatureIcon } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
 
-export interface FeatureRowCopy {
+interface FeatureRowCopy {
     detail: TranslationKey;
     icon: FeatureIconName;
     title: TranslationKey;

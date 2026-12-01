@@ -71,7 +71,7 @@ export function proSubline(flow: PaywallFlow, t: TranslateFn): string {
     return t(lifetime ? "pro.status.lifetime" : "pro.v2.tile.pro");
 }
 
-export type ProAction =
+type ProAction =
     | {
           readonly kind: "confirm";
           readonly label: TranslationKey;
