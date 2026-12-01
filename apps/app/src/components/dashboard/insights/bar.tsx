@@ -10,6 +10,7 @@ import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { periodKeyIn, periodKindOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
 import type { Period, PeriodKind } from "@/lib/dashboard-series-period";
 import { viewTransition } from "@/lib/motion";
@@ -36,13 +37,10 @@ function BarFrame({ children, slotRef }: { children?: ReactNode; slotRef?: Ref<H
     const active = TABS.findLast(({ to }) => pathname === to || pathname.startsWith(`${to}/`))?.id ?? "overview";
     return (
         <header className="border-border -mx-4 border-b px-4 sm:-mx-6 sm:px-6">
-            <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2">
-                <h1 className="text-app-figure mr-auto leading-8 font-semibold tracking-tight">{nav.insights}</h1>
-                <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-                    {slotRef ? <div className={SLOT} inert ref={slotRef} /> : null}
-                    {children ? <div className={SLOT}>{children}</div> : null}
-                </div>
-            </div>
+            <PageBar title={nav.insights}>
+                {slotRef ? <div className={SLOT} inert ref={slotRef} /> : null}
+                {children ? <div className={SLOT}>{children}</div> : null}
+            </PageBar>
             <Tabs className="min-w-0" value={active} variant="underline">
                 <Tabs.List
                     aria-label={sections.value}

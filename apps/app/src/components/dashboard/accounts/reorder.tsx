@@ -9,13 +9,14 @@ import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { reorderedAccounts } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
-import { AccountsBar, Card } from "./accounts-screen";
+import { Card } from "./accounts-screen";
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
 import { accountRows, groupRows, sortRows, storedSort } from "./model";
@@ -188,7 +189,7 @@ export function ReorderAccounts() {
     const hint = <span className="font-sans tracking-normal">{flows.reorderHint}</span>;
     return (
         <main className="@container min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar
+            <PageBar
                 title={
                     <span className="flex min-w-0 items-center gap-3">
                         <Button
@@ -223,7 +224,7 @@ export function ReorderAccounts() {
                     {flows.cancel}
                 </Button>
                 <Button onClick={done}>{flows.reorderDone}</Button>
-            </AccountsBar>
+            </PageBar>
             <div className="mx-auto flex max-w-190 flex-col gap-4" data-motion="dissolve" key={sort}>
                 <Group aside={hint} onMove={moveIn(assets)} rows={assets} title={list.accounts} />
                 <Group

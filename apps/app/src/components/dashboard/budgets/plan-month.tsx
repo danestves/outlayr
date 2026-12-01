@@ -16,13 +16,14 @@ import { Table } from "panelui-web/table";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { MenuContent } from "@/components/ui/menu-content";
 import { UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import { isPeriodKey, periodKeyOf, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
@@ -78,7 +79,7 @@ function MonthBar({ view }: { view: MonthView }) {
     const { ledger } = useDashboard();
     const yearSearch = view.year === Number(ledger.today.slice(0, 4)) ? undefined : String(view.year);
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <PlanCrumbs
                     back={
@@ -134,7 +135,7 @@ function MonthBar({ view }: { view: MonthView }) {
                 }
                 previous={previous.value}
             />
-        </AccountsBar>
+        </PageBar>
     );
 }
 

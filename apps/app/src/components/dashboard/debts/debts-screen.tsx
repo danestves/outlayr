@@ -10,12 +10,13 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
@@ -284,7 +285,7 @@ function DebtsList() {
     const empty = model.owesYou.length + model.youOwe.length + model.settled.length + model.cards.length === 0;
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
-            <AccountsBar title={title}>
+            <PageBar title={title}>
                 <Button onClick={() => open({ kind: "owe" })} variant="outline">
                     <Glyph icon={Add01Icon} size={16} />
                     {somethingIOwe}
@@ -293,7 +294,7 @@ function DebtsList() {
                     <Glyph icon={Add01Icon} size={16} />
                     {newDebt}
                 </Button>
-            </AccountsBar>
+            </PageBar>
             <Kpis model={model} />
             {model.due ? <DueStrip due={model.due} /> : null}
             {empty ? <EmptyCard model={model} /> : <DebtsTable model={model} />}

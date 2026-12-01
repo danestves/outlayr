@@ -14,13 +14,13 @@ import { useState, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useWholeMoney } from "@/components/dashboard/home/format";
 import { heatColumnWidth } from "@/components/dashboard/insights/heat";
 import type { HeatLayout } from "@/components/dashboard/insights/heat";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { periodKindOf } from "@/lib/dashboard-series-period";
 import { viewTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -115,7 +115,7 @@ function YearBar({ year }: { year: ReturnType<typeof usePlanYear> }) {
     const plan = useIntlayer("dashboard-budgets-plan");
     const { title } = useIntlayer("dashboard-budgets");
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <PlanCrumbs
                     back={
@@ -159,7 +159,7 @@ function YearBar({ year }: { year: ReturnType<typeof usePlanYear> }) {
                 onStep={(steps) => year.go(year.year + steps)}
                 previous={plan.previousYear.value}
             />
-        </AccountsBar>
+        </PageBar>
     );
 }
 

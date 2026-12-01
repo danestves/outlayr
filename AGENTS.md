@@ -111,6 +111,7 @@ Write code that is **accessible, performant, type-safe, and maintainable**. Focu
 **Web app (`apps/app`):**
 
 - Server rendered: a load paints the real page from a ledger the server read with the visitor's token, and a click never waits on the network. Read `docs/internals/web-rendering.md` before adding a route, a loader, or a data source under `apps/app`
+- Read `docs/internals/web-taste.md` before changing anything a person sees under `apps/app`, and cite its rule numbers in review
 
 **Effect (v4):**
 

@@ -7,13 +7,14 @@ import { Table } from "panelui-web/table";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { useChartRatio } from "@/components/dashboard/accounts/parts";
 import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
 import { useDateFormat, useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { viewTransition } from "@/lib/motion";
 
 import { GOAL_CHART_RATIO, GoalChartLegend, GoalChartPlot } from "./chart";
@@ -246,7 +247,7 @@ function NotFound() {
     const { back, detail, title } = useIntlayer("dashboard-goals");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar title={title} />
+            <PageBar title={title} />
             <p className="text-muted-foreground text-app-body py-6">
                 {detail.notFound}{" "}
                 <Link

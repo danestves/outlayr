@@ -38,7 +38,7 @@ import { LedgerTable } from "./ledger-table";
 import { MerchantDialog } from "./merchant-dialog";
 import { NO_TAG, csvOf, exportLines, inTab, pageOf, queryRows, rowOf, tabCounts, tally } from "./model";
 import type { Sort, Tab } from "./model";
-import { PageBar } from "./page-bar";
+import { TransactionsBar } from "./page-bar";
 import { usePeriodChoice } from "./period-chip";
 import { RollingMoney } from "./rolling-money";
 import { CategoryPicker, RowMenu, useRowWrites } from "./row-actions";
@@ -687,7 +687,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     return (
         <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
-                <PageBar
+                <TransactionsBar
                     count={rows.length}
                     onExport={() => setExporting(true)}
                     period={period.label}

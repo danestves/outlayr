@@ -17,6 +17,7 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { carriedId, monthEvents, upcomingOf } from "@/lib/recurring";
 import type { Candidate, Charge, RecurringModel, Schedule } from "@/lib/recurring";
@@ -36,7 +37,6 @@ import {
 } from "@/lib/recurring-writes";
 import type { ScheduleDraft } from "@/lib/recurring-writes";
 
-import { AccountsBar } from "../accounts/accounts-screen";
 import { Glyph } from "../accounts/glyph";
 import { Trend } from "../accounts/parts";
 import { Empty } from "../home/empty";
@@ -669,7 +669,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
     return (
         <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
-                <AccountsBar title={header}>
+                <PageBar title={header}>
                     {fresh ? null : (
                         <>
                             <Button aria-label={copy.exportCsv.value} onClick={exportCsv} variant="outline">
@@ -682,7 +682,7 @@ export function RecurringScreen({ data, search, setSearch, writes }: ScreenProps
                             </Button>
                         </>
                     )}
-                </AccountsBar>
+                </PageBar>
                 {tab === "calendar" ? null : <Kpis data={data} tab={tab} />}
                 {/* One tree for both layouts, so the view toggle keeps focus when the calendar comes and goes. */}
                 <div className={`flex min-w-0 gap-4 ${tab === "calendar" ? "max-lg:flex-col" : "flex-col"}`}>

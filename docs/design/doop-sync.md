@@ -289,7 +289,7 @@ From the canvas page `Web · Import`, under `components/dashboard/import`:
 
 From the canvas page `Web · Rules`, under `components/dashboard/rules`:
 
-- **Header:** the Page bar (`AccountsBar`).
+- **Header:** the Page bar (`PageBar` in `components/dashboard/shell/page-bar.tsx`).
 - **Editor:** create, edit and test share one right `SheetContent` (a full bottom sheet on narrow screens), as the frames and the sheet guide draw it. Rule and Test dissolve inside it.
 - **Confirms:** run on past entries (`md`) and delete (`sm`) stay a Dialog on `DialogContent`, and delete ends in an undo toast.
 - **Menus:** the row menu is 240 wide on `MenuContent`. The drag handle and the condition remove buttons are `IconButton`s.

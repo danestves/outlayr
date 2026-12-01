@@ -20,13 +20,14 @@ import { Fragment, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-screen";
+import { DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-screen";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 
@@ -882,11 +883,11 @@ function BudgetsBody({ search, setSearch }: { search: BudgetsSearch; setSearch: 
     return (
         <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col">
-                <AccountsBar title={copy.title}>
+                <PageBar title={copy.title}>
                     <MonthStepper />
                     <PlanButton />
                     {hasBudgets ? <NewBudgetMenu /> : null}
-                </AccountsBar>
+                </PageBar>
                 <div className="flex flex-1 flex-col" data-motion="dissolve" key={period.key}>
                     {body}
                 </div>

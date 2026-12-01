@@ -9,13 +9,14 @@ import { useIntlayer, useLocale } from "react-intlayer";
 
 import { titled, useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { kpis } from "@/lib/dashboard-series";
 import { periodOf } from "@/lib/dashboard-series-period";
 import { addDays } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
-import { AccountsBar, Card, Cell, DataTable, EmptyAccounts, INCOME, MUTED, PERCENT, SPEND } from "./accounts-screen";
+import { Card, Cell, DataTable, EmptyAccounts, INCOME, MUTED, PERCENT, SPEND } from "./accounts-screen";
 import { Glyph } from "./glyph";
 import { accountRows, changeSince, monthStart, rangeDays, worthSeries } from "./model";
 import type { AccountRow, WorthRange } from "./model";
@@ -291,7 +292,7 @@ export function NetWorthScreen() {
     const zero = money(0, ledger.currency);
     return (
         <main className="@container min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar
+            <PageBar
                 title={
                     <span className="flex min-w-0 items-center gap-3">
                         <Button
@@ -322,7 +323,7 @@ export function NetWorthScreen() {
                         value={range}
                     />
                 )}
-            </AccountsBar>
+            </PageBar>
             {model.rows.length === 0 ? (
                 <>
                     <KpiBand>
