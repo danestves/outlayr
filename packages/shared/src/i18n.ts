@@ -113,16 +113,12 @@ const PAGE_PATHS = [
 ];
 
 const STUDENT_BUDGET_POST = "/blog/student-budget-app";
+const BLOG_PATHS = ["/blog", STUDENT_BUDGET_POST];
 
 export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
-    de: new Set([...PAGE_PATHS, STUDENT_BUDGET_POST]),
-    fr: new Set([
-        ...PAGE_PATHS,
-        "/guides/best-budget-apps-canada",
-        "/guides/best-budget-apps-france",
-        STUDENT_BUDGET_POST,
-    ]),
-    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", STUDENT_BUDGET_POST]),
+    de: new Set([...PAGE_PATHS, ...BLOG_PATHS]),
+    fr: new Set([...PAGE_PATHS, "/guides/best-budget-apps-canada", "/guides/best-budget-apps-france", ...BLOG_PATHS]),
+    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", ...BLOG_PATHS]),
     it: new Set(),
     nl: new Set(),
     ja: new Set(),
