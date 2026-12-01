@@ -206,18 +206,19 @@ export function NotionSheet({ connection, onImport, onRefresh, onUpload, ref }: 
 }
 
 function SheetBody({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
-    const sheetBottom = useSheetBottomPadding(FOOTER_GAP * 3);
+    const footerBottom = useSheetBottomPadding(FOOTER_GAP);
+    const scrollBottom = useSheetBottomPadding(FOOTER_GAP * 3);
     return (
         <>
             <BottomSheetScrollView
                 contentContainerClassName="px-5"
-                contentContainerStyle={{ paddingBottom: sheetBottom }}
+                contentContainerStyle={{ paddingBottom: footer ? FOOTER_GAP * 3 : scrollBottom }}
                 style={{ flexShrink: 1 }}
             >
                 {children}
             </BottomSheetScrollView>
             {footer ? (
-                <View className="gap-3 px-5 pt-3" style={{ paddingBottom: FOOTER_GAP }}>
+                <View className="gap-3 px-5 pt-3" style={{ paddingBottom: footerBottom }}>
                     {footer}
                 </View>
             ) : null}

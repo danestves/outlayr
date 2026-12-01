@@ -54,9 +54,9 @@ index 30885e4..637f771 100644
                    width: screenWidth,
                    minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
 -                  paddingBottom: Math.max(insets.bottom, 16)
-+                  // Content taller than the window runs off the bottom of the platform's
++                  // Content taller than the window runs off the bottom of Android's
 +                  // sheet, so cap it and let a Body inside shrink and scroll instead.
-+                  maxHeight: screenHeight - insets.top - NATIVE_GRABBER_BAND,
++                  maxHeight: Platform.OS === 'android' ? screenHeight - insets.top - NATIVE_GRABBER_BAND : undefined,
 +                  paddingBottom: bottomPadding
                  },
                  children: textChildren(children)
@@ -153,9 +153,9 @@ index 99a575c..b6116ca 100644
                    width: screenWidth,
                    minHeight: bottomSheetDetentHeight(snapPoints, screenHeight),
 -                  paddingBottom: Math.max(insets.bottom, 16),
-+                  // Content taller than the window runs off the bottom of the platform's
++                  // Content taller than the window runs off the bottom of Android's
 +                  // sheet, so cap it and let a Body inside shrink and scroll instead.
-+                  maxHeight: screenHeight - insets.top - NATIVE_GRABBER_BAND,
++                  maxHeight: Platform.OS === 'android' ? screenHeight - insets.top - NATIVE_GRABBER_BAND : undefined,
 +                  paddingBottom: bottomPadding,
                  }}
                >
