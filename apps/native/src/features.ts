@@ -44,6 +44,12 @@ export const features = {
             { see: "Continue" },
         ],
     },
+    "onboarding-pro": {
+        link: "/onboarding/pro",
+        proves: "A free user can leave the Pro offer at the end of onboarding for their ledger without buying.",
+        says: ["skip the paywall in onboarding", "try the free plan", "exit the upgrade screen"],
+        steps: [{ see: "Pick your Pro." }, { press: 'id="paywall-not-now"' }, { see: "Log" }],
+    },
     "onboarding-bank": {
         link: "/onboarding/bank",
         proves: "Right after buying Pro + Banking, a US or Canadian user is offered a bank link, with the ledger as the way out.",
