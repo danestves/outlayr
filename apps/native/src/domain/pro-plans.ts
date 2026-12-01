@@ -1,12 +1,12 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { OFFERS, planOfProduct } from "@outlayr/money/pro-catalog";
-import type { Period, Tier } from "@outlayr/money/pro-catalog";
+import type { Period, SoldPeriod, Tier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
 import type { PurchasesPackage } from "react-native-purchases";
 
 export interface Plan {
     offer: PurchasesPackage;
-    period: Period;
+    period: SoldPeriod;
     perMonth: string | null;
     priceString: string;
     savingsPercent: number | null;
@@ -17,7 +17,7 @@ export type Plans = Readonly<Record<Tier, readonly Plan[]>>;
 
 export const NO_PLANS: Plans = { banking: [], pro: [], pro_banking: [] };
 
-const ORDER = ["annual", "monthly", "lifetime"] as const satisfies readonly Period[];
+const ORDER = ["annual", "monthly"] as const satisfies readonly SoldPeriod[];
 
 function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPackage | undefined): number | null {
     if (monthly === undefined) {
@@ -77,7 +77,7 @@ export function heldPlan(plans: Plans, productId: string | null): Plan | null {
         return null;
     }
     const held = [...plans.pro, ...plans.pro_banking];
-    return held.find((plan) => plan.period !== "lifetime" && plan.offer.product.identifier === productId) ?? null;
+    return held.find((plan) => plan.offer.product.identifier === productId) ?? null;
 }
 
 export function monthlyCost({ offer, period }: Plan): ProCost {

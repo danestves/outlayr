@@ -11,11 +11,11 @@ const pricing = {
             fr: "Lier une banque est facultatif, est inclus dans Pro + Banking, pour les banques aux États-Unis et au Canada, et Outlayr ne voit jamais vos identifiants bancaires.",
         }),
         cancel: t({
-            en: "Cancel anytime from your app store, or buy it once.",
-            de: "Kündige jederzeit über deinen App Store oder kaufe es einmalig.",
-            es: "Cancela cuando quieras desde tu tienda de apps, o cómpralo una sola vez.",
-            pt: "Cancele quando quiser na sua loja de apps, ou compre uma única vez.",
-            fr: "Résiliez quand vous voulez depuis votre boutique d'applications, ou achetez-le une seule fois.",
+            en: "Cancel anytime from your app store.",
+            de: "Kündige jederzeit über deinen App Store.",
+            es: "Cancela cuando quieras desde tu tienda de apps.",
+            pt: "Cancele quando quiser na sua loja de apps.",
+            fr: "Résiliez quand vous voulez depuis votre boutique d'applications.",
         }),
         capture: t({
             en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one. Pro has no monthly limit.",
@@ -41,11 +41,11 @@ const pricing = {
         meta: {
             description: insert(
                 t({
-                    en: "Outlayr is free with no ads. Pro costs {{monthly}} a month, {{yearly}} a year, or {{once}} once in the US. Here is what each plan includes.",
-                    de: "Outlayr ist kostenlos und werbefrei. Outlayr Pro kostet in den USA {{monthly}} im Monat, {{yearly}} im Jahr oder {{once}} einmalig.",
-                    es: "Outlayr es gratis y sin anuncios. Outlayr Pro cuesta {{monthly}} al mes, {{yearly}} al año o {{once}} una vez en EE. UU.",
-                    pt: "O Outlayr é grátis e sem anúncios. O Outlayr Pro custa {{monthly}} por mês, {{yearly}} por ano ou {{once}} uma vez nos EUA.",
-                    fr: "Outlayr est gratuit et sans publicité. Outlayr Pro coûte {{monthly}} par mois, {{yearly}} par an ou {{once}} une fois aux États-Unis.",
+                    en: "Outlayr is free with no ads. Pro costs {{monthly}} a month or {{yearly}} a year in the US. Here is what each plan includes.",
+                    de: "Outlayr ist kostenlos und werbefrei. Outlayr Pro kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr.",
+                    es: "Outlayr es gratis y sin anuncios. Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al año en EE. UU.",
+                    pt: "O Outlayr é grátis e sem anúncios. O Outlayr Pro custa {{monthly}} por mês ou {{yearly}} por ano nos EUA.",
+                    fr: "Outlayr est gratuit et sans publicité. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an aux États-Unis.",
                 })
             ),
             title: t({
@@ -65,11 +65,11 @@ const pricing = {
         }),
         prices: insert(
             t({
-                en: "Outlayr is free, with no ads on any plan. Outlayr Pro costs {{monthly}} a month, {{yearly}} a year, or {{once}} once.",
-                de: "Outlayr ist kostenlos und hat in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat, {{yearly}} im Jahr oder {{once}} einmalig.",
-                es: "Outlayr es gratis y no tiene anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes, {{yearly}} al año o {{once}} una sola vez.",
-                pt: "O Outlayr é grátis e não tem anúncios em nenhum plano. O Outlayr Pro custa {{monthly}} por mês, {{yearly}} por ano ou {{once}} uma única vez.",
-                fr: "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois, {{yearly}} par an, ou {{once}} une seule fois.",
+                en: "Outlayr is free, with no ads on any plan. Outlayr Pro costs {{monthly}} a month or {{yearly}} a year.",
+                de: "Outlayr ist kostenlos und hat in keinem Plan Werbung. Outlayr Pro kostet {{monthly}} im Monat oder {{yearly}} im Jahr.",
+                es: "Outlayr es gratis y no tiene anuncios en ningún plan. Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al año.",
+                pt: "O Outlayr é grátis e não tem anúncios em nenhum plano. O Outlayr Pro custa {{monthly}} por mês ou {{yearly}} por ano.",
+                fr: "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
             })
         ),
         title: t({

@@ -33,7 +33,7 @@ describe("heldProducts", () => {
         const held = heldProducts(
             purchases({
                 banking: term(OFFERS.banking_annual.storeProduct),
-                pro: term(OFFERS.pro_lifetime.storeProduct),
+                pro: term("com.tryoutlayr.app.pro.v2.lifetime"),
             })
         );
 

@@ -219,13 +219,6 @@ const pro = {
             fr: "Annuel",
             pt: "Anual",
         }),
-        "pro.plan.lifetime": t({
-            en: "Lifetime",
-            de: "Lebenslang",
-            es: "De por vida",
-            fr: "À vie",
-            pt: "Vitalício",
-        }),
         "pro.plan.loading": t({
             en: "Loading plans…",
             de: "Pläne werden geladen…",
@@ -240,13 +233,6 @@ const pro = {
             es: "Mensual",
             fr: "Mensuel",
             pt: "Mensal",
-        }),
-        "pro.plan.once": t({
-            en: "once",
-            de: "einmalig",
-            es: "pago único",
-            fr: "paiement unique",
-            pt: "pagamento único",
         }),
         "pro.plan.perMonth": t({
             en: "{price} / mo",
@@ -441,13 +427,6 @@ const pro = {
             fr: "Ajouter la synchro bancaire pour {price}/an",
             pt: "Adicionar a sincronização bancária por {price}/ano",
         }),
-        "pro.v2.cta.buyOnce": t({
-            en: "Buy for {price}",
-            de: "Für {price} kaufen",
-            es: "Compra por {price}",
-            fr: "Acheter pour {price}",
-            pt: "Comprar por {price}",
-        }),
         "pro.v2.cta.subscribeMonth": t({
             en: "Subscribe for {price}/month",
             de: "Für {price}/Monat abonnieren",
@@ -500,21 +479,6 @@ const pro = {
             fr: "La synchro bancaire est un extra de votre Pro à vie. Elle se renouvelle jusqu'à ce que vous l'arrêtiez.",
             pt: "A sincronização bancária é um extra do seu Pro vitalício. Ela renova até você parar.",
             "pt-PT": "A sincronização bancária é um extra do seu Pro vitalício. Renova até a parar.",
-        }),
-        "pro.v2.note.noLifetime": t({
-            en: "No lifetime here. Lifetime owners can add bank sync later for {price}/mo.",
-            de: "Hier gibt es kein lebenslanges Pro. Wer lebenslang hat, kann Bank-Sync später für {price}/Monat dazunehmen.",
-            es: "Aquí no hay de por vida. Quien ya lo tiene puede añadir la sincronización bancaria después por {price}/mes.",
-            fr: "Pas d'offre à vie ici. Les détenteurs d'un Pro à vie peuvent ajouter la synchro bancaire plus tard pour {price}/mois.",
-            pt: "Aqui não há vitalício. Quem já é vitalício pode adicionar a sincronização bancária depois por {price}/mês.",
-        }),
-        "pro.v2.plan.payOnce": t({
-            en: "Pay once, keep Pro",
-            de: "Einmal zahlen, Pro behalten",
-            es: "Paga una vez y conserva Pro",
-            fr: "Payez une fois, gardez Pro",
-            pt: "Pague uma vez e fique com o Pro",
-            "pt-PT": "Pague uma vez e mantenha o Pro",
         }),
         "pro.v2.pro.title": t({
             en: "You have Pro.",

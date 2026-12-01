@@ -108,7 +108,6 @@ const PRODUCT_NAMES = {
     pro_annual: "Outlayr Pro (yearly)",
     pro_banking_annual: "Outlayr Pro + Banking (yearly)",
     pro_banking_monthly: "Outlayr Pro + Banking (monthly)",
-    pro_lifetime: "Outlayr Pro (lifetime)",
     pro_monthly: "Outlayr Pro (monthly)",
 } satisfies Record<OfferId, string>;
 
@@ -133,12 +132,10 @@ const createPrice = (price: OfferPrice) => {
         currency: price.currency.toLowerCase(),
         lookup_key: webPriceKey(price),
         product: stripeProductId(price.offer),
+        "recurring[interval]": period === "monthly" ? "month" : "year",
         tax_behavior: "inclusive",
         unit_amount: String(stripeMinorUnits(price)),
     };
-    if (period !== "lifetime") {
-        body["recurring[interval]"] = period === "monthly" ? "month" : "year";
-    }
     return stripe<StripePrice>("/prices", body);
 };
 
@@ -215,7 +212,7 @@ for (const [price, priceId] of wanted) {
             app_id: app,
             display_name: `${price.offer} ${price.currency} ${price.amount}`,
             store_identifier: priceId,
-            type: OFFERS[price.offer].period === "lifetime" ? "one_time" : "subscription",
+            type: "subscription",
         });
         ({ id } = created);
     }

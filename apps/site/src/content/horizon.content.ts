@@ -455,7 +455,6 @@ const horizon = {
                     fr: "Facturation de Pro",
                 }),
                 month: t({ en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", fr: "Mensuel" }),
-                once: t({ en: "Once", de: "Einmalig", es: "Una vez", pt: "Uma vez", fr: "Une fois" }),
                 year: t({ en: "Yearly", de: "Jährlich", es: "Anual", pt: "Anual", fr: "Annuel" }),
             },
             free: t({ en: "Free", de: "Kostenlos", es: "Gratis", pt: "Grátis", fr: "Gratuit" }),
@@ -473,7 +472,6 @@ const horizon = {
                 pt: "O app é grátis.",
                 fr: "L'app est gratuite.",
             }),
-            onceUnit: t({ en: "once", de: "einmalig", es: "una sola vez", pt: "uma única vez", fr: "une seule fois" }),
             rest: t({
                 en: "Pro lifts the limits and adds sync.",
                 de: "Pro hebt die Limits auf und fügt die Synchronisierung hinzu.",

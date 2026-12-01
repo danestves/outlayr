@@ -130,22 +130,6 @@ const home = {
             },
             {
                 answer: t({
-                    en: "Yes. In the United States, Outlayr Pro is $79.99 once, or $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country. There are no ads on any plan.",
-                    de: "Ja. In den USA kostet Outlayr Pro einmalig 79,99 $, oder 4,99 $ im Monat oder 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land. In keinem Plan gibt es Werbung.",
-                    es: "Sí. En Estados Unidos, Outlayr Pro cuesta US$79.99 en un solo pago, o US$4.99 al mes o US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país. No hay anuncios en ningún plan.",
-                    pt: "Sim. Nos Estados Unidos, o Outlayr Pro custa US$ 79,99 em pagamento único, ou US$ 4,99 por mês ou US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país. Não há anúncios em nenhum plano.",
-                    fr: "Oui. Aux États-Unis, Outlayr Pro coûte 79,99 $US en un seul paiement, ou 4,99 $US par mois ou 29,99 $US par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et 11,99 $CA par mois ou 69,99 $CA par an au Canada. Votre boutique d'apps affiche le prix de votre pays. Aucune formule n'affiche de publicité.",
-                }),
-                question: t({
-                    en: "Can I buy Outlayr Pro once instead of subscribing?",
-                    de: "Kann ich Outlayr Pro einmal kaufen, statt ein Abo abzuschließen?",
-                    es: "¿Puedo comprar Outlayr Pro en un solo pago en vez de suscribirme?",
-                    pt: "Posso comprar o Outlayr Pro em um pagamento único em vez de assinar?",
-                    fr: "Puis-je acheter Outlayr Pro en une fois au lieu de m'abonner ?",
-                }),
-            },
-            {
-                answer: t({
                     en: "Yes. Subscriptions, bills, and paychecks log themselves on their day. Upcoming lists the next charges and what your subscriptions and bills cost per month, and a reminder can come before each charge.",
                     de: "Ja. Abos, Rechnungen und Gehälter werden an ihrem Tag von selbst erfasst. „Demnächst“ listet die nächsten Abbuchungen und was deine Abos und Rechnungen im Monat kosten, und vor jeder Abbuchung kann eine Erinnerung kommen.",
                     es: "Sí. Las suscripciones, los pagos fijos y el sueldo se registran solos en su día. Próximos muestra los próximos cobros y cuánto te cuestan al mes tus suscripciones y pagos fijos, y puede llegarte un aviso antes de cada cobro.",
@@ -342,11 +326,11 @@ const home = {
         },
         plansCopy: {
             footnote: t({
-                en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, or bought once, at the price your app store shows in your country. Bank linking comes with Pro + Banking, for banks in the US and Canada.",
-                de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet oder einmalig gekauft, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
-                es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, o se compra una sola vez, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro + Banking, para bancos de EE. UU. y Canadá.",
-                pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, ou comprado uma vez só, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
-                fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, ou acheté en une fois, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
+                en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, at the price your app store shows in your country. Bank linking comes with Pro + Banking, for banks in the US and Canada.",
+                de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
+                es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro + Banking, para bancos de EE. UU. y Canadá.",
+                pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
+                fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
             }),
             lead: t({
                 en: "The tracker is free. Pro lifts the limits and adds sync.",

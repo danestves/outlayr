@@ -334,30 +334,6 @@ function KeepLine() {
     );
 }
 
-function InfoNote({ children }: { children: string }) {
-    return (
-        <View style={{ alignItems: "center", flexDirection: "row", gap: 10, paddingHorizontal: 12, paddingTop: 4 }}>
-            <View
-                style={{
-                    alignItems: "center",
-                    backgroundColor: PAYWALL.indigoWash,
-                    borderRadius: 11,
-                    height: 22,
-                    justifyContent: "center",
-                    width: 22,
-                }}
-            >
-                <Text className="font-sans-bold text-[12px]" style={{ color: PAYWALL.indigo }}>
-                    i
-                </Text>
-            </View>
-            <Text className="shrink text-[12.5px] leading-[17px]" style={{ color: PAYWALL.muted }}>
-                {children}
-            </Text>
-        </View>
-    );
-}
-
 function Cta({
     busy = false,
     disabled,
@@ -438,10 +414,7 @@ function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): strin
     if (plan.period === "annual") {
         return t("pro.v2.cta.subscribeYear", { price });
     }
-    if (plan.period === "monthly") {
-        return t("pro.v2.cta.subscribeMonth", { price });
-    }
-    return t("pro.v2.cta.buyOnce", { price });
+    return t("pro.v2.cta.subscribeMonth", { price });
 }
 
 function rowsOf(mode: PaywallMode, tier: Tier | null): readonly FeatureRowCopy[] {
@@ -555,7 +528,6 @@ export function Paywall({
         );
     }
 
-    const bankingMonthly = flow.plans?.banking.find((plan) => plan.period === "monthly")?.priceString ?? null;
     const { manageUrl } = flow;
 
     const dock =
@@ -615,9 +587,6 @@ export function Paywall({
                             >
                                 {t("pro.v2.note.addon")}
                             </Text>
-                        ) : null}
-                        {flow.mode !== "addon" && flow.tier === "pro_banking" && bankingMonthly !== null ? (
-                            <InfoNote>{t("pro.v2.note.noLifetime", { price: bankingMonthly })}</InfoNote>
                         ) : null}
                         <StoreTerms plan={flow.plan} />
                         {flow.mode === "addon" ? null : <KeepLine />}

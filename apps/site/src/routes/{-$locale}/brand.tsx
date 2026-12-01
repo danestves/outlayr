@@ -102,7 +102,6 @@ function Facts() {
     const prices = proPrices(null, "en");
     const price = facts.price({
         monthly: `${prices.monthly.whole}${prices.monthly.fraction}`,
-        once: prices.once,
         yearly: prices.yearly,
     });
     const since = facts.launch({
@@ -244,7 +243,7 @@ function Claims() {
                     </thead>
                     <tbody>
                         <ClaimRow ok verdict={claims.price.verdict}>
-                            {claims.price.claim({ monthly, once: prices.once, yearly: prices.yearly })}
+                            {claims.price.claim({ monthly, yearly: prices.yearly })}
                         </ClaimRow>
                         {claims.rows.map((row) => (
                             <ClaimRow key={row.claim.value} ok={row.ok} verdict={row.verdict}>

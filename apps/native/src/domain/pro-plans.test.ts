@@ -67,10 +67,9 @@ describe("readPlans", () => {
 });
 
 describe("heldPlan", () => {
-    it("finds a held subscription in either tier but never the lifetime", () => {
-        const plans = readPlans([ios("pro_banking_monthly", 9.99), ios("pro_lifetime", 79.99)]);
+    it("finds a held subscription in either tier", () => {
+        const plans = readPlans([ios("pro_banking_monthly", 9.99)]);
 
         expect(heldPlan(plans, OFFERS.pro_banking_monthly.storeProduct)?.tier).toBe("pro_banking");
-        expect(heldPlan(plans, OFFERS.pro_lifetime.storeProduct)).toBeNull();
     });
 });

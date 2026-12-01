@@ -5,10 +5,10 @@
 ## Key facts
 
 - Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.
-- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada.
+- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada.
 - Platforms: iPhone (iOS 18 or later) on the App Store, Android on Google Play, and the web at https://app.tryoutlayr.com with Pro.
 - Currencies: 165. Totals convert to your main currency at the rate from the day of each purchase.
-- Bank connection: optional, with Outlayr Pro + Banking, for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. If you own Pro for life, bank sync is a $2.99 a month or $24.99 a year add-on in the US, or CAD 3.99 a month or CAD 28.99 a year in Canada.
+- Bank connection: optional, with Outlayr Pro + Banking, for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries.
 - Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
@@ -40,8 +40,8 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 - Free: logging, budgets, goals, insights, subscriptions, debts, installments, and widgets. 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 installment apps, 2 payoff plans, 2 category budgets, and 2 account currencies.
 - Outlayr Pro: unlimited bank alerts, voice entries and receipt scans, accounts and people, installment apps, payoff plans, category budgets, and account currencies, sync across devices, receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection (the Notion export zip imports on any plan), profiles besides Personal, each with its own ledger and shareable with up to 5 people under the owner's Pro, web merchant lookup, and 5 app icons on iPhone.
-- Pro + Banking: everything in Pro plus bank sync, where linked accounts in the US and Canada log themselves. Pro owners who bought it for life can add bank sync for $2.99 a month or $24.99 a year in the US, or CAD 3.99 a month or CAD 28.99 a year in Canada.
-- Pro is billed monthly or yearly, or bought once. US prices: $4.99 a month, $29.99 a year, or $79.99 once. Pro + Banking is $9.99 a month or $59.99 a year. Prices vary by country and the app store shows yours before purchase.
+- Pro + Banking: everything in Pro plus bank sync, where linked accounts in the US and Canada log themselves.
+- Pro is billed monthly or yearly. US prices: $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year. Prices vary by country and the app store shows yours before purchase.
 
 ## Privacy
 
@@ -62,7 +62,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 ## Pages
 
 - [Home](https://tryoutlayr.com/): product overview, plans, and answers to common questions
-- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, US prices, what counts as an entry, cancelling, and buying Pro once. Also in Spanish at https://tryoutlayr.com/es/pricing
+- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, US prices, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
 - [Search](https://tryoutlayr.com/.well-known/search?q=budget): search every page on this site by keywords or a question, with results in Markdown
 - [Pricing](https://tryoutlayr.com/pricing.md): the free plan's limits and Outlayr Pro's US prices and features, in plain markdown
 - [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
@@ -203,7 +203,7 @@ One question per page, answered in the first sentence, with steps on iPhone and 
 - [Help](https://tryoutlayr.com/help): every help article
 - [How does Apple Pay logging work?](https://tryoutlayr.com/help/how-does-apple-pay-logging-work): the Shortcuts automation on iPhone, Google Wallet and bank notifications on Android, and the free plan's 30 entries a month, shared with voice entries and receipt scans
 - [Can I track expenses in several currencies?](https://tryoutlayr.com/help/can-i-track-expenses-in-several-currencies): yes, 165 currencies, a currency per account, and totals at each purchase day's rate
-- [Does Outlayr link my bank?](https://tryoutlayr.com/help/does-outlayr-link-my-bank): only if you choose to, on a plan with linked banks (Pro + Banking, the bank sync add-on for lifetime Pro, or Pro bought before November 30, 2026), for banks in the US and Canada; how to log without a bank connection and import a CSV or, with Pro, a bank statement PDF
+- [Does Outlayr link my bank?](https://tryoutlayr.com/help/does-outlayr-link-my-bank): only if you choose to, on a plan with linked banks (Pro + Banking, the bank sync add-on for existing lifetime Pro, or Pro bought before November 30, 2026), for banks in the US and Canada; how to log without a bank connection and import a CSV or, with Pro, a bank statement PDF
 - [How do I add an expense by voice?](https://tryoutlayr.com/help/how-do-i-add-an-expense-by-voice): Speak an entry, languages, and the free plan's 30 entries a month, shared with bank alerts and receipt scans
 - [How do I scan a receipt?](https://tryoutlayr.com/help/how-do-i-scan-a-receipt): Scan a receipt, what it reads, and the entry limits
 - [How do subscription reminders work?](https://tryoutlayr.com/help/how-do-subscription-reminders-work): a reminder on the day or up to a week before, and charges that log themselves

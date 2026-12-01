@@ -1,5 +1,5 @@
 import { CATALOG_COUNTRIES, offerPrice, planOfPriceKey, portalSlot, webPriceKey } from "@outlayr/money/pro-catalog";
-import type { OfferPrice, Period } from "@outlayr/money/pro-catalog";
+import type { OfferPrice } from "@outlayr/money/pro-catalog";
 import { stripeMajorUnits } from "@outlayr/money/pro-prices";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -104,24 +104,21 @@ export const priceIdForKey = Effect.fn("Stripe.priceIdForKey")(function* priceId
 export interface CheckoutInput {
     readonly appUserId: string;
     readonly customerId: string;
-    readonly period: Period;
     readonly priceId: string;
     readonly siteUrl: string;
 }
 export function checkoutForm(input: CheckoutInput) {
-    const shared = {
+    return {
         cancel_url: input.siteUrl,
         customer: input.customerId,
         "line_items[0][price]": input.priceId,
         "line_items[0][quantity]": "1",
         "managed_payments[enabled]": "true",
         "metadata[app_user_id]": input.appUserId,
+        mode: "subscription",
+        "subscription_data[metadata][app_user_id]": input.appUserId,
         success_url: `${input.siteUrl}/?checkout={CHECKOUT_SESSION_ID}`,
     };
-    if (input.period === "lifetime") {
-        return { ...shared, mode: "payment" };
-    }
-    return { ...shared, mode: "subscription", "subscription_data[metadata][app_user_id]": input.appUserId };
 }
 
 export const createCheckoutSession = Effect.fn("Stripe.createCheckoutSession")(function* createCheckoutSession(

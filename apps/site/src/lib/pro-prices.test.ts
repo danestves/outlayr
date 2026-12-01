@@ -20,7 +20,6 @@ describe("proPrices", () => {
             expect(prices.country).toBeNull();
             expect(`${prices.monthly.whole}${prices.monthly.fraction}`).toBe("$4.99");
             expect(prices.yearly).toBe("$29.99");
-            expect(prices.once).toBe("$79.99");
         }
     });
 
@@ -32,7 +31,6 @@ describe("proPrices", () => {
     it("writes US prices in Spanish the way the FAQ does", () => {
         const prices = proPrices(null, "es");
         expect(`${prices.monthly.whole}${prices.monthly.fraction}`).toBe("US$4.99");
-        expect(prices.once).toBe("US$79.99");
     });
 
     it("quotes the US banking offers at the catalog prices", () => {

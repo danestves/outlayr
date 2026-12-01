@@ -65,13 +65,12 @@ export function proPrices(country: string | null, language: Locale) {
         banking,
         country: local ? country : null,
         monthly: splitCents(partsOf("pro_monthly")),
-        once: text("pro_lifetime"),
         yearly: text("pro_annual"),
         zero: joined(dollarSign(formatFor(proCurrency).formatToParts(0))),
     };
 }
 
 export function usPrices(language: Locale) {
-    const { monthly, once, yearly } = proPrices(null, language);
-    return { monthly: `${monthly.whole}${monthly.fraction}`, once, yearly };
+    const { monthly, yearly } = proPrices(null, language);
+    return { monthly: `${monthly.whole}${monthly.fraction}`, yearly };
 }

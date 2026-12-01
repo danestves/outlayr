@@ -30,7 +30,6 @@ const monthlyOf = (annual: number) => annual / MONTHS_PER_YEAR;
 export function paywallPrices(country: string | null, language: string) {
     const proMonthly = offerPrice(country, "pro_monthly", "web");
     const proAnnual = offerPrice(country, "pro_annual", "web");
-    const proLifetime = offerPrice(country, "pro_lifetime", "web");
     const locale = localeOf(country, language);
     const format = formatter(locale, proMonthly.currency);
     const { currency } = proMonthly;
@@ -41,10 +40,8 @@ export function paywallPrices(country: string | null, language: string) {
         figures: {
             annual: figure(proAnnual.amount),
             annualPerMonth: figure(monthlyOf(proAnnual.amount)),
-            lifetime: figure(proLifetime.amount),
             monthly: figure(proMonthly.amount),
         },
-        lifetime: format.format(proLifetime.amount),
         monthly: format.format(proMonthly.amount),
         saving: savingOf(proAnnual.amount, proMonthly.amount),
     };
