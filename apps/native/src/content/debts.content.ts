@@ -409,6 +409,13 @@ const debts = {
             fr: "Je paierai {when}.",
             pt: "Vou pagar {when}.",
         }),
+        "debts.owe.when.date": t({
+            en: "on {date}",
+            de: "am {date}",
+            es: "el {date}",
+            fr: "le {date}",
+            pt: "em {date}",
+        }),
         "debts.owe.when.friday": t({
             en: "on Friday {day}",
             de: "am Freitag {day}",
