@@ -540,6 +540,22 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                         />
                     </>
                 ) : null}
+                {/* Onboarding locks Back, so without this a free user has no way past the offer. */}
+                {flow.ownsLeave ? (
+                    <Pressable
+                        accessibilityRole="button"
+                        disabled={flow.busy !== null}
+                        onPress={() => flow.leave("dismissed")}
+                        testID="paywall-not-now"
+                    >
+                        <Text
+                            className="font-sans-medium text-subtitle pt-3 text-center"
+                            style={{ color: PAYWALL.muted }}
+                        >
+                            {t("auth.signIn.notNow")}
+                        </Text>
+                    </Pressable>
+                ) : null}
                 <LegalRow
                     disabled={flow.busy !== null}
                     noCloud={flow.noCloud}
