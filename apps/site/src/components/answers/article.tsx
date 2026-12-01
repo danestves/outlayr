@@ -5,6 +5,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 
 import { AnswerCard } from "@/components/answer-hub";
 import type { AnswerItem } from "@/components/answer-hub";
+import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
@@ -303,6 +304,9 @@ export function Article({
                     >
                         {title}
                     </h1>
+                    {hub === "/guides" || hub === "/compare" ? (
+                        <Citable className="text-muted mt-6 max-w-[680px] delay-100" />
+                    ) : null}
                     <p className="text-muted mt-6 max-w-[680px] text-lg delay-200 md:text-xl" data-reveal>
                         {lead}
                     </p>

@@ -19,7 +19,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ENV } from "@/env";
 import { startMotion } from "@/lib/motion";
-import { APP_ID, FOUNDER_ID, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
+import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
 import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
 import appCss from "../index.css?url";
@@ -61,7 +61,11 @@ function siteGraph(locale: Locale) {
                 email: SUPPORT_EMAIL,
                 founder: { "@id": FOUNDER_ID },
                 legalName: COMPANY,
-                logo: `${SITE_URL}/apple-touch-icon.png`,
+                logo: {
+                    "@type": "ImageObject",
+                    contentUrl: `${SITE_URL}/apple-touch-icon.png`,
+                    url: `${SITE_URL}/apple-touch-icon.png`,
+                },
                 name: "Outlayr",
                 sameAs: [X_URL, INSTAGRAM_URL, TIKTOK_URL, LINKEDIN_URL, SOURCE_URL],
                 url: SITE_URL,
@@ -71,7 +75,7 @@ function siteGraph(locale: Locale) {
                 "@type": "Person",
                 image: `${SITE_URL}${FOUNDER.image}`,
                 jobTitle: "Founder and developer",
-                name: "Daniel Esteves",
+                name: FOUNDER_NAME,
                 sameAs: [FOUNDER.github, FOUNDER.x, FOUNDER.website],
                 url: `${SITE_URL}/about#maker`,
                 worksFor: { "@id": ORGANIZATION_ID },

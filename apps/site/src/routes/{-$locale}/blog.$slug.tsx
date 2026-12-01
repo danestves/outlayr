@@ -6,6 +6,7 @@ import { getPrefix } from "intlayer";
 import type { ComponentProps } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
 import { CONTAINER } from "@/lib/layout";
@@ -104,6 +105,7 @@ function BlogPost() {
                     <h1 className="mt-6 text-4xl font-semibold tracking-tighter text-balance md:text-5xl">
                         {post.title}
                     </h1>
+                    <Citable className="text-muted mt-6" />
                     <p className="text-muted mt-6 font-mono text-xs">
                         Daniel Esteves ·{" "}
                         <time dateTime={post.date}>

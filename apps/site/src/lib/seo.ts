@@ -89,6 +89,7 @@ export const APP_ID = `${SITE_URL}/#app`;
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const FOUNDER_ID = `${SITE_URL}/about#daniel-esteves`;
+export const FOUNDER_NAME = "Daniel Esteves";
 
 function billed(price: string, billingDuration: string) {
     return { "@type": "UnitPriceSpecification", billingDuration, price, priceCurrency: "USD" };
@@ -98,23 +99,28 @@ const IN_STOCK = "https://schema.org/InStock";
 
 const storePrice = (offer: OfferId) => offerPrice(null, offer, "store").amount.toFixed(2);
 
-const PRO_MONTHLY = storePrice("pro_monthly");
-const PRO_YEARLY = storePrice("pro_annual");
-
-const PRO_OFFERS = [
-    { name: "Outlayr Pro, monthly", price: PRO_MONTHLY, priceSpecification: billed(PRO_MONTHLY, "P1M") },
-    { name: "Outlayr Pro, yearly", price: PRO_YEARLY, priceSpecification: billed(PRO_YEARLY, "P1Y") },
-];
+const PLANS = [
+    { name: "Outlayr Pro, monthly", offer: "pro_monthly", period: "P1M" },
+    { name: "Outlayr Pro, yearly", offer: "pro_annual", period: "P1Y" },
+    { name: "Outlayr Pro + Banking, monthly", offer: "pro_banking_monthly", period: "P1M" },
+    { name: "Outlayr Pro + Banking, yearly", offer: "pro_banking_annual", period: "P1Y" },
+] as const satisfies readonly { name: string; offer: OfferId; period: string }[];
 
 function proOffers(locale: Locale) {
     const url = pageUrl("/pricing", locale);
-    return PRO_OFFERS.map((offer) => ({
-        "@type": "Offer",
-        availability: IN_STOCK,
-        priceCurrency: "USD",
-        url,
-        ...offer,
-    }));
+    return PLANS.map(({ name, offer, period }) => {
+        const price = storePrice(offer);
+        return {
+            "@type": "Offer",
+            availability: IN_STOCK,
+            eligibleRegion: "US",
+            name,
+            price,
+            priceCurrency: "USD",
+            priceSpecification: billed(price, period),
+            url,
+        };
+    });
 }
 
 function offers(locale: Locale) {
@@ -223,7 +229,7 @@ export function article(
         "@context": "https://schema.org",
         "@id": `${url}#article`,
         "@type": "Article",
-        author: { "@id": FOUNDER_ID },
+        author: { "@id": FOUNDER_ID, "@type": "Person", name: FOUNDER_NAME, url: `${SITE_URL}/about#maker` },
         dateModified: dateModified.toISOString().slice(0, 10),
         datePublished: datePublished.toISOString().slice(0, 10),
         description,
@@ -232,6 +238,6 @@ export function article(
         inLanguage: LANGUAGES[locale].lang,
         isPartOf: { "@id": WEBSITE_ID },
         mainEntityOfPage: { "@id": url, "@type": "WebPage" },
-        publisher: { "@id": ORGANIZATION_ID },
+        publisher: { "@id": ORGANIZATION_ID, "@type": "Organization", name: "Outlayr" },
     };
 }
