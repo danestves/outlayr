@@ -238,7 +238,7 @@ export function TransferEditor({
                 </>
             )}
             {problem === "empty-leg" || problem === "rateMissing" ? (
-                <p className="text-destructive mt-2 text-[13px]" role="alert">
+                <p className="text-destructive text-app-label mt-2" role="alert">
                     {problem === "empty-leg" ? form.amountRequired : form.rateMissing}
                 </p>
             ) : null}

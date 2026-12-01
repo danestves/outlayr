@@ -98,7 +98,7 @@ function InviteCard({
                 label={
                     <span className="flex min-w-0 items-center gap-2">
                         <HugeiconsIcon className="text-muted-foreground" icon={Link01Icon} strokeWidth={2} />
-                        <span className="truncate font-mono text-[13px]">{shown || "-"}</span>
+                        <span className="text-app-label truncate font-mono">{shown || "-"}</span>
                     </span>
                 }
             >

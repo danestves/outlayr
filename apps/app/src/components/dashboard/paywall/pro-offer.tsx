@@ -335,7 +335,7 @@ function Rows({ rows }: { rows: readonly RowCopy[] }) {
                     <FeatureIcon name={icon} size={36} />
                     <div className="min-w-0">
                         <p className="text-[14.5px] leading-[18px] font-semibold tracking-[-0.01em]">{title}</p>
-                        <p className="text-app-muted text-[13px] leading-[17px]">{detail}</p>
+                        <p className="text-app-muted text-app-label leading-[17px]">{detail}</p>
                     </div>
                 </div>
             ))}
@@ -446,7 +446,7 @@ function PeriodRow({
                     <span className={cn(DOT_FILL, checked ? "scale-100" : "scale-0")} />
                 </span>
                 <span className="min-w-0">
-                    <span className="block text-[15px] leading-[18px] font-semibold">{title}</span>
+                    <span className="text-app-title block leading-[18px] font-semibold">{title}</span>
                     {note ? (
                         <span className="text-app-income mt-0.5 block font-mono text-[10px] font-medium tracking-[0.1em] uppercase">
                             {note}
@@ -458,7 +458,7 @@ function PeriodRow({
                 <strong
                     className={cn(
                         "font-semibold tracking-[-0.02em] tabular-nums",
-                        checked ? "text-[22px] font-bold" : "text-[18px]"
+                        checked ? "text-[22px] font-bold" : "text-app-heading"
                     )}
                 >
                     <PriceFigure figure={figure} />
@@ -528,7 +528,7 @@ function OfferPeriods({
 function KeepLine() {
     const copy = useIntlayer("paywall");
     return (
-        <p className="text-app-muted mt-2.5 flex items-center justify-center gap-1.75 px-3 text-[13px] leading-[18px]">
+        <p className="text-app-muted text-app-label mt-2.5 flex items-center justify-center gap-1.75 px-3">
             <svg
                 aria-hidden="true"
                 className="text-app-income size-3.5 shrink-0"
@@ -700,9 +700,7 @@ export function ProOfferCard({
             {mode.kind === "buy" && mode.tier === "pro_banking" ? <BankingRows key="pro_banking" /> : null}
             <OfferPeriods mode={mode} onPeriod={onPeriod} period={period} prices={prices} />
             {note ? (
-                <p className={cn("text-app-muted mx-7 mt-3 text-[13px] leading-[18px]", centered && "text-center")}>
-                    {note}
-                </p>
+                <p className={cn("text-app-muted text-app-label mx-7 mt-3", centered && "text-center")}>{note}</p>
             ) : null}
             {mode.kind === "buy" ? <KeepLine /> : null}
             <div className="mt-3.5 flex flex-col gap-3 px-7">{children}</div>

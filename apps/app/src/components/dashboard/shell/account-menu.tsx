@@ -280,7 +280,7 @@ export function AccountSheet() {
                         <Sheet.Header className="flex-row items-center gap-3">
                             <Avatar className={AVATAR_INITIALS} name={name} style={avatarStyle(40)} />
                             <span className="min-w-0">
-                                <Sheet.Title className="flex items-center gap-1.5 text-[15px]">
+                                <Sheet.Title className="text-app-title flex items-center gap-1.5">
                                     <VerifiedName name={name} />
                                 </Sheet.Title>
                                 <Sheet.Description className="truncate">{email}</Sheet.Description>
@@ -321,7 +321,7 @@ export function AccountSheet() {
                                 {account.signOut}
                             </button>
                         </Sheet.Body>
-                        <Sheet.Footer className="text-muted-foreground text-[13px] leading-[18px]">
+                        <Sheet.Footer className="text-muted-foreground text-app-label">
                             <span>
                                 {account.plan} · <SiteLink to="/terms">{account.terms}</SiteLink>
                             </span>

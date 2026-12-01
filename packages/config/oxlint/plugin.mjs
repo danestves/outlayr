@@ -128,6 +128,48 @@ const bottomSheetBackground = {
     },
 };
 
+const APP_TEXT_SCALE = new Map([
+    ["11", "text-app-micro"],
+    ["12", "text-app-caption"],
+    ["13", "text-app-label"],
+    ["14", "text-app-body"],
+    ["15", "text-app-title"],
+    ["18", "text-app-heading"],
+    ["24", "text-app-figure"],
+]);
+const APP_TEXT_SIZE = /(?<![\w-])text-\[(\d+(?:\.\d+)?)px\]/gu;
+
+const appTextScale = {
+    create(context) {
+        const check = (node, text) => {
+            for (const match of text.matchAll(APP_TEXT_SIZE)) {
+                const token = APP_TEXT_SCALE.get(match[1]);
+                if (token !== undefined) {
+                    context.report({ data: { token, utility: match[0] }, messageId: "scale", node });
+                }
+            }
+        };
+        return {
+            Literal(node) {
+                // oxlint-disable-next-line anti-slop/no-runtime-typeof -- an ESTree Literal is the boundary: its value is a string, number, boolean, null or regex by node shape
+                if (typeof node.value === "string") {
+                    check(node, node.value);
+                }
+            },
+            TemplateElement(node) {
+                check(node, node.value.cooked ?? node.value.raw);
+            },
+        };
+    },
+    meta: {
+        docs: { description: "apps/app type is a `text-app-*` step, never an arbitrary pixel size." },
+        messages: {
+            scale: "`{{utility}}` is on the type scale: use `{{token}}` (docs/internals/web-taste.md rule 1).",
+        },
+        type: "problem",
+    },
+};
+
 const SHEET_REPAINT = /\bbg-(?:background|surface|card|foreground\/\d+)\b/;
 
 const noSheetRepaint = {
@@ -662,6 +704,7 @@ const lockedRules = {
 export default {
     meta: { name: "outlayr" },
     rules: {
+        "app-text-scale": appTextScale,
         "bottom-sheet-background": bottomSheetBackground,
         "editor-cta-busy": editorCtaBusy,
         "locked-rules": lockedRules,

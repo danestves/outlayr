@@ -44,7 +44,7 @@ const ROW = "h-8.5 [@container(max-height:40.1875rem)]:h-8";
 const ITEM = `${ROW} font-normal text-foreground/80 hover:text-foreground data-active:text-foreground`;
 
 const BADGE =
-    "app-badge h-5 min-w-5 rounded-app-xs! bg-foreground/[0.07] font-app-mono text-[11px] text-foreground/75 group-data-[active]/item:bg-foreground/[0.09] group-data-[active]/item:text-foreground";
+    "app-badge h-5 min-w-5 rounded-app-xs! bg-foreground/[0.07] font-app-mono text-app-micro text-foreground/75 group-data-[active]/item:bg-foreground/[0.09] group-data-[active]/item:text-foreground";
 
 function Destination({
     badge = null,
@@ -93,7 +93,7 @@ function Search({ onOpen }: { onOpen: () => void }) {
             }}
         >
             {nav.search}
-            <kbd className="text-muted-foreground font-app-mono ml-auto text-[11px] pointer-coarse:hidden">⌘K</kbd>
+            <kbd className="text-muted-foreground font-app-mono text-app-micro ml-auto pointer-coarse:hidden">⌘K</kbd>
         </NavSidebar.Item>
     );
 }

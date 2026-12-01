@@ -99,7 +99,7 @@ export function SidebarAccounts() {
             )}
             <div className="border-app-rule mt-1.5 flex h-10 items-center border-t px-1.5">
                 <span className="text-muted-foreground">{copy.netWorth}</span>
-                <span className="dash-figure ms-auto text-[15px] font-medium whitespace-nowrap">
+                <span className="dash-figure text-app-title ms-auto font-medium whitespace-nowrap">
                     {money(balances.net, ledger.currency)}
                 </span>
             </div>
