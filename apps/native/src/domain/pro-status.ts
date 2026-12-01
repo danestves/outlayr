@@ -22,3 +22,7 @@ export function proStatusOf(term: ProTerm | undefined): ProStatus | null {
     }
     return { kind: term.periodType === "TRIAL" ? "trial" : "renews", on };
 }
+
+export function purchasedOn(term: { readonly originalPurchaseDateMillis: number } | undefined): Date | null {
+    return term === undefined ? null : new Date(term.originalPurchaseDateMillis);
+}

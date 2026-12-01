@@ -8,7 +8,7 @@ import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
-import { proStatusOf } from "@/domain/pro-status";
+import { proStatusOf, purchasedOn } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
 import type { AccountProfile } from "@/lib/auth-session";
@@ -115,7 +115,7 @@ export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
         paidProductId: paid ? productId : null,
         productId,
         plan: planOfProduct(productId),
-        since: term === undefined ? null : new Date(term.originalPurchaseDateMillis),
+        since: purchasedOn(term),
         status: proStatusOf(term),
         store: term?.store ?? null,
     };
