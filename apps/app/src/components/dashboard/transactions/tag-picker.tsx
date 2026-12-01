@@ -127,7 +127,7 @@ export function TagPicker({
             {selected.map((tag) =>
                 editable ? (
                     <Chip
-                        className="max-w-full [&>button]:shrink-0"
+                        className="h-auto min-h-6 max-w-full py-0.5 [&>button]:shrink-0"
                         key={tag.localId}
                         onRemove={() => {
                             const buttons = [...(wrapper.current?.querySelectorAll("button") ?? [])];
@@ -141,9 +141,7 @@ export function TagPicker({
                         removeLabel={inline.removeTag({ name: tag.name }).value}
                         size="sm"
                     >
-                        <span className="truncate" title={`#${tag.name}`}>
-                            #{tag.name}
-                        </span>
+                        <span className="min-w-0 wrap-anywhere whitespace-normal">#{tag.name}</span>
                     </Chip>
                 ) : (
                     <span className="text-muted-foreground max-w-full wrap-anywhere" key={tag.localId}>
