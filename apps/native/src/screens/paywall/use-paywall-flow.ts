@@ -221,7 +221,6 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
 
     return {
         banking: term.banking,
-        bankingProductId: term.bankingProductId,
         bankingStatus: term.bankingStatus,
         busy,
         buy,
@@ -245,7 +244,6 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         period,
         plan,
         plans,
-        productId: term.productId,
         restore,
         retry,
         select,

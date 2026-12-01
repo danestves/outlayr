@@ -11,7 +11,6 @@ interface ProTermView {
     /** Bank sync, from the add-on or a plan that includes it. */
     readonly banking: boolean;
     /** The add-on's own term, whose next charge is the one a lifetime owner sees. */
-    readonly bankingProductId: string | null;
     readonly bankingStatus: ProStatus | null;
     readonly held: readonly HeldProduct[];
     readonly manageUrl: string | null;
@@ -28,7 +27,6 @@ interface ProTermView {
 
 export const UNKNOWN_PRO_TERM: ProTermView = {
     banking: false,
-    bankingProductId: null,
     bankingStatus: null,
     held: [],
     manageUrl: null,

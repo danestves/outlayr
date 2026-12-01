@@ -6,7 +6,6 @@ import type { Store } from "react-native-purchases";
 import { Text } from "@/components/text";
 import { useNow } from "@/data/use-now";
 import { formatTargetDate } from "@/domain/dates";
-import { priceOfProduct } from "@/domain/pro-plans";
 import type { ProStatus } from "@/domain/pro-status";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
@@ -31,8 +30,8 @@ const PERIOD_NAME = {
     monthly: "pro.plan.monthly",
 } as const satisfies Record<Period, TranslationKey>;
 
-// Captures and currencies read from the phone's own ledger; these three wait for the account.
-const NEEDS_SERVER: ReadonlySet<FeatureIconName> = new Set(["sync", "autolog", "bank"]);
+// Currencies read from the phone's own ledger; these wait for the account.
+const NEEDS_SERVER: ReadonlySet<FeatureIconName> = new Set(["autolog", "bank", "captures", "sync"]);
 
 /** The period reads as an adjective inside "Pro anual", so it drops the catalog's capital. */
 const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
@@ -125,14 +124,6 @@ function ValueText({ color, text }: { color?: string; text: string }) {
             className="font-sans-bold text-[15px] leading-[20px]"
             style={{ color: color ?? PAYWALL.ink, fontVariant: ["tabular-nums"], textAlign: "right" }}
         >
-            {text}
-        </Text>
-    );
-}
-
-function PriceText({ text }: { text: string }) {
-    return (
-        <Text className="font-mono text-[11.5px]" style={{ color: PAYWALL.muted, fontVariant: ["tabular-nums"] }}>
             {text}
         </Text>
     );
@@ -259,23 +250,19 @@ export function ProStatusBody({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const { language } = useLanguage();
     const now = useNow();
-    const { bankingProductId, held: plan, productId, since, status } = flow;
+    const { held: plan, since, status } = flow;
     const storeLabel = storeNameOf(flow.store);
 
     const chargeRow = (active: Exclude<ProStatus, { kind: "lifetime" }>, below?: ReactNode) => {
         const ends = active.kind === "ends";
         const addon = status?.kind === "lifetime";
-        const price = ends ? null : priceOfProduct(flow.plans, addon ? bankingProductId : productId);
         let label: TranslationKey = "pro.status.row.next";
         if (ends) {
             label = addon ? "pro.status.row.bankingEnds" : "pro.status.row.ends";
         }
         return (
             <LedgerRow below={below} key="charge" label={t(label)}>
-                <View style={{ alignItems: "baseline", flexDirection: "row", gap: 8 }}>
-                    <ValueText color={ends ? PAYWALL.red : PAYWALL.ink} text={formatTargetDate(active.on, language)} />
-                    {price === null ? null : <PriceText text={price} />}
-                </View>
+                <ValueText color={ends ? PAYWALL.red : PAYWALL.ink} text={formatTargetDate(active.on, language)} />
             </LedgerRow>
         );
     };

@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
+import Animated, { FadeIn, LayoutAnimationConfig, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
@@ -12,6 +13,7 @@ import { Text } from "@/components/text";
 import type { PaywallTrigger } from "@/domain/paywall-trigger";
 import type { Plan, Plans } from "@/domain/pro-plans";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { useLongWait } from "@/hooks/use-long-wait";
 import { useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import { openWebLink } from "@/lib/web-link";
@@ -36,6 +38,7 @@ const TILE_OVERLAP = 48;
 const TILE_TOP = BAND_HEIGHT - TILE_OVERLAP;
 const HERO_HEIGHT = TILE_TOP + TILE_HEIGHT;
 const ORI_SIZE = 230;
+const MODE_ENTERING = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
 const SYNC_STICKER_SIZE = 58;
 
 interface BandCopy {
@@ -369,11 +372,12 @@ function rowsOf(mode: PaywallMode, tier: Tier | null) {
 function ProStatusDock({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const action = proActionOf(flow);
+    const checking = useLongWait(flow.busy === "confirm");
     return (
         <Dock>
             {action === null ? null : (
                 <Cta
-                    busy={action.kind === "confirm" && flow.busy === "confirm"}
+                    busy={action.kind === "confirm" && checking}
                     busyLabel={t("pro.checking")}
                     disabled={flow.busy !== null}
                     label={t(action.label, action.params)}
@@ -545,29 +549,32 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
             </Dock>
         );
 
-    if (largeText) {
-        return (
-            <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
-                <BandChrome />
-                <ScrollView contentContainerStyle={{ flexGrow: 1 }} key={flow.mode}>
-                    {hero}
-                    <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
-                    {dock}
-                </ScrollView>
-            </View>
-        );
-    }
-
-    return (
-        <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
-            <BandChrome />
+    // Keyed by mode so the sale a status page opens fades in at its headline, not the status scroll offset.
+    const content = largeText ? (
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+            {hero}
+            <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
+            {dock}
+        </ScrollView>
+    ) : (
+        <>
             {/* A pinned hero plus the dock outgrow short Android screens, which pushed the dock under the nav bar. */}
-            {/* Keyed by mode so the sale a status page opens starts at its headline, not the status scroll offset. */}
-            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }} key={flow.mode}>
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
                 {hero}
                 <View style={{ paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
             </ScrollView>
             {dock}
-        </View>
+        </>
+    );
+
+    return (
+        <LayoutAnimationConfig skipEntering>
+            <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
+                <BandChrome />
+                <Animated.View className="flex-1" entering={MODE_ENTERING} key={flow.mode}>
+                    {content}
+                </Animated.View>
+            </View>
+        </LayoutAnimationConfig>
     );
 }

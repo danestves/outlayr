@@ -28,10 +28,6 @@ const MANAGE_URLS = {
 } as const;
 const OTHER_STORE = DEVICE_STORE === "APP_STORE" ? "PLAY_STORE" : "APP_STORE";
 
-const PRO_ANNUAL = "outlayr_pro_v2:yearly";
-const PRO_LIFETIME = "outlayr_pro_v2_lifetime";
-const BANKING_ANNUAL = "outlayr_banking:yearly";
-
 const daysFrom = (now: number, days: number) => new Date(now + days * DAY_MS);
 
 interface StateFixture {
@@ -41,7 +37,6 @@ interface StateFixture {
     readonly isMirrored: boolean;
     readonly manageUrl: string;
     readonly offer: "addon" | "upgrade" | null;
-    readonly productId: string;
     readonly since: Date;
     readonly status: ProStatus;
     readonly store: Store;
@@ -63,7 +58,6 @@ const FIXTURES = {
             held: { period: "lifetime", tier: "pro" },
             isMirrored: true,
             offer: "addon",
-            productId: PRO_LIFETIME,
             since: daysFrom(now, -420),
             status: { kind: "lifetime" },
         }),
@@ -74,7 +68,6 @@ const FIXTURES = {
             held: { period: "annual", tier: "pro" },
             isMirrored: true,
             offer: "upgrade",
-            productId: PRO_ANNUAL,
             since: daysFrom(now, -210),
             status: { kind: "renews", on: daysFrom(now, 150) },
         }),
@@ -85,7 +78,6 @@ const FIXTURES = {
             held: { period: "annual", tier: "pro" },
             isMirrored: true,
             offer: "upgrade",
-            productId: PRO_ANNUAL,
             since: daysFrom(now, -3),
             status: { kind: "trial", on: daysFrom(now, 4) },
         }),
@@ -96,7 +88,6 @@ const FIXTURES = {
             held: { period: "annual", tier: "pro" },
             isMirrored: true,
             offer: "upgrade",
-            productId: PRO_ANNUAL,
             since: daysFrom(now, -210),
             status: { kind: "ends", on: daysFrom(now, 21) },
         }),
@@ -107,7 +98,6 @@ const FIXTURES = {
             held: { period: "lifetime", tier: "pro" },
             isMirrored: true,
             offer: null,
-            productId: PRO_LIFETIME,
             since: daysFrom(now, -420),
             status: { kind: "lifetime" },
         }),
@@ -118,7 +108,6 @@ const FIXTURES = {
             held: { period: "annual", tier: "pro" },
             isMirrored: false,
             offer: null,
-            productId: PRO_ANNUAL,
             since: daysFrom(now, -30),
             status: { kind: "renews", on: daysFrom(now, 150) },
         }),
@@ -130,7 +119,6 @@ const FIXTURES = {
                 held: { period: "annual", tier: "pro" },
                 isMirrored: true,
                 offer: null,
-                productId: PRO_ANNUAL,
                 since: daysFrom(now, -210),
                 status: { kind: "renews", on: daysFrom(now, 120) },
             },
@@ -153,7 +141,6 @@ export function ProStatusFixture({ onLeave, state }: { onLeave: () => void; stat
     }
     const flow = {
         banking: fixture.banking,
-        bankingProductId: fixture.banking ? BANKING_ANNUAL : null,
         bankingStatus: fixture.bankingStatus,
         busy: null,
         buy: noop,
@@ -174,7 +161,6 @@ export function ProStatusFixture({ onLeave, state }: { onLeave: () => void; stat
         period: "annual",
         plan: null,
         plans: null,
-        productId: fixture.productId,
         restore: noop,
         retry: noop,
         select: noop,

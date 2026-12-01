@@ -108,7 +108,6 @@ export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
     const productId = term === undefined ? null : productIdOf(term);
     return {
         banking: bankingAccess(customerInfo),
-        bankingProductId: bank === undefined ? null : productIdOf(bank),
         bankingStatus: proStatusOf(bank),
         held: heldProducts(customerInfo),
         manageUrl: customerInfo.managementURL,
