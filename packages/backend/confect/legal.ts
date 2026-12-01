@@ -30,8 +30,8 @@ export const END_OF_NOVEMBER_NOTICE_AT_MS = Date.UTC(2026, 10, 30);
 // Bank plans sold in more countries are a new optional purchase: live on deploy, listed in the next monthly email.
 export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
 
-// Balances change what Stripe reads for every linked account, so the gate opens only on the day that notice is emailed.
-export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 28);
+// The gate opens the day both 1.25.0 store builds were approved.
+export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
@@ -1753,7 +1753,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         },
         document: "privacy",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 29),
+        postedAtMs: Date.UTC(2026, 11, 2),
     },
 ];
 

@@ -465,7 +465,7 @@ const startLink = FunctionImpl.make(
                 intent = repaired.status === "active" ? "balances" : "access";
             }
             const session = yield* match.client.startLink({
-                // The privacy notice dated this day adds balances; reading them before its email breaks that promise.
+                // Balances open with the privacy notice dated this day, which adds them.
                 balances: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
                 holder,
                 institution: institution.institution,
