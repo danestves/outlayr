@@ -220,7 +220,7 @@ export const serverLedger = createIsomorphicFn()
             let joinedError: Error | null = null;
             if (requestedProfileId !== null && !own) {
                 const answer = await timed("joined", () =>
-                    client.query(api.profileSharing.joined, {}).catch((error) => {
+                    client.query(api.profileSharing.joinedV2, {}).catch((error) => {
                         joinedError = error instanceof Error ? error : new Error(String(error));
                         return null;
                     })

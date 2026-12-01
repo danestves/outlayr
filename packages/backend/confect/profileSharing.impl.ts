@@ -244,6 +244,24 @@ const claim = FunctionImpl.make(
     )
 );
 
+const joinedViews = Effect.fn("ProfileSharing.joinedViews")(function* joinedViews(
+    ctx: ConvexQueryCtx,
+    memberId: string
+) {
+    const rows = yield* joinedProfiles(memberId);
+    const profiles = yield* Effect.all(
+        rows.map((row) =>
+            Effect.all([currentLook(row.ownerId, row.profileId, row.look), nameOf(ctx, row.ownerId)]).pipe(
+                Effect.map(([look, ownerName]) =>
+                    look === null ? [] : [{ joinedAt: row.joinedAt, look, ownerName, profileId: row.profileId }]
+                )
+            )
+        ),
+        { concurrency: "unbounded" }
+    );
+    return profiles.flat();
+});
+
 const joined = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -253,22 +271,25 @@ const joined = FunctionImpl.make(
             const ctx = yield* QueryCtx;
             // An empty list tells a device to delete its shared ledgers, so a dead session must not answer with one.
             const memberId = yield* requireUserId(ctx);
-            const rows = yield* joinedProfiles(memberId);
-            const profiles = yield* Effect.all(
-                rows.map((row) =>
-                    Effect.all([currentLook(row.ownerId, row.profileId, row.look), nameOf(ctx, row.ownerId)]).pipe(
-                        Effect.map(([look, ownerName]) =>
-                            look === null ? [] : [{ joinedAt: row.joinedAt, look, ownerName, profileId: row.profileId }]
-                        )
-                    )
-                ),
-                { concurrency: "unbounded" }
-            );
-            return profiles.flat();
+            return yield* joinedViews(ctx, memberId);
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
         Effect.orDie
     )
+);
+
+const joinedV2 = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "joinedV2",
+    Effect.fn("ProfileSharing.joinedV2")(function* joinedV2() {
+        const ctx = yield* QueryCtx;
+        const memberId = yield* optionalUserId(ctx);
+        if (memberId === null) {
+            return null;
+        }
+        return yield* joinedViews(ctx, memberId);
+    }, Effect.orDie)
 );
 
 const members = FunctionImpl.make(
@@ -370,6 +391,7 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(invite),
     Layer.provide(claim),
     Layer.provide(joined),
+    Layer.provide(joinedV2),
     Layer.provide(members),
     Layer.provide(removeMember),
     Layer.provide(leave),

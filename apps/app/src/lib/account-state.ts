@@ -7,6 +7,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { authClient } from "./auth-client";
 import { convexClient } from "./convex";
 import { currentProfileId } from "./profile";
+import { keepKnownJoined } from "./profile-access";
 import { profilesQuery } from "./profile-registry";
 import { currentPush } from "./web-push";
 import { webhooksOpen } from "./webhooks";
@@ -21,10 +22,21 @@ export const limitsQuery = { ...convexQuery(api.limits.mine, {}), ...kept };
 export const notionQuery = { ...convexQuery(api.notion.connected, {}), ...kept };
 export const referralsQuery = { ...convexQuery(api.referrals.overview, {}), ...kept };
 export const connectionsQuery = { ...convexQuery(api.mcp.listConnections, {}), ...kept };
-export const bankOverviewQuery = { ...convexQuery(api.banking.overview, {}), ...kept };
+export const bankOverviewQuery = { ...convexQuery(api.banking.overviewV2, {}), ...kept };
 export const sharedLinksQuery = { ...convexQuery(api.sharedReports.mine, {}), ...kept };
 export const webhooksQuery = { ...convexQuery(api.webhooks.status, {}), ...kept };
-export const joinedProfilesQuery = { ...convexQuery(api.profileSharing.joined, {}), ...kept };
+export const joinedProfilesQuery = { ...convexQuery(api.profileSharing.joinedV2, {}), ...kept };
+
+/**
+ * A null answer means signed out or unknown, and caching it would clear every joined profile. Set as a query
+ * default because the live watch can answer a server-seeded entry before any observer brings its options.
+ */
+export function guardJoinedProfiles(client: QueryClient) {
+    client.setQueryDefaults(joinedProfilesQuery.queryKey, {
+        structuralSharing: (oldData, newData) =>
+            keepKnownJoined(Array.isArray(oldData) ? oldData : undefined, Array.isArray(newData) ? newData : null),
+    });
+}
 
 export const pushConfigQuery = queryOptions({
     ...kept,

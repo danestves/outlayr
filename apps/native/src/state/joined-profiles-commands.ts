@@ -88,13 +88,17 @@ export const reconcileJoinedProfiles = Effect.fn("JoinedProfiles.reconcile")(fun
         return;
     }
     const before = joinedProfilesWrites();
-    const server = yield* cloudQuery(api.profileSharing.joined, {});
+    const server = yield* cloudQuery(api.profileSharing.joinedV2, {});
     // A join that wrote while this query was in flight would read as departed and lose its ledger.
     if (joinedProfilesWrites() !== before) {
         return;
     }
     const activeId = activeProfileId();
     const plan = planJoinedReconcile(joinedProfilesCache(), server, activeId);
+    // Null is a signed-out answer, not an empty list: writing it would retire every shared ledger.
+    if (plan === null) {
+        return;
+    }
     const droppedActiveId = plan.droppedActive ? activeId : undefined;
     // Leave the ledger before the cache names it departed, or a crash in between strands this device inside it.
     if (droppedActiveId !== undefined) {
@@ -140,8 +144,11 @@ export const joinProfileCommand = createRuntimeCommand(appRuntime, {
                 operation: "join",
             });
         }
-        const server = yield* cloudQuery(api.profileSharing.joined, {});
+        const server = yield* cloudQuery(api.profileSharing.joinedV2, {});
         const plan = planJoinedReconcile(joinedProfilesCache(), server, activeProfileId());
+        if (plan === null) {
+            return yield* new ProfileSharingError({ cause: new Error("signed out"), operation: "join" });
+        }
         yield* writeCache("join", plan.cache);
         if (!plan.cache.joined.some((entry) => entry.profileId === profileId)) {
             return yield* new ProfileSharingError({

@@ -10,7 +10,7 @@ export { normalizeReferralCode as normalizeInviteCode } from "@outlayr/money/con
 
 export const PROFILE_SEAT_LIMIT = 5;
 
-export type JoinedProfile = FunctionReturnType<typeof api.profileSharing.joined>[number];
+export type JoinedProfile = NonNullable<FunctionReturnType<typeof api.profileSharing.joinedV2>>[number];
 
 export type ProfileMembersView = NonNullable<FunctionReturnType<typeof api.profileSharing.members>>;
 

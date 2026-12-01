@@ -97,8 +97,9 @@ export const syncReviewPush = Effect.fn("ReviewPush.sync")(
             yield* clearRegistered(store);
             return;
         }
-        // A failed read can't tell a linked bank from none, and clearing here would unregister on every outage.
-        const overview = yield* cloudQuery(api.banking.overview, {}).pipe(Effect.orElseSucceed(() => null));
+        // A failed or signed-out read can't tell a linked bank from none, and clearing here would unregister
+        // on every outage.
+        const overview = yield* cloudQuery(api.banking.overviewV2, {}).pipe(Effect.orElseSucceed(() => null));
         if (overview === null) {
             return;
         }

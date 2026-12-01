@@ -20,6 +20,7 @@ export const linkIntentFor = registeredFunctions.linkIntentFor;
 export const linkedUsers = registeredFunctions.linkedUsers;
 export const onEvent = registeredFunctions.onEvent;
 export const overview = registeredFunctions.overview;
+export const overviewV2 = registeredFunctions.overviewV2;
 export const pull = registeredFunctions.pull;
 export const pullTarget = registeredFunctions.pullTarget;
 export const refreshAccount = registeredFunctions.refreshAccount;

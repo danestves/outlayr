@@ -15,8 +15,7 @@ const refresh = () => {
 export function useBankBalanceRefresh(): void {
     // Client only: the layout's server render must not pay a round trip for a background refresh.
     const { data } = useQuery({ ...bankOverviewQuery, enabled: !import.meta.env.SSR });
-    const wanted =
-        data !== undefined && data.accounts.some((account) => account.status === "active" && account.balances);
+    const wanted = data?.accounts.some((account) => account.status === "active" && account.balances) ?? false;
     const refreshIfVisible = () => {
         if (wanted && document.visibilityState === "visible") {
             refresh();

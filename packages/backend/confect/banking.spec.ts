@@ -153,6 +153,14 @@ export default GroupSpec.make()
     .addFunction(FunctionSpec.publicQuery({ args: () => ({}), name: "overview", returns: () => BankOverview }))
     .addFunction(
         FunctionSpec.publicQuery({
+            // Null tells a signed-out client the answer is unknown; an empty list would read as no linked accounts.
+            args: () => ({}),
+            name: "overviewV2",
+            returns: () => Schema.NullOr(BankOverview),
+        })
+    )
+    .addFunction(
+        FunctionSpec.publicQuery({
             // `now` comes from the phone: the 45-day window is a read bound, not server state.
             args: () => ({ now: Schema.Number }),
             name: "cardPayments",

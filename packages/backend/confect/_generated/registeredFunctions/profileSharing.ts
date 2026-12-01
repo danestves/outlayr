@@ -12,6 +12,7 @@ export default {
 ["invite"]: RegisteredConvexFunction.register({ ...definitions["invite"], handler: forward(definitions["invite"].handler) }),
 ["claim"]: RegisteredConvexFunction.register({ ...definitions["claim"], handler: forward(definitions["claim"].handler) }),
 ["joined"]: RegisteredConvexFunction.register({ ...definitions["joined"], handler: forward(definitions["joined"].handler) }),
+["joinedV2"]: RegisteredConvexFunction.register({ ...definitions["joinedV2"], handler: forward(definitions["joinedV2"].handler) }),
 ["members"]: RegisteredConvexFunction.register({ ...definitions["members"], handler: forward(definitions["members"].handler) }),
 ["removeMember"]: RegisteredConvexFunction.register({ ...definitions["removeMember"], handler: forward(definitions["removeMember"].handler) }),
 ["leave"]: RegisteredConvexFunction.register({ ...definitions["leave"], handler: forward(definitions["leave"].handler) }),
