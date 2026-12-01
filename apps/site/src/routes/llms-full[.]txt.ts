@@ -17,12 +17,46 @@ const POST_FILES = import.meta.glob<string>("../../content/posts/en/*.mdx", {
     query: "?raw",
 });
 
-type Answers = ReturnType<typeof getIntlayer<"answers">>;
+type Faq = readonly { answer: string; question: string }[];
+interface Fact {
+    label: string;
+    text: string;
+}
+
+// Structural, not the dictionary's union: narrowing 30+ guide types with `in` costs tsc ~450 MB.
+interface Guide {
+    apps?: readonly { facts: readonly Fact[]; name: string; summary: string }[];
+    downloads?: readonly { href: string; label: string }[];
+    facts?: readonly Fact[];
+    faq: Faq;
+    lead: string;
+    more?: readonly { body: readonly string[]; title: string }[];
+    picked?: readonly string[];
+    steps?: readonly { text: string; title: string }[];
+    table?: {
+        caption: string;
+        columns: readonly string[];
+        corner: string;
+        rows: readonly { cells: readonly string[]; label: string }[];
+    };
+    takeaways?: readonly string[];
+    title: string;
+}
+
+interface Comparison {
+    faq: Faq;
+    lead: string;
+    moving?: readonly Fact[];
+    rival: string;
+    rows: readonly { label: string; outlayr: string; rival: string }[];
+    title: string;
+    verdict: string;
+}
 
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/u;
 const SITE_LINK = /\]\(\//gu;
 
-function questions(faq: readonly { answer: string; question: string }[]): string[] {
+function questions(faq: Faq): string[] {
     return faq.length === 0 ? [] : ["### Questions", ...faq.map((item) => `**${item.question}**\n\n${item.answer}`)];
 }
 
@@ -34,51 +68,48 @@ function row(cells: readonly string[]): string {
     return `| ${cells.join(" | ")} |`;
 }
 
-function guideText(slug: string, guide: Answers["guides"][keyof Answers["guides"]]): string {
+function guideText(slug: string, guide: Guide): string {
     const lines = [`## ${guide.title}`, pageUrl(`/guides/${slug}`, "en"), guide.lead];
-    if ("takeaways" in guide) {
+    if (guide.takeaways) {
         lines.push(list(guide.takeaways));
     }
-    if ("facts" in guide) {
+    if (guide.facts) {
         lines.push(list(guide.facts.map((fact) => `${fact.label}: ${fact.text}`)));
     }
-    if ("picked" in guide) {
-        lines.push(...guide.picked);
-    }
-    if ("table" in guide) {
+    if (guide.table) {
         const { caption, columns, corner, rows } = guide.table;
+        const header = [corner, ...columns];
         lines.push(
-            [
-                row([corner, ...columns]),
-                row([corner, ...columns].map(() => "---")),
-                ...rows.map((item) => row([item.label, ...item.cells])),
-            ].join("\n"),
+            [row(header), row(header.map(() => "---")), ...rows.map((item) => row([item.label, ...item.cells]))].join(
+                "\n"
+            ),
             caption
         );
     }
-    if ("downloads" in guide) {
+    if (guide.downloads) {
         lines.push(list(guide.downloads.map((file) => `${file.label}: ${SITE_URL}${file.href}`)));
     }
-    for (const app of "apps" in guide ? guide.apps : []) {
+    lines.push(...(guide.picked ?? []));
+    for (const app of guide.apps ?? []) {
         lines.push(`### ${app.name}`, app.summary, list(app.facts.map((fact) => `${fact.label}: ${fact.text}`)));
     }
-    if ("steps" in guide) {
+    if (guide.steps) {
         lines.push(guide.steps.map((step, index) => `${index + 1}. ${step.title}: ${step.text}`).join("\n"));
     }
-    for (const section of "more" in guide ? guide.more : []) {
+    for (const section of guide.more ?? []) {
         lines.push(`### ${section.title}`, ...section.body);
     }
     return [...lines, ...questions(guide.faq)].join("\n\n");
 }
 
-function compareText(slug: string, page: Answers["compare"][keyof Answers["compare"]]): string {
+function compareText(slug: string, page: Comparison): string {
     return [
         `## ${page.title}`,
         pageUrl(`/compare/${slug}`, "en"),
         page.lead,
         page.verdict,
         list(page.rows.map((item) => `${item.label}: Outlayr, ${item.outlayr}; ${page.rival}, ${item.rival}`)),
-        ...("moving" in page
+        ...(page.moving
             ? [`### Moving from ${page.rival}`, list(page.moving.map((step) => `${step.label}: ${step.text}`))]
             : []),
         ...questions(page.faq),
