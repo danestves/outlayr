@@ -114,7 +114,7 @@ function Header({ categoryId, name }: { categoryId: string; name: string }) {
                 }
                 title={name}
             >
-                <div className="flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-2">
                     <PeriodStepper span={filters.span} />
                     <Button
                         className="ml-0.5 h-7.5 px-2.5"
