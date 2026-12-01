@@ -8,8 +8,7 @@ import { usePeople } from "@/data/accounts";
 import { useGlobalCurrency } from "@/data/app-meta";
 import type { Category } from "@/data/categories-core";
 import { useNow } from "@/data/use-now";
-import { payDays } from "@/domain/local-day";
-import type { PayDays } from "@/domain/local-day";
+import { addLocalMonths, payDays } from "@/domain/local-day";
 import { roundToMinorUnits } from "@/domain/money";
 import { numpadToNumber } from "@/domain/numpad";
 import { useOpenPaywall, usePayoffPlanGate, usePeopleCapped } from "@/hooks/use-pro-gate";
@@ -23,10 +22,12 @@ import { askForInstallmentReminders, rearmInstallmentReminders } from "@/state/s
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { resolvePerson } from "./new-debt-form";
+import { oweTargetDate } from "./owe-target-date";
+import type { PayBy } from "./owe-target-date";
+
+export type { PayBy } from "./owe-target-date";
 
 export type OweSlot = "amount" | "category" | "what" | "when" | "who";
-
-export type PayBy = keyof PayDays | "none";
 
 export interface OweProps {
     onDirtyChange: (dirty: boolean) => void;
@@ -52,7 +53,8 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
     const globalCurrency = useGlobalCurrency(db);
     const peopleCapped = usePeopleCapped();
     const payoffGate = usePayoffPlanGate();
-    const days = payDays(useNow());
+    const nowMs = useNow();
+    const days = payDays(nowMs);
 
     const [name, setNameState] = useState("");
     const { person, suggestions } = resolvePerson(people, undefined, name);
@@ -61,6 +63,7 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
     const [what, setWhatState] = useState("");
     const [category, setCategoryState] = useState<Category | null>(null);
     const [payBy, setPayByState] = useState<PayBy>("none");
+    const [picked, setPickedState] = useState<Date | null>(null);
     const edits = { amountText, category, name, payBy, what };
     const edit = (change: Partial<typeof edits>) => {
         onDirtyChange(isDirty({ ...edits, ...change }));
@@ -85,6 +88,10 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
         setPayByState(value);
         edit({ payBy: value });
     };
+    const setPicked = (date: Date) => {
+        setPickedState(date);
+        setPayBy("date");
+    };
     const [active, setActive] = useState<OweSlot>("who");
     const [busy, setBusy] = useState(false);
     const [failure, setFailure] = useState<string | null>(null);
@@ -96,7 +103,7 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
     const currency = person?.currency ?? newCurrency;
     const amount = roundToMinorUnits(numpadToNumber(amountText), currency);
     const newName = person === null ? name.trim() : "";
-    const targetDate = payBy === "none" ? null : days[payBy];
+    const targetDate = oweTargetDate(payBy, days, picked);
     const complete = amount > 0 && (person !== null || newName !== "") && category !== null;
 
     const saveOwe = useAtomAction(
@@ -147,6 +154,19 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
         saveOwe({ db, owe, targetDate });
     };
 
+    const pickPayBy = (next: PayBy) => {
+        if (next === "none") {
+            setPayBy(next);
+            return;
+        }
+        payoffGate(person?.id ?? null, () => {
+            setPayBy(next);
+            if (next === "date" && picked === null) {
+                setPickedState(addLocalMonths(nowMs, 1));
+            }
+        });
+    };
+
     return {
         active,
         amount,
@@ -166,15 +186,16 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
         },
         payBy,
         person,
-        pickPayBy: (next: PayBy) =>
-            next === "none" ? setPayBy(next) : payoffGate(person?.id ?? null, () => setPayBy(next)),
+        pickPayBy,
         setActive,
         setAmountText,
         setCategory,
         setName,
         setNewCurrency,
+        setPicked,
         setWhat,
         suggestions,
+        targetDate,
         what,
     };
 }

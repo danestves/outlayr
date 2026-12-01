@@ -15,8 +15,11 @@ import { CurrencyCode } from "@/components/transaction-form/sentence/currency-co
 import { StageOptionRow } from "@/components/transaction-form/stage/stage-options";
 import { StepMerchant } from "@/components/transaction-form/stage/step-merchant";
 import { useDatabase } from "@/contexts/local-data-context";
+import { formatTargetDate } from "@/domain/dates";
+import { localDayKey } from "@/domain/local-day";
 import { formatAmount, minorUnitsFor } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { CompactDatePicker } from "@/screens/budgets/components/compact-date-picker";
 
 import { present } from "./new-debt-form";
 import { useOweForm } from "./use-owe-form";
@@ -31,16 +34,29 @@ export function Owe(props: OweProps) {
     const { active, amount, amountSheet, category, categorySheet, currency, currencySheet, days, payBy, person } = form;
 
     const friday = { day: days.friday.getDate() };
+    const whenNone = t("debts.owe.when.none");
+    const whenDate =
+        form.targetDate === null
+            ? whenNone
+            : t("debts.owe.when.date", { date: formatTargetDate(form.targetDate, language) });
     const when = {
+        date: whenDate,
         friday: t("debts.owe.when.friday", friday),
         monthEnd: t("debts.owe.when.monthEnd"),
-        none: t("debts.owe.when.none"),
+        none: whenNone,
         tomorrow: t("debts.owe.when.tomorrow"),
     } satisfies Record<PayBy, string>;
     const chips = [
         { id: "tomorrow", label: t("debts.owe.chip.tomorrow") },
         { id: "friday", label: t("debts.owe.chip.friday", friday) },
         { id: "monthEnd", label: t("debts.owe.chip.monthEnd") },
+        {
+            id: "date",
+            label:
+                payBy === "date" && form.targetDate !== null
+                    ? formatTargetDate(form.targetDate, language)
+                    : t("debts.interest.pickDate"),
+        },
         { id: "none", label: t("debts.owe.chip.none") },
     ] as const satisfies readonly { id: PayBy; label: string }[];
 
@@ -154,9 +170,18 @@ export function Owe(props: OweProps) {
                     {active === "when" ? (
                         <>
                             <StageOptionRow onSelect={form.pickPayBy} options={chips} selectedId={payBy} />
-                            {payBy === "none" || payBy === "tomorrow" ? null : (
+                            {payBy === "date" && form.targetDate !== null ? (
+                                <CompactDatePicker
+                                    label={t("debts.plan.payBackBy")}
+                                    onChange={form.setPicked}
+                                    range={{ start: days.tomorrow }}
+                                    value={form.targetDate}
+                                />
+                            ) : null}
+                            {form.targetDate !== null &&
+                            localDayKey(form.targetDate.getTime()) !== localDayKey(days.tomorrow.getTime()) ? (
                                 <Text className="text-footnote text-muted">{t("debts.owe.remind")}</Text>
-                            )}
+                            ) : null}
                         </>
                     ) : null}
                 </View>
