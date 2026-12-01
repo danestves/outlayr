@@ -1,4 +1,7 @@
-import { TRANSLATED } from "@outlayr/shared/i18n";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { TRANSLATED, isPublished } from "@outlayr/shared/i18n";
 import { expect, it } from "vite-plus/test";
 
 import about from "../content/about.content";
@@ -16,6 +19,7 @@ import story from "../content/story.content";
 import support from "../content/support.content";
 import tools from "../content/tools.content";
 
+const MDX = /\.mdx$/u;
 const SHELL = [site.content];
 const TOOL = [...SHELL, tools.content.labels, answers.content.labels];
 
@@ -99,6 +103,25 @@ it("translates every string a gated page renders", () => {
             const content = PAGE_CONTENT[path];
             expect(content, `${path} has no PAGE_CONTENT entry`).toBeDefined();
             expect(content?.flatMap((node) => untranslated(node, locale, path))).toEqual([]);
+        }
+    }
+});
+
+it("publishes a post written for one language in that language only", () => {
+    const posts = join(import.meta.dirname, "../../content/posts");
+    const slugs = (locale: string) => new Set(readdirSync(join(posts, locale)).map((file) => file.replace(MDX, "")));
+    const english = slugs("en");
+    for (const locale of ["de", "fr", "pt"] as const) {
+        const written = slugs(locale);
+        for (const slug of written) {
+            const page = `/blog/${slug}`;
+            expect(isPublished(page, locale), `${page} is not published in ${locale}`).toBe(true);
+            expect(isPublished(page, "en"), `${page} has no English file`).toBe(english.has(slug));
+        }
+        for (const page of TRANSLATED[locale] ?? []) {
+            if (page.startsWith("/blog/")) {
+                expect(written.has(page.slice("/blog/".length)), `${page} has no ${locale} file`).toBe(true);
+            }
         }
     }
 });

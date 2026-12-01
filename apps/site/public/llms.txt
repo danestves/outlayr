@@ -12,7 +12,7 @@
 - Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
-- Full text of every guide, comparison, and build log post in one file: <https://tryoutlayr.com/llms-full.txt>
+- Full English text of every guide, comparison, and English build log post in one file: <https://tryoutlayr.com/llms-full.txt>
 
 Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr.com), a payments company.
 
