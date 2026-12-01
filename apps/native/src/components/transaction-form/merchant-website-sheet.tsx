@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Pressable, View } from "react-native";
 
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { websiteDomain } from "@/domain/merchant-website";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
 import { useTranslation } from "@/i18n/context";
@@ -39,6 +40,7 @@ export function MerchantWebsiteSheet({ merchant, onUse, ref }: MerchantWebsiteSh
     const ticket = useRef(0);
     const timers = useTimers();
     const preview = useRef<string | null>(null);
+    const sheetBottom = useSheetBottomPadding(24);
 
     const release = () => {
         if (preview.current !== null) {
@@ -109,7 +111,7 @@ export function MerchantWebsiteSheet({ merchant, onUse, ref }: MerchantWebsiteSh
             onDismiss={reset}
             ref={ref}
         >
-            <BottomSheetView style={{ paddingBottom: 24 }}>
+            <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     <View className="flex-row items-center justify-between px-5 pt-2 pb-3">
                         <Pressable accessibilityRole="button" hitSlop={8} onPress={() => ref.current?.dismiss()}>

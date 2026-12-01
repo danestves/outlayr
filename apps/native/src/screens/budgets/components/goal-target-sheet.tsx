@@ -14,6 +14,7 @@ import { revealEntering } from "@/components/sentence/sentence-motion";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { payoffPace } from "@/data/payoff-plans";
 import { useNow } from "@/data/use-now";
 import { formatSentenceDate, formatTargetMonth } from "@/domain/dates";
@@ -70,6 +71,7 @@ const STATED = "font-sans-medium text-[19px] leading-[28px] tracking-tight text-
 export function GoalTargetSheet({ target, onCommit, onRemove, ref }: GoalTargetSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -81,7 +83,7 @@ export function GoalTargetSheet({ target, onCommit, onRemove, ref }: GoalTargetS
         >
             {/* Sized to its content: a root that doesn't flex (chrome contract 1b). */}
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28, paddingTop: 14 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom, paddingTop: 14 }}>
                     {target ? (
                         <GoalTargetBody
                             // A dismissed draft must not be what the next presentation opens on.

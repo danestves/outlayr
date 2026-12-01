@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import Animated, {
     Easing,
     useAnimatedReaction,
@@ -17,6 +17,10 @@ import { Text } from "./text";
 
 const EASE = Easing.bezier(0.19, 1, 0.22, 1);
 const FADE_MS = 200;
+
+// On short Android phones the three-button bar leaves no room for the keypad,
+// so the step's spacing tightens.
+const SHORT_SCREEN_HEIGHT = 700;
 
 const RING_SIZES = [220, 340, 480, 640] as const;
 const RING_OPACITY = [1, 0.72, 0.48, 0.28] as const;
@@ -120,15 +124,16 @@ function StageObject({ children, cover }: { children: ReactNode; cover: boolean 
     return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-const FRAME = "bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 pb-safe-offset-5 px-6";
+const FRAME = "bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 px-6";
 
-function Frame({ children, scrolls }: { children: ReactNode; scrolls: boolean }) {
+function Frame({ children, compact, scrolls }: { children: ReactNode; compact: boolean; scrolls: boolean }) {
+    const frame = `${FRAME} ${compact ? "pb-safe-offset-3" : "pb-safe-offset-5"}`;
     return scrolls ? (
-        <ScrollView className="bg-fr-ground flex-1" contentContainerClassName={`${FRAME} grow`}>
+        <ScrollView className="bg-fr-ground flex-1" contentContainerClassName={`${frame} grow`}>
             {children}
         </ScrollView>
     ) : (
-        <View className={`${FRAME} flex-1`}>{children}</View>
+        <View className={`${frame} flex-1`}>{children}</View>
     );
 }
 
@@ -149,7 +154,8 @@ interface FirstRunProps {
     centered?: boolean;
     children?: ReactNode;
     cover?: boolean;
-    /** Rendered in reserved space, so an appearing error never shifts the buttons under the thumb. */
+    /** Rendered in reserved space, so an appearing error never shifts the buttons under the thumb. Short Android
+     * phones skip the reserve. */
     error?: string | null;
     eyebrow?: string;
     footerHidden?: boolean;
@@ -221,11 +227,13 @@ export function FirstRun({
     const textStyle = useRise(object !== undefined, timing.text);
     const dockStyle = useRise(object !== undefined, timing.dock, 0);
     const largeText = useAccessibilityTextSize();
+    const { height } = useWindowDimensions();
+    const compact = Platform.OS === "android" && height < SHORT_SCREEN_HEIGHT;
 
     return (
         // One top offset for every screen: the steps carry a transparent OS header (44pt, 64dp on Android), and the
         // cover and the gate match it so the stage does not jump between them.
-        <Frame scrolls={largeText}>
+        <Frame compact={compact} scrolls={largeText}>
             {progress === undefined ? null : <ProgressBar value={progress} />}
             {object === undefined ? (
                 <>
@@ -264,7 +272,7 @@ export function FirstRun({
             )}
 
             {action ? (
-                <Animated.View className="pt-5" style={object === undefined ? null : dockStyle}>
+                <Animated.View className={compact ? "pt-3" : "pt-5"} style={object === undefined ? null : dockStyle}>
                     <Pressable
                         accessibilityRole="button"
                         className="bg-fr-ink items-center rounded-full px-7 py-3.5 active:opacity-80 disabled:opacity-50"
@@ -284,7 +292,9 @@ export function FirstRun({
             >
                 {skip ? (
                     <Pressable accessibilityRole="button" onPress={skip.onPress}>
-                        <Text className="font-sans-medium text-fr-muted text-subtitle pt-3 text-center">
+                        <Text
+                            className={`font-sans-medium text-fr-muted text-subtitle ${compact ? "pt-2" : "pt-3"} text-center`}
+                        >
                             {skip.label}
                         </Text>
                     </Pressable>
@@ -293,8 +303,9 @@ export function FirstRun({
                 {footnote ? <Text className="text-footnote text-fr-muted pt-3 text-center">{footnote}</Text> : null}
             </View>
 
-            {error === undefined ? null : (
-                <View className="min-h-9 justify-start pt-2">
+            {/* Short Android phones can't spare the reserve, so there the error takes room only when it shows. */}
+            {error === undefined || (compact && !error) ? null : (
+                <View className={`justify-start ${compact ? "pt-1" : "min-h-9 pt-2"}`}>
                     {error ? (
                         <Text
                             accessibilityLiveRegion="polite"

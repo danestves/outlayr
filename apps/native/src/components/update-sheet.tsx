@@ -7,7 +7,7 @@ import { BottomSheet } from "panelui-native/components/bottom-sheet";
 import { Button } from "panelui-native/components/button";
 import { cn } from "panelui-native/utils/cn";
 import { useRef, useState } from "react";
-import { AppState, View } from "react-native";
+import { AppState, Platform, useWindowDimensions, View } from "react-native";
 import type { AppStateStatus } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -31,6 +31,10 @@ const CHECKS_UPDATES = isEnabled && !__DEV__;
 
 const NOOP = () => undefined;
 
+const NOTES_MAX_SCREEN_SHARE = 0.5;
+
+type UpdateState = "idle" | "busy" | "failed";
+
 const dismissedUpdateAtom = Atom.make<string | null>(null).pipe(
     Atom.keepAlive,
     Atom.withLabel("update-sheet:dismissed")
@@ -51,18 +55,14 @@ function updateFailure(cause: Cause.Cause<AppUpdateError>) {
 // Waits for the tabs with no cover up: UIKit drops a sheet asked for over a modal route, and one over the lock screen
 // blocks Unlock.
 export function UpdateSheet() {
-    const t = useTranslation();
     const { language } = useLanguage();
-    const colors = useColors();
-    const sheetInsets = useSheetInsets();
     const { availableUpdate, downloadedUpdate } = useUpdates();
     const update = describeUpdate(availableUpdate, language);
     const onTabs = useSegments()[0] === "(tabs)";
     const lockOpen = useAppLockOpen();
     const covered = useAuthCovered();
     const [dismissedId, setDismissedId] = useAtom(dismissedUpdateAtom);
-    const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
-    const busy = state === "busy";
+    const [state, setState] = useState<UpdateState>("idle");
 
     const applyUpdate = useAtomAction(applyUpdateCommand, {
         onFailure: (cause) => {
@@ -114,13 +114,47 @@ export function UpdateSheet() {
 
     const open = update !== null && update.id !== dismissedId && onTabs && lockOpen && !covered;
 
+    return <UpdateSheetView onApply={apply} onDismiss={dismiss} open={open} state={state} update={shown} />;
+}
+
+export function UpdateSheetView({
+    update,
+    state,
+    open,
+    onApply,
+    onDismiss,
+}: {
+    readonly update: { at: Date; notes: string[] };
+    readonly state: UpdateState;
+    readonly open: boolean;
+    readonly onApply: () => void;
+    readonly onDismiss: () => void;
+}) {
+    const t = useTranslation();
+    const { language } = useLanguage();
+    const colors = useColors();
+    const sheetInsets = useSheetInsets();
+    const { height: screenHeight } = useWindowDimensions();
+    const busy = state === "busy";
+    const notes = update.notes.map((note, index) => (
+        <Text
+            className={cn(
+                "border-border text-body text-foreground border-t py-2.5 leading-snug",
+                index === update.notes.length - 1 && "border-b"
+            )}
+            key={note}
+        >
+            {note}
+        </Text>
+    ));
+
     return (
         <BottomSheet
             native
             nativeBackground={colors.background}
             onOpenChange={(next) => {
                 if (!next) {
-                    dismiss();
+                    onDismiss();
                 }
             }}
             open={open}
@@ -133,24 +167,19 @@ export function UpdateSheet() {
                         </Text>
                         <MonoLabel>
                             {t("update.meta", {
-                                date: formatChargeDate(shown.at, undefined, language),
+                                date: formatChargeDate(update.at, undefined, language),
                                 version: APP_VERSION,
                             })}
                         </MonoLabel>
                     </View>
-                    <View className="pb-5">
-                        {shown.notes.map((note, index) => (
-                            <Text
-                                className={cn(
-                                    "border-border text-body text-foreground border-t py-2.5 leading-snug",
-                                    index === shown.notes.length - 1 && "border-b"
-                                )}
-                                key={note}
-                            >
-                                {note}
-                            </Text>
-                        ))}
-                    </View>
+                    {/* Only Android caps the native sheet, so only there do long notes scroll above the buttons. */}
+                    {Platform.OS === "android" ? (
+                        <BottomSheet.Body className="mb-5" style={{ maxHeight: screenHeight * NOTES_MAX_SCREEN_SHARE }}>
+                            {notes}
+                        </BottomSheet.Body>
+                    ) : (
+                        <View className="pb-5">{notes}</View>
+                    )}
                     {state === "failed" ? (
                         <Text className="text-danger text-subtitle pb-3">{t("update.failed")}</Text>
                     ) : null}
@@ -158,14 +187,14 @@ export function UpdateSheet() {
                         className="rounded-full"
                         disabled={busy}
                         fullWidth
-                        onPress={apply}
+                        onPress={onApply}
                         size="md"
                         variant="primary"
                     >
                         {t(busy ? "update.updating" : "update.now")}
                     </Button>
                     {busy ? null : (
-                        <Button className="mt-2.5 rounded-full" fullWidth onPress={dismiss} size="md" variant="ghost">
+                        <Button className="mt-2.5 rounded-full" fullWidth onPress={onDismiss} size="md" variant="ghost">
                             {t("update.later")}
                         </Button>
                     )}

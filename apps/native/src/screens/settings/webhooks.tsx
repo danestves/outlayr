@@ -17,6 +17,7 @@ import { RowShell } from "@/components/list/row-shell";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { ROUNDED, Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useSyncStatus } from "@/data/use-sync-status";
 import { useLongWait } from "@/hooks/use-long-wait";
@@ -581,6 +582,7 @@ function AddEndpointSheet({
     const colors = useColors();
     const sheetSurface = useSheetSurface();
     const slow = useLongWait(busy);
+    const sheetBottom = useSheetBottomPadding(24);
 
     return (
         <BottomSheetModal
@@ -592,7 +594,7 @@ function AddEndpointSheet({
             onDismiss={onDismiss}
             ref={ref}
         >
-            <BottomSheetView style={{ paddingBottom: 24 }}>
+            <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     <View className="gap-3 px-5 pt-2">
                         <Text
@@ -661,6 +663,7 @@ function SecretSheet({
     const t = useTranslation();
     const sheetSurface = useSheetSurface();
     const [copied, setCopied] = useState(false);
+    const sheetBottom = useSheetBottomPadding(24);
 
     return (
         <BottomSheetModal
@@ -673,7 +676,7 @@ function SecretSheet({
             }}
             ref={ref}
         >
-            <BottomSheetView style={{ paddingBottom: 24 }}>
+            <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     <View className="gap-4 px-5 pt-2">
                         <Text

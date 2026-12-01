@@ -21,6 +21,7 @@ import { StepCta } from "@/components/import-sheet/step-cta";
 import { SettingsSection } from "@/components/list/list-row";
 import { MonoLabel } from "@/components/mono-label";
 import { Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import type { ImportFlowEvent } from "@/domain/import-flow";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useProLocked } from "@/hooks/use-pro-locked";
@@ -205,17 +206,19 @@ export function NotionSheet({ connection, onImport, onRefresh, onUpload, ref }: 
 }
 
 function SheetBody({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+    const footerBottom = useSheetBottomPadding(FOOTER_GAP);
+    const scrollBottom = useSheetBottomPadding(FOOTER_GAP * 3);
     return (
         <>
             <BottomSheetScrollView
                 contentContainerClassName="px-5"
-                contentContainerStyle={{ paddingBottom: FOOTER_GAP * 3 }}
+                contentContainerStyle={{ paddingBottom: footer ? FOOTER_GAP * 3 : scrollBottom }}
                 style={{ flexShrink: 1 }}
             >
                 {children}
             </BottomSheetScrollView>
             {footer ? (
-                <View className="gap-3 px-5 pt-3" style={{ paddingBottom: FOOTER_GAP }}>
+                <View className="gap-3 px-5 pt-3" style={{ paddingBottom: footerBottom }}>
                     {footer}
                 </View>
             ) : null}

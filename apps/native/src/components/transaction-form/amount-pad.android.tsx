@@ -17,6 +17,7 @@ const PRESSED_ALPHA = 0.1;
 export const TransactionFormAmountPad: typeof TransactionFormAmountPadBase = ({
     backLabel,
     code,
+    fill = false,
     footer,
     forward,
     label,
@@ -52,6 +53,7 @@ export const TransactionFormAmountPad: typeof TransactionFormAmountPadBase = ({
         <AmountNumpad
             code={code}
             displayLabel={label}
+            fill={fill}
             minorUnits={minorUnits}
             mode={mode}
             onChange={onChange}
@@ -61,8 +63,8 @@ export const TransactionFormAmountPad: typeof TransactionFormAmountPadBase = ({
     );
     const shared =
         showDisplay || (onCodePress && !largeText)
-            ? { footer, forward, right: currency, stepKey }
-            : { footer, forward, right: currency, stepKey, title: label };
+            ? { footer, forward, grow: fill, right: currency, stepKey }
+            : { footer, forward, grow: fill, right: currency, stepKey, title: label };
 
     return onBack && backLabel ? (
         <TransactionStage {...shared} backLabel={backLabel} onBack={onBack}>

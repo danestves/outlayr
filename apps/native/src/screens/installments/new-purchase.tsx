@@ -5,7 +5,7 @@ import { startingDraft } from "@outlayr/money/installment-terms";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRef, useState } from "react";
-import { ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
 
 import { TransactionFormAmountPad } from "@/components/transaction-form/amount-pad";
 import { useDatabase } from "@/contexts/local-data-context";
@@ -228,15 +228,17 @@ export function NewInstallmentPurchase({
         return (
             <>
                 <PurchaseToolbar contentHeight={contentHeight} onBack={back} title={t("installments.new.total")} />
+                {/* The Android card pads the navigation bar itself, so the scroll view must not. */}
                 <ScrollView
                     className="bg-background flex-1"
-                    contentContainerClassName="px-5 pb-safe-offset-10"
+                    contentContainerClassName={Platform.OS === "android" ? "grow px-5" : "px-5 pb-safe-offset-10"}
                     contentInsetAdjustmentBehavior="automatic"
                     keyboardShouldPersistTaps="handled"
                     onContentSizeChange={(_, height) => setContentHeight(height)}
                 >
                     <TransactionFormAmountPad
                         code={account.currency}
+                        fill={Platform.OS === "android"}
                         footer={{ label: t("common.next"), onPress: next, tone: total > 0 ? "primary" : "muted" }}
                         forward={forward}
                         label={t("transaction.field.amount")}

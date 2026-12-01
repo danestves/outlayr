@@ -8,6 +8,7 @@ import { View } from "react-native";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { CardPaymentSuggestionView } from "@/domain/card-payments";
 import { formatSentenceDate } from "@/domain/dates";
@@ -40,6 +41,7 @@ export function CardPaymentSheet({
 }: CardPaymentSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -50,7 +52,7 @@ export function CardPaymentSheet({
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                     {suggestion === null ? null : (
                         <CardPaymentBody
                             busy={busy}

@@ -88,6 +88,7 @@ export const TransactionStage: typeof TransactionStageBase = ({
     children,
     footer,
     forward = true,
+    grow = false,
     onBack,
     right,
     rightAction,
@@ -150,7 +151,8 @@ export const TransactionStage: typeof TransactionStageBase = ({
             <View
                 className={cn(
                     bare ? "pt-2" : "pt-[15px]",
-                    inline ? null : cn("px-4", bare ? null : "bg-m3-surface-container rounded-t-[28px]")
+                    inline ? null : cn("px-4", bare ? null : "bg-m3-surface-container rounded-t-[28px]"),
+                    grow && "grow"
                 )}
                 style={inline ? undefined : bottomPad}
             >
@@ -180,7 +182,7 @@ export const TransactionStage: typeof TransactionStageBase = ({
                 </View>
 
                 <Animated.View
-                    className={bare ? undefined : "pt-3"}
+                    className={cn(bare ? undefined : "pt-3", grow && "grow")}
                     entering={stageBodyEntering(forward)}
                     key={stepKey}
                     testID="stage-body"

@@ -4,6 +4,7 @@ import type { Ref } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useLocalData } from "@/contexts/local-data-context";
 import { useFavouriteCurrencies } from "@/data/favourite-currencies";
 import { useToggleFavouriteCurrency } from "@/hooks/use-toggle-favourite-currency";
@@ -43,6 +44,7 @@ export function CurrencyPickerSheet({ selected, onSelect, ref }: CurrencyPickerS
         SEARCH_HEIGHT;
     const [query, setQuery] = useState("");
     const t = useTranslation();
+    const sheetBottom = useSheetBottomPadding(32);
     // Nullable `db`, not `useDatabase()`: some hosts' callers sit above the splash gate, where that throws.
     const { db } = useLocalData();
     const favourites = useFavouriteCurrencies(db);
@@ -89,7 +91,7 @@ export function CurrencyPickerSheet({ selected, onSelect, ref }: CurrencyPickerS
                     </View>
 
                     <CurrencyPickerList
-                        contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 20 }}
+                        contentContainerStyle={{ paddingBottom: sheetBottom, paddingHorizontal: 20 }}
                         favourites={favourites}
                         onSelect={onSelect}
                         onToggleFavourite={db === null ? null : onToggleFavourite}

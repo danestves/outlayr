@@ -8,6 +8,7 @@ import { AmountEntrySheet } from "@/components/amount-entry-sheet";
 import { InlineFailure } from "@/components/form/inline-failure";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { SheetTitleBar } from "@/components/sheet-title-bar";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDatabase } from "@/contexts/local-data-context";
 import type { Account, AccountInput } from "@/data/accounts-core";
 import { CARD_DAYS } from "@/domain/card-details";
@@ -33,6 +34,7 @@ interface CardDetailsSheetProps {
 export function CardDetailsSheet({ account, onClose, ref }: CardDetailsSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -43,7 +45,7 @@ export function CardDetailsSheet({ account, onClose, ref }: CardDetailsSheetProp
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                     {/* A dismissed draft must not be what the next presentation opens on. */}
                     <CardDetailsBody account={account} key={presentation} onClose={onClose} />
                 </BottomSheetView>

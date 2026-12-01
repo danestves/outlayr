@@ -178,7 +178,7 @@ export function AiConsentPromptSheet({ onAnswer, open }: { onAnswer: (allowed: b
                     <BottomSheet.Body style={{ maxHeight: screenHeight * INTRO_MAX_SCREEN_SHARE }}>
                         <AiConsentIntro />
                     </BottomSheet.Body>
-                    <View className="android:pb-safe pt-5">
+                    <View className="pt-5">
                         <AiConsentActions onAnswer={onAnswer} />
                     </View>
                 </BottomSheet.Content>

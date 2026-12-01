@@ -6,10 +6,11 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import { InputGroup } from "panelui-native/components/input-group";
 import { useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useCategoriesByNamespace } from "@/data/categories";
 import type { Category } from "@/data/categories-core";
 import { useRecentCategoryIds } from "@/data/category-recents";
@@ -28,6 +29,9 @@ import {
     RecentChip,
 } from "./category-picker-chrome";
 import { Text } from "./text";
+
+// Android lays the list out at the tallest detent, so a lower one leaves its last rows off screen.
+const SNAP_POINTS = Platform.OS === "android" ? ["92%"] : ["65%", "92%"];
 
 const EASE = Easing.inOut(Easing.ease);
 const CARD_LAYOUT = LinearTransition.duration(300).easing(EASE);
@@ -68,6 +72,7 @@ export function CategoryPickerSheet({
     const sheetRef = useRef<BottomSheetModal>(null);
     const [query, setQuery] = useState("");
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+    const sheetBottom = useSheetBottomPadding(0);
 
     const setRefs = useMergedRef(sheetRef, ref);
 
@@ -180,7 +185,7 @@ export function CategoryPickerSheet({
             handleComponent={CATEGORY_PICKER_HANDLE}
             onDismiss={handleDismiss}
             ref={setRefs}
-            snapPoints={["65%", "92%"]}
+            snapPoints={SNAP_POINTS}
         >
             <SheetGestureRoot fill>
                 <CategoryPickerHeader onClose={dismiss} title={t("categories.kind.category")} />
@@ -219,6 +224,7 @@ export function CategoryPickerSheet({
 
                 <BottomSheetScrollView
                     contentContainerClassName="px-5"
+                    contentContainerStyle={{ paddingBottom: sheetBottom }}
                     keyboardDismissMode="on-drag"
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}

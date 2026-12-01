@@ -14,6 +14,7 @@ import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { SheetTitleBar } from "@/components/sheet-title-bar";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDatabase } from "@/contexts/local-data-context";
 import type { Account } from "@/data/accounts-core";
 import { formatSignedAmount } from "@/domain/account-display";
@@ -41,6 +42,7 @@ const SHEET_HEIGHT_SHARE = 0.9;
 export function CheckBalanceSheet({ account, balance, onClose, ref }: CheckBalanceSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -51,7 +53,7 @@ export function CheckBalanceSheet({ account, balance, onClose, ref }: CheckBalan
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                     {/* A dismissed draft must not be what the next presentation opens on. */}
                     <CheckBody account={account} balance={balance} key={presentation} onClose={onClose} />
                 </BottomSheetView>

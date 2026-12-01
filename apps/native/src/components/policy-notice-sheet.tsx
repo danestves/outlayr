@@ -44,11 +44,6 @@ const LIST_MAX_SCREEN_SHARE = 0.5;
 const pendingKey = (notices: readonly PolicyNotice[]) => notices.map(noticeKey).join(",");
 
 export function PolicyNoticeSheet() {
-    const t = useTranslation();
-    const { language } = useLanguage();
-    const colors = useColors();
-    const { height: screenHeight } = useWindowDimensions();
-    const sheetInsets = useSheetInsets();
     const db = useDatabase();
     const onTabs = useSegments()[0] === "(tabs)";
     const lockOpen = useAppLockOpen();
@@ -80,11 +75,33 @@ export function PolicyNoticeSheet() {
             setSeen({ db, key: `${document}NoticeSeen`, value: effectiveAtMs });
         }
     };
-    const single = shown.length === 1;
-    const documentName = (document: PolicyNotice["document"]) =>
-        t(document === "privacy" ? "policyNotice.privacyName" : "policyNotice.termsName");
     // UIKit drops a sheet asked for over another, and that close would count as Got it for a notice nobody saw.
     const open = pending.length > 0 && onTabs && lockOpen && !covered && !consentDue && !updateDue;
+
+    return <PolicyNoticeSheetView notices={shown} onAcknowledge={acknowledge} open={open} />;
+}
+
+export function PolicyNoticeSheetView({
+    notices,
+    onAcknowledge,
+    open,
+}: {
+    readonly notices: readonly PolicyNotice[];
+    readonly onAcknowledge: () => void;
+    readonly open: boolean;
+}) {
+    const t = useTranslation();
+    const { language } = useLanguage();
+    const colors = useColors();
+    const { height: screenHeight } = useWindowDimensions();
+    const sheetInsets = useSheetInsets();
+    const [only] = notices;
+    if (!only) {
+        return null;
+    }
+    const single = notices.length === 1;
+    const documentName = (document: PolicyNotice["document"]) =>
+        t(document === "privacy" ? "policyNotice.privacyName" : "policyNotice.termsName");
 
     return (
         <BottomSheet
@@ -92,7 +109,7 @@ export function PolicyNoticeSheet() {
             nativeBackground={colors.background}
             onOpenChange={(next) => {
                 if (!next && open) {
-                    acknowledge();
+                    onAcknowledge();
                 }
             }}
             open={open}
@@ -109,7 +126,7 @@ export function PolicyNoticeSheet() {
                             {t("policyNotice.meta", {
                                 date: formatTargetDate(
                                     new Date(
-                                        `${utcDateString(Math.max(...shown.map((notice) => notice.effectiveAtMs)))}T12:00:00`
+                                        `${utcDateString(Math.max(...notices.map((notice) => notice.effectiveAtMs)))}T12:00:00`
                                     ),
                                     language
                                 ),
@@ -117,7 +134,7 @@ export function PolicyNoticeSheet() {
                         </MonoLabel>
                     </View>
                     <BottomSheet.Body style={{ maxHeight: screenHeight * LIST_MAX_SCREEN_SHARE }}>
-                        {shown.map(({ changes: byLanguage, document }, section) => {
+                        {notices.map(({ changes: byLanguage, document }, section) => {
                             const changes = byLanguage[noticeLanguage(language)];
                             return (
                                 <View className={cn(section > 0 && "pt-4")} key={document}>
@@ -148,7 +165,7 @@ export function PolicyNoticeSheet() {
                     </BottomSheet.Body>
                     <Text className="text-footnote text-muted pt-3 pb-5 leading-snug">{t("policyNotice.accept")}</Text>
                     <View className="flex-row gap-2.5">
-                        {shown.map(({ document }) => (
+                        {notices.map(({ document }) => (
                             <Button
                                 className="flex-1 rounded-full"
                                 key={document}
@@ -160,13 +177,7 @@ export function PolicyNoticeSheet() {
                             </Button>
                         ))}
                     </View>
-                    <Button
-                        className="android:mb-safe mt-2.5 rounded-full"
-                        fullWidth
-                        onPress={acknowledge}
-                        size="md"
-                        variant="ghost"
-                    >
+                    <Button className="mt-2.5 rounded-full" fullWidth onPress={onAcknowledge} size="md" variant="ghost">
                         {t("policyNotice.ok")}
                     </Button>
                 </BottomSheet.Content>

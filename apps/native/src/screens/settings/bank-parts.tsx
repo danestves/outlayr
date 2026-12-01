@@ -12,6 +12,7 @@ import { CategoryIconTile } from "@/components/category-icon-tile";
 import { PickerRow } from "@/components/list/list-row";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useBankAccounts } from "@/data/accounts";
 import type { Database } from "@/db/client";
@@ -229,8 +230,9 @@ export function useBankLink(
 }
 
 function SheetBody({ children }: { children: ReactNode }) {
+    const sheetBottom = useSheetBottomPadding(24);
     return (
-        <BottomSheetView style={{ paddingBottom: 24 }}>
+        <BottomSheetView style={{ paddingBottom: sheetBottom }}>
             <SheetGestureRoot style={FIT_CONTENT}>
                 <View className="gap-3 px-5 pt-2">{children}</View>
             </SheetGestureRoot>

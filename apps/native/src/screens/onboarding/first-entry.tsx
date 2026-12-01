@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
 
 import { AmountNumpad } from "@/components/amount-numpad";
 import { CategoryIcon } from "@/components/category-icon";
@@ -62,7 +62,12 @@ export function OnboardingFirstEntry() {
             skip={{ label: t("onboarding.firstEntry.later"), onPress: later }}
             title={t("onboarding.firstEntry.title")}
         >
-            <ScrollView className="shrink grow-0" contentContainerClassName="gap-5">
+            {/* Android's keypad sizes its keys to the room left, so the ScrollView has to fill it. Otherwise a
+                short phone with three-button navigation scrolls the bottom rows out of view. */}
+            <ScrollView
+                className={Platform.OS === "android" ? "flex-1" : "shrink grow-0"}
+                contentContainerClassName={Platform.OS === "android" ? "grow gap-5" : "gap-5"}
+            >
                 <Sentence<"amount" | "category">
                     slots={{
                         amount: (
@@ -105,6 +110,7 @@ export function OnboardingFirstEntry() {
                 ) : (
                     <AmountNumpad
                         code={currency}
+                        fill
                         minorUnits={minorUnitsFor(currency)}
                         onChange={setAmount}
                         showDisplay={false}

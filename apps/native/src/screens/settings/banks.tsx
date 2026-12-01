@@ -24,6 +24,7 @@ import { SEARCH_FIELD } from "@/components/search-field-style";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useNow } from "@/data/use-now";
@@ -693,6 +694,7 @@ function BankAccountSheet({
     const nowMs = useNow();
     const [unlinking, setUnlinking] = useState(false);
     const slow = useLongWait(unlinking);
+    const sheetBottom = useSheetBottomPadding(24);
     const unlink = useAtomAction(
         unlinkBankCommand,
         {
@@ -748,7 +750,7 @@ function BankAccountSheet({
             onDismiss={onDismiss}
             ref={ref}
         >
-            <BottomSheetView style={{ paddingBottom: 24 }}>
+            <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     {account === null ? null : (
                         <View className="gap-3 px-5 pt-2">
