@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 import { expect, it } from "vite-plus/test";
 
-const POSTS = join(dirname(fileURLToPath(import.meta.url)), "../../content/posts");
+const POSTS = join(import.meta.dirname, "../../content/posts");
 const ANSWER = /^ {6}answer: "(.*)"$/gm;
 const WORD = /\s+/u;
 
@@ -22,7 +21,7 @@ function words(text: string): string[] {
 
 it("keeps the student budget post's keyword, US-price note, and FAQ answers", () => {
     for (const [locale, keyword] of Object.entries(KEYWORD)) {
-        const markdown = readFileSync(join(POSTS, locale, "student-budget-app.mdx"), "utf8");
+        const markdown = readFileSync(join(POSTS, locale, "student-budget-app.mdx"), "utf-8");
         const title = /^title: (.+)$/m.exec(markdown)?.[1] ?? "";
         const body = markdown.replace(/^---[\s\S]*?---\n/u, "");
         const opening = words(body).slice(0, 100).join(" ").toLocaleLowerCase(locale);
@@ -50,7 +49,7 @@ const ENGLISH_FAQ = [
 ] as const;
 
 it("keeps the approved English FAQ wording", () => {
-    const markdown = readFileSync(join(POSTS, "en", "student-budget-app.mdx"), "utf8");
+    const markdown = readFileSync(join(POSTS, "en", "student-budget-app.mdx"), "utf-8");
     const answers = [...markdown.matchAll(ANSWER)].map((match) => match[1] ?? "");
     expect(answers).toEqual([...ENGLISH_FAQ]);
 });
