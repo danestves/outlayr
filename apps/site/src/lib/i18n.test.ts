@@ -31,6 +31,7 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
         story.content.pricing,
     ],
     "/about": [...SHELL, about.content],
+    "/blog": [...SHELL, blog.content.lead, blog.content.meta, blog.content.minutes, blog.content.title],
     "/blog/student-budget-app": [...SHELL, blog.content.minutes, blog.content.questions],
     "/brand": [...SHELL, brand.content],
     "/guides": [...SHELL, answers.content.hubs.guides],
