@@ -18,6 +18,7 @@ import { SheetDragRegion } from "@/components/sheet-drag-region";
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useYearPlan } from "@/data/budget-plans";
 import type { PlanCategoryMeta } from "@/data/budget-plans";
 import type { Database } from "@/db/client";
@@ -56,6 +57,7 @@ interface TrimSheetProps {
 export function TrimSheet({ db, nowMs, onCommit, ref, target }: TrimSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
     return (
         <BottomSheetModal
             backgroundStyle={{ backgroundColor: sheetSurface }}
@@ -65,7 +67,7 @@ export function TrimSheet({ db, nowMs, onCommit, ref, target }: TrimSheetProps) 
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28, paddingTop: 14 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom, paddingTop: 14 }}>
                     {target ? (
                         <TrimBody
                             db={db}

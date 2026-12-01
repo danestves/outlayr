@@ -11,6 +11,7 @@ import { useRef, useState } from "react";
 import type { Ref } from "react";
 import { Pressable, View } from "react-native";
 
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useCategoriesByNamespace } from "@/data/categories";
 import type { Category } from "@/data/categories-core";
 import type { Database } from "@/db/client";
@@ -50,6 +51,7 @@ export function SplitSheet({ db, income, total, code, minorUnits, allocations, o
     const categories = useCategoriesByNamespace(db, income);
     const [editing, setEditing] = useState<number | null>(null);
     const [amountText, setAmountText] = useState("");
+    const sheetBottom = useSheetBottomPadding(0);
 
     const setRefs = useMergedRef(sheetRef, ref);
 
@@ -119,7 +121,7 @@ export function SplitSheet({ db, income, total, code, minorUnits, allocations, o
                     </View>
                 </View>
 
-                <BottomSheetScrollView>
+                <BottomSheetScrollView contentContainerStyle={{ paddingBottom: sheetBottom }}>
                     {allocations.map((part, index) => {
                         const category = part.categoryId == null ? null : byId.get(part.categoryId);
                         return (

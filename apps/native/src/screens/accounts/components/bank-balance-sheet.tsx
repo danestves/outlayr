@@ -9,6 +9,7 @@ import { View } from "react-native";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { Text } from "@/components/text";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { BANK_LINK_ROUTE } from "@/domain/linked-banks";
 import type { LinkedBankAccount } from "@/domain/linked-banks";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
@@ -23,6 +24,7 @@ interface BankBalanceSheetProps {
 export function BankBalanceSheet({ account, onClose, ref }: BankBalanceSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -33,7 +35,7 @@ export function BankBalanceSheet({ account, onClose, ref }: BankBalanceSheetProp
             ref={ref}
         >
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom }}>
                     {account === null ? null : <BalanceBody account={account} key={presentation} onClose={onClose} />}
                 </BottomSheetView>
             </SheetGestureRoot>

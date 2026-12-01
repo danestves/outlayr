@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Ref } from "react";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
 
 import { BudgetLimitBody } from "./budget-limit-body";
@@ -30,6 +31,7 @@ export function BudgetLimitSheet({
 }: BudgetLimitSheetProps) {
     const sheetSurface = useSheetSurface();
     const [presentation, setPresentation] = useState(0);
+    const sheetBottom = useSheetBottomPadding(28);
 
     return (
         <BottomSheetModal
@@ -41,7 +43,7 @@ export function BudgetLimitSheet({
         >
             {/* Sized to its content: a root that doesn't flex (chrome contract 1b). */}
             <SheetGestureRoot style={{}}>
-                <BottomSheetView style={{ paddingBottom: 28, paddingTop: 14 }}>
+                <BottomSheetView style={{ paddingBottom: sheetBottom, paddingTop: 14 }}>
                     {target ? (
                         <BudgetLimitBody
                             calendar={calendar}

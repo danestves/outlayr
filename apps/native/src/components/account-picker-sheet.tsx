@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
 import { cn } from "@/components/tw";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useBankAccounts } from "@/data/accounts";
 import type { Account } from "@/data/accounts-core";
 import { useMeta } from "@/data/app-meta";
@@ -55,6 +56,7 @@ export function AccountPickerSheet({
     const bankAccounts = useBankAccounts(db);
     const accounts = pickerOrder(only ?? bankAccounts, useMeta(db, "accountsByHand"));
     const sheetRef = useRef<BottomSheetModal>(null);
+    const sheetBottom = useSheetBottomPadding(40);
 
     const setRefs = useMergedRef(sheetRef, ref);
 
@@ -106,7 +108,7 @@ export function AccountPickerSheet({
                     </View>
                 ) : (
                     <BottomSheetScrollView
-                        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+                        contentContainerStyle={{ padding: 16, paddingBottom: sheetBottom }}
                         showsVerticalScrollIndicator={false}
                         style={{ flex: 1 }}
                     >

@@ -10,6 +10,7 @@ import { Pressable, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 
 import { SheetGestureRoot } from "@/components/sheet-gesture-root";
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import { useCategoriesByNamespace } from "@/data/categories";
 import type { Category } from "@/data/categories-core";
 import { useRecentCategoryIds } from "@/data/category-recents";
@@ -68,6 +69,7 @@ export function CategoryPickerSheet({
     const sheetRef = useRef<BottomSheetModal>(null);
     const [query, setQuery] = useState("");
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+    const sheetBottom = useSheetBottomPadding(0);
 
     const setRefs = useMergedRef(sheetRef, ref);
 
@@ -219,6 +221,7 @@ export function CategoryPickerSheet({
 
                 <BottomSheetScrollView
                     contentContainerClassName="px-5"
+                    contentContainerStyle={{ paddingBottom: sheetBottom }}
                     keyboardDismissMode="on-drag"
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}

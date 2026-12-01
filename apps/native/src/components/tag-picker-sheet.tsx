@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import type { Ref } from "react";
 import { Platform, Pressable, View } from "react-native";
 
+import { useSheetBottomPadding } from "@/components/use-sheet-insets";
 import type { TagRow, TagsError } from "@/data/tags-core";
 import { findTagByName, isUsableTagName, normalizeTagName } from "@/domain/tags";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
@@ -90,6 +91,7 @@ export function TagPickerSheet({
     const sheetBackground = { backgroundColor: useSheetSurface() };
     const t = useTranslation();
     const [query, setQuery] = useState("");
+    const sheetBottom = useSheetBottomPadding(32);
 
     const trimmed = normalizeTagName(query);
     const needle = trimmed.toLocaleLowerCase();
@@ -164,7 +166,7 @@ export function TagPickerSheet({
                     ))}
 
                     <BottomSheetFlatList
-                        contentContainerStyle={{ paddingBottom: 32, paddingHorizontal: 20 }}
+                        contentContainerStyle={{ paddingBottom: sheetBottom, paddingHorizontal: 20 }}
                         data={results}
                         keyboardDismissMode="on-drag"
                         keyboardShouldPersistTaps="handled"
