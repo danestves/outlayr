@@ -15,6 +15,8 @@ import type { StageFooter } from "./stage/stage";
 interface TransactionFormAmountPadProps {
     backLabel?: string;
     code: string;
+    /** Android only, the card grows to its parent's height and the keys shrink to fit. */
+    fill?: boolean;
     footer?: StageFooter;
     forward?: boolean;
     label: string;

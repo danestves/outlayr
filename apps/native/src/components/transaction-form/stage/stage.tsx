@@ -79,6 +79,8 @@ interface StageContentProps {
     children: ReactNode;
     footer?: StageFooter;
     forward?: boolean;
+    /** Android only, the card fills its parent's height. iOS ignores it. */
+    grow?: boolean;
     right?: ReactNode;
     rightAction?: StageAction;
     stepKey: string;

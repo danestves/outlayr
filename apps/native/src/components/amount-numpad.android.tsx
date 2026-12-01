@@ -63,7 +63,7 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
 
     return (
         // In `fill`, rows and the spacer start from zero and grow to their full size, so a scroll container's
-        // flexGrow can size them to the screen and scrolls only once the 44dp floor no longer fits.
+        // flexGrow can size them to the screen and scrolls only once the 40dp floor no longer fits.
         <View className={fill ? "grow justify-center" : undefined}>
             {showDisplay ? (
                 <>
@@ -86,7 +86,7 @@ export const AmountNumpad: typeof AmountNumpadBase = ({
             ) : null}
             {ROWS.map((row, index) => (
                 <View
-                    className={`flex-row gap-2 ${index > 0 ? "mt-2" : ""} ${fill ? "max-h-14 min-h-11 grow basis-0" : "h-14"}`}
+                    className={`flex-row gap-2 ${index > 0 ? "mt-2" : ""} ${fill ? "max-h-14 min-h-10 grow basis-0" : "h-14"}`}
                     key={row.join(",")}
                 >
                     {row.map((key) => (
