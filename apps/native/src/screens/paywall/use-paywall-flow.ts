@@ -248,6 +248,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         retry,
         select,
         selectTier,
+        periodStart: term.periodStart,
         since: term.since,
         status: term.status,
         store: term.store,

@@ -109,12 +109,12 @@ interface TrialProgress {
     readonly total: number;
 }
 
-function trialProgressOf(since: Date | null, endsOn: Date, now: number): TrialProgress | null {
-    if (since === null) {
+function trialProgressOf(start: Date | null, endsOn: Date, now: number): TrialProgress | null {
+    if (start === null) {
         return null;
     }
-    const total = Math.max(1, Math.round((endsOn.getTime() - since.getTime()) / DAY_MS));
-    const elapsed = Math.floor((now - since.getTime()) / DAY_MS) + 1;
+    const total = Math.max(1, Math.round((endsOn.getTime() - start.getTime()) / DAY_MS));
+    const elapsed = Math.floor((now - start.getTime()) / DAY_MS) + 1;
     return { day: Math.min(Math.max(elapsed, 1), total), total };
 }
 
@@ -250,7 +250,7 @@ export function ProStatusBody({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const { language } = useLanguage();
     const now = useNow();
-    const { held: plan, since, status } = flow;
+    const { held: plan, periodStart, since, status } = flow;
     const storeLabel = storeNameOf(flow.store);
 
     const chargeRow = (active: Exclude<ProStatus, { kind: "lifetime" }>, below?: ReactNode) => {
@@ -279,7 +279,7 @@ export function ProStatusBody({ flow }: { flow: PaywallFlow }) {
                 chargeRow(addon)
             );
     } else if (status !== null) {
-        const progress = status.kind === "trial" ? trialProgressOf(since, status.on, now) : null;
+        const progress = status.kind === "trial" ? trialProgressOf(periodStart, status.on, now) : null;
         nextCharge = chargeRow(
             status,
             progress === null ? null : <TrialBar date={status.on} language={language} progress={progress} />

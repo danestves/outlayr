@@ -37,6 +37,8 @@ interface StateFixture {
     readonly isMirrored: boolean;
     readonly manageUrl: string;
     readonly offer: "addon" | "upgrade" | null;
+    /** Defaults to `since`; a trial after an earlier purchase starts later. */
+    readonly periodStart?: Date;
     readonly since: Date;
     readonly status: ProStatus;
     readonly store: Store;
@@ -78,7 +80,8 @@ const FIXTURES = {
             held: { period: "annual", tier: "pro" },
             isMirrored: true,
             offer: "upgrade",
-            since: daysFrom(now, -3),
+            periodStart: daysFrom(now, -3),
+            since: daysFrom(now, -90),
             status: { kind: "trial", on: daysFrom(now, 4) },
         }),
     cancelled: (now: number) =>
@@ -165,6 +168,7 @@ export function ProStatusFixture({ onLeave, state }: { onLeave: () => void; stat
         retry: noop,
         select: noop,
         selectTier: noop,
+        periodStart: fixture.periodStart ?? fixture.since,
         since: fixture.since,
         status: fixture.status,
         store: fixture.store,

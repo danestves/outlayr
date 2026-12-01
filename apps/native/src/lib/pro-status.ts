@@ -18,6 +18,8 @@ interface ProTermView {
     /** The product behind the Pro entitlement, trial included. */
     readonly productId: string | null;
     readonly plan: HeldPlan | null;
+    /** The latest purchase or renewal, so a trial counts its days from its own start. */
+    readonly periodStart: Date | null;
     /** When this entitlement was first bought, whatever the renewals since. */
     readonly since: Date | null;
     readonly status: ProStatus | null;
@@ -33,6 +35,7 @@ export const UNKNOWN_PRO_TERM: ProTermView = {
     paidProductId: null,
     productId: null,
     plan: null,
+    periodStart: null,
     since: null,
     status: null,
     store: null,
