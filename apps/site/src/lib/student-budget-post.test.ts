@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vite-plus/test";
 
 const POSTS = join(dirname(fileURLToPath(import.meta.url)), "../../content/posts");
-const ANSWER = /^ {4}answer: "(.*)"$/gm;
+const ANSWER = /^ {6}answer: "(.*)"$/gm;
 const WORD = /\s+/u;
 
 const KEYWORD = {
