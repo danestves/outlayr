@@ -21,7 +21,7 @@ import { buyPlanCommand, confirmEntitlementCommand, restorePlanCommand } from "@
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { purchaseNext, restoreNext } from "./purchase-result";
-import { buyableTiers, paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
+import { buyableTiers, entryModeOf, paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
 
 function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Type) {
     return {
@@ -49,7 +49,7 @@ function pickPeriod(pick: Period | null, choices: readonly Plan[], preferred: Pe
     return (choices.find((choice) => choice.period === preferred) ?? choices[0])?.period ?? null;
 }
 
-const DEVICE_STORE = Platform.OS === "ios" ? "APP_STORE" : "PLAY_STORE";
+export const DEVICE_STORE = Platform.OS === "ios" ? "APP_STORE" : "PLAY_STORE";
 
 const subscriptionOf = (productId: string | null) => productId?.split(":")[0] ?? null;
 
@@ -81,13 +81,19 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const loaded = useAtomValue(paywallPlansAtom({ accountId: billingId, attempt }));
     const plans: Plans | null = AsyncResult.isSuccess(loaded) ? loaded.value : null;
     const failed = AsyncResult.isFailure(loaded);
-    const mode = paywallModeOf({
+    const offer = paywallModeOf({
         banking: term.banking,
         held: term.plan,
         isPro,
         plans,
         sameStore: term.store === DEVICE_STORE,
     });
+    // A bank feature opened the paywall, so that owner asked for the offer, not for a status page.
+    const [offerOpen, setOfferOpen] = useState(trigger === "banks");
+    const mode = entryModeOf(offer, isPro, offerOpen);
+    const openOffer = () => {
+        setOfferOpen(true);
+    };
     const tiers = tiersOf(mode, plans);
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<Tier | null>(null);
@@ -99,6 +105,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const plan = choices.find((choice) => choice.period === period) ?? null;
     const [failure, setFailure] = useState<TranslationKey | null>(null);
     const sale = useRef(purchaseProperties(null, trigger));
+    const heldAtRestore = useRef(false);
 
     const retry = () => {
         setAttempt((count) => count + 1);
@@ -162,7 +169,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
             onFailure: () => setFailure("pro.restoreFailedBody"),
             onSettled: () => setBusy(null),
             onSuccess: ({ mirrored, restored }) => {
-                const next = restoreNext(restored, mirrored, mode === "addon" || mode === "upgrade");
+                const next = restoreNext(restored, mirrored, heldAtRestore.current);
                 if (next.failure !== null) {
                     setFailure(next.failure);
                 }
@@ -196,6 +203,8 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     };
 
     const restore = () => {
+        // Restoring a Pro the owner already has proves nothing about Banking, so they stay on the screen.
+        heldAtRestore.current = isPro;
         setBusy("restore");
         setFailure(null);
         restorePlan({ accountId, billingId });
@@ -211,6 +220,9 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     });
 
     return {
+        banking: term.banking,
+        bankingProductId: term.bankingProductId,
+        bankingStatus: term.bankingStatus,
         busy,
         buy,
         canBuy,
@@ -218,22 +230,33 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         confirm,
         empty: saleState === "plans_failed" || saleState === "no_plans",
         failure,
+        /** The plan the owner holds; `plan` is the one picked in the sale. */
+        held: term.plan,
         isMirrored,
         leave,
         manageUrl: term.manageUrl,
         mode,
         noCloud,
+        // paywallModeOf assumes an offer until plans load; the row waits for them,
+        // and after a failed load it opens the sale's own retry.
+        offer: (plans !== null || failed) && (offer === "addon" || offer === "upgrade") ? offer : null,
+        openOffer,
         ownsLeave: options.onLeave !== undefined,
         period,
         plan,
         plans,
+        productId: term.productId,
         restore,
         retry,
         select,
         selectTier,
+        since: term.since,
         status: term.status,
+        store: term.store,
         tier,
         tiers,
         trigger,
     };
 }
+
+export type PaywallFlow = ReturnType<typeof usePaywallFlow>;

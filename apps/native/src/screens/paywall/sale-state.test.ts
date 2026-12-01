@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { NO_PLANS } from "@/domain/pro-plans";
 import type { Plan, Plans } from "@/domain/pro-plans";
 
-import { paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
+import { entryModeOf, paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
 
 // SAFETY: these tests only count plans per tier.
 const PLAN = {} as Plan;
@@ -46,6 +46,23 @@ describe("paywallModeOf", () => {
 
         expect(paywallModeOf({ ...FREE, banking: true, held, isPro: true })).toBe("pro");
         expect(paywallModeOf({ ...FREE, isPro: true })).toBe("pro");
+    });
+});
+
+describe("entryModeOf", () => {
+    it("lands a Pro owner on their plan, not on a sale", () => {
+        expect(entryModeOf("upgrade", true, false)).toBe("pro");
+        expect(entryModeOf("addon", true, false)).toBe("pro");
+    });
+
+    it("shows the offer once it is open, or when a bank feature opened it", () => {
+        expect(entryModeOf("upgrade", true, true)).toBe("upgrade");
+        expect(entryModeOf("addon", true, true)).toBe("addon");
+    });
+
+    it("never changes what a non-Pro visitor sees", () => {
+        expect(entryModeOf("buy", false, false)).toBe("buy");
+        expect(entryModeOf("buy", false, true)).toBe("buy");
     });
 });
 

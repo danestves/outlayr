@@ -87,3 +87,20 @@ export function monthlyCost({ offer, period }: Plan): ProCost {
         monthly: period === "annual" ? roundMoney(price / 12, decimalsFor(currencyCode)) : price,
     };
 }
+
+/**
+ * What the store charges for a product still in the offering. Null once it stops being sold, so a retired
+ * plan shows its date without a price.
+ */
+export function priceOfProduct(plans: Plans | null, productId: string | null): string | null {
+    if (plans === null || productId === null) {
+        return null;
+    }
+    for (const tier of ["pro", "pro_banking", "banking"] as const) {
+        const plan = plans[tier].find((entry) => entry.offer.product.identifier === productId);
+        if (plan !== undefined) {
+            return plan.priceString;
+        }
+    }
+    return null;
+}

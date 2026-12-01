@@ -282,6 +282,24 @@ export const features = {
         says: ["what Pro gives me", "the paywall", "upgrade to Pro"],
         steps: [{ see: "Outlayr Pro" }],
     },
+    "pro-status": {
+        link: "/dev/sheets?sheet=pro&state=annual",
+        proves: "A yearly Pro owner sees their plan, next charge and store, and the Bank sync row opens the upgrade sale in place.",
+        says: ["what plan do I have", "my Pro subscription", "manage my subscription", "add bank sync to Pro"],
+        steps: [
+            { see: "You have Pro." },
+            { see: "Pro yearly" },
+            { see: "Manage subscription" },
+            { press: 'id="paywall-open-offer"' },
+            { see: "Pick your Pro." },
+        ],
+    },
+    "pro-status-unconfirmed": {
+        link: "/dev/sheets?sheet=pro&state=unconfirmed",
+        proves: "A purchase the account hasn't confirmed shows paused features and a retry.",
+        says: ["my Pro purchase is not confirmed", "Pro features are paused", "confirm my Pro purchase"],
+        steps: [{ see: "Not confirmed" }, { see: "Try again" }],
+    },
     webhooks: {
         link: "/settings/integrations/webhooks",
         proves: "A Pro account with sync on and no inbound token yet creates one and sees it once.",

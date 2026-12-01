@@ -10,12 +10,17 @@ import { onCustomerInfoUpdated, proTerm } from "@/lib/revenuecat";
 interface ProTermView {
     /** Bank sync, from the add-on or a plan that includes it. */
     readonly banking: boolean;
+    /** The add-on's own term, whose next charge is the one a lifetime owner sees. */
+    readonly bankingProductId: string | null;
+    readonly bankingStatus: ProStatus | null;
     readonly held: readonly HeldProduct[];
     readonly manageUrl: string | null;
     readonly paidProductId: string | null;
     /** The product behind the Pro entitlement, trial included. */
     readonly productId: string | null;
     readonly plan: HeldPlan | null;
+    /** When this entitlement was first bought, whatever the renewals since. */
+    readonly since: Date | null;
     readonly status: ProStatus | null;
     /** Where the Pro entitlement was bought; only that store can replace it. */
     readonly store: Store | null;
@@ -23,11 +28,14 @@ interface ProTermView {
 
 export const UNKNOWN_PRO_TERM: ProTermView = {
     banking: false,
+    bankingProductId: null,
+    bankingStatus: null,
     held: [],
     manageUrl: null,
     paidProductId: null,
     productId: null,
     plan: null,
+    since: null,
     status: null,
     store: null,
 };

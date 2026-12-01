@@ -103,15 +103,19 @@ export const managementUrl = Effect.fn("RevenueCat.managementUrl")(function* man
 export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
     const customerInfo = yield* sdkCall(() => Purchases.getCustomerInfo());
     const term = customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+    const bank = customerInfo.entitlements.active[BANKING_ENTITLEMENT_ID];
     const paid = term !== undefined && term.periodType !== "TRIAL";
     const productId = term === undefined ? null : productIdOf(term);
     return {
         banking: bankingAccess(customerInfo),
+        bankingProductId: bank === undefined ? null : productIdOf(bank),
+        bankingStatus: proStatusOf(bank),
         held: heldProducts(customerInfo),
         manageUrl: customerInfo.managementURL,
         paidProductId: paid ? productId : null,
         productId,
         plan: planOfProduct(productId),
+        since: term === undefined ? null : new Date(term.originalPurchaseDateMillis),
         status: proStatusOf(term),
         store: term?.store ?? null,
     };

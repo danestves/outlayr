@@ -10,18 +10,21 @@ import { UpdateSheetView } from "@/components/update-sheet";
 import { useDatabase } from "@/contexts/local-data-context";
 import { Meta } from "@/data/app-meta-core";
 import { useOnMount } from "@/lib/lifecycle";
+import { PRO_STATUS_STATES, ProStatusFixture } from "@/screens/dev/pro-status-fixture";
 import { TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
 
-const SHEETS = ["terms", "update", "ai-consent", "session-ended"] as const;
+const SHEETS = ["terms", "update", "ai-consent", "session-ended", "pro"] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
+const isProStatusState = Schema.is(Schema.Literals(PRO_STATUS_STATES));
 
 export function DevSheets() {
-    const { sheet } = useLocalSearchParams<{ sheet?: string }>();
+    const { sheet, state } = useLocalSearchParams<{ sheet?: string; state?: string }>();
     const router = useRouter();
     const closing = useRef(false);
     if (!__DEV__ || !isSheet(sheet)) {
         return <Redirect href="/" />;
     }
+    const proState = isProStatusState(state) ? state : "annual";
     const close = () => {
         if (closing.current) {
             return;
@@ -43,6 +46,7 @@ export function DevSheets() {
             ) : null}
             {sheet === "ai-consent" ? <AiConsentPromptSheet onAnswer={close} open /> : null}
             {sheet === "session-ended" ? <SessionEndedFixture /> : null}
+            {sheet === "pro" ? <ProStatusFixture onLeave={close} state={proState} /> : null}
         </View>
     );
 }

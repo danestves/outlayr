@@ -1,6 +1,5 @@
 import type { Tier } from "@outlayr/money/pro-catalog";
 import { Image } from "expo-image";
-import { Button } from "panelui-native/components/button";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
@@ -10,30 +9,26 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg"
 import oriWave from "@/assets/images/ori/wave.webp";
 import { BusyText } from "@/components/busy-text";
 import { Text } from "@/components/text";
-import { useNow } from "@/data/use-now";
-import { formatChargeDate } from "@/domain/dates";
 import type { PaywallTrigger } from "@/domain/paywall-trigger";
 import type { Plan, Plans } from "@/domain/pro-plans";
-import type { ProStatus } from "@/domain/pro-status";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
-import type { TranslationKey } from "@/i18n/catalog";
-import { useLanguage, useTranslation } from "@/i18n/context";
+import { useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
-import type { Language } from "@/i18n/languages";
 import { openWebLink } from "@/lib/web-link";
 
 import { BandChrome } from "./band-chrome";
+import { ADDON_ROWS, BANKING_ROWS, FeatureRow, PRO_ROWS } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
-import type { FeatureIconName } from "./paywall-icons";
 import { BoltMark, FeatureIcon, StickerCard, StickerSync, TileCheck } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
 import { PlanChoices } from "./plan-choices";
-import { PurchaseFailure, NoCloudNotice, UnconfirmedNotice } from "./sale-notices";
+import { ProStatusBody, proActionOf, proSubline } from "./pro-status";
+import { PurchaseFailure, NoCloudNotice } from "./sale-notices";
 import type { PaywallMode } from "./sale-state";
 import { StoreTerms } from "./store-terms";
 import { usePaywallFlow } from "./use-paywall-flow";
-import type { LeaveOutcome } from "./use-paywall-flow";
+import type { LeaveOutcome, PaywallFlow } from "./use-paywall-flow";
 
 const BAND_HEIGHT = 272;
 const TILE_HEIGHT = 132;
@@ -47,42 +42,6 @@ interface BandCopy {
     eyebrow: string;
     heading: string;
     sub: string;
-}
-
-interface FeatureRowCopy {
-    detail: TranslationKey;
-    icon: FeatureIconName;
-    title: TranslationKey;
-}
-
-const PRO_ROWS = [
-    { detail: "pro.v2.row.everyPhone.detail", icon: "sync", title: "pro.v2.row.everyPhone" },
-    { detail: "pro.v2.row.autolog.detail", icon: "autolog", title: "pro.v2.row.autolog" },
-    { detail: "pro.v2.row.captures.detail", icon: "captures", title: "pro.v2.row.captures" },
-    { detail: "pro.v2.row.accounts.detail", icon: "currencies", title: "pro.v2.row.accounts" },
-] as const satisfies readonly FeatureRowCopy[];
-
-const BANKING_ROWS = [
-    { detail: "pro.v2.row.bank.detail", icon: "bank", title: "pro.v2.row.bank" },
-    { detail: "pro.v2.row.everyPhone.detail", icon: "sync", title: "pro.v2.row.everyPhone" },
-    { detail: "pro.v2.row.bankAll.detail", icon: "autolog", title: "pro.v2.row.bankAll" },
-    { detail: "pro.v2.row.accounts.detail", icon: "currencies", title: "pro.v2.row.accounts" },
-] as const satisfies readonly FeatureRowCopy[];
-
-const ADDON_ROWS = [
-    { detail: "pro.v2.row.addonAccounts.detail", icon: "bank", title: "pro.v2.row.addonAccounts" },
-    { detail: "pro.v2.row.addonKeeps.detail", icon: "keeps", title: "pro.v2.row.addonKeeps" },
-    { detail: "pro.v2.row.addonStop.detail", icon: "stop", title: "pro.v2.row.addonStop" },
-] as const satisfies readonly FeatureRowCopy[];
-
-function statusLine(status: ProStatus | null, now: Date, t: TranslateFn, language: Language): string {
-    if (status === null) {
-        return t("pro.alreadyActive");
-    }
-    if (status.kind === "lifetime") {
-        return t("pro.status.lifetime");
-    }
-    return t(`pro.status.${status.kind}`, { date: formatChargeDate(status.on, now, language) });
 }
 
 /** The tier's "from" figure: the annual plan's own per-month price, else the monthly one. */
@@ -257,25 +216,6 @@ function TierTile({
     );
 }
 
-function FeatureRow({ detail, icon, title }: FeatureRowCopy) {
-    const t = useTranslation();
-    const heading = t(title);
-    const line = t(detail);
-    return (
-        <View accessibilityLabel={`${heading}. ${line}`} accessible style={{ flexDirection: "row", gap: 14 }}>
-            <FeatureIcon name={icon} size={40} />
-            <View style={{ flex: 1, justifyContent: "center" }}>
-                <Text className="font-sans-bold text-[15.5px] leading-[20px]" style={{ color: PAYWALL.ink }}>
-                    {heading}
-                </Text>
-                <Text className="text-[13px] leading-[18px]" style={{ color: PAYWALL.muted }}>
-                    {line}
-                </Text>
-            </View>
-        </View>
-    );
-}
-
 function GoodMark({ size }: { size: number }) {
     return (
         <Svg height={size} viewBox="0 0 22 22" width={size}>
@@ -336,18 +276,19 @@ function KeepLine() {
 
 function Cta({
     busy = false,
+    busyLabel,
     disabled,
     label,
     onPress,
     testID,
 }: {
     busy?: boolean;
+    busyLabel: string;
     disabled: boolean;
     label: string;
     onPress: () => void;
     testID: string;
 }) {
-    const t = useTranslation();
     return (
         <Pressable
             accessibilityRole="button"
@@ -367,7 +308,7 @@ function Cta({
         >
             {busy ? (
                 <BusyText className="font-sans-bold text-[16.5px]" color={PAYWALL.surface}>
-                    {t("pro.cta.unlocking")}
+                    {busyLabel}
                 </BusyText>
             ) : (
                 <Text className="font-sans-bold text-[16.5px]" style={{ color: PAYWALL.surface }}>
@@ -417,11 +358,50 @@ function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): strin
     return t("pro.v2.cta.subscribeMonth", { price });
 }
 
-function rowsOf(mode: PaywallMode, tier: Tier | null): readonly FeatureRowCopy[] {
+function rowsOf(mode: PaywallMode, tier: Tier | null) {
     if (mode === "addon") {
         return ADDON_ROWS;
     }
     return tier === "pro_banking" ? BANKING_ROWS : PRO_ROWS;
+}
+
+/** The status screen's one action: confirm a purchase the server missed, or open the store's own sheet. */
+function ProStatusDock({ flow }: { flow: PaywallFlow }) {
+    const t = useTranslation();
+    const action = proActionOf(flow);
+    return (
+        <Dock>
+            {action === null ? null : (
+                <Cta
+                    busy={action.kind === "confirm" && flow.busy === "confirm"}
+                    busyLabel={t("pro.checking")}
+                    disabled={flow.busy !== null}
+                    label={t(action.label, action.params)}
+                    onPress={action.kind === "confirm" ? flow.confirm : () => openWebLink(action.url)}
+                    testID={action.kind === "confirm" ? "paywall-confirm" : "paywall-manage"}
+                />
+            )}
+            {flow.failure === null ? null : <PurchaseFailure message={t(flow.failure)} />}
+            {flow.ownsLeave ? (
+                <View style={{ paddingTop: 8 }}>
+                    <PaywallCta
+                        busy={false}
+                        busyLabel=""
+                        disabled={false}
+                        label={t("common.continue")}
+                        onPress={() => flow.leave("pro")}
+                        testID="paywall-continue"
+                    />
+                </View>
+            ) : null}
+            <LegalRow
+                disabled={flow.busy !== null}
+                noCloud={flow.noCloud}
+                onRestore={flow.restore}
+                restoring={flow.busy === "restore"}
+            />
+        </Dock>
+    );
 }
 
 // Large text grows the band to its copy and stacks the tiles below it instead of overlapping a fixed band.
@@ -456,13 +436,14 @@ export function Paywall({
     onLeave?: (outcome: LeaveOutcome) => void;
     trigger?: typeof PaywallTrigger.Type;
 }) {
-    const t = useTranslation();
-    const { language } = useLanguage();
-    const largeText = useAccessibilityTextSize();
-    const now = useNow();
     const flow = usePaywallFlow({ onLeave, trigger });
+    return <PaywallView flow={flow} />;
+}
+
+export function PaywallView({ flow }: { flow: PaywallFlow }) {
+    const t = useTranslation();
+    const largeText = useAccessibilityTextSize();
     const buys = flow.mode === "buy" || flow.mode === "upgrade";
-    const status = statusLine(flow.status, new Date(now), t, language);
 
     let copy: BandCopy;
     if (flow.mode === "addon") {
@@ -472,7 +453,7 @@ export function Paywall({
             sub: t("pro.v2.addon.sub"),
         };
     } else if (flow.mode === "pro") {
-        copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.pro.title"), sub: status };
+        copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.pro.title"), sub: proSubline(flow, t) };
     } else if (flow.tier === "pro_banking") {
         copy = {
             eyebrow: t("pro.v2.banking.eyebrow"),
@@ -506,19 +487,10 @@ export function Paywall({
     ));
     const hero = <Hero band={band} overlap={overlap} tiles={tiles} />;
 
-    let body: ReactNode;
-    if (flow.mode === "pro") {
-        body = flow.isMirrored ? null : (
-            <View style={{ alignItems: "center", gap: 10, paddingTop: 24 }}>
-                <UnconfirmedNotice
-                    checking={flow.busy === "confirm"}
-                    disabled={flow.busy !== null}
-                    onConfirm={flow.confirm}
-                />
-            </View>
-        );
-    } else {
-        body = (
+    const body =
+        flow.mode === "pro" ? (
+            <ProStatusBody flow={flow} />
+        ) : (
             <View style={{ gap: 14 }}>
                 {flow.mode === "addon" ? <AddonStatus /> : null}
                 {rowsOf(flow.mode, flow.tier).map((row) => (
@@ -526,47 +498,10 @@ export function Paywall({
                 ))}
             </View>
         );
-    }
-
-    const { manageUrl } = flow;
 
     const dock =
         flow.mode === "pro" ? (
-            <Dock>
-                {manageUrl === null ? null : (
-                    <View style={{ paddingBottom: 8 }}>
-                        <Button
-                            className="rounded-full"
-                            fullWidth
-                            onPress={() => openWebLink(manageUrl)}
-                            size="md"
-                            testID="paywall-manage"
-                            variant="secondary"
-                        >
-                            {t("pro.play.manage")}
-                        </Button>
-                    </View>
-                )}
-                {flow.failure === null ? null : <PurchaseFailure message={t(flow.failure)} />}
-                {flow.ownsLeave ? (
-                    <View style={{ paddingTop: 8 }}>
-                        <PaywallCta
-                            busy={false}
-                            busyLabel=""
-                            disabled={false}
-                            label={t("common.continue")}
-                            onPress={() => flow.leave("pro")}
-                            testID="paywall-continue"
-                        />
-                    </View>
-                ) : null}
-                <LegalRow
-                    disabled={flow.busy !== null}
-                    noCloud={flow.noCloud}
-                    onRestore={flow.restore}
-                    restoring={flow.busy === "restore"}
-                />
-            </Dock>
+            <ProStatusDock flow={flow} />
         ) : (
             <Dock>
                 {flow.noCloud ? <NoCloudNotice /> : null}
@@ -593,6 +528,7 @@ export function Paywall({
                         {flow.failure === null ? null : <PurchaseFailure message={t(flow.failure)} />}
                         <Cta
                             busy={flow.busy === "buy"}
+                            busyLabel={t("pro.cta.unlocking")}
                             disabled={flow.plan === null || flow.busy !== null}
                             label={ctaLabelOf(flow.plan, flow.mode, t)}
                             onPress={flow.buy}
@@ -613,7 +549,7 @@ export function Paywall({
         return (
             <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
                 <BandChrome />
-                <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+                <ScrollView contentContainerStyle={{ flexGrow: 1 }} key={flow.mode}>
                     {hero}
                     <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
                     {dock}
@@ -626,7 +562,8 @@ export function Paywall({
         <View className="flex-1" style={{ backgroundColor: PAYWALL.ground }}>
             <BandChrome />
             {/* A pinned hero plus the dock outgrow short Android screens, which pushed the dock under the nav bar. */}
-            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+            {/* Keyed by mode so the sale a status page opens starts at its headline, not the status scroll offset. */}
+            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }} key={flow.mode}>
                 {hero}
                 <View style={{ paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
             </ScrollView>
