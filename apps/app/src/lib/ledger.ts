@@ -42,15 +42,28 @@ export function moneyFormat(
     };
 }
 
-export function money(
+const SPACE = /^\s+$/u;
+
+/** A money figure split where a narrow column may wrap it: after each group separator and its symbol's space. */
+export function moneyGroups(
     amount: number,
     currency: string,
     sign: "always" | "auto" = "auto",
     showCents = true,
     numberLocale = "en-US"
 ) {
-    // Intl has no symbol for the bolivar and would spell out its code.
-    return new Intl.NumberFormat(numberLocale, moneyFormat(amount, currency, sign, showCents))
-        .format(amount)
-        .replace("VES", "Bs");
+    const parts = new Intl.NumberFormat(numberLocale, moneyFormat(amount, currency, sign, showCents)).formatToParts(
+        amount
+    );
+    const groups = [""];
+    for (const { type, value } of parts) {
+        // Intl has no symbol for the bolivar and would spell out its code.
+        groups[groups.length - 1] += type === "currency" && value === "VES" ? "Bs" : value;
+        if (type === "group" || (type === "literal" && SPACE.test(value))) {
+            groups.push("");
+        }
+    }
+    return groups;
 }
+
+export const money = (...args: Parameters<typeof moneyGroups>) => moneyGroups(...args).join("");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { clockTime, money } from "./ledger";
+import { clockTime, money, moneyGroups } from "./ledger";
 
 describe("clockTime", () => {
     it("reads the 12-hour clock by default and the 24-hour one when the phone does", () => {
@@ -27,5 +27,18 @@ describe("showCents off", () => {
 describe("number locale", () => {
     it("groups and decimalises the figure as the reader's locale does", () => {
         expect(money(12_345.5, "USD", "auto", true, "es-ES")).toBe("12.345,50\u00A0US$");
+    });
+});
+
+describe("moneyGroups", () => {
+    it("breaks only after a group separator or the symbol's space, keeping the cents and the bolivar symbol", () => {
+        expect(moneyGroups(-1_234_567.89, "VES")).toEqual(["-Bs\u00A0", "1,", "234,", "567.89"]);
+        expect(moneyGroups(1_234_567.89, "USD", "always", true, "es-ES")).toEqual([
+            "+1.",
+            "234.",
+            "567,89\u00A0",
+            "US$",
+        ]);
+        expect(moneyGroups(1234.56, "USD", "auto", true, "es-ES")).toEqual(["1234,56\u00A0", "US$"]);
     });
 });

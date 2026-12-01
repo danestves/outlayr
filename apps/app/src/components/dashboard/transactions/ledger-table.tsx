@@ -13,7 +13,6 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { FeeTile, MerchantTile, TransferTile } from "@/components/ledger/tiles";
 import { UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import type { LedgerRow, LedgerTransfer } from "@/lib/dashboard-series-ledger";
-import { useNumberLocale } from "@/lib/exchange-locale";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { cn } from "@/lib/utils";
@@ -112,8 +111,7 @@ export function LedgerTable({
     const { ledger } = useDashboard();
     const words = useIntlayer("dashboard-ledger");
     const { bulk, installmentOf, kind, recurring } = useIntlayer("dashboard-transactions");
-    const { moneyFormat } = useDisplayFormat();
-    const numberLocale = useNumberLocale();
+    const { moneyGroups } = useDisplayFormat();
     const date = useDateFormat();
     const plans = useMemo(() => installmentTags(ledger.books), [ledger.books]);
     // A row selected on the first paint keeps a still bar; only a later selection grows one.
@@ -150,29 +148,13 @@ export function LedgerTable({
         </button>
     );
     const dueDay = (day: string) => (day.slice(0, 4) === ledger.today.slice(0, 4) ? date.day(day) : date.full(day));
-    const figureText = (amount: number, currency: string, sign?: "always" | "auto") => {
-        const parts = new Intl.NumberFormat(numberLocale, moneyFormat(amount, currency, sign)).formatToParts(amount);
-        const groups: ReactNode[] = [];
-        let text = "";
-        for (const { type, value } of parts) {
-            text += type === "currency" && value === "VES" ? "Bs" : value;
-            if (type === "group") {
-                groups.push(
-                    <Fragment key={`group-${groups.length}`}>
-                        <span className="whitespace-nowrap">{text}</span>
-                        <wbr />
-                    </Fragment>
-                );
-                text = "";
-            }
-        }
-        return (
-            <>
-                {groups}
-                <span className="whitespace-nowrap">{text}</span>
-            </>
-        );
-    };
+    const figureText = (amount: number, currency: string, sign?: "always" | "auto") =>
+        moneyGroups(amount, currency, sign).map((group, index, groups) => (
+            <Fragment key={index}>
+                <span className="whitespace-nowrap">{group}</span>
+                {index < groups.length - 1 ? <wbr /> : null}
+            </Fragment>
+        ));
     const caption = (day: string, category: ReactNode, planned = false, extra: CaptionExtra = {}) => {
         const dayOf = planned ? dueDay : date.day;
         const when = (planned && grouped) || (!grouped && layout.shown("date")) ? dayOf(day) : null;
