@@ -172,8 +172,10 @@ export function Owe(props: OweProps) {
                             <StageOptionRow onSelect={form.pickPayBy} options={chips} selectedId={payBy} />
                             {payBy === "date" && form.targetDate !== null ? (
                                 <CompactDatePicker
+                                    key={form.pickerKey}
                                     label={t("debts.plan.payBackBy")}
                                     onChange={form.setPicked}
+                                    onDismiss={form.cancelPick}
                                     range={{ start: days.tomorrow }}
                                     value={form.targetDate}
                                 />

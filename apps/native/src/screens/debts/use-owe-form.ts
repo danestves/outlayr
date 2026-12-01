@@ -64,6 +64,8 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
     const [category, setCategoryState] = useState<Category | null>(null);
     const [payBy, setPayByState] = useState<PayBy>("none");
     const [picked, setPickedState] = useState<Date | null>(null);
+    const [beforePick, setBeforePick] = useState<PayBy | null>(null);
+    const [pickerKey, setPickerKey] = useState(0);
     const edits = { amountText, category, name, payBy, what };
     const edit = (change: Partial<typeof edits>) => {
         onDirtyChange(isDirty({ ...edits, ...change }));
@@ -90,7 +92,16 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
     };
     const setPicked = (date: Date) => {
         setPickedState(date);
+        setBeforePick(null);
         setPayBy("date");
+    };
+    // Android's dialog dismissed before any pick: drop the seeded date instead of saving one nobody chose.
+    const cancelPick = () => {
+        if (beforePick !== null) {
+            setPickedState(null);
+            setPayBy(beforePick);
+            setBeforePick(null);
+        }
     };
     const [active, setActive] = useState<OweSlot>("who");
     const [busy, setBusy] = useState(false);
@@ -160,10 +171,14 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
             return;
         }
         payoffGate(person?.id ?? null, () => {
-            setPayBy(next);
-            if (next === "date" && picked === null) {
-                setPickedState(addLocalMonths(nowMs, 1));
+            if (next === "date") {
+                if (picked === null) {
+                    setBeforePick(payBy);
+                    setPickedState(addLocalMonths(nowMs, 1));
+                }
+                setPickerKey((key) => key + 1);
             }
+            setPayBy(next);
         });
     };
 
@@ -173,6 +188,7 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
         amountSheet,
         amountText,
         busy,
+        cancelPick,
         canSave: !busy && complete,
         category,
         categorySheet,
@@ -186,6 +202,7 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
         },
         payBy,
         person,
+        pickerKey,
         pickPayBy,
         setActive,
         setAmountText,
