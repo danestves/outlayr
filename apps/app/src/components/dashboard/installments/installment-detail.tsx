@@ -13,12 +13,13 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { AccountsBar, Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { useGoalMoney } from "@/components/dashboard/goals/parts";
 import { titled, useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { daysBetween } from "@/lib/ledger";
@@ -55,7 +56,7 @@ function DetailBar({ view }: { view: PlanView }) {
     const navigate = useNavigate();
     const { next } = view;
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <span className="flex min-w-0 items-center gap-2">
                     <Button
@@ -138,7 +139,7 @@ function DetailBar({ view }: { view: PlanView }) {
                     </Menu>
                 </>
             )}
-        </AccountsBar>
+        </PageBar>
     );
 }
 
@@ -334,7 +335,7 @@ function NotFound() {
     const { back, detail, title } = useIntlayer("dashboard-installments");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar title={title} />
+            <PageBar title={title} />
             <p className="text-muted-foreground text-app-body py-6">
                 {detail.notFound}{" "}
                 <Link className="text-foreground underline" to="/installments">

@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { inMain } from "@/components/dashboard/accounts/model";
@@ -22,6 +22,7 @@ import { useGoalMoney } from "@/components/dashboard/goals/parts";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { viewTransition } from "@/lib/motion";
 
@@ -420,10 +421,10 @@ function InstallmentsList() {
     );
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
-            <AccountsBar title={title}>
+            <PageBar title={title}>
                 {empty ? null : <ImportButton />}
                 <NewPurchase />
-            </AccountsBar>
+            </PageBar>
             <Kpis summary={summary} />
             <div className="mt-4 flex flex-1 flex-col gap-4">
                 <OrdersCard

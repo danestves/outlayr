@@ -13,13 +13,14 @@ import { Table } from "panelui-web/table";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -51,7 +52,7 @@ function DetailBar({ row }: { row: DebtRow }) {
     const moves = useMoves(row);
     const settled = row.standing === "settled";
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <span className="flex min-w-0 items-center gap-2">
                     <Button
@@ -112,7 +113,7 @@ function DetailBar({ row }: { row: DebtRow }) {
                     <DetailMenuItems row={row} />
                 </MenuContent>
             </Menu>
-        </AccountsBar>
+        </PageBar>
     );
 }
 
@@ -319,7 +320,7 @@ function NotFound() {
     const { back, detail, title } = useIntlayer("dashboard-debts");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar title={title} />
+            <PageBar title={title} />
             <p className="text-muted-foreground text-app-body py-6">
                 {detail.notFound}{" "}
                 <Link className="text-foreground underline" to="/debts">

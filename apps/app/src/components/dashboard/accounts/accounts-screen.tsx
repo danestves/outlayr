@@ -10,12 +10,12 @@ import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { LookTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { addDays } from "@/lib/ledger";
@@ -270,26 +270,6 @@ function AddAccountMenu() {
     );
 }
 
-export function AccountsBar({
-    children,
-    subline,
-    title,
-}: {
-    children?: ReactNode;
-    subline?: ReactNode;
-    title: ReactNode;
-}) {
-    return (
-        <div className="flex min-h-16 flex-wrap items-center gap-2 py-3">
-            <div className="mr-auto min-w-0">
-                <h1 className="text-app-heading truncate font-semibold">{title}</h1>
-                {subline ? <p className="text-muted-foreground text-app-label mt-0.5 truncate">{subline}</p> : null}
-            </div>
-            {children}
-        </div>
-    );
-}
-
 export function AccountsScreen({
     account,
     onSearch,
@@ -365,7 +345,7 @@ export function AccountsScreen({
     return (
         <main className="flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-6 sm:px-6">
             <div className="@container flex min-h-dvh min-w-0 flex-1 flex-col gap-4">
-                <AccountsBar
+                <PageBar
                     subline={list.summary({
                         accounts: list.accountCount({ count: all.length }).value,
                         currencies: list.currencyCount({ count: new Set(all.map((row) => row.currency)).size }).value,
@@ -398,7 +378,7 @@ export function AccountsScreen({
                         </>
                     )}
                     {empty ? null : <AddAccountMenu />}
-                </AccountsBar>
+                </PageBar>
                 <Kpis model={model} />
                 {empty ? (
                     <div className="flex flex-1 flex-col gap-4">

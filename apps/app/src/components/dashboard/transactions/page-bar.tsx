@@ -10,10 +10,11 @@ import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 
 import { VoiceSheet } from "./voice-sheet";
 
-interface PageBarProps {
+interface TransactionsBarProps {
     count: number;
     onExport: () => void;
     period: string;
@@ -26,7 +27,7 @@ function RollingCount({ locales, value }: { locales: string; value: number }) {
     return <RollingNumber className="relative" locales={locales} value={value} />;
 }
 
-export function PageBar({ count, onExport, period, setup, transfers }: PageBarProps) {
+export function TransactionsBar({ count, onExport, period, setup, transfers }: TransactionsBarProps) {
     const { page } = useIntlayer("dashboard-ledger");
     const { add } = useIntlayer("dashboard");
     const voice = useIntlayer("dashboard-voice");
@@ -38,34 +39,30 @@ export function PageBar({ count, onExport, period, setup, transfers }: PageBarPr
             ? page.entryIn({ period })
             : page.entriesIn({ count: <RollingCount locales={locale} value={count} />, period });
     return (
-        <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-3">
-            <div className="min-w-0 flex-1">
-                <h1 className="truncate text-[32px] leading-tight font-semibold tracking-tight @max-2xl:text-[26px]">
-                    {page.title}
-                </h1>
-                <p className="text-muted-foreground text-app-label mt-1 truncate">{entries}</p>
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-                {setup ? null : (
-                    <Button className="max-md:hidden" onClick={onExport} variant="outline">
-                        <HugeiconsIcon icon={Download01Icon} strokeWidth={2} />
-                        {page.export}
+        <>
+            <PageBar subline={entries} title={page.title}>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    {setup ? null : (
+                        <Button className="max-md:hidden" onClick={onExport} variant="outline">
+                            <HugeiconsIcon icon={Download01Icon} strokeWidth={2} />
+                            {page.export}
+                        </Button>
+                    )}
+                    <Button className="max-md:hidden" render={<Link to="/import" />} variant="outline">
+                        <HugeiconsIcon icon={Upload01Icon} strokeWidth={2} />
+                        {page.import}
                     </Button>
-                )}
-                <Button className="max-md:hidden" render={<Link to="/import" />} variant="outline">
-                    <HugeiconsIcon icon={Upload01Icon} strokeWidth={2} />
-                    {page.import}
-                </Button>
-                <Button aria-label={voice.button.value} onClick={() => setSpeaking(true)} variant="outline">
-                    <HugeiconsIcon icon={Mic01Icon} strokeWidth={2} />
-                    <span className="max-md:hidden">{voice.button}</span>
-                </Button>
-                <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
-                    <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-                    {transfers ? page.newTransfer : add.entry}
-                </Button>
-            </div>
+                    <Button aria-label={voice.button.value} onClick={() => setSpeaking(true)} variant="outline">
+                        <HugeiconsIcon icon={Mic01Icon} strokeWidth={2} />
+                        <span className="max-md:hidden">{voice.button}</span>
+                    </Button>
+                    <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
+                        <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+                        {transfers ? page.newTransfer : add.entry}
+                    </Button>
+                </div>
+            </PageBar>
             <VoiceSheet onClose={() => setSpeaking(false)} open={speaking} />
-        </header>
+        </>
     );
 }

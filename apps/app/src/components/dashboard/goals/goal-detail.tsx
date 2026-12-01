@@ -7,13 +7,14 @@ import { Table } from "panelui-web/table";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { useChartRatio } from "@/components/dashboard/accounts/parts";
 import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
 import { useDateFormat, useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { viewTransition } from "@/lib/motion";
 
 import { GOAL_CHART_RATIO, GoalChartLegend, GoalChartPlot } from "./chart";
@@ -45,28 +46,31 @@ function DetailBar({ view }: { view: GoalView }) {
         ? `${view.account.name}, ${detail.byMonth({ month: monthYear(view.targetDay) }).value}`
         : view.account.name;
     return (
-        <div className="flex min-h-16 flex-wrap items-center gap-2 py-3">
-            <Button
-                aria-label={back.value}
-                className="text-muted-foreground size-7.5"
-                nativeButton={false}
-                render={
-                    <Link
-                        search={{ goal: view.id }}
-                        to="/goals"
-                        viewTransition={viewTransition("push-left", { back: true })}
-                    />
-                }
-                size="icon"
-                variant="outline"
-            >
-                <Glyph icon={ArrowLeft01Icon} size={16} />
-            </Button>
-            <GoalTile reached={reached} />
-            <div className="me-auto min-w-0">
-                <h1 className="text-app-heading truncate font-semibold">{view.name}</h1>
-                <p className="text-muted-foreground text-app-label truncate">{note}</p>
-            </div>
+        <PageBar
+            leading={
+                <>
+                    <Button
+                        aria-label={back.value}
+                        className="text-muted-foreground size-7.5"
+                        nativeButton={false}
+                        render={
+                            <Link
+                                search={{ goal: view.id }}
+                                to="/goals"
+                                viewTransition={viewTransition("push-left", { back: true })}
+                            />
+                        }
+                        size="icon"
+                        variant="outline"
+                    >
+                        <Glyph icon={ArrowLeft01Icon} size={16} />
+                    </Button>
+                    <GoalTile reached={reached} />
+                </>
+            }
+            subline={note}
+            title={view.name}
+        >
             {reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}
             {reached ? null : (
                 <Button onClick={() => open({ goalId: view.id, kind: "add" })}>
@@ -79,7 +83,7 @@ function DetailBar({ view }: { view: GoalView }) {
                 {menu.edit}
             </Button>
             <GoalMenu view={view} />
-        </div>
+        </PageBar>
     );
 }
 
@@ -246,7 +250,7 @@ function NotFound() {
     const { back, detail, title } = useIntlayer("dashboard-goals");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar title={title} />
+            <PageBar title={title} />
             <p className="text-muted-foreground text-app-body py-6">
                 {detail.notFound}{" "}
                 <Link

@@ -15,7 +15,7 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AccountsBar, Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
@@ -23,6 +23,7 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { LookTile, MerchantTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
 import { editedBudget } from "@/lib/budget-writes";
@@ -86,7 +87,7 @@ function DetailBar({ detail }: { detail: BudgetDetail }) {
     const { open } = useBudgetFlows();
     const name = useDetailName()(detail);
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <PlanCrumbs
                     back={
@@ -139,7 +140,7 @@ function DetailBar({ detail }: { detail: BudgetDetail }) {
                     {copy.addLimit}
                 </Button>
             )}
-        </AccountsBar>
+        </PageBar>
     );
 }
 
@@ -513,7 +514,7 @@ function NotFound() {
     const copy = useIntlayer("dashboard-budgets");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <AccountsBar title={copy.title} />
+            <PageBar title={copy.title} />
             <p className="text-muted-foreground text-app-body py-6">
                 {copy.detail.notFound}{" "}
                 <Link

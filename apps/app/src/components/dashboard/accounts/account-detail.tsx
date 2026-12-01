@@ -46,6 +46,7 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { timeOfDay, titled, useDateFormat, useMonthYear, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { EntrySheet, editableDoc } from "@/components/dashboard/transactions/entry-sheet";
 import type { EntryStart } from "@/components/dashboard/transactions/entry-sheet";
 import { rowOf } from "@/components/dashboard/transactions/model";
@@ -63,7 +64,6 @@ import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
 import {
-    AccountsBar,
     Card,
     Cell,
     DataTable,
@@ -128,7 +128,7 @@ function DetailBar({ row }: { row: AccountRow }) {
     const { open: openDebt } = useDebtFlows();
     const card = isCard(row);
     return (
-        <AccountsBar
+        <PageBar
             title={
                 <span className="flex min-w-0 items-center gap-2">
                     <Button
@@ -217,7 +217,7 @@ function DetailBar({ row }: { row: AccountRow }) {
                 <Glyph icon={Add01Icon} size={16} />
                 {detail.addEntry}
             </Button>
-        </AccountsBar>
+        </PageBar>
     );
 }
 
@@ -1150,7 +1150,7 @@ export function AccountDetail({ accountId }: { accountId: string }) {
     if (!row) {
         return (
             <main className="min-w-0 px-4 pb-5 sm:px-6">
-                <AccountsBar title={detail.details} />
+                <PageBar title={detail.details} />
                 <p className="text-muted-foreground py-6 text-sm">
                     {detail.notFound}{" "}
                     <Link

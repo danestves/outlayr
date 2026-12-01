@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import {
     dismissed,
@@ -25,7 +26,6 @@ import {
 } from "@/lib/rules";
 import type { ConflictChoice, Rule } from "@/lib/rules";
 
-import { AccountsBar } from "../accounts/accounts-screen";
 import { Glyph } from "../accounts/glyph";
 import { KpiBand } from "../accounts/parts";
 import { Empty } from "../home/empty";
@@ -215,7 +215,7 @@ export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
 
     return (
         <main className="@container flex h-[calc(100dvh-52px-env(safe-area-inset-top))] min-w-0 flex-col px-4 pb-5 sm:px-6 lg:h-dvh">
-            <AccountsBar title={copy.title}>
+            <PageBar title={copy.title}>
                 {fresh ? null : (
                     <>
                         <Button disabled={active === 0} onClick={() => setRunning("all")} variant="outline">
@@ -234,7 +234,7 @@ export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
                         )}
                     </>
                 )}
-            </AccountsBar>
+            </PageBar>
             <div className="flex min-h-0 flex-1 flex-col gap-4">
                 {fresh ? null : (
                     <KpiBand>
