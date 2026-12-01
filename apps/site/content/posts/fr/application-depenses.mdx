@@ -1,0 +1,68 @@
+---
+title: "Application dépenses sans banque : une alternative open source"
+description: "Suivez vos dépenses sans connecter votre banque : une phrase, la voix ou un ticket, plusieurs devises, données sur le téléphone et code ouvert à tous."
+lead: "Une application de dépenses n'a pas besoin de votre banque pour être utile. Voici ce que change la saisie directe, et pourquoi le code ouvert compte pour des données d'argent."
+date: 2026-12-01
+shipped: []
+faq:
+    - question: "Peut-on suivre ses dépenses sans connecter sa banque ?"
+      answer: "Oui. Il suffit de noter chaque achat dans l'application, à la main, à la voix ou avec une photo du ticket. C'est un peu plus de travail qu'une synchronisation, mais vos identifiants bancaires ne quittent jamais votre banque."
+    - question: "Pourquoi choisir une application de dépenses open source ?"
+      answer: "Parce que le code est public : n'importe qui peut vérifier ce que l'application fait de vos données. Outlayr publie son code sur GitHub, avec la licence GPL-3.0 pour l'application et AGPL-3.0 pour le serveur."
+    - question: "Comment noter une dépense en quelques secondes ?"
+      answer: "Dans Outlayr, vous tapez une phrase comme 13,49 € Netflix, vous la dites à voix haute, ou vous photographiez le ticket. Les champs se remplissent et vous pouvez toucher un mot pour le corriger."
+    - question: "Une application de dépenses gère-t-elle plusieurs devises ?"
+      answer: "Outlayr gère 165 devises et convertit vos totaux dans votre devise principale, au taux du jour de chaque achat. C'est utile en voyage, ou si vous dépensez en dollars canadiens, en francs suisses ou en euros."
+    - question: "Que devient mon historique de dépenses dans Outlayr ?"
+      answer: "Vos saisies sont d'abord stockées sur votre téléphone et fonctionnent hors ligne. Elles ne passent par les serveurs d'Outlayr que si vous activez la synchronisation ou une fonction qui en a besoin, et vos données ne sont jamais vendues."
+---
+
+**La réponse courte :** vous pouvez suivre vos dépenses sans connecter votre banque, en notant chaque achat en une phrase, à la voix ou avec une photo de ticket. L'effort est un peu plus grand qu'avec une synchronisation, mais vos identifiants restent chez vous et vous gardez la main sur ce qui est enregistré. Un code ouvert permet en plus de vérifier ce que fait l'application.
+
+Nous faisons Outlayr, une application open source de suivi des dépenses et de budget, gratuite pour commencer. Cet article défend une approche, la saisie directe, et dit aussi ce qu'elle ne fait pas.
+
+## Avec ou sans connexion bancaire
+
+Deux familles d'applications existent. Les unes se connectent à votre banque et classent vos dépenses automatiquement : en France, Bankin' et Linxo en sont deux exemples, qui synchronisent les comptes de banques françaises. Les autres, comme Outlayr, vous laissent saisir vous-même.
+
+La synchronisation évite de noter les achats. En contrepartie, vous donnez un accès à vos comptes à un service tiers, et vous dépendez de la liste des banques prises en charge. Pour une comparaison chiffrée des deux familles, avec les prix en euros, lisez notre [guide des meilleures applications de budget en France](/guides/best-budget-apps-france).
+
+La saisie directe a un avantage souvent oublié : écrire la dépense au moment de l'achat vous fait la regarder. Le geste de noter crée une pause, et c'est souvent à ce moment qu'on se demande si l'achat valait vraiment la peine.
+
+## Noter une dépense en quelques secondes
+
+Le reproche fait à la saisie manuelle est le temps qu'elle prend. Outlayr la réduit par trois moyens :
+
+- **Une phrase.** Vous tapez « 42 € courses Carrefour » ou « 13,49 € Netflix ». Les champs (montant, commerçant, catégorie, compte, date) se remplissent, et vous touchez un mot pour le changer.
+- **La voix.** Vous dites l'achat à voix haute et les champs se remplissent de la même façon.
+- **Le ticket.** Vous photographiez le ticket ou en choisissez un dans votre photothèque : le magasin, la date, le total et les lignes sont lus pour vous, et vous vérifiez avant d'enregistrer.
+
+Sur iPhone, un raccourci peut enregistrer vos paiements Apple Pay. Sur Android, l'application peut lire les notifications des applications que vous activez, comme celle de votre banque. Ce n'est pas une connexion bancaire : l'application lit ce que votre téléphone affiche déjà.
+
+La formule gratuite compte 30 saisies vocales, scans de tickets et alertes par mois. Taper une phrase à la main reste la voie la plus libre, et la page des [tarifs](/pricing) donne les détails de Pro.
+
+## Voyager ou vivre entre plusieurs devises
+
+Un week-end en Suisse, des achats en dollars canadiens pour un proche au Québec, un loyer en euros avec des courses en francs suisses : la plupart des applications convertissent mal. Outlayr gère 165 devises, chaque compte a la sienne, et les totaux se convertissent dans votre devise principale au taux du jour de l'achat. Un achat de 60 CHF garde donc son montant d'origine tout en se comptant correctement dans votre budget en euros.
+
+La formule gratuite permet des comptes dans 2 devises, ce qui couvre un voyageur ou un frontalier. Pour davantage de devises, il faut Pro. Si vous partagez les frais d'un voyage, le [calculateur de partage des dépenses](/tools/split-expenses-calculator) règle la question sans application.
+
+## Pourquoi l'open source compte pour l'argent
+
+Vos dépenses disent où vous habitez, ce que vous mangez, ce que vous soignez. Le code ouvert ne garantit rien à lui seul, mais il permet à n'importe qui de lire ce que l'application envoie et à qui. Le code d'Outlayr est public sur GitHub : l'application sous GPL-3.0, le serveur sous AGPL-3.0.
+
+Côté données, vos saisies sont stockées d'abord sur le téléphone et fonctionnent sans connexion. Elles n'atteignent les serveurs que si vous vous connectez et activez la synchronisation, ou si vous utilisez une fonction qui en a besoin, comme la voix ou le scan de ticket. Il n'y a pas de publicité, pas de suivi entre applications, et les données ne sont jamais vendues. Les statistiques d'usage et les rapports de plantage ne contiennent ni montants, ni commerçants, ni notes.
+
+## Ce qu'Outlayr ne fait pas
+
+- **Il ne se connecte pas aux banques françaises.** Le lien bancaire facultatif ne concerne que les banques des États-Unis et du Canada. En France, vous saisissez vos achats vous-même.
+- **Il n'est pas gratuit sans limite.** La formule gratuite plafonne notamment les budgets par catégorie (2) et les comptes (4).
+- **Le web est réservé à Pro.** L'application tourne gratuitement sur iPhone (iOS 18 ou plus) et Android, mais pas sur le web.
+
+## Pour qui c'est adapté
+
+La saisie directe convient si vous dépensez en espèces ou en plusieurs devises, si vous ne voulez pas donner l'accès à vos comptes, ou si votre banque n'est prise en charge par aucune application. Elle convient moins si vous détestez noter quoi que ce soit : dans ce cas, une application qui se synchronise avec votre banque vous fera gagner du temps, et le guide cité plus haut vous aide à en choisir une. L'important est d'essayer un mois complet, puis de garder ce que vous rouvrez sans effort.
+
+## Pour aller plus loin
+
+Importez un historique existant par CSV, ou repartez de notre [modèle de suivi des dépenses](/guides/expense-tracker-template) si vous venez d'un tableur. Une fois les dépenses saisies, fixez des limites en suivant notre article sur l'[application de gestion de budget gratuite](/blog/application-gestion-budget-gratuite), et gardez un œil sur vos prélèvements réguliers avec le [suivi des abonnements](/blog/suivi-des-abonnements).

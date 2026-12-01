@@ -28,7 +28,13 @@ const blog = {
                 fr: "{{minutes}} min de lecture",
             })
         ),
-        next: t({ en: "Keep reading", es: "Sigue leyendo" }),
+        next: t({
+            en: "Keep reading",
+            es: "Sigue leyendo",
+            de: "Weiterlesen",
+            pt: "Continue lendo",
+            fr: "Lire la suite",
+        }),
         questions: t({ en: "FAQ", de: "FAQ", es: "Preguntas", pt: "Perguntas", fr: "Questions" }),
         shipped: t({ en: "Shipped in", es: "Salió en" }),
         title: t({

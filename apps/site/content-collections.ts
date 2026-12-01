@@ -77,7 +77,12 @@ const posts = defineCollection({
             }
         }
         const siblings = await context.collection.documents();
-        if (!siblings.some((other) => other._meta.fileName === _meta.fileName && other._meta.directory !== locale)) {
+        // A de, fr or pt post may be written for that language alone; en and es always ship together.
+        const localOnly = locale !== "en" && locale !== "es";
+        if (
+            !localOnly &&
+            !siblings.some((other) => other._meta.fileName === _meta.fileName && other._meta.directory !== locale)
+        ) {
             throw new Error(`content/posts/${_meta.filePath} has no translation; write it in both en and es`);
         }
         return {

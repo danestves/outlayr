@@ -32,7 +32,11 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
     ],
     "/about": [...SHELL, about.content],
     "/blog": [...SHELL, blog.content.lead, blog.content.meta, blog.content.minutes, blog.content.title],
-    "/blog/student-budget-app": [...SHELL, blog.content.minutes, blog.content.questions],
+    ...Object.fromEntries(
+        Object.values(TRANSLATED)
+            .flatMap((paths) => [...paths].filter((path) => path.startsWith("/blog/")))
+            .map((path) => [path, [...SHELL, blog.content.minutes, blog.content.next, blog.content.questions]])
+    ),
     "/brand": [...SHELL, brand.content],
     "/guides": [...SHELL, answers.content.hubs.guides],
     "/guides/best-budget-apps-canada": [
