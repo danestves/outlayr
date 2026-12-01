@@ -91,7 +91,10 @@ describe("planOfProduct", () => {
             period: "monthly",
             tier: "pro",
         });
-        expect(planOfProduct("com.tryoutlayr.app.banking.annual")).toStrictEqual({ period: "annual", tier: "banking" });
+        expect(planOfProduct("com.tryoutlayr.app.banking.addon.annual")).toStrictEqual({
+            period: "annual",
+            tier: "banking",
+        });
         expect(planOfProduct("outlayr_v2_pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro" });
         expect(planOfProduct("com.example.annual")).toBeNull();
     });
