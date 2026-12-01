@@ -5,7 +5,7 @@ import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Checkbox } from "panelui-web/checkbox";
 import { Table } from "panelui-web/table";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -23,11 +23,10 @@ import type { FoldedRow } from "../home/rows";
 import type { Column, LayoutControls } from "./columns";
 import { dayRunsOf, installmentTags } from "./model";
 import type { DayRun } from "./model";
-import { RollingMoney } from "./rolling-money";
 import type { EntryAuthors } from "./use-entry-authors";
 import type { LedgerList } from "./use-ledger-list";
 
-const FIGURE = "font-mono tabular-nums whitespace-nowrap";
+const FIGURE = "font-mono tabular-nums";
 const MUTED = "text-muted-foreground truncate";
 const ROW = "group/row relative hover:bg-app-hover aria-selected:bg-app-tint/10";
 const OPEN = "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-app-tint before:content-['']";
@@ -112,7 +111,7 @@ export function LedgerTable({
     const { ledger } = useDashboard();
     const words = useIntlayer("dashboard-ledger");
     const { bulk, installmentOf, kind, recurring } = useIntlayer("dashboard-transactions");
-    const { money } = useDisplayFormat();
+    const { moneyGroups } = useDisplayFormat();
     const date = useDateFormat();
     const plans = useMemo(() => installmentTags(ledger.books), [ledger.books]);
     // A row selected on the first paint keeps a still bar; only a later selection grows one.
@@ -149,6 +148,13 @@ export function LedgerTable({
         </button>
     );
     const dueDay = (day: string) => (day.slice(0, 4) === ledger.today.slice(0, 4) ? date.day(day) : date.full(day));
+    const figureText = (amount: number, currency: string, sign?: "always" | "auto") =>
+        moneyGroups(amount, currency, sign).map((group, index, groups) => (
+            <Fragment key={index}>
+                <span className="whitespace-nowrap">{group}</span>
+                {index < groups.length - 1 ? <wbr /> : null}
+            </Fragment>
+        ));
     const caption = (day: string, category: ReactNode, planned = false, extra: CaptionExtra = {}) => {
         const dayOf = planned ? dueDay : date.day;
         const when = (planned && grouped) || (!grouped && layout.shown("date")) ? dayOf(day) : null;
@@ -221,8 +227,8 @@ export function LedgerTable({
         const tile = <TransferTile from={list.catalog.account(row.fromId)} to={list.catalog.account(row.toId)} />;
         if (!transfers) {
             const cells: Record<Column, ReactNode> = {
-                account: <span className="truncate">{list.names.account(row.fromId)}</span>,
-                amount: <span className="text-muted-foreground">{money(figure.amount, ledger.currency)}</span>,
+                account: <span className="block truncate">{list.names.account(row.fromId)}</span>,
+                amount: <span className="text-muted-foreground">{figureText(figure.amount, ledger.currency)}</span>,
                 category: <span className="text-muted-foreground">{kind.transfer}</span>,
                 date: date.day(row.day),
                 merchant: (
@@ -241,7 +247,7 @@ export function LedgerTable({
                     </span>
                 ),
                 loggedBy: authorCell(row),
-                notes: <span className={MUTED}>{list.transferNote(row.id)}</span>,
+                notes: <span className={cn(MUTED, "block")}>{list.transferNote(row.id)}</span>,
                 paidVia: null,
                 tags: null,
             };
@@ -283,13 +289,13 @@ export function LedgerTable({
                     {date.day(row.day)}
                 </Table.Cell>
                 <Table.Cell align="end" className={`${FIGURE} text-muted-foreground ${NARROW.fee}`}>
-                    {figure.fee === null ? "" : money(figure.fee, ledger.currency)}
+                    {figure.fee === null ? "" : figureText(figure.fee, ledger.currency)}
                 </Table.Cell>
                 <Table.Cell align="end" className={FIGURE}>
-                    {money(figure.amount, ledger.currency)}
+                    {figureText(figure.amount, ledger.currency)}
                     {figure.arrived === null ? null : (
                         <span className="text-muted-foreground text-app-caption block">
-                            {money(figure.arrived, row.arrivedCurrency)}
+                            {figureText(figure.arrived, row.arrivedCurrency)}
                         </span>
                     )}
                 </Table.Cell>
@@ -320,16 +326,17 @@ export function LedgerTable({
                 </Badge>
             );
         const cells: Record<Column, ReactNode> = {
-            account: <span className="truncate">{list.names.account(row.accountId)}</span>,
+            account: <span className="block truncate">{list.names.account(row.accountId)}</span>,
             amount: renderAmount(
                 row,
                 <span
                     className={cn(
+                        "min-w-0 text-end",
                         row.income && "text-app-income",
                         planned && "underline decoration-dashed underline-offset-4"
                     )}
                 >
-                    {money(
+                    {figureText(
                         row.income ? figure.amount : -figure.amount,
                         ledger.currency,
                         row.income ? "always" : "auto"
@@ -348,32 +355,36 @@ export function LedgerTable({
                     ) : null}
                     {fee ? <FeeTile /> : <MerchantTile imageUrl={photoSrc(raw?.imageKey)} name={name} size="lg" />}
                     <span className="flex min-w-0 flex-col">
-                        {opener(row, name)}
+                        <span className="flex min-w-0 items-center gap-1">
+                            {opener(row, name)}
+                            {(raw?.recurringType ?? 0) > 0 ? (
+                                <HugeiconsIcon
+                                    aria-label={recurring.value}
+                                    className="text-muted-foreground shrink-0"
+                                    icon={RepeatIcon}
+                                    size={12}
+                                />
+                            ) : null}
+                        </span>
                         {caption(row.day, fee ? null : list.names.category(row.topId), planned, {
                             account: list.names.account(row.accountId),
                             color: fee ? undefined : top?.color,
                             tags: rowTags.map((tag) => `#${tag.name}`).join(" "),
                         })}
+                        {plan ? (
+                            <span className="text-muted-foreground text-app-caption flex min-w-0 items-center gap-1 font-mono font-normal">
+                                <HugeiconsIcon aria-hidden className="shrink-0" icon={Calendar02Icon} size={13} />
+                                <span className="min-w-0 wrap-anywhere">
+                                    {installmentOf({ at: String(plan.at), of: String(plan.of) })}
+                                </span>
+                            </span>
+                        ) : null}
                     </span>
-                    {(raw?.recurringType ?? 0) > 0 ? (
-                        <HugeiconsIcon
-                            aria-label={recurring.value}
-                            className="text-muted-foreground shrink-0"
-                            icon={RepeatIcon}
-                            size={12}
-                        />
-                    ) : null}
-                    {plan ? (
-                        <span className="text-muted-foreground text-app-caption flex shrink-0 items-center gap-1 font-mono font-normal">
-                            <HugeiconsIcon aria-hidden icon={Calendar02Icon} size={13} />
-                            {installmentOf({ at: String(plan.at), of: String(plan.of) })}
-                        </span>
-                    ) : null}
                 </span>
             ),
-            notes: <span className={MUTED}>{raw?.details ?? ""}</span>,
+            notes: <span className={cn(MUTED, "block")}>{raw?.details ?? ""}</span>,
             loggedBy: authorCell(row),
-            paidVia: <span className={MUTED}>{raw?.paidVia ?? ""}</span>,
+            paidVia: <span className={cn(MUTED, "block")}>{raw?.paidVia ?? ""}</span>,
             tags: renderTags(
                 row,
                 <span className="text-muted-foreground flex min-w-0 gap-1.5 truncate">
@@ -408,10 +419,10 @@ export function LedgerTable({
         return (
             <Table.Row className="bg-app-hover hover:bg-app-hover" key={`day-${run.day}-${index}`}>
                 {/* The label spans the pick and merchant columns the way an entry's two cells do. */}
-                <Table.Head className="h-auto py-2" colSpan={2} scope="row">
-                    <span className="text-app-body text-app-ink flex min-w-0 items-baseline gap-2 font-semibold whitespace-nowrap">
-                        <span className="whitespace-nowrap">{date.weekdayLong(run.day)}</span>
-                        <span className="text-muted-foreground text-app-caption shrink-0 font-normal whitespace-nowrap">
+                <Table.Head className="h-auto py-2 whitespace-normal" colSpan={2} scope="row">
+                    <span className="text-app-body text-app-ink flex flex-wrap items-baseline gap-x-2 font-semibold wrap-anywhere">
+                        <span>{date.weekdayLong(run.day)}</span>
+                        <span className="text-muted-foreground text-app-caption font-normal">
                             {run.count === 1 ? words.group.entry : words.group.entries({ count: String(run.count) })}
                         </span>
                     </span>
@@ -427,7 +438,7 @@ export function LedgerTable({
                                 className={cn(FIGURE, NARROW[column] ?? "", run.net > 0 && "text-app-income")}
                                 key={column}
                             >
-                                <RollingMoney currency={ledger.currency} sign="always" value={run.net} />
+                                {figureText(run.net, ledger.currency, "always")}
                             </Table.Cell>
                         );
                     }
