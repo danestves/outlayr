@@ -26,6 +26,13 @@ const Member = Schema.Struct({
     owner: Schema.Boolean,
 });
 
+const JoinedProfileView = Schema.Struct({
+    joinedAt: Schema.Number,
+    look: SharedProfileLook,
+    ownerName: Schema.NullOr(Schema.String),
+    profileId: Schema.String,
+});
+
 export default GroupSpec.make()
     .addFunction(
         FunctionSpec.publicQuery({
@@ -67,15 +74,15 @@ export default GroupSpec.make()
         FunctionSpec.publicQuery({
             name: "joined",
             args: () => ({}),
-            returns: () =>
-                Schema.Array(
-                    Schema.Struct({
-                        joinedAt: Schema.Number,
-                        look: SharedProfileLook,
-                        ownerName: Schema.NullOr(Schema.String),
-                        profileId: Schema.String,
-                    })
-                ),
+            returns: () => Schema.Array(JoinedProfileView),
+        })
+    )
+    .addFunction(
+        FunctionSpec.publicQuery({
+            // Null tells a signed-out client the answer is unknown; an empty list would read as every profile gone.
+            name: "joinedV2",
+            args: () => ({}),
+            returns: () => Schema.NullOr(Schema.Array(JoinedProfileView)),
         })
     )
     .addFunction(

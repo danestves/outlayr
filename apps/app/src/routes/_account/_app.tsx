@@ -44,10 +44,10 @@ import { lightPathOf, viewCovered } from "@/lib/light-views";
 import { viewTransition } from "@/lib/motion";
 import { onboardingDue, readProgress, subscribeProgress } from "@/lib/onboarding";
 import { currentProfileId, profileScript } from "@/lib/profile";
+import { joinedProfileLost } from "@/lib/profile-access";
 import { forgetProfileCookie } from "@/lib/profile-cookie";
 import { noteProfileLost, profileLossCode, takeDeletedProfile, takeProfileLost } from "@/lib/profile-loss";
 import { activeProfileOf, profilesOf, profilesQuery } from "@/lib/profile-registry";
-import { joinedProfileOf } from "@/lib/profile-sharing";
 import { removeProfileAndSwitch } from "@/lib/profile-switch";
 import { currentToken, onSessionChange, userOf } from "@/lib/session";
 import { currentSidebarCollapsed } from "@/lib/sidebar-state";
@@ -351,15 +351,9 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const joined = useQuery(joinedProfilesQuery);
     const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
     const active = activeProfileOf(profiles, loaded.profileId);
-    const joinedActive = joinedProfileOf(joined.data ?? [], loaded.profileId);
-    useMirror([active, joined.data, joined.isSuccess, joinedActive, loaded.profileId, registry.isSuccess], () => {
-        if (
-            registry.isSuccess &&
-            joined.isSuccess &&
-            loaded.profileId !== null &&
-            active === null &&
-            joinedActive === null
-        ) {
+    const joinedLost = joinedProfileLost(joined.data, loaded.profileId);
+    useMirror([active, joined.isSuccess, joinedLost, loaded.profileId, registry.isSuccess], () => {
+        if (registry.isSuccess && joined.isSuccess && joinedLost && loaded.profileId !== null && active === null) {
             noteProfileLost();
             void removeProfileAndSwitch(loaded.profileId);
         }

@@ -2648,6 +2648,34 @@ describe("bank accounts", () => {
         vi.useRealTimers();
     });
 
+    it("answers a signed-out live query with null, never an empty bank list", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId);
+
+        await expect(
+            authenticatedAs(t, { ...owner, sessionId: "revoked" }).query(api.banking.overviewV2, {})
+        ).resolves.toBeNull();
+        await expect(t.query(api.banking.overviewV2, {})).resolves.toBeNull();
+        await expect(
+            authenticatedAs(t, { ...owner, sessionId: "revoked" }).query(api.banking.overview, {})
+        ).rejects.toThrow();
+    });
+
+    it("lists the same bank overview through overviewV2 as overview for a live session", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId);
+
+        const [legacy, live] = await Promise.all([
+            authenticatedAs(t, owner).query(api.banking.overview, {}),
+            authenticatedAs(t, owner).query(api.banking.overviewV2, {}),
+        ]);
+        expect(live).toStrictEqual(legacy);
+    });
+
     it("creates an account at link time when no ledger account matches by name", async () => {
         const t = setup();
         await seedLedger(t, "user-1");

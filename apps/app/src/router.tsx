@@ -7,6 +7,7 @@ import { routerWithDbClient } from "@tanstack/react-router-with-db";
 import { ConvexHttpClient } from "convex/browser";
 
 import { CrashPage } from "@/components/error-page";
+import { guardJoinedProfiles } from "@/lib/account-state";
 import { convexClient, convexConfigured, serverConvexUrl } from "@/lib/convex";
 import { ledgerDependencies, serverDependencies } from "@/lib/db";
 import { currentProfileId } from "@/lib/profile";
@@ -27,6 +28,7 @@ function queryClients() {
             queries: { queryFn: convexQueryClient.queryFn(), queryKeyHashFn: convexQueryClient.hashFn() },
         },
     });
+    guardJoinedProfiles(queryClient);
     convexQueryClient.connect(queryClient);
     return { convexQueryClient, queryClient };
 }

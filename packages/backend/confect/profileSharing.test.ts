@@ -221,6 +221,32 @@ describe("a joined profile", () => {
         ).rejects.toThrow();
     });
 
+    it("answers a signed-out live query with null, never an empty membership list", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const member = await seedAuthUser(t);
+        await share(t, owner, member);
+
+        await expect(
+            authenticatedAs(t, { ...member, sessionId: "revoked" }).query(api.profileSharing.joinedV2, {})
+        ).resolves.toBeNull();
+        await expect(t.query(api.profileSharing.joinedV2, {})).resolves.toBeNull();
+    });
+
+    it("lists the same memberships through joinedV2 as joined for a live session", async () => {
+        const t = harness();
+        const owner = await seedProUser(t);
+        const member = await seedAuthUser(t);
+        await share(t, owner, member);
+
+        const [joined, live] = await Promise.all([
+            authenticatedAs(t, member).query(api.profileSharing.joined, {}),
+            authenticatedAs(t, member).query(api.profileSharing.joinedV2, {}),
+        ]);
+        expect(joined).toHaveLength(1);
+        expect(live).toStrictEqual(joined);
+    });
+
     it("ends every membership when the owner deletes the profile", async () => {
         const t = harness();
         const owner = await seedProUser(t);

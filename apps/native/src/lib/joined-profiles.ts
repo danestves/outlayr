@@ -131,17 +131,25 @@ export function subscribeJoinedReconcile(listener: () => void): () => void {
 /** Only the set of ids counts: a look or order change needs no reconcile, a removal or a new join does. */
 export function joinedSetDiffers(
     current: JoinedProfilesCache,
-    serverJoined: readonly Pick<JoinedProfile, "profileId">[]
+    serverJoined: readonly Pick<JoinedProfile, "profileId">[] | null
 ): boolean {
+    // Null means the read did not know who was asking, so it cannot say any profile departed.
+    if (serverJoined === null) {
+        return false;
+    }
     const serverIds = new Set(serverJoined.map((entry) => entry.profileId));
     return serverIds.size !== current.joined.length || current.joined.some((entry) => !serverIds.has(entry.profileId));
 }
 
 export function planJoinedReconcile(
     current: JoinedProfilesCache,
-    serverJoined: readonly JoinedProfile[],
+    serverJoined: readonly JoinedProfile[] | null,
     activeId: string | undefined
-): JoinedReconcilePlan {
+): JoinedReconcilePlan | null {
+    // Writing a signed-out answer would retire every shared ledger, so it produces no plan at all.
+    if (serverJoined === null) {
+        return null;
+    }
     const serverIds = new Set(serverJoined.map((entry) => entry.profileId));
     const left = current.joined.filter((entry) => !serverIds.has(entry.profileId)).map((entry) => entry.profileId);
     // A departed id in the active file means a crash landed the device inside a ledger the server already dropped.

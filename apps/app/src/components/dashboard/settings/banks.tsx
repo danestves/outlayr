@@ -495,7 +495,7 @@ export function Banks() {
     const accounts = (data?.accounts ?? []).filter(({ id }) => !gone.has(id));
     const link = useBankLink(accounts);
 
-    if (!STRIPE_READY || isError || data?.access === "unavailable") {
+    if (!STRIPE_READY || isError || data === null || data?.access === "unavailable") {
         return null;
     }
     const canLink = data?.access === "allowed";

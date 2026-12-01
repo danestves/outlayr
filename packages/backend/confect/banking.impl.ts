@@ -30,6 +30,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
+import type { QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
 import type { AccountsDoc, BankAccountsDoc, BankEntriesDoc, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
 import refs from "./_generated/refs";
@@ -49,7 +50,7 @@ import type { BankEntry } from "./banking";
 import spec from "./banking.spec";
 import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
-import { requireUserId } from "./lib/auth";
+import { optionalUserId, requireUserId } from "./lib/auth";
 import { authComponent } from "./lib/betterAuth";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { revenueCatSecretKey } from "./lib/config";
@@ -232,6 +233,64 @@ const transferLegsFor = Effect.fn("Banking.transferLegsFor")(function* transferL
     return { complete, legs: legs.sort((left, right) => left.date - right.date) };
 });
 
+const overviewFor = Effect.fn("Banking.overviewFor")(function* overviewFor(ctx: ConvexQueryCtx, userId: string) {
+    const configured = yield* configuredClients();
+    const reader = yield* DatabaseReader;
+    const rows = yield* reader
+        .table("bankAccounts")
+        .index("by_userId", (q) => q.eq("userId", userId))
+        .collect();
+    const accounts = yield* Effect.all(
+        rows.map((row) =>
+            Effect.gen(function* accountView() {
+                const balance = row.balance ?? null;
+                const pending = yield* reader
+                    .table("bankEntries")
+                    .index("by_bankAccountId_and_status", (q) => q.eq("bankAccountId", row._id).eq("status", "pending"))
+                    .collect();
+                // A charge pending at the snapshot posts later with its original date, so the ledger total
+                // already counts it while the bank's posted figure still leaves it out.
+                let postedLater: readonly BankEntriesDoc[] = [];
+                if (balance !== null) {
+                    const posted = yield* reader
+                        .table("bankEntries")
+                        .index("by_bankAccountId_and_postedAt", (q) =>
+                            q.eq("bankAccountId", row._id).gt("postedAt", balance.asOf)
+                        )
+                        .collect();
+                    postedLater = posted.filter((entry) => entry.status === "posted");
+                }
+                const transferLegs = balance === null ? { complete: true, legs: [] } : yield* transferLegsFor(row._id);
+                return {
+                    balance,
+                    balances: row.balances ?? false,
+                    filedSeq: row.filedSeq ?? null,
+                    filesInto: row.filesInto ?? null,
+                    id: row._id,
+                    institution: row.institution,
+                    kind: row.kind,
+                    last4: row.last4,
+                    linkedAt: row.linkedAt,
+                    name: row.name,
+                    pendingIds: [...pending, ...postedLater].map((entry) => entry.localId),
+                    provider: row.provider,
+                    pulledAt: row.pulledAt ?? null,
+                    status: row.status,
+                    transactionsAsOf: row.transactionsAsOf ?? null,
+                    transferLegs: transferLegs.legs,
+                    transferLegsComplete: transferLegs.complete,
+                };
+            })
+        ),
+        { concurrency: "unbounded" }
+    );
+    return {
+        access: yield* accessForUser(ctx, userId, configured),
+        accounts,
+        balancesOpenAt: DECEMBER_NOTICE_AT_MS,
+    };
+});
+
 const overview = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -240,68 +299,25 @@ const overview = FunctionImpl.make(
         function* overview() {
             const ctx = yield* QueryCtx;
             const userId = yield* requireUserId(ctx);
-            const configured = yield* configuredClients();
-            const reader = yield* DatabaseReader;
-            const rows = yield* reader
-                .table("bankAccounts")
-                .index("by_userId", (q) => q.eq("userId", userId))
-                .collect();
-            const accounts = yield* Effect.all(
-                rows.map((row) =>
-                    Effect.gen(function* accountView() {
-                        const balance = row.balance ?? null;
-                        const pending = yield* reader
-                            .table("bankEntries")
-                            .index("by_bankAccountId_and_status", (q) =>
-                                q.eq("bankAccountId", row._id).eq("status", "pending")
-                            )
-                            .collect();
-                        // A charge pending at the snapshot posts later with its original date, so the ledger total
-                        // already counts it while the bank's posted figure still leaves it out.
-                        let postedLater: readonly BankEntriesDoc[] = [];
-                        if (balance !== null) {
-                            const posted = yield* reader
-                                .table("bankEntries")
-                                .index("by_bankAccountId_and_postedAt", (q) =>
-                                    q.eq("bankAccountId", row._id).gt("postedAt", balance.asOf)
-                                )
-                                .collect();
-                            postedLater = posted.filter((entry) => entry.status === "posted");
-                        }
-                        const transferLegs =
-                            balance === null ? { complete: true, legs: [] } : yield* transferLegsFor(row._id);
-                        return {
-                            balance,
-                            balances: row.balances ?? false,
-                            filedSeq: row.filedSeq ?? null,
-                            filesInto: row.filesInto ?? null,
-                            id: row._id,
-                            institution: row.institution,
-                            kind: row.kind,
-                            last4: row.last4,
-                            linkedAt: row.linkedAt,
-                            name: row.name,
-                            pendingIds: [...pending, ...postedLater].map((entry) => entry.localId),
-                            provider: row.provider,
-                            pulledAt: row.pulledAt ?? null,
-                            status: row.status,
-                            transactionsAsOf: row.transactionsAsOf ?? null,
-                            transferLegs: transferLegs.legs,
-                            transferLegsComplete: transferLegs.complete,
-                        };
-                    })
-                ),
-                { concurrency: "unbounded" }
-            );
-            return {
-                access: yield* accessForUser(ctx, userId, configured),
-                accounts,
-                balancesOpenAt: DECEMBER_NOTICE_AT_MS,
-            };
+            return yield* overviewFor(ctx, userId);
         },
         Effect.catchTags({ Unauthenticated: dieAsConvexError }),
         Effect.orDie
     )
+);
+
+const overviewV2 = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "overviewV2",
+    Effect.fn("Banking.overviewV2")(function* overviewV2() {
+        const ctx = yield* QueryCtx;
+        const userId = yield* optionalUserId(ctx);
+        if (userId === null) {
+            return null;
+        }
+        return yield* overviewFor(ctx, userId);
+    }, Effect.orDie)
 );
 
 const refreshBalances = FunctionImpl.make(
@@ -3083,7 +3099,9 @@ const syncInstitutions = FunctionImpl.make(
 );
 
 export default GroupImpl.make(databaseSchema, spec).pipe(
-    Layer.provide(Layer.mergeAll(overview, refreshBalances, cardPayments, confirmCardPayment, dismissCardPayment)),
+    Layer.provide(
+        Layer.mergeAll(overview, overviewV2, refreshBalances, cardPayments, confirmCardPayment, dismissCardPayment)
+    ),
     Layer.provide(startLink),
     Layer.provide(finishLink),
     Layer.provide(unlink),

@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import { appAtomRegistry } from "@/state/atom-registry";
 
 import { cloudRuntime } from "./cloud-runtime";
-import { cloudQuery, subscribeCloudAuthenticated } from "./convex";
+import { cloudQuery, isCloudAccount, subscribeCloudAuthenticated } from "./convex";
 import { joinedProfilesCache, joinedSetDiffers } from "./joined-profiles";
 
 export type ProfileMembersView = NonNullable<FunctionReturnType<typeof api.profileSharing.members>>;
@@ -75,21 +75,38 @@ export const profileMembersAtom = Atom.family((key: ProfileMembersKey) =>
 
 /** Wakes the reconcile when the server's live list stops matching the cache. */
 export function watchJoinedProfiles(onChange: () => void): () => void {
-    if (cloudRuntime === null) {
+    if (cloudRuntime === null || !isCloudAccount()) {
         return () => undefined;
     }
-    const watch = cloudRuntime.convex.watchQuery(api.profileSharing.joined, {});
-    return watch.onUpdate(() => {
-        let server: FunctionReturnType<typeof api.profileSharing.joined> | undefined;
+    const watch = cloudRuntime.convex.watchQuery(api.profileSharing.joinedV2, {});
+    const stopWatch = watch.onUpdate(() => {
+        let server: FunctionReturnType<typeof api.profileSharing.joinedV2> | undefined;
         try {
             server = watch.localQueryResult();
         } catch {
             return;
         }
-        if (server !== undefined && joinedSetDiffers(joinedProfilesCache(), server)) {
+        // Null is a signed-out answer, not an empty list, so only a real list may trigger a reconcile.
+        if (server !== undefined && server !== null && joinedSetDiffers(joinedProfilesCache(), server)) {
             onChange();
         }
     });
+    let live = true;
+    const stop = () => {
+        if (!live) {
+            return;
+        }
+        live = false;
+        stopWatch();
+        stopAuth();
+    };
+    // A token that goes invalid leaves the watch unable to answer, and the mount recreates it on sign-in.
+    const stopAuth = subscribeCloudAuthenticated(() => {
+        if (!isCloudAccount()) {
+            stop();
+        }
+    });
+    return stop;
 }
 
 // Signing in remounts the navigator, so the code waits here until an account is there to claim it.
