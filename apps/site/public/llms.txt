@@ -12,6 +12,7 @@
 - Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
+- Full text of every guide, comparison, and build log post in one file: <https://tryoutlayr.com/llms-full.txt>
 
 Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr.com), a payments company.
 
@@ -110,7 +111,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 ## Build log
 
-- [Build log](https://tryoutlayr.com/blog): posts by Daniel Esteves on how Outlayr is built, each listing the pull requests behind it. RSS feed at https://tryoutlayr.com/blog/rss.xml. Every post is also in Spanish at https://tryoutlayr.com/es/blog
+- [Build log](https://tryoutlayr.com/blog): posts by Daniel Esteves on how Outlayr is built, each listing the pull requests behind it. RSS feed: <https://tryoutlayr.com/blog/rss.xml>. Every post is also in Spanish: <https://tryoutlayr.com/es/blog>
 
 ## Comparisons
 
@@ -139,7 +140,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Dólar BCV hoy](https://tryoutlayr.com/tools/dolar-bcv-hoy): today's official BCV rates for the dollar and the euro in Venezuela, with a converter between dollars or euros and bolívares; rates come from DolarApi, each shows when its source updated it, and the page says so when they are unavailable
 - [Dólar hoy en Argentina](https://tryoutlayr.com/tools/dolar-hoy-argentina): today's blue, official, MEP, CCL, card, wholesale, and crypto dollar in Argentina, with a converter between dollars and pesos; rates come from DolarApi, each shows when its source updated it, and the page says so when they are unavailable
 - [Dólar blue Bolivia hoy](https://tryoutlayr.com/tools/dolar-hoy-bolivia): today's parallel dollar in Bolivia, also called the blue dollar, from the Binance P2P market, and the official BCB rate, with a converter between dollars and bolivianos; rates come from DolarApi, each shows when its source updated it, and the page says so when they are unavailable
-- The site's MCP server at https://tryoutlayr.com/mcp, and WebMCP in the browser, run five of the money calculators without signing in, as the tools budget_split, subscription_cost, installment_cost, split_expenses, and loan_cost
+- The site's MCP server (<https://tryoutlayr.com/mcp>) and WebMCP in the browser, run five of the money calculators without signing in, as the tools budget_split, subscription_cost, installment_cost, split_expenses, and loan_cost
 
 ## Pages in Spanish
 
@@ -149,7 +150,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Política de privacidad](https://tryoutlayr.com/es/privacy): the Privacy Policy in Spanish
 - [Términos de uso](https://tryoutlayr.com/es/terms): the Terms of Use in Spanish
 - [Elimina tu cuenta](https://tryoutlayr.com/es/delete-account): account deletion in Spanish
-- Every guide, comparison, and calculator has a Spanish version under https://tryoutlayr.com/es, for example https://tryoutlayr.com/es/guides/receipt-scanner
+- Every guide, comparison, and calculator has a Spanish version under <https://tryoutlayr.com/es>, for example <https://tryoutlayr.com/es/guides/receipt-scanner>
 
 ## Pages in Portuguese
 
@@ -198,7 +199,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 ## Help
 
-One question per page, answered in the first sentence, with steps on iPhone and Android. Spanish versions are under https://tryoutlayr.com/es/help.
+One question per page, answered in the first sentence, with steps on iPhone and Android. Spanish versions are under <https://tryoutlayr.com/es/help>.
 
 - [Help](https://tryoutlayr.com/help): every help article
 - [How does Apple Pay logging work?](https://tryoutlayr.com/help/how-does-apple-pay-logging-work): the Shortcuts automation on iPhone, Google Wallet and bank notifications on Android, and the free plan's 30 entries a month, shared with voice entries and receipt scans

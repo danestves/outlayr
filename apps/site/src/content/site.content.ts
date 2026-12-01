@@ -270,6 +270,15 @@ const site = {
                 fr: "Disponible sur Google Play",
             }),
         },
+        citable: insert(
+            t({
+                en: "Outlayr is an open source budget, expense and subscription tracker for iPhone and Android, and on the web with Pro. You log a purchase by typing a sentence, saying it or scanning the receipt, and linking a bank is optional. It is free to start with no ads, and Outlayr Pro costs {{monthly}} a month or {{yearly}} a year in the US.",
+                de: "Outlayr ist eine Open-Source-App f\u00FCr Budget, Ausgaben und Abos auf iPhone und Android, mit Pro auch im Web. Du erfasst einen Kauf, indem du einen Satz tippst, ihn sagst oder den Beleg scannst, und eine Bankverkn\u00FCpfung ist optional. Der Start ist gratis und werbefrei, und Outlayr Pro kostet in den USA {{monthly}} im Monat oder {{yearly}} im Jahr.",
+                es: "Outlayr es una app de c\u00F3digo abierto para presupuestos, gastos y suscripciones en iPhone y Android, y en la web con Pro. Registras una compra escribiendo una frase, dici\u00E9ndola o escaneando el recibo, y vincular un banco es opcional. Empezar es gratis y sin anuncios, y Outlayr Pro cuesta {{monthly}} al mes o {{yearly}} al a\u00F1o en EE. UU.",
+                pt: "O Outlayr \u00E9 um app de c\u00F3digo aberto de or\u00E7amento, controle de gastos e assinaturas para iPhone e Android, e na web com o Pro. Voc\u00EA registra uma compra digitando uma frase, falando ou escaneando o recibo, e vincular um banco \u00E9 opcional. Come\u00E7ar \u00E9 gr\u00E1tis e sem an\u00FAncios, e o Outlayr Pro custa {{monthly}} por m\u00EAs ou {{yearly}} por ano nos EUA.",
+                fr: "Outlayr est une application open source de budget, de d\u00E9penses et d'abonnements pour iPhone et Android, et sur le web avec Pro. Vous saisissez un achat en tapant une phrase, en le dictant ou en scannant le ticket, et lier une banque est facultatif. C'est gratuit pour commencer, sans publicit\u00E9, et Outlayr Pro co\u00FBte {{monthly}} par mois ou {{yearly}} par an aux \u00C9tats-Unis.",
+            })
+        ),
         colon: t({ en: ": ", de: ": ", es: ": ", pt: ": ", fr: "\u00A0: " }),
         consent: {
             allow: t({ en: "Allow", de: "Zulassen", es: "Permitir", pt: "Permitir", fr: "Autoriser" }),
