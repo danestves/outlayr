@@ -282,14 +282,15 @@ function SignedOutSyncCell({ stacked }: { stacked: boolean }) {
     const t = useTranslation();
     const sync = useSyncStatus(useDatabase());
     const label = t("settings.row.sync");
-    const value = sync.enabled && sync.signedOut ? t("settings.sync.sessionEnded") : t("common.off");
+    const sessionEnded = sync.enabled && sync.signedOut;
+    const value = sessionEnded ? t("settings.sync.sessionEnded") : t("common.off");
     const hint = t("settings.panel.signInToSync");
     return (
         <Cell
             accessibilityLabel={`${label}, ${value}, ${hint}`}
             divided
             label={label}
-            onPress={() => router.push(ACCOUNT_HREF)}
+            onPress={() => router.push(sessionEnded ? "/settings/sync" : ACCOUNT_HREF)}
             stacked={stacked}
         >
             <StatusValue active={false}>{value}</StatusValue>
