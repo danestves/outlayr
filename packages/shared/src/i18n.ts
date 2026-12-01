@@ -115,10 +115,32 @@ const PAGE_PATHS = [
 const STUDENT_BUDGET_POST = "/blog/student-budget-app";
 const BLOG_PATHS = ["/blog", STUDENT_BUDGET_POST];
 
+// Posts written for one language's readers, with no English or Spanish version for hreflang to point at.
+const LOCAL_POSTS = {
+    de: ["/blog/haushaltsbuch-app", "/blog/abos-verwalten", "/blog/ausgaben-tracker-app"],
+    fr: ["/blog/application-gestion-budget-gratuite", "/blog/suivi-des-abonnements", "/blog/application-depenses"],
+    pt: [
+        "/blog/controle-financeiro-pelo-app",
+        "/blog/app-de-orcamento",
+        "/blog/controle-de-assinaturas",
+        "/blog/planilha-ou-app-de-controle-financeiro",
+    ],
+} as const satisfies Partial<Record<Locale, readonly string[]>>;
+
+const LOCAL_POST_LOCALE: ReadonlyMap<string, Locale> = new Map(
+    (["de", "fr", "pt"] as const).flatMap((locale) => LOCAL_POSTS[locale].map((path) => [path, locale] as const))
+);
+
 export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
-    de: new Set([...PAGE_PATHS, ...BLOG_PATHS]),
-    fr: new Set([...PAGE_PATHS, "/guides/best-budget-apps-canada", "/guides/best-budget-apps-france", ...BLOG_PATHS]),
-    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", ...BLOG_PATHS]),
+    de: new Set([...PAGE_PATHS, ...BLOG_PATHS, ...LOCAL_POSTS.de]),
+    fr: new Set([
+        ...PAGE_PATHS,
+        "/guides/best-budget-apps-canada",
+        "/guides/best-budget-apps-france",
+        ...BLOG_PATHS,
+        ...LOCAL_POSTS.fr,
+    ]),
+    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", ...BLOG_PATHS, ...LOCAL_POSTS.pt]),
     it: new Set(),
     nl: new Set(),
     ja: new Set(),
@@ -128,7 +150,9 @@ export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
 const TRAILING_SLASH = /(?<=.)\/$/u;
 
 export function isPublished(path: string, locale: Locale): boolean {
-    return TRANSLATED[locale]?.has(path.replace(TRAILING_SLASH, "")) ?? true;
+    const clean = path.replace(TRAILING_SLASH, "");
+    const owner = LOCAL_POST_LOCALE.get(clean);
+    return owner === undefined ? (TRANSLATED[locale]?.has(clean) ?? true) : owner === locale;
 }
 
 // Their searchers write in Spanish, so hreflang x-default sends unmatched languages to the Spanish page.
@@ -140,7 +164,8 @@ const SPANISH_FIRST: ReadonlySet<string> = new Set([
 ]);
 
 export function fallbackLocale(path: string): Locale {
-    return SPANISH_FIRST.has(path.replace(TRAILING_SLASH, "")) ? "es" : defaultLocale;
+    const clean = path.replace(TRAILING_SLASH, "");
+    return LOCAL_POST_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
 }
 
 export function publishedLocales(path: string): Locale[] {

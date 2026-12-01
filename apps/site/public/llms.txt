@@ -12,7 +12,7 @@
 - Open source: the app is GPL-3.0 and the server is AGPL-3.0, at https://github.com/danestves/outlayr
 - Languages: English, Spanish, Portuguese, French, and German, plus Italian, Dutch, Japanese, and Korean on the web.
 - Maker: danestves LLC, founded by Daniel Esteves.
-- Full text of every guide, comparison, and build log post in one file: <https://tryoutlayr.com/llms-full.txt>
+- Full English text of every guide, comparison, and English build log post in one file: <https://tryoutlayr.com/llms-full.txt>
 
 Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr.com), a payments company.
 
@@ -111,7 +111,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 ## Build log
 
-- [Build log](https://tryoutlayr.com/blog): posts by Daniel Esteves on how Outlayr is built, each listing the pull requests behind it. RSS feed: <https://tryoutlayr.com/blog/rss.xml>. Every post is also in Spanish: <https://tryoutlayr.com/es/blog>
+- [Build log](https://tryoutlayr.com/blog): posts by Daniel Esteves on how Outlayr is built, each listing the pull requests behind it. RSS feed: <https://tryoutlayr.com/blog/rss.xml>. Every English post is also in Spanish: <https://tryoutlayr.com/es/blog>. German, French, and Portuguese readers have posts of their own, listed under those languages below
 
 ## Comparisons
 
@@ -162,6 +162,11 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Política de Privacidade](https://tryoutlayr.com/pt/privacy): the Privacy Policy in Portuguese
 - [Termos de Uso](https://tryoutlayr.com/pt/terms): the Terms of Use in Portuguese
 - [Apague sua conta](https://tryoutlayr.com/pt/delete-account): account deletion in Portuguese
+- [Blog](https://tryoutlayr.com/pt/blog): posts written for Brazilian readers, in Portuguese
+- [App de controle financeiro: como começar em uma semana](https://tryoutlayr.com/pt/blog/controle-financeiro-pelo-app): a one-week plan to start tracking money in an app: accounts, categories, logging on the spot, cards and installments, and the monthly review
+- [App de orçamento: como montar o orçamento mensal](https://tryoutlayr.com/pt/blog/app-de-orcamento): how to build a monthly budget in an app, step by step
+- [Controle de assinaturas: liste, calcule e cancele](https://tryoutlayr.com/pt/blog/controle-de-assinaturas): finding every subscription, adding up what they cost, and cancelling the ones you do not use
+- [Planilha ou app de controle financeiro: qual escolher](https://tryoutlayr.com/pt/blog/planilha-ou-app-de-controle-financeiro): when a spreadsheet is enough and when an app is the better tool
 
 ## Pages in French
 
@@ -174,6 +179,10 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Politique de confidentialité](https://tryoutlayr.com/fr/privacy): the Privacy Policy in French
 - [Conditions d’utilisation](https://tryoutlayr.com/fr/terms): the Terms of Use in French
 - [Supprimer votre compte](https://tryoutlayr.com/fr/delete-account): account deletion in French
+- [Blog](https://tryoutlayr.com/fr/blog): posts written for French-speaking readers, in French
+- [Application de gestion de budget gratuite : mode d'emploi](https://tryoutlayr.com/fr/blog/application-gestion-budget-gratuite): how to run a budget for free in an app, without linking a bank
+- [Suivi des abonnements : les retrouver, les chiffrer, les résilier](https://tryoutlayr.com/fr/blog/suivi-des-abonnements): finding every subscription, adding up what they cost, and cancelling them
+- [Application dépenses sans banque : une alternative open source](https://tryoutlayr.com/fr/blog/application-depenses): tracking expenses without connecting a bank, and where an open source app fits
 
 ## Pages in German
 
@@ -184,6 +193,10 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Datenschutzerklärung](https://tryoutlayr.com/de/privacy): the Privacy Policy in German
 - [Nutzungsbedingungen](https://tryoutlayr.com/de/terms): the Terms of Use in German
 - [Konto löschen](https://tryoutlayr.com/de/delete-account): account deletion in German
+- [Blog](https://tryoutlayr.com/de/blog): posts written for German-speaking readers, in German
+- [Haushaltsbuch-App: digital führen in 6 Schritten, ohne Bank](https://tryoutlayr.com/de/blog/haushaltsbuch-app): setting up a digital household budget book in six steps, without bank access
+- [Abos verwalten: alle finden, Kosten sehen, kündigen](https://tryoutlayr.com/de/blog/abos-verwalten): finding every subscription, seeing what they cost, and cancelling them
+- [Ausgaben-Tracker-App: worauf du achten solltest (ohne Bank)](https://tryoutlayr.com/de/blog/ausgaben-tracker-app): what to look for in an expense tracker app, and when an open source alternative to Finanzguru or YNAB fits
 
 ## Links
 

@@ -6184,7 +6184,7 @@ const answers = {
                                 text: t({
                                     en: "No sync with Brazilian banks, so every entry starts with you. Voice entry and receipt scans need an account or Pro, and a connection. Bank alerts, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
                                     es: "No sincroniza con bancos brasileños, así que cada registro empieza por ti. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las alertas del banco, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
-                                    pt: "Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Alertas do banco, notas de voz e recibos compartilham 30 por mês no plano grátis. Não tem versão web",
+                                    pt: "Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Alertas do banco, notas de voz e recibos compartilham 30 por mês no plano grátis. O app web exige o Pro",
                                 }),
                             },
                         ],

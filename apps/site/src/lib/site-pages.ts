@@ -1,6 +1,7 @@
-import { defaultLocale, getIntlayer } from "intlayer";
+import { allPosts } from "content-collections";
+import { getIntlayer } from "intlayer";
 
-import { postDay, postsIn } from "./posts";
+import { postDay } from "./posts";
 import { HELP_UPDATED, compareUpdated, guideUpdated, legalInForce } from "./site";
 
 export function sitePages(): [path: string, updated: Date | null][] {
@@ -9,10 +10,10 @@ export function sitePages(): [path: string, updated: Date | null][] {
     const { articles } = getIntlayer("help");
     const rivals = Object.keys(compare).map((slug): [string, Date] => [`/compare/${slug}`, compareUpdated(slug)]);
     const answers = Object.keys(guides).map((slug): [string, Date] => [`/guides/${slug}`, guideUpdated(slug)]);
-    const posts = postsIn(defaultLocale).map((post): [string, Date] => [
-        `/blog/${post.slug}`,
-        postDay(post.published ?? post.date),
-    ]);
+    // Keyed by path, so a post in five languages is one sitemap entry with its alternates.
+    const posts = [
+        ...new Map(allPosts.map((post) => [`/blog/${post.slug}`, postDay(post.published ?? post.date)])).entries(),
+    ];
     return [
         ["/", null],
         ["/pricing", null],

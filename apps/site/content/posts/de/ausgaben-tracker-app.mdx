@@ -1,0 +1,98 @@
+---
+title: "Ausgaben-Tracker-App: worauf du achten solltest (ohne Bank)"
+description: "Ausgaben-Tracker-App und Budget-App im Vergleich: worauf es bei Erfassen, Währungen und Datenschutz ankommt, und wann Open Source oder Bankanbindung passt."
+lead: "Eine gute Ausgaben-Tracker-App ist die, die du auch in Woche zehn noch öffnest. Hier siehst du, worauf es ankommt und wo Apps mit Bankanbindung und Apps ohne sich unterscheiden."
+date: 2026-12-01
+shipped: []
+faq:
+    - question: "Was ist die beste Ausgaben-Tracker-App?"
+      answer: "Die, mit der du Ausgaben so schnell erfasst, dass du dranbleibst. Für die meisten heißt das: wenige Taps pro Ausgabe, Budgets pro Kategorie und ein klarer Rückblick. Ob mit oder ohne Bankanbindung, hängt davon ab, wie viel du selbst eintragen willst."
+    - question: "Brauche ich eine Budget-App mit Bankanbindung?"
+      answer: "Nein. Eine Bankanbindung spart Tipparbeit, setzt aber voraus, dass du einer App Zugang zu deinem Konto gibst. Outlayr funktioniert ganz ohne, und die optionale Verknüpfung gibt es nur mit Pro + Banking und nur für Banken in den USA und Kanada."
+    - question: "Gibt es eine Open-Source-Alternative zu Finanzguru oder YNAB?"
+      answer: "Ja, Outlayr. Der Code der App steht unter GPL-3.0 und der des Servers unter AGPL-3.0 öffentlich auf GitHub. Anders als Finanzguru ist Outlayr nicht darauf gebaut, deine deutschen Bankkonten zu verbinden."
+    - question: "Wie gut funktioniert eine Ausgaben-Tracker-App mit mehreren Währungen?"
+      answer: "Das unterscheidet sich stark. Outlayr kennt 165 Währungen und rechnet jeden Kauf zum Kurs des Kauftags in deine Hauptwährung um. Das ist hilfreich im Urlaub oder wenn du Konten in Euro und Dollar hast."
+    - question: "Kann ich eine Ausgaben-Tracker-App gratis nutzen?"
+      answer: "Ja, Outlayr startet gratis und ohne Werbung. Im Gratis-Plan gelten Limits, etwa 2 Kategoriebudgets und 30 Erfassungen im Monat per Stimme, Beleg oder Benachrichtigung. Tippen ist unbegrenzt. Pro hebt sie auf, Details stehen auf der Preisseite."
+---
+
+**Kurz gesagt:** Achte bei einer Ausgaben-Tracker-App auf fünf Dinge: schnelles Erfassen, ob sie ohne Bankzugang läuft, mehrere Währungen, Datenschutz und ob der Code offen liegt. Apps mit Bankanbindung nehmen dir Tipparbeit ab, kosten dich aber Kontrolle über deine Daten. Apps ohne Bank sind etwas mehr Arbeit, dafür bleibt das Konto privat.
+
+Wir machen Outlayr, eine Open-Source-Budget-App. Das färbt unsere Sicht, deshalb nennen wir auch, wo andere Apps besser passen.
+
+## Was eine gute Ausgaben-Tracker-App können muss
+
+### 1. Erfassen in Sekunden
+
+Das ist das Kriterium, das über Erfolg oder Scheitern entscheidet. Wenn ein Eintrag fünf Taps und ein Menü braucht, trägst du nach zwei Wochen nichts mehr ein. Frag dich, wie schnell du einen Kaffee für 3,80 € festhältst.
+
+In Outlayr tippst du einen Satz wie "Rewe 34,50 Lebensmittel", sprichst die Ausgabe ein oder fotografierst den Beleg. Auf dem iPhone kannst du Apple Pay über Kurzbefehle mitloggen, auf Android liest die App Benachrichtigungen von Apps, die du freigibst. Tippen zählt nie zum Monatslimit.
+
+### 2. Ohne Bankzugang nutzbar
+
+Viele Apps sind darauf angewiesen, dass du dein Konto verknüpfst. Ohne läuft wenig. Das ist bequem, wenn es klappt, und lästig, wenn deine Bank nicht unterstützt wird oder du das schlicht nicht willst.
+
+Eine gute App lässt dir die Wahl. Outlayr geht ohne Bank. Die optionale Verknüpfung gibt es ohnehin nur mit Pro + Banking und nur für Banken in den USA und Kanada, für deutsche Leser ist sie also keine Option. Wie das ohne Bank gut funktioniert, zeigt unser Text zur [Haushaltsbuch-App](/blog/haushaltsbuch-app).
+
+### 3. Mehrere Währungen
+
+Wer im Urlaub ausgibt, in einer anderen Währung Gehalt bekommt oder bei einem US-Dienst bezahlt, braucht mehr als einen Euro-Wert. Wichtig ist, zu welchem Kurs umgerechnet wird. Outlayr nutzt für jeden Kauf den Kurs des Kauftags, bei 165 Währungen. Jedes Konto behält seine eigene Währung, im Gratis-Plan sind zwei möglich, mit Pro beliebig viele.
+
+### 4. Budgets, die mitdenken
+
+Ein Budget ist nur nützlich, wenn es dir sagt, wo du stehst. Prüfe, ob du Budgets pro Kategorie oder eines für alles setzen kannst, ob ein Rest in den nächsten Monat wandert und ob die App hochrechnet, wo du bei gleichem Tempo landest. Outlayr kann das alles. Wenn du erst einmal eine Aufteilung brauchst, hilft der [50/30/20-Budgetrechner](/tools/50-30-20-budget-calculator).
+
+Dazu gehören Abos und Raten. Gute Apps buchen sie von selbst und erinnern dich. Mehr dazu in [Abos verwalten](/blog/abos-verwalten).
+
+### 5. Datenschutz und Offenheit
+
+Frag, wo deine Daten liegen, ob es Werbung gibt und ob sie verkauft werden. Bei Outlayr liegen die Einträge zuerst auf dem Handy und funktionieren offline. Es gibt keine Werbung, und Daten werden nicht verkauft. Nutzungsstatistiken und Absturzberichte gehen an PostHog, nie Beträge, Händler oder Notizen.
+
+Open Source bedeutet, dass jeder den Code prüfen kann. Die App steht unter GPL-3.0, der Server unter AGPL-3.0, beides auf GitHub. Ob du den Code je liest oder nicht: Er liegt offen, und das ist ein anderes Vertrauensmodell als bei einer geschlossenen App.
+
+## Bankanbindung gegen manuelles Erfassen
+
+Beide Wege sind legitim. Hier ein ehrlicher Vergleich:
+
+|                             | Mit Bankanbindung            | Manuell erfassen                     |
+| --------------------------- | ---------------------------- | ------------------------------------ |
+| Aufwand pro Ausgabe         | Gering, kommt automatisch    | Ein paar Sekunden von Hand           |
+| Zugang zu deinem Konto      | Ja, die App verbindet sich   | Nein                                 |
+| Bargeld und Kleinstbeträge  | Fehlen oft                   | Du trägst sie selbst ein             |
+| Gefühl für dein Geld        | Schwächer, weil es passiert  | Stärker, weil du jede Ausgabe siehst |
+| Funktioniert mit jeder Bank | Nur mit unterstützten Banken | Ja                                   |
+
+Finanzguru ist darauf gebaut, deine deutschen Bankkonten zu verbinden. Wenn du genau das willst und deine Umsätze automatisch sortiert haben möchtest, ist das der Weg dorthin, und Outlayr bietet ihn für deutsche Banken nicht. Wenn du lieber selbst erfasst, kein Konto freigeben willst oder Bargeld und mehrere Währungen im Alltag hast, passt eine Tracker-App ohne Bank besser.
+
+Auch bei YNAB zeigt sich der Unterschied. YNAB ist eine kostenpflichtige Budget-App nach dem Prinzip "Give every dollar a job", mit optionalem Bankimport und manueller Erfassung. Pro Ausgabenplan wählst du eine Währung. Mehr Details im Vergleich [Outlayr gegen YNAB](/compare/ynab).
+
+## Open-Source-Alternative: wann Outlayr passt
+
+Outlayr passt zu dir, wenn du:
+
+- gratis starten willst, ohne Werbung
+- ohne Bankzugang arbeiten möchtest
+- in mehr als einer Währung ausgibst
+- eine Ausgabe lieber tippst, sagst oder scannst, als ein Formular auszufüllen
+- Wert darauf legst, dass der Code öffentlich ist
+
+Es passt weniger, wenn du alle deutschen Umsätze automatisch importiert haben willst. Dann ist eine Bank-App die bessere Wahl. Weitere Vergleiche stehen zu [Wallet](/compare/wallet), [Spendee](/compare/spendee), [Monefy](/compare/monefy) und [Goodbudget](/compare/goodbudget).
+
+## Fragen, die du dir vor dem Download stellen solltest
+
+- Wie viele Taps braucht ein Eintrag, und geht es auch unterwegs ohne Netz?
+- Was passiert mit meinen Daten, wenn ich die App lösche oder wechsle? Prüfe, ob es einen Export gibt. Outlayr exportiert CSV und ein vollständiges Archiv.
+- Kann ich Daten aus meiner alten Tabelle oder App per CSV mitbringen?
+- Was ist im Gratis-Plan enthalten, und was kostet es danach? Bei Outlayr sind Budgets, Ziele, Abos und Auswertungen gratis dabei, mit Limits, die Pro aufhebt.
+- Ist die App auf Deutsch verfügbar? Outlayr hat eine deutsche Oberfläche.
+
+## Ein Test für die Entscheidung
+
+Bevor du dich festlegst, probiere eine Woche lang:
+
+1. Trag jede Ausgabe sofort ein, nicht abends.
+2. Miss, wie viele Sekunden das dauert.
+3. Schau am siebten Tag, ob dir die Zahlen etwas gesagt haben.
+
+Wenn du nach einer Woche noch dabei bist, hast du die richtige Art von App gefunden. Wenn nicht, liegt es meist am Aufwand, nicht an dir. Die Kosten für Pro, falls du es später willst, findest du unter [Preise](/pricing). Wenn du erst einmal mit einer Tabelle testen willst, gibt es eine kostenlose [Haushaltsbuch-Vorlage](/guides/expense-tracker-template).
