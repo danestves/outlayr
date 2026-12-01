@@ -46,28 +46,31 @@ function DetailBar({ view }: { view: GoalView }) {
         ? `${view.account.name}, ${detail.byMonth({ month: monthYear(view.targetDay) }).value}`
         : view.account.name;
     return (
-        <div className="flex min-h-16 flex-wrap items-center gap-2 py-3">
-            <Button
-                aria-label={back.value}
-                className="text-muted-foreground size-7.5"
-                nativeButton={false}
-                render={
-                    <Link
-                        search={{ goal: view.id }}
-                        to="/goals"
-                        viewTransition={viewTransition("push-left", { back: true })}
-                    />
-                }
-                size="icon"
-                variant="outline"
-            >
-                <Glyph icon={ArrowLeft01Icon} size={16} />
-            </Button>
-            <GoalTile reached={reached} />
-            <div className="me-auto min-w-0">
-                <h1 className="text-app-heading truncate font-semibold">{view.name}</h1>
-                <p className="text-muted-foreground text-app-label truncate">{note}</p>
-            </div>
+        <PageBar
+            leading={
+                <>
+                    <Button
+                        aria-label={back.value}
+                        className="text-muted-foreground size-7.5"
+                        nativeButton={false}
+                        render={
+                            <Link
+                                search={{ goal: view.id }}
+                                to="/goals"
+                                viewTransition={viewTransition("push-left", { back: true })}
+                            />
+                        }
+                        size="icon"
+                        variant="outline"
+                    >
+                        <Glyph icon={ArrowLeft01Icon} size={16} />
+                    </Button>
+                    <GoalTile reached={reached} />
+                </>
+            }
+            subline={note}
+            title={view.name}
+        >
             {reached ? <ReachedBadge /> : <PaceBadge standing={standingOf(view)} />}
             {reached ? null : (
                 <Button onClick={() => open({ goalId: view.id, kind: "add" })}>
@@ -80,7 +83,7 @@ function DetailBar({ view }: { view: GoalView }) {
                 {menu.edit}
             </Button>
             <GoalMenu view={view} />
-        </div>
+        </PageBar>
     );
 }
 

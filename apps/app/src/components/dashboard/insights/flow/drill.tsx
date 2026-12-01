@@ -12,6 +12,7 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useCategoryName } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { MerchantTile } from "@/components/ledger/tiles";
 import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
 import { periodKindOf } from "@/lib/dashboard-series-period";
@@ -88,44 +89,51 @@ function Header({ categoryId, name }: { categoryId: string; name: string }) {
     const copy = useIntlayer("dashboard-insights-flow");
     const { tabs } = useIntlayer("dashboard-insights-bar");
     return (
-        <header className="border-border -mx-4 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2 sm:-mx-6 sm:px-6">
-            <Button
-                aria-label={copy.back.value}
-                nativeButton={false}
-                render={
-                    <Link
-                        viewTransition={viewTransition("push-left", { back: true })}
-                        search={(prev) => ({ accounts: prev.accounts, period: prev.period })}
-                        to="/insights/cash-flow"
-                    />
+        <header className="border-border -mx-4 border-b px-4 sm:-mx-6 sm:px-6">
+            <PageBar
+                leading={
+                    <>
+                        <Button
+                            aria-label={copy.back.value}
+                            nativeButton={false}
+                            render={
+                                <Link
+                                    viewTransition={viewTransition("push-left", { back: true })}
+                                    search={(prev) => ({ accounts: prev.accounts, period: prev.period })}
+                                    to="/insights/cash-flow"
+                                />
+                            }
+                            size="icon-sm"
+                            variant="outline"
+                        >
+                            <Glyph icon={ArrowLeft02Icon} size={16} />
+                        </Button>
+                        <span className="text-muted-foreground text-app-label font-medium">{tabs.cashFlow}</span>
+                        <Glyph className="text-muted-foreground -mx-px" icon={ArrowRight01Icon} size={16} />
+                    </>
                 }
-                size="icon-sm"
-                variant="outline"
+                title={name}
             >
-                <Glyph icon={ArrowLeft02Icon} size={16} />
-            </Button>
-            <span className="text-muted-foreground text-app-label font-medium">{tabs.cashFlow}</span>
-            <Glyph className="text-muted-foreground -mx-px" icon={ArrowRight01Icon} size={16} />
-            <h1 className="text-app-heading min-w-0 truncate font-semibold">{name}</h1>
-            <div className="ml-auto flex items-center gap-2">
-                <PeriodStepper span={filters.span} />
-                <Button
-                    className="ml-0.5 h-7.5 px-2.5"
-                    nativeButton={false}
-                    render={
-                        <Link
-                            viewTransition={viewTransition("push-left")}
-                            params={{ categoryId }}
-                            to="/settings/categories/$categoryId"
-                        />
-                    }
-                    size="sm"
-                    variant="outline"
-                >
-                    {copy.drill.open}
-                    <Glyph icon={ArrowUpRight01Icon} size={16} />
-                </Button>
-            </div>
+                <div className="flex items-center gap-2">
+                    <PeriodStepper span={filters.span} />
+                    <Button
+                        className="ml-0.5 h-7.5 px-2.5"
+                        nativeButton={false}
+                        render={
+                            <Link
+                                viewTransition={viewTransition("push-left")}
+                                params={{ categoryId }}
+                                to="/settings/categories/$categoryId"
+                            />
+                        }
+                        size="sm"
+                        variant="outline"
+                    >
+                        {copy.drill.open}
+                        <Glyph icon={ArrowUpRight01Icon} size={16} />
+                    </Button>
+                </div>
+            </PageBar>
         </header>
     );
 }

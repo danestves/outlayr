@@ -45,7 +45,7 @@ Every route is one of five shapes. A new screen picks one; it never invents a si
 | Settings | Settings nav beside cards of key-value rows. | Settings and its sub pages |
 | Metrics | KPI band, then chart panels. | Home, Insights |
 
-The page bar is `PageBar` (`apps/app/src/components/dashboard/shell/page-bar.tsx`) on every template: title at `text-app-heading`, an optional subline, actions on the right. A screen never draws its own title.
+The page bar is `PageBar` (`apps/app/src/components/dashboard/shell/page-bar.tsx`) on the List, Detail and Metrics templates: an optional back link, the title at `text-app-heading`, an optional subline, actions on the right. Those screens never draw their own title. Settings, import, onboarding, paywall and printed reports still draw their own heading at the same size.
 
 ## Done
 
