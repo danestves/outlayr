@@ -136,11 +136,15 @@ export function ledgerSync(db: DbClient) {
     return engine;
 }
 
+const nothingSynced = () => 0;
+const noChanges = () => () => undefined;
+
 /** The seq the ledger tables show, so a bank comparison waits for the rows a pull filed. */
 export function useSyncedThrough(): number {
     const db = useDbClient();
-    const sync = ledgerSync(db);
-    return useSyncExternalStore(sync.subscribe, sync.syncedThrough, sync.syncedThrough);
+    // The server's DbClient has no Convex client to sync with, so it renders as nothing synced yet.
+    const sync = onServer(db) ? null : ledgerSync(db);
+    return useSyncExternalStore(sync?.subscribe ?? noChanges, sync?.syncedThrough ?? nothingSynced, nothingSynced);
 }
 
 interface Storing<Row> {
