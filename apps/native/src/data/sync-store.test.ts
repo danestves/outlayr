@@ -94,7 +94,12 @@ test("a signed-out pass sets the flag, keeps the queue, skips the inbox, and a c
             Effect.provideService(SyncStore.SyncTransport, {
                 pull: asCloudCall(async ({ cursor }: { cursor: number }) => ({ cursor, hasMore: false, rows: [] })),
                 push: asCloudCall(async () => ({ accepted: 1, nextSeq: 2, skipped: 0 })),
-            }),
+            })
+        )
+    );
+
+    await Effect.runPromise(
+        store.sync(db).pipe(
             Effect.provideService(
                 SyncStore.InboxTransport,
                 inbox(() => {
@@ -103,8 +108,7 @@ test("a signed-out pass sets the flag, keeps the queue, skips the inbox, and a c
             )
         )
     );
-
-    await Effect.runPromise(store.sync(db));
+    expect(inboxCalls).toBe(1);
     await expect(Effect.runPromise(Meta.get(db, "syncSignedOut"))).resolves.toBe(true);
 
     await Effect.runPromise(store.stamp(db));
