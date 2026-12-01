@@ -56,7 +56,7 @@ const isFeatureId = (id: string): id is keyof typeof features => Object.hasOwn(f
 const [id = "", separator, ...deviceArgs] = process.argv.slice(2);
 if (!isFeatureId(id) || (separator !== undefined && separator !== "--")) {
     console.error(
-        `Usage: verify <feature> [-- <agent-device session flags>]\nFeatures: ${Object.keys(features).join(", ")}`
+        `Usage: verify <feature> -- --session <name> [<agent-device flags>]\nFeatures: ${Object.keys(features).join(", ")}`
     );
     process.exit(1);
 }
