@@ -314,7 +314,7 @@ export const features = {
     },
     "sync-session-ended": {
         link: "/dev/sheets?sheet=session-ended",
-        proves: "A device whose session the server refused shows Session ended, keeps its waiting count, and Sign in again opens sign-in.",
+        proves: "A signed-out device whose session the server refused shows Session ended, keeps its waiting count, and Sign in again opens sign-in.",
         says: ["sync stopped after my session expired", "sign in again to sync", "session ended"],
         steps: [
             { see: "Session ended" },

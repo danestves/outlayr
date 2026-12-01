@@ -68,7 +68,10 @@ export const make = Effect.gen(function* make() {
             // Before `surfaced` folds a dead session into a pass failure: the flag is the one failure Settings shows.
             Effect.catchTags({
                 SyncSignedOut: (error) =>
-                    Meta.set(db, "syncSignedOut", true).pipe(
+                    // An appMeta write wakes the engine while rows wait, so rewriting the flag would retry every
+                    // debounce.
+                    Meta.get(db, "syncSignedOut").pipe(
+                        Effect.flatMap((already) => (already ? Effect.void : Meta.set(db, "syncSignedOut", true))),
                         Effect.mapError(failedAt("signedOut")),
                         Effect.andThen(Effect.fail(failedAt("signedOut")(error)))
                     ),
