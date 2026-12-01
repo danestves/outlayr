@@ -112,10 +112,17 @@ const PAGE_PATHS = [
     ...TOOL_PATHS,
 ];
 
+const STUDENT_BUDGET_POST = "/blog/student-budget-app";
+
 export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
-    de: new Set(PAGE_PATHS),
-    fr: new Set([...PAGE_PATHS, "/guides/best-budget-apps-canada", "/guides/best-budget-apps-france"]),
-    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil"]),
+    de: new Set([...PAGE_PATHS, STUDENT_BUDGET_POST]),
+    fr: new Set([
+        ...PAGE_PATHS,
+        "/guides/best-budget-apps-canada",
+        "/guides/best-budget-apps-france",
+        STUDENT_BUDGET_POST,
+    ]),
+    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", STUDENT_BUDGET_POST]),
     it: new Set(),
     nl: new Set(),
     ja: new Set(),

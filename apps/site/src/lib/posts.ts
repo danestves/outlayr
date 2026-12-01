@@ -36,10 +36,11 @@ export const getPost = createServerFn({ method: "GET" })
             return null;
         }
         const next = posts[index + 1] ?? posts[index - 1];
-        const { date, description, figure, lead, mdx, minutes, published = date, shipped, slug, title } = post;
+        const { date, description, faq, figure, lead, mdx, minutes, published = date, shipped, slug, title } = post;
         return {
             date,
             description,
+            faq,
             figure,
             lead,
             mdx,
