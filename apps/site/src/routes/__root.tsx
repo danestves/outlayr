@@ -64,9 +64,7 @@ function siteGraph(locale: Locale) {
                 logo: {
                     "@type": "ImageObject",
                     contentUrl: `${SITE_URL}/apple-touch-icon.png`,
-                    height: 180,
                     url: `${SITE_URL}/apple-touch-icon.png`,
-                    width: 180,
                 },
                 name: "Outlayr",
                 sameAs: [X_URL, INSTAGRAM_URL, TIKTOK_URL, LINKEDIN_URL, SOURCE_URL],

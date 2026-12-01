@@ -6,6 +6,8 @@ import { getIntlayer } from "intlayer";
 
 import { postsIn } from "@/lib/posts";
 import { usPrices } from "@/lib/pro-prices";
+import { FOUNDER_NAME } from "@/lib/seo";
+import { SOURCE_URL } from "@/lib/site";
 
 import llms from "../../public/llms.txt?raw";
 
@@ -28,6 +30,10 @@ function list(items: readonly string[]): string {
     return items.map((item) => `- ${item}`).join("\n");
 }
 
+function row(cells: readonly string[]): string {
+    return `| ${cells.join(" | ")} |`;
+}
+
 function guideText(slug: string, guide: Answers["guides"][keyof Answers["guides"]]): string {
     const lines = [`## ${guide.title}`, pageUrl(`/guides/${slug}`, "en"), guide.lead];
     if ("takeaways" in guide) {
@@ -38,6 +44,20 @@ function guideText(slug: string, guide: Answers["guides"][keyof Answers["guides"
     }
     if ("picked" in guide) {
         lines.push(...guide.picked);
+    }
+    if ("table" in guide) {
+        const { caption, columns, corner, rows } = guide.table;
+        lines.push(
+            [
+                row([corner, ...columns]),
+                row([corner, ...columns].map(() => "---")),
+                ...rows.map((item) => row([item.label, ...item.cells])),
+            ].join("\n"),
+            caption
+        );
+    }
+    if ("downloads" in guide) {
+        lines.push(list(guide.downloads.map((file) => `${file.label}: ${SITE_URL}${file.href}`)));
     }
     for (const app of "apps" in guide ? guide.apps : []) {
         lines.push(`### ${app.name}`, app.summary, list(app.facts.map((fact) => `${fact.label}: ${fact.text}`)));
@@ -57,7 +77,10 @@ function compareText(slug: string, page: Answers["compare"][keyof Answers["compa
         pageUrl(`/compare/${slug}`, "en"),
         page.lead,
         page.verdict,
-        list(page.rows.map((row) => `${row.label}: Outlayr, ${row.outlayr}; ${page.rival}, ${row.rival}`)),
+        list(page.rows.map((item) => `${item.label}: Outlayr, ${item.outlayr}; ${page.rival}, ${item.rival}`)),
+        ...("moving" in page
+            ? [`### Moving from ${page.rival}`, list(page.moving.map((step) => `${step.label}: ${step.text}`))]
+            : []),
         ...questions(page.faq),
     ].join("\n\n");
 }
@@ -67,8 +90,21 @@ function postText(post: Post): string {
     return [
         `## ${post.title}`,
         pageUrl(`/blog/${post.slug}`, "en"),
-        `By Daniel Esteves, ${post.date}`,
+        `By ${FOUNDER_NAME}, ${post.date}`,
+        ...(post.figure
+            ? [
+                  `${post.figure.from.label}: ${post.figure.from.value}. ${post.figure.to.label}: ${post.figure.to.value}.`,
+              ]
+            : []),
         body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
+        ...(post.shipped.length > 0
+            ? [
+                  "### Shipped",
+                  list(
+                      post.shipped.map((change) => `${change.date}: ${change.title} (${SOURCE_URL}/pull/${change.pr})`)
+                  ),
+              ]
+            : []),
         ...questions(post.faq),
     ].join("\n\n");
 }

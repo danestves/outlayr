@@ -113,6 +113,7 @@ function proOffers(locale: Locale) {
         return {
             "@type": "Offer",
             availability: IN_STOCK,
+            eligibleRegion: "US",
             name,
             price,
             priceCurrency: "USD",
