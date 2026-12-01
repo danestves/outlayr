@@ -197,8 +197,8 @@ describe("app-text-scale", () => {
 
     it("reports each on-scale pixel size in a className", () => {
         expect(scale('export const node = <p className="text-[13px] max-sm:text-[15px]" />;')).toStrictEqual([
-            "`text-[13px]` is on the type scale: use `text-app-label`, or `text-(length:--text-app-label)` on a panelui-web part, whose class merge reads tokens as colors (docs/internals/web-taste.md rule 1).",
-            "`text-[15px]` is on the type scale: use `text-app-title`, or `text-(length:--text-app-title)` on a panelui-web part, whose class merge reads tokens as colors (docs/internals/web-taste.md rule 1).",
+            "`text-[13px]` is on the type scale: use `text-app-label` (docs/internals/web-taste.md rule 1).",
+            "`text-[15px]` is on the type scale: use `text-app-title` (docs/internals/web-taste.md rule 1).",
         ]);
     });
 

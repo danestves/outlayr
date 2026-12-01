@@ -164,7 +164,7 @@ const appTextScale = {
     meta: {
         docs: { description: "apps/app type is a `text-app-*` step, never an arbitrary pixel size." },
         messages: {
-            scale: "`{{utility}}` is on the type scale: use `{{token}}`, or `text-(length:--{{token}})` on a panelui-web part, whose class merge reads tokens as colors (docs/internals/web-taste.md rule 1).",
+            scale: "`{{utility}}` is on the type scale: use `{{token}}` (docs/internals/web-taste.md rule 1).",
         },
         type: "problem",
     },
