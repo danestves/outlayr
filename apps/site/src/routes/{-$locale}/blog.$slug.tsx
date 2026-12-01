@@ -1,8 +1,8 @@
 import { MDXContent } from "@content-collections/mdx/react";
-import { LANGUAGES, localeFromParam } from "@outlayr/shared/i18n";
+import { LANGUAGES, linkPrefix, localeFromParam } from "@outlayr/shared/i18n";
 import { Link, createFileRoute, notFound, rootRouteId } from "@tanstack/react-router";
 import type { Post } from "content-collections";
-import { getLocalizedUrl, getPrefix } from "intlayer";
+import { getPrefix } from "intlayer";
 import type { ComponentProps } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -11,7 +11,7 @@ import { Icon } from "@/components/icon";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
 import { getPost, postDay } from "@/lib/posts";
-import { answerTrail, article, branded, ldJson, pageMeta } from "@/lib/seo";
+import { answerTrail, article, branded, faqPage, ldJson, pageMeta } from "@/lib/seo";
 import { SOURCE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/{-$locale}/blog/$slug")({
@@ -43,6 +43,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
                         headline: loaderData.title,
                     })
                 ),
+                ...(loaderData.faq.length > 0 ? [ldJson(faqPage(loaderData.faq, LANGUAGES[locale].lang))] : []),
                 ldJson(answerTrail(locale, "blog", loaderData.slug, loaderData.title)),
             ],
         };
@@ -51,11 +52,14 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
 
 function MdxLink({ children, href = "" }: ComponentProps<"a">) {
     const { locale } = useLocale();
-    return href.startsWith("/") ? (
-        <Link to={getLocalizedUrl(href, locale)}>{children}</Link>
-    ) : (
-        <a href={href}>{children}</a>
-    );
+    if (!href.startsWith("/") || href.startsWith("//")) {
+        return <a href={href}>{children}</a>;
+    }
+    const hashAt = href.indexOf("#");
+    const path = hashAt === -1 ? href : href.slice(0, hashAt);
+    const hash = hashAt === -1 ? "" : href.slice(hashAt);
+    const prefix = linkPrefix(path, locale);
+    return <Link to={`${prefix ? `/${prefix}` : ""}${path}${hash}`}>{children}</Link>;
 }
 
 function MdxTable(props: ComponentProps<"table">) {
@@ -118,6 +122,21 @@ function BlogPost() {
                 <div className="post-body mt-12">
                     <MDXContent code={post.mdx} components={COMPONENTS} />
                 </div>
+                {post.faq.length > 0 ? (
+                    <section aria-labelledby="questions" className="border-foreground mt-16 border-t">
+                        <h2 className="text-muted py-4 font-mono text-xs font-normal" id="questions">
+                            {blog.questions}
+                        </h2>
+                        <div className="border-border divide-border divide-y border-y">
+                            {post.faq.map((item) => (
+                                <div className="py-6" key={item.question}>
+                                    <h3 className="text-lg font-semibold">{item.question}</h3>
+                                    <p className="text-muted mt-2">{item.answer}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                ) : null}
                 {post.shipped.length > 0 ? (
                     <section aria-labelledby="shipped" className="border-foreground mt-16 border-t">
                         <h2 className="text-muted py-4 font-mono text-xs font-normal" id="shipped">

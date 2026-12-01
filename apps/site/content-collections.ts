@@ -14,6 +14,7 @@ const decodeLocale = Schema.decodeUnknownSync(Schema.Literals(["en", "es", "pt",
 const decodeSlug = Schema.decodeUnknownSync(Schema.Literals(["terms", "privacy", "delete-account"]));
 const IsoDay = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/));
 const Figure = Schema.Struct({ label: Schema.String, value: Schema.String });
+const Faq = Schema.Array(Schema.Struct({ answer: Schema.String, question: Schema.String }));
 const WORDS_PER_MINUTE = 220;
 
 const legal = defineCollection({
@@ -58,6 +59,7 @@ const posts = defineCollection({
             content: Schema.String,
             date: IsoDay,
             description: Schema.String,
+            faq: Schema.optionalKey(Faq),
             figure: Schema.optionalKey(Schema.Struct({ from: Figure, to: Figure })),
             lead: Schema.String,
             published: Schema.optionalKey(IsoDay),
@@ -80,6 +82,7 @@ const posts = defineCollection({
         }
         return {
             ...frontmatter,
+            faq: frontmatter.faq ?? [],
             locale,
             mdx: await compileMDX(context, document, { rehypePlugins: [rehypeSlug], remarkPlugins: [remarkGfm] }),
             minutes: Math.max(1, Math.round(content.split(WHITESPACE).length / WORDS_PER_MINUTE)),

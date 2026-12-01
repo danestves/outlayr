@@ -4,6 +4,7 @@ import { expect, it } from "vite-plus/test";
 import about from "../content/about.content";
 import answers from "../content/answers.content";
 import appUi from "../content/app-ui.content";
+import blog from "../content/blog.content";
 import brand from "../content/brand.content";
 import demo from "../content/demo.content";
 import home from "../content/home.content";
@@ -30,6 +31,7 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
         story.content.pricing,
     ],
     "/about": [...SHELL, about.content],
+    "/blog/student-budget-app": [...SHELL, blog.content.minutes, blog.content.questions],
     "/brand": [...SHELL, brand.content],
     "/guides": [...SHELL, answers.content.hubs.guides],
     "/guides/best-budget-apps-canada": [

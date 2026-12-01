@@ -1,6 +1,6 @@
 import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
-import { LANGUAGES, pageUrl } from "@outlayr/shared/i18n";
+import { LANGUAGES, isPublished, pageUrl, sitePageUrl } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
 import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/shared/urls";
 import { getIntlayer } from "intlayer";
@@ -52,9 +52,12 @@ export function answerTrail(
     slug: string,
     title: string
 ) {
+    const hubPath = `/${hub}`;
+    // One translated post can ship before that locale has a blog index.
+    const hubUrl = isPublished(hubPath, locale) ? pageUrl(hubPath, locale) : sitePageUrl(hubPath, locale);
     const crumbs = [
         { name: "Outlayr", url: pageUrl("/", locale) },
-        { name: getIntlayer("site", locale).footer[hub], url: pageUrl(`/${hub}`, locale) },
+        { name: getIntlayer("site", locale).footer[hub], url: hubUrl },
         { name: title.replace(TRAILING_PERIOD, ""), url: pageUrl(`/${hub}/${slug}`, locale) },
     ];
     return {
