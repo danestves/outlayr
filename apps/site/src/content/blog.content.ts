@@ -23,7 +23,7 @@ const blog = {
             })
         ),
         next: t({ en: "Keep reading", es: "Sigue leyendo" }),
-        questions: t({ en: "Questions", de: "Fragen", es: "Preguntas", pt: "Perguntas", fr: "Questions" }),
+        questions: t({ en: "FAQ", de: "FAQ", es: "Preguntas", pt: "Perguntas", fr: "Questions" }),
         shipped: t({ en: "Shipped in", es: "Salió en" }),
         title: t({ en: "Build log", es: "Bitácora" }),
     },
