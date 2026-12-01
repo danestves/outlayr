@@ -192,6 +192,23 @@ describe("no-misread-copy", () => {
     });
 });
 
+describe("app-text-scale", () => {
+    const scale = (source: string) => messages(lint("app-text-scale", "apps/app/src/components/Panel.tsx", source));
+
+    it("reports each on-scale pixel size in a className", () => {
+        expect(scale('export const node = <p className="text-[13px] max-sm:text-[15px]" />;')).toStrictEqual([
+            "`text-[13px]` is on the type scale: use `text-app-label` (docs/internals/web-taste.md rule 1).",
+            "`text-[15px]` is on the type scale: use `text-app-title` (docs/internals/web-taste.md rule 1).",
+        ]);
+    });
+
+    it("leaves off-scale sizes, tokens and line heights alone", () => {
+        expect(
+            scale('export const node = <p className="text-[12.5px] text-[40px] text-app-label leading-[18px]" />;')
+        ).toStrictEqual([]);
+    });
+});
+
 describe("no-test-in-loop", () => {
     const loop = (source: string, filename = "apps/native/src/Example.test.ts") =>
         lint("no-test-in-loop", filename, source);

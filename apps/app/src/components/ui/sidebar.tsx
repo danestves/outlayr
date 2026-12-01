@@ -111,7 +111,7 @@ const BADGES = cn(
 
 const BADGE = cn(
     "inline-flex h-5 min-w-5 shrink-0 items-center justify-center overflow-hidden rounded-full px-1.5",
-    "bg-foreground/[0.07] text-muted-foreground text-[11px] font-medium tabular-nums",
+    "bg-foreground/[0.07] text-muted-foreground text-app-micro font-medium tabular-nums",
     "group-data-[active]/item:bg-primary/15 group-data-[active]/item:text-foreground transition-colors duration-150",
     // Folded, the count is a dot: the label is gone and a number would have nowhere to sit.
     "group-data-[icons-only]/item:bg-primary group-data-[icons-only]/item:size-2 group-data-[icons-only]/item:min-w-0 group-data-[icons-only]/item:p-0 group-data-[icons-only]/item:text-[0px] group-data-[icons-only]/item:text-transparent"

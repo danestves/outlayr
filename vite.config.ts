@@ -253,6 +253,12 @@ export default defineConfig({
                 },
             },
             {
+                files: ["apps/app/src/**"],
+                rules: {
+                    "outlayr/app-text-scale": "error",
+                },
+            },
+            {
                 files: ["apps/site/src/**"],
                 rules: {
                     "tailwindcss/no-unknown-classes": [
@@ -402,6 +408,7 @@ export default defineConfig({
                 // Must stay after the import-sheet override so it wins there.
                 files: NODE_SIDE_FILES,
                 rules: {
+                    "outlayr/app-text-scale": "off",
                     "outlayr/bottom-sheet-background": "off",
                     "outlayr/editor-cta-busy": "off",
                     "outlayr/no-drizzle-transaction": "off",
