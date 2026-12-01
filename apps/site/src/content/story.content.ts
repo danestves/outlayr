@@ -20,11 +20,11 @@ const story = {
         pricing: {
             label: t({ en: "Pricing", de: "Preise", es: "Precios", pt: "Preços", fr: "Tarifs" }),
             lead: t({
-                en: "The tracker is free and has no ads. Pro lifts the limits and adds sync. Cancel anytime from your app store, or buy it once.",
-                de: "Der Tracker ist kostenlos und hat keine Werbung. Pro hebt die Grenzen an und bringt die Synchronisierung dazu. Kündige jederzeit über deinen App Store oder kaufe es einmalig.",
-                es: "La app es gratis y no tiene anuncios. Pro quita los límites y agrega la sincronización. Cancela cuando quieras desde tu tienda de apps, o cómpralo una sola vez.",
-                pt: "O app é grátis e não tem anúncios. O Pro tira os limites e adiciona a sincronização. Cancele quando quiser na sua loja de apps, ou compre uma única vez.",
-                fr: "L'app est gratuite et sans publicité. Pro lève les limites et ajoute la synchronisation. Résiliez quand vous voulez depuis votre boutique d'applications, ou achetez-le une seule fois.",
+                en: "The tracker is free and has no ads. Pro lifts the limits and adds sync. Cancel anytime from your app store.",
+                de: "Der Tracker ist kostenlos und hat keine Werbung. Pro hebt die Grenzen an und bringt die Synchronisierung dazu. Kündige jederzeit über deinen App Store.",
+                es: "La app es gratis y no tiene anuncios. Pro quita los límites y agrega la sincronización. Cancela cuando quieras desde tu tienda de apps.",
+                pt: "O app é grátis e não tem anúncios. O Pro tira os limites e adiciona a sincronização. Cancele quando quiser na sua loja de apps.",
+                fr: "L'app est gratuite et sans publicité. Pro lève les limites et ajoute la synchronisation. Résiliez quand vous voulez depuis votre boutique d'applications.",
             }),
             localNote: insert(
                 t({
@@ -45,29 +45,13 @@ const story = {
             }),
             other: insert(
                 t({
-                    en: "Or {{yearly}} a year, or {{once}} once.",
-                    de: "Oder {{yearly}} im Jahr, oder {{once}} einmalig.",
-                    es: "O {{yearly}} al año, o {{once}} una sola vez.",
-                    pt: "Ou {{yearly}} por ano, ou {{once}} uma única vez.",
-                    fr: "Ou {{yearly}} par an, ou {{once}} une seule fois.",
+                    en: "Or {{yearly}} a year.",
+                    de: "Oder {{yearly}} im Jahr.",
+                    es: "O {{yearly}} al año.",
+                    pt: "Ou {{yearly}} por ano.",
+                    fr: "Ou {{yearly}} par an.",
                 })
             ),
-            addOn: insert(
-                t({
-                    en: "Add bank sync for {{monthly}} a month or {{yearly}} a year.",
-                    de: "Füge Bank-Sync für {{monthly}} im Monat oder {{yearly}} im Jahr hinzu.",
-                    es: "Agrega la sincronización bancaria por {{monthly}} al mes o {{yearly}} al año.",
-                    pt: "Adicione a sincronização bancária por {{monthly}} por mês ou {{yearly}} por ano.",
-                    fr: "Ajoutez la synchronisation bancaire pour {{monthly}} par mois ou {{yearly}} par an.",
-                })
-            ),
-            addOnLead: t({
-                en: "Own Pro for life?",
-                de: "Pro auf Lebenszeit?",
-                es: "¿Tienes Pro de por vida?",
-                pt: "Tem o Pro vitalício?",
-                fr: "Vous avez Pro à vie ?",
-            }),
             bankingFeatures: [
                 t({
                     en: "Everything in Pro",

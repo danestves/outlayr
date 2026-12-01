@@ -7,7 +7,7 @@ import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import { proPrices } from "@/lib/pro-prices";
 
-const CADENCES = ["month", "year", "once"] as const;
+const CADENCES = ["month", "year"] as const;
 
 export function Plans() {
     const { limits, plansCopy, proOnly } = useIntlayer("home");
@@ -20,10 +20,9 @@ export function Plans() {
     const prices = proPrices(visitorCountry, locale);
     const price = {
         month: `${prices.monthly.whole}${prices.monthly.fraction}`,
-        once: prices.once,
         year: prices.yearly,
     };
-    const unit = { month: pricing.month, once: copy.onceUnit, year: copy.yearUnit };
+    const unit = { month: pricing.month, year: copy.yearUnit };
     const country = prices.country
         ? (new Intl.DisplayNames(LANGUAGES[locale].lang, { type: "region" }).of(prices.country) ?? prices.country)
         : null;

@@ -63,9 +63,7 @@ export function Pricing({ standalone = false }: { standalone?: boolean }) {
                             </span>
                             <span className="text-base opacity-60">{pricing.month}</span>
                         </p>
-                        <p className="mt-3 text-sm opacity-60">
-                            {pricing.other({ once: prices.once, yearly: prices.yearly })}
-                        </p>
+                        <p className="mt-3 text-sm opacity-60">{pricing.other({ yearly: prices.yearly })}</p>
                     </div>
                     <ul className="mt-8 flex flex-col gap-3 text-base">
                         <li className="flex gap-3">
@@ -103,13 +101,6 @@ export function Pricing({ standalone = false }: { standalone?: boolean }) {
                             </li>
                         ))}
                     </ul>
-                    <span aria-hidden="true" className="mt-8 block h-px bg-current/20" />
-                    <p className="mt-5 text-sm">
-                        <span className="font-semibold">{pricing.addOnLead}</span>{" "}
-                        <span className="opacity-80">
-                            {pricing.addOn({ monthly: banking.addOnMonthly, yearly: banking.addOnYearly })}
-                        </span>
-                    </p>
                 </div>
             </div>
             <p className="text-muted mt-6 text-sm">

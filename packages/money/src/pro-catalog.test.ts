@@ -17,7 +17,7 @@ const LEGACY_KEY = /^pro_(monthly|annual|lifetime)_/u;
 const pairs = CATALOG_COUNTRIES.flatMap((country) => OfferId.literals.map((offer) => [country, offer] as const));
 
 describe("web prices", () => {
-    it("takes 5 to 8% off yearly and lifetime, never monthly, in every country", () => {
+    it("takes 5 to 8% off yearly, never monthly, in every country", () => {
         for (const [country, offer] of pairs) {
             const store = offerPrice(country, offer, "store");
             const web = offerPrice(country, offer, "web");
@@ -46,7 +46,6 @@ describe("web prices", () => {
         const us = (offer: OfferId) => offerPrice("US", offer, "web").amount;
         expect(us("pro_monthly")).toBe(4.99);
         expect(us("pro_annual")).toBe(27.99);
-        expect(us("pro_lifetime")).toBe(75.99);
         expect(us("pro_banking_annual")).toBe(56.99);
         expect(us("banking_annual")).toBe(23.99);
     });
@@ -96,6 +95,11 @@ describe("planOfProduct", () => {
             tier: "banking",
         });
         expect(planOfProduct("outlayr_v2_pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro" });
+        expect(planOfProduct("outlayr_pro_v2_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro" });
+        expect(planOfProduct("com.tryoutlayr.app.pro.v2.lifetime")).toStrictEqual({
+            period: "lifetime",
+            tier: "pro",
+        });
         expect(planOfProduct("com.example.annual")).toBeNull();
     });
 
@@ -140,6 +144,10 @@ describe("planOfPriceKey", () => {
         expect(planOfPriceKey("pro_monthly_usd_499")).toStrictEqual({ period: "monthly", tier: "pro_banking" });
         expect(planOfPriceKey("pro_lifetime_eur_18999")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
         expect(planOfPriceKey(null)).toBeNull();
+    });
+
+    it("keeps the retired v2 lifetime prices resolving to Pro", () => {
+        expect(planOfPriceKey("v2_pro_lifetime_usd_7599")).toStrictEqual({ period: "lifetime", tier: "pro" });
     });
 });
 

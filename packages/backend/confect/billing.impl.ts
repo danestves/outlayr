@@ -124,7 +124,7 @@ const createCheckout = FunctionImpl.make(
             }
             const nowMs = yield* Clock.currentTimeMillis;
             const pro = proTermOf(subscriber, nowMs);
-            const { period, tier } = OFFERS[offer];
+            const { tier } = OFFERS[offer];
             if (tier === "banking") {
                 const banking = proTermOf(subscriber, nowMs, "banking");
                 if (
@@ -149,7 +149,6 @@ const createCheckout = FunctionImpl.make(
             const url = yield* createCheckoutSession({
                 appUserId: user.id,
                 customerId: yield* ensureCustomer(user),
-                period,
                 priceId,
                 siteUrl: yield* siteUrl,
             });

@@ -263,17 +263,6 @@ const paywall = {
             ja: "1回のみ",
             ko: "한 번만",
         }),
-        payOnce: t({
-            en: "Pay once, keep Pro",
-            de: "Einmal zahlen, Pro behalten",
-            es: "Paga una vez y conserva Pro",
-            fr: "Payez une fois, gardez Pro",
-            pt: "Pague uma vez e fique com o Pro",
-            it: "Paghi una volta, il Pro è tuo",
-            nl: "Eén keer betalen, Pro houden",
-            ja: "1回払えばProはそのまま",
-            ko: "한 번 결제하면 Pro가 유지돼요",
-        }),
         tilePro: t({
             en: "Pro",
             de: "Pro",
@@ -540,19 +529,6 @@ const paywall = {
             ja: "ほかの変更はありません",
             ko: "다른 건 바뀌지 않아요",
         }),
-        noteNoLifetime: insert(
-            t({
-                en: "Lifetime is Pro only. Lifetime owners can add bank sync later for {{price}}/mo.",
-                de: "Lebenslang gibt es nur bei Pro. Wer lebenslang hat, kann Bank-Sync später für {{price}}/Monat dazunehmen.",
-                es: "De por vida solo existe en Pro. Quien ya lo tiene puede añadir la sincronización bancaria después por {{price}}/mes.",
-                fr: "L'offre à vie existe seulement avec Pro. Les détenteurs d'un Pro à vie peuvent ajouter la synchro bancaire plus tard pour {{price}}/mois.",
-                pt: "O vitalício só existe no Pro. Quem já é vitalício pode adicionar a sincronização bancária depois por {{price}}/mês.",
-                it: "L'offerta a vita è solo di Pro. Chi ha il Pro a vita può aggiungere la sincronizzazione bancaria più avanti a {{price}}/mese.",
-                nl: "Levenslang is er alleen bij Pro. Wie levenslang heeft, kan bankkoppeling later toevoegen voor {{price}}/maand.",
-                ja: "買い切りはProのみです。買い切りの方は後から{{price}}/月で銀行同期を追加できます。",
-                ko: "평생 이용권은 Pro에만 있어요. 평생 이용권을 가진 분은 나중에 월 {{price}}에 은행 동기화를 추가할 수 있어요.",
-            })
-        ),
         noteAddon: t({
             en: "Bank sync is an add-on to your lifetime Pro. It renews until you stop it.",
             de: "Bank-Sync ist ein Zusatz zu deinem lebenslangen Pro. Es verlängert sich, bis du es beendest.",
@@ -613,19 +589,6 @@ const paywall = {
                 nl: "Neem een abonnement voor {{price}}/maand",
                 ja: "月額{{price}}で購読",
                 ko: "월 {{price}}에 구독",
-            })
-        ),
-        ctaBuyOnce: insert(
-            t({
-                en: "Buy once for {{price}}",
-                de: "Einmalig für {{price}} kaufen",
-                es: "Compra una vez por {{price}}",
-                fr: "Achetez une fois pour {{price}}",
-                pt: "Compre uma vez por {{price}}",
-                it: "Acquista una volta per {{price}}",
-                nl: "Koop één keer voor {{price}}",
-                ja: "{{price}}で1回だけ購入",
-                ko: "{{price}}에 한 번만 구매",
             })
         ),
         ctaAddonYear: insert(

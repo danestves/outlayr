@@ -1688,11 +1688,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Linked banks still work with banks in the US and Canada.",
                     label: "Pro + Banking and the bank sync add-on are sold in every country.",
                 },
+                {
+                    detail: "Lifetime Pro you already bought keeps working as before.",
+                    label: "Lifetime Pro is no longer sold.",
+                },
             ],
             de: [
                 {
                     detail: "Verknüpfte Banken funktionieren weiterhin mit Banken in den USA und Kanada.",
                     label: "Pro + Banking und der Bank-Sync-Zusatz sind in allen Ländern erhältlich.",
+                },
+                {
+                    detail: "Ein bereits gekaufter Lifetime-Kauf von Pro funktioniert weiter wie bisher.",
+                    label: "Lifetime-Käufe von Pro werden nicht mehr verkauft.",
                 },
             ],
             es: [
@@ -1700,17 +1708,29 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Los bancos vinculados siguen funcionando con bancos de Estados Unidos y Canadá.",
                     label: "Pro + Banking y el complemento de sincronización bancaria se venden en todos los países.",
                 },
+                {
+                    detail: "Si ya compraste Pro de por vida, sigue funcionando igual.",
+                    label: "Pro de por vida ya no se vende.",
+                },
             ],
             fr: [
                 {
                     detail: "Les banques liées fonctionnent toujours avec les banques des États-Unis et du Canada.",
                     label: "Pro + Banking et le module complémentaire de synchronisation bancaire sont vendus dans tous les pays.",
                 },
+                {
+                    detail: "Si vous avez déjà acheté Pro à vie, il continue de fonctionner comme avant.",
+                    label: "Pro à vie n'est plus vendu.",
+                },
             ],
             pt: [
                 {
                     detail: "Os bancos vinculados continuam funcionando com bancos dos Estados Unidos e do Canadá.",
                     label: "O Pro + Banking e o complemento de sincronização bancária são vendidos em todos os países.",
+                },
+                {
+                    detail: "Se você já comprou o Pro vitalício, ele continua funcionando como antes.",
+                    label: "O Pro vitalício não é mais vendido.",
                 },
             ],
         },

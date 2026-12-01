@@ -1,4 +1,4 @@
-import type { Period } from "@outlayr/money/pro-catalog";
+import type { Period, SoldPeriod } from "@outlayr/money/pro-catalog";
 import { Pressable, View } from "react-native";
 
 import { BusyText } from "@/components/busy-text";
@@ -16,29 +16,24 @@ export interface PlanChoicesProps {
     disabled: boolean;
     empty: boolean;
     onRetry: () => void;
-    onSelect: (period: Period) => void;
+    onSelect: (period: SoldPeriod) => void;
     plans: readonly Plan[] | null;
     selected: Period | null;
 }
 
 const PERIOD_NAME = {
     annual: "pro.plan.annual",
-    lifetime: "pro.plan.lifetime",
     monthly: "pro.plan.monthly",
-} as const satisfies Record<Period, TranslationKey>;
+} as const satisfies Record<SoldPeriod, TranslationKey>;
 
 const PERIOD_UNIT = {
     annual: "pro.plan.perYearBare",
-    lifetime: "pro.plan.once",
     monthly: "pro.plan.perMonthBare",
-} as const satisfies Record<Period, TranslationKey>;
+} as const satisfies Record<SoldPeriod, TranslationKey>;
 
 const SPINNER_HEIGHT = 138;
 
 function noteOf(plan: Plan, t: TranslateFn): string | null {
-    if (plan.period === "lifetime") {
-        return t("pro.v2.plan.payOnce");
-    }
     if (plan.period !== "annual") {
         return null;
     }

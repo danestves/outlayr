@@ -100,12 +100,10 @@ const storePrice = (offer: OfferId) => offerPrice(null, offer, "store").amount.t
 
 const PRO_MONTHLY = storePrice("pro_monthly");
 const PRO_YEARLY = storePrice("pro_annual");
-const PRO_ONCE = storePrice("pro_lifetime");
 
 const PRO_OFFERS = [
     { name: "Outlayr Pro, monthly", price: PRO_MONTHLY, priceSpecification: billed(PRO_MONTHLY, "P1M") },
     { name: "Outlayr Pro, yearly", price: PRO_YEARLY, priceSpecification: billed(PRO_YEARLY, "P1Y") },
-    { name: "Outlayr Pro, once", price: PRO_ONCE },
 ];
 
 function proOffers(locale: Locale) {

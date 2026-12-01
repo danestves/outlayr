@@ -13,18 +13,12 @@ const input = {
 
 describe(checkoutForm, () => {
     it("tags the session and the subscription, or RevenueCat cannot find the buyer on renewal", () => {
-        const form = checkoutForm({ ...input, period: "monthly" });
+        const form = checkoutForm(input);
         expect(form).toMatchObject({
             "metadata[app_user_id]": "user-1",
             mode: "subscription",
             "subscription_data[metadata][app_user_id]": "user-1",
         });
-    });
-
-    it("sells lifetime as one payment with no subscription fields", () => {
-        const form = checkoutForm({ ...input, period: "lifetime" });
-        expect(form.mode).toBe("payment");
-        expect(Object.keys(form).filter((key) => key.startsWith("subscription_data"))).toStrictEqual([]);
     });
 });
 
@@ -54,9 +48,10 @@ describe(upgradeOffer, () => {
         );
     });
 
-    it("never swaps a bank sync add-on or a plan that already has banks for a pricier one", () => {
+    it("never swaps a bank sync add-on, a lifetime plan or a plan that already has banks for a pricier one", () => {
         expect(upgradeOffer("US", keyOf("US", "banking_monthly"), currencyOf("US", "banking_monthly"))).toBeNull();
         expect(upgradeOffer("US", "pro_monthly_usd_499", "usd")).toBeNull();
+        expect(upgradeOffer("US", "v2_pro_lifetime_usd_7599", "usd")).toBeNull();
     });
 
     it("still upgrades a retired Pro price in a currency the catalog charges, and refuses any other", () => {

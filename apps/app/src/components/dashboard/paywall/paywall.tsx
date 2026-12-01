@@ -352,17 +352,8 @@ export function Paywall() {
     const { checkout, restore: restored } = useSearch({ from: "/_account/_app" });
     const plan = usePlan();
     const [tier, setTier] = useState<Tier>("pro");
-    const [period, setPeriod] = useState<"annual" | "monthly" | "lifetime">("annual");
-    const mode: ProOfferMode = {
-        kind: "buy",
-        onTier: (next) => {
-            setTier(next);
-            if (next === "pro_banking") {
-                setPeriod((current) => (current === "lifetime" ? "annual" : current));
-            }
-        },
-        tier,
-    };
+    const [period, setPeriod] = useState<Period>("annual");
+    const mode: ProOfferMode = { kind: "buy", onTier: setTier, tier };
     const buy = useOfferCheckout((offer) =>
         track({ event: "purchase_started", properties: { plan: OFFERS[offer].period, tier: OFFERS[offer].tier } })
     );

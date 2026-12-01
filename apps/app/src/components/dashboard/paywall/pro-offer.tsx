@@ -503,14 +503,6 @@ function OfferPeriods({
             { figure: annual.figures.annual, note: saving, offer: "annual", unit: copy.perYear },
             { figure: annual.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
         );
-        if (proTier) {
-            rows.push({
-                figure: prices.pro.figures.lifetime,
-                note: copy.payOnce,
-                offer: "lifetime",
-                unit: copy.once,
-            });
-        }
     }
     return (
         <div aria-label={copy.periodsLabel.value} className="mx-7 mt-3 flex flex-col gap-2" role="radiogroup">
@@ -613,8 +605,6 @@ export function OfferCta({
         label = copy.ctaSubscribeMonth({
             price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.monthly : prices.pro.monthly,
         });
-    } else if (period === "lifetime") {
-        label = copy.ctaBuyOnce({ price: prices.pro.lifetime });
     } else {
         label = copy.ctaSubscribeYear({
             price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.annual : prices.pro.annual,
@@ -693,8 +683,6 @@ export function ProOfferCard({
     } else if (mode.kind === "upgrade") {
         note = copy.noteProrated;
         centered = true;
-    } else if (mode.tier === "pro_banking") {
-        note = copy.noteNoLifetime({ price: prices.addon.monthly });
     }
     return (
         <ProCard
