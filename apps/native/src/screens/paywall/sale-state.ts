@@ -32,6 +32,11 @@ export function paywallModeOf({ banking, held, isPro, plans, sameStore }: ModeIn
     return plans === null || plans.pro_banking.length > 0 ? "upgrade" : "pro";
 }
 
+/** A Pro owner lands on their plan statement unless they came for, or asked for, the offer. */
+export function entryModeOf(offer: PaywallMode, isPro: boolean, offerOpen: boolean): PaywallMode {
+    return isPro && !offerOpen ? "pro" : offer;
+}
+
 /** The tiers each mode shows as tiles, in order. */
 export function tiersOf(mode: PaywallMode, plans: Plans | null): Tier[] {
     if (mode === "addon") {

@@ -8,7 +8,7 @@ import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
-import { proStatusOf } from "@/domain/pro-status";
+import { dateOf, proStatusOf } from "@/domain/pro-status";
 import { ENV } from "@/env";
 import { duringHandoff } from "@/lib/app-handoff";
 import type { AccountProfile } from "@/lib/auth-session";
@@ -103,15 +103,19 @@ export const managementUrl = Effect.fn("RevenueCat.managementUrl")(function* man
 export const proTerm = Effect.fn("RevenueCat.proTerm")(function* proTerm() {
     const customerInfo = yield* sdkCall(() => Purchases.getCustomerInfo());
     const term = customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+    const bank = customerInfo.entitlements.active[BANKING_ENTITLEMENT_ID];
     const paid = term !== undefined && term.periodType !== "TRIAL";
     const productId = term === undefined ? null : productIdOf(term);
     return {
         banking: bankingAccess(customerInfo),
+        bankingStatus: proStatusOf(bank),
         held: heldProducts(customerInfo),
         manageUrl: customerInfo.managementURL,
         paidProductId: paid ? productId : null,
         productId,
         plan: planOfProduct(productId),
+        periodStart: dateOf(term?.latestPurchaseDateMillis),
+        since: dateOf(term?.originalPurchaseDateMillis),
         status: proStatusOf(term),
         store: term?.store ?? null,
     };
