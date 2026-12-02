@@ -791,8 +791,8 @@ const runDrain = Effect.fn("PendingWrites.runDrain")(function* runDrain(
     release: (claimed: ClaimedWrites) => void,
     reader?: NotificationReader
 ) {
-    const waiting = yield* reconcileHeldCaptures(db);
     const claimed = yield* attemptSync("claim", claim);
+    const waiting = yield* reconcileHeldCaptures(db);
     if (claimed.names.length === 0 && claimed.jobs.length === 0) {
         return NOTHING_DRAINED;
     }

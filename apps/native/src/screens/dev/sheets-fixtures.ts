@@ -1,5 +1,7 @@
 import type { PolicyNotice } from "@outlayr/backend/confect/legal";
 
+import type { PendingWrite } from "@/lib/queue-file";
+
 const termChanges: PolicyNotice["changes"]["en"] = [
     {
         detail: "We keep the entries you add and the categories you put them in. We also keep the settings you change so the app opens the way you left it.",
@@ -63,3 +65,24 @@ export const UPDATE_FIXTURE = {
         "Smaller fixes and text changes across the app.",
     ],
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function heldCapturesFixture(nowMs: number): PendingWrite[] {
+    const held = (id: string, note: string, amount: number, daysAgo: number): PendingWrite => ({
+        amount,
+        card: "Visa 4242",
+        category: null,
+        currency: "USD",
+        date: nowMs - daysAgo * DAY_MS,
+        id: `dev-held-${id}`,
+        income: false,
+        note,
+    });
+    return [
+        held("1", "Whole Foods", 84.12, 2),
+        held("2", "Shell", 46.3, 6),
+        held("3", "Delta Air Lines", 412, 38),
+        held("4", "Best Buy", 1299.99, 52),
+    ];
+}

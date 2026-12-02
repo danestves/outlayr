@@ -9,11 +9,12 @@ import { PolicyNoticeSheetView } from "@/components/policy-notice-sheet";
 import { UpdateSheetView } from "@/components/update-sheet";
 import { useDatabase } from "@/contexts/local-data-context";
 import { Meta } from "@/data/app-meta-core";
+import { writeAutologAccess, writeAutologWaiting } from "@/data/autolog-cap-core";
 import { useOnMount } from "@/lib/lifecycle";
 import { PRO_STATUS_STATES, ProStatusFixture } from "@/screens/dev/pro-status-fixture";
-import { TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
+import { heldCapturesFixture, TERMS_NOTICE_FIXTURE, UPDATE_FIXTURE } from "@/screens/dev/sheets-fixtures";
 
-const SHEETS = ["terms", "update", "ai-consent", "session-ended", "pro"] as const;
+const SHEETS = ["terms", "update", "ai-consent", "session-ended", "pro", "held-autolog"] as const;
 const isSheet = Schema.is(Schema.Literals(SHEETS));
 const isProStatusState = Schema.is(Schema.Literals(PRO_STATUS_STATES));
 
@@ -47,6 +48,7 @@ export function DevSheets() {
             {sheet === "ai-consent" ? <AiConsentPromptSheet onAnswer={close} open /> : null}
             {sheet === "session-ended" ? <SessionEndedFixture /> : null}
             {sheet === "pro" ? <ProStatusFixture onLeave={close} state={proState} /> : null}
+            {sheet === "held-autolog" ? <HeldAutologFixture /> : null}
         </View>
     );
 }
@@ -60,6 +62,21 @@ function SessionEndedFixture() {
             Meta.set(db, "syncEnabled", true).pipe(
                 Effect.andThen(Meta.set(db, "syncSignedOut", true)),
                 Effect.andThen(Effect.sync(() => router.replace("/settings/sync")))
+            )
+        );
+    });
+    return null;
+}
+
+// Captures held on Free and an open plan, the state a resubscribe leaves; it cannot be staged without a real lapse.
+function HeldAutologFixture() {
+    const db = useDatabase();
+    const router = useRouter();
+    useOnMount(() => {
+        void Effect.runPromise(
+            writeAutologWaiting(db, heldCapturesFixture(Date.now())).pipe(
+                Effect.andThen(writeAutologAccess(db, "open")),
+                Effect.andThen(Effect.sync(() => router.replace("/")))
             )
         );
     });

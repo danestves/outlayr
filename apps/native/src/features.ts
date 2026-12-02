@@ -143,10 +143,15 @@ export const features = {
         ],
     },
     "autolog-backlog": {
-        link: "/autolog-backlog",
-        proves: "Held auto-log payments wait in their own sheet, and Not now leaves the ledger untouched.",
+        link: "/dev/sheets?sheet=held-autolog",
+        proves: "Captures held on Free stay out of the ledger after going Pro: the Log flags them and the sheet preselects the last 30 days.",
         says: ["payments not added yet", "choose which auto-log payments to add", "held wallet charges"],
-        steps: [{ see: "Not added yet" }, { see: "Not now" }, { press: 'label="Not now"' }, { see: "Log" }],
+        steps: [
+            { see: "4 payments not added yet" },
+            { press: 'label="Choose"' },
+            { see: "Last 30 days" },
+            { see: "Over 30 days" },
+        ],
     },
     "search-ledger": {
         link: "/search",

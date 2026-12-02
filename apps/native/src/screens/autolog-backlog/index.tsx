@@ -84,17 +84,14 @@ export function AutologBacklog() {
             return;
         }
         setClosing(true);
-        try {
-            const result = await settle({
-                add: selected,
-                db,
-                shown: new Set(waiting.map((write) => write.id)),
-            });
-            if (!AsyncResult.isSuccess(result)) {
-                Alert.alert(t("log.autolog.failed"));
-            }
-        } finally {
-            setClosing(false);
+        const result = await settle({
+            add: selected,
+            db,
+            shown: new Set(waiting.map((write) => write.id)),
+        });
+        setClosing(false);
+        if (!AsyncResult.isSuccess(result)) {
+            Alert.alert(t("log.autolog.failed"));
         }
     };
 
