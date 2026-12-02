@@ -24,6 +24,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import type { CurrencyCode } from "@/domain/currency-picker-rows";
 import { FAVOURITE_CURRENCY_LIMIT } from "@/domain/favourite-currencies";
 import { useTranslation } from "@/i18n/context";
+import { swipeActivation } from "@/lib/swipe-activation";
 import { useHaptics } from "@/lib/use-haptics";
 import { useColors } from "@/theme/use-colors";
 
@@ -290,6 +291,7 @@ export function CurrencyRow({
     return (
         <ReanimatedSwipeable
             containerStyle={travelling ? HELD_BACK : undefined}
+            {...swipeActivation}
             friction={1}
             // On release rather than mid-drag: see `SwipeAction`.
             onSwipeableWillOpen={() => {

@@ -8,6 +8,7 @@ import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSw
 
 import { Text } from "@/components/text";
 import { useTranslation } from "@/i18n/context";
+import { swipeActivation } from "@/lib/swipe-activation";
 import { useMaterialColors } from "@/theme/use-material-colors";
 
 // The swipe closes before `onDelete` runs, so a row that comes back from an undo is not left open.
@@ -33,6 +34,7 @@ export function SwipeToDelete({ children, onDelete }: { children: ReactNode; onD
 
     return (
         <ReanimatedSwipeable
+            {...swipeActivation}
             friction={2}
             overshootRight={false}
             ref={swipe}
