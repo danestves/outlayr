@@ -579,10 +579,6 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     text-decoration-color: var(--color-border);
 }
 
-.hz-nowrap {
-    white-space: nowrap;
-}
-
 .hz-announce {
     display: inline-flex;
     flex-wrap: wrap;
@@ -730,11 +726,12 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     width: 40em;
 }
 
+/* Anchored on the phone side: the card's text is px-sized, so below ~1200px it grows leftward instead of truncating. */
 .hz-layer-bank {
     z-index: 4;
     top: 17em;
-    left: 4em;
-    width: 32em;
+    right: 81em;
+    width: max(34em, 19.5rem);
 }
 
 .hz-layer-bank .hz-bank-feed {
@@ -827,9 +824,12 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     text-transform: uppercase;
 }
 
-.hz-bank-stage {
+.hz-bank-feed,
+.hz-bank-tip {
     --color-app-income: #00714a;
+}
 
+.hz-bank-stage {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -2488,8 +2488,7 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
 
 @media (min-width: 64rem) and (max-width: 68.74rem) {
     .hz-layer-bank {
-        left: 2em;
-        width: 34em;
+        right: 82em;
     }
 }
 
@@ -2588,6 +2587,7 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     }
 
     .hz-layer-bank {
+        right: auto;
         order: 2;
         width: 100%;
         max-width: 36em;

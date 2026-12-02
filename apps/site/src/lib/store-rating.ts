@@ -26,11 +26,15 @@ export interface StoreRating {
 
 let cached: { expires: number; value: StoreRating | null } | null = null;
 
-export const getStoreRating = createServerFn({ method: "GET" }).handler(async () => {
-    const now = Date.now();
-    if (cached && cached.expires > now) {
-        return cached.value;
-    }
+let inFlight: Promise<StoreRating | null> | null = null;
+
+function keepLastGood(): StoreRating | null {
+    const value = cached?.value ?? null;
+    cached = { expires: Date.now() + MISS_TTL_MS, value };
+    return value;
+}
+
+async function fetchRating(): Promise<StoreRating | null> {
     try {
         const response = await fetch(LOOKUP_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
         if (!response.ok) {
@@ -39,10 +43,34 @@ export const getStoreRating = createServerFn({ method: "GET" }).handler(async ()
         const { results } = decodeLookup(await response.json());
         const [first] = results;
         const value = first && first.userRatingCount >= 1 ? { rating: first.averageUserRating } : null;
-        cached = { expires: now + (value ? HIT_TTL_MS : MISS_TTL_MS), value };
+        if (!value) {
+            return keepLastGood();
+        }
+        cached = { expires: Date.now() + HIT_TTL_MS, value };
         return value;
     } catch {
-        cached = { expires: now + MISS_TTL_MS, value: null };
-        return null;
+        return keepLastGood();
     }
+}
+
+function refresh(): Promise<StoreRating | null> {
+    if (!inFlight) {
+        inFlight = fetchRating().finally(() => {
+            inFlight = null;
+        });
+    }
+    return inFlight;
+}
+
+export const getStoreRating = createServerFn({ method: "GET" }).handler(async () => {
+    if (cached === null) {
+        return refresh();
+    }
+    if (cached.expires > Date.now()) {
+        return cached.value;
+    }
+    if (!inFlight) {
+        void refresh();
+    }
+    return cached.value;
 });

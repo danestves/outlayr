@@ -100,26 +100,22 @@ function Proof() {
     return (
         <p className="hz-proof" data-live>
             {week ? (
-                <span className="hz-nowrap">
-                    <LocalizedLink to="/open">
-                        {fill(hero.proofLink.value, {
-                            entries: (
-                                <span className="hz-num" data-count={week.entries}>
-                                    {format.format(week.entries)}
-                                </span>
-                            ),
-                        })}
-                    </LocalizedLink>
-                </span>
+                <LocalizedLink to="/open">
+                    {fill(hero.proofLink.value, {
+                        entries: (
+                            <span className="hz-num" data-count={week.entries}>
+                                {format.format(week.entries)}
+                            </span>
+                        ),
+                    })}
+                </LocalizedLink>
             ) : null}
             {week && value !== undefined ? <span aria-hidden="true">{" · "}</span> : null}
-            {value === undefined ? null : (
-                <span className="hz-nowrap">
-                    {fill(hero.proofRating.value, {
-                        rating: <span className="hz-num">{ratingFormat.format(value)}</span>,
-                    })}
-                </span>
-            )}
+            {value === undefined
+                ? null
+                : fill(hero.proofRating.value, {
+                      rating: <span className="hz-num">{ratingFormat.format(value)}</span>,
+                  })}
         </p>
     );
 }

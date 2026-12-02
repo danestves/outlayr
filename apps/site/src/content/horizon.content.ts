@@ -198,6 +198,7 @@ const horizon = {
             yesterday: t({ en: "Yesterday", de: "Gestern", es: "Ayer", pt: "Ontem", fr: "Hier" }),
         },
         business: {
+            account: t({ en: "Business", de: "Firma", es: "Empresa", pt: "Empresa", fr: "Pro" }),
             cta: t({
                 en: "Talk to us",
                 de: "Schreib uns",
@@ -389,11 +390,11 @@ const horizon = {
                 fr: "{{entries}} opérations saisies ces 7 derniers jours",
             }),
             proofRating: t({
-                en: "{{rating}} on the App Store",
-                de: "{{rating}} im App Store",
-                es: "{{rating}} en la App Store",
-                pt: "{{rating}} na App Store",
-                fr: "{{rating}} sur l'App Store",
+                en: "{{rating}} on the US App Store",
+                de: "{{rating}} im US-App-Store",
+                es: "{{rating}} en la App Store de EE. UU.",
+                pt: "{{rating}} na App Store dos EUA",
+                fr: "{{rating}} sur l'App Store américain",
             }),
         },
         how: {

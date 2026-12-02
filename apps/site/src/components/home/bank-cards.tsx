@@ -71,7 +71,7 @@ export function BusinessFeed() {
         <div className="hz-bank-feed">
             <div className="hz-bank-feed-head hz-r" style={{ "--i": "0" }}>
                 <LogoTile logo="chase.com" />
-                <span className="hz-bank-name">Business ••8120</span>
+                <span className="hz-bank-name">{business.account} ••8120</span>
                 <span className="hz-bank-linked">
                     <span aria-hidden="true">✓</span> {bank.linked}
                 </span>
