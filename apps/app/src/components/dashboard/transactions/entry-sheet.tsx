@@ -23,7 +23,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile, FeeTile, MerchantTile } from "@/components/ledger/tiles";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MenuContent } from "@/components/ui/menu-content";
-import { editableDoc as editableEntry } from "@/lib/bulk-writes";
+import { editableDoc } from "@/lib/bulk-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
@@ -310,7 +310,7 @@ export function EntrySheet({
         if ("fromId" in row) {
             return <MoreMenu id={row.id} onDelete={remove} />;
         }
-        const doc = editableDoc(ledger, row);
+        const doc = editableDoc(ledger.books, row.id);
         const logAgain = doc
             ? () => {
                   onClose();
@@ -436,9 +436,6 @@ function DeleteDialog({
         />
     );
 }
-
-export const editableDoc = (ledger: Ledger, row: Exclude<FoldedRow, { fromId: string }>) =>
-    editableEntry(ledger.books, row.id);
 
 /** The live plan an entry belongs to, as one of its charges or as the purchase it pays off. */
 function planOf(ledger: Ledger, rowId: string, installmentId: string | null | undefined) {
@@ -788,7 +785,7 @@ function EntryBody({
             />
         );
     }
-    const doc = editableDoc(ledger, row);
+    const doc = editableDoc(ledger.books, row.id);
     const imageUrl = photoSrc(raw?.imageKey);
     const top = ledger.categories.get(row.topId);
     const merchantName = row.note.trim() || (top ? categoryName(top) : "");

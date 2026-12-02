@@ -47,7 +47,7 @@ import { timeOfDay, titled, useDateFormat, useMonthYear, useWholeMoney } from "@
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
-import { EntrySheet, editableDoc } from "@/components/dashboard/transactions/entry-sheet";
+import { EntrySheet } from "@/components/dashboard/transactions/entry-sheet";
 import type { EntryStart } from "@/components/dashboard/transactions/entry-sheet";
 import { rowOf } from "@/components/dashboard/transactions/model";
 import { deleteToasts, useDeleteEntries } from "@/components/dashboard/transactions/use-delete";
@@ -56,6 +56,7 @@ import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery } from "@/lib/account-state";
 import { checkedAccount } from "@/lib/account-writes";
 import { bankBalanceGap, linkedBankForAccount } from "@/lib/bank-balance";
+import { editableDoc } from "@/lib/bulk-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { addDays } from "@/lib/ledger";
 import { useSyncedThrough } from "@/lib/ledger-db";
@@ -618,7 +619,7 @@ function EntryActions({
     const { actions } = useIntlayer("dashboard-accounts");
     const row = rowOf(ledger, entry.rowId);
     const isEntry = row !== null && !("fromId" in row);
-    const editable = isEntry && editableDoc(ledger, row) !== undefined;
+    const editable = isEntry && editableDoc(ledger.books, row.id) !== undefined;
     return (
         <>
             <ActionItem live={!entry.outside} onPress={() => onOpen()}>
