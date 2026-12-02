@@ -388,16 +388,9 @@ export const transactionsRepo = {
                 if (previous == null || previous.deletedAt != null || previous.uncleared === uncleared) {
                     return false;
                 }
-                // One tick, as in markReviewed, so an unpulled bank correction keeps its amount. A row still queued
-                // already holds that tick: clear, undo, clear offline must not climb past the correction.
-                const [pending] = yield* query("update", () =>
-                    db
-                        .select({ queued: unsentInOutbox("transactions", transactions.id) })
-                        .from(transactions)
-                        .where(eq(transactions.id, id))
-                );
-                const tick = pending?.queued === true ? 0 : 1;
-                const updatedAt = DateTime.toDate(DateTime.makeUnsafe(previous.updatedAt.getTime() + tick));
+                // One tick, as in markReviewed, so an unpulled bank correction keeps its amount. Never zero: a push
+                // in flight clears only the outbox entry it read, so an undo at the same stamp would lose the tie.
+                const updatedAt = DateTime.toDate(DateTime.makeUnsafe(previous.updatedAt.getTime() + 1));
                 yield* refreshLogoCandidate(db, id, updatedAt.getTime());
                 const written = yield* query("update", () =>
                     db

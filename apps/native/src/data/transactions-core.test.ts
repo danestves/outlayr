@@ -953,21 +953,19 @@ describe("transactionsRepo.setUncleared", () => {
         expect(row).toStrictEqual({ uncleared: false, updatedAt: new Date(LONG_AGO.getTime() + 1) });
     });
 
-    it("stays on the queued tick, so clear, undo, clear offline cannot outrank a bank correction", async () => {
+    it("moves each flip one tick past the last, so an undo during a push still outranks the clear", async () => {
         const db = syncedDb();
         const id = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, uncleared: true }));
         await db.update(transactions).set({ updatedAt: LONG_AGO });
-        await db.delete(outbox);
         await Effect.runPromise(setSyncEnabled(db, true));
 
         await Effect.runPromise(transactionsRepo.setUncleared(db, id, false));
         await Effect.runPromise(transactionsRepo.setUncleared(db, id, true));
-        await Effect.runPromise(transactionsRepo.setUncleared(db, id, false));
 
         const [row] = await db
             .select({ uncleared: transactions.uncleared, updatedAt: transactions.updatedAt })
             .from(transactions);
-        expect(row).toStrictEqual({ uncleared: false, updatedAt: new Date(LONG_AGO.getTime() + 1) });
+        expect(row).toStrictEqual({ uncleared: true, updatedAt: new Date(LONG_AGO.getTime() + 2) });
     });
 
     it("keeps a stored flag when an edit does not name it", async () => {
