@@ -34,6 +34,8 @@ export interface TransferValues {
     dateText: string;
     feeTexts: Record<FeeSide, string | null>;
     fromId: string;
+    /** The hand rate as units of the destination per one of the source. */
+    handRate: number | null;
     note: string;
     rateType: string | null;
     sentText: string;
@@ -69,6 +71,7 @@ export function transferBaseOf(ledger: Ledger, doc: TransferDoc): TransferBase {
             dateText: wallText(doc.date, ledger),
             feeTexts: { destination: feeText("destination"), source: feeText("source") },
             fromId: doc.fromAccountId,
+            handRate: null,
             note: doc.note,
             rateType: doc.exchangeRateType ?? null,
             sentText: money(doc.fromAmount, doc.fromCurrency),
@@ -83,6 +86,7 @@ export const swappedTransfer = (values: TransferValues): TransferValues => ({
     arrivedText: values.sentText,
     feeTexts: { destination: values.feeTexts.source, source: values.feeTexts.destination },
     fromId: values.toId,
+    handRate: null,
     sentText: values.arrivedText,
     toId: values.fromId,
 });
@@ -126,16 +130,99 @@ function marketPairRate(books: Books, from: string, to: string, rateType: Market
     return fromPerUsd === null || toPerUsd === null ? null : toPerUsd / fromPerUsd;
 }
 
-/** The form after its pair or rate changes: the arrival a published rate gives, or null when none is published. */
-export function repriced(ledger: Ledger, base: TransferBase, values: TransferValues, rateType: MarketRateType) {
+/** The published pair rate for the form's route, as units of the destination per one of the source. */
+export function pairRateAt(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    rateType: MarketRateType
+): number | null {
     const from = currencyOf(ledger.books, base, values.fromId);
     const to = currencyOf(ledger.books, base, values.toId);
-    const rate = marketPairRate(ledger.books, from, to, rateType, wallInstant(values.dateText, ledger));
+    return marketPairRate(ledger.books, from, to, rateType, wallInstant(values.dateText, ledger));
+}
+
+/** The form after its pair or rate changes: the arrival a published rate gives, or null when none is published. */
+export function repriced(ledger: Ledger, base: TransferBase, values: TransferValues, rateType: MarketRateType) {
+    const rate = pairRateAt(ledger, base, values, rateType);
     if (rate === null) {
         return null;
     }
+    const from = currencyOf(ledger.books, base, values.fromId);
+    const to = currencyOf(ledger.books, base, values.toId);
     const sent = parseAmount(values.sentText, decimalsFor(from));
-    return { ...values, arrivedText: money(roundMoney(sent * rate, decimalsFor(to)), to), rateType };
+    return {
+        ...values,
+        arrivedText: money(roundMoney(sent * rate, decimalsFor(to)), to),
+        handRate: null,
+        rateType,
+    };
+}
+
+/** A crossed move turns custom and leaves the other leg alone; a same-currency move that arrived whole follows. */
+export function withTypedSent(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    sentText: string
+): TransferValues {
+    const from = currencyOf(ledger.books, base, values.fromId);
+    const to = currencyOf(ledger.books, base, values.toId);
+    const crossed = from !== to;
+    const sent = parseAmount(values.sentText, decimalsFor(from));
+    const arrived = parseAmount(values.arrivedText, decimalsFor(to));
+    const amount = parseAmount(sentText, decimalsFor(from));
+    const moved = amount !== sent;
+    const sentBlank = values.sentText.trim() === "";
+    const arrivedBlank = values.arrivedText.trim() === "";
+    const mirrored = !crossed && (sentBlank || arrivedBlank ? sentBlank === arrivedBlank : sent === arrived);
+    const next = { ...values, rateType: crossed && moved ? "custom" : values.rateType, sentText };
+    if (mirrored) {
+        return { ...next, arrivedText: sentText };
+    }
+    // A rate typed in this session still prices the new amount.
+    if (crossed && moved && values.handRate !== null) {
+        return amount > 0
+            ? { ...next, arrivedText: money(roundMoney(amount * values.handRate, decimalsFor(to)), to) }
+            : next;
+    }
+    return next;
+}
+
+/** A typed rate, as units of the destination per one of the source, keeps the amount and moves the arrival. */
+export function withTypedRate(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    pair: number
+): TransferValues {
+    const from = currencyOf(ledger.books, base, values.fromId);
+    const to = currencyOf(ledger.books, base, values.toId);
+    const sent = parseAmount(values.sentText, decimalsFor(from));
+    return {
+        ...values,
+        arrivedText: sent > 0 ? money(roundMoney(sent * pair, decimalsFor(to)), to) : values.arrivedText,
+        handRate: pair,
+        rateType: "custom",
+    };
+}
+
+/** A typed received amount pins it, as HEAD's editor did; the rate shown is then the one the two legs imply. */
+export function withTypedArrived(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    arrivedText: string
+): TransferValues {
+    const from = currencyOf(ledger.books, base, values.fromId);
+    const to = currencyOf(ledger.books, base, values.toId);
+    const moved = parseAmount(arrivedText, decimalsFor(to)) !== parseAmount(values.arrivedText, decimalsFor(to));
+    return {
+        ...values,
+        arrivedText,
+        handRate: moved ? null : values.handRate,
+        rateType: from !== to && moved ? "custom" : values.rateType,
+    };
 }
 
 const throughRate = (text: string | null, from: string, to: string, rate: number) =>
@@ -144,7 +231,7 @@ const throughRate = (text: string | null, from: string, to: string, rate: number
         : money(roundMoney(parseAmount(text, decimalsFor(from)) * rate, decimalsFor(to)), to);
 
 function tradedLegs(books: Books, base: TransferBase, values: TransferValues): TransferValues {
-    const traded = { ...values, fromId: values.toId, toId: values.fromId };
+    const traded = { ...values, fromId: values.toId, handRate: null, toId: values.fromId };
     const [from, to] = [currencyOf(books, base, values.fromId), currencyOf(books, base, values.toId)];
     if (from === to) {
         return traded;
@@ -167,7 +254,7 @@ export function withAccounts(ledger: Ledger, base: TransferBase, values: Transfe
     if (fromId === toId) {
         return tradedLegs(books, base, values);
     }
-    const moved = { ...values, fromId, toId };
+    const moved = { ...values, fromId, handRate: null, toId };
     const [from, to] = [currencyOf(books, base, fromId), currencyOf(books, base, toId)];
     if (from === to) {
         return { ...moved, arrivedText: money(parseAmount(values.sentText, decimalsFor(from)), to), rateType: null };

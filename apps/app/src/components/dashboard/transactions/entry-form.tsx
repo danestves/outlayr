@@ -8,7 +8,7 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
-import { decimalsFor } from "@outlayr/money/currency";
+import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
@@ -18,7 +18,6 @@ import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
-import { Select } from "panelui-web/select";
 import { Tabs } from "panelui-web/tabs";
 import { Textarea } from "panelui-web/textarea";
 import { useId, useMemo, useRef, useState } from "react";
@@ -31,7 +30,9 @@ import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
-import { MoneyField } from "@/components/ui/money-field";
+import { ExchangeField } from "@/components/ui/exchange-field";
+import { Pick, SUB_OPTION } from "@/components/ui/pick";
+import type { PickOption } from "@/components/ui/pick";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -42,20 +43,23 @@ import {
     draftOf,
     editedEntry,
     entryProblem,
+    entryRateTypes,
     isPlanPurchase,
     logAgainValues,
     parseFee,
+    previewUsd,
     wallText,
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
 import { useNumberLocale } from "@/lib/exchange-locale";
+import { quoteDirection, RATE_DECIMALS } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
 import { money } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
-import { newTransferValues, transferAccounts } from "@/lib/transfer-create";
+import { currencyPerUsd, newTransferValues, transferAccounts } from "@/lib/transfer-create";
 import { cn } from "@/lib/utils";
 
 import { useCategoryName } from "../home/format";
@@ -102,66 +106,8 @@ export function Slot({
     );
 }
 
-export interface PickOption {
-    icon?: ReactNode;
-    label: string;
-    /** The parent category's name, set on subcategories. */
-    parent?: string;
-    value: string;
-}
-
-export const SUB_OPTION = "ps-7";
-
-export function Pick({
-    bare = false,
-    invalid = false,
-    onPick,
-    options,
-    placeholder,
-    quiet,
-    triggerRef,
-    value,
-}: {
-    bare?: boolean;
-    invalid?: boolean;
-    onPick: (value: string) => void;
-    options: readonly PickOption[];
-    placeholder?: string;
-    quiet: boolean;
-    triggerRef?: RefObject<HTMLButtonElement | null>;
-    value: string | null;
-}) {
-    return (
-        <Select
-            items={options.map((option) => ({ label: option.label, value: option.value }))}
-            onValueChange={(next) => next !== null && onPick(next)}
-            value={value}
-        >
-            <Select.Trigger
-                aria-invalid={invalid || undefined}
-                className={quiet ? "-me-2 ml-auto w-auto" : "aria-invalid:border-destructive"}
-                icon={bare ? null : undefined}
-                ref={triggerRef}
-                variant={quiet ? "ghost" : "default"}
-            >
-                {options.find((option) => option.value === value)?.icon}
-                <Select.Value placeholder={placeholder} />
-            </Select.Trigger>
-            <Select.Content className={POPUP}>
-                {options.map((option) => (
-                    <Select.Item
-                        className={option.parent ? SUB_OPTION : undefined}
-                        icon={option.icon}
-                        key={option.value}
-                        value={option.value}
-                    >
-                        {option.label}
-                    </Select.Item>
-                ))}
-            </Select.Content>
-        </Select>
-    );
-}
+export { Pick, SUB_OPTION } from "@/components/ui/pick";
+export type { PickOption } from "@/components/ui/pick";
 
 function SearchPick({
     disabled = false,
@@ -361,46 +307,187 @@ export const focusAmount = (node: HTMLDivElement | null) => {
     node?.querySelector("input")?.focus();
 };
 
-function DialogAmount({
+function EntryExchange({
+    accountDisabled = false,
+    accountTrigger,
+    accounts,
     amountKey,
     autoFocus,
+    base,
     codes,
     onChange,
+    onPick,
     onPickCurrency,
     problem,
     values,
 }: {
+    accountDisabled?: boolean;
+    accountTrigger?: RefObject<HTMLButtonElement | null>;
+    accounts: readonly Ledger["books"]["accounts"][number][];
     amountKey?: number;
     autoFocus: boolean;
+    base?: EntryBase | null;
     codes: readonly string[];
     onChange: (patch: Partial<EntryValues>) => void;
+    onPick: (patch: Partial<EntryValues>) => void;
     onPickCurrency: (currency: string) => void;
     problem: EntryProblem | null;
     values: EntryValues;
 }) {
+    const { ledger } = useDashboard();
     const { form } = useIntlayer("dashboard-transactions");
-    const typed = values.amountText.trim();
+    const account = accounts.find((row) => row.localId === values.accountId);
+    const toCurrency = account?.currency ?? values.currency;
+    const crossed = values.currency !== toCurrency;
+    const amount =
+        values.amountText.trim() === "" ? null : parseAmount(values.amountText, decimalsFor(values.currency));
+    const sourceType = values.rateType === "eur_reference" ? "eur_reference" : "official";
+    const officialFrom = currencyPerUsd(ledger, values.currency, values.dateText);
+    const sourcePerUsd = currencyPerUsd(ledger, values.currency, values.dateText, sourceType);
+    const toPerUsd = currencyPerUsd(ledger, toCurrency, values.dateText);
+    const officialPair = officialFrom !== null && toPerUsd !== null ? toPerUsd / officialFrom : null;
+    const sourcePair = sourcePerUsd !== null && toPerUsd !== null ? toPerUsd / sourcePerUsd : null;
+    const customFrom = values.rateType === "custom" ? parseAmount(values.rateText, RATE_DECIMALS, false) : null;
+    const customPair = customFrom !== null && customFrom > 0 && toPerUsd !== null ? toPerUsd / customFrom : null;
+    // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
+    const frozen = previewUsd(ledger, values, base ?? null);
+    const converted =
+        frozen === null || toPerUsd === null ? null : roundMoney(frozen * toPerUsd, decimalsFor(toCurrency));
+    let preview = amount;
+    if (crossed) {
+        preview = amount === null ? null : converted;
+    }
+    const rateTypes = entryRateTypes(values.currency);
+    const rateNames: Record<EntryRateType, string> = {
+        custom: form.rateCustom.value,
+        eur_reference: "EUR (BCV)",
+        official: values.currency === "VES" ? "USD (BCV)" : form.rateOfficial.value,
+    };
+    const currencyOptions = codes.map((code) => ({ label: currencyDisplayFor(code).name, value: code }));
+    const accountOptions = [
+        { label: form.none.value, value: NO_ACCOUNT },
+        ...accounts.map((row) => ({
+            icon: <AccountTile account={accountLook(row)} size="sm" />,
+            label: row.name,
+            value: row.localId,
+        })),
+    ];
+    const pickAccount = (id: string) => {
+        const accountId = id === NO_ACCOUNT ? null : id;
+        const picked = accounts.find((row) => row.localId === accountId);
+        onPick(
+            !values.currencyByHand && picked
+                ? { accountId, currency: picked.currency, rateType: "official" }
+                : { accountId }
+        );
+    };
+    const pickRateType = (next: string) => {
+        const rateType = rateTypes.find((type) => type === next);
+        if (rateType) {
+            onPick({ rateType });
+        }
+    };
+    let generalError: ReactNode = null;
+    if (problem === "amount") {
+        generalError = form.amountRequired;
+    }
+    if (problem === "split") {
+        generalError = form.splitOff;
+    }
+    let rateError: ReactNode = null;
+    if (problem === "rate") {
+        rateError = form.rateRequired;
+    }
+    if (problem === "rateMissing") {
+        rateError = form.rateMissing;
+    }
     return (
-        <Field className="min-w-0" invalid={problem === "amount" || problem === "split"}>
-            <MoneyField
-                className={problem === "amount" || problem === "split" ? "border-destructive" : undefined}
-                codes={codes}
+        <div className="min-w-0">
+            <ExchangeField
                 key={amountKey}
-                label={form.amount}
-                onValueChange={(next) =>
-                    next.code === values.currency
-                        ? onChange({ amountText: next.amount === null ? "" : String(next.amount) })
-                        : onPickCurrency(next.code)
-                }
-                ref={autoFocus ? focusAmount : undefined}
-                value={{
-                    amount: typed === "" ? null : parseAmount(typed, decimalsFor(values.currency)),
+                amount={{
+                    autoFocus,
                     code: values.currency,
+                    invalid: problem === "amount" || problem === "split",
+                    label: form.price.value,
+                    onChange: (text) => onChange({ amountText: text }),
+                    text: values.amountText,
+                }}
+                error={generalError}
+                from={{
+                    label: form.price.value,
+                    onPick: onPickCurrency,
+                    options: currencyOptions,
+                    value: values.currency,
+                }}
+                rate={
+                    crossed
+                        ? {
+                              direction: quoteDirection(officialFrom, toPerUsd),
+                              edited: values.rateType === "custom",
+                              officialAmount: amount !== null && officialPair !== null ? amount * officialPair : null,
+                              officialPair,
+                              officialSource: "BCV",
+                              onPickSource: pickRateType,
+                              onRate: (next) => {
+                                  if (!(next > 0) || toPerUsd === null) {
+                                      return;
+                                  }
+                                  onChange({
+                                      rateText: String(roundMoney(toPerUsd / next, RATE_DECIMALS)),
+                                      rateType: "custom",
+                                  });
+                              },
+                              onReset: () => onPick({ rateText: "", rateType: "official" }),
+                              pair: values.rateType === "custom" ? customPair : sourcePair,
+                              readOnly: values.currency === "USD",
+                              sourceCode: values.currency,
+                              sourceLabel: form.rate.value,
+                              sourceOptions: rateTypes.map((type) => ({ label: rateNames[type], value: type })),
+                              sourceValue: values.rateType,
+                              targetCode: toCurrency,
+                              error: rateError,
+                          }
+                        : null
+                }
+                result={{ code: toCurrency, label: form.chargedTo.value, muted: !crossed, value: preview }}
+                to={{
+                    disabled: accountDisabled,
+                    label: form.chargedTo.value,
+                    onPick: pickAccount,
+                    options: accountOptions,
+                    triggerRef: accountTrigger,
+                    value: values.accountId ?? NO_ACCOUNT,
                 }}
             />
-            {problem === "amount" ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
-            {problem === "split" ? <Field.Error match>{form.splitOff}</Field.Error> : null}
-        </Field>
+            {!crossed && values.currency !== "USD" ? (
+                <div className="mt-1 flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-3">
+                        <Pick
+                            align="start"
+                            onPick={pickRateType}
+                            options={rateTypes.map((type) => ({ label: rateNames[type], value: type }))}
+                            quiet
+                            value={values.rateType}
+                        />
+                        {values.rateType === "custom" ? (
+                            <Input
+                                aria-label={form.ratePerUsd.value}
+                                className="w-24 font-mono tabular-nums"
+                                inputMode="decimal"
+                                onChange={(event) => onChange({ rateText: event.target.value })}
+                                value={values.rateText}
+                            />
+                        ) : null}
+                    </div>
+                    {rateError ? (
+                        <span className="text-destructive text-app-label text-right" role="alert">
+                            {rateError}
+                        </span>
+                    ) : null}
+                </div>
+            ) : null}
+        </div>
     );
 }
 
@@ -492,6 +579,7 @@ function EntryFields({
     accountTrigger,
     amountKey,
     autoAmountFocus = true,
+    base,
     categoryTrigger,
     imageUrl,
     layout,
@@ -507,6 +595,7 @@ function EntryFields({
     accountTrigger?: RefObject<HTMLButtonElement | null>;
     amountKey?: number;
     autoAmountFocus?: boolean;
+    base?: EntryBase | null;
     categoryTrigger?: RefObject<HTMLButtonElement | null>;
     imageUrl?: string;
     layout: "dialog" | "drawer";
@@ -535,23 +624,7 @@ function EntryFields({
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const flip = (income: boolean) =>
         onPick({ categoryId: category?.income === income ? values.categoryId : null, income });
-    const pickAccount = (id: string) => {
-        const accountId = id === NO_ACCOUNT ? null : id;
-        const picked = accounts.find((row) => row.localId === accountId);
-        onPick(
-            !values.currencyByHand && picked
-                ? { accountId, currency: picked.currency, rateType: "official" }
-                : { accountId }
-        );
-    };
     const repeatNames = useRepeatNames();
-    const rateNames: Record<EntryRateType, string> = {
-        custom: form.rateCustom.value,
-        eur_reference: "EUR (BCV)",
-        official: values.currency === "VES" ? "USD (BCV)" : form.rateOfficial.value,
-    };
-    const rateTypes: EntryRateType[] =
-        values.currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];
     const kinds = (
         <KindTabs
             disabled={planPurchase}
@@ -575,15 +648,20 @@ function EntryFields({
         }
     };
     const amount = (
-        <DialogAmount
+        <EntryExchange
+            accountDisabled={planPurchase}
+            accountTrigger={accountTrigger}
+            accounts={[...accounts, ...(account && !accounts.includes(account) ? [account] : [])]}
             amountKey={amountKey}
             autoFocus={autoAmountFocus}
+            base={base}
             codes={
                 planPurchase
                     ? [values.currency]
                     : [...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]
             }
             onChange={onChange}
+            onPick={onPick}
             onPickCurrency={pickCurrency}
             problem={problem}
             values={values}
@@ -631,26 +709,6 @@ function EntryFields({
                         searchLabel={filters.searchCategories.value}
                         triggerRef={categoryTrigger}
                         value={values.categoryId}
-                    />
-                </Slot>
-                <Slot label={form.account} quiet={quiet}>
-                    <SearchPick
-                        disabled={planPurchase}
-                        onPick={pickAccount}
-                        options={[
-                            { label: form.none.value, value: NO_ACCOUNT },
-                            ...[...accounts, ...(account && !accounts.includes(account) ? [account] : [])].map(
-                                (row) => ({
-                                    icon: <AccountTile account={accountLook(row)} size="sm" />,
-                                    label: row.name,
-                                    value: row.localId,
-                                })
-                            ),
-                        ]}
-                        quiet={quiet}
-                        searchLabel={filters.searchAccounts.value}
-                        triggerRef={accountTrigger}
-                        value={values.accountId ?? NO_ACCOUNT}
                     />
                 </Slot>
                 {accounts.length === 0 && onCreateAccount ? (
@@ -702,31 +760,6 @@ function EntryFields({
                         </div>
                     </Slot>
                 )}
-                {values.currency === "USD" ? null : (
-                    <Slot error={problem === "rateMissing" ? form.rateMissing : null} label={form.rate} quiet={quiet}>
-                        <Pick
-                            onPick={(next) => {
-                                const rateType = rateTypes.find((type) => type === next);
-                                if (rateType) {
-                                    onPick({ rateType });
-                                }
-                            }}
-                            options={rateTypes.map((type) => ({ label: rateNames[type], value: type }))}
-                            quiet={quiet}
-                            value={values.rateType}
-                        />
-                    </Slot>
-                )}
-                {values.currency !== "USD" && values.rateType === "custom" ? (
-                    <Slot error={problem === "rate" ? form.rateRequired : null} label={form.ratePerUsd} quiet={quiet}>
-                        <Input
-                            className={`font-mono tabular-nums ${quiet ? QUIET_INPUT : ""}`}
-                            inputMode="decimal"
-                            onChange={(event) => onChange({ rateText: event.target.value })}
-                            value={values.rateText}
-                        />
-                    </Slot>
-                ) : null}
                 <Slot label={form.repeat} quiet={quiet}>
                     <Pick
                         onPick={(next) => {
@@ -1012,6 +1045,7 @@ export function EntryEditor({
                 <EntryFields
                     accountTrigger={accountTrigger}
                     autoAmountFocus={autoAmountFocus}
+                    base={base}
                     categoryTrigger={categoryTrigger}
                     imageUrl={imageUrl}
                     layout="drawer"

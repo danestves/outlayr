@@ -1,14 +1,23 @@
 import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
-import { Exchange } from "panelui-web/exchange";
-import type { ExchangeColor, ExchangeCurrency } from "panelui-web/exchange";
+import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { useExchangeLocale } from "@/lib/exchange-locale";
+import { ExchangeField } from "@/components/ui/exchange-field";
+import { parseAmount } from "@/lib/account-writes";
+import { quoteDirection } from "@/lib/exchange-quote";
 
 import { SettingsCard } from "./parts";
 
-const START_AMOUNT = 100;
-const MARK_COLORS = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] as const satisfies readonly ExchangeColor[];
+const START_AMOUNT = "100";
+
+// Intl rounds the way the shown result does (2.675 to 2.68); toFixed rounds the binary value down.
+function plainFigure(value: number, decimals: number) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: decimals,
+        minimumFractionDigits: decimals,
+        useGrouping: false,
+    }).format(value);
+}
 
 export function CurrencyConverter({
     codes,
@@ -18,42 +27,106 @@ export function CurrencyConverter({
     rate: (code: string) => number | null;
 }) {
     const { currency: text } = useIntlayer("dashboard-settings");
-    const { labels, locale } = useExchangeLocale();
     const priced = codes.flatMap((code) => {
         const perUsd = rate(code);
         return perUsd === null ? [] : [{ code, perUsd }];
     });
-    const [from, to] = priced;
-    if (!from || !to) {
+    const [first, following] = priced;
+    const second = following ?? first;
+    const [fromCode, setFromCode] = useState(first?.code ?? "");
+    const [toCode, setToCode] = useState(second?.code ?? "");
+    const [amountText, setAmountText] = useState(START_AMOUNT);
+    const [hand, setHand] = useState<{ from: string; pair: number; to: string } | null>(null);
+    // The exact figure a swap moved to the result side, so swapping back never reprices from a rounded amount.
+    const [held, setHeld] = useState<{ code: string; value: number } | null>(null);
+    if (!first || !second) {
         return null;
     }
-    const currencies = priced.map(({ code }, index): ExchangeCurrency => {
-        const display = currencyDisplayFor(code);
-        return {
-            code,
-            color: MARK_COLORS[index % MARK_COLORS.length],
-            decimals: decimalsFor(code),
-            name: display.name,
-            symbol: display.symbol,
-        };
-    });
-    const rates = Object.fromEntries(priced.map(({ code, perUsd }) => [code, perUsd]));
+    const from = priced.find((each) => each.code === fromCode) ?? first;
+    const to = priced.find((each) => each.code === toCode) ?? second;
+    const same = from.code === to.code;
+    const handPair = hand?.from === from.code && hand.to === to.code ? hand.pair : null;
+    const officialPair = from.perUsd > 0 ? to.perUsd / from.perUsd : null;
+    const pair = same ? 1 : (handPair ?? officialPair);
+    const amount = amountText.trim() === "" ? null : parseAmount(amountText, decimalsFor(from.code));
+    const options = priced.map(({ code }) => ({ label: currencyDisplayFor(code).name, value: code }));
+    const converted = amount === null || pair === null ? null : amount * pair;
+    const result = held?.code === to.code ? held.value : converted;
+    const pick = (set: (code: string) => void) => (code: string) => {
+        setHand(null);
+        setHeld(null);
+        set(code);
+    };
+    const rated = (next: { from: string; pair: number; to: string } | null) => {
+        setHand(next);
+        setHeld(null);
+    };
     return (
         <SettingsCard title={text.convert}>
-            <div className="p-3">
-                <Exchange
-                    className="mx-auto max-w-sm"
-                    currencies={currencies}
-                    defaultValue={{ amount: START_AMOUNT, from: from.code, to: to.code }}
-                    key={priced.map(({ code }) => code).join(",")}
-                    labels={labels}
-                    locale={locale}
-                    rates={rates}
-                >
-                    <Exchange.Field label={text.convertFrom.value} side="from" />
-                    <Exchange.Swap aria-label={text.convertSwap.value} />
-                    <Exchange.Field label={text.convertTo.value} side="to" />
-                </Exchange>
+            <div className="px-3 py-2">
+                <ExchangeField
+                    amount={{
+                        code: from.code,
+                        label: text.convertFrom.value,
+                        onChange: (next) => {
+                            setHeld(null);
+                            setAmountText(next);
+                        },
+                        text: amountText,
+                    }}
+                    from={{
+                        label: text.convertFrom.value,
+                        onPick: pick(setFromCode),
+                        options,
+                        value: from.code,
+                    }}
+                    rate={
+                        same
+                            ? null
+                            : {
+                                  direction: quoteDirection(from.perUsd, to.perUsd),
+                                  edited: handPair !== null,
+                                  officialAmount:
+                                      amount !== null && officialPair !== null ? amount * officialPair : null,
+                                  officialPair,
+                                  officialSource: "BCV",
+                                  onPickSource: () => undefined,
+                                  onRate: (next) => rated({ from: from.code, pair: next, to: to.code }),
+                                  onReset: () => rated(null),
+                                  pair,
+                                  sourceCode: from.code,
+                                  sourceLabel: "BCV",
+                                  sourceOptions: [{ label: "BCV", value: "official" }],
+                                  sourceValue: "official",
+                                  targetCode: to.code,
+                              }
+                    }
+                    result={{
+                        code: to.code,
+                        label: text.convertTo.value,
+                        muted: same,
+                        value: result,
+                    }}
+                    swap={{
+                        label: text.convertSwap.value,
+                        onSwap: () => {
+                            // The shown result becomes the amount, so each leg keeps its figure.
+                            if (result !== null) {
+                                setAmountText(plainFigure(result, decimalsFor(to.code)));
+                            }
+                            setHeld(amount === null ? null : { code: from.code, value: amount });
+                            setHand(handPair === null ? null : { from: to.code, pair: 1 / handPair, to: from.code });
+                            setFromCode(to.code);
+                            setToCode(from.code);
+                        },
+                    }}
+                    to={{
+                        label: text.convertTo.value,
+                        onPick: pick(setToCode),
+                        options,
+                        value: to.code,
+                    }}
+                />
             </div>
         </SettingsCard>
     );

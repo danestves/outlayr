@@ -262,6 +262,7 @@ function transferValues(
         dateText,
         feeText: "",
         fromId: source?.id ?? null,
+        handRate: null,
         note: "",
         sentText: amountText,
         toId: view.account.id,

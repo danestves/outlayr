@@ -1,14 +1,12 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
-import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { decimalsFor } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
+import { roundMoney } from "@outlayr/money/round";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { useId, useState } from "react";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
@@ -17,31 +15,33 @@ import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
-import { MoneyField } from "@/components/ui/money-field";
+import { ExchangeField } from "@/components/ui/exchange-field";
 import { parseAmount } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
+import { quoteDirection } from "@/lib/exchange-quote";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import {
+    arrivalAmount,
     createdTransfer,
+    currencyPerUsd,
+    marketRate,
     newTransferInput,
     newTransferProblem,
     newTransferValues,
     pinnedArrival,
     repriced,
+    resetRate,
     rewired,
     swapped,
     transferAccounts,
+    withArrived,
+    withRate,
     withSent,
 } from "@/lib/transfer-create";
 import type { NewTransferProblem, NewTransferValues } from "@/lib/transfer-create";
 
-import { DateRow, focusAmount, KindTabs, Pick, Slot } from "./entry-form";
-import { TransferExchange } from "./transfer-exchange";
-
-function Balance({ children }: { children: ReactNode }) {
-    return <p className="text-muted-foreground text-app-caption mt-1.5 font-mono tabular-nums">{children}</p>;
-}
+import { DateRow, KindTabs, Slot } from "./entry-form";
 
 type CardCopy = ReturnType<typeof useIntlayer<"dashboard-transactions">>["detail"]["card"];
 
@@ -181,8 +181,6 @@ export function TransferDialog({
         ledger.books.accounts.find((row) => row.localId === id)?.currency ?? ledger.currency;
     const [fromCurrency, toCurrency] = [currencyOf(values.fromId), currencyOf(values.toId)];
     const crossed = fromCurrency !== toCurrency;
-    const typedSent = values.sentText.trim();
-    const sentAmount = typedSent === "" ? null : parseAmount(typedSent, decimalsFor(fromCurrency));
     const card = rows.find((row) => row.id === values.toId && isCard(row)) ?? null;
     const input = newTransferInput(ledger, values);
     const balanceLine = (id: string | null, delta: number) => {
@@ -194,6 +192,24 @@ export function TransferDialog({
         return delta === 0 ? before : flows.balanceThen({ after: money(held.balance + delta, held.currency), before });
     };
     const fee = input?.fees?.source?.amount ?? 0;
+    const sent = parseAmount(values.sentText, decimalsFor(fromCurrency));
+    const arrived = parseAmount(values.arrivedText, decimalsFor(toCurrency));
+    const official = marketRate(ledger, fromCurrency, toCurrency, values.dateText);
+    const handPair = values.arrivedByHand
+        ? (values.handRate ?? (sent - fee > 0 && arrived > 0 ? arrived / (sent - fee) : null))
+        : null;
+    const rateSourceName = [fromCurrency, toCurrency].includes("VES") ? "USD (BCV)" : form.rateOfficial.value;
+    const resultValue = (() => {
+        if (crossed) {
+            return values.arrivedText.trim() === "" ? null : arrived;
+        }
+        return values.sentText.trim() === "" ? null : roundMoney(sent - fee, decimalsFor(toCurrency));
+    })();
+    const withFee = (feeText: string) => {
+        const next = { ...values, feeText };
+        // A hand rate still applies to what is left after the fee.
+        return values.arrivedByHand ? withSent(ledger, next, next.sentText) : repriced(ledger, next);
+    };
     const cardPay =
         card === null ? null : (
             <CardPayButtons card={card} copy={detail.card} ledger={ledger} onChange={change} values={values} />
@@ -205,7 +221,15 @@ export function TransferDialog({
             return;
         }
         if (another) {
-            change({ ...values, arrivedByHand: false, arrivedText: "", feeText: "", note: "", sentText: "" });
+            change({
+                ...values,
+                arrivedByHand: false,
+                arrivedText: "",
+                feeText: "",
+                handRate: null,
+                note: "",
+                sentText: "",
+            });
             setRound((count) => count + 1);
         } else {
             onClose();
@@ -226,103 +250,70 @@ export function TransferDialog({
                     {onKind ? (
                         <KindTabs onPick={(next) => onKind(next === "income")} transfer value="transfer" wide />
                     ) : null}
-                    {crossed ? (
-                        <>
-                            <TransferExchange
-                                from={{
-                                    currency: fromCurrency,
-                                    detail: balanceLine(values.fromId, input ? -(input.fromAmount + fee) : 0),
-                                    error: problem === "accounts" ? flows.transferNeedsAccounts : null,
-                                    onPick: (id) => change(rewired(ledger, values, id, values.toId)),
-                                }}
-                                onChange={change}
-                                options={options}
-                                to={{
-                                    currency: toCurrency,
-                                    detail: balanceLine(values.toId, input?.toAmount ?? 0),
-                                    error: problem === "same-account" ? flows.transferSameAccount : null,
-                                    onPick: (id) => change(rewired(ledger, values, values.fromId, id)),
-                                }}
-                                values={values}
-                            />
-                            {cardPay}
-                            {problem === "amount" ? (
-                                <p className="text-destructive text-app-label" role="alert">
-                                    {form.amountRequired}
-                                </p>
-                            ) : null}
-                        </>
-                    ) : (
-                        <>
-                            <Field className="min-w-0" invalid={problem === "amount"}>
-                                <MoneyField
-                                    className={problem === "amount" ? "border-destructive" : undefined}
-                                    codes={[fromCurrency]}
-                                    key={round}
-                                    label={flows.youSend}
-                                    onValueChange={(next) =>
-                                        change(
-                                            withSent(ledger, values, next.amount === null ? "" : String(next.amount))
-                                        )
-                                    }
-                                    ref={focusAmount}
-                                    value={{ amount: sentAmount, code: fromCurrency }}
-                                />
-                                {problem === "amount" ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
-                            </Field>
-                            {cardPay}
-                            <div className="grid grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)] items-start gap-2">
-                                <Slot
-                                    error={problem === "accounts" ? flows.transferNeedsAccounts : null}
-                                    label={detail.from}
-                                    quiet={false}
-                                >
-                                    <Pick
-                                        onPick={(id) => change(rewired(ledger, values, id, values.toId))}
-                                        options={options}
-                                        quiet={false}
-                                        value={values.fromId}
-                                    />
-                                    <Balance>
-                                        {balanceLine(values.fromId, input ? -(input.fromAmount + fee) : 0)}
-                                    </Balance>
-                                </Slot>
-                                <Button
-                                    aria-label={flows.swap.value}
-                                    className="text-muted-foreground mt-7"
-                                    onClick={() => change(swapped(ledger, values))}
-                                    size="icon"
-                                    type="button"
-                                    variant="ghost"
-                                >
-                                    <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={16} />
-                                </Button>
-                                <Slot
-                                    error={problem === "same-account" ? flows.transferSameAccount : null}
-                                    label={detail.to}
-                                    quiet={false}
-                                >
-                                    <Pick
-                                        onPick={(id) => change(rewired(ledger, values, values.fromId, id))}
-                                        options={options}
-                                        quiet={false}
-                                        value={values.toId}
-                                    />
-                                    <Balance>{balanceLine(values.toId, input?.toAmount ?? 0)}</Balance>
-                                </Slot>
-                            </div>
-                        </>
-                    )}
+                    <ExchangeField
+                        key={round}
+                        amount={{
+                            autoFocus: true,
+                            code: fromCurrency,
+                            invalid: problem === "amount",
+                            label: flows.youSend.value,
+                            onChange: (text) => change(withSent(ledger, values, text)),
+                            text: values.sentText,
+                        }}
+                        error={problem === "amount" ? form.amountRequired : null}
+                        from={{
+                            detail: balanceLine(values.fromId, input ? -(input.fromAmount + fee) : 0),
+                            error: problem === "accounts" ? flows.transferNeedsAccounts : null,
+                            label: detail.from.value,
+                            onPick: (id) => change(rewired(ledger, values, id, values.toId)),
+                            options,
+                            value: values.fromId,
+                        }}
+                        rate={
+                            crossed
+                                ? {
+                                      direction: quoteDirection(
+                                          currencyPerUsd(ledger, fromCurrency, values.dateText),
+                                          currencyPerUsd(ledger, toCurrency, values.dateText)
+                                      ),
+                                      edited: values.arrivedByHand,
+                                      officialAmount: arrivalAmount(ledger, values, official),
+                                      officialPair: official,
+                                      officialSource: "BCV",
+                                      onPickSource: () => undefined,
+                                      onRate: (pair) => change(withRate(ledger, values, pair)),
+                                      onReset: () => change(resetRate(ledger, values)),
+                                      pair: handPair ?? official,
+                                      sourceCode: fromCurrency,
+                                      sourceLabel: rateSourceName,
+                                      sourceOptions: [{ label: rateSourceName, value: "official" }],
+                                      sourceValue: "official",
+                                      targetCode: toCurrency,
+                                      error: problem === "rateMissing" ? flows.transferNoRate : null,
+                                  }
+                                : null
+                        }
+                        result={{
+                            code: toCurrency,
+                            label: detail.received.value,
+                            muted: !crossed,
+                            onChange: crossed ? (text) => change(withArrived(ledger, values, text)) : undefined,
+                            text: crossed ? values.arrivedText : undefined,
+                            value: resultValue,
+                        }}
+                        swap={{ label: flows.swap.value, onSwap: () => change(swapped(ledger, values)) }}
+                        to={{
+                            detail: balanceLine(values.toId, input?.toAmount ?? 0),
+                            error: problem === "same-account" ? flows.transferSameAccount : null,
+                            label: detail.to.value,
+                            onPick: (id) => change(rewired(ledger, values, values.fromId, id)),
+                            options,
+                            value: values.toId,
+                        }}
+                    />
+                    {cardPay}
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[3fr_2fr]">
-                        <Slot
-                            error={
-                                (problem === "date" && form.dateRequired) ||
-                                (problem === "rateMissing" && flows.transferNoRate) ||
-                                null
-                            }
-                            label={form.date}
-                            quiet={false}
-                        >
+                        <Slot error={problem === "date" ? form.dateRequired : null} label={form.date} quiet={false}>
                             <DateRow
                                 onChange={(dateText) => change(repriced(ledger, { ...values, dateText }))}
                                 quiet={false}
@@ -333,9 +324,7 @@ export function TransferDialog({
                             <Input
                                 className="font-mono tabular-nums"
                                 inputMode="decimal"
-                                onChange={(event) =>
-                                    change(repriced(ledger, { ...values, feeText: event.target.value }))
-                                }
+                                onChange={(event) => change(withFee(event.target.value))}
                                 placeholder={flows.noFee.value}
                                 value={values.feeText}
                             />

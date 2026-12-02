@@ -862,3 +862,13 @@ div:has(> * > .app-palette) > * {
 .app-column-grow[data-down] {
     transform-origin: 50% 0;
 }
+
+/* The rate row and its rule arrive when the two currencies start to differ. */
+.app-rate-in {
+    animation: app-rise-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+.app-rule-in {
+    transform-origin: 100% 50%;
+    animation: app-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}

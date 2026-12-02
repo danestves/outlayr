@@ -1,0 +1,427 @@
+import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon";
+import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { decimalsFor } from "@outlayr/money/currency";
+import { decimalMarkOf } from "panelui-web/exchange";
+import { useId, useRef, useState } from "react";
+import type { ClipboardEvent, ReactNode, Ref, RefObject } from "react";
+import { useIntlayer } from "react-intlayer";
+
+import { formatRate } from "@/components/dashboard/settings/currency-rates";
+import { Pick } from "@/components/ui/pick";
+import type { PickOption } from "@/components/ui/pick";
+import { parseAmount } from "@/lib/account-writes";
+import { useExchangeLocale, useNumberLocale } from "@/lib/exchange-locale";
+import { figureText, pairOfDraft, quoteRate, RATE_DECIMALS, rateDraft, rateFigure } from "@/lib/exchange-quote";
+import type { ExchangeOperator, QuotedRate } from "@/lib/exchange-quote";
+import { carriesLabel, labelledAmount } from "@/lib/labelled-amount";
+import { readTyped } from "@/lib/typed-amount";
+import { typedFigure } from "@/lib/typed-figure";
+import { cn } from "@/lib/utils";
+
+const FOCUS = "focus-visible:ring-ring/30 rounded-app-sm outline-none focus-visible:ring-3";
+
+export interface ExchangeLeg {
+    detail?: ReactNode;
+    disabled?: boolean;
+    error?: ReactNode;
+    label: string;
+    onPick: (value: string) => void;
+    options: readonly PickOption[];
+    placeholder?: string;
+    triggerRef?: RefObject<HTMLButtonElement | null>;
+    value: string | null;
+}
+
+export interface ExchangeAmountInput {
+    autoFocus?: boolean;
+    code: string;
+    describedBy?: string;
+    inputRef?: Ref<HTMLInputElement> | null;
+    invalid?: boolean;
+    /** The leg the figure belongs to, such as "Price" or "You send". */
+    label: string;
+    onChange: (text: string) => void;
+    text: string;
+}
+
+export interface ExchangeRateInput {
+    direction: ExchangeOperator;
+    edited: boolean;
+    /** What the destination amount would be at the published rate, for the line under the result. */
+    officialAmount?: number | null;
+    /** The published rate the reset button restores, as target per source. */
+    officialPair?: number | null;
+    /** The short name shown in the reset button, such as "BCV". */
+    officialSource?: string;
+    onPickSource: (value: string) => void;
+    onRate: (pair: number) => void;
+    onReset: () => void;
+    /** The pair rate the form holds, target per source, or null when none is published. */
+    pair: number | null;
+    readOnly?: boolean;
+    sourceCode: string;
+    sourceLabel: string;
+    sourceOptions: readonly PickOption[];
+    sourceValue: string;
+    targetCode: string;
+    error?: ReactNode;
+}
+
+export interface ExchangeResultInput {
+    code: string;
+    label: string;
+    muted?: boolean;
+    /** Set to let the figure be pinned, as a transfer's received amount can be. */
+    onChange?: (text: string) => void;
+    text?: string;
+    value: number | null;
+}
+
+export interface ExchangeSwap {
+    label: string;
+    onSwap: () => void;
+}
+
+function figureOfText(text: string, code: string, locale: string) {
+    const trimmed = text.trim();
+    return trimmed === "" ? "" : figureText(parseAmount(trimmed, decimalsFor(code)), code, locale);
+}
+
+// Ungrouped, so deleting a digit mid-figure never leaves a broken thousands group the keystroke gate refuses.
+function draftOfText(text: string, code: string, locale: string) {
+    const trimmed = text.trim();
+    return trimmed === "" ? "" : String(parseAmount(trimmed, decimalsFor(code))).replace(".", decimalMarkOf(locale));
+}
+
+function AmountInput({
+    autoFocus = false,
+    code,
+    describedBy,
+    inputRef,
+    invalid,
+    label,
+    onChange,
+    text,
+}: ExchangeAmountInput) {
+    const { locale } = useExchangeLocale();
+    const text$ = useIntlayer("exchange");
+    const labelled = useRef(false);
+    const [draft, setDraft] = useState<string | null>(null);
+    const shown = draft ?? figureOfText(text, code, locale);
+    const typed = (event: { target: EventTarget }) => {
+        if (!(event.target instanceof HTMLInputElement)) {
+            return;
+        }
+        const figure = typedFigure(event.target.value, labelled.current);
+        const read = readTyped(figure.figure, decimalsFor(code), locale, shown);
+        if (read === null) {
+            // The state did not change, so React would not repaint the refused key away.
+            event.target.value = shown;
+            return;
+        }
+        labelled.current = figure.labelled;
+        setDraft(figure.figure);
+        // Fixed decimals, as the old field sent, so the writer never reads a fraction as thousands.
+        onChange(read.amount === null ? "" : read.amount.toFixed(decimalsFor(code)));
+    };
+    const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+        const pasted = event.clipboardData.getData("text");
+        // An apostrophe groups thousands in some locales, so only a figure with other non-digits counts as labelled.
+        if (carriesLabel(pasted.replaceAll("'", ""))) {
+            event.preventDefault();
+            const amount = labelledAmount(pasted, decimalsFor(code));
+            if (amount === null) {
+                return;
+            }
+            setDraft(String(amount).replace(".", decimalMarkOf(locale)));
+            onChange(amount.toFixed(decimalsFor(code)));
+        }
+    };
+    const blur = () => {
+        labelled.current = false;
+        setDraft(null);
+        const figure = figureOfText(text, code, locale);
+        if (figure === "") {
+            return;
+        }
+        // Formatting stays in the input: a figure nobody changed must not reach the writer as a new amount.
+        const decimals = decimalsFor(code);
+        const held = text.trim() === "" ? null : parseAmount(text, decimals);
+        if (held === null || parseAmount(figure, decimals) !== held) {
+            onChange(figure);
+        }
+    };
+    return (
+        <div className="flex min-w-0 flex-[1.5] items-baseline justify-end gap-1.5">
+            <input
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                aria-label={text$.legAmount({ leg: label, name: code }).value}
+                autoComplete="off"
+                autoFocus={autoFocus}
+                className={cn(
+                    "dash-figure text-app-figure w-full min-w-0 bg-transparent text-right font-semibold outline-none max-sm:text-[20px]",
+                    FOCUS,
+                    invalid && "text-destructive"
+                )}
+                inputMode="decimal"
+                onBlur={blur}
+                onChange={typed}
+                onFocus={() => setDraft(draftOfText(text, code, locale))}
+                onPaste={paste}
+                ref={inputRef}
+                spellCheck={false}
+                value={shown}
+            />
+            <span className="text-app-label text-app-muted font-mono">{code}</span>
+        </div>
+    );
+}
+
+function RateInput({
+    direction,
+    edited,
+    onChange,
+    pair,
+    sourceCode,
+    targetCode,
+}: {
+    direction: ExchangeOperator;
+    edited: boolean;
+    onChange: (pair: number) => void;
+    pair: number | null;
+    sourceCode: string;
+    targetCode: string;
+}) {
+    const { locale } = useExchangeLocale();
+    const text$ = useIntlayer("exchange");
+    const [draft, setDraft] = useState<{ direction: ExchangeOperator; text: string; touched: boolean } | null>(null);
+    const normalized = pair === null || !(pair > 0) ? null : quoteRate(pair);
+    const held = normalized?.operator ?? direction;
+    const shown = draft?.text ?? (normalized === null ? "" : rateFigure(normalized.value, locale));
+    const operator = draft?.direction ?? held;
+    const invalid = draft?.touched === true && pairOfDraft(draft.direction, draft.text, locale) === null;
+    const label = text$.ratePer({
+        from: operator === "×" ? targetCode : sourceCode,
+        to: operator === "×" ? sourceCode : targetCode,
+    });
+    return (
+        <span className="flex items-baseline gap-1.5">
+            <span className="text-app-body text-app-muted font-mono">{operator}</span>
+            <input
+                aria-label={label.value}
+                aria-invalid={invalid || undefined}
+                className={cn(
+                    "text-app-body w-24 min-w-0 bg-transparent text-right font-mono tabular-nums outline-none",
+                    FOCUS,
+                    edited ? "border-app-ink border-b" : "border-app-rule border-b border-dotted",
+                    invalid && "text-destructive"
+                )}
+                inputMode="decimal"
+                onBlur={() => setDraft(null)}
+                onChange={(event) => {
+                    const text = event.target.value;
+                    if (readTyped(text, RATE_DECIMALS, locale, shown) === null) {
+                        event.target.value = shown;
+                        return;
+                    }
+                    const next = pairOfDraft(operator, text, locale);
+                    setDraft({ direction: operator, text, touched: true });
+                    if (next !== null) {
+                        onChange(next);
+                    }
+                }}
+                onFocus={() =>
+                    setDraft({
+                        direction: held,
+                        text: normalized === null ? "" : rateDraft(normalized.value, locale),
+                        touched: false,
+                    })
+                }
+                spellCheck={false}
+                value={shown}
+            />
+        </span>
+    );
+}
+
+function Leg({ leg }: { leg: ExchangeLeg }) {
+    const text = useIntlayer("exchange");
+    const labelId = useId();
+    return (
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-app-label text-app-muted" id={labelId}>
+                {leg.label}
+            </span>
+            <Pick
+                align="start"
+                disabled={leg.disabled}
+                invalid={Boolean(leg.error)}
+                labelledBy={labelId}
+                onPick={leg.onPick}
+                options={leg.options}
+                placeholder={leg.placeholder ?? text.currency.value}
+                quiet
+                triggerRef={leg.triggerRef}
+                value={leg.value}
+            />
+            {leg.detail ? <span className="text-app-muted text-app-caption font-mono">{leg.detail}</span> : null}
+            {leg.error ? (
+                <span className="text-destructive text-app-label" role="alert">
+                    {leg.error}
+                </span>
+            ) : null}
+        </div>
+    );
+}
+
+export function ExchangeField({
+    amount,
+    error,
+    from,
+    rate,
+    result,
+    swap,
+    to,
+}: {
+    amount: ExchangeAmountInput;
+    error?: ReactNode;
+    from: ExchangeLeg;
+    rate?: ExchangeRateInput | null;
+    result: ExchangeResultInput;
+    swap?: ExchangeSwap;
+    to: ExchangeLeg;
+}) {
+    const text = useIntlayer("exchange");
+    const locale = useNumberLocale();
+    const errorId = useId();
+    const quoted: QuotedRate | null =
+        rate === null || rate === undefined || rate.pair === null ? null : quoteRate(rate.pair);
+    const official: QuotedRate | null =
+        rate?.officialPair === null || rate?.officialPair === undefined ? null : quoteRate(rate.officialPair);
+    const edited = rate?.edited === true;
+    return (
+        <div className="flex w-full flex-col">
+            <div className="flex items-end justify-between gap-3">
+                <Leg leg={from} />
+                <AmountInput {...amount} describedBy={error ? errorId : amount.describedBy} />
+            </div>
+            {rate ? (
+                <div className="app-rate-in flex flex-col">
+                    <div className="mt-1 flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                            {edited ? (
+                                <>
+                                    <span className="text-app-label text-app-muted">{text.myRate}</span>
+                                    {official && rate.officialPair ? (
+                                        <button
+                                            aria-label={text.useOfficialRate.value}
+                                            className={cn(
+                                                "bg-app-fill text-app-caption text-app-muted hover:text-app-ink inline-flex items-center gap-1 px-1.5 py-0.5 font-mono tabular-nums",
+                                                FOCUS
+                                            )}
+                                            onClick={rate.onReset}
+                                            type="button"
+                                        >
+                                            <HugeiconsIcon icon={RefreshIcon} size={12} />
+                                            {rate.officialSource ? `${rate.officialSource} ` : ""}
+                                            {formatRate(official.value, locale)}
+                                        </button>
+                                    ) : null}
+                                </>
+                            ) : (
+                                <Pick
+                                    align="start"
+                                    onPick={rate.onPickSource}
+                                    options={rate.sourceOptions}
+                                    placeholder={rate.sourceLabel}
+                                    quiet
+                                    value={rate.sourceValue}
+                                />
+                            )}
+                        </div>
+                        {rate.readOnly ? (
+                            <span className="flex items-baseline gap-1.5">
+                                <span className="text-app-body text-app-muted font-mono">
+                                    {quoted?.operator ?? rate.direction}
+                                </span>
+                                <span className="text-app-body border-app-rule border-b border-dotted font-mono tabular-nums">
+                                    {quoted === null ? "" : rateFigure(quoted.value, locale)}
+                                </span>
+                            </span>
+                        ) : (
+                            <RateInput
+                                direction={rate.direction}
+                                edited={edited}
+                                onChange={rate.onRate}
+                                pair={rate.pair}
+                                sourceCode={rate.sourceCode}
+                                targetCode={rate.targetCode}
+                            />
+                        )}
+                    </div>
+                    {rate.error ? (
+                        <span className="text-destructive text-app-label text-right" role="alert">
+                            {rate.error}
+                        </span>
+                    ) : null}
+                    <div className="app-rule-in border-app-rule ms-auto mt-1.5 w-1/2 border-t" />
+                </div>
+            ) : null}
+            <div className="flex items-end justify-between gap-3 pt-1">
+                <Leg leg={to} />
+                <div className="flex min-w-0 flex-[2] flex-col items-end gap-0.5">
+                    <div className="flex w-full min-w-0 items-baseline justify-end gap-1.5">
+                        {swap ? (
+                            <button
+                                aria-label={swap.label}
+                                className={cn(
+                                    "text-app-muted hover:text-app-ink focus-visible:ring-ring/30 inline-flex size-6 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3",
+                                    "bg-app-fill"
+                                )}
+                                onClick={swap.onSwap}
+                                type="button"
+                            >
+                                <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={14} />
+                            </button>
+                        ) : null}
+                        <span className="text-app-body text-app-muted font-mono">=</span>
+                        {result.onChange && result.text !== undefined ? (
+                            <AmountInput
+                                code={result.code}
+                                label={result.label}
+                                onChange={result.onChange}
+                                text={result.text}
+                            />
+                        ) : (
+                            <>
+                                <span
+                                    className={cn(
+                                        "dash-figure text-app-heading font-medium tabular-nums",
+                                        result.muted && "text-app-muted"
+                                    )}
+                                >
+                                    {result.value === null ? "" : figureText(result.value, result.code, locale)}
+                                </span>
+                                <span className="text-app-label text-app-muted font-mono">{result.code}</span>
+                            </>
+                        )}
+                    </div>
+                    {rate?.officialAmount != null && edited ? (
+                        <span className="text-app-caption text-app-muted font-mono">
+                            {text.officialRate({
+                                amount: figureText(rate.officialAmount, result.code, locale),
+                            })}
+                        </span>
+                    ) : null}
+                </div>
+            </div>
+            {error ? (
+                <span className="text-destructive text-app-label mt-1" id={errorId} role="alert">
+                    {error}
+                </span>
+            ) : null}
+        </div>
+    );
+}
