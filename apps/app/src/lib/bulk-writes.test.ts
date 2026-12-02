@@ -68,7 +68,7 @@ const splitOf = (entryId: string, amounts: number[]): RecordBooks => ({
     ),
 });
 
-const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = []) =>
+const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = [], exchangeRates: unknown[] = []) =>
     prepareLedger(
         {
             accounts: [account("chase", "USD"), account("amex", "USD"), account("revolut", "EUR")],
@@ -79,7 +79,7 @@ const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = []) =
             budgetPlans: [],
             budgets: [],
             categories: [category("food", false), category("rent", false), category("pay", true)],
-            exchangeRates: [],
+            exchangeRates,
             installmentPlans,
             installments: [],
             mainBudget: [],
@@ -204,5 +204,20 @@ describe("entryEdit", () => {
         expect("rows" in entryEdit(ledger, splitOf("a", [60, 30]), "a", toCategory("rent", false), note, NOW)).toBe(
             true
         );
+        // $10.40 split as 5.60 + 4.80 stays balanced only in USD's decimals, so JPY must be refused outright.
+        expect(
+            entryEdit(
+                ledgerWith(
+                    [entry("a", { amount: 10.4, amountUsd: 10.4 })],
+                    [],
+                    [{ date: "2026-09-30", quote: "JPY", rate: 150, rateType: "official" }]
+                ),
+                splitOf("a", [5.6, 4.8]),
+                "a",
+                () => ({ currency: "JPY" }),
+                note,
+                NOW
+            )
+        ).toStrictEqual({ refusal: "split" });
     });
 });

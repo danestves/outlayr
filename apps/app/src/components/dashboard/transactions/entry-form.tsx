@@ -42,6 +42,7 @@ import {
     draftOf,
     editedEntry,
     entryProblem,
+    isPlanPurchase,
     logAgainValues,
     parseFee,
     wallText,
@@ -163,6 +164,7 @@ export function Pick({
 }
 
 function SearchPick({
+    disabled = false,
     invalid,
     onPick,
     options,
@@ -172,6 +174,7 @@ function SearchPick({
     triggerRef,
     value,
 }: {
+    disabled?: boolean;
     invalid?: boolean;
     onPick: (value: string) => void;
     options: readonly PickOption[];
@@ -188,6 +191,7 @@ function SearchPick({
     return (
         <Combobox.Root
             autoHighlight
+            disabled={disabled}
             isItemEqualToValue={(item, choice) => item.value === choice.value}
             items={options}
             itemToStringLabel={(item) => item.label}
@@ -490,6 +494,7 @@ function EntryFields({
     onEditMerchant,
     onPick,
     onTransfer,
+    planPurchase = false,
     problem,
     values,
 }: {
@@ -504,6 +509,8 @@ function EntryFields({
     onEditMerchant?: () => void;
     onPick: (patch: Partial<EntryValues>) => void;
     onTransfer?: () => void;
+    /** A plan's purchase keeps the account and currency the plan priced it in. */
+    planPurchase?: boolean;
     problem: EntryProblem | null;
     values: EntryValues;
 }) {
@@ -564,7 +571,11 @@ function EntryFields({
         <DialogAmount
             amountKey={amountKey}
             autoFocus={autoAmountFocus}
-            codes={[...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]}
+            codes={
+                planPurchase
+                    ? [values.currency]
+                    : [...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]
+            }
             onChange={onChange}
             onPickCurrency={pickCurrency}
             problem={problem}
@@ -617,6 +628,7 @@ function EntryFields({
                 </Slot>
                 <Slot label={form.account} quiet={quiet}>
                     <SearchPick
+                        disabled={planPurchase}
                         onPick={pickAccount}
                         options={[
                             { label: form.none.value, value: NO_ACCOUNT },
@@ -932,6 +944,8 @@ export function EntryEditor({
     const [values, setValues] = useState(base.start);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
+    // A sync from another device can move the draft key without the user typing, so closing compares what was typed.
+    const typed = useRef(JSON.stringify(base.start));
     const save = (next: EntryValues, closing = false) => {
         const current = committer.current();
         const live = current.books.transactions.find((row) => row.localId === doc.localId);
@@ -950,7 +964,7 @@ export function EntryEditor({
             );
         if (!closing) {
             setProblem(found);
-        } else if (found !== null && key !== saved.current) {
+        } else if (found !== null && JSON.stringify(next) !== typed.current) {
             const messages = {
                 amount: form.amountRequired,
                 category: form.categoryRequired,
@@ -965,6 +979,7 @@ export function EntryEditor({
             return;
         }
         saved.current = key;
+        typed.current = JSON.stringify(next);
         const feeNote = form.feeNote({ merchant: merchantOf(ledger, next) }).value;
         const rows = editedEntry(current, live, { ...draft, feeNote }, at);
         void committer.commit(rows, { failed: form.saveFailed.value }).then((kept) => {
@@ -995,6 +1010,7 @@ export function EntryEditor({
                         setValues(next);
                         save(next);
                     }}
+                    planPurchase={isPlanPurchase(ledger.books, doc)}
                     problem={problem}
                     values={values}
                 />

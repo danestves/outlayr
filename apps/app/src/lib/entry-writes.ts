@@ -152,10 +152,12 @@ export const logAgainValues = (ledger: Ledger, doc: Doc, at: number): EntryValue
     recurringType: RECURRING_TYPE.none,
 });
 
-/** A plan's purchase or one of its charges. Bulk changes and rules leave both alone. */
-export const isFinanced = (books: Ledger["books"], doc: Doc) =>
-    doc.installmentId != null ||
+/** A live plan's purchase. Its plan keeps its own account and currency, so both stay put. */
+export const isPlanPurchase = (books: Ledger["books"], doc: Doc) =>
     books.installmentPlans.some((plan) => plan.deletedAt === null && plan.transactionId === doc.localId);
+
+/** A plan's purchase or one of its charges. Bulk changes and rules leave both alone. */
+export const isFinanced = (books: Ledger["books"], doc: Doc) => doc.installmentId != null || isPlanPurchase(books, doc);
 
 export const baseOf = (ledger: Ledger, doc: Doc): EntryBase => ({
     doc,
