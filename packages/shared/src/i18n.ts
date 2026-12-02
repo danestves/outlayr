@@ -169,6 +169,11 @@ export function fallbackLocale(path: string): Locale {
     return LOCAL_POST_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
 }
 
+// A page asked for in a language it isn't published in moves to the page hreflang x-default names.
+export function servedPath(path: string, locale: Locale): string {
+    return getLocalizedUrl(path, isPublished(path, locale) ? locale : fallbackLocale(path));
+}
+
 export function publishedLocales(path: string): Locale[] {
     return locales.filter((locale) => isPublished(path, locale));
 }

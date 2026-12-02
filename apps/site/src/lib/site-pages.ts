@@ -2,9 +2,11 @@ import { allPosts } from "content-collections";
 import { getIntlayer } from "intlayer";
 
 import { postDay } from "./posts";
-import { HELP_UPDATED, compareUpdated, guideUpdated, legalInForce } from "./site";
+import { HELP_UPDATED, UNINDEXED, compareUpdated, guideUpdated, legalInForce } from "./site";
 
-export function sitePages(): [path: string, updated: Date | null][] {
+type SitePage = [path: string, updated: Date | null];
+
+export function sitePages(): SitePage[] {
     const { compare, guides } = getIntlayer("answers");
     const { pages: tools } = getIntlayer("tools");
     const { articles } = getIntlayer("help");
@@ -14,7 +16,7 @@ export function sitePages(): [path: string, updated: Date | null][] {
     const posts = [
         ...new Map(allPosts.map((post) => [`/blog/${post.slug}`, postDay(post.published ?? post.date)])).entries(),
     ];
-    return [
+    const pages: SitePage[] = [
         ["/", null],
         ["/pricing", null],
         ["/support", null],
@@ -35,4 +37,5 @@ export function sitePages(): [path: string, updated: Date | null][] {
         ...Object.keys(tools).map((slug): [string, null] => [`/tools/${slug}`, null]),
         ...rivals,
     ];
+    return pages.filter(([path]) => !UNINDEXED.has(path));
 }

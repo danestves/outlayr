@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { TRANSLATED, isPublished } from "@outlayr/shared/i18n";
+import { TRANSLATED, isPublished, servedPath } from "@outlayr/shared/i18n";
 import { expect, it } from "vite-plus/test";
 
 import about from "../content/about.content";
@@ -124,4 +124,15 @@ it("publishes a post written for one language in that language only", () => {
             }
         }
     }
+});
+
+it.each([
+    ["/help", "en", "/help"],
+    ["/help", "de", "/help"],
+    ["/help/how-does-apple-pay-logging-work", "pt", "/help/how-does-apple-pay-logging-work"],
+    ["/pricing", "fr", "/fr/pricing"],
+    ["/tools/dolar-hoy-bolivia", "de", "/es/tools/dolar-hoy-bolivia"],
+    ["/blog/haushaltsbuch-app", "en", "/de/blog/haushaltsbuch-app"],
+] as const)("moves %s asked for in %s to %s", (path, locale, served) => {
+    expect(servedPath(path, locale)).toBe(served);
 });
