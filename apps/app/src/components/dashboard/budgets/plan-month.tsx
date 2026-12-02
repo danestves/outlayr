@@ -173,6 +173,22 @@ function MonthKpis({ view }: { view: MonthView }) {
     } else if (month.status !== "ahead") {
         spentNote = null;
     }
+    let plannedNote: ReactNode = quiet(kpi.setAsideAmount({ amount: money(month.setAside) }));
+    if (month.status !== "closed" && month.in > 0) {
+        // Decide from the shown figure: this formatter drops cents on its own rules, not the currency's.
+        const figure = money(Math.abs(month.toAssign));
+        if (figure === money(0)) {
+            plannedNote = quiet(kpi.allAssigned);
+        } else if (month.toAssign > 0) {
+            plannedNote = quiet(kpi.toAssign({ amount: figure }));
+        } else {
+            plannedNote = (
+                <span className="text-app-spend text-app-label min-w-0 truncate">
+                    {kpi.assignedPast({ amount: figure })}
+                </span>
+            );
+        }
+    }
     return (
         <KpiBand>
             <KpiCell
@@ -196,7 +212,7 @@ function MonthKpis({ view }: { view: MonthView }) {
                 {quiet(inNote)}
             </KpiCell>
             <KpiCell color={MUTED} label={kpi.planned} value={money(month.outPlanned + month.setAside)}>
-                {quiet(kpi.setAsideAmount({ amount: money(month.setAside) }))}
+                {plannedNote}
             </KpiCell>
             <KpiCell color={MUTED} label={kpi.spent} value={money(month.status === "ahead" ? 0 : month.outActual)}>
                 {spentNote}

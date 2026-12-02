@@ -107,6 +107,7 @@ export interface MonthProjection {
     outPlanned: number;
     setAside: number;
     status: MonthStatus;
+    toAssign: number;
     window: BudgetWindow;
 }
 
@@ -231,6 +232,7 @@ function projectMonth(
     let outActual = 0;
     let inPlanned = 0;
     let outPlanned = 0;
+    let outAssigned = 0;
     for (const entry of categories) {
         if (entry.income) {
             inProjected += entry.projected;
@@ -240,6 +242,9 @@ function projectMonth(
             outProjected += entry.projected;
             outActual += entry.actual;
             outPlanned += entry.planned;
+            if (entry.source === "plan" || entry.source === "budget") {
+                outAssigned += entry.planned;
+            }
         }
     }
     const setAside = goals.reduce((sum, goal) => sum + goal.amount, 0);
@@ -257,6 +262,7 @@ function projectMonth(
         outPlanned,
         setAside,
         status,
+        toAssign: inProjected - outAssigned - setAside,
         window,
     };
 }
