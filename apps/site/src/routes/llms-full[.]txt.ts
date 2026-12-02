@@ -32,6 +32,14 @@ interface Guide {
     lead: string;
     more?: readonly { body: readonly string[]; title: string }[];
     picked?: readonly string[];
+    reading?: {
+        after: string;
+        before: string;
+        href: string;
+        label: string;
+        link: string;
+        title: string;
+    };
     steps?: readonly { text: string; title: string }[];
     table?: {
         caption: string;
@@ -98,6 +106,10 @@ function guideText(slug: string, guide: Guide): string {
     }
     for (const section of guide.more ?? []) {
         lines.push(`### ${section.title}`, ...section.body);
+    }
+    if (guide.reading) {
+        const { after, before, href, label, link, title } = guide.reading;
+        lines.push(`### ${title}`, `${before}${link} (${label}): ${href}${after}`);
     }
     return [...lines, ...questions(guide.faq)].join("\n\n");
 }
