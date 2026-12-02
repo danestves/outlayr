@@ -1,7 +1,7 @@
-import { institutionCurrency } from "@outlayr/money/institution-map";
 import { isMatchableKey, merchantKey } from "@outlayr/money/merchant-key";
 import { anchorDayOf, nextDate, RECURRING_TYPE } from "@outlayr/money/recurrence";
 
+import { printedCurrency } from "@/domain/autolog-backlog";
 import { holdsAutolog } from "@/domain/autolog-cap";
 import { detectCurrency } from "@/domain/detect-currency";
 import { matchCardAccount } from "@/domain/match-card-account";
@@ -139,7 +139,7 @@ function filedName(write: PendingWrite): string {
 }
 
 export function readNotification(queued: PendingWrite, reads: NotificationReads | undefined): PendingWrite | null {
-    if (!queued.text) {
+    if (!queued.text || queued.textRead) {
         return queued;
     }
     const parsed = mergeNotificationRead(queued.text, parseNotification(queued.text), reads?.get(queued.id) ?? null);
@@ -157,7 +157,7 @@ export function readNotification(queued: PendingWrite, reads: NotificationReads 
 }
 
 export function readDebt(queued: PendingWrite, reads: NotificationReads | undefined): NotificationDebt | null {
-    if (!queued.text) {
+    if (!queued.text || queued.textRead) {
         return null;
     }
     const debt = mergeDebtRead(queued.text, parseDebt(queued.text), reads?.get(queued.id) ?? null);
@@ -277,15 +277,6 @@ function cardAccount(write: PendingWrite, facts: PendingWriteFacts) {
 }
 
 // A symbol several currencies print ("$", "Bs") is the posting app's home currency when it can be, then the device's.
-function printedCurrency(write: PendingWrite, guesses: readonly (string | null | undefined)[]): string | null {
-    const pinned = write.currency?.trim().toUpperCase();
-    if (pinned) {
-        return pinned;
-    }
-    const app = write.card ? institutionCurrency(write.card) : null;
-    return detectCurrency(write.amountText, [app, ...guesses]);
-}
-
 function merchantOf(note: string): string {
     return cleanMerchant(note)?.toLowerCase() ?? "";
 }

@@ -6,9 +6,11 @@ import { useMeta } from "./app-meta";
 import { useNow } from "./use-now";
 
 export function useAutologUsage(db: Database) {
+    const access = useMeta(db, "autologAccess");
     const usage = useMeta(db, "autologUsage");
     const queued = useMeta(db, "autologWaiting");
     return {
+        access,
         cap: FREE_FILLED_PER_MONTH,
         queued,
         total: Object.values(usage).reduce((sum, month) => sum + month.used, 0),

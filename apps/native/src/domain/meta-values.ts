@@ -94,6 +94,8 @@ export const PendingWrite = Schema.Struct({
     /** The native append counter, absent on Watch and older captures. */
     sequence: Schema.optional(Schema.Finite),
     text: Schema.optional(Schema.NullOr(Schema.String)),
+    /** Set on a held capture already read from `text`: its notifications are gone, so reading it again loses them. */
+    textRead: Schema.optional(Schema.Boolean),
 });
 
 export const NotificationDebt = Schema.Struct({

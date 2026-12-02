@@ -74,6 +74,9 @@ export const filedNote = sql<string>`lower(${transactions.note})`;
 const LEDGER_LIMIT = 100;
 const LEDGER_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
+// Half the ledger, so a filed chunk's ids outlive the next chunk and a crash replays only what it still knows.
+const SETTLE_CHUNK = LEDGER_LIMIT / 2;
+
 export const appliedWriteIds = Effect.fn("PendingWrites.appliedWriteIds")(function* appliedWriteIds(
     db: SpendDb,
     since: number
@@ -535,7 +538,7 @@ export const applyPendingWrites = Effect.fn("PendingWrites.applyPendingWrites")(
             continue;
         }
         const write = readNotification(queued, reads);
-        if (queued.text) {
+        if (queued.text && !queued.textRead) {
             yield* rememberNotification(
                 db,
                 { amountText: write?.amountText ?? null, at: queued.date, text: queued.text },
@@ -566,7 +569,11 @@ export const applyPendingWrites = Effect.fn("PendingWrites.applyPendingWrites")(
             continue;
         }
         if (decision.kind === "hold") {
-            usage = yield* holdAutologWrite(db, usage, queued, write.date);
+            // One purchase's authorization and settlement can share a claim; the person decides on it once.
+            if (!settlesHeldPurchase(write, yield* readAutologWaiting(db))) {
+                const held = write.text ? { ...write, textRead: true } : write;
+                usage = yield* holdAutologWrite(db, usage, held, write.date);
+            }
             continue;
         }
         ({ ledger, usage } = yield* fileDecision(db, write, decision, { ledger, usage }, now));
@@ -666,6 +673,9 @@ const firstCategory = Effect.fn("PendingWrites.firstCategory")(function* firstCa
 let draining: Deferred.Deferred<DrainResult, DrainFailure> | null = null;
 let rerun = false;
 
+// The settle pass is a drain for everyone waiting, but it never consumes `rerun`, so a join must not treat it as one.
+let settlement: Deferred.Deferred<DrainResult, DrainFailure> | null = null;
+
 // A switch keeps the drains shut until its reload: a pass claiming after the strict drain would commit into the old
 // ledger, and the reload kills it before release, so the next launch files the same capture again.
 let closed = false;
@@ -711,9 +721,18 @@ export const drainPendingWrites = Effect.fn("PendingWrites.drainPendingWrites")(
         for (let pass = draining; pass !== null; pass = draining) {
             yield* Deferred.await(pass).pipe(Effect.ignore);
         }
-    } else if (draining !== null) {
-        rerun = true;
-        return yield* Deferred.await(draining);
+    } else {
+        // A settle never reads `rerun`, so a join that waited on one has to start its own pass.
+        for (let pass = draining; pass !== null && pass === settlement; pass = draining) {
+            yield* Deferred.await(pass).pipe(Effect.ignore);
+        }
+        if (closed) {
+            return NOTHING_DRAINED;
+        }
+        if (draining !== null) {
+            rerun = true;
+            return yield* Deferred.await(draining);
+        }
     }
     const pass = Deferred.makeUnsafe<DrainResult, DrainFailure>();
     draining = pass;
@@ -740,6 +759,34 @@ export const drainPendingWrites = Effect.fn("PendingWrites.drainPendingWrites")(
 
 type DrainFailure = Effect.Error<ReturnType<typeof runDrain>>;
 
+// A settle chunk commits its filings before dropping its holds: a crash in that gap leaves held ids the ledger already
+// has, and a retry would file them again once they aged out of it.
+const reconcileHeldCaptures = Effect.fn("PendingWrites.reconcileHeldCaptures")(function* reconcileHeldCaptures(
+    db: Database
+) {
+    const waiting = yield* readAutologWaiting(db);
+    if (waiting.length === 0) {
+        return waiting;
+    }
+    const filed = new Set((yield* readLedger(db)).map((entry) => entry.id));
+    const kept = waiting.filter((write) => !filed.has(write.id));
+    if (kept.length < waiting.length) {
+        yield* writeAutologWaiting(db, kept);
+    }
+    return kept;
+});
+
+function settlesHeldPurchase(job: PendingWrite, waiting: readonly PendingWrite[]): boolean {
+    const key = job.dedupeKey?.trim();
+    if (!key) {
+        return false;
+    }
+    return waiting.some((write) => {
+        const held = write.dedupeKey?.trim();
+        return held === key && Math.abs(write.date - job.date) <= WALLET_DEDUPE_WINDOW_MS;
+    });
+}
+
 const runDrain = Effect.fn("PendingWrites.runDrain")(function* runDrain(
     db: Database,
     claim: () => ClaimedWrites,
@@ -747,23 +794,110 @@ const runDrain = Effect.fn("PendingWrites.runDrain")(function* runDrain(
     reader?: NotificationReader
 ) {
     const claimed = yield* attemptSync("claim", claim);
-    const access = yield* readAutologAccess(db);
-    const waiting = access === "open" ? yield* readAutologWaiting(db) : [];
-    if (claimed.names.length === 0 && waiting.length === 0) {
+    const waiting = yield* reconcileHeldCaptures(db);
+    if (claimed.names.length === 0 && claimed.jobs.length === 0) {
         return NOTHING_DRAINED;
     }
-    const reads = reader ? yield* reader(db, [...waiting, ...claimed.jobs]) : undefined;
+    const held = new Set(waiting.map((write) => write.id));
+    // A replayed claim of a hold, or a later Wallet callback for a held purchase, would enter that purchase twice.
+    const jobs = claimed.jobs.filter((job) => !(held.has(job.id) || settlesHeldPurchase(job, waiting)));
+    const access = yield* readAutologAccess(db);
+    const reads = reader ? yield* reader(db, jobs) : undefined;
     const now = yield* DateTime.nowAsDate;
-    const released = yield* applyPendingWrites(db, waiting, now, access, reads);
-    const fresh = yield* applyPendingWrites(db, claimed.jobs, now, access, reads, claimed.captured);
-    if (waiting.length > 0) {
-        yield* writeAutologWaiting(db, []);
-    }
+    const fresh = yield* applyPendingWrites(db, jobs, now, access, reads, claimed.captured);
     if (fresh.autologged > 0) {
         yield* Meta.set(db, "reviewPending", true);
     }
     yield* attemptSync("release", () => {
         release(claimed);
     });
-    return { applied: released.applied + fresh.applied, autologged: fresh.autologged } satisfies DrainResult;
+    return fresh;
+});
+
+/**
+ * Files the held captures the person picked and drops the rest. A drain must never release them by itself: a Pro
+ * upgrade would otherwise enter every held charge at once and rewrite balances nobody reviewed.
+ */
+export const settleHeldCaptures = Effect.fn("PendingWrites.settleHeldCaptures")(function* settleHeldCaptures(
+    db: Database,
+    { add, shown }: { add: ReadonlySet<string>; shown: ReadonlySet<string> },
+    reader?: NotificationReader,
+    discard?: (writes: readonly PendingWrite[]) => void
+) {
+    if (closed) {
+        return NOTHING_DRAINED;
+    }
+    for (let pass = draining; pass !== null; pass = draining) {
+        yield* Deferred.await(pass).pipe(Effect.ignore);
+    }
+    // Re-checked after the wait: a ledger switch during it leaves no pass to join, and this one must not claim.
+    if (closed) {
+        return NOTHING_DRAINED;
+    }
+    const pass = Deferred.makeUnsafe<DrainResult, DrainFailure>();
+    draining = pass;
+    settlement = pass;
+    return yield* Effect.gen(function* settle() {
+        yield* reconcileHeldCaptures(db);
+        const access = yield* readAutologAccess(db);
+        if (access !== "open") {
+            return NOTHING_DRAINED;
+        }
+        const waiting = yield* readAutologWaiting(db);
+        const chosen = waiting
+            .filter((write) => shown.has(write.id) && add.has(write.id))
+            .sort((a, b) => a.date - b.date);
+        const unread = chosen.filter((write) => !write.textRead);
+        const reads = reader && unread.length > 0 ? yield* reader(db, unread) : undefined;
+        const now = yield* DateTime.nowAsDate;
+        let applied = 0;
+        let autologged = 0;
+        let stopped = false;
+        for (let start = 0; start < chosen.length; start += SETTLE_CHUNK) {
+            // Access can close under the sheet; the rest stay held for a later choice.
+            if ((yield* readAutologAccess(db)) !== "open") {
+                stopped = true;
+                break;
+            }
+            const chunk = chosen.slice(start, start + SETTLE_CHUNK);
+            const filed = yield* applyPendingWrites(db, chunk, now, "open", reads);
+            applied += filed.applied;
+            autologged += filed.autologged;
+            const ids = new Set(chunk.map((write) => write.id));
+            yield* writeAutologWaiting(
+                db,
+                (yield* readAutologWaiting(db)).filter((write) => !ids.has(write.id))
+            );
+        }
+        if (!stopped && (yield* readAutologAccess(db)) === "open") {
+            const waitingNow = yield* readAutologWaiting(db);
+            const dropped = waitingNow.filter((write) => shown.has(write.id) && !add.has(write.id));
+            // Dismissed before the drop: a replayed claim would otherwise file a capture the person skipped.
+            discard?.(dropped);
+            for (const write of dropped) {
+                dismissPendingWrite(write.id);
+                const key = write.dedupeKey?.trim();
+                if (key) {
+                    restoreDismissedPurchase(key, write.date);
+                }
+            }
+            yield* writeAutologWaiting(
+                db,
+                waitingNow.filter((write) => !shown.has(write.id))
+            );
+        }
+        if (applied > 0) {
+            yield* Meta.set(db, "reviewPending", true);
+        }
+        return { applied, autologged } satisfies DrainResult;
+    }).pipe(
+        Effect.onExit((exit) =>
+            Effect.suspend(() => {
+                draining = null;
+                settlement = null;
+                return Deferred.done(pass, exit);
+            })
+        ),
+        Effect.uninterruptible
+    );
 });

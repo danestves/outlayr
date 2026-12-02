@@ -142,6 +142,17 @@ export const features = {
             { see: "Log" },
         ],
     },
+    "autolog-backlog": {
+        link: "/dev/sheets?sheet=held-autolog",
+        proves: "Captures held on Free stay out of the ledger after going Pro: the Log flags them and the sheet preselects the last 30 days.",
+        says: ["payments not added yet", "choose which auto-log payments to add", "held wallet charges"],
+        steps: [
+            { see: "4 payments not added yet" },
+            { press: 'label="4 payments not added yet"' },
+            { see: "Over 30 days" },
+            { see: "Add 2" },
+        ],
+    },
     "search-ledger": {
         link: "/search",
         proves: "Search opens from the ledger and waits for a note, category, or amount.",

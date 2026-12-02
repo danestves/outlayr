@@ -18,6 +18,7 @@ import {
     drainPendingWrites,
     isDismissedWrite,
     restoreDismissedPurchase,
+    settleHeldCaptures,
 } from "./pending-writes-core";
 
 export { acquireDrains, closeDrains, reopenDrains } from "./pending-writes-core";
@@ -85,3 +86,16 @@ export const drainDevicePendingWritesOrFail = Effect.fn("PendingWrites.drainDevi
         );
     }
 );
+
+export const settleDeviceHeldCaptures = Effect.fn("PendingWrites.settleDeviceHeldCaptures")(function* settleDevice(
+    db: Database,
+    { add, shown }: { add: ReadonlySet<string>; shown: ReadonlySet<string> }
+) {
+    yield* applyDismissals;
+    return yield* settleHeldCaptures(db, { add, shown }, readNotifications, (writes) => {
+        for (const write of writes) {
+            const key = write.dedupeKey?.trim();
+            persistDismissal(write.id, key ? { date: write.date, key } : undefined);
+        }
+    });
+});
