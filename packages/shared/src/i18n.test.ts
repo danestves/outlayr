@@ -7,7 +7,7 @@ test.each([
     ["/", "es", "https://tryoutlayr.com/es"],
     ["/terms", "es", "https://tryoutlayr.com/es/terms"],
     ["/privacy#ai", "fr", "https://tryoutlayr.com/fr/privacy#ai"],
-    ["/help", "pt", "https://tryoutlayr.com/help"],
+    ["/guides/budget-planner", "pt", "https://tryoutlayr.com/guides/budget-planner"],
 ] as const)("links %s in %s to %s", (path, locale, url) => {
     expect(sitePageUrl(path, locale)).toBe(url);
 });

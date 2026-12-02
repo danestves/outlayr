@@ -96,6 +96,17 @@ const COMPARE_PATHS = [
     "/compare/ynab",
 ];
 
+const HELP_PATHS = [
+    "/help",
+    "/help/how-does-apple-pay-logging-work",
+    "/help/can-i-track-expenses-in-several-currencies",
+    "/help/does-outlayr-link-my-bank",
+    "/help/how-do-i-add-an-expense-by-voice",
+    "/help/how-do-i-scan-a-receipt",
+    "/help/how-do-subscription-reminders-work",
+    "/help/how-do-i-track-an-installment-purchase",
+];
+
 const PAGE_PATHS = [
     "/",
     "/pricing",
@@ -104,6 +115,7 @@ const PAGE_PATHS = [
     ...COMPARE_PATHS,
     "/open",
     "/support",
+    ...HELP_PATHS,
     "/privacy",
     "/terms",
     "/delete-account",
@@ -167,6 +179,11 @@ const SPANISH_FIRST: ReadonlySet<string> = new Set([
 export function fallbackLocale(path: string): Locale {
     const clean = path.replace(TRAILING_SLASH, "");
     return LOCAL_POST_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
+}
+
+// A page asked for in a language it isn't published in moves to the page hreflang x-default names.
+export function servedPath(path: string, locale: Locale): string {
+    return getLocalizedUrl(path, isPublished(path, locale) ? locale : fallbackLocale(path));
 }
 
 export function publishedLocales(path: string): Locale[] {

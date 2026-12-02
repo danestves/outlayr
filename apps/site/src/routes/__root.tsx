@@ -5,7 +5,7 @@ import type { Locale } from "@outlayr/shared/i18n";
 import { useLayoutMirror, useMirror } from "@outlayr/shared/lifecycle";
 import { THEME_SCRIPT, paintTheme, readTheme } from "@outlayr/shared/theme";
 import { SITE_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
-import { HeadContent, Scripts, createRootRoute, useMatches, useParams } from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute, useLocation, useMatches, useParams } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import * as Effect from "effect/Effect";
@@ -20,7 +20,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ENV } from "@/env";
 import { startMotion } from "@/lib/motion";
 import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
-import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
+import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, UNINDEXED, X_URL } from "@/lib/site";
 
 import appCss from "../index.css?url";
 
@@ -52,7 +52,7 @@ function siteGraph(locale: Locale) {
                 brand: { "@type": "Brand", name: "Outlayr" },
                 contactPoint: {
                     "@type": "ContactPoint",
-                    availableLanguage: [LANGUAGES.en.lang, LANGUAGES.es.lang],
+                    availableLanguage: publishedLocales("/support").map((published) => LANGUAGES[published].lang),
                     contactType: "customer support",
                     email: SUPPORT_EMAIL,
                 },
@@ -121,9 +121,9 @@ export const Route = createRootRoute({
         const alternates = publishedLocales(path);
         return {
             links: [
-                ...(found
+                ...(found ? [{ href: pageUrl(path, locale), rel: "canonical" }] : []),
+                ...(found && !UNINDEXED.has(path)
                     ? [
-                          { href: pageUrl(path, locale), rel: "canonical" },
                           ...alternates.map((alternate) => ({
                               href: pageUrl(path, alternate),
                               hrefLang: LANGUAGES[alternate].hreflang,
@@ -163,12 +163,6 @@ export const Route = createRootRoute({
                 { content: "Outlayr", property: "og:site_name" },
                 { content: "website", property: "og:type" },
                 { content: LANGUAGES[locale].og, property: "og:locale" },
-                ...alternates
-                    .filter((alternate) => alternate !== locale)
-                    .map((alternate) => ({
-                        content: LANGUAGES[alternate].og,
-                        property: "og:locale:alternate",
-                    })),
                 { content: meta.title, property: "og:title" },
                 { content: meta.description, property: "og:description" },
                 { content: pageUrl(path, locale), property: "og:url" },
@@ -195,6 +189,7 @@ const OWN_CHROME: ReadonlySet<string> = new Set(["/{-$locale}/r/$slug"]);
 function RootDocument({ children }: { children: ReactNode }) {
     const locale = localeFromParam(useParams({ strict: false }).locale);
     const country = Route.useLoaderData();
+    const path = useLocation({ select: (location) => getPathWithoutLocale(location.pathname) });
     const ownChrome = useMatches({
         select: (matches) => matches.some((match) => OWN_CHROME.has(match.routeId)),
     });
@@ -210,6 +205,12 @@ function RootDocument({ children }: { children: ReactNode }) {
         <html lang={LANGUAGES[locale].lang} suppressHydrationWarning>
             <head>
                 <HeadContent />
+                {/* HeadContent keeps one meta per property, so the repeated og:locale:alternate renders here. */}
+                {publishedLocales(path)
+                    .filter((alternate) => alternate !== locale)
+                    .map((alternate) => (
+                        <meta content={LANGUAGES[alternate].og} key={alternate} property="og:locale:alternate" />
+                    ))}
             </head>
             <body className="flex min-h-dvh flex-col" ref={startMotion}>
                 <IntlayerProvider locale={locale}>
