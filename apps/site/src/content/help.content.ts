@@ -231,8 +231,8 @@ const help = {
                 }),
                 meta: {
                     description: t({
-                        en: "Linking a bank is optional and needs Pro + Banking. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
-                        es: "Vincular un banco es opcional y requiere Pro + Banking. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
+                        en: "Linking a bank is optional and needs Pro + Banking, earlier Pro or a bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
+                        es: "Vincular un banco es opcional y requiere Pro + Banking, un Pro anterior o el complemento de sincronización bancaria. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
                     }),
                     title: t({
                         en: "Does Outlayr link my bank account?",
