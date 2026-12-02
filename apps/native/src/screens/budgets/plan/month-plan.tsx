@@ -23,7 +23,7 @@ import type { Database } from "@/db/client";
 import { buildBurndown } from "@/domain/budget-burndown";
 import { leftPerDay } from "@/domain/budget-math";
 import { formatTargetMonth, monthAbbrevTitle } from "@/domain/dates";
-import { formatAmount } from "@/domain/money";
+import { formatAmount, roundToMinorUnits } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useTimers } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
@@ -159,17 +159,18 @@ function MonthPlanView({
     } else {
         heroLabel = short ? t("budgets.plan.hero.aheadShort") : t("budgets.plan.hero.aheadLeft");
     }
+    const toAssign = roundToMinorUnits(month.toAssign, currency);
     let assignNote: string | null = null;
     if (month.status !== "closed" && month.in > 0) {
-        if (month.toAssign > 0.5) {
-            assignNote = t("budgets.plan.toAssign", { amount: money(month.toAssign) });
-        } else if (month.toAssign < -0.5) {
-            assignNote = t("budgets.plan.assignedPast", { amount: money(-month.toAssign) });
+        if (toAssign > 0) {
+            assignNote = t("budgets.plan.toAssign", { amount: money(toAssign) });
+        } else if (toAssign < 0) {
+            assignNote = t("budgets.plan.assignedPast", { amount: money(-toAssign) });
         } else {
             assignNote = t("budgets.plan.allAssigned");
         }
     }
-    const assignTone = month.toAssign < -0.5 ? "text-over-budget" : "text-muted";
+    const assignTone = toAssign < 0 ? "text-over-budget" : "text-muted";
 
     const spending = input.flows
         .filter((flow) => !flow.income)

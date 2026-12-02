@@ -44,8 +44,6 @@ const SPENT_UNMEASURED = { height: 0, width: 686 };
 
 const PERCENT = 100;
 const HALF = 0.5;
-// The month plan shows cents, so anything from a cent up is still visible as left or over.
-const CENT = 0.005;
 const MUTED = "var(--color-muted-foreground)";
 const STRONG = "var(--color-app-strong)";
 const FIGURE = "dash-figure text-app-label!";
@@ -177,16 +175,18 @@ function MonthKpis({ view }: { view: MonthView }) {
     }
     let plannedNote: ReactNode = quiet(kpi.setAsideAmount({ amount: money(month.setAside) }));
     if (month.status !== "closed" && month.in > 0) {
-        if (month.toAssign >= CENT) {
-            plannedNote = quiet(kpi.toAssign({ amount: money(month.toAssign) }));
-        } else if (month.toAssign <= -CENT) {
+        // Decide from the shown figure: this formatter drops cents on its own rules, not the currency's.
+        const figure = money(Math.abs(month.toAssign));
+        if (figure === money(0)) {
+            plannedNote = quiet(kpi.allAssigned);
+        } else if (month.toAssign > 0) {
+            plannedNote = quiet(kpi.toAssign({ amount: figure }));
+        } else {
             plannedNote = (
                 <span className="text-app-spend text-app-label min-w-0 truncate">
-                    {kpi.assignedPast({ amount: money(-month.toAssign) })}
+                    {kpi.assignedPast({ amount: figure })}
                 </span>
             );
-        } else {
-            plannedNote = quiet(kpi.allAssigned);
         }
     }
     return (
