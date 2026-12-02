@@ -369,6 +369,9 @@ export function Log() {
         />
     );
 
+    const autologBanner =
+        listFilter === "all" && waiting > 0 ? <AutologBanner access={access} waiting={waiting} /> : null;
+
     if (noRows) {
         return (
             <AmountsHiddenContext value={amountsHidden}>
@@ -382,6 +385,7 @@ export function Log() {
                     {accountsOverview || debts ? (
                         <AccountsBlock {...accountsProps} trailing={<AmountsEyeButton />} />
                     ) : null}
+                    {autologBanner}
                     <LogEmptyState />
                 </ScrollView>
                 <FloatingAddButton />
@@ -497,9 +501,7 @@ export function Log() {
                                 onOpenDebts={() => router.navigate(BALANCES_ACCOUNTS)}
                             />
                         ) : null}
-                        {listFilter === "all" && waiting > 0 ? (
-                            <AutologBanner access={access} waiting={waiting} />
-                        ) : null}
+                        {autologBanner}
                         {filter === "upcoming" ? (
                             <UpcomingList
                                 authorOf={authorOf}

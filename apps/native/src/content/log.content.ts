@@ -132,6 +132,15 @@ const log = {
             pt: "Adicionar {count}",
             "pt-PT": "Adicionar {count}",
         }),
+        "log.autolog.adding": t({
+            en: "Adding…",
+            de: "Wird hinzugefügt…",
+            es: "Agregando…",
+            "es-ES": "Añadiendo…",
+            fr: "Ajout…",
+            pt: "Adicionando…",
+            "pt-PT": "A adicionar…",
+        }),
         "log.autolog.choose": t({
             en: "Choose",
             de: "Auswählen",

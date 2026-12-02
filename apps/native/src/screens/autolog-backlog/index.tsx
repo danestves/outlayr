@@ -4,7 +4,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useIsFocused, useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AmountsHiddenContext, RowAmount } from "@/components/amount-text";
@@ -28,9 +28,11 @@ import {
 } from "@/domain/autolog-backlog";
 import { formatChargeDate } from "@/domain/dates";
 import { formatAmount, maskedAmount } from "@/domain/money";
+import { useLongWait } from "@/hooks/use-long-wait";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { firstLocale } from "@/i18n/device-language";
 import { useWhen } from "@/lib/lifecycle";
+import { notifyFailure } from "@/lib/notify";
 import type { PendingWrite } from "@/lib/queue-file";
 import { settleHeldCapturesCommand } from "@/state/autolog-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -54,6 +56,7 @@ export function AutologBacklog() {
     const settle = useAtomCommand(settleHeldCapturesCommand);
     const [selected, setSelected] = useState<ReadonlySet<string>>(() => defaultHeldSelection(waiting, nowMs));
     const [closing, setClosing] = useState(false);
+    const slow = useLongWait(closing);
     const focused = useIsFocused();
 
     useWhen((waiting.length === 0 || access !== "open") && focused, () => {
@@ -91,7 +94,7 @@ export function AutologBacklog() {
         });
         setClosing(false);
         if (!AsyncResult.isSuccess(result)) {
-            Alert.alert(t("log.autolog.failed"));
+            notifyFailure({ title: t("log.autolog.failed") });
         }
     };
 
@@ -150,7 +153,12 @@ export function AutologBacklog() {
                     {section(t("log.autolog.older"), older)}
                 </ScrollView>
                 <View className="gap-2 px-5 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
-                    <EditorCta busy={closing} canSave label={primaryLabel} onPress={submit} />
+                    <EditorCta
+                        busy={closing}
+                        canSave
+                        label={slow ? t("log.autolog.adding") : primaryLabel}
+                        onPress={submit}
+                    />
                     <Button
                         className="rounded-full"
                         disabled={closing}
