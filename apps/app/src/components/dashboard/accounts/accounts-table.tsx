@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
+import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, titled, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
@@ -412,7 +413,7 @@ export function AccountsTable({
     const body = () => {
         if (tab === "archived") {
             if (model.archived.length === 0) {
-                return <EmptyTab />;
+                return <EmptyTab archived />;
             }
             return (
                 <Skeleton loading={model.archived.some((each) => each.lastDay === undefined)}>
@@ -517,9 +518,37 @@ export function AccountsTable({
     );
 }
 
-function EmptyTab() {
-    const { table } = useIntlayer("dashboard-accounts");
-    return <p className="text-muted-foreground text-app-label px-4 py-12 text-center">{table.none}</p>;
+function EmptyTab({ archived = false }: { archived?: boolean }) {
+    const { columns, flows, table } = useIntlayer("dashboard-accounts");
+    if (archived) {
+        return (
+            <Empty
+                columns={[
+                    { bar: "w-36", lead: true },
+                    { bar: "w-24", className: "max-sm:hidden" },
+                    { align: "end", bar: "w-24" },
+                    { bar: "hidden" },
+                ]}
+                head={[columns.account, flows.lastEntry, columns.balance, ""]}
+                kind="list"
+                title={table.none}
+            />
+        );
+    }
+    return (
+        <Empty
+            columns={[
+                { bar: "w-36", lead: true },
+                { bar: "w-20" },
+                { bar: "w-16" },
+                { bar: "w-20" },
+                { align: "end", bar: "w-24" },
+            ]}
+            head={[columns.account, columns.days30, columns.change, columns.checked, columns.balance]}
+            kind="list"
+            title={table.none}
+        />
+    );
 }
 
 function Strip({ cards, tab }: { cards: readonly AccountRow[]; tab: AccountsTab }) {

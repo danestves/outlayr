@@ -1,5 +1,4 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
-import FlowConnectionIcon from "@hugeicons/core-free-icons/FlowConnectionIcon";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { useContext, useMemo, useState } from "react";
@@ -197,8 +196,8 @@ function Quiet({ spanName }: { spanName: string }) {
                         {copy.empty.add}
                     </Button>
                 }
-                icon={FlowConnectionIcon}
-                line={copy.empty.line({ span: spanName })}
+                body={copy.empty.line({ span: spanName })}
+                kind="panel"
                 title={copy.empty.title}
             />
         </Card>

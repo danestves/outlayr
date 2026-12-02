@@ -20,10 +20,10 @@ import { photoSrc } from "@/lib/photo-src";
 import { authorBucket, FORMER_AUTHORS } from "@/lib/profile-authors";
 import { useProfileMembers } from "@/lib/profile-sharing";
 
+import type { EmptyContent } from "../home/empty";
 import { useDateFormat } from "../home/format";
 import { figureOf } from "../home/rows";
 import type { FoldedRow } from "../home/rows";
-import { QuietTable } from "../home/setup";
 import { useDocked } from "../insights/use-wide";
 import { BulkBar } from "./bulk-bar";
 import { useLayout } from "./columns";
@@ -643,26 +643,30 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
         );
     };
 
-    const empty = (): ReactNode => {
-        if (query.tab === "review" && !narrowedByFilter) {
-            return (
-                <div className="flex flex-col items-center gap-1 px-4 py-16 text-center">
-                    <b className="text-app-title font-semibold">{words.empty.reviewTitle}</b>
-                    <p className="text-muted-foreground text-app-label">{words.empty.reviewLine}</p>
-                </div>
-            );
-        }
-        return (
-            <div className="flex flex-col items-center gap-1 px-4 py-16 text-center">
-                <b className="text-app-title font-semibold">{words.empty.noResults}</b>
-                <p className="text-muted-foreground text-app-label">{words.empty.noResultsLine}</p>
-                {narrowedByFilter ? (
-                    <Button className="mt-3" onClick={() => setSearch(CLEARED)} size="sm" variant="outline">
-                        {words.empty.clearAll}
+    const empty = (): EmptyContent => {
+        if (fresh && !narrowedByFilter) {
+            return {
+                action: (
+                    <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
+                        {transfers ? words.page.newTransfer : add.entry}
                     </Button>
-                ) : null}
-            </div>
-        );
+                ),
+                body: legacy.empty.line,
+                title: legacy.empty.title,
+            };
+        }
+        if (query.tab === "review" && !narrowedByFilter) {
+            return { body: words.empty.reviewLine, title: words.empty.reviewTitle };
+        }
+        return {
+            action: narrowedByFilter ? (
+                <Button onClick={() => setSearch(CLEARED)} size="sm" variant="outline">
+                    {words.empty.clearAll}
+                </Button>
+            ) : undefined,
+            body: words.empty.noResultsLine,
+            title: words.empty.noResults,
+        };
     };
 
     const pickAll = () => {
@@ -694,232 +698,205 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                     setup={fresh}
                     transfers={transfers}
                 />
-                {fresh ? (
-                    <section className="rounded-app-xl bg-card relative isolate flex min-h-80 flex-col items-center justify-end gap-1 overflow-hidden border px-4 pb-8 text-center">
-                        <QuietTable />
-                        <b className="text-app-title font-semibold">{legacy.empty.title}</b>
-                        <p className="text-muted-foreground text-app-label">{legacy.empty.line}</p>
-                        <Button className="mt-3" onClick={() => open({ kind: "entry" })}>
-                            {add.entry}
-                        </Button>
-                    </section>
-                ) : (
-                    <>
-                        {transfers ? kpis() : null}
-                        <section className="rounded-app-xl bg-card flex min-w-0 flex-1 flex-col overflow-hidden border">
-                            <ViewTabs
-                                counts={counts}
-                                onSave={() => setDialog({ filters: applied.map((chip) => chip.label), kind: "save" })}
-                                onTab={onTab}
-                                onView={onView}
-                                onViewAction={(each, action) => {
-                                    if (action === "duplicate") {
-                                        void saved.duplicate(each, words.views.copyName({ name: each.name }).value);
-                                    } else if (action === "left") {
-                                        void saved.move(each.id, -1);
-                                    } else {
-                                        setDialog({ kind: action, view: each });
-                                    }
-                                }}
-                                tab={query.tab}
-                                view={view}
-                                viewCounts={viewCounts}
-                                views={saved.views}
-                            />
-                            <FilterRow
-                                by={query.loggedBy}
-                                layout={layout}
-                                merchants={merchantOptions}
-                                onMarkAll={
-                                    query.tab === "review" && reviewIds.length > 0
-                                        ? () => writes.reviewed(reviewIds)
-                                        : null
+                {transfers ? kpis() : null}
+                <section className="rounded-app-xl bg-card flex min-w-0 flex-1 flex-col overflow-hidden border">
+                    <ViewTabs
+                        counts={counts}
+                        onSave={() => setDialog({ filters: applied.map((chip) => chip.label), kind: "save" })}
+                        onTab={onTab}
+                        onView={onView}
+                        onViewAction={(each, action) => {
+                            if (action === "duplicate") {
+                                void saved.duplicate(each, words.views.copyName({ name: each.name }).value);
+                            } else if (action === "left") {
+                                void saved.move(each.id, -1);
+                            } else {
+                                setDialog({ kind: action, view: each });
+                            }
+                        }}
+                        tab={query.tab}
+                        view={view}
+                        viewCounts={viewCounts}
+                        views={saved.views}
+                    />
+                    <FilterRow
+                        by={query.loggedBy}
+                        layout={layout}
+                        merchants={merchantOptions}
+                        onMarkAll={
+                            query.tab === "review" && reviewIds.length > 0 ? () => writes.reviewed(reviewIds) : null
+                        }
+                        people={personOptions}
+                        query={query}
+                        searchField={searchField}
+                        setSearch={filtering}
+                        tags={tagOptions}
+                        transfers={transfers}
+                    />
+                    {applied.length > 0 ? (
+                        <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5">
+                            {applied.map((chip) => (
+                                <Chip
+                                    key={chip.key}
+                                    onRemove={() => filtering(chip.patch)}
+                                    removeLabel={chip.label}
+                                    size="lg"
+                                >
+                                    {chip.label}
+                                </Chip>
+                            ))}
+                            <Button onClick={() => filtering(CLEARED)} size="sm" variant="ghost">
+                                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+                                {words.filters.clearAll}
+                            </Button>
+                        </div>
+                    ) : null}
+                    <div
+                        className="@container flex-1 border-t"
+                        {...rowsEnter}
+                        data-motion="dissolve"
+                        key={view?.id ?? query.tab}
+                    >
+                        <LedgerTable
+                            authors={authors}
+                            empty={empty()}
+                            renderAmount={(row, content) => {
+                                const draft = amountDraft(ledger, row);
+                                if (draft === null) {
+                                    return content;
                                 }
-                                people={personOptions}
-                                query={query}
-                                searchField={searchField}
-                                setSearch={filtering}
-                                tags={tagOptions}
-                                transfers={transfers}
-                            />
-                            {applied.length > 0 ? (
-                                <div className="flex flex-wrap items-center gap-2 px-3 pb-2.5">
-                                    {applied.map((chip) => (
-                                        <Chip
-                                            key={chip.key}
-                                            onRemove={() => filtering(chip.patch)}
-                                            removeLabel={chip.label}
-                                            size="lg"
-                                        >
-                                            {chip.label}
-                                        </Chip>
-                                    ))}
-                                    <Button onClick={() => filtering(CLEARED)} size="sm" variant="ghost">
-                                        <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-                                        {words.filters.clearAll}
-                                    </Button>
-                                </div>
-                            ) : null}
-                            <div
-                                className="@container flex-1 border-t"
-                                {...rowsEnter}
-                                data-motion="dissolve"
-                                key={view?.id ?? query.tab}
-                            >
-                                {rows.length === 0 && upcomingRows.length === 0 ? (
-                                    empty()
-                                ) : (
-                                    <LedgerTable
-                                        authors={authors}
-                                        renderAmount={(row, content) => {
-                                            const draft = amountDraft(ledger, row);
-                                            if (draft === null) {
-                                                return content;
-                                            }
-                                            return (
-                                                <InlineCell
-                                                    addon={draft.currency === ledger.currency ? null : draft.currency}
-                                                    align="end"
-                                                    editing={isEditing("amount", row.id)}
-                                                    initial={draft.text}
-                                                    label={
-                                                        words.inline.editAmount({ name: list.names.merchant(row) })
-                                                            .value
-                                                    }
-                                                    numeric
-                                                    onCommit={(text) => inline.amount(row, text)}
-                                                    onEnd={() => setEditing(null)}
-                                                    onStart={() => startEdit("amount", row.id)}
-                                                >
-                                                    {content}
-                                                </InlineCell>
-                                            );
+                                return (
+                                    <InlineCell
+                                        addon={draft.currency === ledger.currency ? null : draft.currency}
+                                        align="end"
+                                        editing={isEditing("amount", row.id)}
+                                        initial={draft.text}
+                                        label={words.inline.editAmount({ name: list.names.merchant(row) }).value}
+                                        numeric
+                                        onCommit={(text) => inline.amount(row, text)}
+                                        onEnd={() => setEditing(null)}
+                                        onStart={() => startEdit("amount", row.id)}
+                                    >
+                                        {content}
+                                    </InlineCell>
+                                );
+                            }}
+                            renderTags={(row, content) => {
+                                if (editableDoc(ledger.books, row.id) === undefined) {
+                                    return content;
+                                }
+                                return isEditing("tags", row.id) ? (
+                                    <TagPicker
+                                        defaultOpen
+                                        editable
+                                        entryId={row.id}
+                                        onDismiss={() => setEditing(null)}
+                                        onEscape={() => {
+                                            setTagFocus(row.id);
+                                            setEditing(null);
                                         }}
-                                        renderTags={(row, content) => {
-                                            if (editableDoc(ledger.books, row.id) === undefined) {
-                                                return content;
-                                            }
-                                            return isEditing("tags", row.id) ? (
-                                                <TagPicker
-                                                    defaultOpen
-                                                    editable
-                                                    entryId={row.id}
-                                                    onDismiss={() => setEditing(null)}
-                                                    onEscape={() => {
-                                                        setTagFocus(row.id);
-                                                        setEditing(null);
-                                                    }}
-                                                    triggerLabel={
-                                                        words.inline.editTags({ name: list.names.merchant(row) }).value
-                                                    }
-                                                />
-                                            ) : (
-                                                <CellButton
-                                                    align="start"
-                                                    autoFocus={tagFocus === row.id}
-                                                    label={
-                                                        words.inline.editTags({ name: list.names.merchant(row) }).value
-                                                    }
-                                                    onFocus={() =>
-                                                        setTagFocus((current) => (current === row.id ? null : current))
-                                                    }
-                                                    onStart={() => startEdit("tags", row.id)}
-                                                >
-                                                    {content}
-                                                </CellButton>
-                                            );
-                                        }}
-                                        renderCategory={(row, content) => (
-                                            <CategoryPicker row={row} writes={writes}>
-                                                {content}
-                                            </CategoryPicker>
-                                        )}
-                                        grouped={grouped}
-                                        label={words.page.title.value}
-                                        layout={layout}
-                                        list={list}
-                                        onOpen={(row) => openRow(row)}
-                                        picking={{
-                                            all: pageAll,
-                                            ids: pickedIds,
-                                            onPick: (id) =>
-                                                setPickedIds((current) => {
-                                                    const next = new Set(current);
-                                                    if (!next.delete(id)) {
-                                                        next.add(id);
-                                                    }
-                                                    return next;
-                                                }),
-                                            onPickAll: pickAll,
-                                            some: shown.some((row) => pickedIds.has(row.id)),
-                                        }}
-                                        renderMenu={(row) => (
-                                            <RowMenu
-                                                name={list.names.merchant(row)}
-                                                onDelete={() => deleteEntries([row.id])}
-                                                onEditMerchant={
-                                                    "fromId" in row || row.feeFor !== null
-                                                        ? undefined
-                                                        : () => setMerchantFor(row.id)
-                                                }
-                                                onOpen={() => openRow(row)}
-                                                reviewing={list.review.has(row.id)}
-                                                row={row}
-                                                writes={writes}
-                                            />
-                                        )}
-                                        listed={rows}
-                                        rows={shown}
-                                        selected={selected?.id ?? null}
-                                        transfers={transfers}
-                                        upcoming={page.page === 0 ? upcomingRows : []}
+                                        triggerLabel={words.inline.editTags({ name: list.names.merchant(row) }).value}
                                     />
-                                )}
-                            </div>
-                            {rows.length === 0 ? null : (
-                                <footer className="text-app-label flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2">
-                                    <span className="text-muted-foreground font-mono tabular-nums">
-                                        {words.footer.range({
-                                            first: count(page.first + 1),
-                                            last: count(page.last),
-                                            total: count(rows.length),
-                                        })}
-                                    </span>
-                                    {page.pages > 1 ? (
-                                        <span className="flex items-center gap-1">
-                                            <IconButton
-                                                disabled={page.page === 0}
-                                                icon={ArrowLeft01Icon}
-                                                label={words.footer.previous.value}
-                                                onClick={() => goTo(page.page - 1)}
-                                                size="sm"
-                                                variant="ghost"
-                                            />
-                                            <IconButton
-                                                disabled={page.page === page.pages - 1}
-                                                icon={ArrowRight01Icon}
-                                                label={words.footer.next.value}
-                                                onClick={() => goTo(page.page + 1)}
-                                                size="sm"
-                                                variant="ghost"
-                                            />
-                                        </span>
-                                    ) : null}
-                                    <span className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-                                        {footerFigures()}
-                                        {perPerson
-                                            ? splits.map((split) => (
-                                                  <Figure key={split.id} label={split.label}>
-                                                      {roll(split.total, "always")}
-                                                  </Figure>
-                                              ))
-                                            : null}
-                                    </span>
-                                </footer>
+                                ) : (
+                                    <CellButton
+                                        align="start"
+                                        autoFocus={tagFocus === row.id}
+                                        label={words.inline.editTags({ name: list.names.merchant(row) }).value}
+                                        onFocus={() => setTagFocus((current) => (current === row.id ? null : current))}
+                                        onStart={() => startEdit("tags", row.id)}
+                                    >
+                                        {content}
+                                    </CellButton>
+                                );
+                            }}
+                            renderCategory={(row, content) => (
+                                <CategoryPicker row={row} writes={writes}>
+                                    {content}
+                                </CategoryPicker>
                             )}
-                        </section>
-                    </>
-                )}
+                            grouped={grouped}
+                            label={words.page.title.value}
+                            layout={layout}
+                            list={list}
+                            onOpen={(row) => openRow(row)}
+                            picking={{
+                                all: pageAll,
+                                ids: pickedIds,
+                                onPick: (id) =>
+                                    setPickedIds((current) => {
+                                        const next = new Set(current);
+                                        if (!next.delete(id)) {
+                                            next.add(id);
+                                        }
+                                        return next;
+                                    }),
+                                onPickAll: pickAll,
+                                some: shown.some((row) => pickedIds.has(row.id)),
+                            }}
+                            renderMenu={(row) => (
+                                <RowMenu
+                                    name={list.names.merchant(row)}
+                                    onDelete={() => deleteEntries([row.id])}
+                                    onEditMerchant={
+                                        "fromId" in row || row.feeFor !== null
+                                            ? undefined
+                                            : () => setMerchantFor(row.id)
+                                    }
+                                    onOpen={() => openRow(row)}
+                                    reviewing={list.review.has(row.id)}
+                                    row={row}
+                                    writes={writes}
+                                />
+                            )}
+                            listed={rows}
+                            rows={shown}
+                            selected={selected?.id ?? null}
+                            transfers={transfers}
+                            upcoming={page.page === 0 ? upcomingRows : []}
+                        />
+                    </div>
+                    {rows.length === 0 ? null : (
+                        <footer className="text-app-label flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2">
+                            <span className="text-muted-foreground font-mono tabular-nums">
+                                {words.footer.range({
+                                    first: count(page.first + 1),
+                                    last: count(page.last),
+                                    total: count(rows.length),
+                                })}
+                            </span>
+                            {page.pages > 1 ? (
+                                <span className="flex items-center gap-1">
+                                    <IconButton
+                                        disabled={page.page === 0}
+                                        icon={ArrowLeft01Icon}
+                                        label={words.footer.previous.value}
+                                        onClick={() => goTo(page.page - 1)}
+                                        size="sm"
+                                        variant="ghost"
+                                    />
+                                    <IconButton
+                                        disabled={page.page === page.pages - 1}
+                                        icon={ArrowRight01Icon}
+                                        label={words.footer.next.value}
+                                        onClick={() => goTo(page.page + 1)}
+                                        size="sm"
+                                        variant="ghost"
+                                    />
+                                </span>
+                            ) : null}
+                            <span className="ms-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+                                {footerFigures()}
+                                {perPerson
+                                    ? splits.map((split) => (
+                                          <Figure key={split.id} label={split.label}>
+                                              {roll(split.total, "always")}
+                                          </Figure>
+                                      ))
+                                    : null}
+                            </span>
+                        </footer>
+                    )}
+                </section>
                 {picked.length > 0 ? (
                     <BulkBar
                         list={list}

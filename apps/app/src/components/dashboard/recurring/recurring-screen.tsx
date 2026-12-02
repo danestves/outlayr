@@ -2,7 +2,6 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import ListViewIcon from "@hugeicons/core-free-icons/ListViewIcon";
-import RepeatIcon from "@hugeicons/core-free-icons/RepeatIcon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import { useLatest } from "@outlayr/shared/lifecycle";
@@ -210,8 +209,28 @@ function NothingYet({ onAdd }: { onAdd: () => void }) {
                     </Button>
                 </>
             }
-            icon={RepeatIcon}
-            line={copy.empty.line}
+            body={copy.empty.line}
+            columns={[
+                { bar: "w-40", lead: true },
+                { bar: "w-24" },
+                { bar: "w-20" },
+                { bar: "w-20" },
+                { bar: "w-16" },
+                { align: "end", bar: "w-20" },
+                { align: "end", bar: "w-20" },
+                { bar: "w-6" },
+            ]}
+            head={[
+                copy.columns.name,
+                copy.columns.category,
+                copy.columns.account,
+                copy.columns.repeats,
+                copy.columns.nextDate,
+                copy.columns.amount,
+                copy.columns.perMonth,
+                "",
+            ]}
+            kind="list"
             title={copy.empty.title}
         />
     );

@@ -1,5 +1,4 @@
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
-import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -500,7 +499,21 @@ function DeletedTab() {
             title={copy.title}
         >
             {list.length === 0 && !loading ? (
-                <Empty icon={Delete02Icon} line={copy.emptyBody} title={copy.emptyTitle} />
+                <Empty
+                    body={copy.emptyBody}
+                    columns={[
+                        { bar: "w-32", lead: true },
+                        { bar: "w-24" },
+                        { bar: "w-20" },
+                        { bar: "w-16" },
+                        { bar: "w-16" },
+                        { align: "end", bar: "w-20" },
+                        { bar: "w-6" },
+                    ]}
+                    head={[copy.merchant, copy.category, copy.account, copy.date, copy.deletedOn, copy.amount, ""]}
+                    kind="list"
+                    title={copy.emptyTitle}
+                />
             ) : (
                 <Skeleton loading={loading}>
                     <Table aria-label={copy.title.value} framed maxHeight="none">

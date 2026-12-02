@@ -1,4 +1,3 @@
-import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { useIntlayer } from "react-intlayer";
@@ -21,7 +20,22 @@ export function SuggestedTable({
 }) {
     const { columns, suggested } = useIntlayer("dashboard-rules");
     if (suggestions.length === 0) {
-        return <Empty icon={Idea01Icon} line={suggested.emptyLine} title={suggested.emptyTitle} />;
+        return (
+            <Empty
+                body={suggested.emptyLine}
+                columns={[
+                    { bar: "w-32" },
+                    { bar: "w-40" },
+                    { bar: "w-24" },
+                    { align: "end", bar: "w-16" },
+                    { align: "end", bar: "w-16" },
+                    { bar: "w-10" },
+                ]}
+                head={[columns.rule, columns.when, columns.outcome, columns.entries, columns.picked, ""]}
+                kind="list"
+                title={suggested.emptyTitle}
+            />
+        );
     }
     return (
         <Table className="w-full" containerClassName="overflow-x-auto">

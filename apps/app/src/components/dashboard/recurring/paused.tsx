@@ -1,4 +1,3 @@
-import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import { Button } from "panelui-web/button";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -167,7 +166,33 @@ export function PausedBoard({
     const held = order.filter((schedule) => schedule.state !== "active");
     const charging = order.filter((schedule) => schedule.state === "active");
     if (held.length === 0 && charging.length === 0) {
-        return <Empty icon={PauseIcon} line={copy.paused.emptyLine} title={copy.paused.emptyTitle} />;
+        return (
+            <Empty
+                body={copy.paused.emptyLine}
+                columns={[
+                    { bar: "w-40", lead: true },
+                    { bar: "w-24" },
+                    { bar: "w-20" },
+                    { bar: "w-20" },
+                    { bar: "w-16" },
+                    { align: "end", bar: "w-20" },
+                    { align: "end", bar: "w-20" },
+                    { bar: "w-6" },
+                ]}
+                head={[
+                    copy.columns.name,
+                    copy.columns.category,
+                    copy.columns.account,
+                    copy.columns.repeats,
+                    copy.columns.nextDate,
+                    copy.columns.amount,
+                    copy.columns.perMonth,
+                    "",
+                ]}
+                kind="list"
+                title={copy.paused.emptyTitle}
+            />
+        );
     }
     return (
         <div className="flex min-w-0 flex-col" data-recurring-list tabIndex={-1}>

@@ -1,4 +1,3 @@
-import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon";
 import ArrowDown02Icon from "@hugeicons/core-free-icons/ArrowDown02Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
@@ -271,7 +270,26 @@ function Movements({ accounts, row }: { accounts: readonly AccountRow[]; row: De
     return (
         <Card className="mt-4 flex-1" count={movements.length} title={detail.movements}>
             {movements.length === 0 ? (
-                <Empty icon={ArrowDataTransferHorizontalIcon} title={detail.noMovements} />
+                <Empty
+                    columns={[
+                        { bar: "w-16" },
+                        { bar: "w-24" },
+                        { bar: "w-24" },
+                        { bar: "w-40" },
+                        { align: "end", bar: "w-20" },
+                        { align: "end", bar: "w-20" },
+                    ]}
+                    head={[
+                        columns.date,
+                        columns.movement,
+                        columns.account,
+                        columns.note,
+                        columns.amount,
+                        columns.balance,
+                    ]}
+                    kind="list"
+                    title={detail.noMovements}
+                />
             ) : (
                 <DataTable
                     density="comfortable"

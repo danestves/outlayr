@@ -5,7 +5,6 @@ import Idea01Icon from "@hugeicons/core-free-icons/Idea01Icon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import PencilEdit02Icon from "@hugeicons/core-free-icons/PencilEdit02Icon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
-import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { suggestionsNotAdded } from "@outlayr/money/category-rules";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -225,10 +224,12 @@ export function Categories() {
                             <HugeiconsIcon icon={DragDropVerticalIcon} size={16} />
                             <span className="max-sm:sr-only">{copy.reorder}</span>
                         </Button>
-                        <Button onClick={() => edit({ income, parentId: null })} size="sm">
-                            <HugeiconsIcon icon={PlusSignIcon} size={16} />
-                            <span className="max-sm:sr-only">{copy.newCategory}</span>
-                        </Button>
+                        {tree.length === 0 ? null : (
+                            <Button onClick={() => edit({ income, parentId: null })} size="sm">
+                                <HugeiconsIcon icon={PlusSignIcon} size={16} />
+                                <span className="max-sm:sr-only">{copy.newCategory}</span>
+                            </Button>
+                        )}
                     </div>
                 }
                 title={copy.title}
@@ -255,8 +256,17 @@ export function Categories() {
                                         {copy.newCategory}
                                     </Button>
                                 }
-                                icon={Tag01Icon}
-                                line={copy.emptyLine}
+                                body={copy.emptyLine}
+                                columns={[
+                                    { bar: "w-32", lead: true },
+                                    { align: "end", bar: "w-16" },
+                                    { align: "end", bar: "w-20" },
+                                    { align: "end", bar: "w-20" },
+                                    { align: "end", bar: "w-20" },
+                                    { bar: "w-6" },
+                                ]}
+                                head={[copy.category, copy.entries, date.month(period.key), copy.budget, copy.left, ""]}
+                                kind="list"
                                 title={copy.emptyTitle}
                             />
                         ) : (

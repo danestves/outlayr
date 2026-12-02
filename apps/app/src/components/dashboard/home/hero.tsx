@@ -1,4 +1,3 @@
-import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon";
 import { Frame } from "panelui-web/frame";
 import { useMemo } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -109,9 +108,9 @@ export function SpentHero({ quiet, setup }: { quiet: boolean; setup: SetupState 
     let body: ReactNode;
     if (empty) {
         body = firstEntry ? (
-            <Empty icon={Analytics01Icon} line={copy.emptyLine} title={copy.emptyTitle} />
+            <Empty body={copy.emptyLine} kind="panel" title={copy.emptyTitle} />
         ) : (
-            <Empty icon={Analytics01Icon} line={copy.quietLine} title={copy.quietTitle} />
+            <Empty body={copy.quietLine} kind="panel" title={copy.quietTitle} />
         );
     } else {
         body = (

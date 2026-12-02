@@ -1,4 +1,3 @@
-import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
 import { Badge } from "panelui-web/badge";
 import { Radio, RadioGroup } from "panelui-web/radio-group";
 import { Table } from "panelui-web/table";
@@ -205,7 +204,7 @@ export function ConflictList({
 }) {
     const { conflicts } = useIntlayer("dashboard-rules");
     if (data.conflicts.length === 0) {
-        return <Empty icon={CheckmarkCircle02Icon} line={conflicts.emptyLine} title={conflicts.emptyTitle} />;
+        return <Empty body={conflicts.emptyLine} kind="panel" title={conflicts.emptyTitle} />;
     }
     return data.conflicts.map((conflict) => (
         <ConflictBlock

@@ -1,5 +1,4 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
-import TransactionHistoryIcon from "@hugeicons/core-free-icons/TransactionHistoryIcon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useOnMount } from "@outlayr/shared/lifecycle";
@@ -92,8 +91,22 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
                             </Button>
                         )
                     }
-                    icon={TransactionHistoryIcon}
-                    line={copy.quietLine({ from: date.day(filters.range.from), to: date.day(filters.range.to) })}
+                    body={copy.quietLine({ from: date.day(filters.range.from), to: date.day(filters.range.to) })}
+                    columns={[
+                        { bar: "w-32", lead: true },
+                        { bar: "w-24" },
+                        { bar: "w-20" },
+                        { bar: "w-16" },
+                        { align: "end", bar: "w-20" },
+                    ]}
+                    head={[
+                        copy.columns.merchant,
+                        copy.columns.category,
+                        copy.columns.account,
+                        copy.columns.date,
+                        copy.columns.amount,
+                    ]}
+                    kind="list"
                     title={copy.quietTitle}
                 />
             </CardFrame>
@@ -120,8 +133,22 @@ export function Transactions({ quiet, setup }: { quiet: boolean; setup: SetupSta
                             </Button>
                         </>
                     }
-                    icon={TransactionHistoryIcon}
-                    line={active ? setupCopy.entryLast : setupCopy.entryLine}
+                    body={active ? setupCopy.entryLast : setupCopy.entryLine}
+                    columns={[
+                        { bar: "w-32", lead: true },
+                        { bar: "w-24" },
+                        { bar: "w-20" },
+                        { bar: "w-16" },
+                        { align: "end", bar: "w-20" },
+                    ]}
+                    head={[
+                        copy.columns.merchant,
+                        copy.columns.category,
+                        copy.columns.account,
+                        copy.columns.date,
+                        copy.columns.amount,
+                    ]}
+                    kind="list"
                     title={setupCopy.entryTitle}
                 />
             </CardFrame>

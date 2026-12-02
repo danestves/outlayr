@@ -56,10 +56,12 @@ export function TransactionsBar({ count, onExport, period, setup, transfers }: T
                         <HugeiconsIcon icon={Mic01Icon} strokeWidth={2} />
                         <span className="max-md:hidden">{voice.button}</span>
                     </Button>
-                    <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
-                        <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
-                        {transfers ? page.newTransfer : add.entry}
-                    </Button>
+                    {setup ? null : (
+                        <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
+                            <HugeiconsIcon icon={Add01Icon} strokeWidth={2} />
+                            {transfers ? page.newTransfer : add.entry}
+                        </Button>
+                    )}
                 </div>
             </PageBar>
             <VoiceSheet onClose={() => setSpeaking(false)} open={speaking} />

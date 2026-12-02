@@ -1,6 +1,6 @@
 # Doop sync: the web app's design contract
 
-The Doop canvas "Outlayr" ([qglUCf5arb](https://doop.design/c/qglUCf5arb)) is the source of the web app's look. This page maps it onto `apps/app`: which canvas page owns which route, which token holds which value, which parts screens build from, and what still sits outside the contract.
+The Doop canvas "Outlayr (Web App) - V2" ([ileol1ZjRy](https://doop.design/c/ileol1ZjRy)) is the source of the web app's look. The older canvas "Outlayr" ([qglUCf5arb](https://doop.design/c/qglUCf5arb)) keeps the phase-1 frames and the v2 directions as an archive; pages not yet redesigned show them on V2 as `Before ·` image frames. This page maps it onto `apps/app`: which canvas page owns which route, which token holds which value, which parts screens build from, and what still sits outside the contract.
 
 ## Where things live
 
@@ -15,27 +15,24 @@ Routes are under `apps/app/src/routes/_account/`. `_app.*` routes render inside 
 
 | Canvas page                 | Page id      | Routes                                                                                                              |
 | --------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Web · Shell                 | `7KupwDA5td` | `_app.tsx` (sidebar, mobile bar, account menu in `components/dashboard/shell/`)                                     |
-| Web · Dashboard v2 directions | `5RuDErmTZS` | `_app.index.tsx` and the sidebar. Built from "Dashboard v2 · final" `FTP8VW6R-e` (dark) and `Pj6uEkSGUE` (light); directions A, B and C beside them are explorations. |
-| Web · Transactions          | `XO5q1eAfdH` | `_app.transactions.tsx`                                                                                             |
-| Web · Accounts              | `qisCCWc3p7` | `_app.accounts.index`, `_app.accounts.$accountId`, `_app.accounts.net-worth`, `_app.accounts.reorder`               |
-| Web · Insights              | `hlIrwxvsMW` | `_app.insights.tsx`, `.index`, `.breakdown`, `.cash-flow`, `.recap`, `.reports`, `.year`                            |
-| Web · Budgets               | `8mH9DgzlD6` | `_app.budgets.index`, `_app.budgets.$categoryId`, `_app.budgets.plan.index`, `_app.budgets.plan.$month`             |
-| Web · Goals                 | `JpZxYcBdVS` | `_app.goals.index`, `_app.goals.$goalId`                                                                            |
-| Web · Recurring             | `gWRKa_Mx2L` | `_app.recurring.tsx`                                                                                                |
-| Web · Debts                 | `2M1qilxpFv` | `_app.debts.index`, `_app.debts.$accountId`                                                                         |
-| Web · Installments          | `mKwTPMZqHD` | `_app.installments.index`, `_app.installments.$planId`                                                              |
-| Web · Import                | `O0WA88jgve` | `_app.import.tsx`, `.index`, `.file`, `.money-manager`                                                              |
-| Web · Rules                 | `NWLFtZUGXl` | `_app.rules.tsx`                                                                                                    |
-| Web · Settings              | `cAQm5WCbBG` | `_app.settings.tsx` and every `_app.settings.*` route, Categories and Connections included                          |
-| Web · Auth                  | `OKW6CGtdAM` | `login.tsx` (Auth), `connect.tsx` (Connect), `_app.settings.invite` (Invite). Adopt and Gate have no route by name. |
-| Web · Onboarding            | `XMSTfgK1hY` | `_app.onboarding.tsx` (the shell's `bare` mode)                                                                     |
-| Web · Paywall and plan      | `3iIQtL_Hr7` | `_app.settings.plan` and `components/dashboard/paywall/`                                                            |
-| Light directions | No page id (not on any listed page) | Dashboard light options `cgpdU-FFVt` (Light A · Stone), `LlUImwwLuX` (Light B · Paper), `0uc2btKt7Q` (Light C · White cards). None is marked final. The light user menu `KohDfR9VkA` is on Web · Shell. |
-| Home and empty state directions | `eQNbgbXMLU`, `R85gNQJcgO` | Explorations, no route                                                                                |
-| Archive                     | `vZwe78FPJq` | No route                                                                                                            |
+| Shell | `b7W9QlbFea` | `_app.tsx` (sidebar, mobile bar, account menu in `components/dashboard/shell/`)                                     |
+| Dashboard | `GhTomPZV5P` | `_app.index.tsx` and the sidebar |
+| Transactions | `yZcfUUF58a` | `_app.transactions.tsx`                                                                                             |
+| Accounts | `mNNNm2r0vn` | `_app.accounts.index`, `_app.accounts.$accountId`, `_app.accounts.net-worth`, `_app.accounts.reorder`               |
+| Insights | `uyL6oTsMWA` | `_app.insights.tsx`, `.index`, `.breakdown`, `.cash-flow`, `.recap`, `.reports`, `.year`                            |
+| Budgets | `R54IQH3OWw` | `_app.budgets.index`, `_app.budgets.$categoryId`, `_app.budgets.plan.index`, `_app.budgets.plan.$month`             |
+| Goals | `LoYWL95jBr` | `_app.goals.index`, `_app.goals.$goalId`                                                                            |
+| Recurring | `tMZb6YT1f0` | `_app.recurring.tsx`                                                                                                |
+| Debts | `CMZqIu9FV2` | `_app.debts.index`, `_app.debts.$accountId`                                                                         |
+| Installments | `hHKsOlNO5x` | `_app.installments.index`, `_app.installments.$planId`                                                              |
+| Import | `trltDDU7Tm` | `_app.import.tsx`, `.index`, `.file`, `.money-manager`                                                              |
+| Rules | `AyFJzoX_N0` | `_app.rules.tsx`                                                                                                    |
+| Settings | `n3dq2K8mn8` | `_app.settings.tsx` and every `_app.settings.*` route, Categories and Connections included                          |
+| Auth | `XkaxBOn0Av` | `login.tsx` (Auth), `connect.tsx` (Connect), `_app.settings.invite` (Invite). Adopt and Gate have no route by name. |
+| Onboarding | `K36hRh70hB` | `_app.onboarding.tsx` (the shell's `bare` mode)                                                                     |
+| Paywall | `V2UytiCg-m` | `_app.settings.plan` and `components/dashboard/paywall/`                                                            |
 
-`__root.tsx`, `_account.tsx`, `health.ts`, `api/auth/$.ts` and `photos/$.ts` have no canvas page.
+The canvas also has Foundations (tokens, component previews), Components, Errors & states (`RMOv_XRyj_`) and Shared · New (`oioaxCgWvg`, shared parts being explored). `__root.tsx`, `_account.tsx`, `health.ts`, `api/auth/$.ts` and `photos/$.ts` have no canvas page.
 
 ## Colour tokens
 

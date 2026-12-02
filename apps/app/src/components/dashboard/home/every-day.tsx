@@ -1,4 +1,3 @@
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { wallNoon } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { DayGrid } from "panelui-web/day-grid";
@@ -278,7 +277,7 @@ export function EveryDayPanel({ quiet, setup }: { quiet: boolean; setup: SetupSt
         return (
             <section className="flex min-w-0 flex-col">
                 <PanelHead title={copy.title} />
-                <Empty icon={Calendar03Icon} line={setupCopy.fillsIn} title={setupCopy.daysTitle} />
+                <Empty body={setupCopy.fillsIn} kind="panel" title={setupCopy.daysTitle} />
             </section>
         );
     }

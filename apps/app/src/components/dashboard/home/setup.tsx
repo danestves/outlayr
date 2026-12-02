@@ -2,7 +2,7 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "panelui-web/button";
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -81,48 +81,4 @@ export function SetupHero({ setup }: { setup: SetupState }) {
 export function PhoneButton(button: ComponentProps<typeof Button>) {
     const { phoneHint } = useIntlayer("dashboard-home").setup;
     return <Button aria-disabled title={phoneHint.value} {...button} />;
-}
-
-const GHOST: CSSProperties = { fill: "none", stroke: "var(--color-app-ghost)" };
-
-const QUIET_COLUMNS = [
-    [15, 50],
-    [265, 47],
-    [410, 43],
-    [540, 45],
-    [711, 40],
-] as const;
-const QUIET_ROWS = [52, 103] as const;
-
-export function QuietTable() {
-    return (
-        <svg
-            aria-hidden
-            className="absolute inset-x-0 top-0 -z-10 h-auto w-full"
-            style={{ maskImage: "linear-gradient(black 59px, transparent 150px)" }}
-            viewBox="0 0 766 299"
-        >
-            {QUIET_COLUMNS.map(([x, head]) => (
-                <rect height={9} key={x} rx={4.5} style={GHOST} width={head} x={x} y={15.5} />
-            ))}
-            <path d="M0 40H766" style={{ ...GHOST, stroke: "var(--color-app-strong)" }} />
-            {QUIET_ROWS.map((top, row) => (
-                <g key={top}>
-                    <rect height={26} rx={8} style={GHOST} width={26} x={15} y={top} />
-                    <rect height={9} rx={4.5} style={GHOST} width={[62, 78][row]} x={53} y={top + 8.5} />
-                    <rect height={9} rx={4.5} style={GHOST} width={[75, 91][row]} x={265} y={top + 8.5} />
-                    <rect height={9} rx={4.5} style={GHOST} width={[70, 54][row]} x={410} y={top + 8.5} />
-                    <rect height={9} rx={4.5} style={GHOST} width={[41, 31][row]} x={540} y={top + 8.5} />
-                    <rect
-                        height={9}
-                        rx={4.5}
-                        style={GHOST}
-                        width={[68, 46][row]}
-                        x={751 - ([68, 46][row] ?? 0)}
-                        y={top + 8.5}
-                    />
-                </g>
-            ))}
-        </svg>
-    );
 }

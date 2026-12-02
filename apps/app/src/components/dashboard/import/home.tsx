@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Tabs } from "panelui-web/tabs";
@@ -255,8 +254,8 @@ export function ImportHome({
                     <Card className="flex-1" head={tabs}>
                         <Empty
                             action={<NewImportButton onClick={() => onTab("new")} />}
-                            icon={Upload04Icon}
-                            line={history.noImportsHint}
+                            body={history.noImportsHint}
+                            kind="dock"
                             title={history.noImports}
                         />
                     </Card>

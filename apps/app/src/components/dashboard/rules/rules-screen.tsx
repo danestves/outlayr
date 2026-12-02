@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon";
-import MagicWand01Icon from "@hugeicons/core-free-icons/MagicWand01Icon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
@@ -276,8 +275,28 @@ export function RulesScreen({ data, search, setSearch, writes }: ScreenProps) {
                                             </Button>
                                         </>
                                     }
-                                    icon={MagicWand01Icon}
-                                    line={copy.empty.line}
+                                    body={copy.empty.line}
+                                    columns={[
+                                        { bar: "w-10" },
+                                        { bar: "w-32" },
+                                        { bar: "w-40" },
+                                        { bar: "w-24" },
+                                        { align: "end", bar: "w-16" },
+                                        { bar: "w-20" },
+                                        { bar: "w-10" },
+                                        { bar: "w-6" },
+                                    ]}
+                                    head={[
+                                        copy.columns.order,
+                                        copy.columns.rule,
+                                        copy.columns.when,
+                                        copy.columns.outcome,
+                                        copy.columns.matches,
+                                        copy.columns.lastMatch,
+                                        copy.columns.on,
+                                        "",
+                                    ]}
+                                    kind="list"
                                     title={copy.empty.title}
                                 />
                             ) : null}

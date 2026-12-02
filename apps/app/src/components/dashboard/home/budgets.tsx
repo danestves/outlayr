@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
-import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
@@ -98,8 +97,8 @@ function NoBudgets({ setup }: { setup: SetupState | null }) {
                         {setupCopy.addBudget}
                     </Button>
                 }
-                icon={PieChartIcon}
-                line={line}
+                body={line}
+                kind="panel"
                 title={copy.budgetsEmptyTitle}
             />
         </CardFrame>

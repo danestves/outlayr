@@ -1,5 +1,4 @@
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import Note01Icon from "@hugeicons/core-free-icons/Note01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
@@ -208,7 +207,7 @@ function Preview({ draft, file, format }: { draft: Draft; file: CsvFile; format:
                         </Table.Body>
                     </Table>
                 ) : (
-                    <Empty icon={Note01Icon} line={match.noPreviewHint} title={match.noPreview} />
+                    <Empty body={match.noPreviewHint} kind="panel" title={match.noPreview} />
                 )}
             </Frame.Panel>
         </>

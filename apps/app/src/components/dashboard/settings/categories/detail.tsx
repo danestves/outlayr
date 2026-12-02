@@ -1,6 +1,5 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import Invoice01Icon from "@hugeicons/core-free-icons/Invoice01Icon";
 import PencilEdit02Icon from "@hugeicons/core-free-icons/PencilEdit02Icon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -262,7 +261,17 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                     title={copy.entries}
                 >
                     {shown.length === 0 ? (
-                        <Empty icon={Invoice01Icon} title={copy.noEntries} />
+                        <Empty
+                            columns={[
+                                { bar: "w-40", lead: true },
+                                { bar: "w-24" },
+                                { bar: "w-20" },
+                                { align: "end", bar: "w-20" },
+                            ]}
+                            head={[copy.merchant, copy.account, copy.date, copy.amount]}
+                            kind="list"
+                            title={copy.noEntries}
+                        />
                     ) : (
                         <Table framed aria-label={copy.entries.value} maxHeight="none">
                             <Table.Header className="in-data-[sticky]:bg-card">
