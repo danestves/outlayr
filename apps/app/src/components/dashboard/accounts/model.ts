@@ -505,6 +505,22 @@ export function statementOf(
     );
 }
 
+export interface CardPayAmounts {
+    full: number;
+    /** What the last statement asks for; null when the card has none yet. */
+    statement: number | null;
+}
+
+export function cardPayAmounts(
+    ledger: Ledger,
+    row: Pick<AccountRow, "balance" | "currency" | "id" | "openedDay" | "paymentDay" | "statementDay">
+): CardPayAmounts {
+    return {
+        full: roundMoney(Math.max(0, -row.balance), decimalsFor(row.currency)),
+        statement: statementOf(ledger, row)?.due ?? null,
+    };
+}
+
 export interface PeriodFlows {
     cameIn: number;
     entriesIn: number;
