@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` ADD `uncleared` integer DEFAULT false NOT NULL;

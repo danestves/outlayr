@@ -1,5 +1,6 @@
 import Attachment01SolidIcon from "@hugeicons-pro/core-solid-rounded/Attachment01Icon";
 import Calendar03SolidIcon from "@hugeicons-pro/core-solid-rounded/Calendar03Icon";
+import CircleSolidIcon from "@hugeicons-pro/core-solid-rounded/CircleIcon";
 import DivideSignCircleSolidIcon from "@hugeicons-pro/core-solid-rounded/DivideSignCircleIcon";
 import NoteEditSolidIcon from "@hugeicons-pro/core-solid-rounded/NoteEditIcon";
 import PercentCircleSolidIcon from "@hugeicons-pro/core-solid-rounded/PercentCircleIcon";
@@ -8,6 +9,7 @@ import SparklesSolidIcon from "@hugeicons-pro/core-solid-rounded/SparklesIcon";
 import Tag01SolidIcon from "@hugeicons-pro/core-solid-rounded/Tag01Icon";
 import Attachment01Icon from "@hugeicons-pro/core-stroke-rounded/Attachment01Icon";
 import Calendar03Icon from "@hugeicons-pro/core-stroke-rounded/Calendar03Icon";
+import CircleIcon from "@hugeicons-pro/core-stroke-rounded/CircleIcon";
 import DivideSignCircleIcon from "@hugeicons-pro/core-stroke-rounded/DivideSignCircleIcon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-rounded/NoteEditIcon";
 import PercentCircleIcon from "@hugeicons-pro/core-stroke-rounded/PercentCircleIcon";
@@ -30,6 +32,7 @@ export const FACT_GLYPHS = {
     repeat: { set: RepeatSolidIcon, unset: RepeatIcon },
     split: { set: DivideSignCircleSolidIcon, unset: DivideSignCircleIcon },
     tags: { set: Tag01SolidIcon, unset: Tag01Icon },
+    uncleared: { set: CircleSolidIcon, unset: CircleIcon },
 } as const satisfies Record<string, { set: IconSvgElement; unset: IconSvgElement }>;
 
 export type SentenceFactKey = keyof typeof FACT_GLYPHS;

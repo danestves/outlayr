@@ -53,6 +53,7 @@ function typed(overrides: Partial<TransactionFormValues> = {}): TransactionFormV
         recurringType: RECURRING_TYPE.monthly,
         tagIds: [],
         txCurrency: null,
+        uncleared: false,
         ...overrides,
     };
 }

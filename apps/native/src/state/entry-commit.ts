@@ -67,6 +67,7 @@ export interface EntryDraft {
     paidVia?: PaidVia | null;
     receipt?: string | null;
     schedule: EntrySchedule | null;
+    uncleared?: boolean;
 }
 
 type ExtrasWrite = ReturnType<typeof writeExtras>;
@@ -121,6 +122,7 @@ function entryInput(db: Database, draft: EntryDraft, categoryId: string | null):
         recurringEndDate: schedule?.endDate ?? null,
         recurringType: schedule?.type ?? RECURRING_TYPE.none,
         reminderLeadDays: schedule?.leadDays ?? null,
+        uncleared: draft.uncleared ?? false,
     };
     // Absent, not undefined: an untouched rate keeps what is stored, and `keptCanonical` reads the pair as a unit.
     if (draft.exchangeRate !== undefined) {

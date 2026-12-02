@@ -72,6 +72,7 @@ export interface TransferLogRow {
     recurringType: number;
     sign?: "+" | "-";
     transferId: string;
+    uncleared: false;
     unreviewed: false;
     unsent: boolean;
 }
@@ -144,6 +145,7 @@ export function toTransferLogRow(
         recurringEndDate: null,
         recurringType: 0,
         transferId: transfer.id,
+        uncleared: false,
         unreviewed: false,
         unsent: transfer.unsent ?? false,
     };

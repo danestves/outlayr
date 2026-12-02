@@ -71,6 +71,7 @@ export const LOG_COLUMNS = {
     recurringEndDate: transactions.recurringEndDate,
     recurringType: transactions.recurringType,
     transferId: transactions.transferId,
+    uncleared: transactions.uncleared,
     unreviewed: transactions.unreviewed,
     unsent: unsentInOutbox("transactions", transactions.id),
 } as const;
@@ -374,6 +375,36 @@ export const transactionsRepo = {
         );
     }),
 
+    /** Touches only the flag: the amount, date and review state stay as the bank and the user left them. */
+    setUncleared: Effect.fn("Transactions.setUncleared")(function* setUncleared(
+        db: Database,
+        id: string,
+        uncleared: boolean
+    ) {
+        return yield* transaction(
+            db,
+            Effect.gen(function* write() {
+                const previous = yield* read("update", () => getTransactionById(db, id));
+                if (previous == null || previous.deletedAt != null || previous.uncleared === uncleared) {
+                    return false;
+                }
+                // One tick, as in markReviewed, so an unpulled bank correction keeps its amount. Never zero: a push
+                // in flight clears only the outbox entry it read, so an undo at the same stamp would lose the tie.
+                const updatedAt = DateTime.toDate(DateTime.makeUnsafe(previous.updatedAt.getTime() + 1));
+                yield* refreshLogoCandidate(db, id, updatedAt.getTime());
+                const written = yield* query("update", () =>
+                    db
+                        .update(transactions)
+                        .set({ uncleared, updatedAt })
+                        .where(and(eq(transactions.id, id), eq(transactions.updatedAt, previous.updatedAt)))
+                        .returning({ id: transactions.id })
+                );
+                return written.length > 0;
+            }),
+            failedAt("update")
+        );
+    }),
+
     /**
      * Re-anchors the schedule on a successor first, since the newest occurrence holds it. The tombstone retires to
      * `none`, which is how deleting the pending charge stops a subscription.
@@ -532,7 +563,7 @@ export const transactionsRepo = {
     ) {
         const previous = yield* read("update", () => getTransactionById(db, id));
         const row = yield* toRow(db, id, input);
-        const { id: _omit, ...rest } = row;
+        const { id: _omit, uncleared: _uncleared, ...rest } = row;
         const kept = keptCanonical(row, previous, input);
         const accountId = keptAccount(previous, input);
         const fee = input.fee == null ? null : yield* cardFeeValues(db, id, { ...row, ...kept, accountId }, input.fee);
@@ -575,6 +606,9 @@ export const transactionsRepo = {
                             deletedAt: previous?.deletedAt ?? null,
                             ...(removesPhoto(previous, row) && { imageKey: null }),
                             reminderLeadDays: keptLead(row, previous, input),
+                            // Absent from older callers (CSV, intents): leave the column alone, so a clear that
+                            // landed while `toRow` awaited is not overwritten by the stale read.
+                            ...(input.uncleared !== undefined && { uncleared: input.uncleared }),
                             unreviewed: false,
                         })
                         .where(eq(transactions.id, id))

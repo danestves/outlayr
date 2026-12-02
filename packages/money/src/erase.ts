@@ -39,6 +39,7 @@ export const ERASED_TRANSACTION = {
     recurringType: RECURRING_TYPE.none,
     reminderLeadDays: null,
     transferId: null,
+    uncleared: false,
     unreviewed: false,
 } as const;
 

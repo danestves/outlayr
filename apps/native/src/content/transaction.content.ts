@@ -1872,6 +1872,20 @@ const transaction = {
             pt: "Assinatura adicionada",
             "pt-PT": "Subscrição adicionada",
         }),
+        "transaction.uncleared.label": t({
+            en: "Uncleared",
+            de: "Nicht gebucht",
+            es: "Sin compensar",
+            fr: "Non rapproché",
+            pt: "Não compensado",
+        }),
+        "transaction.uncleared.markCleared": t({
+            en: "Mark cleared",
+            de: "Als gebucht markieren",
+            es: "Marcar como compensado",
+            fr: "Marquer comme rapproché",
+            pt: "Marcar como compensado",
+        }),
         // Bare nouns, unlike `transaction.interval.*`: the sentence styles the count on its own.
         "transaction.unit.day": t({ en: "day", de: "Tag", es: "día", fr: "jour", pt: "dia" }),
         "transaction.unit.days": t({ en: "days", de: "Tage", es: "días", fr: "jours", pt: "dias" }),

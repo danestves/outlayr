@@ -1,4 +1,5 @@
 import Alert02Icon from "@hugeicons-pro/core-solid-rounded/Alert02Icon";
+import CheckmarkCircle02Icon from "@hugeicons-pro/core-solid-rounded/CheckmarkCircle02Icon";
 import Delete02Icon from "@hugeicons-pro/core-solid-rounded/Delete02Icon";
 import GiftIcon from "@hugeicons-pro/core-solid-rounded/GiftIcon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
@@ -24,6 +25,7 @@ const TINT_ALPHA = 0.1;
 const WASH_ALPHA = 0.14;
 
 const SIGNALS = {
+    cleared: { color: null, glyph: CheckmarkCircle02Icon },
     failure: { color: "danger", glyph: Alert02Icon },
     gift: { color: "income", glyph: GiftIcon },
     removed: { color: null, glyph: Delete02Icon },

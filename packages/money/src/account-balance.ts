@@ -89,3 +89,21 @@ export function accountRowValues(
         return row.income ? value : -value;
     });
 }
+
+/**
+ * The balance a bank would report: {@link accountBalance}'s total minus each uncleared row's share from
+ * {@link accountRowValues}, so it moves exactly with the ledger balance. Unpriced rows were never counted.
+ */
+export function clearedBalance(
+    total: number,
+    rows: readonly { uncleared: boolean }[],
+    values: readonly (number | null)[]
+): number {
+    let cleared = total;
+    for (const [index, row] of rows.entries()) {
+        if (row.uncleared) {
+            cleared -= values[index] ?? 0;
+        }
+    }
+    return cleared;
+}

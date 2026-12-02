@@ -274,6 +274,7 @@ const logEntry = FunctionImpl.make(
                 recurringType: row.recurringType,
                 seq: counter.nextSeq,
                 transferId: null,
+                uncleared: false,
                 unreviewed: false,
                 updatedAt: now,
                 userId,

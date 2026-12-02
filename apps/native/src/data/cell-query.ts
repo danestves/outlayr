@@ -119,6 +119,7 @@ export function settledAccountRowQuery(
             date: transactions.date,
             id: transactions.id,
             income: transactions.income,
+            uncleared: transactions.uncleared,
         })
         .from(transactions)
         .where(

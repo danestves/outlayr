@@ -62,6 +62,12 @@ export const features = {
         says: ["the first bank sync", "bank linked during onboarding", "charges arriving after linking"],
         steps: [{ see: "Chase linked" }, { see: "Arriving" }, { see: "Open my ledger" }],
     },
+    "entry-uncleared": {
+        link: "/transactions/create",
+        proves: "An entry can be marked Uncleared from the form, and the chip then offers Mark cleared to undo it.",
+        says: ["uncleared entry", "mark an entry as pending", "a check that hasn't cleared yet"],
+        steps: [{ press: 'label="Add Uncleared"' }, { see: "Mark cleared" }],
+    },
     "add-expense": {
         link: "/transactions/create",
         proves: "An amount can be entered, filed under Groceries, saved, and the new entry appears in the log.",

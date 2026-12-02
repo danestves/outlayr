@@ -173,6 +173,8 @@ export const transactions = sqliteTable(
         transferId: text("transferId").references(() => transfers.id, {
             onDelete: "cascade",
         }),
+        /** A written check the bank has not posted yet: counts in the balance, not in the cleared one. */
+        uncleared: integer("uncleared", { mode: "boolean" }).notNull().default(false),
         unreviewed: integer("unreviewed", { mode: "boolean" }).notNull().default(false),
         updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).notNull(),
     },
