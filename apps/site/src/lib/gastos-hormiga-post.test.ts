@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vite-plus/test";
 
 const POSTS = join(import.meta.dirname, "../../content/posts");
-const ANSWER = /^ {6}answer: "(.*)"$/gm;
+const ANSWER = /^ {6}answer: (["'])(.*)\1$/gm;
 const WORD = /\s+/u;
 
 const LOCALES = ["de", "en", "es", "fr", "pt"] as const;
@@ -27,7 +27,7 @@ it("keeps the gastos hormiga post's keyword and short FAQ answers", () => {
         const title = /^title: (.+)$/m.exec(markdown)?.[1] ?? "";
         const body = markdown.replace(/^---[\s\S]*?---\n/u, "");
         const opening = words(body).slice(0, 100).join(" ").toLocaleLowerCase(locale);
-        const answers = [...markdown.matchAll(ANSWER)].map((match) => match[1] ?? "");
+        const answers = [...markdown.matchAll(ANSWER)].map((match) => match[2] ?? "");
 
         expect(title.toLocaleLowerCase(locale)).toContain(KEYWORD[locale]);
         expect(opening).toContain(KEYWORD[locale]);
