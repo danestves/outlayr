@@ -184,7 +184,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
 
     if (step === "create") {
         return (
-            <AuthSplit footer={<Agreement />}>
+            <AuthSplit footer={<Agreement />} step={step}>
                 <AuthHead title={copy.createTitle} />
                 {band}
                 <form className="flex flex-col gap-4" onSubmit={create}>
@@ -224,7 +224,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     if (step === "verify") {
         const locked = error === "attempts";
         return (
-            <AuthSplit>
+            <AuthSplit step={step}>
                 <AuthHead body={copy.codeSent({ email })} title={copy.verifyTitle} />
                 <CodeField
                     disabled={locked}
@@ -275,7 +275,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
 
     if (step === "reset") {
         return (
-            <AuthSplit>
+            <AuthSplit step={step}>
                 <AuthHead body={copy.resetBody({ email })} title={copy.resetTitle} />
                 <form onSubmit={reset}>
                     <CodeField error={fieldFailure("code")} onChange={setCode} value={code} />
@@ -309,7 +309,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     }
 
     return (
-        <AuthSplit footer={<Agreement />}>
+        <AuthSplit footer={<Agreement />} step={step}>
             <AuthHead title={copy.title} />
             {band}
             <div className="flex flex-col gap-2.5">

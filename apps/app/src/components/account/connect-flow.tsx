@@ -15,12 +15,14 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { ArtCard, BrandPage, Centered, SessionEmail } from "@/components/brand-page";
+import { ArtCard, SessionEmail } from "@/components/brand-page";
 import { SettingsCard } from "@/components/dashboard/settings/parts";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/auth-client";
 import { authorize, findAuthRequest, getAuthRequest, redirectHost } from "@/lib/consent";
 import type { AuthRequest } from "@/lib/consent";
+
+import { AuthSplit } from "./auth";
 
 const SCOPE_ICONS = new Map([
     ["ledger:read", ViewIcon],
@@ -46,9 +48,9 @@ function failure(cause: unknown, fallback: string): string {
 
 export function ConnectFlow({ requestId }: { requestId: string | undefined }) {
     return (
-        <BrandPage actions={<SessionEmail />}>
-            <Centered>{requestId === undefined ? <FindRequest /> : <Consent requestId={requestId} />}</Centered>
-        </BrandPage>
+        <AuthSplit actions={<SessionEmail />} wide>
+            {requestId === undefined ? <FindRequest /> : <Consent requestId={requestId} />}
+        </AuthSplit>
     );
 }
 

@@ -37,6 +37,18 @@ export default {
             ko: "Google로 계속",
         }),
         or: t({ en: "or", de: "oder", es: "o", fr: "ou", pt: "ou", it: "oppure", nl: "of", ja: "または", ko: "또는" }),
+        previewLeft: t({
+            en: "left this month",
+            de: "übrig diesen Monat",
+            es: "disponible este mes",
+            fr: "restant ce mois-ci",
+            pt: "disponível este mês",
+            "pt-PT": "disponível este mês",
+            it: "rimasti questo mese",
+            nl: "over deze maand",
+            ja: "今月の残り",
+            ko: "이번 달 남은 금액",
+        }),
         email: t({
             en: "Email",
             de: "E-Mail",

@@ -10,7 +10,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { BrandPage, SessionEmail } from "@/components/brand-page";
+import { AuthSplit } from "@/components/account/auth";
+import { SessionEmail } from "@/components/brand-page";
 import { PERSONAL_LOOK, ProfileTile } from "@/components/dashboard/profile/tile";
 import { signOut } from "@/components/dashboard/shell/account-menu";
 import { convexClient } from "@/lib/convex";
@@ -146,39 +147,37 @@ function JoinSheet({ code, invite }: { code: string; invite: NonNullable<Profile
     };
 
     return (
-        <BrandPage actions={<TopActions />}>
-            <main className="flex flex-1 justify-center px-6 pt-16 pb-24 max-sm:px-4">
-                <div className="flex w-full max-w-120 flex-col">
-                    <div className="flex items-center gap-3">
-                        <Avatar name={inviter} size="sm" />
-                        <p className="text-muted-foreground">{copy.join.invited({ name: inviter })}</p>
-                    </div>
-                    <div className="mt-6 flex items-center gap-4">
-                        <ProfileTile look={look} size="xl" />
-                        <h1 className="text-app-title min-w-0 font-semibold">{name}</h1>
-                    </div>
-                    <div className="mt-6">
-                        <Perk icon={<HugeiconsIcon icon={PencilEdit02Icon} size={20} strokeWidth={1.8} />}>
-                            {copy.join.add}
-                        </Perk>
-                        <Perk icon={<HugeiconsIcon icon={UserSearch01Icon} size={20} strokeWidth={1.8} />}>
-                            {copy.join.see}
-                        </Perk>
-                        <Perk icon={<HugeiconsIcon icon={DoorOpenIcon} size={20} strokeWidth={1.8} />}>
-                            {copy.join.leave}
-                        </Perk>
-                    </div>
-                    <div className="mt-5 flex gap-2.5">
-                        <Button className="flex-1" onClick={() => window.location.assign("/")} variant="outline">
-                            {copy.join.notNow}
-                        </Button>
-                        <Button className="flex-1" disabled={busy} onClick={() => join().catch(() => undefined)}>
-                            {busy ? copy.join.joining : copy.join.action}
-                        </Button>
-                    </div>
+        <AuthSplit actions={<TopActions />} wide>
+            <div className="flex flex-col">
+                <div className="flex items-center gap-3">
+                    <Avatar name={inviter} size="sm" />
+                    <p className="text-muted-foreground">{copy.join.invited({ name: inviter })}</p>
                 </div>
-            </main>
-        </BrandPage>
+                <div className="mt-6 flex items-center gap-4">
+                    <ProfileTile look={look} size="xl" />
+                    <h1 className="text-app-title min-w-0 font-semibold">{name}</h1>
+                </div>
+                <div className="mt-6">
+                    <Perk icon={<HugeiconsIcon icon={PencilEdit02Icon} size={20} strokeWidth={1.8} />}>
+                        {copy.join.add}
+                    </Perk>
+                    <Perk icon={<HugeiconsIcon icon={UserSearch01Icon} size={20} strokeWidth={1.8} />}>
+                        {copy.join.see}
+                    </Perk>
+                    <Perk icon={<HugeiconsIcon icon={DoorOpenIcon} size={20} strokeWidth={1.8} />}>
+                        {copy.join.leave}
+                    </Perk>
+                </div>
+                <div className="mt-5 flex gap-2.5">
+                    <Button className="flex-1" onClick={() => window.location.assign("/")} variant="outline">
+                        {copy.join.notNow}
+                    </Button>
+                    <Button className="flex-1" disabled={busy} onClick={() => join().catch(() => undefined)}>
+                        {busy ? copy.join.joining : copy.join.action}
+                    </Button>
+                </div>
+            </div>
+        </AuthSplit>
     );
 }
 
@@ -188,25 +187,23 @@ function MemberSheet({ invite }: { invite: NonNullable<ProfileInvite> }) {
     const name = invite.look?.name ?? "";
     const { profileId } = invite;
     return (
-        <BrandPage actions={<TopActions />}>
-            <main className="flex flex-1 justify-center px-6 pt-16 pb-24 max-sm:px-4">
-                <div className="flex w-full max-w-110 flex-col items-start">
-                    <ProfileTile look={look} size="xl" />
-                    <p className="text-muted-foreground text-app-body pt-5">{copy.join.alreadyMember({ name })}</p>
-                    <Button
-                        className="mt-6"
-                        disabled={profileId === null}
-                        onClick={() => {
-                            if (profileId !== null) {
-                                switchToProfile(profileId, "/").catch(() => undefined);
-                            }
-                        }}
-                    >
-                        {copy.join.openProfile}
-                    </Button>
-                </div>
-            </main>
-        </BrandPage>
+        <AuthSplit actions={<TopActions />} wide>
+            <div className="flex flex-col items-start">
+                <ProfileTile look={look} size="xl" />
+                <p className="text-muted-foreground text-app-body pt-5">{copy.join.alreadyMember({ name })}</p>
+                <Button
+                    className="mt-6"
+                    disabled={profileId === null}
+                    onClick={() => {
+                        if (profileId !== null) {
+                            switchToProfile(profileId, "/").catch(() => undefined);
+                        }
+                    }}
+                >
+                    {copy.join.openProfile}
+                </Button>
+            </div>
+        </AuthSplit>
     );
 }
 
@@ -264,20 +261,18 @@ function JoinError({
     const copy = useIntlayer("profile-sharing");
     const text = errorCopy(copy, kind, name, ownerName);
     return (
-        <BrandPage actions={<TopActions />}>
-            <main className="flex flex-1 justify-center px-6 pt-16 pb-24 max-sm:px-4">
-                <div className="flex w-full max-w-110 flex-col items-start">
-                    <span className="opacity-55">
-                        <ProfileTile look={look ?? PERSONAL_LOOK} size="xl" />
-                    </span>
-                    <h1 className="text-app-title pt-5 font-semibold">{text.title}</h1>
-                    <p className="text-muted-foreground text-app-body pt-2">{text.body}</p>
-                    <Button className="mt-6" onClick={() => window.location.assign("/")} variant="outline">
-                        {copy.error.close}
-                    </Button>
-                </div>
-            </main>
-        </BrandPage>
+        <AuthSplit actions={<TopActions />} wide>
+            <div className="flex flex-col items-start">
+                <span className="opacity-55">
+                    <ProfileTile look={look ?? PERSONAL_LOOK} size="xl" />
+                </span>
+                <h1 className="text-app-title pt-5 font-semibold">{text.title}</h1>
+                <p className="text-muted-foreground text-app-body pt-2">{text.body}</p>
+                <Button className="mt-6" onClick={() => window.location.assign("/")} variant="outline">
+                    {copy.error.close}
+                </Button>
+            </div>
+        </AuthSplit>
     );
 }
 

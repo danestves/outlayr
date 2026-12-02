@@ -7,19 +7,44 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { DashboardShot } from "@/components/dashboard-shot";
 import { Brand } from "@/components/logo-mark";
 import { IconButton } from "@/components/ui/icon-button";
 
-export function AuthSplit({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+import { LedgerPreview } from "./ledger-preview";
+
+export function AuthSplit({
+    actions,
+    children,
+    footer,
+    step,
+    wide = false,
+}: {
+    actions?: ReactNode;
+    children: ReactNode;
+    footer?: ReactNode;
+    step?: string;
+    wide?: boolean;
+}) {
     return (
         <div className="app-shell bg-background text-foreground grid min-h-dvh lg:grid-cols-[600px_minmax(0,1fr)]">
             <div className="flex flex-col px-10 max-sm:px-4">
-                <Brand className="h-16 shrink-0" />
-                <main className="m-auto w-full max-w-90 py-8">{children}</main>
+                <header className="flex h-16 shrink-0 items-center gap-3">
+                    <Brand className="mr-auto" />
+                    {actions}
+                </header>
+                <main className={`m-auto w-full py-8 ${wide ? "max-w-110" : "max-w-90"}`}>
+                    <div data-motion="dissolve" key={step}>
+                        {children}
+                    </div>
+                </main>
                 <div className="flex min-h-16 shrink-0 items-center py-4">{footer}</div>
             </div>
-            <DashboardShot alt="" />
+            <aside
+                aria-hidden="true"
+                className="bg-card border-border flex items-center justify-center overflow-hidden border-l px-14 max-lg:hidden"
+            >
+                <LedgerPreview />
+            </aside>
         </div>
     );
 }
