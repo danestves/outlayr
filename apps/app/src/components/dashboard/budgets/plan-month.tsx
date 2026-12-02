@@ -44,6 +44,8 @@ const SPENT_UNMEASURED = { height: 0, width: 686 };
 
 const PERCENT = 100;
 const HALF = 0.5;
+// The month plan shows cents, so anything from a cent up is still visible as left or over.
+const CENT = 0.005;
 const MUTED = "var(--color-muted-foreground)";
 const STRONG = "var(--color-app-strong)";
 const FIGURE = "dash-figure text-app-label!";
@@ -173,6 +175,20 @@ function MonthKpis({ view }: { view: MonthView }) {
     } else if (month.status !== "ahead") {
         spentNote = null;
     }
+    let plannedNote: ReactNode = quiet(kpi.setAsideAmount({ amount: money(month.setAside) }));
+    if (month.status !== "closed" && month.in > 0) {
+        if (month.toAssign >= CENT) {
+            plannedNote = quiet(kpi.toAssign({ amount: money(month.toAssign) }));
+        } else if (month.toAssign <= -CENT) {
+            plannedNote = (
+                <span className="text-app-spend text-app-label min-w-0 truncate">
+                    {kpi.assignedPast({ amount: money(-month.toAssign) })}
+                </span>
+            );
+        } else {
+            plannedNote = quiet(kpi.allAssigned);
+        }
+    }
     return (
         <KpiBand>
             <KpiCell
@@ -196,7 +212,7 @@ function MonthKpis({ view }: { view: MonthView }) {
                 {quiet(inNote)}
             </KpiCell>
             <KpiCell color={MUTED} label={kpi.planned} value={money(month.outPlanned + month.setAside)}>
-                {quiet(kpi.setAsideAmount({ amount: money(month.setAside) }))}
+                {plannedNote}
             </KpiCell>
             <KpiCell color={MUTED} label={kpi.spent} value={money(month.status === "ahead" ? 0 : month.outActual)}>
                 {spentNote}

@@ -117,6 +117,38 @@ describe("projectYear", () => {
     });
 });
 
+describe("left to assign", () => {
+    const monthAt = (plans: YearPlanInput["plans"], index: number) => {
+        const found = projectYear({ ...input, plans }).months[index];
+        if (!found) {
+            throw new Error(`No month at ${index}`);
+        }
+        return found;
+    };
+
+    it("counts income, the budget and the goal but not typical or scheduled spending", () => {
+        const may = monthAt(new Map(), 4);
+        expect(may.toAssign).toBe(2400 - 420 - 300);
+        expect(may.left).toBe(2400 - 550 - 420 - 250 - 1000 - 300);
+    });
+
+    it("reaches zero once every unit of income has a job", () => {
+        const plans = new Map([
+            ["rent", new Map([[monthKey(2027, 4), 550]])],
+            ["groceries", new Map([[monthKey(2027, 4), 420]])],
+            ["dining", new Map([[monthKey(2027, 4), 250]])],
+            ["card", new Map([[monthKey(2027, 4), 880]])],
+        ]);
+        expect(monthAt(plans, 4).toAssign).toBe(0);
+    });
+
+    it("keeps a running month's budget at its stated amount when spending runs past it", () => {
+        const flows = [...input.flows, flow("groceries", 400, 2027, 2, 14)];
+        const march = projectYear({ ...input, flows }).months.find((month) => month.key === monthKey(2027, 2));
+        expect(march?.toAssign).toBe(2400 - 420 - 300);
+    });
+});
+
 describe("trimEffect", () => {
     it("fixes the months ahead but not a running month already spent past the new amount", () => {
         const before = projectYear(input);

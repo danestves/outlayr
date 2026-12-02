@@ -948,6 +948,30 @@ const dashboardBudgetsPlan = {
                 ja: "すべて入金済み",
                 ko: "모두 들어옴",
             }),
+            allAssigned: t({
+                en: "All income assigned",
+                de: "Alle Einnahmen zugewiesen",
+                es: "Todo el ingreso tiene destino",
+                fr: "Tous les revenus sont attribués",
+                pt: "Toda a receita tem destino",
+                it: "Tutte le entrate assegnate",
+                nl: "Alle inkomsten toegewezen",
+                ja: "収入をすべて割り当て済み",
+                ko: "수입을 모두 배정함",
+            }),
+            assignedPast: insert(
+                t({
+                    en: "{{amount}} assigned past income",
+                    de: "{{amount}} mehr zugewiesen als Einnahmen",
+                    es: "{{amount}} asignado de más",
+                    fr: "{{amount}} attribué au-delà des revenus",
+                    pt: "{{amount}} distribuído além da receita",
+                    it: "{{amount}} assegnati oltre le entrate",
+                    nl: "{{amount}} meer toegewezen dan inkomsten",
+                    ja: "収入より{{amount}}多く割り当て",
+                    ko: "수입보다 {{amount}} 더 배정",
+                })
+            ),
             count: insert(
                 t({
                     en: "{{count}} of {{total}}",
@@ -1288,6 +1312,19 @@ const dashboardBudgetsPlan = {
                 ja: "支出",
                 ko: "지출",
             }),
+            toAssign: insert(
+                t({
+                    en: "{{amount}} left to assign",
+                    de: "{{amount}} noch zuzuweisen",
+                    es: "{{amount}} por asignar",
+                    fr: "{{amount}} restant à attribuer",
+                    pt: "{{amount}} ainda sem destino",
+                    it: "{{amount}} ancora da assegnare",
+                    nl: "{{amount}} nog toe te wijzen",
+                    ja: "あと{{amount}}を割り当て",
+                    ko: "{{amount}} 배정 남음",
+                })
+            ),
             toCome: insert(
                 t({
                     en: "{{amount}} still to come",

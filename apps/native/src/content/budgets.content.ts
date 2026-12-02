@@ -700,12 +700,26 @@ const budgets = {
             fr: "Ajouter une catégorie",
             pt: "Adicionar categoria",
         }),
+        "budgets.plan.allAssigned": t({
+            en: "All income assigned",
+            de: "Alle Einnahmen zugewiesen",
+            es: "Todo el ingreso tiene destino",
+            fr: "Tous les revenus sont attribués",
+            pt: "Toda a receita tem destino",
+        }),
         "budgets.plan.arrived": t({
             en: "arrived {date}",
             de: "eingegangen am {date}",
             es: "llegó el {date}",
             fr: "reçu le {date}",
             pt: "recebido em {date}",
+        }),
+        "budgets.plan.assignedPast": t({
+            en: "{amount} assigned past income",
+            de: "{amount} mehr zugewiesen als Einnahmen",
+            es: "{amount} asignado de más",
+            fr: "{amount} attribué au-delà des revenus",
+            pt: "{amount} distribuído além da receita",
         }),
         "budgets.plan.closed": t({
             en: "closed",
@@ -1007,6 +1021,13 @@ const budgets = {
             es: "gastado",
             fr: "dépensé",
             pt: "gasto",
+        }),
+        "budgets.plan.toAssign": t({
+            en: "{amount} left to assign",
+            de: "{amount} noch zuzuweisen",
+            es: "{amount} por asignar",
+            fr: "{amount} restant à attribuer",
+            pt: "{amount} ainda sem destino",
         }),
         "budgets.plan.trim.commit": t({
             en: "Trim to {amount} through {month}",

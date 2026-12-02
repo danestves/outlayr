@@ -159,6 +159,17 @@ function MonthPlanView({
     } else {
         heroLabel = short ? t("budgets.plan.hero.aheadShort") : t("budgets.plan.hero.aheadLeft");
     }
+    let assignNote: string | null = null;
+    if (month.status !== "closed" && month.in > 0) {
+        if (month.toAssign > 0.5) {
+            assignNote = t("budgets.plan.toAssign", { amount: money(month.toAssign) });
+        } else if (month.toAssign < -0.5) {
+            assignNote = t("budgets.plan.assignedPast", { amount: money(-month.toAssign) });
+        } else {
+            assignNote = t("budgets.plan.allAssigned");
+        }
+    }
+    const assignTone = month.toAssign < -0.5 ? "text-over-budget" : "text-muted";
 
     const spending = input.flows
         .filter((flow) => !flow.income)
@@ -322,6 +333,9 @@ function MonthPlanView({
                         />
                     </View>
                     <Text className="text-footnote text-muted pt-0.5">{heroLabel}</Text>
+                    {assignNote === null ? null : (
+                        <Text className={`text-footnote pt-0.5 ${assignTone}`}>{assignNote}</Text>
+                    )}
 
                     {burndown && measured > 0 && month.in > 0 ? (
                         <View className="pt-4" style={{ marginHorizontal: -CHART_BLEED }}>
