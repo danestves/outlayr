@@ -132,6 +132,14 @@ function AccountDetailLoaded({ account, db }: { account: Account; db: Database }
                     >
                         <Stack.Toolbar.Icon {...toolbarIcon("more")} />
                     </Stack.Toolbar.Button>
+                    <Stack.Toolbar.Button
+                        accessibilityLabel={t("accounts.a11y.addEntry")}
+                        onPress={() =>
+                            router.push({ params: { accountId: account.id }, pathname: "/transactions/create" })
+                        }
+                    >
+                        <Stack.Toolbar.Icon {...toolbarIcon("add")} />
+                    </Stack.Toolbar.Button>
                 </Stack.Toolbar>
             }
         />

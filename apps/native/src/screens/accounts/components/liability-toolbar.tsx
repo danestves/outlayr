@@ -44,6 +44,12 @@ export function LiabilityToolbar({ account, db, plan }: { account: Account; db: 
                     {payoffMenuActions(plan, t("debts.plan.payOffBy"), t)}
                     {interest.action}
                 </Stack.Toolbar.Menu>
+                <Stack.Toolbar.Button
+                    accessibilityLabel={t("accounts.a11y.addEntry")}
+                    onPress={() => router.push({ params: { accountId: account.id }, pathname: "/transactions/create" })}
+                >
+                    <Stack.Toolbar.Icon {...toolbarIcon("add")} />
+                </Stack.Toolbar.Button>
             </Stack.Toolbar>
             {interest.dialog}
         </>
