@@ -64,6 +64,37 @@ export function BankFeed() {
     );
 }
 
+export function BusinessFeed() {
+    const { bank, business } = useIntlayer("horizon");
+    const money = useMoney();
+    return (
+        <div className="hz-bank-feed">
+            <div className="hz-bank-feed-head hz-r" style={{ "--i": "0" }}>
+                <LogoTile logo="chase.com" />
+                <span className="hz-bank-name">Business ••8120</span>
+                <span className="hz-bank-linked">
+                    <span aria-hidden="true">✓</span> {bank.linked}
+                </span>
+            </div>
+            <p className="hz-bank-group hz-r" style={{ "--i": "1" }}>
+                <span>{bank.today}</span>
+                <span className="hz-bank-total">{money(-539.6)}</span>
+            </p>
+            <ChargeRow
+                account={business.officeSupplies.value}
+                amount={-64.1}
+                i="2"
+                logo="amazon.com"
+                name="Amazon"
+                pending
+            />
+            <ChargeRow account={business.travel.value} amount={-18.2} i="3" logo="uber.com" name="Uber" />
+            <ChargeRow account={business.software.value} amount={-45} i="4" logo="figma.com" name="Figma" />
+            <ChargeRow account={business.travel.value} amount={-412.3} i="5" logo="united.com" name="United" />
+        </div>
+    );
+}
+
 export function BankTip() {
     const { bank } = useIntlayer("horizon");
     const money = useMoney();

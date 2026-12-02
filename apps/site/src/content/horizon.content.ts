@@ -197,6 +197,39 @@ const horizon = {
             }),
             yesterday: t({ en: "Yesterday", de: "Gestern", es: "Ayer", pt: "Ontem", fr: "Hier" }),
         },
+        business: {
+            cta: t({
+                en: "Talk to us",
+                de: "Schreib uns",
+                es: "Escríbenos",
+                pt: "Fale com a gente",
+                fr: "Écrivez-nous",
+            }),
+            lead: t({ en: "Outlayr", de: "Outlayr", es: "Outlayr", pt: "Outlayr", fr: "Outlayr" }),
+            line: t({
+                en: "Link your company's US or Canadian bank accounts and every charge lands sorted. We're onboarding the first businesses now.",
+                de: "Verknüpfe die Konten deines Unternehmens in den USA oder Kanada, und jede Abbuchung kommt sortiert an. Wir nehmen gerade die ersten Unternehmen auf.",
+                es: "Vincula las cuentas de tu empresa en EE. UU. o Canadá y cada cobro llega ordenado. Estamos sumando a las primeras empresas.",
+                pt: "Vincule as contas da sua empresa nos EUA ou no Canadá e cada cobrança chega organizada. Estamos recebendo as primeiras empresas agora.",
+                fr: "Liez les comptes de votre entreprise aux États-Unis ou au Canada et chaque débit arrive trié. Nous accueillons nos premières entreprises.",
+            }),
+            officeSupplies: t({
+                en: "Office supplies",
+                de: "Bürobedarf",
+                es: "Material de oficina",
+                pt: "Material de escritório",
+                fr: "Fournitures de bureau",
+            }),
+            rest: t({
+                en: "for your business.",
+                de: "für dein Unternehmen.",
+                es: "para tu negocio.",
+                pt: "para o seu negócio.",
+                fr: "pour votre entreprise.",
+            }),
+            software: t({ en: "Software", de: "Software", es: "Software", pt: "Software", fr: "Logiciels" }),
+            travel: t({ en: "Travel", de: "Reisen", es: "Viajes", pt: "Viagens", fr: "Voyages" }),
+        },
         close: {
             lead: t({
                 en: "Log it with",
@@ -335,11 +368,11 @@ const horizon = {
         },
         hero: {
             lead: t({
-                en: "Write it the way you'd say it. Outlayr sorts out the rest.",
-                de: "Schreib es so, wie du es sagen würdest. Outlayr erledigt den Rest.",
-                es: "Escríbelo como lo dirías. Outlayr se encarga del resto.",
-                pt: "Escreva do jeito que você falaria. O Outlayr cuida do resto.",
-                fr: "Écrivez-la comme vous la diriez. Outlayr s'occupe du reste.",
+                en: "Type it, say it, or let your bank log it.",
+                de: "Tipp es, sag es oder lass deine Bank es eintragen.",
+                es: "Escríbelo, dilo o deja que tu banco lo registre.",
+                pt: "Digite, fale ou deixe seu banco registrar.",
+                fr: "Tapez-la, dites-la ou laissez votre banque la saisir.",
             }),
             mark: t({
                 en: "one sentence",
@@ -355,19 +388,12 @@ const horizon = {
                 pt: "{{entries}} lançamentos nos últimos 7 dias",
                 fr: "{{entries}} opérations saisies ces 7 derniers jours",
             }),
-            proofRest: t({
-                en: "{{people}} people in {{countries}} countries opened Outlayr",
-                de: "{{people}} Personen in {{countries}} Ländern haben Outlayr geöffnet",
-                es: "{{people}} personas en {{countries}} países abrieron Outlayr",
-                pt: "{{people}} pessoas em {{countries}} países abriram o Outlayr",
-                fr: "{{people}} personnes dans {{countries}} pays ont ouvert Outlayr",
-            }),
-            source: t({
-                en: "Open source on GitHub",
-                de: "Open Source auf GitHub",
-                es: "Código abierto en GitHub",
-                pt: "Código aberto no GitHub",
-                fr: "Open source sur GitHub",
+            proofRating: t({
+                en: "{{rating}} on the App Store",
+                de: "{{rating}} im App Store",
+                es: "{{rating}} en la App Store",
+                pt: "{{rating}} na App Store",
+                fr: "{{rating}} sur l'App Store",
             }),
         },
         how: {
