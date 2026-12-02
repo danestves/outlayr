@@ -166,6 +166,23 @@ export const features = {
         says: ["balances", "my accounts", "where my money sits"],
         steps: [{ see: "Balances" }],
     },
+    "account-add-entry": {
+        link: "/accounts",
+        proves: "Add entry on an account opens the entry form with that account picked, and saving returns to the account.",
+        says: [
+            "add a transaction from an account",
+            "log an entry on this account",
+            "add entry from the account screen",
+        ],
+        steps: [
+            { press: 'label="Cash"' },
+            { press: 'label="Add entry"' },
+            { see: "Cash" },
+            { press: 'label="4"' },
+            { press: 'label="Save"' },
+            { see: "Cash" },
+        ],
+    },
     "free-accounts": {
         link: "/balances",
         proves: "A Free ledger shows how many of its 4 free accounts and people it uses before the paywall.",

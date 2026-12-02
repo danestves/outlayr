@@ -3,6 +3,13 @@ import type { Dictionary } from "intlayer";
 
 const accounts = {
     content: {
+        "accounts.a11y.addEntry": t({
+            en: "Add entry",
+            de: "Eintrag hinzufügen",
+            es: "Añadir movimiento",
+            fr: "Ajouter une opération",
+            pt: "Adicionar lançamento",
+        }),
         "accounts.a11y.balanceSign": t({
             en: "Toggle balance sign",
             de: "Vorzeichen des Kontostands umschalten",
