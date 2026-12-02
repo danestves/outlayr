@@ -62,15 +62,9 @@ function refresh(): Promise<StoreRating | null> {
     return inFlight;
 }
 
-export const getStoreRating = createServerFn({ method: "GET" }).handler(async () => {
-    if (cached === null) {
-        return refresh();
-    }
-    if (cached.expires > Date.now()) {
-        return cached.value;
-    }
-    if (!inFlight) {
+export const getStoreRating = createServerFn({ method: "GET" }).handler(() => {
+    if (!cached || cached.expires <= Date.now()) {
         void refresh();
     }
-    return cached.value;
+    return Promise.resolve(cached?.value ?? null);
 });
