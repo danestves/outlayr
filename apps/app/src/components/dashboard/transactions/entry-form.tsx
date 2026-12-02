@@ -932,7 +932,7 @@ export function EntryEditor({
     const [values, setValues] = useState(base.start);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
-    const save = (next: EntryValues) => {
+    const save = (next: EntryValues, closing = false) => {
         const current = committer.current();
         const live = current.books.transactions.find((row) => row.localId === doc.localId);
         if (!live || live.deletedAt !== null) {
@@ -948,7 +948,19 @@ export function EntryEditor({
                 { amount: live.amount, currency: live.currency ?? current.currency, id: live.localId },
                 draft
             );
-        setProblem(found);
+        if (!closing) {
+            setProblem(found);
+        } else if (found !== null && key !== saved.current) {
+            const messages = {
+                amount: form.amountRequired,
+                category: form.categoryRequired,
+                date: form.dateRequired,
+                rate: form.rateRequired,
+                rateMissing: form.rateMissing,
+                split: form.splitOff,
+            };
+            committer.notify({ failed: true, text: messages[found].value });
+        }
         if (found !== null || key === saved.current) {
             return;
         }
@@ -963,7 +975,7 @@ export function EntryEditor({
         });
     };
     // Esc and J K unmount this with no blur to save on.
-    useOnUnmount(() => save(values));
+    useOnUnmount(() => save(values, true));
     return (
         <>
             <div onBlur={() => save(values)}>
