@@ -35,7 +35,6 @@ import {
     alreadyApplied,
     AMOUNT_EPSILON,
     decidePendingWrite,
-    filedName,
     matchInstallmentPlan,
     readDebt,
     readNotification,
@@ -570,9 +569,11 @@ export const applyPendingWrites = Effect.fn("PendingWrites.applyPendingWrites")(
             continue;
         }
         if (decision.kind === "hold") {
-            // Parsed fields are final: the sheet and the settle would re-read `text` with different notifications.
-            const { text: _text, ...held } = write;
-            usage = yield* holdAutologWrite(db, usage, { ...held, note: filedName(write) }, write.date);
+            // One purchase's authorization and settlement can share a claim; the person decides on it once.
+            if (!settlesHeldPurchase(write, yield* readAutologWaiting(db))) {
+                const held = write.text ? { ...write, textRead: true } : write;
+                usage = yield* holdAutologWrite(db, usage, held, write.date);
+            }
             continue;
         }
         ({ ledger, usage } = yield* fileDecision(db, write, decision, { ledger, usage }, now));
@@ -846,7 +847,8 @@ export const settleHeldCaptures = Effect.fn("PendingWrites.settleHeldCaptures")(
         const chosen = waiting
             .filter((write) => shown.has(write.id) && add.has(write.id))
             .sort((a, b) => a.date - b.date);
-        const reads = reader && chosen.length > 0 ? yield* reader(db, chosen) : undefined;
+        const unread = chosen.filter((write) => !write.textRead);
+        const reads = reader && unread.length > 0 ? yield* reader(db, unread) : undefined;
         const now = yield* DateTime.nowAsDate;
         let applied = 0;
         let autologged = 0;

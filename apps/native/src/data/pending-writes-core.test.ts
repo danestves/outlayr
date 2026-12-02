@@ -1301,7 +1301,7 @@ describe("the free auto-log cap", () => {
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([]);
     });
 
-    it("stores a held notification capture parsed and without its raw text", async () => {
+    it("holds a notification capture as read, so settling it keeps what the hold read", async () => {
         const push = walletWrite("push-held", {
             amount: 0,
             amountText: null,
@@ -1311,10 +1311,25 @@ describe("the free auto-log cap", () => {
         });
 
         await Effect.runPromise(applyPendingWrites(db, [push], NOW));
-
         const [held] = await Effect.runPromise(readAutologWaiting(db));
-        expect(held).not.toHaveProperty("text");
-        expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS" });
+        expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS", textRead: true });
+
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        const reader = vi.fn(() => Effect.succeed(new Map()));
+        await Effect.runPromise(settleHeldCaptures(db, { add: new Set([push.id]), shown: new Set([push.id]) }, reader));
+
+        expect(reader).not.toHaveBeenCalled();
+        expect((await liveRows(db)).map((row) => row.note)).toStrictEqual(["STARBUCKS"]);
+    });
+
+    it("holds one purchase once when its authorization and settlement share a claim", async () => {
+        const auth = fare("auth-same", "Blue Bottle", 0);
+        const settlement = walletWrite("settle-same", { date: auth.date, dedupeKey: auth.dedupeKey, note: auth.note });
+
+        await Effect.runPromise(applyPendingWrites(db, [auth, settlement], NOW));
+
+        const waiting = await Effect.runPromise(readAutologWaiting(db));
+        expect(waiting.map((write) => write.id)).toStrictEqual([auth.id]);
     });
 
     it("files a held push nothing could name under the app that posted it", async () => {

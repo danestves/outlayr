@@ -130,7 +130,7 @@ function sourceOf(write: PendingWrite): string | null {
 
 // A push nothing could name files under the app that posted it, never under its category. A card the text names
 // (Google Wallet's "Visa ••1234") is not an app. The name is a placeholder, so no merchant or logo lookup sees it.
-export function filedName(write: PendingWrite): string {
+function filedName(write: PendingWrite): string {
     if (!write.text || write.note.trim()) {
         return write.note;
     }
@@ -139,7 +139,7 @@ export function filedName(write: PendingWrite): string {
 }
 
 export function readNotification(queued: PendingWrite, reads: NotificationReads | undefined): PendingWrite | null {
-    if (!queued.text) {
+    if (!queued.text || queued.textRead) {
         return queued;
     }
     const parsed = mergeNotificationRead(queued.text, parseNotification(queued.text), reads?.get(queued.id) ?? null);
@@ -157,7 +157,7 @@ export function readNotification(queued: PendingWrite, reads: NotificationReads 
 }
 
 export function readDebt(queued: PendingWrite, reads: NotificationReads | undefined): NotificationDebt | null {
-    if (!queued.text) {
+    if (!queued.text || queued.textRead) {
         return null;
     }
     const debt = mergeDebtRead(queued.text, parseDebt(queued.text), reads?.get(queued.id) ?? null);
@@ -382,10 +382,7 @@ export function decidePendingWrite(write: PendingWrite, facts: PendingWriteFacts
         card: card ? { text: card, waits: asks && Boolean(charged) } : null,
         key: write.dedupeKey?.trim() || null,
         source: sourceOf(write) ?? undefined,
-        // A held push is stored without its text; its key still says where it came from.
-        wallet: automated
-            ? { push: Boolean(write.text) || write.dedupeKey?.startsWith("notification:") === true }
-            : null,
+        wallet: automated ? { push: Boolean(write.text) } : null,
     };
     const twin = automated ? sameCharge(write, facts, account, code) : null;
     if (twin) {
