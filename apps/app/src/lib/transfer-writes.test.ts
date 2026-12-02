@@ -10,6 +10,9 @@ import {
     transferInputOf,
     transferProblem,
     withAccounts,
+    withTypedArrived,
+    withTypedRate,
+    withTypedSent,
 } from "./transfer-writes";
 import type { TransferValues } from "./transfer-writes";
 
@@ -378,5 +381,60 @@ describe("repriced and withAccounts", () => {
         expect([same.arrivedText, same.rateType]).toStrictEqual(["$100.00", null]);
         const typed = { ...base.start, arrivedText: "60,000.00", rateType: "custom" };
         expect(withAccounts(ledger, base, typed, "wise", "banco")).toStrictEqual({ ...typed, fromId: "wise" });
+    });
+});
+
+describe("typing an amount or a rate", () => {
+    it("saves a settled crossed transfer edited only in sent as the same bolivars, custom", () => {
+        const { base, ledger } = baseFor([], move(), [rate("VES", 500)]);
+        const sent = withTypedSent(ledger, base, base.start, "120");
+        expect(transferInputOf(ledger, base, sent)).toMatchObject({
+            exchangeRateType: "custom",
+            fromAmount: 120,
+            toAmount: 50_000,
+        });
+    });
+
+    it("keeps a short same-currency arrival and mirrors one that arrived whole", () => {
+        const short = baseFor(
+            [],
+            move({ exchangeRate: 1, exchangeRateType: null, toAccountId: "wise", toAmount: 98, toCurrency: "USD" }),
+            []
+        );
+        expect(withTypedSent(short.ledger, short.base, short.base.start, "120").arrivedText).toBe("$98.00");
+        const whole = baseFor(
+            [],
+            move({ exchangeRate: 1, exchangeRateType: null, toAccountId: "wise", toAmount: 100, toCurrency: "USD" }),
+            []
+        );
+        expect(withTypedSent(whole.ledger, whole.base, whole.base.start, "120").arrivedText).toBe("120");
+    });
+
+    it("prices a typed rate on the converted leg, the way reset to official does", () => {
+        const { base, ledger } = baseFor([fee({ amount: 2, amountUsd: 2 })], move(), [rate("VES", 500)]);
+        const typed = withTypedRate(ledger, base, base.start, 500);
+        const reset = repriced(ledger, base, base.start, "official");
+        expect(typed.arrivedText).toBe("Bs\u00A050,000.00");
+        expect(typed.arrivedText).toBe(reset?.arrivedText);
+    });
+
+    it("keeps a typed rate across later amount edits", () => {
+        const { base, ledger } = baseFor([], move(), [rate("VES", 500)]);
+        const typed = withTypedRate(ledger, base, base.start, 400);
+        expect(typed.arrivedText).toBe("Bs\u00A040,000.00");
+        expect(withTypedSent(ledger, base, typed, "120").arrivedText).toBe("Bs\u00A048,000.00");
+    });
+
+    it("pins a received amount and drops the typed rate it replaces", () => {
+        const { base, ledger } = baseFor([], move(), [rate("VES", 500)]);
+        const typed = withTypedRate(ledger, base, base.start, 400);
+        const pinned = withTypedArrived(ledger, base, typed, "49,000.00");
+        const again = withTypedSent(ledger, base, pinned, "120");
+        expect(again.arrivedText).toBe("49,000.00");
+        expect(transferInputOf(ledger, base, again)).toMatchObject({
+            exchangeRateType: "custom",
+            fromAmount: 120,
+            toAmount: 49_000,
+        });
     });
 });

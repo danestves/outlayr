@@ -1,5 +1,4 @@
 import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDataTransferHorizontalIcon";
-import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -14,60 +13,35 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { AmountInput } from "@/components/dashboard/accounts/fields";
-import { formatRate } from "@/components/dashboard/settings/currency-rates";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
+import { ExchangeField } from "@/components/ui/exchange-field";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
-import { useExchangeLocale } from "@/lib/exchange-locale";
+import { quoteRate } from "@/lib/exchange-quote";
 import { money } from "@/lib/ledger";
 import {
     currencyOf,
     editedTransfer,
+    pairRateAt,
     repriced,
     swappedTransfer,
     transferBaseOf,
     transferInputOf,
     transferProblem,
     withAccounts,
+    withTypedArrived,
+    withTypedRate,
+    withTypedSent,
 } from "@/lib/transfer-writes";
 import type { TransferDoc, TransferProblem, TransferValues } from "@/lib/transfer-writes";
 
-import { DateRow, NoteSlot, Pick, QUIET_INPUT, Slot } from "./entry-form";
-import { TransferAmounts } from "./transfer-exchange";
+import { DateRow, NoteSlot, QUIET_INPUT, Slot } from "./entry-form";
 
-const PICK_CHROME_CHARS = 8;
 const FEE_SIDES = ["source", "destination"] as const satisfies readonly FeeSide[];
 // Native offers EUR (BCV) only for money arriving in bolivars.
 const EUR_REFERENCE_CURRENCY = "VES";
-
-function AmountColumn({
-    currency,
-    label,
-    onText,
-    rate,
-    text,
-}: {
-    currency: string;
-    label: string;
-    onText: (text: string) => void;
-    rate?: string;
-    text: string;
-}) {
-    return (
-        <div className="min-w-0">
-            <div className="[&_[data-slot=input-group]]:border-transparent! [&_[data-slot=input-group]]:bg-transparent! [&_[data-slot=input-group]]:shadow-none! [&_input]:px-0! [&_input]:text-xl! [&_input]:font-semibold!">
-                <AmountInput currency={currency} label={label} onText={onText} text={text} />
-            </div>
-            <div className="dash-figure text-muted-foreground text-xs">
-                {currency}
-                {rate ? ` · ${rate}` : ""}
-            </div>
-        </div>
-    );
-}
 
 /** The drawer's transfer editor. No Save: a choice saves at once, typing on blur, whatever is left on close. */
 export function TransferEditor({
@@ -82,7 +56,6 @@ export function TransferEditor({
     const { ledger } = useDashboard();
     const committer = useLedgerCommitter();
     const { bulk, detail, form } = useIntlayer("dashboard-transactions");
-    const { locale } = useExchangeLocale();
     const [base] = useState(() => transferBaseOf(ledger, doc));
     const [values, setValues] = useState(base.start);
     const [problem, setProblem] = useState<TransferProblem | null>(null);
@@ -125,28 +98,17 @@ export function TransferEditor({
     const crossed = sentCurrency !== arrivedCurrency;
     const sent = parseAmount(values.sentText, decimalsFor(sentCurrency));
     const arrived = parseAmount(values.arrivedText, decimalsFor(arrivedCurrency));
-    // The smaller side is the unit, so a bolivar to dollar transfer doesn't read as 0.00 per VES.
-    const perUnit =
-        arrived >= sent
-            ? detail.perUnit({ currency: sentCurrency, rate: formatRate(arrived / sent, locale) }).value
-            : detail.perUnit({ currency: arrivedCurrency, rate: formatRate(sent / arrived, locale) }).value;
-    const typeSent = (sentText: string) => {
-        const moved = parseAmount(sentText, decimalsFor(sentCurrency)) !== sent;
-        // One currency moves one amount until someone says it arrived short, read from the figures so a
-        // reformatted draft still mirrors; a leg left blank stays blank.
-        const sentBlank = values.sentText.trim() === "";
-        const arrivedBlank = values.arrivedText.trim() === "";
-        const mirrored = !crossed && (sentBlank || arrivedBlank ? sentBlank === arrivedBlank : sent === arrived);
-        change({
-            arrivedText: mirrored ? sentText : values.arrivedText,
-            rateType: crossed && moved ? "custom" : values.rateType,
-            sentText,
-        });
-    };
-    const typeArrived = (arrivedText: string) => {
-        const moved = parseAmount(arrivedText, decimalsFor(arrivedCurrency)) !== arrived;
-        change({ arrivedText, rateType: crossed && moved ? "custom" : values.rateType });
-    };
+    const custom = values.rateType === null || values.rateType === "custom";
+    const marketType = MARKET_RATE_TYPES.find((type) => type === values.rateType) ?? "official";
+    const marketPair = crossed && !custom ? pairRateAt(ledger, base, values, marketType) : null;
+    const textPair = sent > 0 && arrived > 0 ? arrived / sent : null;
+    const customPair = custom ? (values.handRate ?? textPair) : null;
+    const pair = custom ? customPair : (textPair ?? marketPair);
+    const officialPair = crossed ? pairRateAt(ledger, base, values, "official") : null;
+    const startSent = parseAmount(base.start.sentText, decimalsFor(sentCurrency));
+    const startArrived = parseAmount(base.start.arrivedText, decimalsFor(arrivedCurrency));
+    const settledPair = startSent > 0 && startArrived > 0 ? startArrived / startSent : null;
+    const direction = quoteRate(officialPair ?? settledPair ?? 1).operator;
     const pickFrom = (fromId: string) => pick(withAccounts(ledger, base, values, fromId, values.toId));
     const pickTo = (toId: string) => pick(withAccounts(ledger, base, values, values.fromId, toId));
     const pickRate = (next: string) => {
@@ -158,7 +120,12 @@ export function TransferEditor({
         }
         pick(priced);
     };
+    const pickDate = (dateText: string) => {
+        // A settled transfer keeps its legs and rate: only a new transfer prices on the day it moves to.
+        pick({ ...values, dateText });
+    };
 
+    const nameOf = (id: string) => ledger.books.accounts.find((row) => row.localId === id)?.name ?? "";
     const accountOptions = [
         ...openAccounts(ledger.books),
         ...ledger.books.accounts.filter(
@@ -169,7 +136,6 @@ export function TransferEditor({
         label: row.name,
         value: row.localId,
     }));
-    const nameOf = (id: string) => ledger.books.accounts.find((row) => row.localId === id)?.name ?? "";
     const rateNames = new Map([
         ["binance", "Binance"],
         ["custom", form.rateCustom.value],
@@ -179,78 +145,72 @@ export function TransferEditor({
             [sentCurrency, arrivedCurrency].includes(EUR_REFERENCE_CURRENCY) ? "USD (BCV)" : form.rateOfficial.value,
         ],
     ]);
-    const rateTypes = ["official", ...(arrivedCurrency === EUR_REFERENCE_CURRENCY ? ["eur_reference"] : []), "custom"];
-    const rateOptions = [
-        ...rateTypes,
-        ...(values.rateType !== null && !rateTypes.includes(values.rateType) ? [values.rateType] : []),
-    ].map((type) => ({ label: rateNames.get(type) ?? type, value: type }));
-    // Each side gets room for what it holds, so a swap doesn't clip the longer name or amount.
-    const widthOf = (id: string, text: string) => Math.max(nameOf(id).length + PICK_CHROME_CHARS, text.length);
-    const columns = `minmax(0, ${widthOf(values.fromId, values.sentText)}fr) auto minmax(0, ${widthOf(values.toId, values.arrivedText)}fr)`;
+    const sourceTypes = [
+        "official",
+        ...(arrivedCurrency === EUR_REFERENCE_CURRENCY ? ["eur_reference"] : []),
+        ...(marketType === "binance" ? ["binance"] : []),
+    ];
     return (
         <div onBlur={() => save(values)}>
-            {crossed ? (
-                <TransferAmounts
-                    arrived={values.arrivedText.trim() === "" ? null : arrived}
-                    from={{ currency: sentCurrency, detail: null, id: values.fromId, onPick: pickFrom }}
-                    onArrived={typeArrived}
-                    onSent={typeSent}
-                    onSwap={() => pick(swappedTransfer(values))}
-                    options={accountOptions}
-                    sent={values.sentText.trim() === "" ? null : sent}
-                    side="from"
-                    to={{
-                        currency: arrivedCurrency,
-                        detail: sent > 0 && arrived > 0 ? perUnit : null,
-                        id: values.toId,
-                        onPick: pickTo,
-                    }}
-                />
-            ) : (
-                <>
-                    <div className="grid items-end gap-2" style={{ gridTemplateColumns: columns }}>
-                        <div className="flex min-w-0 flex-col gap-1.5 [&_[data-slot=select-value]]:block! [&_[data-slot=select-value]]:truncate">
-                            <span className="text-muted-foreground text-xs">{detail.from}</span>
-                            <Pick bare onPick={pickFrom} options={accountOptions} quiet={false} value={values.fromId} />
-                        </div>
-                        <HugeiconsIcon icon={ArrowRight02Icon} className="text-muted-foreground mb-3" size={16} />
-                        <div className="flex min-w-0 flex-col gap-1.5 [&_[data-slot=select-value]]:block! [&_[data-slot=select-value]]:truncate">
-                            <span className="text-muted-foreground text-xs">{detail.to}</span>
-                            <Pick bare onPick={pickTo} options={accountOptions} quiet={false} value={values.toId} />
-                        </div>
-                    </div>
-                    <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: columns }}>
-                        <AmountColumn
-                            currency={sentCurrency}
-                            label={detail.from.value}
-                            onText={typeSent}
-                            text={values.sentText}
-                        />
-                        <span className="w-4" />
-                        <AmountColumn
-                            currency={arrivedCurrency}
-                            label={detail.to.value}
-                            onText={typeArrived}
-                            rate={crossed && sent > 0 && arrived > 0 ? perUnit : undefined}
-                            text={values.arrivedText}
-                        />
-                    </div>
-                </>
-            )}
-            {problem === "empty-leg" || problem === "rateMissing" ? (
-                <p className="text-destructive text-app-label mt-2" role="alert">
-                    {problem === "empty-leg" ? form.amountRequired : form.rateMissing}
-                </p>
-            ) : null}
+            <ExchangeField
+                amount={{
+                    autoFocus: true,
+                    code: sentCurrency,
+                    invalid: problem === "empty-leg",
+                    label: detail.sent.value,
+                    onChange: (text) => change(withTypedSent(ledger, base, values, text)),
+                    text: values.sentText,
+                }}
+                error={problem === "empty-leg" ? form.amountRequired : null}
+                from={{
+                    label: detail.from.value,
+                    onPick: pickFrom,
+                    options: accountOptions,
+                    value: values.fromId,
+                }}
+                rate={
+                    crossed
+                        ? {
+                              direction,
+                              edited: custom,
+                              officialAmount: sent > 0 && officialPair !== null ? sent * officialPair : null,
+                              officialPair,
+                              officialSource: "BCV",
+                              onPickSource: pickRate,
+                              onRate: (next) => change(withTypedRate(ledger, base, values, next)),
+                              onReset: () => pickRate("official"),
+                              pair,
+                              sourceCode: sentCurrency,
+                              sourceLabel: rateNames.get("official") ?? form.rateOfficial.value,
+                              sourceOptions: sourceTypes.map((type) => ({
+                                  label: rateNames.get(type) ?? type,
+                                  value: type,
+                              })),
+                              sourceValue: custom ? "official" : (values.rateType ?? "official"),
+                              targetCode: arrivedCurrency,
+                              error: problem === "rateMissing" ? form.rateMissing : null,
+                          }
+                        : null
+                }
+                result={{
+                    code: arrivedCurrency,
+                    label: detail.received.value,
+                    muted: !crossed,
+                    onChange: (text) => change(withTypedArrived(ledger, base, values, text)),
+                    text: values.arrivedText,
+                    value: values.arrivedText.trim() === "" ? null : arrived,
+                }}
+                to={{
+                    label: detail.to.value,
+                    onPick: pickTo,
+                    options: accountOptions,
+                    value: values.toId,
+                }}
+            />
             <div className="mt-4">
                 <Slot error={problem === "date" ? form.dateRequired : null} label={detail.date} quiet>
-                    <DateRow onChange={(dateText) => pick({ ...values, dateText })} quiet text={values.dateText} />
+                    <DateRow onChange={pickDate} quiet text={values.dateText} />
                 </Slot>
-                {crossed ? (
-                    <Slot label={detail.rate} quiet>
-                        <Pick onPick={pickRate} options={rateOptions} quiet value={values.rateType ?? "custom"} />
-                    </Slot>
-                ) : null}
                 {FEE_SIDES.map((side) => {
                     const text = values.feeTexts[side];
                     const feeIn = side === "source" ? sentCurrency : arrivedCurrency;

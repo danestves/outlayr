@@ -9,7 +9,9 @@ import {
     draftOf,
     editedEntry,
     entryProblem,
+    entryRateTypes,
     parseFee,
+    previewUsd,
     wallInstant,
     wallText,
 } from "./entry-writes";
@@ -50,12 +52,19 @@ const doc = (localId: string, extra: Record<string, unknown> = {}) => ({
     ...extra,
 });
 
-const ledgerWith = (transactions: unknown[]) =>
+const USD_ACCOUNT = { ...envelope("chase"), currency: "USD", initialBalance: 0, initialBalanceDate: 0, name: "Chase" };
+const VES_ACCOUNT = {
+    ...envelope("bolivares"),
+    currency: "VES",
+    initialBalance: 0,
+    initialBalanceDate: 0,
+    name: "Banesco",
+};
+
+const ledgerWith = (transactions: unknown[], accounts: unknown[] = [USD_ACCOUNT]) =>
     prepareLedger(
         {
-            accounts: [
-                { ...envelope("chase"), currency: "USD", initialBalance: 0, initialBalanceDate: 0, name: "Chase" },
-            ],
+            accounts,
             appMeta: [
                 { key: "timeZone", value: "America/Caracas" },
                 { key: "currency", value: "USD" },
@@ -313,6 +322,62 @@ describe("parseFee", () => {
         expect(parseFee("$3.72", "USD")).toStrictEqual({ amount: 3.72, rate: null });
         expect(parseFee("", "USD")).toBeNull();
         expect(parseFee("0%", "USD")).toBeNull();
+    });
+});
+
+describe("canonical preview", () => {
+    it("offers the per-USD rate controls for every non-dollar price, account aside", () => {
+        expect(entryRateTypes("VES")).toStrictEqual(["official", "eur_reference", "custom"]);
+        expect(entryRateTypes("EUR")).toStrictEqual(["official", "custom"]);
+        expect(entryRateTypes("USD")).toStrictEqual(["official"]);
+    });
+
+    it("keeps a stored amount's hidden decimals when only its format was dropped", () => {
+        const entry = doc("a", { amount: 10.126, amountUsd: 10.126, currency: "USD", exchangeRate: 1 });
+        const ledger = ledgerWith([entry]);
+        const base = baseOf(ledger, entry as never);
+        expect(draftOf(ledger, { ...base.start, amountText: "10.13" }, base, "").amount).toBe(10.126);
+    });
+
+    it("previews the frozen USD a note edit keeps, not today's lookup", () => {
+        const entry = doc("a", { amount: 6000, amountUsd: 15, exchangeRate: 400 });
+        const ledger = ledgerWith([entry]);
+        const base = baseOf(ledger, entry as never);
+        const edited = { ...base.start, note: "Other" };
+        expect(previewUsd(ledger, edited, base)).toBe(15);
+        const draft = draftOf(ledger, edited, base, "");
+        const [row] = editedEntry(ledger, entry as never, draft, NOW);
+        expect(row?.fields).toMatchObject({ amountUsd: 15 });
+    });
+
+    it("previews the live row's frozen USD after the entry changed since the form opened", () => {
+        const opened = doc("a", { amount: 6000, amountUsd: 15, exchangeRate: 400 });
+        const base = baseOf(ledgerWith([opened]), opened as never);
+        const live = doc("a", { amount: 6000, amountUsd: 12, exchangeRate: 500 });
+        const ledger = ledgerWith([live]);
+        const edited = { ...base.start, note: "Other" };
+        const [row] = editedEntry(ledger, live as never, draftOf(ledger, edited, base, ""), NOW);
+        expect(previewUsd(ledger, edited, base)).toBe(12);
+        expect(row?.fields).toMatchObject({ amountUsd: 12 });
+    });
+
+    it("prices a same-currency bolivar entry at its custom per-USD rate", () => {
+        const ledger = ledgerWith([], [VES_ACCOUNT]);
+        const values = {
+            ...blankValues(ledger, "bolivares", NOW),
+            amountText: "5,000.00",
+            categoryId: "food",
+            rateText: "400",
+            rateType: "custom" as const,
+        };
+        expect(previewUsd(ledger, values, null)).toBe(12.5);
+        const [row] = createdEntry(ledger, "new", draftOf(ledger, values, null, ""), NOW);
+        expect(row?.fields).toMatchObject({
+            amount: 5000,
+            amountUsd: 12.5,
+            exchangeRate: 400,
+            exchangeRateType: "custom",
+        });
     });
 });
 

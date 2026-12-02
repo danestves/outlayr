@@ -44,6 +44,14 @@ export interface EntryDraft {
 const PERCENT = 100;
 const RATE_DECIMALS = 6;
 
+/** Every non-USD price keeps its own per-USD rate, whatever the account is in. */
+export function entryRateTypes(currency: string): EntryRateType[] {
+    if (currency === "USD") {
+        return ["official"];
+    }
+    return currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];
+}
+
 /** "3%" is a rate and "3.72" is an amount, in `currency`. Blank or zero is no fee. */
 export function parseFee(text: string, currency: string): FeeDraft | null {
     const trimmed = text.trim();
@@ -184,12 +192,20 @@ const rateOf = (ledger: Ledger, values: EntryValues, base: EntryBase | null): En
 export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | null, feeNote: string): EntryDraft {
     const { doc, fee, start } = base ?? {};
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
-    const sameAmount = values.amountText === start?.amountText && values.currency === start.currency;
+    const typedAmount = parseAmount(values.amountText, decimalsFor(values.currency));
+    const startAmount = start?.amountText;
+    // A figure that only lost its formatting is the same amount, so its stored decimals stay.
+    const sameAmount =
+        values.currency === start?.currency &&
+        (values.amountText === startAmount ||
+            (doc !== undefined &&
+                startAmount !== undefined &&
+                typedAmount === parseAmount(startAmount, decimalsFor(values.currency))));
     const savedFee =
         fee && (fee.feeRate == null ? { amount: fee.amount, rate: null } : { amount: null, rate: fee.feeRate });
     return {
         accountId: values.accountId,
-        amount: sameAmount && doc ? doc.amount : parseAmount(values.amountText, decimalsFor(values.currency)),
+        amount: sameAmount && doc ? doc.amount : typedAmount,
         categoryId: values.categoryId,
         currency: values.currency,
         date: values.dateText === start?.dateText && doc ? doc.date : wallInstant(values.dateText, ledger),
@@ -311,6 +327,16 @@ function frozenOf(ledger: Ledger, id: string, draft: EntryDraft, doc: Doc | null
             }
         );
     return { frozen: { ...row, ...kept }, kept };
+}
+
+/** The USD this draft freezes at: what the editor saves, from the live row rather than the one the form opened on. */
+export function previewUsd(ledger: Ledger, values: EntryValues, base: EntryBase | null): number | null {
+    const draft = draftOf(ledger, values, base, "");
+    if (Number.isNaN(draft.date)) {
+        return null;
+    }
+    const live = base && (ledger.books.transactions.find((row) => row.localId === base.doc.localId) ?? base.doc);
+    return frozenOf(ledger, base?.doc.localId ?? "", draft, live ?? null, Date.now()).frozen.amountUsd;
 }
 
 /** The rows that log a new entry, with its card fee when one is charged. */

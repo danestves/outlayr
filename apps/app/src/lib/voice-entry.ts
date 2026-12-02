@@ -137,6 +137,7 @@ function resolveTransfer(ledger: Ledger, draft: VoiceTransferDraft, dateText: st
             dateText,
             feeText: "",
             fromId: from?.localId ?? null,
+            handRate: null,
             note: draft.details ?? "",
             sentText: amount > 0 ? money(amount, from?.currency ?? currency) : "",
             toId: to?.localId ?? null,

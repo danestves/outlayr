@@ -11,7 +11,9 @@ import {
     newTransferInput,
     newTransferProblem,
     newTransferValues,
+    resetRate,
     withArrived,
+    withRate,
     withSent,
 } from "./transfer-create";
 
@@ -240,6 +242,35 @@ describe("a payment in another currency", () => {
         const sentAgain = withSent(ledger, typed, "650000");
         const [move] = paid(ledger, sentAgain);
         expect(fieldsOf(move)).toMatchObject({ exchangeRateType: "custom", fromAmount: 650_000, toAmount: 1000 });
+    });
+
+    it("keeps a typed rate when the amount changes", () => {
+        const ledger = ledgerOf();
+        const values = withSent(ledger, fromBank(ledger), "600000");
+        const typed = withRate(ledger, values, 1000 / 600_000);
+        const sentAgain = withSent(ledger, typed, "650000");
+        const [move] = paid(ledger, sentAgain);
+        expect(sentAgain.arrivedText).toBe("$1,083.33");
+        expect(fieldsOf(move)).toMatchObject({ exchangeRateType: "custom", fromAmount: 650_000, toAmount: 1083.33 });
+    });
+
+    it("pins a received amount over a typed rate, and the sent amount no longer reprices it", () => {
+        const ledger = ledgerOf();
+        const rated = withRate(ledger, withSent(ledger, fromBank(ledger), "600000"), 1 / 400);
+        expect(rated.arrivedText).toBe("$1,500.00");
+        const pinned = withArrived(ledger, rated, "1000");
+        const sentAgain = withSent(ledger, pinned, "650000");
+        expect([pinned.handRate, sentAgain.arrivedText]).toStrictEqual([null, "1000"]);
+        expect(fieldsOf(paid(ledger, sentAgain)[0])).toMatchObject({ exchangeRateType: "custom", toAmount: 1000 });
+    });
+
+    it("holds a rate typed before the amount, and restores the official one", () => {
+        const ledger = ledgerOf();
+        const empty = { ...fromBank(ledger), sentText: "" };
+        const typed = withRate(ledger, empty, 1 / 400);
+        expect(withSent(ledger, typed, "100000").arrivedText).toBe("$250.00");
+        const reset = resetRate(ledger, withSent(ledger, typed, "100000"));
+        expect([reset.arrivedByHand, reset.handRate, reset.arrivedText]).toStrictEqual([false, null, "$200.00"]);
     });
 
     it("refuses a day with no published rate", () => {
