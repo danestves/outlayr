@@ -579,34 +579,6 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     text-decoration-color: var(--color-border);
 }
 
-.hz-source-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: calc(28px * var(--s));
-    border-radius: 6px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-}
-
-.hz-source-line svg {
-    font-size: 1.125rem;
-}
-
-.hz-source-line:hover > span:first-of-type {
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-}
-
-.hz-source-license {
-    padding-left: 8px;
-    border-left: 1px solid var(--color-border);
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-}
-
 .hz-announce {
     display: inline-flex;
     flex-wrap: wrap;
@@ -754,11 +726,16 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     width: 40em;
 }
 
-.hz-layer-entry {
+/* Anchored on the phone side: the card's text is px-sized, so below ~1200px it grows leftward instead of truncating. */
+.hz-layer-bank {
     z-index: 4;
-    top: 14em;
-    left: -3em;
-    width: 45em;
+    top: 17em;
+    right: 81em;
+    width: max(34em, 19.5rem);
+}
+
+.hz-layer-bank .hz-bank-feed {
+    width: 100%;
 }
 
 .hz-layer-day {
@@ -847,9 +824,12 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     text-transform: uppercase;
 }
 
-.hz-bank-stage {
+.hz-bank-feed,
+.hz-bank-tip {
     --color-app-income: #00714a;
+}
 
+.hz-bank-stage {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1015,6 +995,20 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     display: flex;
     width: fit-content;
     margin-top: 28px;
+}
+
+.hz-business-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.hz-business-address {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
 }
 
 .hz-horizon {
@@ -2493,9 +2487,8 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
 }
 
 @media (min-width: 64rem) and (max-width: 68.74rem) {
-    .hz-layer-entry {
-        left: -1em;
-        width: 43em;
+    .hz-layer-bank {
+        right: 82em;
     }
 }
 
@@ -2593,10 +2586,11 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
         width: 28em;
     }
 
-    .hz-layer-entry {
+    .hz-layer-bank {
+        right: auto;
         order: 2;
         width: 100%;
-        max-width: 44em;
+        max-width: 36em;
         margin-top: -24em;
     }
 
@@ -3041,10 +3035,6 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
         animation: hz-fade-up 1000ms var(--ease-out) 660ms both;
     }
 
-    .hz-source-line {
-        animation: hz-fade-up 1000ms var(--ease-out) 60ms both;
-    }
-
     .hz-announce {
         animation: hz-fade-up 1000ms var(--ease-out) 110ms both;
     }
@@ -3059,7 +3049,7 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
             hz-fade-in 520ms var(--ease-out) 300ms both;
     }
 
-    .hz-layer-entry .hz-rise {
+    .hz-layer-bank .hz-rise {
         animation:
             hz-card-left 1300ms var(--ease-out) 620ms both,
             hz-fade-in 420ms var(--ease-out) 620ms both;
@@ -3295,8 +3285,15 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     }
 }
 
+/* At 64-68.74rem the bank card rests 16px from the edge, so a sideways entrance would leave the hero. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (max-width: 68.74rem) {
+    .hz-layer-bank .hz-rise {
+        animation-name: hz-card-up, hz-fade-in;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
-    .hz-layer-entry .hz-rise,
+    .hz-layer-bank .hz-rise,
     .hz-layer-day .hz-rise {
         animation-name: hz-card-up, hz-fade-in;
     }

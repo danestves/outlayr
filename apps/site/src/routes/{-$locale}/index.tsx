@@ -7,6 +7,7 @@ import { getIntlayer } from "intlayer";
 
 import { Away } from "@/components/home/away";
 import { Bank } from "@/components/home/bank";
+import { Business } from "@/components/home/business";
 import { Capture } from "@/components/home/capture";
 import { Dawn } from "@/components/home/dawn";
 import { InstallBar } from "@/components/home/install-bar";
@@ -19,6 +20,7 @@ import { watchGround } from "@/lib/ground";
 import { scanMotion } from "@/lib/motion";
 import { getHomeStats } from "@/lib/open-stats";
 import { faqPage, ldJson, pageMeta } from "@/lib/seo";
+import { getStoreRating } from "@/lib/store-rating";
 
 const AGENT_LINKS = [
     '</.well-known/api-catalog>; rel="api-catalog"',
@@ -34,8 +36,12 @@ export const Route = createFileRoute("/{-$locale}/")({
     component: HomePage,
     loader: async ({ params }) => {
         const locale = localeFromParam(params.locale);
-        const [cast, stats] = await Promise.all([getDemoCast({ data: locale }), getHomeStats()]);
-        return { cast, stats };
+        const [cast, stats, rating] = await Promise.all([
+            getDemoCast({ data: locale }),
+            getHomeStats(),
+            getStoreRating(),
+        ]);
+        return { cast, stats, rating };
     },
     headers: () => ({ Link: AGENT_LINKS }),
     head: ({ params }) => {
@@ -96,6 +102,7 @@ function HomePage() {
                     <Capture />
                     <Bank />
                     <Away />
+                    <Business />
                 </div>
                 <Sunset />
                 <Night />

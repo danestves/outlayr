@@ -1,19 +1,18 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useLoaderData } from "@tanstack/react-router";
+import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import { StoreBadges } from "@/components/store-badges";
 import { PoweredBy } from "@/components/stripe-wordmark";
-import { LICENSE, SOURCE_URL } from "@/lib/site";
 import { sway } from "@/lib/sway";
 
+import { BankFeed } from "./bank-cards";
 import { QrButton } from "./qr-button";
 import { HeroPhone } from "./slots/hero-phone";
 import { HeroWidget } from "./slots/hero-widget";
-import { NewEntryCard } from "./slots/new-entry";
 import { TodayCard } from "./slots/today-card";
 
 import "./horizon.css";
@@ -75,38 +74,48 @@ function Headline() {
     );
 }
 
-interface WeekProof {
-    countries: number;
-    entries: number;
-    people: number;
-}
-
-function fill(template: string, proof: WeekProof, format: Intl.NumberFormat) {
-    return template.split(PLACEHOLDER).map((part) => {
+function fill(template: string, tokens: Record<string, ReactNode>) {
+    return template.split(PLACEHOLDER).map((part, index) => {
         const name = TOKEN.exec(part)?.[1];
-        if (name !== "countries" && name !== "entries" && name !== "people") {
+        const token = name ? tokens[name] : undefined;
+        if (token === undefined) {
             return part;
         }
-        return (
-            <span className="hz-num" data-count={proof[name]} key={name}>
-                {format.format(proof[name])}
-            </span>
-        );
+        return <Fragment key={`${name}-${index}`}>{token}</Fragment>;
     });
 }
 
 function Proof() {
-    const proof = useLoaderData({ from: "/{-$locale}/" }).stats?.week;
+    const { rating, stats } = useLoaderData({ from: "/{-$locale}/" });
     const { hero } = useIntlayer("horizon");
     const { locale } = useLocale();
-    if (!proof) {
+    const week = stats?.week;
+    const value = rating?.rating;
+    if (!week && value === undefined) {
         return null;
     }
-    const format = new Intl.NumberFormat(LANGUAGES[locale].lang);
+    const { lang } = LANGUAGES[locale];
+    const format = new Intl.NumberFormat(lang);
+    const ratingFormat = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     return (
         <p className="hz-proof" data-live>
-            <LocalizedLink to="/open">{fill(hero.proofLink.value, proof, format)}</LocalizedLink>.{" "}
-            {fill(hero.proofRest.value, proof, format)}.
+            {week ? (
+                <LocalizedLink to="/open">
+                    {fill(hero.proofLink.value, {
+                        entries: (
+                            <span className="hz-num" data-count={week.entries}>
+                                {format.format(week.entries)}
+                            </span>
+                        ),
+                    })}
+                </LocalizedLink>
+            ) : null}
+            {week && value !== undefined ? <span aria-hidden="true">{" · "}</span> : null}
+            {value === undefined
+                ? null
+                : fill(hero.proofRating.value, {
+                      rating: <span className="hz-num">{ratingFormat.format(value)}</span>,
+                  })}
         </p>
     );
 }
@@ -125,11 +134,6 @@ export function Dawn() {
         <div className="hz-dawn">
             <section aria-labelledby="hero-title" className="hz-hero" id="top">
                 <div className="hz-intro">
-                    <a className="hz-source-line" href={SOURCE_URL}>
-                        <Icon name="github-logo" />
-                        <span>{copy.source}</span>
-                        <span className="hz-source-license">{LICENSE}</span>
-                    </a>
                     <a className="hz-announce" href="#bank">
                         <span className="hz-announce-new">{bank.announce.new}</span>
                         <span aria-hidden="true" className="hz-announce-divider" />
@@ -171,8 +175,10 @@ export function Dawn() {
                                 <HeroWidget />
                             </div>
                         </Layer>
-                        <Layer depth={16} name="entry">
-                            <NewEntryCard />
+                        <Layer depth={16} name="bank">
+                            <div aria-hidden="true">
+                                <BankFeed />
+                            </div>
                         </Layer>
                     </div>
                 </div>
