@@ -10,6 +10,7 @@ import appUi from "../content/app-ui.content";
 import blog from "../content/blog.content";
 import brand from "../content/brand.content";
 import demo from "../content/demo.content";
+import help from "../content/help.content";
 import home from "../content/home.content";
 import horizon from "../content/horizon.content";
 import open from "../content/open.content";
@@ -75,6 +76,13 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
         ])
     ),
     "/delete-account": SHELL,
+    "/help": [...SHELL, help.content.hub],
+    ...Object.fromEntries(
+        Object.entries(help.content.articles).map(([slug, page]) => [
+            `/help/${slug}`,
+            [...SHELL, answers.content.labels, page],
+        ])
+    ),
     "/open": [...SHELL, open.content],
     "/privacy": SHELL,
     "/support": [...SHELL, support.content],
@@ -128,9 +136,10 @@ it("publishes a post written for one language in that language only", () => {
 
 it.each([
     ["/help", "en", "/help"],
-    ["/help", "de", "/help"],
-    ["/help/how-does-apple-pay-logging-work", "pt", "/help/how-does-apple-pay-logging-work"],
+    ["/help", "de", "/de/help"],
+    ["/help/how-does-apple-pay-logging-work", "pt", "/pt/help/how-does-apple-pay-logging-work"],
     ["/pricing", "fr", "/fr/pricing"],
+    ["/guides/budget-planner", "de", "/guides/budget-planner"],
     ["/tools/dolar-hoy-bolivia", "de", "/es/tools/dolar-hoy-bolivia"],
     ["/blog/haushaltsbuch-app", "en", "/de/blog/haushaltsbuch-app"],
 ] as const)("moves %s asked for in %s to %s", (path, locale, served) => {
