@@ -22,6 +22,7 @@ import { formatAmount } from "@/domain/money";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useOverBudgetMoment } from "@/hooks/use-over-budget-moment";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { swipeActivation } from "@/lib/swipe-activation";
 import { useHaptics } from "@/lib/use-haptics";
 
 import { timeLeftUnlessHeroShows } from "../time-left";
@@ -107,6 +108,7 @@ export function BudgetRow({
 
     return (
         <ReanimatedSwipeable
+            {...swipeActivation}
             friction={2}
             onSwipeableWillOpen={() => {
                 haptics("light");

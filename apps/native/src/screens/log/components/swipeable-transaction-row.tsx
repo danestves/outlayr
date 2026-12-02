@@ -13,6 +13,7 @@ import { TransactionRow } from "@/components/transaction-row";
 import type { TransactionWithCategory } from "@/data/transactions";
 import { useTranslation } from "@/i18n/context";
 import { freshEntries } from "@/lib/fresh-entries";
+import { swipeActivation } from "@/lib/swipe-activation";
 
 interface SwipeableTransactionRowProps {
     author?: string | null;
@@ -75,6 +76,7 @@ export function SwipeableTransactionRow({
     return (
         <View>
             <ReanimatedSwipeable
+                {...swipeActivation}
                 friction={2}
                 key={recycles}
                 onSwipeableClose={() => {
