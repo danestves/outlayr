@@ -113,7 +113,8 @@ const PAGE_PATHS = [
 ];
 
 const STUDENT_BUDGET_POST = "/blog/student-budget-app";
-const BLOG_PATHS = ["/blog", STUDENT_BUDGET_POST];
+const GASTOS_HORMIGA_POST = "/blog/gastos-hormiga";
+const BLOG_PATHS = ["/blog", STUDENT_BUDGET_POST, GASTOS_HORMIGA_POST];
 
 // Posts written for one language's readers, with no English or Spanish version for hreflang to point at.
 const LOCAL_POSTS = {
