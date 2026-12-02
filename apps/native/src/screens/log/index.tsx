@@ -53,6 +53,7 @@ import { cursorStart } from "@/domain/log-period-cursor";
 import type { CursorUnit } from "@/domain/log-period-cursor";
 import { scopeHasFigures, scopeTotals } from "@/domain/log-scope-figures";
 import { sparklineSeries } from "@/domain/log-sparkline";
+import type { AutologAccess } from "@/domain/meta-values";
 import { paywallHref } from "@/domain/paywall-trigger";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
 import type { TransferLogRow } from "@/domain/transfer-log-rows";
@@ -67,6 +68,7 @@ import { useTourAutoStart } from "@/tour/use-tour-auto-start";
 
 import { AccountsBlock } from "./components/accounts-block";
 import { AmountsEyeButton } from "./components/amounts-eye-button";
+import { LogAutologBacklog } from "./components/log-autolog-backlog";
 import { LogAutologPaused } from "./components/log-autolog-paused";
 import { LogBankRelink } from "./components/log-bank-relink";
 import { LogEmptyState } from "./components/log-empty-state";
@@ -117,6 +119,15 @@ function useSparkline(
 /** Starts under the name: the 32 tile plus the 12 gap. */
 function RowHairline() {
     return <View className="bg-border ml-11 h-px" />;
+}
+
+/** Pro keeps the held captures out of the ledger until the person picks them; Free still offers the upgrade. */
+function AutologBanner({ access, waiting }: { access: AutologAccess; waiting: number }) {
+    const router = useRouter();
+    if (access !== "open") {
+        return <LogAutologPaused onPress={() => router.push(paywallHref("autolog"))} waiting={waiting} />;
+    }
+    return <LogAutologBacklog onPress={() => router.push("/autolog-backlog")} waiting={waiting} />;
 }
 
 function headListRows(
@@ -171,7 +182,7 @@ export function Log() {
     useReviewAsk(db);
     const setNumberSetting = useAtomCommand(setNumberSettingCommand);
     const markReviewed = useAtomCommand(markReviewedCommand);
-    const { waiting } = useAutologUsage(db);
+    const { access, waiting } = useAutologUsage(db);
     const router = useRouter();
     const t = useTranslation();
     const { language } = useLanguage();
@@ -487,7 +498,7 @@ export function Log() {
                             />
                         ) : null}
                         {listFilter === "all" && waiting > 0 ? (
-                            <LogAutologPaused onPress={() => router.push(paywallHref("autolog"))} waiting={waiting} />
+                            <AutologBanner access={access} waiting={waiting} />
                         ) : null}
                         {filter === "upcoming" ? (
                             <UpcomingList

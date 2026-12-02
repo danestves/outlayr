@@ -29,6 +29,7 @@ const COLOR_VARIABLES = {
     tint: "--tint",
     transfer: "--transfer",
     warning: "--warning",
+    warningForeground: "--color-warning-foreground",
 } as const;
 
 type ColorName = keyof typeof COLOR_VARIABLES;

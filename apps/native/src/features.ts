@@ -142,6 +142,12 @@ export const features = {
             { see: "Log" },
         ],
     },
+    "autolog-backlog": {
+        link: "/autolog-backlog",
+        proves: "Held auto-log payments wait in their own sheet, and Not now leaves the ledger untouched.",
+        says: ["payments not added yet", "choose which auto-log payments to add", "held wallet charges"],
+        steps: [{ see: "Not added yet" }, { see: "Not now" }, { press: 'label="Not now"' }, { see: "Log" }],
+    },
     "search-ledger": {
         link: "/search",
         proves: "Search opens from the ledger and waits for a note, category, or amount.",

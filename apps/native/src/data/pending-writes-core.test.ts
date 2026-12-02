@@ -27,6 +27,7 @@ import {
     pendingWriteTxId,
     reopenDrains,
     restoreDismissedPurchase,
+    settleHeldCaptures,
 } from "./pending-writes-core";
 import { backfillRecurring } from "./recurrence-backfill";
 import { transactionsRepo } from "./transactions-core";
@@ -1081,6 +1082,7 @@ describe("the free auto-log cap", () => {
 
     beforeEach(async () => {
         db = makeDb();
+        reopenDrains();
         await seedCategories(db);
         await Effect.runPromise(writeAutologAccess(db, "free"));
         await Effect.runPromise(Meta.set(db, "autologUsage", fullMonth()));
@@ -1105,13 +1107,44 @@ describe("the free auto-log cap", () => {
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
     });
 
-    it("applies what waited, oldest first and marked new, once the customer is Pro", async () => {
+    it("holds a notification capture with the amount and merchant it parsed", async () => {
+        const push = walletWrite("push", {
+            amount: 0,
+            amountText: null,
+            dedupeKey: "notification:expense:starbucks",
+            note: "",
+            text: "Purchase alert\nYou made a $12.40 purchase at STARBUCKS with your card ending in 4321.",
+        });
+
+        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
+
+        const [held] = await Effect.runPromise(readAutologWaiting(db));
+        expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS" });
+    });
+
+    it("does not file a held capture a claim replays after the hold committed", async () => {
+        const held = fare("w1", "Blue Bottle", 0);
+        await Effect.runPromise(applyPendingWrites(db, [held], NOW));
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        const release = vi.fn();
+
+        const drained = await Effect.runPromise(
+            drainPendingWrites(db, () => claiming([held], ["claimed-1.jsonl"]), release)
+        );
+
+        expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([held]);
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+        expect(release).toHaveBeenCalledOnce();
+    });
+
+    it("leaves what waited in place when the customer goes Pro, filing nothing until they choose", async () => {
         await Effect.runPromise(
             applyPendingWrites(db, [fare("w1", "Blue Bottle", 0), fare("w2", "Philz", 1), fare("w3", "Verve", 2)], NOW)
         );
         await Effect.runPromise(writeAutologAccess(db, "open"));
 
-        await Effect.runPromise(
+        const drained = await Effect.runPromise(
             drainPendingWrites(
                 db,
                 () => claiming([]),
@@ -1119,34 +1152,226 @@ describe("the free auto-log cap", () => {
             )
         );
 
+        expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(3);
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+    });
+
+    it("sets the review flag for captures that arrive fresh, not for the ones left waiting", async () => {
+        await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        const fresh = fare("w2", "Philz", 1);
+
+        const pending = () => Effect.runPromise(Meta.get(db, "reviewPending"));
+
+        const idle = await Effect.runPromise(
+            drainPendingWrites(
+                db,
+                () => claiming([]),
+                () => undefined
+            )
+        );
+        expect(idle).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(pending()).resolves.toBe(false);
+
+        const arrived = await Effect.runPromise(
+            drainPendingWrites(
+                db,
+                () => claiming([fresh], ["claimed-1.jsonl"]),
+                () => undefined
+            )
+        );
+        expect(arrived).toStrictEqual({ applied: 1, autologged: 1 });
+        await expect(pending()).resolves.toBe(true);
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
+    });
+
+    it("files only the chosen waiting captures, oldest first and unreviewed, and discards the rest", async () => {
+        await Effect.runPromise(
+            applyPendingWrites(
+                db,
+                [fare("w3", "Verve", 2), fare("w1", "Blue Bottle", 0), fare("skip-x", "Skip Shop", 1)],
+                NOW
+            )
+        );
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+
+        const filed = await Effect.runPromise(
+            settleHeldCaptures(db, { add: new Set(["w1", "w3"]), shown: new Set(["w1", "skip-x", "w3"]) })
+        );
+
+        expect(filed).toStrictEqual({ applied: 2, autologged: 2 });
         const rows = await db
             .select({ note: transactions.note, unreviewed: transactions.unreviewed })
             .from(transactions)
             .orderBy(sql`rowid`);
         expect(rows).toStrictEqual([
             { note: "Blue Bottle", unreviewed: true },
-            { note: "Philz", unreviewed: true },
             { note: "Verve", unreviewed: true },
         ]);
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([]);
+        await expect(Effect.runPromise(Meta.get(db, "reviewPending"))).resolves.toBe(true);
     });
 
-    it("counts only the entries that arrive fresh as auto-logged, not the ones a Pro unlock releases", async () => {
+    it("leaves a hold the sheet never showed waiting after a settle", async () => {
+        await Effect.runPromise(
+            applyPendingWrites(
+                db,
+                [fare("w1", "Blue Bottle", 0), fare("hidden-x", "Hidden Only", 1), fare("w3", "Verve", 2)],
+                NOW
+            )
+        );
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+
+        const filed = await Effect.runPromise(
+            settleHeldCaptures(db, { add: new Set(["w1"]), shown: new Set(["w1", "hidden-x"]) })
+        );
+
+        expect(filed).toStrictEqual({ applied: 1, autologged: 1 });
+        await expect(liveRows(db)).resolves.toMatchObject([{ note: "Blue Bottle" }]);
+        const waiting = await Effect.runPromise(readAutologWaiting(db));
+        expect(waiting.map((write) => write.id)).toStrictEqual(["w3"]);
+    });
+
+    it("keeps a skipped hold dismissed when its claim replays after the settle", async () => {
+        const kept = fare("keep-1", "Blue Bottle", 0);
+        const skipped = fare("skip-replay", "Verve Lane", 1);
+        await Effect.runPromise(applyPendingWrites(db, [kept, skipped], NOW));
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        const discard = vi.fn();
+
+        const settled = await Effect.runPromise(
+            settleHeldCaptures(
+                db,
+                { add: new Set([kept.id]), shown: new Set([kept.id, skipped.id]) },
+                undefined,
+                discard
+            )
+        );
+        const release = vi.fn();
+        const drained = await Effect.runPromise(
+            drainPendingWrites(db, () => claiming([skipped], ["replay.jsonl"]), release)
+        );
+
+        expect(settled).toStrictEqual({ applied: 1, autologged: 1 });
+        expect(discard).toHaveBeenCalledWith([skipped]);
+        expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
+        expect((await liveRows(db)).map((row) => row.note)).toStrictEqual(["Blue Bottle"]);
+        expect(release).toHaveBeenCalledOnce();
+    });
+
+    it("holds a settlement that names an already held purchase instead of filing it", async () => {
+        const held = fare("auth-one", "Blue Bottle", 0);
+        await Effect.runPromise(applyPendingWrites(db, [held], NOW));
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+        const settlement = walletWrite("settle-two", {
+            date: held.date,
+            dedupeKey: held.dedupeKey,
+            note: held.note,
+        });
+
+        const release = vi.fn();
+        const drained = await Effect.runPromise(
+            drainPendingWrites(db, () => claiming([settlement], ["settle.jsonl"]), release)
+        );
+
+        expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+        const waiting = await Effect.runPromise(readAutologWaiting(db));
+        expect(waiting.map((write) => write.id)).toStrictEqual([held.id, settlement.id]);
+        expect(release).toHaveBeenCalledOnce();
+    });
+
+    it("reconciles a held id the ledger already has before an empty claim returns", async () => {
+        const held = fare("settled-early", "Ledger Lane", 0);
+        await Effect.runPromise(applyPendingWrites(db, [held], NOW));
+        await Effect.runPromise(
+            Meta.set(db, "pendingWriteLedger", [{ at: held.date, id: held.id, key: null, txId: "tx-settled-early" }])
+        );
+
+        const drained = await Effect.runPromise(
+            drainPendingWrites(
+                db,
+                () => claiming([]),
+                () => undefined
+            )
+        );
+
+        expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([]);
+    });
+
+    it("stores a held notification capture parsed and without its raw text", async () => {
+        const push = walletWrite("push-held", {
+            amount: 0,
+            amountText: null,
+            dedupeKey: "notification:expense:push-held",
+            note: "",
+            text: "Purchase alert\nYou made a $12.40 purchase at STARBUCKS with your card ending in 4321.",
+        });
+
+        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
+
+        const [held] = await Effect.runPromise(readAutologWaiting(db));
+        expect(held).not.toHaveProperty("text");
+        expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS" });
+    });
+
+    it("starts its own pass for a drain that joins a settle in flight", async () => {
         await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
         await Effect.runPromise(writeAutologAccess(db, "open"));
-        const nothingClaimed = () => claiming([]);
-        const fresh = fare("w2", "Philz", 1);
-        const claimsFresh = () => claiming([fresh], ["claimed-1.jsonl"]);
+        const entered = Deferred.makeUnsafe<null>();
+        const gate = Deferred.makeUnsafe<null>();
+        const reader = () =>
+            Deferred.succeed(entered, null).pipe(Effect.andThen(Deferred.await(gate)), Effect.as(new Map()));
 
-        const pending = () => Effect.runPromise(Meta.get(db, "reviewPending"));
+        const settling = Effect.runPromise(
+            settleHeldCaptures(db, { add: new Set(["w1"]), shown: new Set(["w1"]) }, reader)
+        );
+        await Effect.runPromise(Deferred.await(entered));
 
-        const released = await Effect.runPromise(drainPendingWrites(db, nothingClaimed, () => undefined));
-        expect(released).toStrictEqual({ applied: 1, autologged: 0 });
-        await expect(pending()).resolves.toBe(false);
+        const claim = vi.fn(() => claiming([fare("w2", "Philz", 1)], ["fresh.jsonl"]));
+        const release = vi.fn();
+        const joining = Effect.runPromise(drainPendingWrites(db, claim, release));
+        await new Promise((resolve) => {
+            setTimeout(resolve, 0);
+        });
+        expect(claim).not.toHaveBeenCalled();
 
-        const arrived = await Effect.runPromise(drainPendingWrites(db, claimsFresh, () => undefined));
-        expect(arrived).toStrictEqual({ applied: 1, autologged: 1 });
-        await expect(pending()).resolves.toBe(true);
+        await Effect.runPromise(Deferred.succeed(gate, null));
+        const [settled, drained] = await Promise.all([settling, joining]);
+
+        expect(settled).toStrictEqual({ applied: 1, autologged: 1 });
+        expect(drained).toStrictEqual({ applied: 1, autologged: 1 });
+        expect(claim).toHaveBeenCalledOnce();
+        expect(release).toHaveBeenCalledOnce();
+        await expect(liveRows(db)).resolves.toHaveLength(2);
+    });
+
+    it("clears the waiting list without filing anything when nothing is chosen", async () => {
+        await Effect.runPromise(
+            applyPendingWrites(db, [fare("skip-1", "Skip One", 0), fare("skip-2", "Skip Two", 1)], NOW)
+        );
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+
+        const filed = await Effect.runPromise(
+            settleHeldCaptures(db, { add: new Set(), shown: new Set(["skip-1", "skip-2"]) })
+        );
+
+        expect(filed).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([]);
+        await expect(Effect.runPromise(Meta.get(db, "reviewPending"))).resolves.toBe(false);
+    });
+
+    it("changes nothing when the customer is not Pro", async () => {
+        await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
+
+        const filed = await Effect.runPromise(settleHeldCaptures(db, { add: new Set(["w1"]), shown: new Set(["w1"]) }));
+
+        expect(filed).toStrictEqual({ applied: 0, autologged: 0 });
+        await expect(liveRows(db)).resolves.toStrictEqual([]);
+        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
     });
 
     it("leaves what waited alone while the customer is free", async () => {
