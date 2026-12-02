@@ -7,31 +7,49 @@ const POSTS = join(import.meta.dirname, "../../content/posts");
 const ANSWER = /^ {6}answer: "(.*)"$/gm;
 const WORD = /\s+/u;
 
+const LOCALES = ["de", "en", "es", "fr", "pt"] as const;
+
 const KEYWORD = {
     de: "budget-app für studenten",
     en: "student budget app",
     es: "app de presupuesto para estudiantes",
     fr: "application budget étudiant",
     pt: "app de orçamento para estudantes",
+} as const satisfies Record<(typeof LOCALES)[number], string>;
+
+const EXAMPLE = {
+    de: "Zum Beispiel",
+    en: "For example",
+    es: "Por ejemplo",
+    fr: "Par exemple",
+    pt: "Por exemplo",
+} as const;
+
+const REFUND = {
+    de: "4.800 US-Dollar",
+    en: "$4,800",
+    es: "US$4,800",
+    fr: "4 800 $US",
+    pt: "US$ 4.800",
 } as const;
 
 function words(text: string): string[] {
     return text.split(WORD).filter(Boolean);
 }
 
-it("keeps the student budget post's keyword, US-price note, and FAQ answers", () => {
-    for (const [locale, keyword] of Object.entries(KEYWORD)) {
+it("keeps the student budget post's keyword, example label, and FAQ answers", () => {
+    for (const locale of LOCALES) {
         const markdown = readFileSync(join(POSTS, locale, "student-budget-app.mdx"), "utf-8");
         const title = /^title: (.+)$/m.exec(markdown)?.[1] ?? "";
         const body = markdown.replace(/^---[\s\S]*?---\n/u, "");
         const opening = words(body).slice(0, 100).join(" ").toLocaleLowerCase(locale);
         const answers = [...markdown.matchAll(ANSWER)].map((match) => match[1] ?? "");
 
-        expect(title.toLocaleLowerCase(locale)).toContain(keyword);
-        expect(opening).toContain(keyword);
+        expect(title.toLocaleLowerCase(locale)).toContain(KEYWORD[locale]);
+        expect(opening).toContain(KEYWORD[locale]);
         expect(answers).toHaveLength(5);
-        expect(markdown).toContain("For example");
-        expect(markdown).toContain("$4,800");
+        expect(markdown).toContain(EXAMPLE[locale]);
+        expect(markdown).toContain(REFUND[locale]);
         expect(markdown).not.toContain("—");
         expect(markdown).not.toContain("!");
         for (const answer of answers) {
