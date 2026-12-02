@@ -21,7 +21,8 @@ import type { LogAgainDraft } from "@/domain/transaction-actions";
 import { initialEntryRateType, seededRate } from "./entry-rate";
 
 // A quick action, widget or App Intent may set only amount, direction and note. The rest are for the voice screen,
-// whose draft the user already read, with categories and accounts this ledger resolved by name.
+// whose draft the user already read, with categories and accounts this ledger resolved by name, and for Account
+// detail, which picks its own account.
 export interface TransactionSeed {
     accountId?: string;
     attachment?: string;
