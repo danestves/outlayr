@@ -379,8 +379,7 @@ export const transactionsRepo = {
     setUncleared: Effect.fn("Transactions.setUncleared")(function* setUncleared(
         db: Database,
         id: string,
-        uncleared: boolean,
-        now: Date = new Date()
+        uncleared: boolean
     ) {
         return yield* transaction(
             db,
@@ -389,11 +388,17 @@ export const transactionsRepo = {
                 if (previous == null || previous.deletedAt != null || previous.uncleared === uncleared) {
                     return false;
                 }
-                yield* refreshLogoCandidate(db, id, now.getTime());
-                yield* query("update", () =>
-                    db.update(transactions).set({ uncleared, updatedAt: now }).where(eq(transactions.id, id))
+                // One tick, as in markReviewed: a bank correction this phone hasn't pulled must keep its amount.
+                const updatedAt = DateTime.toDate(DateTime.makeUnsafe(previous.updatedAt.getTime() + 1));
+                yield* refreshLogoCandidate(db, id, updatedAt.getTime());
+                const written = yield* query("update", () =>
+                    db
+                        .update(transactions)
+                        .set({ uncleared, updatedAt })
+                        .where(and(eq(transactions.id, id), eq(transactions.updatedAt, previous.updatedAt)))
+                        .returning({ id: transactions.id })
                 );
-                return true;
+                return written.length > 0;
             }),
             failedAt("update")
         );
@@ -557,7 +562,7 @@ export const transactionsRepo = {
     ) {
         const previous = yield* read("update", () => getTransactionById(db, id));
         const row = yield* toRow(db, id, input);
-        const { id: _omit, ...rest } = row;
+        const { id: _omit, uncleared: _uncleared, ...rest } = row;
         const kept = keptCanonical(row, previous, input);
         const accountId = keptAccount(previous, input);
         const fee = input.fee == null ? null : yield* cardFeeValues(db, id, { ...row, ...kept, accountId }, input.fee);
@@ -600,8 +605,9 @@ export const transactionsRepo = {
                             deletedAt: previous?.deletedAt ?? null,
                             ...(removesPhoto(previous, row) && { imageKey: null }),
                             reminderLeadDays: keptLead(row, previous, input),
-                            // Absent from older callers (CSV, intents): keep the stored flag instead of clearing it.
-                            uncleared: input.uncleared ?? previous?.uncleared ?? false,
+                            // Absent from older callers (CSV, intents): leave the column alone, so a clear that
+                            // landed while `toRow` awaited is not overwritten by the stale read.
+                            ...(input.uncleared !== undefined && { uncleared: input.uncleared }),
                             unreviewed: false,
                         })
                         .where(eq(transactions.id, id))
