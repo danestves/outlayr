@@ -12,7 +12,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { BrandPage } from "@/components/brand-page";
+import { AuthHead, AuthSplit } from "@/components/account/auth";
 import { redeemInvite } from "@/lib/referrals";
 import type { Refusal } from "@/lib/referrals";
 
@@ -42,7 +42,7 @@ function HeaderAction({ code, signedIn }: { code: string | null; signedIn: boole
 function StoreLinks() {
     const copy = useIntlayer("invite-claim");
     return (
-        <p className="text-muted-foreground text-app-label mt-6 text-center">
+        <p className="text-muted-foreground text-app-label mt-6">
             {copy.phone}{" "}
             <a className="underline underline-offset-2" href={APP_STORE_URL} rel="noreferrer" target="_blank">
                 App Store
@@ -59,17 +59,10 @@ function InvalidInvite({ code, signedIn }: { code: string | null; signedIn: bool
     const copy = useIntlayer("invite-claim");
     const invite = useIntlayer("dashboard-invite");
     return (
-        <BrandPage actions={<HeaderAction code={code} signedIn={signedIn} />}>
-            <main className="flex flex-1 flex-col items-center justify-center px-6 pt-8 pb-24 text-center max-sm:px-4">
-                <div className="w-full max-w-110">
-                    <h1 className="text-3xl font-semibold tracking-tight text-balance">{copy.invalidTitle}</h1>
-                    <p className="text-muted-foreground text-app-body mt-3">{invite.refusal.invalid}</p>
-                    <Button className="mt-6" render={<Link to="/" />} size="lg">
-                        {copy.goHome}
-                    </Button>
-                </div>
-            </main>
-        </BrandPage>
+        <AuthSplit actions={<HeaderAction code={code} signedIn={signedIn} />} wide>
+            <AuthHead body={invite.refusal.invalid} title={copy.invalidTitle} />
+            <Button render={<Link to="/" />}>{copy.goHome}</Button>
+        </AuthSplit>
     );
 }
 
@@ -161,28 +154,23 @@ function ValidInvite({ code, name, signedIn }: { code: string; name: string | nu
     const invite = useIntlayer("dashboard-invite");
     const title = name === null ? copy.titleFriend : invite.claim.title({ name });
     return (
-        <BrandPage actions={<HeaderAction code={code} signedIn={signedIn} />}>
-            <main className="flex flex-1 items-center justify-center px-6 pt-8 pb-24 max-sm:px-4">
-                <section className="bg-card border-border rounded-app-2xl ph-no-capture w-full max-w-140 border p-8 shadow-xs max-sm:p-6">
-                    <div className="flex items-center gap-3">
-                        <span className="bg-app-count text-app-tint rounded-app-lg flex size-11 shrink-0 items-center justify-center">
-                            <HugeiconsIcon icon={GiftIcon} size={22} strokeWidth={1.8} />
-                        </span>
-                        <p className="text-muted-foreground text-app-label">
-                            {name === null ? copy.fromFriend : copy.from({ name })}
-                        </p>
-                    </div>
-                    <h1 className="mt-5 text-3xl font-semibold tracking-tight text-balance">{title}</h1>
-                    <p className="text-muted-foreground text-app-body mt-2">{copy.body}</p>
-                    <div className="mt-7">
-                        <CopyCode code={code} />
-                    </div>
-                    <p className="text-muted-foreground text-app-caption mt-3">{copy.finePrint}</p>
-                    <ClaimAction code={code} signedIn={signedIn} />
-                    <StoreLinks />
-                </section>
-            </main>
-        </BrandPage>
+        <AuthSplit actions={<HeaderAction code={code} signedIn={signedIn} />} wide>
+            <div className="ph-no-capture">
+                <div className="flex items-center gap-3">
+                    <HugeiconsIcon className="text-app-tint" icon={GiftIcon} size={22} strokeWidth={1.8} />
+                    <p className="text-muted-foreground text-app-label">
+                        {name === null ? copy.fromFriend : copy.from({ name })}
+                    </p>
+                </div>
+                <div className="mt-5">
+                    <AuthHead body={copy.body} title={title} />
+                </div>
+                <CopyCode code={code} />
+                <p className="text-muted-foreground text-app-caption mt-3">{copy.finePrint}</p>
+                <ClaimAction code={code} signedIn={signedIn} />
+                <StoreLinks />
+            </div>
+        </AuthSplit>
     );
 }
 
