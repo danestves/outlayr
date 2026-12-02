@@ -538,7 +538,7 @@ export const applyPendingWrites = Effect.fn("PendingWrites.applyPendingWrites")(
             continue;
         }
         const write = readNotification(queued, reads);
-        if (queued.text) {
+        if (queued.text && !queued.textRead) {
             yield* rememberNotification(
                 db,
                 { amountText: write?.amountText ?? null, at: queued.date, text: queued.text },
