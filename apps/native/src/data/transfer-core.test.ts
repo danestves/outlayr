@@ -75,6 +75,7 @@ function makeDb(options?: { withRealTransactions?: boolean }): Database {
 			receipt text,
 			installmentId text,
 			restoredAt integer,
+			uncleared integer NOT NULL DEFAULT 0,
 			unreviewed integer NOT NULL DEFAULT 0,
 			updatedAt integer NOT NULL, deletedAt integer
 		);
