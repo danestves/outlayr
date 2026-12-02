@@ -315,6 +315,26 @@ function Guide() {
             title: section.title,
         });
     }
+    if ("reading" in guide) {
+        sections.push({
+            body: (
+                <p className="text-muted mt-8 max-w-2xl text-lg" data-reveal>
+                    {guide.reading.before}
+                    <a
+                        className="fluid text-foreground decoration-border hover:decoration-tint underline underline-offset-4"
+                        href={guide.reading.href.value}
+                        rel="sponsored nofollow noopener"
+                    >
+                        {guide.reading.link}
+                    </a>{" "}
+                    <span className="text-muted font-mono text-xs whitespace-nowrap">{guide.reading.label}</span>
+                    {guide.reading.after}
+                </p>
+            ),
+            id: "further-reading",
+            title: guide.reading.title,
+        });
+    }
     sections.push({
         body: <Questions items={guide.faq} />,
         id: "questions",

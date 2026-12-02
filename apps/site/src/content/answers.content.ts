@@ -7647,6 +7647,29 @@ const answers = {
                         es: "Outlayr es nuestra. Tiene los mismos datos que las demás, además de lo que no es abierto y lo que sale del celular, cada uno enlazado al código o la política que lo respalda.",
                     }),
                 ],
+                reading: {
+                    after: t({
+                        en: ". It covers GnuCash, HomeBank, Money Manager Ex, and Sure, which this page leaves out.",
+                        es: ". Cubre GnuCash, HomeBank, Money Manager Ex y Sure, que esta página deja fuera.",
+                    }),
+                    before: t({
+                        en: "For a desktop program, or a budgeting tool you host yourself, read ",
+                        es: "Para un programa de escritorio, o una herramienta de presupuesto que alojas tú, lee ",
+                    }),
+                    href: "https://freeinsteadof.com/blog/open-source-budgeting-app",
+                    label: t({
+                        en: "Partner link",
+                        es: "Enlace de partner",
+                    }),
+                    link: t({
+                        en: "Free Instead Of's open-source budgeting apps guide",
+                        es: "la guía de apps de presupuesto de código abierto de Free Instead Of",
+                    }),
+                    title: t({
+                        en: "Further reading",
+                        es: "Otras lecturas",
+                    }),
+                },
                 related: [
                     "/guides/best-expense-tracker-apps",
                     "/compare/wallet",
