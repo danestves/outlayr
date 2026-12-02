@@ -228,6 +228,15 @@ const log = {
             pt: "Descartar todos",
             "pt-PT": "Descartar todos",
         }),
+        "log.autolog.skipping": t({
+            en: "Skipping…",
+            de: "Wird verworfen…",
+            es: "Descartando…",
+            "es-ES": "Descartando…",
+            fr: "Mise à l'écart…",
+            pt: "Descartando…",
+            "pt-PT": "A descartar…",
+        }),
         "log.autolog.title": t({
             en: "Not added yet",
             de: "Noch nicht hinzugefügt",

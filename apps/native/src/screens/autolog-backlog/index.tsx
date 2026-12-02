@@ -4,7 +4,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useIsFocused, useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
 import { useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AmountsHiddenContext, RowAmount } from "@/components/amount-text";
@@ -32,7 +32,6 @@ import { useLongWait } from "@/hooks/use-long-wait";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { firstLocale } from "@/i18n/device-language";
 import { useWhen } from "@/lib/lifecycle";
-import { notifyFailure } from "@/lib/notify";
 import type { PendingWrite } from "@/lib/queue-file";
 import { settleHeldCapturesCommand } from "@/state/autolog-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -94,7 +93,7 @@ export function AutologBacklog() {
         });
         setClosing(false);
         if (!AsyncResult.isSuccess(result)) {
-            notifyFailure({ title: t("log.autolog.failed") });
+            Alert.alert(t("log.autolog.failed"));
         }
     };
 
@@ -115,6 +114,8 @@ export function AutologBacklog() {
     } else {
         primaryLabel = t("log.autolog.add", { count: chosen.length, amount });
     }
+
+    const busyLabel = chosen.length === 0 ? t("log.autolog.skipping") : t("log.autolog.adding");
 
     const section = (title: string, writes: readonly PendingWrite[]) =>
         writes.length === 0 ? null : (
@@ -153,12 +154,7 @@ export function AutologBacklog() {
                     {section(t("log.autolog.older"), older)}
                 </ScrollView>
                 <View className="gap-2 px-5 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
-                    <EditorCta
-                        busy={closing}
-                        canSave
-                        label={slow ? t("log.autolog.adding") : primaryLabel}
-                        onPress={submit}
-                    />
+                    <EditorCta busy={closing} canSave label={slow ? busyLabel : primaryLabel} onPress={submit} />
                     <Button
                         className="rounded-full"
                         disabled={closing}
