@@ -302,7 +302,7 @@ export const features = {
     },
     "pro-status-lifetime": {
         link: "/dev/sheets?sheet=pro&state=lifetime",
-        proves: "A lifetime owner without bank sync sees a plan that never charges again, with nothing left to buy.",
+        proves: "A lifetime owner without bank sync sees a plan that never charges again.",
         says: ["my lifetime Pro", "lifetime plan status", "add bank sync to lifetime"],
         steps: [{ see: "You have Pro." }, { see: "Never" }],
     },
