@@ -1260,7 +1260,7 @@ describe("the free auto-log cap", () => {
         expect(release).toHaveBeenCalledOnce();
     });
 
-    it("holds a settlement that names an already held purchase instead of filing it", async () => {
+    it("drops a settlement that names an already held purchase instead of filing it", async () => {
         const held = fare("auth-one", "Blue Bottle", 0);
         await Effect.runPromise(applyPendingWrites(db, [held], NOW));
         await Effect.runPromise(writeAutologAccess(db, "open"));
@@ -1278,7 +1278,7 @@ describe("the free auto-log cap", () => {
         expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
         await expect(liveRows(db)).resolves.toStrictEqual([]);
         const waiting = await Effect.runPromise(readAutologWaiting(db));
-        expect(waiting.map((write) => write.id)).toStrictEqual([held.id, settlement.id]);
+        expect(waiting.map((write) => write.id)).toStrictEqual([held.id]);
         expect(release).toHaveBeenCalledOnce();
     });
 
@@ -1315,6 +1315,23 @@ describe("the free auto-log cap", () => {
         const [held] = await Effect.runPromise(readAutologWaiting(db));
         expect(held).not.toHaveProperty("text");
         expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS" });
+    });
+
+    it("files a held push nothing could name under the app that posted it", async () => {
+        const push = walletWrite("push-unnamed", {
+            amount: 0,
+            amountText: null,
+            card: "Mercantil",
+            dedupeKey: "notification:expense:push-unnamed",
+            note: "",
+            text: "You spent $25.00",
+        });
+        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
+        await Effect.runPromise(writeAutologAccess(db, "open"));
+
+        await Effect.runPromise(settleHeldCaptures(db, { add: new Set([push.id]), shown: new Set([push.id]) }));
+
+        expect((await liveRows(db)).map((row) => row.note)).toStrictEqual(["Mercantil"]);
     });
 
     it("starts its own pass for a drain that joins a settle in flight", async () => {

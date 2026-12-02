@@ -35,6 +35,7 @@ import {
     alreadyApplied,
     AMOUNT_EPSILON,
     decidePendingWrite,
+    filedName,
     matchInstallmentPlan,
     readDebt,
     readNotification,
@@ -569,9 +570,9 @@ export const applyPendingWrites = Effect.fn("PendingWrites.applyPendingWrites")(
             continue;
         }
         if (decision.kind === "hold") {
-            // Parsed fields are final: the sheet and the settle re-read `text` with different notifications.
+            // Parsed fields are final: the sheet and the settle would re-read `text` with different notifications.
             const { text: _text, ...held } = write;
-            usage = yield* holdAutologWrite(db, usage, held, write.date);
+            usage = yield* holdAutologWrite(db, usage, { ...held, note: filedName(write) }, write.date);
             continue;
         }
         ({ ledger, usage } = yield* fileDecision(db, write, decision, { ledger, usage }, now));
@@ -797,22 +798,8 @@ const runDrain = Effect.fn("PendingWrites.runDrain")(function* runDrain(
         return NOTHING_DRAINED;
     }
     const held = new Set(waiting.map((write) => write.id));
-    // A crash between the hold and the claim's release replays that capture; filing it now would enter it twice.
-    const jobs: PendingWrite[] = [];
-    const apart: PendingWrite[] = [];
-    for (const job of claimed.jobs) {
-        if (held.has(job.id)) {
-            continue;
-        }
-        if (settlesHeldPurchase(job, waiting)) {
-            apart.push(job);
-        } else {
-            jobs.push(job);
-        }
-    }
-    if (apart.length > 0) {
-        yield* writeAutologWaiting(db, [...waiting, ...apart]);
-    }
+    // A replayed claim of a hold, or a later Wallet callback for a held purchase, would enter that purchase twice.
+    const jobs = claimed.jobs.filter((job) => !(held.has(job.id) || settlesHeldPurchase(job, waiting)));
     const access = yield* readAutologAccess(db);
     const reads = reader ? yield* reader(db, jobs) : undefined;
     const now = yield* DateTime.nowAsDate;

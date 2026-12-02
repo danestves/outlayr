@@ -130,7 +130,7 @@ function sourceOf(write: PendingWrite): string | null {
 
 // A push nothing could name files under the app that posted it, never under its category. A card the text names
 // (Google Wallet's "Visa ••1234") is not an app. The name is a placeholder, so no merchant or logo lookup sees it.
-function filedName(write: PendingWrite): string {
+export function filedName(write: PendingWrite): string {
     if (!write.text || write.note.trim()) {
         return write.note;
     }
@@ -382,7 +382,10 @@ export function decidePendingWrite(write: PendingWrite, facts: PendingWriteFacts
         card: card ? { text: card, waits: asks && Boolean(charged) } : null,
         key: write.dedupeKey?.trim() || null,
         source: sourceOf(write) ?? undefined,
-        wallet: automated ? { push: Boolean(write.text) } : null,
+        // A held push is stored without its text; its key still says where it came from.
+        wallet: automated
+            ? { push: Boolean(write.text) || write.dedupeKey?.startsWith("notification:") === true }
+            : null,
     };
     const twin = automated ? sameCharge(write, facts, account, code) : null;
     if (twin) {

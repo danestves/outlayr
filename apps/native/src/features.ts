@@ -148,9 +148,9 @@ export const features = {
         says: ["payments not added yet", "choose which auto-log payments to add", "held wallet charges"],
         steps: [
             { see: "4 payments not added yet" },
-            { press: 'label="Choose"' },
-            { see: "Last 30 days" },
+            { press: 'label="4 payments not added yet"' },
             { see: "Over 30 days" },
+            { see: "Add 2" },
         ],
     },
     "search-ledger": {
