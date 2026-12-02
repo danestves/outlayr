@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, Polygon, Rect, Stop, Text a
 
 import { PAYWALL } from "./paywall-palette";
 
-export type FeatureIconName = "sync" | "autolog" | "captures" | "currencies" | "bank" | "keeps" | "stop";
+export type FeatureIconName = "sync" | "autolog" | "captures" | "currencies" | "bank";
 
 // The mock's set 1 "Objects": a cream object with an ink screen and one red badge, all dropped
 // shadows drawn by hand because react-native-svg has no feDropShadow.
@@ -173,40 +173,11 @@ function BankBody({ id }: { id: string }) {
     );
 }
 
-function KeepsBody({ id }: { id: string }) {
-    return (
-        <G>
-            <ReceiptBody id={id} />
-            <RedCoin cx={29.6} cy={28.7} id={id} r={8.8} />
-            <Path
-                d="M25.6 28.8l2.9 2.9 5.3-5.3"
-                fill="none"
-                stroke={PAYWALL.cream}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.1}
-            />
-        </G>
-    );
-}
-
-function StopBody({ id }: { id: string }) {
-    return (
-        <G>
-            <ReceiptBody id={id} />
-            <RedCoin cx={29.6} cy={28.7} id={id} r={8.8} />
-            <Path d="M25.4 28.7h8.4" fill="none" stroke={PAYWALL.cream} strokeLinecap="round" strokeWidth={2.1} />
-        </G>
-    );
-}
-
 const BODIES = {
     autolog: AutologBody,
     bank: BankBody,
     captures: CapturesBody,
     currencies: CurrenciesBody,
-    keeps: KeepsBody,
-    stop: StopBody,
     sync: SyncBody,
 } as const satisfies Record<FeatureIconName, (props: { id: string }) => ReactElement>;
 

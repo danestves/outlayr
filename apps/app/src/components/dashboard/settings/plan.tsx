@@ -23,7 +23,7 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
-import { Notice, OfferCta, offerOf, ProOfferCard, useOfferCheckout } from "@/components/dashboard/paywall/pro-offer";
+import { OfferCta, ProOfferCard } from "@/components/dashboard/paywall/pro-offer";
 import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
@@ -616,43 +616,28 @@ function BankSyncStore({ store }: { store: keyof typeof STORE_URL }) {
 
 function BankSync({ plan }: { plan: Held }) {
     const copy = useIntlayer("plan");
-    const paywallCopy = useIntlayer("paywall");
     const { country } = useLoaderData({ from: "__root__" });
     const [open, setOpen] = useState(false);
     const [period, setPeriod] = useState<Period>("annual");
     const lifetime = plan.state === "lifetime";
     const heldAddOn = plan.addOn !== null && HELD_STATES.has(plan.addOn.state) ? plan.addOn : null;
-    const buy = useOfferCheckout();
     const portal = usePortal({ country });
     if (heldAddOn !== null) {
         return <BankSyncAddOn addOn={heldAddOn} />;
     }
+    // A lifetime plan has nothing left to buy, so it only ever sees a held add-on.
+    if (lifetime) {
+        return null;
+    }
     if (plan.tier !== "pro" || plan.state === "granted" || plan.state === "unbilled") {
         return null;
     }
-    if (!lifetime && isManagedStore(plan.store)) {
+    if (isManagedStore(plan.store)) {
         return <BankSyncStore store={plan.store} />;
     }
-    const mode: ProOfferMode = lifetime ? { kind: "addon" } : { kind: "upgrade" };
+    const mode: ProOfferMode = { kind: "upgrade" };
     const title = copy.bankSync.add;
-    const unavailable = buy.isError || buy.data?.kind === "unavailable";
-    const onClick = () => {
-        if (mode.kind === "upgrade") {
-            portal.mutate();
-            return;
-        }
-        const offer = offerOf(mode, period);
-        if (offer === null) {
-            return;
-        }
-        buy.mutate(offer, {
-            onSuccess: (answer) => {
-                if (answer.kind === "signedOut") {
-                    window.location.assign("/login");
-                }
-            },
-        });
-    };
+    const onClick = () => portal.mutate();
     return (
         <>
             <SettingsCard
@@ -679,11 +664,10 @@ function BankSync({ plan }: { plan: Held }) {
                         onPeriod={setPeriod}
                         period={period}
                     >
-                        {unavailable ? <Notice text={paywallCopy.plansUnavailable} /> : null}
                         <OfferCta
-                            busy={lifetime ? buy.isPending : portal.isPending}
+                            busy={portal.isPending}
                             busyLabel={copy.opening}
-                            disabled={lifetime && (buy.isPending || buy.data?.kind === "redirect")}
+                            disabled={false}
                             mode={mode}
                             onClick={onClick}
                             period={period}

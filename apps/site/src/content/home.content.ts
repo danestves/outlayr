@@ -114,11 +114,11 @@ const home = {
             },
             {
                 answer: t({
-                    en: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits and adds sync across devices and receipt photo backup.",
-                    de: "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
-                    es: "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites y agrega la sincronización entre dispositivos y el respaldo de las fotos de tus recibos.",
-                    pt: "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
-                    fr: "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
+                    en: "Yes. Logging, budgets, goals, insights, subscriptions, and widgets are free. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits and adds sync across devices and receipt photo backup.",
+                    de: "Ja. Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen und 2 Kategorie-Budgets. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung zwischen Geräten und die Sicherung deiner Belegfotos dazu.",
+                    es: "Sí. Registrar gastos es gratis, igual que los presupuestos, las metas, las estadísticas, las suscripciones y los widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites y agrega la sincronización entre dispositivos y el respaldo de las fotos de tus recibos.",
+                    pt: "Sim. Registrar gastos é grátis, assim como orçamentos, metas, estatísticas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas e 2 orçamentos por categoria. O Outlayr Pro aumenta esses limites e adiciona a sincronização entre dispositivos e o backup das fotos dos seus recibos.",
+                    fr: "Oui. La saisie, les budgets, les objectifs, les statistiques, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes et 2 budgets par catégorie. Outlayr Pro relève ces limites et ajoute la synchronisation entre appareils et la sauvegarde des photos de vos tickets.",
                 }),
                 question: t({
                     en: "Is Outlayr free?",
@@ -255,11 +255,11 @@ const home = {
             {
                 free: String(FREE_CAPTURES),
                 label: t({
-                    en: "Bank alerts, voice entries and receipt scans a month",
-                    de: "Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat",
-                    es: "Alertas del banco, notas de voz y recibos al mes",
-                    pt: "Alertas do banco, notas de voz e recibos por mês",
-                    fr: "Alertes bancaires, saisies vocales et scans de tickets par mois",
+                    en: "Payment notifications, voice entries and receipt scans a month",
+                    de: "Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat",
+                    es: "Notificaciones de pago, notas de voz y recibos al mes",
+                    pt: "Notificações de pagamento, notas de voz e recibos por mês",
+                    fr: "Notifications de paiement, saisies vocales et scans de tickets par mois",
                 }),
                 pro: t({ en: "unlimited", de: "unbegrenzt", es: "sin límite", pt: "sem limite", fr: "illimité" }),
             },
@@ -326,11 +326,11 @@ const home = {
         },
         plansCopy: {
             footnote: t({
-                en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, at the price your app store shows in your country. Bank linking comes with Pro + Banking, for banks in the US and Canada.",
-                de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
-                es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro + Banking, para bancos de EE. UU. y Canadá.",
-                pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
-                fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
+                en: "Payment notifications, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Pro is billed monthly or yearly, at the price your app store shows in your country. Bank linking comes with Pro + Banking, for banks in the US and Canada.",
+                de: "Zahlungsbenachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Pro wird monatlich oder jährlich abgerechnet, zum Preis, den dein App Store in deinem Land zeigt. Banken verknüpfen gehört zu Pro + Banking, für Banken in den USA und Kanada.",
+                es: "Las notificaciones de pago, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Pro se cobra al mes o al año, al precio que muestra tu tienda de apps en tu país. Vincular bancos viene con Pro + Banking, para bancos de EE. UU. y Canadá.",
+                pt: "Notificações de pagamento, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. O Pro é cobrado por mês ou por ano, pelo preço que sua loja de apps mostra no seu país. Vincular bancos vem com o Pro + Banking, para bancos dos EUA e do Canadá.",
+                fr: "Les notifications de paiement, les saisies vocales, les scans de tickets et les imports d’échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Pro est facturé au mois ou à l'année, au prix affiché par votre boutique d'apps dans votre pays. La liaison bancaire est incluse dans Pro + Banking, pour les banques aux États-Unis et au Canada.",
             }),
             lead: t({
                 en: "The tracker is free. Pro lifts the limits and adds sync.",

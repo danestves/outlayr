@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
-import type { Period, Tier } from "@outlayr/money/pro-catalog";
+import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
@@ -34,7 +34,11 @@ function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Ty
 
 // By tier and period, not list position: a guest made at checkout reloads the plans,
 // and a cancelled sheet keeps the pick.
-function pickTier(pick: Tier | null, buyable: readonly Tier[], trigger: typeof PaywallTrigger.Type): Tier | null {
+function pickTier(
+    pick: SoldTier | null,
+    buyable: readonly SoldTier[],
+    trigger: typeof PaywallTrigger.Type
+): SoldTier | null {
     if (pick !== null && buyable.includes(pick)) {
         return pick;
     }
@@ -96,7 +100,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     };
     const tiers = tiersOf(mode, plans);
     const buyable = buyableTiers(mode, plans);
-    const [tierPick, setTierPick] = useState<Tier | null>(null);
+    const [tierPick, setTierPick] = useState<SoldTier | null>(null);
     const tier = pickTier(tierPick, buyable, trigger);
     const choices = tier === null || plans === null ? [] : plans[tier];
     const [periodPick, setPeriodPick] = useState<Period | null>(null);
@@ -111,7 +115,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         setAttempt((count) => count + 1);
     };
 
-    const selectTier = (next: Tier) => {
+    const selectTier = (next: SoldTier) => {
         if (buyable.includes(next)) {
             setTierPick(next);
         }
@@ -238,7 +242,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         noCloud,
         // paywallModeOf assumes an offer until plans load; the row waits for them,
         // and after a failed load it opens the sale's own retry.
-        offer: (plans !== null || failed) && (offer === "addon" || offer === "upgrade") ? offer : null,
+        offer: (plans !== null || failed) && offer === "upgrade" ? offer : null,
         openOffer,
         ownsLeave: options.onLeave !== undefined,
         period,

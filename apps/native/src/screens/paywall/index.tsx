@@ -1,4 +1,4 @@
-import type { Tier } from "@outlayr/money/pro-catalog";
+import type { SoldTier } from "@outlayr/money/pro-catalog";
 import { Image } from "expo-image";
 import { useId } from "react";
 import type { ReactNode } from "react";
@@ -19,7 +19,7 @@ import type { TranslateFn } from "@/i18n/context";
 import { openWebLink } from "@/lib/web-link";
 
 import { BandChrome } from "./band-chrome";
-import { ADDON_ROWS, BANKING_ROWS, FeatureRow, PRO_ROWS } from "./feature-rows";
+import { BANKING_ROWS, FeatureRow, PRO_ROWS } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
 import { BoltMark, FeatureIcon, StickerCard, StickerSync, TileCheck } from "./paywall-icons";
@@ -48,7 +48,7 @@ interface BandCopy {
 }
 
 /** The tier's "from" figure: the annual plan's own per-month price, else the monthly one. */
-function fromPrice(plans: Plans | null, tier: Tier): string | null {
+function fromPrice(plans: Plans | null, tier: SoldTier): string | null {
     const choices = plans?.[tier] ?? [];
     const annual = choices.find((plan) => plan.period === "annual");
     if (annual?.perMonth != null) {
@@ -139,7 +139,7 @@ function TierTile({
     price: string | null;
     selected: boolean;
     stacked: boolean;
-    tier: Tier;
+    tier: SoldTier;
 }) {
     const t = useTranslation();
     const name = tier === "pro" ? t("pro.v2.tile.pro") : t("pro.v2.tile.proBanking");
@@ -216,34 +216,6 @@ function TierTile({
             </View>
             {indicator}
         </Pressable>
-    );
-}
-
-function GoodMark({ size }: { size: number }) {
-    return (
-        <Svg height={size} viewBox="0 0 22 22" width={size}>
-            <Circle cx={11} cy={11} fill={PAYWALL.good} r={11} />
-            <Path
-                d="M6 11.4l3.1 3.1 6.6-6.6"
-                fill="none"
-                stroke={PAYWALL.surface}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-            />
-        </Svg>
-    );
-}
-
-function AddonStatus() {
-    const t = useTranslation();
-    return (
-        <View style={{ alignItems: "center", flexDirection: "row", gap: 10, paddingBottom: 4 }}>
-            <GoodMark size={22} />
-            <Text className="font-sans-bold text-[15.5px]" style={{ color: PAYWALL.ink }}>
-                {t("pro.v2.addon.status")}
-            </Text>
-        </View>
     );
 }
 
@@ -347,9 +319,6 @@ function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): strin
         return t("common.continue");
     }
     const price = plan.priceString;
-    if (mode === "addon") {
-        return plan.period === "annual" ? t("pro.v2.cta.addonYear", { price }) : t("pro.v2.cta.addonMonth", { price });
-    }
     if (mode === "upgrade") {
         return plan.period === "annual"
             ? t("pro.v2.cta.switchYear", { price })
@@ -361,10 +330,7 @@ function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): strin
     return t("pro.v2.cta.subscribeMonth", { price });
 }
 
-function rowsOf(mode: PaywallMode, tier: Tier | null) {
-    if (mode === "addon") {
-        return ADDON_ROWS;
-    }
+function rowsOf(tier: SoldTier | null) {
     return tier === "pro_banking" ? BANKING_ROWS : PRO_ROWS;
 }
 
@@ -450,13 +416,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     const buys = flow.mode === "buy" || flow.mode === "upgrade";
 
     let copy: BandCopy;
-    if (flow.mode === "addon") {
-        copy = {
-            eyebrow: t("pro.v2.addon.eyebrow"),
-            heading: t("pro.v2.addon.title"),
-            sub: t("pro.v2.addon.sub"),
-        };
-    } else if (flow.mode === "pro") {
+    if (flow.mode === "pro") {
         copy = { eyebrow: t("pro.v2.eyebrow"), heading: t("pro.v2.pro.title"), sub: proSubline(flow, t) };
     } else if (flow.tier === "pro_banking") {
         copy = {
@@ -469,7 +429,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     }
 
     let sticker: "card" | "sync" | null = null;
-    if (flow.mode === "addon" || flow.tier === "pro_banking") {
+    if (flow.tier === "pro_banking") {
         sticker = "card";
     } else if (buys) {
         sticker = "sync";
@@ -496,8 +456,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
             <ProStatusBody flow={flow} />
         ) : (
             <View style={{ gap: 14 }}>
-                {flow.mode === "addon" ? <AddonStatus /> : null}
-                {rowsOf(flow.mode, flow.tier).map((row) => (
+                {rowsOf(flow.tier).map((row) => (
                     <FeatureRow detail={row.detail} icon={row.icon} key={row.title} title={row.title} />
                 ))}
             </View>
@@ -519,16 +478,8 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                             plans={flow.plans === null ? null : flow.choices}
                             selected={flow.period}
                         />
-                        {flow.mode === "addon" ? (
-                            <Text
-                                className="text-[12.5px] leading-[17px]"
-                                style={{ color: PAYWALL.muted, paddingHorizontal: 12, paddingTop: 4 }}
-                            >
-                                {t("pro.v2.note.addon")}
-                            </Text>
-                        ) : null}
                         <StoreTerms plan={flow.plan} />
-                        {flow.mode === "addon" ? null : <KeepLine />}
+                        <KeepLine />
                         {flow.failure === null ? null : <PurchaseFailure message={t(flow.failure)} />}
                         <Cta
                             busy={flow.busy === "buy"}

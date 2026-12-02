@@ -28,7 +28,7 @@ const help = {
                 faq: [
                     {
                         answer: t({
-                            en: "No. Apple Pay logging comes from a Shortcuts automation, so it needs an iPhone. On Android, Outlayr reads Google Wallet and bank notifications instead.",
+                            en: "No. Apple Pay logging comes from a Shortcuts automation, so it needs an iPhone. On Android, Outlayr reads Google Wallet and payment notifications instead.",
                             es: "No. El registro con Apple Pay viene de una automatización de Atajos, así que necesita un iPhone. En Android, Outlayr lee las notificaciones de Google Wallet y de tu banco.",
                         }),
                         question: t({
@@ -48,8 +48,8 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "A Shortcuts automation logs each Apple Pay purchase in Outlayr with its amount, merchant and card the moment you pay. On the free plan, bank alerts, voice entries and receipt scans share 30 entries a month; Pro has no limit.",
-                    es: "Una automatización de Atajos registra cada compra con Apple Pay en Outlayr, con su monto, comercio y tarjeta, en el momento en que pagas. En el plan gratis, las alertas del banco, las notas de voz y los recibos comparten 30 registros al mes; Pro no tiene límite.",
+                    en: "A Shortcuts automation logs each Apple Pay purchase in Outlayr with its amount, merchant and card the moment you pay. On the free plan, payment notifications, voice entries and receipt scans share 30 entries a month; Pro has no limit.",
+                    es: "Una automatización de Atajos registra cada compra con Apple Pay en Outlayr, con su monto, comercio y tarjeta, en el momento en que pagas. En el plan gratis, las notificaciones de pago, las notas de voz y los recibos comparten 30 registros al mes; Pro no tiene límite.",
                 }),
                 meta: {
                     description: t({
@@ -65,8 +65,8 @@ const help = {
                     {
                         body: [
                             t({
-                                en: "Apple Pay purchases, bank notifications on iPhone, and notifications and messages on Android all count toward the same 30 entries a month on the free plan, along with voice entries and receipt scans. The month follows your phone's calendar.",
-                                es: "Las compras con Apple Pay, las notificaciones del banco en iPhone y las notificaciones y mensajes en Android cuentan para los mismos 30 registros al mes del plan gratis, junto con las notas de voz y los recibos. El mes sigue el calendario de tu celular.",
+                                en: "Apple Pay purchases, payment notifications on iPhone, and notifications and messages on Android all count toward the same 30 entries a month on the free plan, along with voice entries and receipt scans. The month follows your phone's calendar.",
+                                es: "Las compras con Apple Pay, las notificaciones de pago en iPhone y las notificaciones y mensajes en Android cuentan para los mismos 30 registros al mes del plan gratis, junto con las notas de voz y los recibos. El mes sigue el calendario de tu celular.",
                             }),
                             t({
                                 en: "Income doesn't count, and neither does a notification that matches an entry you already logged. Past 30, Outlayr holds new ones instead of logging them. Outlayr Pro has no limit.",
@@ -226,13 +226,13 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "Only if you choose to. With Pro + Banking or the bank sync add-on, you can link accounts at banks in the US and Canada through Stripe. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.",
-                    es: "Solo si tú quieres. Con Pro + Banking o el complemento de sincronización bancaria, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas.",
+                    en: "Only if you choose to. With Pro + Banking, you can link accounts at banks in the US and Canada through Stripe. Pro bought before November 30, 2026 and a bank sync add-on bought before December 1, 2026 keep linked banks too. Outlayr never sees your bank login, and files transactions into your synced ledger as entries. Without a link, you log purchases yourself or import a file. Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.",
+                    es: "Solo si tú quieres. Con Pro + Banking, puedes vincular cuentas de bancos de EE. UU. y Canadá a través de Stripe. El Pro comprado antes del 30 de noviembre de 2026 y el complemento de sincronización bancaria comprado antes del 1 de diciembre de 2026 también conservan los bancos vinculados. Outlayr nunca ve tus datos de acceso al banco y registra los movimientos como entradas en tu registro sincronizado. Sin vincular, registras tus compras tú mismo o importas un archivo. Outlayr es la app de gastos que no necesita tu banco: registras con una frase, con tu voz, con un recibo o con Apple Pay, en cualquiera de 165 monedas.",
                 }),
                 meta: {
                     description: t({
-                        en: "Linking a bank is optional and needs Pro + Banking or the bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
-                        es: "Vincular un banco es opcional y requiere Pro + Banking o el complemento de sincronización bancaria. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
+                        en: "Linking a bank is optional and needs Pro + Banking, earlier Pro or an earlier bank sync add-on. How to log purchases without a bank connection and import past spending from a CSV or a PDF.",
+                        es: "Vincular un banco es opcional y requiere Pro + Banking, un Pro anterior o un complemento de sincronización bancaria anterior. Cómo registrar compras sin conexión bancaria e importar gastos pasados desde un CSV o un PDF.",
                     }),
                     title: t({
                         en: "Does Outlayr link my bank account?",
@@ -306,8 +306,8 @@ const help = {
                     },
                 ],
                 lead: t({
-                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice entries a month, shared with bank alerts and receipt scans, and Pro has no monthly limit.",
-                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 notas de voz al mes, compartidas con las alertas del banco y los recibos, y Pro no tiene límite mensual.",
+                    en: "Tap +, choose Speak an entry and say the purchase, like “25 dollars at the pharmacy with my Visa”; Outlayr fills in the amount, merchant, category and account. The free plan includes 30 voice entries a month, shared with payment notifications and receipt scans, and Pro has no monthly limit.",
+                    es: "Toca +, elige Dictar un registro y di la compra, como “25 dólares en la farmacia con mi Visa”; Outlayr llena el monto, el comercio, la categoría y la cuenta. El plan gratis incluye 30 notas de voz al mes, compartidas con las notificaciones de pago y los recibos, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({
@@ -351,8 +351,8 @@ const help = {
             },
             "how-do-i-scan-a-receipt": {
                 lead: t({
-                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 receipt scans a month, shared with bank alerts and voice entries, and Pro has no monthly limit.",
-                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 recibos al mes, compartidos con las alertas del banco y las notas de voz, y Pro no tiene límite mensual.",
+                    en: "Tap +, choose Scan a receipt, then take a photo or pick one from your library; Outlayr reads the store, date, total, tax, tip and every line. The free plan includes 30 receipt scans a month, shared with payment notifications and voice entries, and Pro has no monthly limit.",
+                    es: "Toca +, elige Escanear un recibo y luego toma una foto o escoge una de tu galería; Outlayr lee la tienda, la fecha, el total, el impuesto, la propina y cada línea. El plan gratis incluye 30 recibos al mes, compartidos con las notificaciones de pago y las notas de voz, y Pro no tiene límite mensual.",
                 }),
                 meta: {
                     description: t({

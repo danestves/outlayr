@@ -3,7 +3,7 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { OFFERS, OfferId } from "@outlayr/money/pro-catalog";
-import type { Period, Tier } from "@outlayr/money/pro-catalog";
+import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import { useMutation } from "@tanstack/react-query";
 import { useLoaderData, useRouteContext } from "@tanstack/react-router";
 import { Alert } from "panelui-web/alert";
@@ -23,10 +23,7 @@ import { cn } from "@/lib/utils";
 import { BandBolt, FeatureIcon, StickerCard, StickerSync } from "./paywall-icons";
 import type { FeatureIconName } from "./paywall-icons";
 
-export type ProOfferMode =
-    | { kind: "buy"; onTier: (tier: Tier) => void; tier: Tier }
-    | { kind: "addon" }
-    | { kind: "upgrade" };
+export type ProOfferMode = { kind: "buy"; onTier: (tier: SoldTier) => void; tier: SoldTier } | { kind: "upgrade" };
 
 type Prices = ReturnType<typeof paywallPrices>;
 
@@ -70,8 +67,7 @@ export function offerOf(mode: ProOfferMode, period: Period): OfferId | null {
     if (mode.kind === "upgrade") {
         return null;
     }
-    const tier: Tier = mode.kind === "addon" ? "banking" : mode.tier;
-    const found = OfferId.literals.find((offer) => OFFERS[offer].tier === tier && OFFERS[offer].period === period);
+    const found = OfferId.literals.find((offer) => OFFERS[offer].tier === mode.tier && OFFERS[offer].period === period);
     return found ?? null;
 }
 
@@ -221,7 +217,7 @@ function TierTile({
     onChange: () => void;
     price: PaywallFigure;
     radioName: string;
-    value: Tier;
+    value: SoldTier;
 }) {
     const copy = useIntlayer("paywall");
     return (
@@ -313,16 +309,10 @@ function OfferTiles({ mode, prices }: { mode: ProOfferMode; prices: Prices }) {
             </div>
         );
     }
-    const name = mode.kind === "addon" ? copy.rowBank : copy.tileBanking;
     return (
         <div className="relative z-3 mx-7 -mt-7 grid grid-cols-2 gap-3">
             <StaticTile current name={copy.tilePro} price={prices.pro.figures.annualPerMonth} selected={false} />
-            <StaticTile
-                current={false}
-                name={name}
-                price={mode.kind === "addon" ? prices.addon.figures.annualPerMonth : banking.figures.annualPerMonth}
-                selected
-            />
+            <StaticTile current={false} name={copy.tileBanking} price={banking.figures.annualPerMonth} selected />
         </div>
     );
 }
@@ -366,19 +356,6 @@ function BankingRows() {
                 { detail: copy.rowEveryDeviceDetail, icon: "sync", title: copy.rowEveryDevice },
                 { detail: copy.rowBankAllDetail, icon: "autolog", title: copy.rowBankAll },
                 { detail: copy.rowAccountsDetail, icon: "currencies", title: copy.rowAccounts },
-            ]}
-        />
-    );
-}
-
-function AddonRows() {
-    const copy = useIntlayer("paywall");
-    return (
-        <Rows
-            rows={[
-                { detail: copy.rowAddonAccountsDetail, icon: "bank", title: copy.rowAddonAccounts },
-                { detail: copy.rowAddonKeepsDetail, icon: "keeps", title: copy.rowAddonKeeps },
-                { detail: copy.rowAddonStopDetail, icon: "stop", title: copy.rowAddonStop },
             ]}
         />
     );
@@ -490,26 +467,18 @@ function OfferPeriods({
     }
     const proTier = mode.kind === "buy" && mode.tier === "pro";
     const annual = proTier ? prices.pro : prices.proBanking;
-    const saving =
-        mode.kind === "buy" ? copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth }) : null;
+    const saving = copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth });
     const rows: { figure: PaywallFigure; note: ReactNode; offer: Period; unit: ReactNode }[] = [];
-    if (mode.kind === "addon") {
-        rows.push(
-            { figure: prices.addon.figures.annual, note: null, offer: "annual", unit: copy.perYear },
-            { figure: prices.addon.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
-        );
-    } else {
-        rows.push(
-            { figure: annual.figures.annual, note: saving, offer: "annual", unit: copy.perYear },
-            { figure: annual.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
-        );
-    }
+    rows.push(
+        { figure: annual.figures.annual, note: saving, offer: "annual", unit: copy.perYear },
+        { figure: annual.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
+    );
     return (
         <div aria-label={copy.periodsLabel.value} className="mx-7 mt-3 flex flex-col gap-2" role="radiogroup">
             {rows.map(({ figure, note, offer, unit }, index) => (
                 <PeriodRow
                     checked={period === offer}
-                    enterKey={mode.kind === "buy" ? mode.tier : mode.kind}
+                    enterKey={mode.tier}
                     figure={figure}
                     index={index}
                     key={offer}
@@ -594,12 +563,7 @@ export function OfferCta({
     const { country } = useLoaderData({ from: "__root__" });
     const prices = paywallPrices(country, locale);
     let label: ReactNode;
-    if (mode.kind === "addon") {
-        label =
-            period === "annual"
-                ? copy.ctaAddonYear({ price: prices.addon.annual })
-                : copy.ctaAddonMonth({ price: prices.addon.monthly });
-    } else if (mode.kind === "upgrade") {
+    if (mode.kind === "upgrade") {
         label = copy.ctaSwitch;
     } else if (period === "monthly") {
         label = copy.ctaSubscribeMonth({
@@ -650,20 +614,12 @@ export function ProOfferCard({
     const { country } = useLoaderData({ from: "__root__" });
     const prices = paywallPrices(country, locale);
     const band = (() => {
-        if (mode.kind === "addon") {
-            return {
-                eyebrow: copy.addonEyebrow,
-                heading: copy.addonTitle,
-                sticker: "card" as const,
-                sub: copy.addonSub,
-            };
-        }
         if (mode.kind === "upgrade") {
             return {
                 eyebrow: copy.eyebrowBanking,
-                heading: copy.addonTitle,
+                heading: copy.title,
                 sticker: "card" as const,
-                sub: copy.upgradeSub,
+                sub: copy.bankingSub,
             };
         }
         if (mode.tier === "pro_banking") {
@@ -678,9 +634,7 @@ export function ProOfferCard({
     })();
     let note: ReactNode = null;
     let centered = false;
-    if (mode.kind === "addon") {
-        note = copy.noteAddon;
-    } else if (mode.kind === "upgrade") {
+    if (mode.kind === "upgrade") {
         note = copy.noteProrated;
         centered = true;
     }
@@ -694,7 +648,6 @@ export function ProOfferCard({
             sub={sub ?? band.sub}
         >
             <OfferTiles mode={mode} prices={prices} />
-            {mode.kind === "addon" ? <AddonRows key="addon" /> : null}
             {mode.kind === "upgrade" ? <UpgradeRows key="upgrade" /> : null}
             {mode.kind === "buy" && mode.tier === "pro" ? <ProRows key="pro" /> : null}
             {mode.kind === "buy" && mode.tier === "pro_banking" ? <BankingRows key="pro_banking" /> : null}

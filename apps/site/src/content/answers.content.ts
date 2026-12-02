@@ -227,11 +227,11 @@ const LICENSE_ROW = {
 
 const COST_FAQ = {
     answer: t({
-        en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
-        de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
-        es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
-        pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
-        fr: "Le suivi des dépenses est gratuit, avec les budgets, les objectifs, les abonnements et les widgets. L'offre gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $ US par mois, 29,99 $ US par an. Votre boutique d'applications affiche le prix de votre pays.",
+        en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+        de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+        es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+        pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
+        fr: "Le suivi des dépenses est gratuit, avec les budgets, les objectifs, les abonnements et les widgets. L'offre gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $ US par mois, 29,99 $ US par an. Votre boutique d'applications affiche le prix de votre pays.",
     }),
     question: t({
         en: "How much does Outlayr cost?",
@@ -310,11 +310,11 @@ const SYNC_ACCOUNTS = t({
 });
 
 const OUTLAYR_FREE = t({
-    en: "4 accounts and people, 2 category budgets plus one for the month, 30 bank alerts, voice entries and receipt scans a month, and accounts in 2 currencies",
-    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
-    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 alertas del banco, notas de voz y recibos al mes y cuentas en 2 monedas",
-    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 alertas do banco, notas de voz e recibos por mês e contas em 2 moedas",
-    fr: "4 comptes et personnes, 2 budgets par catégorie plus un pour le mois, 30 alertes bancaires, saisies vocales et scans de tickets par mois et des comptes dans 2 devises",
+    en: "4 accounts and people, 2 category budgets plus one for the month, 30 payment notifications, voice entries and receipt scans a month, and accounts in 2 currencies",
+    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
+    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 notificaciones de pago, notas de voz y recibos al mes y cuentas en 2 monedas",
+    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 notificações de pagamento, notas de voz e recibos por mês e contas em 2 moedas",
+    fr: "4 comptes et personnes, 2 budgets par catégorie plus un pour le mois, 30 notifications de paiement, saisies vocales et scans de tickets par mois et des comptes dans 2 devises",
 });
 
 const LIST_SOURCES = t({
@@ -361,9 +361,9 @@ const LISTED_IN_SPANISH = t({
 });
 
 const OUTLAYR_WATCH = t({
-    en: "Voice entry and receipt scans need an account or Pro, and a connection. Bank alerts, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
-    es: "Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las alertas del banco, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
-    fr: "La saisie vocale et le scan de reçus demandent un compte ou Pro, et une connexion Internet, avec 30 alertes bancaires, saisies vocales et scans de tickets par mois en formule gratuite. La version Web demande Pro",
+    en: "Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
+    es: "Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
+    fr: "La saisie vocale et le scan de reçus demandent un compte ou Pro, et une connexion Internet, avec 30 notifications de paiement, saisies vocales et scans de tickets par mois en formule gratuite. La version Web demande Pro",
 });
 
 const CSV_INTO_OUTLAYR = {
@@ -3657,8 +3657,8 @@ const answers = {
                     {
                         label: t({ en: "Free plan", es: "Plan gratis" }),
                         text: t({
-                            en: "Typing has no limit. 30 bank alerts, voice entries and receipt scans a month, and Pro has no monthly limit",
-                            es: "Escribir no tiene límite. 30 alertas del banco, notas de voz y recibos al mes, y Pro no tiene límite mensual",
+                            en: "Typing has no limit. 30 payment notifications, voice entries and receipt scans a month, and Pro has no monthly limit",
+                            es: "Escribir no tiene límite. 30 notificaciones de pago, notas de voz y recibos al mes, y Pro no tiene límite mensual",
                         }),
                     },
                     {
@@ -3699,8 +3699,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "30 bank alerts, voice entries and receipt scans a month, and each clip is one. Outlayr Pro has no monthly limit. Typing has no limit.",
-                            es: "30 alertas del banco, notas de voz y recibos al mes, y cada grabación es una. Outlayr Pro no tiene límite mensual. Escribir no tiene límite.",
+                            en: "30 payment notifications, voice entries and receipt scans a month, and each clip is one. Outlayr Pro has no monthly limit. Typing has no limit.",
+                            es: "30 notificaciones de pago, notas de voz y recibos al mes, y cada grabación es una. Outlayr Pro no tiene límite mensual. Escribir no tiene límite.",
                         }),
                         question: t({
                             en: "How many voice entries are free?",
@@ -3716,8 +3716,8 @@ const answers = {
                     },
                 ],
                 lead: t({
-                    en: "An AI expense tracker turns a purchase you describe in your own words into a saved entry. In Outlayr, AI reads the sentence you say, the receipt you photograph, and the bank notifications it logs, then fills in the amount, merchant, category, account, date, and currency. Typing fills the same sentence with taps, on your phone, with no signal needed.",
-                    es: "Una app de gastos con IA convierte una compra que describes con tus palabras en un registro guardado. En Outlayr, la IA lee la frase que dictas, el recibo que fotografías y las notificaciones del banco que registra, y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda. Al escribir, llenas la misma frase con toques en tu celular, sin necesidad de señal.",
+                    en: "An AI expense tracker turns a purchase you describe in your own words into a saved entry. In Outlayr, AI reads the sentence you say, the receipt you photograph, and the payment notifications it logs, then fills in the amount, merchant, category, account, date, and currency. Typing fills the same sentence with taps, on your phone, with no signal needed.",
+                    es: "Una app de gastos con IA convierte una compra que describes con tus palabras en un registro guardado. En Outlayr, la IA lee la frase que dictas, el recibo que fotografías y las notificaciones de pago que registra, y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda. Al escribir, llenas la misma frase con toques en tu celular, sin necesidad de señal.",
                 }),
                 meta: {
                     description: t({
@@ -3929,8 +3929,8 @@ const answers = {
                         es: "En Outlayr, la IA lee lo que dices o el recibo que fotografías y llena el monto, el comercio, la categoría, la cuenta, la fecha y la moneda para que los revises.",
                     }),
                     t({
-                        en: "Typing has no limit and works offline. Bank alerts, voice entries and receipts share 30 a month on the free plan; Pro has no monthly limit.",
-                        es: "Escribir no tiene límite y funciona sin conexión. Las alertas del banco, la voz y los recibos comparten 30 al mes en el plan gratis; Pro no tiene límite mensual.",
+                        en: "Typing has no limit and works offline. Payment notifications, voice entries and receipts share 30 a month on the free plan; Pro has no monthly limit.",
+                        es: "Escribir no tiene límite y funciona sin conexión. Las notificaciones de pago, la voz y los recibos comparten 30 al mes en el plan gratis; Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Speak in English, Spanish, Portuguese, French, or German, up to 45 seconds a clip, and say what changed to fix only that part.",
@@ -4837,7 +4837,7 @@ const answers = {
                                 }),
                             },
                             {
-                                label: t({ en: "Bank notifications", es: "Notificaciones del banco" }),
+                                label: t({ en: "Payment notifications", es: "Notificaciones de pago" }),
                                 source: t({
                                     en: "https://tryoutlayr.com/blog/reading-bank-notifications-with-ai",
                                     es: "https://tryoutlayr.com/es/blog/reading-bank-notifications-with-ai",
@@ -4870,8 +4870,8 @@ const answers = {
                                 label: LABELS.watch,
                                 source: "https://github.com/danestves/outlayr/blob/main/packages/backend/confect/lib/captures.ts",
                                 text: t({
-                                    en: "Bank linking needs Pro and a bank in the US or Canada. Voice entry and receipt scans need an account or Pro, and a connection. Bank alerts, voice entries and receipt scans share 30 entries a month on the free plan",
-                                    es: "Vincular un banco requiere Pro y un banco de EE. UU. o Canadá. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las alertas del banco, las notas de voz y los recibos comparten 30 al mes en el plan gratis",
+                                    en: "Bank linking needs Pro and a bank in the US or Canada. Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan",
+                                    es: "Vincular un banco requiere Pro y un banco de EE. UU. o Canadá. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis",
                                 }),
                             },
                         ],
@@ -6156,10 +6156,10 @@ const answers = {
                             {
                                 label: LABELS.free,
                                 text: t({
-                                    en: "4 accounts and people, 2 category budgets plus one for the month, 30 bank alerts, voice entries and receipt scans a month, and accounts in 2 currencies",
-                                    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
-                                    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 alertas del banco, notas de voz y recibos al mes y cuentas en 2 monedas",
-                                    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 alertas do banco, notas de voz e recibos por mês e contas em 2 moedas",
+                                    en: "4 accounts and people, 2 category budgets plus one for the month, 30 payment notifications, voice entries and receipt scans a month, and accounts in 2 currencies",
+                                    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
+                                    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 notificaciones de pago, notas de voz y recibos al mes y cuentas en 2 monedas",
+                                    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 notificações de pagamento, notas de voz e recibos por mês e contas em 2 moedas",
                                 }),
                             },
                             {
@@ -6182,9 +6182,9 @@ const answers = {
                             {
                                 label: LABELS.watch,
                                 text: t({
-                                    en: "No sync with Brazilian banks, so every entry starts with you. Voice entry and receipt scans need an account or Pro, and a connection. Bank alerts, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
-                                    es: "No sincroniza con bancos brasileños, así que cada registro empieza por ti. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las alertas del banco, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
-                                    pt: "Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Alertas do banco, notas de voz e recibos compartilham 30 por mês no plano grátis. O app web exige o Pro",
+                                    en: "No sync with Brazilian banks, so every entry starts with you. Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
+                                    es: "No sincroniza con bancos brasileños, así que cada registro empieza por ti. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
+                                    pt: "Não sincroniza com bancos brasileiros, então cada lançamento começa por você. Lançar por voz e escanear recibos exige uma conta ou o Pro, e conexão. Notificações de pagamento, notas de voz e recibos compartilham 30 por mês no plano grátis. O app web exige o Pro",
                                 }),
                             },
                         ],
@@ -6351,9 +6351,9 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Monefy is free at its core. Wallet by BudgetBakers has a free tier for tracking by hand. Meu Dinheiro's Básico is free for 12 months, up to 100 entries a month. Minhas Economias and Mobills are free to download, with paid plans inside. Outlayr has a free plan with 4 accounts and people and 30 bank alerts, voice entries and receipt scans a month. Organizze's plans page has no free plan, only 7 days free on Manual.",
-                            es: "Monefy es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis para registrar a mano. Básico de Meu Dinheiro es gratis por 12 meses, hasta 100 registros al mes. Minhas Economias y Mobills son gratis para descargar, con planes de pago dentro. Outlayr tiene un plan gratis con 4 cuentas y personas y 30 alertas del banco, notas de voz y recibos al mes. La página de planes de Organizze no tiene plan gratis, solo 7 días gratis en Manual.",
-                            pt: "O Monefy é grátis no básico. O Wallet by BudgetBakers tem um plano grátis para lançar à mão. O Básico do Meu Dinheiro é grátis por 12 meses, com até 100 lançamentos por mês. Minhas Economias e Mobills são grátis para baixar, com planos pagos dentro do app. O Outlayr tem um plano grátis com 4 contas e pessoas e 30 alertas do banco, notas de voz e recibos por mês. A página de planos do Organizze não tem plano grátis, só 7 dias grátis no Manual.",
+                            en: "Monefy is free at its core. Wallet by BudgetBakers has a free tier for tracking by hand. Meu Dinheiro's Básico is free for 12 months, up to 100 entries a month. Minhas Economias and Mobills are free to download, with paid plans inside. Outlayr has a free plan with 4 accounts and people and 30 payment notifications, voice entries and receipt scans a month. Organizze's plans page has no free plan, only 7 days free on Manual.",
+                            es: "Monefy es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis para registrar a mano. Básico de Meu Dinheiro es gratis por 12 meses, hasta 100 registros al mes. Minhas Economias y Mobills son gratis para descargar, con planes de pago dentro. Outlayr tiene un plan gratis con 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes. La página de planes de Organizze no tiene plan gratis, solo 7 días gratis en Manual.",
+                            pt: "O Monefy é grátis no básico. O Wallet by BudgetBakers tem um plano grátis para lançar à mão. O Básico do Meu Dinheiro é grátis por 12 meses, com até 100 lançamentos por mês. Minhas Economias e Mobills são grátis para baixar, com planos pagos dentro do app. O Outlayr tem um plano grátis com 4 contas e pessoas e 30 notificações de pagamento, notas de voz e recibos por mês. A página de planos do Organizze não tem plano grátis, só 7 dias grátis no Manual.",
                         }),
                         question: t({
                             en: "Which expense control app is free?",
@@ -6375,10 +6375,10 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
-                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
-                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
-                            pt: "Registrar gastos é grátis, assim como orçamentos, metas, assinaturas e widgets. O plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro aumenta esses limites e adiciona a sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
+                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+                            pt: "Registrar gastos é grátis, assim como orçamentos, metas, assinaturas e widgets. O plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro aumenta esses limites e adiciona a sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
                         }),
                         question: t({
                             en: "How much does Outlayr cost?",
@@ -6456,9 +6456,9 @@ const answers = {
                         pt: "O Organizze se conecta pelo Open Finance a partir do plano Conectado, R$ 49 por mês, com até 3 contas ou cartões.",
                     }),
                     t({
-                        en: "Outlayr's free plan has 4 accounts and people and 30 bank alerts, voice entries and receipt scans a month.",
-                        es: "El plan gratis de Outlayr tiene 4 cuentas y personas y 30 alertas del banco, notas de voz y recibos al mes.",
-                        pt: "O plano grátis do Outlayr tem 4 contas e pessoas e 30 alertas do banco, notas de voz e recibos por mês.",
+                        en: "Outlayr's free plan has 4 accounts and people and 30 payment notifications, voice entries and receipt scans a month.",
+                        es: "El plan gratis de Outlayr tiene 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes.",
+                        pt: "O plano grátis do Outlayr tem 4 contas e pessoas e 30 notificações de pagamento, notas de voz e recibos por mês.",
                     }),
                     t({
                         en: "Pick by how entries get in: Organizze, Minhas Economias, Meu Dinheiro, or Mobills from your bank, Monefy in two taps, Outlayr by sentence, voice, or receipt.",
@@ -6786,11 +6786,11 @@ const answers = {
                             {
                                 label: LABELS.free,
                                 text: t({
-                                    en: "4 accounts and people, 2 category budgets plus one for the month, 30 bank alerts, voice entries and receipt scans a month, and accounts in 2 currencies",
-                                    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
-                                    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 alertas del banco, notas de voz y recibos al mes y cuentas en 2 monedas",
-                                    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 alertas do banco, notas de voz e recibos por mês e contas em 2 moedas",
-                                    fr: "4 comptes et personnes, 2 budgets par catégorie plus un pour le mois, 30 alertes bancaires, saisies vocales et scans de tickets par mois et des comptes dans 2 devises",
+                                    en: "4 accounts and people, 2 category budgets plus one for the month, 30 payment notifications, voice entries and receipt scans a month, and accounts in 2 currencies",
+                                    de: "4 Konten und Personen, 2 Kategorie-Budgets plus eines für den Monat, 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat und Konten in 2 Währungen",
+                                    es: "4 cuentas y personas, 2 presupuestos por categoría más uno para el mes, 30 notificaciones de pago, notas de voz y recibos al mes y cuentas en 2 monedas",
+                                    pt: "4 contas e pessoas, 2 orçamentos por categoria mais um para o mês, 30 notificações de pagamento, notas de voz e recibos por mês e contas em 2 moedas",
+                                    fr: "4 comptes et personnes, 2 budgets par catégorie plus un pour le mois, 30 notifications de paiement, saisies vocales et scans de tickets par mois et des comptes dans 2 devises",
                                 }),
                             },
                             {
@@ -6806,9 +6806,9 @@ const answers = {
                             {
                                 label: LABELS.watch,
                                 text: t({
-                                    en: "No sync with French or Belgian banks, so every entry starts with you. Voice entry and receipt scans need an account or Pro, and a connection. Bank alerts, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
-                                    es: "No sincroniza con bancos franceses ni belgas, así que cada registro empieza por ti. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las alertas del banco, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
-                                    fr: "Pas de synchronisation avec les banques françaises ou belges, donc chaque opération part de vous. La saisie vocale et le scan de tickets demandent un compte ou Pro, et une connexion. Les alertes bancaires, les saisies vocales et les scans de tickets partagent 30 par mois dans la formule gratuite. La version Web demande Pro",
+                                    en: "No sync with French or Belgian banks, so every entry starts with you. Voice entry and receipt scans need an account or Pro, and a connection. Payment notifications, voice entries and receipt scans share 30 entries a month on the free plan. The web app needs Pro",
+                                    es: "No sincroniza con bancos franceses ni belgas, así que cada registro empieza por ti. Dictar y escanear recibos requiere una cuenta o Pro, y conexión. Las notificaciones de pago, las notas de voz y los recibos comparten 30 al mes en el plan gratis. La app web requiere Pro",
+                                    fr: "Pas de synchronisation avec les banques françaises ou belges, donc chaque opération part de vous. La saisie vocale et le scan de tickets demandent un compte ou Pro, et une connexion. Les notifications de paiement, les saisies vocales et les scans de tickets partagent 30 par mois dans la formule gratuite. La version Web demande Pro",
                                 }),
                             },
                         ],
@@ -7037,9 +7037,9 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Linxo and Bankin' are free, with Premium at 5,99 € a month for Linxo and Plus at 4,99 € a month for Bankin'. Monefy is free at its core. Wallet by BudgetBakers has a free tier by hand. Finary is free, but budget management needs Plus. Outlayr has a free plan with 4 accounts and people and 30 bank alerts, voice entries and receipt scans a month. YNAB is free for 30 days, then paid.",
-                            es: "Linxo y Bankin' son gratis, con Premium a 5,99 € al mes en Linxo y Plus a 4,99 € al mes en Bankin'. Monefy es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis a mano. Finary es gratis, pero la gestión del presupuesto requiere Plus. Outlayr tiene un plan gratis con 4 cuentas y personas y 30 alertas del banco, notas de voz y recibos al mes. YNAB es gratis 30 días y luego de pago.",
-                            fr: "Linxo et Bankin' sont gratuits, avec Premium à 5,99 € par mois chez Linxo et Plus à 4,99 € par mois chez Bankin'. Monefy est gratuit pour l'essentiel. Wallet by BudgetBakers a une offre gratuite à la main. Finary est gratuit, mais la gestion du budget demande Plus. Outlayr a une formule gratuite avec 4 comptes et personnes et 30 alertes bancaires, saisies vocales et scans de tickets par mois. YNAB est gratuit 30 jours, puis payant.",
+                            en: "Linxo and Bankin' are free, with Premium at 5,99 € a month for Linxo and Plus at 4,99 € a month for Bankin'. Monefy is free at its core. Wallet by BudgetBakers has a free tier by hand. Finary is free, but budget management needs Plus. Outlayr has a free plan with 4 accounts and people and 30 payment notifications, voice entries and receipt scans a month. YNAB is free for 30 days, then paid.",
+                            es: "Linxo y Bankin' son gratis, con Premium a 5,99 € al mes en Linxo y Plus a 4,99 € al mes en Bankin'. Monefy es gratis en lo básico. Wallet by BudgetBakers tiene un plan gratis a mano. Finary es gratis, pero la gestión del presupuesto requiere Plus. Outlayr tiene un plan gratis con 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes. YNAB es gratis 30 días y luego de pago.",
+                            fr: "Linxo et Bankin' sont gratuits, avec Premium à 5,99 € par mois chez Linxo et Plus à 4,99 € par mois chez Bankin'. Monefy est gratuit pour l'essentiel. Wallet by BudgetBakers a une offre gratuite à la main. Finary est gratuit, mais la gestion du budget demande Plus. Outlayr a une formule gratuite avec 4 comptes et personnes et 30 notifications de paiement, saisies vocales et scans de tickets par mois. YNAB est gratuit 30 jours, puis payant.",
                         }),
                         question: t({
                             en: "Which budget app is free?",
@@ -7073,11 +7073,11 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
-                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Bank-Benachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
-                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
-                            pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 alertas do banco, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
-                            fr: "La saisie, les budgets, les objectifs, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 alertes bancaires, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $US par mois, 29,99 $US par an. Votre boutique d'apps affiche le prix de votre pays.",
+                            en: "The tracker is free, with budgets, goals, subscriptions, and widgets. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, 2 category budgets, and accounts in 2 currencies. Outlayr Pro raises those limits and adds sync. In the United States it is $4.99 a month, $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country.",
+                            de: "Der Tracker ist kostenlos, mit Budgets, Zielen, Abos und Widgets. Der Gratis-Plan enthält 30 Zahlungsbenachrichtigungen, Spracheingaben und Belegscans im Monat, 4 Konten und Personen, 2 Kategorie-Budgets und Konten in 2 Währungen. Outlayr Pro hebt diese Grenzen an und bringt die Synchronisierung dazu. In den USA kostet es 4,99 $ im Monat, 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land.",
+                            es: "El control de gastos es gratis, con presupuestos, metas, suscripciones y widgets. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas, 2 presupuestos por categoría y cuentas en 2 monedas. Outlayr Pro sube esos límites y agrega la sincronización. En Estados Unidos cuesta US$4.99 al mes, US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país.",
+                            pt: "O controle de gastos é grátis, com orçamentos, metas, assinaturas e widgets. O Plano grátis inclui 30 notificações de pagamento, notas de voz e recibos por mês, 4 contas e pessoas, 2 orçamentos por categoria e contas em 2 moedas. O Outlayr Pro amplia esses limites e adiciona sincronização. Nos Estados Unidos, custa US$ 4,99 por mês, US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país.",
+                            fr: "La saisie, les budgets, les objectifs, les abonnements et les widgets sont gratuits. La formule gratuite comprend 30 notifications de paiement, saisies vocales et scans de tickets par mois, 4 comptes et personnes, 2 budgets par catégorie et des comptes dans 2 devises. Outlayr Pro relève ces limites et ajoute la synchronisation. Aux États-Unis, il coûte 4,99 $US par mois, 29,99 $US par an. Votre boutique d'apps affiche le prix de votre pays.",
                         }),
                         question: t({
                             en: "How much does Outlayr cost?",
@@ -8807,8 +8807,8 @@ const answers = {
                             {
                                 label: LABELS.free,
                                 text: t({
-                                    en: "Yes, with no ads. 30 bank alerts, voice entries and receipt scans a month",
-                                    es: "Sí, sin anuncios. 30 alertas del banco, notas de voz y recibos al mes",
+                                    en: "Yes, with no ads. 30 payment notifications, voice entries and receipt scans a month",
+                                    es: "Sí, sin anuncios. 30 notificaciones de pago, notas de voz y recibos al mes",
                                 }),
                             },
                             { label: BEST_OF.monthly, text: t({ en: "$4.99", es: "US$4.99" }) },
@@ -9350,8 +9350,8 @@ const answers = {
                     {
                         body: [
                             t({
-                                en: "The price mostly buys the bank link. Monarch, Copilot Money, YNAB, and Lunch Money include it in their one paid plan, and EveryDollar, Goodbudget, and Spendee add it on a paid tier. Free plans cap something else: Goodbudget at 1 account and 1 year of history, Spendee at one wallet, and Outlayr at 4 accounts and people and 30 bank alerts, voice entries and receipt scans a month.",
-                                es: "Lo que más pagas es la conexión al banco. Monarch, Copilot Money, YNAB y Lunch Money la incluyen en su único plan de pago, y EveryDollar, Goodbudget y Spendee la agregan en un plan de pago. Los planes gratis limitan otra cosa: Goodbudget a 1 cuenta y 1 año de historial, Spendee a una billetera, y Outlayr a 4 cuentas y personas y 30 alertas del banco, notas de voz y recibos al mes.",
+                                en: "The price mostly buys the bank link. Monarch, Copilot Money, YNAB, and Lunch Money include it in their one paid plan, and EveryDollar, Goodbudget, and Spendee add it on a paid tier. Free plans cap something else: Goodbudget at 1 account and 1 year of history, Spendee at one wallet, and Outlayr at 4 accounts and people and 30 payment notifications, voice entries and receipt scans a month.",
+                                es: "Lo que más pagas es la conexión al banco. Monarch, Copilot Money, YNAB y Lunch Money la incluyen en su único plan de pago, y EveryDollar, Goodbudget y Spendee la agregan en un plan de pago. Los planes gratis limitan otra cosa: Goodbudget a 1 cuenta y 1 año de historial, Spendee a una billetera, y Outlayr a 4 cuentas y personas y 30 notificaciones de pago, notas de voz y recibos al mes.",
                             }),
                             t({
                                 en: "Prices here are what each app shows for the US. App stores set local prices in other countries, so check yours before you buy. A trial that turns into a yearly charge is easy to forget: set a reminder for the day before it ends.",
@@ -10761,8 +10761,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes. Logging, budgets, goals, insights, and subscriptions are free. The free plan includes 30 bank alerts, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits.",
-                            es: "Sí. Registrar, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites.",
+                            en: "Yes. Logging, budgets, goals, insights, and subscriptions are free. The free plan includes 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, and 2 category budgets. Outlayr Pro raises those limits.",
+                            es: "Sí. Registrar, los presupuestos, las metas, las estadísticas y las suscripciones son gratis. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, 4 cuentas y personas y 2 presupuestos por categoría. Outlayr Pro sube esos límites.",
                         }),
                         question: t({
                             en: "Is it free?",
@@ -10887,8 +10887,8 @@ const answers = {
                         es: "Sin una cuenta ni Pro, tus registros, montos y notas nunca salen de tu celular.",
                     }),
                     t({
-                        en: "The free plan includes 4 accounts and people, 2 category budgets, and 30 bank alerts, voice entries and receipt scans a month.",
-                        es: "El plan gratis incluye 4 cuentas y personas, 2 presupuestos por categoría y 30 alertas del banco, notas de voz y recibos al mes.",
+                        en: "The free plan includes 4 accounts and people, 2 category budgets, and 30 payment notifications, voice entries and receipt scans a month.",
+                        es: "El plan gratis incluye 4 cuentas y personas, 2 presupuestos por categoría y 30 notificaciones de pago, notas de voz y recibos al mes.",
                     }),
                     t({
                         en: "Pick by how you enter purchases: Goodbudget for envelopes, Monefy for two taps, Outlayr for a sentence, your voice, or a receipt.",
@@ -12422,8 +12422,8 @@ const answers = {
                     {
                         label: t({ en: "Free plan", es: "Plan gratis" }),
                         text: t({
-                            en: "30 bank alerts, voice entries and receipt scans a month",
-                            es: "30 alertas del banco, notas de voz y recibos al mes",
+                            en: "30 payment notifications, voice entries and receipt scans a month",
+                            es: "30 notificaciones de pago, notas de voz y recibos al mes",
                         }),
                     },
                     {
@@ -12448,8 +12448,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes, up to a limit. The free plan includes 30 bank alerts, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
-                            es: "Sí, hasta un límite. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
+                            en: "Yes, up to a limit. The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
+                            es: "Sí, hasta un límite. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
                         }),
                         question: t({ en: "Is receipt scanning free?", es: "¿Escanear recibos es gratis?" }),
                     },
@@ -12598,8 +12598,8 @@ const answers = {
                         es: "Lee hasta 60 líneas con su cantidad y su precio, y deja los nombres de la tienda y de los productos como están impresos.",
                     }),
                     t({
-                        en: "The free plan includes 30 bank alerts, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
-                        es: "El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
+                        en: "The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
+                        es: "El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Scanning needs an account or Pro, and a connection. Anthropic's Claude reads the photo and doesn't keep it. With Outlayr Pro and sync on, receipt photo backup keeps it with the entry.",
@@ -14035,8 +14035,8 @@ const answers = {
                     {
                         label: t({ en: "Free plan", es: "Plan gratis" }),
                         text: t({
-                            en: "30 bank alerts, voice entries and receipt scans a month. Each clip is one",
-                            es: "30 alertas del banco, notas de voz y recibos al mes. Cada grabación es una",
+                            en: "30 payment notifications, voice entries and receipt scans a month. Each clip is one",
+                            es: "30 notificaciones de pago, notas de voz y recibos al mes. Cada grabación es una",
                         }),
                     },
                     {
@@ -14061,8 +14061,8 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Yes, up to a limit. The free plan includes 30 bank alerts, voice entries and receipt scans a month, and each clip you say is one. Outlayr Pro has no monthly limit.",
-                            es: "Sí, hasta un límite. El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes, y cada grabación que dictas es una. Outlayr Pro no tiene límite mensual.",
+                            en: "Yes, up to a limit. The free plan includes 30 payment notifications, voice entries and receipt scans a month, and each clip you say is one. Outlayr Pro has no monthly limit.",
+                            es: "Sí, hasta un límite. El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes, y cada grabación que dictas es una. Outlayr Pro no tiene límite mensual.",
                         }),
                         question: t({ en: "Is voice entry free?", es: "¿Registrar por voz es gratis?" }),
                     },
@@ -14143,8 +14143,8 @@ const answers = {
                         es: "Habla en inglés, español, portugués, francés o alemán, sin importar el idioma de la app.",
                     }),
                     t({
-                        en: "The free plan includes 30 bank alerts, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
-                        es: "El plan gratis incluye 30 alertas del banco, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
+                        en: "The free plan includes 30 payment notifications, voice entries and receipt scans a month. Outlayr Pro has no monthly limit.",
+                        es: "El plan gratis incluye 30 notificaciones de pago, notas de voz y recibos al mes. Outlayr Pro no tiene límite mensual.",
                     }),
                     t({
                         en: "Speaking an entry needs an account or Pro, and a connection. Typing works with no signal.",

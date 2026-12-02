@@ -38,9 +38,16 @@ describe("readPlans", () => {
     });
 
     it("reads Play's subscription:base-plan ids", () => {
-        const plans = readPlans([offer(OFFERS.banking_monthly.playProduct, 2.99)]);
+        const plans = readPlans([offer(OFFERS.pro_banking_monthly.playProduct, 9.99)]);
 
-        expect(plans.banking.map((plan) => plan.period)).toStrictEqual(["monthly"]);
+        expect(plans.pro_banking.map((plan) => plan.period)).toStrictEqual(["monthly"]);
+    });
+
+    it("does not offer a retired add-on product for sale", () => {
+        const plans = readPlans([offer("outlayr_banking:monthly", 2.99)]);
+
+        expect(plans.pro).toStrictEqual([]);
+        expect(plans.pro_banking).toStrictEqual([]);
     });
 
     it("prices the yearly saving against the monthly plan of the same tier", () => {

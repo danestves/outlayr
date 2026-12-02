@@ -47,7 +47,6 @@ describe("web prices", () => {
         expect(us("pro_monthly")).toBe(4.99);
         expect(us("pro_annual")).toBe(27.99);
         expect(us("pro_banking_annual")).toBe(56.99);
-        expect(us("banking_annual")).toBe(23.99);
     });
 
     it("gives each offer, currency and amount its own lookup key that never reads as a legacy key", () => {
@@ -90,10 +89,6 @@ describe("planOfProduct", () => {
             period: "monthly",
             tier: "pro",
         });
-        expect(planOfProduct("com.tryoutlayr.app.banking.addon.annual")).toStrictEqual({
-            period: "annual",
-            tier: "banking",
-        });
         expect(planOfProduct("outlayr_v2_pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro" });
         expect(planOfProduct("outlayr_pro_v2_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro" });
         expect(planOfProduct("com.tryoutlayr.app.pro.v2.lifetime")).toStrictEqual({
@@ -122,6 +117,15 @@ describe("planOfProduct", () => {
         expect(planOfProduct("pro:annual-offer")).toStrictEqual({ period: "annual", tier: "pro_banking" });
         expect(planOfProduct("pro_lifetime")).toStrictEqual({ period: "lifetime", tier: "pro_banking" });
     });
+
+    it("keeps bank sync for every store's retired add-on", () => {
+        const addOn = (period: "annual" | "monthly") => ({ period, tier: "banking" });
+        expect(planOfProduct("com.tryoutlayr.app.banking.addon.annual")).toStrictEqual(addOn("annual"));
+        expect(planOfProduct("com.tryoutlayr.app.banking.monthly")).toStrictEqual(addOn("monthly"));
+        expect(planOfProduct("outlayr_banking:yearly")).toStrictEqual(addOn("annual"));
+        expect(planOfProduct("outlayr_v2_banking_monthly")).toStrictEqual(addOn("monthly"));
+        expect(productGrantsBanking("outlayr_banking:monthly")).toBeTruthy();
+    });
 });
 
 describe("productGrantsBanking", () => {
@@ -146,8 +150,10 @@ describe("planOfPriceKey", () => {
         expect(planOfPriceKey(null)).toBeNull();
     });
 
-    it("keeps the retired v2 lifetime prices resolving to Pro", () => {
+    it("keeps the retired v2 lifetime and add-on prices resolving to what they sold", () => {
         expect(planOfPriceKey("v2_pro_lifetime_usd_7599")).toStrictEqual({ period: "lifetime", tier: "pro" });
+        expect(planOfPriceKey("v2_banking_annual_usd_2399")).toStrictEqual({ period: "annual", tier: "banking" });
+        expect(planOfPriceKey("v2_constructor_usd_100")).toBeNull();
     });
 });
 

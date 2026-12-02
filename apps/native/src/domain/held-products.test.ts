@@ -32,7 +32,7 @@ describe("heldProducts", () => {
     it("lists a lifetime Pro and its bank sync add-on as two products", () => {
         const held = heldProducts(
             purchases({
-                banking: term(OFFERS.banking_annual.storeProduct),
+                banking: term("com.tryoutlayr.app.banking.addon.annual"),
                 pro: term("com.tryoutlayr.app.pro.v2.lifetime"),
             })
         );

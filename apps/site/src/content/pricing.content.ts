@@ -18,11 +18,11 @@ const pricing = {
             fr: "Résiliez quand vous voulez depuis votre boutique d'applications.",
         }),
         capture: t({
-            en: "Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one. Pro has no monthly limit.",
-            de: "Bank-Benachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Einen Satz zu tippen verbraucht nie eine. Pro hat kein Monatslimit.",
-            es: "Las alertas del banco, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Escribir una frase nunca gasta una. Pro no tiene límite mensual.",
-            pt: "Alertas do banco, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. Digitar uma frase nunca gasta uma. O Pro não tem limite mensal.",
-            fr: "Les alertes bancaires, les saisies vocales, les scans de tickets et les imports d'échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Taper une phrase n'en consomme jamais. Pro n'a pas de limite mensuelle.",
+            en: "Payment notifications, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one. Pro has no monthly limit.",
+            de: "Zahlungsbenachrichtigungen, Spracheingaben, Belegscans und Importe von Ratenplänen teilen sich 30 im Monat im Gratis-Plan und setzen ein Konto oder Pro voraus. Einen Satz zu tippen verbraucht nie eine. Pro hat kein Monatslimit.",
+            es: "Las notificaciones de pago, las notas de voz, los recibos y las importaciones de planes de cuotas comparten 30 al mes en el plan gratis, y requieren una cuenta o Pro. Escribir una frase nunca gasta una. Pro no tiene límite mensual.",
+            pt: "Notificações de pagamento, notas de voz, recibos e importações de parcelamentos compartilham 30 por mês no plano grátis, e exigem uma conta ou o Pro. Digitar uma frase nunca gasta uma. O Pro não tem limite mensal.",
+            fr: "Les notifications de paiement, les saisies vocales, les scans de tickets et les imports d'échéanciers partagent 30 par mois dans la formule gratuite, et nécessitent un compte ou Pro. Taper une phrase n'en consomme jamais. Pro n'a pas de limite mensuelle.",
         }),
         country: t({
             en: "These are US prices. Your app store shows the final price in your country before you buy.",

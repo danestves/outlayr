@@ -49,7 +49,7 @@ describe(upgradeOffer, () => {
     });
 
     it("never swaps a bank sync add-on, a lifetime plan or a plan that already has banks for a pricier one", () => {
-        expect(upgradeOffer("US", keyOf("US", "banking_monthly"), currencyOf("US", "banking_monthly"))).toBeNull();
+        expect(upgradeOffer("US", "v2_banking_monthly_usd_299", "usd")).toBeNull();
         expect(upgradeOffer("US", "pro_monthly_usd_499", "usd")).toBeNull();
         expect(upgradeOffer("US", "v2_pro_lifetime_usd_7599", "usd")).toBeNull();
     });

@@ -1,12 +1,5 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
-import {
-    grantsBanking,
-    OFFERS,
-    offerPrice,
-    planOfProduct,
-    productGrantsBanking,
-    webPriceKey,
-} from "@outlayr/money/pro-catalog";
+import { offerPrice, planOfProduct, webPriceKey } from "@outlayr/money/pro-catalog";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -124,21 +117,7 @@ const createCheckout = FunctionImpl.make(
             }
             const nowMs = yield* Clock.currentTimeMillis;
             const pro = proTermOf(subscriber, nowMs);
-            const { tier } = OFFERS[offer];
-            if (tier === "banking") {
-                const banking = proTermOf(subscriber, nowMs, "banking");
-                if (
-                    HELD.has(banking.state) ||
-                    productGrantsBanking(pro.productId) ||
-                    grantsBanking((yield* priced(pro)).plan)
-                ) {
-                    return { kind: "alreadyPro" as const };
-                }
-                // Subscribers move to Pro + Banking in the Stripe portal or their store instead.
-                if (pro.state !== "lifetime") {
-                    return { kind: "unavailable" as const };
-                }
-            } else if (HELD.has(pro.state)) {
+            if (HELD.has(pro.state)) {
                 return { kind: "alreadyPro" as const };
             }
             const price = offerPrice(country, offer, "web");

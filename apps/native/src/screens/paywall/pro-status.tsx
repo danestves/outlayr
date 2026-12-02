@@ -85,7 +85,7 @@ type ProAction =
           readonly url: string;
       };
 
-/** Null when there is nothing a Pro owner can press: a lifetime plan outside the add-on has no renewal. */
+/** Null when there is nothing a Pro owner can press: a lifetime plan has no renewal. */
 export function proActionOf(flow: PaywallFlow): ProAction | null {
     if (!flow.isMirrored) {
         return { kind: "confirm", label: "pro.retry", url: null };
@@ -177,11 +177,11 @@ function TrialBar({ date, language, progress }: { date: Date; language: Language
     );
 }
 
-function OfferRow({ flow, offer }: { flow: PaywallFlow; offer: "addon" | "upgrade" }) {
+function OfferRow({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const title = t("pro.v2.row.bank");
-    const detail = t(offer === "addon" ? "pro.status.offer.addon" : "pro.status.offer.upgrade");
-    const action = t(offer === "addon" ? "pro.status.offer.add" : "pro.status.offer.see");
+    const detail = t("pro.status.offer.upgrade");
+    const action = t("pro.status.offer.see");
     return (
         <Pressable
             accessibilityLabel={`${title}. ${detail}. ${action}`}
@@ -240,7 +240,7 @@ function Included({ flow, language }: { flow: PaywallFlow; language: Language })
                         />
                     );
                 })}
-                {flow.offer === null ? null : <OfferRow flow={flow} offer={flow.offer} />}
+                {flow.offer === null ? null : <OfferRow flow={flow} />}
             </View>
         </View>
     );
