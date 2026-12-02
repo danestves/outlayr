@@ -26,6 +26,7 @@ import type { ReactNode, RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog, QUIET_ROW } from "@/components/dashboard/accounts/fields";
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
@@ -49,7 +50,9 @@ import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writ
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { track } from "@/lib/launch-analytics";
 import { money } from "@/lib/ledger";
+import { recordBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
 import { newTransferValues, transferAccounts } from "@/lib/transfer-create";
 import { cn } from "@/lib/utils";
@@ -374,9 +377,9 @@ function DialogAmount({
     const { form } = useIntlayer("dashboard-transactions");
     const typed = values.amountText.trim();
     return (
-        <Field className="min-w-0" invalid={problem === "amount"}>
+        <Field className="min-w-0" invalid={problem === "amount" || problem === "split"}>
             <MoneyField
-                className={problem === "amount" ? "border-destructive" : undefined}
+                className={problem === "amount" || problem === "split" ? "border-destructive" : undefined}
                 codes={codes}
                 key={amountKey}
                 label={form.amount}
@@ -392,6 +395,7 @@ function DialogAmount({
                 }}
             />
             {problem === "amount" ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
+            {problem === "split" ? <Field.Error match>{form.splitOff}</Field.Error> : null}
         </Field>
     );
 }
@@ -921,6 +925,7 @@ export function EntryEditor({
     total: ReactNode;
 }) {
     const { ledger } = useDashboard();
+    const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { bulk, form } = useIntlayer("dashboard-transactions");
     const [base] = useState<EntryBase>(() => baseOf(ledger, doc));
@@ -936,7 +941,13 @@ export function EntryEditor({
         const at = Date.now();
         const draft = draftOf(current, next, base, "");
         const key = JSON.stringify(draft);
-        const found = entryProblem(current, draft, live, at);
+        const found =
+            entryProblem(current, draft, live, at) ??
+            splitProblem(
+                recordBooks(db),
+                { amount: live.amount, currency: live.currency ?? current.currency, id: live.localId },
+                draft
+            );
         setProblem(found);
         if (found !== null || key === saved.current) {
             return;

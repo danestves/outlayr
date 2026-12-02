@@ -13,12 +13,14 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { MenuContent } from "@/components/ui/menu-content";
 import { nextRow } from "@/lib/account-writes";
-import { bulkEdited, toCategory } from "@/lib/bulk-writes";
+import { entryEdit, toCategory } from "@/lib/bulk-writes";
 import type { LedgerRow } from "@/lib/dashboard-series-ledger";
+import { recordBooks } from "@/lib/ledger-db";
 
 import type { FoldedRow } from "../home/rows";
 import { merchantOf, SUB_OPTION, useCategoryOptions } from "./entry-form";
@@ -27,6 +29,7 @@ import { entryNotices } from "./use-delete";
 export function useRowWrites() {
     const { ledger } = useDashboard();
     const committer = useLedgerCommitter(entryNotices);
+    const db = useLedgerDb();
     const { form } = useIntlayer("dashboard-transactions");
     const { review, row: words } = useIntlayer("dashboard-ledger");
     const docs = new Map(ledger.books.transactions.map((doc) => [doc.localId, doc]));
@@ -55,13 +58,16 @@ export function useRowWrites() {
     };
     const categorize = (row: LedgerRow, categoryId: string) => {
         const current = committer.current();
-        const edited = bulkEdited(
+        const edited = entryEdit(
             current,
-            [row.id],
+            recordBooks(db),
+            row.id,
             toCategory(categoryId, row.income),
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value
         );
-        void committer.commit(edited.rows, { failed: form.saveFailed.value });
+        if ("rows" in edited) {
+            void committer.commit(edited.rows, { failed: form.saveFailed.value });
+        }
     };
     return { categorize, duplicate, reviewed };
 }

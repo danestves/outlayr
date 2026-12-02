@@ -23,8 +23,8 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile, FeeTile, MerchantTile } from "@/components/ledger/tiles";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MenuContent } from "@/components/ui/menu-content";
+import { editableDoc as editableEntry } from "@/lib/bulk-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
-import { isFinanced } from "@/lib/entry-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 
@@ -437,10 +437,20 @@ function DeleteDialog({
     );
 }
 
-// Fees follow their purchase, and installment rows follow their plan's rules, which this form does not know yet.
-export function editableDoc(ledger: Ledger, row: Exclude<FoldedRow, { fromId: string }>) {
-    const doc = ledger.books.transactions.find((each) => each.localId === row.id);
-    return row.feeFor !== null || (doc && isFinanced(ledger.books, doc)) ? undefined : doc;
+export const editableDoc = (ledger: Ledger, row: Exclude<FoldedRow, { fromId: string }>) =>
+    editableEntry(ledger.books, row.id);
+
+/** The live plan an entry belongs to, as one of its charges or as the purchase it pays off. */
+function planOf(ledger: Ledger, rowId: string, installmentId: string | null | undefined) {
+    const charged = installmentId
+        ? ledger.books.installments.find((row) => row.localId === installmentId)?.planId
+        : undefined;
+    const live = (id: string | undefined) =>
+        ledger.books.installmentPlans.find((plan) => plan.deletedAt === null && plan.localId === id)?.localId;
+    return (
+        live(charged) ??
+        ledger.books.installmentPlans.find((plan) => plan.deletedAt === null && plan.transactionId === rowId)?.localId
+    );
 }
 
 function ReadTop({
@@ -500,20 +510,29 @@ function RecurringLink({ id }: { id: string }) {
     );
 }
 
-function InstallmentLine({ installmentId, rowId }: { installmentId: string | null | undefined; rowId: string }) {
+/** `plannedOnly` leaves out an entry outside any plan, where the read view says it has none. */
+function InstallmentLine({
+    installmentId,
+    plannedOnly = false,
+    rowId,
+}: {
+    installmentId: string | null | undefined;
+    plannedOnly?: boolean;
+    rowId: string;
+}) {
     const { ledger } = useDashboard();
     const { detail, installmentOf } = useIntlayer("dashboard-transactions");
     const { drawer } = useIntlayer("dashboard-ledger");
+    const planId = planOf(ledger, rowId, installmentId);
+    if (plannedOnly && !planId) {
+        return null;
+    }
     const tag = installmentId ? installmentTags(ledger.books).get(installmentId) : undefined;
-    const planId = ledger.books.installments.find((row) => row.localId === installmentId)?.planId;
-    const planned = ledger.books.installmentPlans.some(
-        (plan) => plan.deletedAt === null && plan.transactionId === rowId
-    );
     return (
         <Line label={detail.installments}>
             <span className="text-muted-foreground">
                 {tag ? installmentOf({ at: String(tag.at), of: String(tag.of) }) : null}
-                {!tag && !planned ? detail.off : null}
+                {!tag && !planId ? detail.off : null}
             </span>
             {planId ? (
                 <Link className="text-app-tint font-medium" params={{ planId }} to="/installments/$planId">
@@ -804,6 +823,7 @@ function EntryBody({
                             <EntryRecord editable entry={doc} merchant={merchantName} />
                         </EntryEditor>
                         {(raw?.recurringType ?? 0) > 0 ? <RecurringLink id={row.id} /> : null}
+                        <InstallmentLine installmentId={raw?.installmentId} plannedOnly rowId={row.id} />
                     </>
                 }
                 categoryHint

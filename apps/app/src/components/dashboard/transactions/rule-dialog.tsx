@@ -17,7 +17,7 @@ import { AccountTile, MerchantTile } from "@/components/ledger/tiles";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MenuContent } from "@/components/ui/menu-content";
 import { TextField } from "@/components/ui/text-field";
-import { tagBooks as tagBooksOf } from "@/lib/ledger-db";
+import { recordBooks, tagBooks as tagBooksOf } from "@/lib/ledger-db";
 import { photoSrc } from "@/lib/photo-src";
 import { ruleFromPicks, selectionSeedOf } from "@/lib/rule-from-selection";
 import type { TextSeed } from "@/lib/rule-from-selection";
@@ -223,6 +223,7 @@ function RuleForm({ onCreated, onDone, picked }: RuleFormProps) {
             const { rows } = appliedRun(
                 current,
                 tagBooksOf(db),
+                recordBooks(db),
                 changes,
                 (values) => words.form.feeNote({ merchant: merchantOf(current, values) }).value
             );
