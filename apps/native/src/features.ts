@@ -310,7 +310,12 @@ export const features = {
         link: "/dev/sheets?sheet=pro&state=addon",
         proves: "A lifetime owner who kept a bank sync add-on sees its next charge and can still manage it.",
         says: ["my bank sync add-on", "manage bank sync", "when does bank sync renew"],
-        steps: [{ see: "You have Pro." }, { see: "Next charge" }, { see: "Manage subscription" }],
+        steps: [
+            { see: "You have Pro." },
+            { see: "Lifetime + Banking" },
+            { see: "Next charge" },
+            { see: "Manage subscription" },
+        ],
     },
     "pro-status-unconfirmed": {
         link: "/dev/sheets?sheet=pro&state=unconfirmed",

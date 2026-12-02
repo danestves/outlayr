@@ -1639,7 +1639,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             en: [
                 {
                     detail: "Pro bought before November 30, 2026 keeps them, and so does a bank sync add-on bought before December 1, 2026. They are disconnected when the plan ends, and entries already filed stay.",
-                    label: "Linked banks come with Pro + Banking, sold in the US and Canada.",
+                    label: "Linked banks come with Pro + Banking.",
                 },
                 { label: "Free trials are gone." },
                 { label: "Months from invites are Pro without linked banks." },
@@ -1647,7 +1647,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             de: [
                 {
                     detail: "Pro, das vor dem 30. November 2026 gekauft wurde, behält sie, ebenso ein vor dem 1. Dezember 2026 gekaufter Bank-Sync-Zusatz. Endet der Plan, werden sie getrennt, und bereits erfasste Einträge bleiben.",
-                    label: "Verknüpfte Banken gibt es mit Pro + Banking, erhältlich in den USA und Kanada.",
+                    label: "Verknüpfte Banken gibt es mit Pro + Banking.",
                 },
                 { label: "Kostenlose Testphasen gibt es nicht mehr." },
                 { label: "Monate aus Einladungen sind Pro ohne verknüpfte Banken." },
@@ -1655,7 +1655,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             es: [
                 {
                     detail: "El Pro comprado antes del 30 de noviembre de 2026 los conserva, igual que un complemento de sincronización bancaria comprado antes del 1 de diciembre de 2026. Se desconectan cuando termina el plan, y las entradas ya guardadas se quedan.",
-                    label: "Los bancos vinculados vienen con Pro + Banking, que se vende en Estados Unidos y Canadá.",
+                    label: "Los bancos vinculados vienen con Pro + Banking.",
                 },
                 { label: "Ya no hay pruebas gratis." },
                 { label: "Los meses por invitación son Pro sin bancos vinculados." },
@@ -1663,7 +1663,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             fr: [
                 {
                     detail: "Pro acheté avant le 30 novembre 2026 les conserve, tout comme un module complémentaire de synchronisation bancaire acheté avant le 1er décembre 2026. Elles sont déconnectées quand la formule prend fin, et les opérations déjà enregistrées restent.",
-                    label: "Les banques liées sont incluses dans Pro + Banking, vendu aux États-Unis et au Canada.",
+                    label: "Les banques liées sont incluses dans Pro + Banking.",
                 },
                 { label: "Les essais gratuits disparaissent." },
                 { label: "Les mois obtenus par invitation sont Pro sans banques liées." },
@@ -1671,7 +1671,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             pt: [
                 {
                     detail: "O Pro comprado antes de 30 de novembro de 2026 os mantém, assim como um complemento de sincronização bancária comprado antes de 1º de dezembro de 2026. Eles são desconectados quando o plano termina, e os lançamentos já registrados continuam.",
-                    label: "Bancos vinculados vêm com o Pro + Banking, vendido nos Estados Unidos e no Canadá.",
+                    label: "Bancos vinculados vêm com o Pro + Banking.",
                 },
                 { label: "Os testes grátis acabaram." },
                 { label: "Meses de convites são Pro sem bancos vinculados." },
