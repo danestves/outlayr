@@ -10,6 +10,7 @@ const SERVER_FN_PREFIX = "/_serverFn/";
 const APP_PAGE = /^\/(?:app(?:\/|$)|login$|connect$)/u;
 const APP_PREFIX = /^\/app/u;
 const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
+const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"]);
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
 
 function contentSecurityPolicy(nonce: string) {
@@ -55,7 +56,9 @@ const canonicalUrl = createMiddleware().server(({ next, request }) => {
         return next();
     }
     const origin = insecure || WWW.test(host) ? `https://${host.replace(WWW, "")}` : "";
-    throw redirect({ href: `${origin}${path}${url.search}`, statusCode: 301 });
+    // A 301 turns a POST (/en/a2a, /en/mcp) into a GET; 308 keeps the method and body.
+    const statusCode = SAFE_METHODS.has(request.method) ? 301 : 308;
+    throw redirect({ href: `${origin}${path}${url.search}`, statusCode });
 });
 
 export const startInstance = createStart(() => ({ requestMiddleware: [scriptNonce, canonicalUrl] }));
