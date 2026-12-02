@@ -12,12 +12,14 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
-import { accountRows, isCard, statementOf } from "@/components/dashboard/accounts/model";
+import { accountRows, cardPayAmounts, isCard, statementOf } from "@/components/dashboard/accounts/model";
+import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MoneyField } from "@/components/ui/money-field";
 import { parseAmount } from "@/lib/account-writes";
+import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import {
@@ -25,6 +27,7 @@ import {
     newTransferInput,
     newTransferProblem,
     newTransferValues,
+    pinnedArrival,
     repriced,
     rewired,
     swapped,
@@ -38,6 +41,78 @@ import { TransferExchange } from "./transfer-exchange";
 
 function Balance({ children }: { children: ReactNode }) {
     return <p className="text-muted-foreground text-app-caption mt-1.5 font-mono tabular-nums">{children}</p>;
+}
+
+type CardCopy = ReturnType<typeof useIntlayer<"dashboard-transactions">>["detail"]["card"];
+
+const PAY_ON = "border-app-tint/60 bg-app-tint/14 text-app-tint hover:bg-app-tint/18";
+
+const payFill = (selected: boolean) => `min-w-0 justify-between ${selected ? PAY_ON : ""}`;
+
+function CardPayButtons({
+    card,
+    copy,
+    ledger,
+    onChange,
+    values,
+}: {
+    card: AccountRow;
+    copy: CardCopy;
+    ledger: Ledger;
+    onChange: (next: NewTransferValues) => void;
+    values: NewTransferValues;
+}) {
+    const { money } = useDisplayFormat();
+    const { full, statement } = cardPayAmounts(ledger, card);
+    const from = ledger.books.accounts.find((row) => row.localId === values.fromId)?.currency ?? ledger.currency;
+    const arrival = parseAmount(
+        from === card.currency ? values.sentText : values.arrivedText,
+        decimalsFor(card.currency)
+    );
+    const picked = (amount: number | null) => amount !== null && amount > 0 && amount === arrival;
+    const statementOn = picked(statement);
+    const fullOn = !statementOn && picked(full);
+    const pick = (amount: number) => onChange(pinnedArrival(ledger, values, amount));
+    return (
+        <div className="grid grid-cols-2 gap-2">
+            <Button
+                aria-pressed={statementOn}
+                className={statement === null ? "min-w-0 justify-center" : payFill(statementOn)}
+                disabled={statement === null || statement === 0}
+                onClick={() => {
+                    if (statement) {
+                        pick(statement);
+                    }
+                }}
+                size="sm"
+                type="button"
+                variant="outline"
+            >
+                {statement === null ? (
+                    <span className="min-w-0 truncate">{copy.noStatement}</span>
+                ) : (
+                    <>
+                        <span className="min-w-0 truncate">{copy.statement}</span>
+                        <span className="shrink-0 font-mono tabular-nums">
+                            {statement === 0 ? copy.paid : money(statement, card.currency)}
+                        </span>
+                    </>
+                )}
+            </Button>
+            <Button
+                aria-pressed={fullOn}
+                className={payFill(fullOn)}
+                disabled={full === 0}
+                onClick={() => pick(full)}
+                size="sm"
+                type="button"
+                variant="outline"
+            >
+                <span className="min-w-0 truncate">{copy.full}</span>
+                <span className="shrink-0 font-mono tabular-nums">{money(full, card.currency)}</span>
+            </Button>
+        </div>
+    );
 }
 
 /** Saves a new transfer the way the dialog does, and answers with the problem that stopped it. */
@@ -108,6 +183,7 @@ export function TransferDialog({
     const crossed = fromCurrency !== toCurrency;
     const typedSent = values.sentText.trim();
     const sentAmount = typedSent === "" ? null : parseAmount(typedSent, decimalsFor(fromCurrency));
+    const card = rows.find((row) => row.id === values.toId && isCard(row)) ?? null;
     const input = newTransferInput(ledger, values);
     const balanceLine = (id: string | null, delta: number) => {
         const held = rows.find((row) => row.id === id);
@@ -118,6 +194,10 @@ export function TransferDialog({
         return delta === 0 ? before : flows.balanceThen({ after: money(held.balance + delta, held.currency), before });
     };
     const fee = input?.fees?.source?.amount ?? 0;
+    const cardPay =
+        card === null ? null : (
+            <CardPayButtons card={card} copy={detail.card} ledger={ledger} onChange={change} values={values} />
+        );
     const submit = (another: boolean) => {
         const found = addTransfer(values);
         setProblem(found);
@@ -165,6 +245,7 @@ export function TransferDialog({
                                 }}
                                 values={values}
                             />
+                            {cardPay}
                             {problem === "amount" ? (
                                 <p className="text-destructive text-app-label" role="alert">
                                     {form.amountRequired}
@@ -189,6 +270,7 @@ export function TransferDialog({
                                 />
                                 {problem === "amount" ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
                             </Field>
+                            {cardPay}
                             <div className="grid grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)] items-start gap-2">
                                 <Slot
                                     error={problem === "accounts" ? flows.transferNeedsAccounts : null}
