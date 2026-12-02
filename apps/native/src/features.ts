@@ -300,6 +300,18 @@ export const features = {
             { see: "Pick your Pro." },
         ],
     },
+    "pro-status-lifetime": {
+        link: "/dev/sheets?sheet=pro&state=lifetime",
+        proves: "A lifetime owner without bank sync sees a plan that never charges again, with nothing left to buy.",
+        says: ["my lifetime Pro", "lifetime plan status", "add bank sync to lifetime"],
+        steps: [{ see: "You have Pro." }, { see: "Never" }],
+    },
+    "pro-status-addon": {
+        link: "/dev/sheets?sheet=pro&state=addon",
+        proves: "A lifetime owner who kept a bank sync add-on sees its next charge and can still manage it.",
+        says: ["my bank sync add-on", "manage bank sync", "when does bank sync renew"],
+        steps: [{ see: "You have Pro." }, { see: "Next charge" }, { see: "Manage subscription" }],
+    },
     "pro-status-unconfirmed": {
         link: "/dev/sheets?sheet=pro&state=unconfirmed",
         proves: "A purchase the account hasn't confirmed shows paused features and a retry.",

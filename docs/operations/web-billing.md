@@ -11,7 +11,7 @@ Web Pro is sold through Stripe Checkout with Stripe Managed Payments as merchant
 
 ## The catalog
 
-`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly), Pro + Banking (monthly, yearly) and the bank sync add-on for existing lifetime owners (monthly, yearly), in every country it lists. Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
+`packages/money/src/pro-catalog.ts` is the only price table. It sells Pro (monthly, yearly) and Pro + Banking (monthly, yearly), in every country it lists. The bank sync add-on (`banking_*`) and lifetime Pro are off sale; their Stripe products and prices stay so current holders keep billing and their entitlements. Each offer is one Stripe product, `outlayr_v2_<offer>`, and each distinct offer, currency and amount is one price on it, lookup key `v2_<offer>_<currency>_<minor units>`, tax inclusive. Every price is one RevenueCat product, attached to the entitlements its tier grants: `pro`, `banking`, or both for Pro + Banking.
 
 The old `outlayr_pro_*` products and their `pro_*` prices are off sale but still bill existing subscribers. They grant both entitlements, so people who bought the old Pro keep linked banks.
 

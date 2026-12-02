@@ -48,20 +48,8 @@ export function paywallPrices(country: string | null, language: string) {
 
     const proBankingMonthly = offerPrice(country, "pro_banking_monthly", "web");
     const proBankingAnnual = offerPrice(country, "pro_banking_annual", "web");
-    const addonMonthly = offerPrice(country, "banking_monthly", "web");
-    const addonAnnual = offerPrice(country, "banking_annual", "web");
 
     return {
-        addon: {
-            annual: format.format(addonAnnual.amount),
-            annualPerMonth: format.format(monthlyOf(addonAnnual.amount)),
-            figures: {
-                annual: figure(addonAnnual.amount),
-                annualPerMonth: figure(monthlyOf(addonAnnual.amount)),
-                monthly: figure(addonMonthly.amount),
-            },
-            monthly: format.format(addonMonthly.amount),
-        },
         pro,
         proBanking: {
             annual: format.format(proBankingAnnual.amount),

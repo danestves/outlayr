@@ -1,6 +1,6 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { OFFERS, planOfProduct } from "@outlayr/money/pro-catalog";
-import type { Period, SoldPeriod, Tier } from "@outlayr/money/pro-catalog";
+import type { Period, SoldPeriod, SoldTier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
 import type { PurchasesPackage } from "react-native-purchases";
 
@@ -10,12 +10,12 @@ export interface Plan {
     perMonth: string | null;
     priceString: string;
     savingsPercent: number | null;
-    tier: Tier;
+    tier: SoldTier;
 }
 
-export type Plans = Readonly<Record<Tier, readonly Plan[]>>;
+export type Plans = Readonly<Record<SoldTier, readonly Plan[]>>;
 
-export const NO_PLANS: Plans = { banking: [], pro: [], pro_banking: [] };
+export const NO_PLANS: Plans = { pro: [], pro_banking: [] };
 
 const ORDER = ["annual", "monthly"] as const satisfies readonly SoldPeriod[];
 
@@ -38,14 +38,16 @@ const FOR_SALE: ReadonlySet<string> = new Set(
 
 // Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
 export function readPlans(packages: readonly PurchasesPackage[]): Plans {
-    const found = new Map<`${Tier}:${Period}`, PurchasesPackage>();
+    const found = new Map<`${SoldTier}:${Period}`, PurchasesPackage>();
     for (const offer of packages) {
         const held = FOR_SALE.has(offer.product.identifier) ? planOfProduct(offer.product.identifier) : null;
-        if (held !== null && !found.has(`${held.tier}:${held.period}`)) {
-            found.set(`${held.tier}:${held.period}`, offer);
+        // FOR_SALE holds sold offers only; the banking check narrows the tier for the map key.
+        if (held === null || held.tier === "banking" || found.has(`${held.tier}:${held.period}`)) {
+            continue;
         }
+        found.set(`${held.tier}:${held.period}`, offer);
     }
-    const tierPlans = (tier: Tier): Plan[] => {
+    const tierPlans = (tier: SoldTier): Plan[] => {
         const monthly = found.get(`${tier}:monthly`);
         return ORDER.flatMap((period) => {
             const offer = found.get(`${tier}:${period}`);
@@ -64,7 +66,7 @@ export function readPlans(packages: readonly PurchasesPackage[]): Plans {
             ];
         });
     };
-    return { banking: tierPlans("banking"), pro: tierPlans("pro"), pro_banking: tierPlans("pro_banking") };
+    return { pro: tierPlans("pro"), pro_banking: tierPlans("pro_banking") };
 }
 
 export interface ProCost {

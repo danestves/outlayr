@@ -14,11 +14,11 @@ Prices vary by country. Google Play and the App Store show your price before you
 
 ## Limits
 
-Bank alerts, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one.
+Payment notifications, voice entries, receipt scans and installment plan imports share 30 a month on the free plan, and need an account or Pro. Typing a sentence never uses one.
 
 | | Free | Pro |
 |---|---|---|
-| Bank alerts, voice entries, receipt scans and plan imports | 30 a month | Unlimited |
+| Payment notifications, voice entries, receipt scans and plan imports | 30 a month | Unlimited |
 | Accounts and people | 4 | Unlimited |
 | Installment apps | 2 | Unlimited |
 | Payoff plans | 2 | Unlimited |

@@ -103,8 +103,6 @@ async function pagedRevenueCat<T>(path: string) {
 const LEGACY_STRIPE_PRODUCT = /^outlayr_pro_/u;
 
 const PRODUCT_NAMES = {
-    banking_annual: "Outlayr Bank sync add-on (yearly)",
-    banking_monthly: "Outlayr Bank sync add-on (monthly)",
     pro_annual: "Outlayr Pro (yearly)",
     pro_banking_annual: "Outlayr Pro + Banking (yearly)",
     pro_banking_monthly: "Outlayr Pro + Banking (monthly)",

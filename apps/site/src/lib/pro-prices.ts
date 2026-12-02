@@ -55,8 +55,6 @@ export function proPrices(country: string | null, language: Locale) {
 
     const proCurrency = storePrice("pro_monthly").currency;
     const banking = {
-        addOnMonthly: text("banking_monthly"),
-        addOnYearly: text("banking_annual"),
         monthly: splitCents(partsOf("pro_banking_monthly")),
         yearly: text("pro_banking_annual"),
     };

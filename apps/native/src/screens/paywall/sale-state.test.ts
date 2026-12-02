@@ -7,15 +7,14 @@ import { entryModeOf, paywallModeOf, saleStateOf, tiersOf } from "./sale-state";
 
 // SAFETY: these tests only count plans per tier.
 const PLAN = {} as Plan;
-const ALL: Plans = { banking: [PLAN], pro: [PLAN], pro_banking: [PLAN] };
+const ALL: Plans = { pro: [PLAN], pro_banking: [PLAN] };
 const FREE = { banking: false, held: null, isPro: false, plans: ALL, sameStore: true };
 
 describe("paywallModeOf", () => {
-    it("sells a lifetime owner without bank sync the add-on, not another Pro", () => {
+    it("keeps a lifetime owner on their plan, not another Pro", () => {
         const held = { period: "lifetime", tier: "pro" } as const;
 
-        expect(paywallModeOf({ ...FREE, held, isPro: true })).toBe("addon");
-        expect(paywallModeOf({ ...FREE, held, isPro: true, plans: { ...ALL, banking: [] } })).toBe("pro");
+        expect(paywallModeOf({ ...FREE, held, isPro: true })).toBe("pro");
     });
 
     it("moves a Pro subscriber to Pro + Banking only where it is sold", () => {
@@ -30,7 +29,7 @@ describe("paywallModeOf", () => {
 
         expect(paywallModeOf({ ...FREE, held, isPro: true, sameStore: false })).toBe("pro");
         expect(paywallModeOf({ ...FREE, held: { ...held, period: "lifetime" }, isPro: true, sameStore: false })).toBe(
-            "addon"
+            "pro"
         );
     });
 
@@ -52,12 +51,12 @@ describe("paywallModeOf", () => {
 describe("entryModeOf", () => {
     it("lands a Pro owner on their plan, not on a sale", () => {
         expect(entryModeOf("upgrade", true, false)).toBe("pro");
-        expect(entryModeOf("addon", true, false)).toBe("pro");
+        expect(entryModeOf("buy", true, false)).toBe("pro");
     });
 
     it("shows the offer once it is open, or when a bank feature opened it", () => {
         expect(entryModeOf("upgrade", true, true)).toBe("upgrade");
-        expect(entryModeOf("addon", true, true)).toBe("addon");
+        expect(entryModeOf("buy", true, true)).toBe("buy");
     });
 
     it("never changes what a non-Pro visitor sees", () => {

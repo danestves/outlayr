@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-export type FeatureIconName = "autolog" | "bank" | "captures" | "currencies" | "keeps" | "stop" | "sync";
+export type FeatureIconName = "autolog" | "bank" | "captures" | "currencies" | "keeps" | "sync";
 
 // The mock's own palette, fixed in light and dark, so the band art reads the same in both themes.
 const CREAM = "#FFFDF8";
@@ -151,23 +151,12 @@ function KeepsBody() {
     );
 }
 
-function StopBody() {
-    return (
-        <g>
-            <ReceiptBody />
-            <RedCoin cx={29.6} cy={28.7} r={8.8} />
-            <path d="M25.4 28.7h8.4" fill="none" stroke={CREAM} strokeLinecap="round" strokeWidth={2.1} />
-        </g>
-    );
-}
-
 const BODIES = {
     autolog: AutologBody,
     bank: BankBody,
     captures: CapturesBody,
     currencies: CurrenciesBody,
     keeps: KeepsBody,
-    stop: StopBody,
     sync: SyncBody,
 } as const satisfies Record<FeatureIconName, () => ReactElement>;
 

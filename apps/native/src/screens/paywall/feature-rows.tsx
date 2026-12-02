@@ -28,12 +28,6 @@ export const BANKING_ROWS = [
     { detail: "pro.v2.row.accounts.detail", icon: "currencies", title: "pro.v2.row.accounts" },
 ] as const satisfies readonly FeatureRowCopy[];
 
-export const ADDON_ROWS = [
-    { detail: "pro.v2.row.addonAccounts.detail", icon: "bank", title: "pro.v2.row.addonAccounts" },
-    { detail: "pro.v2.row.addonKeeps.detail", icon: "keeps", title: "pro.v2.row.addonKeeps" },
-    { detail: "pro.v2.row.addonStop.detail", icon: "stop", title: "pro.v2.row.addonStop" },
-] as const satisfies readonly FeatureRowCopy[];
-
 export function FeatureRow({ detail, dimmed = false, icon, title }: FeatureRowCopy & { dimmed?: boolean }) {
     const t = useTranslation();
     const heading = t(title);

@@ -1,9 +1,9 @@
-import type { HeldPlan, Tier } from "@outlayr/money/pro-catalog";
+import type { HeldPlan, SoldTier } from "@outlayr/money/pro-catalog";
 
 import type { Plans } from "@/domain/pro-plans";
 
-// upgrade moves a Pro subscription without bank sync to Pro + Banking; addon sells bank sync to a lifetime owner.
-export type PaywallMode = "addon" | "buy" | "pro" | "upgrade";
+// upgrade moves a Pro subscription without bank sync to Pro + Banking.
+export type PaywallMode = "buy" | "pro" | "upgrade";
 
 interface ModeInput {
     banking: boolean;
@@ -21,12 +21,8 @@ export function paywallModeOf({ banking, held, isPro, plans, sameStore }: ModeIn
     if (banking || held?.tier !== "pro") {
         return "pro";
     }
-    // Until plans load, assume the offer exists so the screen shows loading, not "You have Pro".
-    if (held.period === "lifetime") {
-        return plans === null || plans.banking.length > 0 ? "addon" : "pro";
-    }
-    // Only the store that sold the subscription can replace it; anywhere else a second one would start.
-    if (!sameStore) {
+    // A lifetime owner has nothing left to sell, and another store cannot replace the subscription.
+    if (held.period === "lifetime" || !sameStore) {
         return "pro";
     }
     return plans === null || plans.pro_banking.length > 0 ? "upgrade" : "pro";
@@ -38,10 +34,7 @@ export function entryModeOf(offer: PaywallMode, isPro: boolean, offerOpen: boole
 }
 
 /** The tiers each mode shows as tiles, in order. */
-export function tiersOf(mode: PaywallMode, plans: Plans | null): Tier[] {
-    if (mode === "addon") {
-        return ["banking"];
-    }
+export function tiersOf(mode: PaywallMode, plans: Plans | null): SoldTier[] {
     if (mode === "upgrade") {
         return ["pro", "pro_banking"];
     }
@@ -52,7 +45,7 @@ export function tiersOf(mode: PaywallMode, plans: Plans | null): Tier[] {
 }
 
 /** The tiers a mode can actually charge for. */
-export const buyableTiers = (mode: PaywallMode, plans: Plans | null): Tier[] =>
+export const buyableTiers = (mode: PaywallMode, plans: Plans | null): SoldTier[] =>
     tiersOf(mode, plans).filter(
         (tier) => (plans?.[tier].length ?? 0) > 0 && (mode !== "upgrade" || tier === "pro_banking")
     );

@@ -36,8 +36,6 @@ describe("proPrices", () => {
     it("quotes the US banking offers at the catalog prices", () => {
         for (const country of [null, "US"]) {
             const { banking } = proPrices(country, "en");
-            expect(banking.addOnMonthly).toBe("$2.99");
-            expect(banking.addOnYearly).toBe("$24.99");
             expect(`${banking.monthly.whole}${banking.monthly.fraction}`).toBe("$9.99");
             expect(banking.yearly).toBe("$59.99");
         }
@@ -51,7 +49,5 @@ describe("proPrices", () => {
             storeText("CA", "pro_banking_monthly", "en-CA")
         );
         expect(prices.banking.yearly).toBe(storeText("CA", "pro_banking_annual", "en-CA"));
-        expect(prices.banking.addOnMonthly).toBe(storeText("CA", "banking_monthly", "en-CA"));
-        expect(prices.banking.addOnYearly).toBe(storeText("CA", "banking_annual", "en-CA"));
     });
 });

@@ -1,4 +1,4 @@
-import type { HeldPlan, Tier } from "@outlayr/money/pro-catalog";
+import type { HeldPlan, SoldTier } from "@outlayr/money/pro-catalog";
 import { useState } from "react";
 import type { Store } from "react-native-purchases";
 
@@ -36,7 +36,7 @@ interface StateFixture {
     readonly held: HeldPlan;
     readonly isMirrored: boolean;
     readonly manageUrl: string;
-    readonly offer: "addon" | "upgrade" | null;
+    readonly offer: "upgrade" | null;
     /** Defaults to `since`; a trial after an earlier purchase starts later. */
     readonly periodStart?: Date;
     readonly since: Date;
@@ -59,7 +59,7 @@ const FIXTURES = {
             bankingStatus: null,
             held: { period: "lifetime", tier: "pro" },
             isMirrored: true,
-            offer: "addon",
+            offer: null,
             since: daysFrom(now, -420),
             status: { kind: "lifetime" },
         }),
@@ -136,11 +136,9 @@ export function ProStatusFixture({ onLeave, state }: { onLeave: () => void; stat
     const [offerOpen, setOfferOpen] = useState(false);
     const fixture = FIXTURES[state](now);
     const mode = offerOpen && fixture.offer !== null ? fixture.offer : "pro";
-    let tiers: Tier[] = [];
+    let tiers: SoldTier[] = [];
     if (fixture.offer === "upgrade") {
         tiers = ["pro", "pro_banking"];
-    } else if (fixture.offer === "addon") {
-        tiers = ["banking"];
     }
     const flow = {
         banking: fixture.banking,

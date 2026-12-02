@@ -90,7 +90,7 @@ Never target "budget app without bank linking" style queries: they can only be w
 **Glossary:**
 | Term | Meaning |
 |------|---------|
-| Capture | One bank alert, voice entry or receipt scan (free: 30 a month, Pro: unlimited) |
+| Capture | One payment notification, voice entry or receipt scan (free: 30 a month, Pro: unlimited) |
 | Log | The main list of entries |
 | Ledger | All of a user's entries, accounts, budgets, and goals |
 

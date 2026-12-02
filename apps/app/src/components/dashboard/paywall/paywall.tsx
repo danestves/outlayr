@@ -2,7 +2,7 @@ import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { OFFERS } from "@outlayr/money/pro-catalog";
-import type { Period, Tier } from "@outlayr/money/pro-catalog";
+import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -351,7 +351,7 @@ export function Paywall() {
     const format = useDate();
     const { checkout, restore: restored } = useSearch({ from: "/_account/_app" });
     const plan = usePlan();
-    const [tier, setTier] = useState<Tier>("pro");
+    const [tier, setTier] = useState<SoldTier>("pro");
     const [period, setPeriod] = useState<Period>("annual");
     const mode: ProOfferMode = { kind: "buy", onTier: setTier, tier };
     const buy = useOfferCheckout((offer) =>

@@ -1638,7 +1638,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         changes: {
             en: [
                 {
-                    detail: "Lifetime Pro owners can add them with the bank sync add-on, and Pro bought before November 30, 2026 keeps them. They are disconnected when the plan ends, and entries already filed stay.",
+                    detail: "Pro bought before November 30, 2026 keeps them, and so does a bank sync add-on bought before December 1, 2026. They are disconnected when the plan ends, and entries already filed stay.",
                     label: "Linked banks come with Pro + Banking, sold in the US and Canada.",
                 },
                 { label: "Free trials are gone." },
@@ -1646,7 +1646,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             de: [
                 {
-                    detail: "Mit einem Lifetime-Kauf von Pro kannst du sie mit dem Bank-Sync-Zusatz hinzufügen, und Pro, das vor dem 30. November 2026 gekauft wurde, behält sie. Endet der Plan, werden sie getrennt, und bereits erfasste Einträge bleiben.",
+                    detail: "Pro, das vor dem 30. November 2026 gekauft wurde, behält sie, ebenso ein vor dem 1. Dezember 2026 gekaufter Bank-Sync-Zusatz. Endet der Plan, werden sie getrennt, und bereits erfasste Einträge bleiben.",
                     label: "Verknüpfte Banken gibt es mit Pro + Banking, erhältlich in den USA und Kanada.",
                 },
                 { label: "Kostenlose Testphasen gibt es nicht mehr." },
@@ -1654,7 +1654,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             es: [
                 {
-                    detail: "Quienes tienen Pro de por vida pueden agregarlos con el complemento de sincronización bancaria, y el Pro comprado antes del 30 de noviembre de 2026 los conserva. Se desconectan cuando termina el plan, y las entradas ya guardadas se quedan.",
+                    detail: "El Pro comprado antes del 30 de noviembre de 2026 los conserva, igual que un complemento de sincronización bancaria comprado antes del 1 de diciembre de 2026. Se desconectan cuando termina el plan, y las entradas ya guardadas se quedan.",
                     label: "Los bancos vinculados vienen con Pro + Banking, que se vende en Estados Unidos y Canadá.",
                 },
                 { label: "Ya no hay pruebas gratis." },
@@ -1662,7 +1662,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             fr: [
                 {
-                    detail: "Avec un achat à vie de Pro, vous pouvez les ajouter grâce au module complémentaire de synchronisation bancaire, et Pro acheté avant le 30 novembre 2026 les conserve. Elles sont déconnectées quand la formule prend fin, et les opérations déjà enregistrées restent.",
+                    detail: "Pro acheté avant le 30 novembre 2026 les conserve, tout comme un module complémentaire de synchronisation bancaire acheté avant le 1er décembre 2026. Elles sont déconnectées quand la formule prend fin, et les opérations déjà enregistrées restent.",
                     label: "Les banques liées sont incluses dans Pro + Banking, vendu aux États-Unis et au Canada.",
                 },
                 { label: "Les essais gratuits disparaissent." },
@@ -1670,7 +1670,7 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             pt: [
                 {
-                    detail: "Quem tem uma compra vitalícia do Pro pode adicioná-los com o complemento de sincronização bancária, e o Pro comprado antes de 30 de novembro de 2026 os mantém. Eles são desconectados quando o plano termina, e os lançamentos já registrados continuam.",
+                    detail: "O Pro comprado antes de 30 de novembro de 2026 os mantém, assim como um complemento de sincronização bancária comprado antes de 1º de dezembro de 2026. Eles são desconectados quando o plano termina, e os lançamentos já registrados continuam.",
                     label: "Bancos vinculados vêm com o Pro + Banking, vendido nos Estados Unidos e no Canadá.",
                 },
                 { label: "Os testes grátis acabaram." },
@@ -1686,51 +1686,71 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             en: [
                 {
                     detail: "Linked banks still work with banks in the US and Canada.",
-                    label: "Pro + Banking and the bank sync add-on are sold in every country.",
+                    label: "Pro + Banking is sold in every country.",
                 },
                 {
                     detail: "Lifetime Pro you already bought keeps working as before.",
                     label: "Lifetime Pro is no longer sold.",
                 },
+                {
+                    detail: "A bank sync add-on you already have keeps working as before.",
+                    label: "The bank sync add-on is no longer sold.",
+                },
             ],
             de: [
                 {
                     detail: "Verknüpfte Banken funktionieren weiterhin mit Banken in den USA und Kanada.",
-                    label: "Pro + Banking und der Bank-Sync-Zusatz sind in allen Ländern erhältlich.",
+                    label: "Pro + Banking ist in allen Ländern erhältlich.",
                 },
                 {
                     detail: "Ein bereits gekaufter Lifetime-Kauf von Pro funktioniert weiter wie bisher.",
                     label: "Lifetime-Käufe von Pro werden nicht mehr verkauft.",
                 },
+                {
+                    detail: "Ein Bank-Sync-Zusatz, den du schon hast, funktioniert weiter wie bisher.",
+                    label: "Der Bank-Sync-Zusatz wird nicht mehr verkauft.",
+                },
             ],
             es: [
                 {
                     detail: "Los bancos vinculados siguen funcionando con bancos de Estados Unidos y Canadá.",
-                    label: "Pro + Banking y el complemento de sincronización bancaria se venden en todos los países.",
+                    label: "Pro + Banking se vende en todos los países.",
                 },
                 {
                     detail: "Si ya compraste Pro de por vida, sigue funcionando igual.",
                     label: "Pro de por vida ya no se vende.",
                 },
+                {
+                    detail: "Si ya tienes el complemento de sincronización bancaria, sigue funcionando igual.",
+                    label: "El complemento de sincronización bancaria ya no se vende.",
+                },
             ],
             fr: [
                 {
                     detail: "Les banques liées fonctionnent toujours avec les banques des États-Unis et du Canada.",
-                    label: "Pro + Banking et le module complémentaire de synchronisation bancaire sont vendus dans tous les pays.",
+                    label: "Pro + Banking est vendu dans tous les pays.",
                 },
                 {
                     detail: "Si vous avez déjà acheté Pro à vie, il continue de fonctionner comme avant.",
                     label: "Pro à vie n'est plus vendu.",
                 },
+                {
+                    detail: "Si vous avez déjà le module complémentaire de synchronisation bancaire, il continue de fonctionner comme avant.",
+                    label: "Le module complémentaire de synchronisation bancaire n'est plus vendu.",
+                },
             ],
             pt: [
                 {
                     detail: "Os bancos vinculados continuam funcionando com bancos dos Estados Unidos e do Canadá.",
-                    label: "O Pro + Banking e o complemento de sincronização bancária são vendidos em todos os países.",
+                    label: "O Pro + Banking é vendido em todos os países.",
                 },
                 {
                     detail: "Se você já comprou o Pro vitalício, ele continua funcionando como antes.",
                     label: "O Pro vitalício não é mais vendido.",
+                },
+                {
+                    detail: "Se você já tem o complemento de sincronização bancária, ele continua funcionando como antes.",
+                    label: "O complemento de sincronização bancária não é mais vendido.",
                 },
             ],
         },
