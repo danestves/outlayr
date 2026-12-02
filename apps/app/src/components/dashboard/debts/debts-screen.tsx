@@ -263,7 +263,12 @@ function EmptyDebts() {
                 </>
             }
             body={empty.line}
-            columns={[{ bar: "w-40", lead: true }, { bar: "w-24" }, { bar: "w-32" }, { align: "end", bar: "w-24" }]}
+            columns={[
+                { bar: "w-40", lead: true },
+                { bar: "w-24", className: "max-sm:hidden" },
+                { bar: "w-32", className: "max-sm:hidden" },
+                { align: "end", bar: "w-24" },
+            ]}
             head={[columns.name, columns.last, columns.plan, columns.balance]}
             kind="list"
             title={empty.title}

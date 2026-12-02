@@ -413,7 +413,7 @@ export function AccountsTable({
     const body = () => {
         if (tab === "archived") {
             if (model.archived.length === 0) {
-                return <EmptyTab />;
+                return <EmptyTab archived />;
             }
             return (
                 <Skeleton loading={model.archived.some((each) => each.lastDay === undefined)}>
@@ -518,8 +518,23 @@ export function AccountsTable({
     );
 }
 
-function EmptyTab() {
-    const { columns, table } = useIntlayer("dashboard-accounts");
+function EmptyTab({ archived = false }: { archived?: boolean }) {
+    const { columns, flows, table } = useIntlayer("dashboard-accounts");
+    if (archived) {
+        return (
+            <Empty
+                columns={[
+                    { bar: "w-36", lead: true },
+                    { bar: "w-24", className: "max-sm:hidden" },
+                    { align: "end", bar: "w-24" },
+                    { bar: "hidden" },
+                ]}
+                head={[columns.account, flows.lastEntry, columns.balance, ""]}
+                kind="list"
+                title={table.none}
+            />
+        );
+    }
     return (
         <Empty
             columns={[

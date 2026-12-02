@@ -644,7 +644,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     };
 
     const empty = (): EmptyContent => {
-        if (fresh) {
+        if (fresh && !narrowedByFilter) {
             return {
                 action: (
                     <Button onClick={() => open({ kind: transfers ? "transfer" : "entry" })}>
