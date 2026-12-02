@@ -452,11 +452,13 @@ type EntryKind = (typeof KINDS)[number];
 
 /** Expense or income, plus Transfer where picking it can swap in the transfer form. */
 export function KindTabs({
+    disabled = false,
     onPick,
     transfer,
     value,
     wide,
 }: {
+    disabled?: boolean;
     onPick: (kind: EntryKind) => void;
     transfer: boolean;
     value: EntryKind;
@@ -474,8 +476,12 @@ export function KindTabs({
             value={value}
         >
             <Tabs.List className={wide ? "w-full [&>*]:flex-1" : undefined}>
-                <Tabs.Trigger value="expense">{kind.expense}</Tabs.Trigger>
-                <Tabs.Trigger value="income">{kind.income}</Tabs.Trigger>
+                <Tabs.Trigger disabled={disabled} value="expense">
+                    {kind.expense}
+                </Tabs.Trigger>
+                <Tabs.Trigger disabled={disabled} value="income">
+                    {kind.income}
+                </Tabs.Trigger>
                 {transfer ? <Tabs.Trigger value="transfer">{kind.transfer}</Tabs.Trigger> : null}
             </Tabs.List>
         </Tabs>
@@ -509,7 +515,7 @@ function EntryFields({
     onEditMerchant?: () => void;
     onPick: (patch: Partial<EntryValues>) => void;
     onTransfer?: () => void;
-    /** A plan's purchase keeps the account and currency the plan priced it in. */
+    /** A plan's purchase stays the expense, account and currency its plan was priced from. */
     planPurchase?: boolean;
     problem: EntryProblem | null;
     values: EntryValues;
@@ -548,6 +554,7 @@ function EntryFields({
         values.currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];
     const kinds = (
         <KindTabs
+            disabled={planPurchase}
             onPick={(next) => (next === "transfer" ? onTransfer?.() : flip(next === "income"))}
             transfer={onTransfer !== undefined}
             value={values.income ? "income" : "expense"}
@@ -944,9 +951,13 @@ export function EntryEditor({
     const [values, setValues] = useState(base.start);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
-    // A sync from another device can move the draft key without the user typing, so closing compares what was typed.
+    // A sync can move the draft key while nothing was typed, so closing checks the typed values before writing.
     const typed = useRef(JSON.stringify(base.start));
     const save = (next: EntryValues, closing = false) => {
+        const nextText = JSON.stringify(next);
+        if (closing && nextText === typed.current) {
+            return;
+        }
         const current = committer.current();
         const live = current.books.transactions.find((row) => row.localId === doc.localId);
         if (!live || live.deletedAt !== null) {
@@ -964,7 +975,7 @@ export function EntryEditor({
             );
         if (!closing) {
             setProblem(found);
-        } else if (found !== null && JSON.stringify(next) !== typed.current) {
+        } else if (found !== null) {
             const messages = {
                 amount: form.amountRequired,
                 category: form.categoryRequired,
@@ -975,17 +986,21 @@ export function EntryEditor({
             };
             committer.notify({ failed: true, text: messages[found].value });
         }
-        if (found !== null || key === saved.current) {
+        if (found !== null) {
+            return;
+        }
+        typed.current = nextText;
+        if (key === saved.current) {
             return;
         }
         saved.current = key;
-        typed.current = JSON.stringify(next);
         const feeNote = form.feeNote({ merchant: merchantOf(ledger, next) }).value;
         const rows = editedEntry(current, live, { ...draft, feeNote }, at);
         void committer.commit(rows, { failed: form.saveFailed.value }).then((kept) => {
             // Cleared, not restored: the save before this one may have failed too. A repeat send changes nothing.
             if (!kept && saved.current === key) {
                 saved.current = "";
+                typed.current = "";
             }
         });
     };
