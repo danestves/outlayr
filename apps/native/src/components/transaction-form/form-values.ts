@@ -110,6 +110,8 @@ export function initialFormValues({ copyOf, db, globalCurrency, initial, nameSee
                 : (seed?.recurrence?.type ?? RECURRING_TYPE.monthly),
         tagIds: [] as string[],
         txCurrency: currencySeed,
+        // From the stored row only: a copy of an entry is a new check, so it starts cleared.
+        uncleared: initial?.uncleared ?? false,
     };
 }
 

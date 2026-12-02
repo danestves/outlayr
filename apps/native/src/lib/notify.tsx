@@ -62,9 +62,9 @@ export function notifyWarning(notice: Notice): void {
     show({ ...notice, tone: { kind: "warning" } });
 }
 
-/** Returns the toast id: the undo window closes when the write commits, which the caller owns. */
-export function notifyUndoable(notice: Notice & { duration: number }): string {
-    return show({ ...notice, tone: { kind: "removed" } }, notice.duration);
+/** Returns the toast id, so the caller that owns the undo window can close it early. */
+export function notifyUndoable(notice: Notice & { duration: number; kind?: "cleared" | "removed" }): string {
+    return show({ ...notice, tone: { kind: notice.kind ?? "removed" } }, notice.duration);
 }
 
 export function notifySaved(notice: Notice & SavedEntry): void {

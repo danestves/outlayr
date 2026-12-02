@@ -33,6 +33,7 @@ export interface EntryInput {
     recurringType?: number;
     /** Days of notice for the due-date reminder; null is off, 0 is the day itself. */
     reminderLeadDays?: number | null;
+    uncleared?: boolean;
     unreviewed?: boolean;
 }
 
@@ -103,6 +104,7 @@ export const entryRow = Effect.fn("EntryRow.entryRow")(function* entryRow<E>(
         // Frozen at write; converting at read time would change last month's spending every morning.
         ...canonical,
         deletedAt: null,
+        uncleared: input.uncleared ?? false,
         unreviewed: input.unreviewed ?? false,
         updatedAt: now,
     };

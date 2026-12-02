@@ -94,6 +94,7 @@ import { useEntryNote } from "./use-entry-note";
 import { useEntryRate } from "./use-entry-rate";
 import { useEntrySchedule } from "./use-entry-schedule";
 import { useEntryTags } from "./use-entry-tags";
+import { useEntryUncleared } from "./use-entry-uncleared";
 import { useInstallmentOrder } from "./use-installment-order";
 import { useMerchantLookup } from "./use-merchant-lookup";
 import { useMissingFlags } from "./use-missing-flags";
@@ -147,6 +148,10 @@ function entrySources(props: TransactionFormProps) {
 // A call, not a ternary at the hook: `TransactionForm` sits at its complexity ceiling.
 function categoryIdOf(category: Category | null) {
     return category?.id ?? null;
+}
+
+function isFeeEntry(initial: Transaction | undefined) {
+    return initial?.feeForId != null;
 }
 
 function offeredWebsiteMerchant(showCoach: boolean, identity: IdentitySelection, merchant: string | null) {
@@ -321,6 +326,7 @@ export function TransactionForm(props: TransactionFormProps) {
         paidVia,
         pendingTagNamesNow,
         tagIdsNow,
+        uncleared,
     } = useSelector(
         form.store,
         (s) => ({
@@ -343,10 +349,18 @@ export function TransactionForm(props: TransactionFormProps) {
             recurringType: s.values.recurringType,
             tagIdsNow: s.values.tagIds,
             txCurrency: s.values.txCurrency,
+            uncleared: s.values.uncleared,
         }),
         { compare: shallowEqual }
     );
     const hasAmount = useSelector(form.store, (s) => numpadToNumber(s.values.amount) > 0);
+
+    const unclearedEntry = useEntryUncleared({
+        form,
+        // A card fee is not the check: only a plain expense or income can be outstanding.
+        hidden: isFeeEntry(initial),
+        uncleared,
+    });
 
     const currency = txCurrency ?? globalCurrency;
     const minorUnits = minorUnitsFor(currency);
@@ -982,6 +996,7 @@ export function TransactionForm(props: TransactionFormProps) {
             note.verb,
             attachmentDraft.verb,
             ...cardFee.verbs,
+            ...unclearedEntry.verbs,
         ],
     } satisfies Partial<ComponentProps<typeof TransactionSentenceBody>>;
 

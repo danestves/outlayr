@@ -1,4 +1,4 @@
-import { accountBalance, accountRowValues } from "@outlayr/money/account-balance";
+import { accountBalance, accountRowValues, clearedBalance } from "@outlayr/money/account-balance";
 import type { AccountBalance, BalanceRowInput } from "@outlayr/money/account-balance";
 import { isPerson } from "@outlayr/money/account-kind";
 import { accountsOverview, balanceIn } from "@outlayr/money/account-overview";
@@ -127,6 +127,7 @@ interface SettledBalanceRow extends BalanceRowInput {
     date: number;
     foreign: boolean;
     localId: string;
+    uncleared: boolean;
 }
 
 /** The same rows `useSettledAccountCells` sums, one by one, so a comparison can place each on its own date. */
@@ -170,6 +171,7 @@ function useSettledAccountRows(
         foreign: row.currency !== account.currency,
         income: row.income,
         localId: row.id,
+        uncleared: row.uncleared,
     }));
     for (const row of transferRows) {
         const date = row.date.getTime();
@@ -183,6 +185,7 @@ function useSettledAccountRows(
                 foreign: row.fromCurrency !== account.currency,
                 income: false,
                 localId: row.id,
+                uncleared: false,
             });
         }
         if (row.toAccountId === account.id) {
@@ -195,6 +198,7 @@ function useSettledAccountRows(
                 foreign: row.toCurrency !== account.currency,
                 income: true,
                 localId: row.id,
+                uncleared: false,
             });
         }
     }
@@ -209,6 +213,7 @@ function useSettledAccountRows(
             foreign: false,
             income: true,
             localId: row.id,
+            uncleared: false,
         });
     }
     for (const row of moveRows) {
@@ -222,6 +227,7 @@ function useSettledAccountRows(
             foreign: false,
             income: true,
             localId: row.id,
+            uncleared: false,
         });
     }
     return rows;
@@ -283,6 +289,8 @@ export const settledCellsAt = Effect.fn("AccountBalance.settledCellsAt")(functio
 interface AccountBalanceDetails {
     balance: AccountBalance;
     cells: PlottedCell[];
+    /** What the bank has posted, leaving out the rows still marked uncleared. */
+    cleared: number;
     rates: RateTable;
     rows: AccountBalanceValueRow[];
 }
@@ -300,6 +308,7 @@ export function useAccountBalanceDetails(
     return {
         balance,
         cells,
+        cleared: clearedBalance(balance.total, rows, values),
         rates,
         rows: rows.map((row, index) => ({
             date: row.date,

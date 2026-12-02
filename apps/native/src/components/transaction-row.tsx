@@ -7,6 +7,7 @@ import { isTransactionRateNeeded } from "@outlayr/money/rates";
 import { isExact } from "@outlayr/money/valuation";
 import type { RateTable } from "@outlayr/money/valuation";
 import { use } from "react";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { AccessibilityActionEvent } from "react-native";
 
@@ -268,6 +269,8 @@ interface TransactionRowProps {
         valued?: number | null;
     };
     upcomingLabel?: string;
+    /** A control after the amount, e.g. the one-tap "mark cleared" on an outstanding entry. */
+    trailing?: ReactNode;
 }
 
 function RowTitle({
@@ -364,6 +367,7 @@ export function TransactionRow({
     onDelete,
     future: forcedFuture,
     upcomingLabel,
+    trailing,
 }: TransactionRowProps) {
     const { showCents, swapTimeLabel, use24Hour } = useDisplaySettings().state;
     const t = useTranslation();
@@ -425,7 +429,7 @@ export function TransactionRow({
         </View>
     );
 
-    const row = (
+    const pressable = (
         <RowPressable
             accessibilityActions={
                 onDelete ? [{ label: t("log.row.deleteAccessibility"), name: DELETE_ACTION }] : undefined
@@ -436,7 +440,8 @@ export function TransactionRow({
             className={cn(
                 "bg-background flex-row gap-3",
                 compact ? "py-1.5" : "py-2",
-                stacked ? "items-start" : "items-center"
+                stacked ? "items-start" : "items-center",
+                trailing != null && "flex-1"
             )}
             onAccessibilityAction={
                 onDelete
@@ -475,6 +480,16 @@ export function TransactionRow({
             {stacked ? null : amount}
         </RowPressable>
     );
+    // A sibling, not a child: VoiceOver can't focus a button nested inside the row's own button.
+    const row =
+        trailing == null ? (
+            pressable
+        ) : (
+            <View className="bg-background flex-row items-center gap-3">
+                {pressable}
+                {trailing}
+            </View>
+        );
 
     return menuItems?.length ? (
         <ActionMenu items={menuItems} owner={transaction.id}>

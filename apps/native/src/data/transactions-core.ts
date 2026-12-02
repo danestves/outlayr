@@ -71,6 +71,7 @@ export const LOG_COLUMNS = {
     recurringEndDate: transactions.recurringEndDate,
     recurringType: transactions.recurringType,
     transferId: transactions.transferId,
+    uncleared: transactions.uncleared,
     unreviewed: transactions.unreviewed,
     unsent: unsentInOutbox("transactions", transactions.id),
 } as const;
@@ -374,6 +375,30 @@ export const transactionsRepo = {
         );
     }),
 
+    /** Touches only the flag: the amount, date and review state stay as the bank and the user left them. */
+    setUncleared: Effect.fn("Transactions.setUncleared")(function* setUncleared(
+        db: Database,
+        id: string,
+        uncleared: boolean,
+        now: Date = new Date()
+    ) {
+        return yield* transaction(
+            db,
+            Effect.gen(function* write() {
+                const previous = yield* read("update", () => getTransactionById(db, id));
+                if (previous == null || previous.deletedAt != null || previous.uncleared === uncleared) {
+                    return false;
+                }
+                yield* refreshLogoCandidate(db, id, now.getTime());
+                yield* query("update", () =>
+                    db.update(transactions).set({ uncleared, updatedAt: now }).where(eq(transactions.id, id))
+                );
+                return true;
+            }),
+            failedAt("update")
+        );
+    }),
+
     /**
      * Re-anchors the schedule on a successor first, since the newest occurrence holds it. The tombstone retires to
      * `none`, which is how deleting the pending charge stops a subscription.
@@ -575,6 +600,8 @@ export const transactionsRepo = {
                             deletedAt: previous?.deletedAt ?? null,
                             ...(removesPhoto(previous, row) && { imageKey: null }),
                             reminderLeadDays: keptLead(row, previous, input),
+                            // Absent from older callers (CSV, intents): keep the stored flag instead of clearing it.
+                            uncleared: input.uncleared ?? previous?.uncleared ?? false,
                             unreviewed: false,
                         })
                         .where(eq(transactions.id, id))

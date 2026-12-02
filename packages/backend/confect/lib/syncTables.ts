@@ -66,6 +66,7 @@ export const transactionFields = {
     recurringEndDate: Schema.NullOr(Schema.Number),
     recurringType: Schema.Number,
     transferId: Schema.optional(Schema.NullOr(Schema.String)),
+    uncleared: Schema.optional(Schema.Boolean),
     unreviewed: Schema.optional(Schema.Boolean),
 };
 

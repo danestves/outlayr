@@ -1,9 +1,12 @@
 import type { BottomSheetModal } from "@expo/ui/community/bottom-sheet";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowRight01Icon";
+import CircleIcon from "@hugeicons-pro/core-stroke-rounded/CircleIcon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import { SectionList } from "@legendapp/list/section-list";
 import { isPerson, toAccountKind } from "@outlayr/money/account-kind";
+import { currencyTotals } from "@outlayr/money/currency-totals";
 import * as Cause from "effect/Cause";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -25,7 +28,9 @@ import { useAccountBalanceDetails, useAccounts, useAccountTransactions } from "@
 import type { Account } from "@/data/accounts-core";
 import { useMeta } from "@/data/app-meta";
 import { useAccountPayoff, useOutsideMoveRows } from "@/data/debts";
+import { UNDO_WINDOW_MS } from "@/data/deferred-delete-registry";
 import { useOutsidePaymentRows, usePendingPurchaseRows } from "@/data/installment-reads";
+import type { TransactionWithCategory } from "@/data/transactions";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
@@ -35,7 +40,7 @@ import { needsCardDetails } from "@/domain/card-details";
 import { paymentSuggestionFor } from "@/domain/card-payments";
 import type { CardPaymentSuggestionView } from "@/domain/card-payments";
 import { monthAbbrevTitle } from "@/domain/dates";
-import { groupByDay } from "@/domain/day-sections";
+import { foldFees, groupByDay, valueRows } from "@/domain/day-sections";
 import { bankEntryShown, balanceSignInFor } from "@/domain/linked-banks";
 import type { LinkedBankAccount } from "@/domain/linked-banks";
 import { formatAmount } from "@/domain/money";
@@ -44,7 +49,7 @@ import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useCardPayments } from "@/hooks/use-card-payments";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { notifyFailure } from "@/lib/notify";
+import { notifyFailure, notifyUndoable } from "@/lib/notify";
 import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
@@ -53,7 +58,9 @@ import { PayoffSummary } from "@/screens/debts/payoff-line";
 import { PersonHero, PersonToolbar } from "@/screens/debts/person-header";
 import { usePayoffPlan } from "@/screens/debts/use-payoff-plan";
 import { confirmCardPaymentCommand, dismissCardPaymentCommand } from "@/state/banking-commands";
+import { setUnclearedCommand } from "@/state/uncleared-commands";
 import { useAtomAction } from "@/state/use-atom-action";
+import { useAtomCommand } from "@/state/use-atom-command";
 import { useColors } from "@/theme/use-colors";
 
 import { AccountBalanceChart } from "./components/account-balance-chart";
@@ -179,7 +186,7 @@ function DebtDetail({ account, db, details, nowMs }: DetailProps) {
 function DetailBody({
     account,
     db,
-    details: { balance, cells, rates, rows: balanceRows },
+    details: { balance, cells, cleared, rates, rows: balanceRows },
     nowMs,
     summary,
     terms,
@@ -219,6 +226,7 @@ function DetailBody({
     const paymentInFlight = useRef(false);
     const paymentRequest = useRef<number | null>(null);
     const haptics = useHaptics();
+    const setUncleared = useAtomCommand(setUnclearedCommand);
 
     const closePayment = () => {
         paymentAttempt.current += 1;
@@ -345,7 +353,42 @@ function DetailBody({
         mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
         liveMoves
     ).filter((row) => !pendingPurchase.has(row.id));
-    const sections = groupByDay(rows, account.currency, rates);
+    // A check written but not posted, up to today like the balance: grouped top, never doubled into its dated section.
+    const unclearedIds = new Set(
+        transactionRows
+            .filter(
+                (row) =>
+                    !person &&
+                    row.uncleared &&
+                    row.feeForId == null &&
+                    row.transferId == null &&
+                    row.date.getTime() <= nowMs &&
+                    !pendingPurchase.has(row.id)
+            )
+            .map((row) => row.id)
+    );
+    const inUncleared = (row: (typeof rows)[number]) =>
+        unclearedIds.has(row.id) || (row.feeForId != null && unclearedIds.has(row.feeForId));
+    const unclearedRows = rows.filter(inUncleared);
+    const datedSections = groupByDay(
+        rows.filter((row) => !inUncleared(row)),
+        account.currency,
+        rates
+    );
+    const unclearedTotals = currencyTotals(unclearedRows, account.currency, rates);
+    const sections =
+        unclearedRows.length === 0
+            ? datedSections
+            : [
+                  {
+                      data: foldFees(valueRows(unclearedRows, account.currency, rates)),
+                      day: new Date(nowMs),
+                      key: "uncleared",
+                      total: unclearedTotals.reduce((sum, bucket) => sum + bucket.amount, 0),
+                      totals: unclearedTotals,
+                  } satisfies (typeof datedSections)[number],
+                  ...datedSections,
+              ];
     const transferIds = new Set(transferRows.map((transfer) => transfer.id));
     // A transfer id is not a transaction id: `/transactions/[id]` finds nothing behind it.
     const outsidePlans = new Map(outsideRows.map((row) => [row.id, row.planId]));
@@ -368,11 +411,37 @@ function DetailBody({
         }
     };
 
+    const clearEntry = async (entry: TransactionWithCategory) => {
+        const result = await setUncleared({ db, id: entry.id, uncleared: false });
+        if (!AsyncResult.isSuccess(result)) {
+            haptics("error");
+            notifyFailure({ title: t("accounts.error.saveFailed") });
+            return;
+        }
+        // A second tap before the list refreshed finds it already cleared: one toast, one Undo.
+        if (!result.value) {
+            return;
+        }
+        haptics("success");
+        notifyUndoable({
+            actionLabel: t("common.undo"),
+            duration: UNDO_WINDOW_MS,
+            kind: "cleared",
+            onActionPress: () => {
+                void setUncleared({ db, id: entry.id, uncleared: true }).then((undo) => {
+                    if (!AsyncResult.isSuccess(undo)) {
+                        notifyFailure({ title: t("accounts.error.saveFailed") });
+                    }
+                });
+            },
+            title: t("accounts.detail.clearedToast", { name: entry.note || (entry.categoryName ?? "") }),
+        });
+    };
+
     const startedAt = t("accounts.detail.startedAt", {
         amount: formatSignedAmount(account.initialBalance, account.currency, showCents, language),
         month: `${monthAbbrevTitle(account.initialBalanceDate, language)} ${account.initialBalanceDate.getFullYear()}`,
     });
-
     let accountLine = <Text className="font-sans-medium text-muted text-subtitle">{startedAt}</Text>;
     if (liability && hasCardLines(account)) {
         accountLine = (
@@ -428,6 +497,14 @@ function DetailBody({
                                     </View>
                                 )}
                             </View>
+                            {unclearedIds.size === 0 ? null : (
+                                <Text className="font-sans-medium text-muted text-subtitle">
+                                    {t("accounts.detail.cleared", {
+                                        amount: formatSignedAmount(cleared, account.currency, showCents, language),
+                                        count: unclearedIds.size,
+                                    })}
+                                </Text>
+                            )}
                             {terms}
                             {accountLine}
                             {summary}
@@ -479,7 +556,7 @@ function DetailBody({
                     )
                 }
                 recycleItems={false}
-                renderItem={({ item }) => {
+                renderItem={({ item, section }) => {
                     const move = moveById.get(item.id);
                     return move?.adjustment ? (
                         <CheckMarker move={move} onPress={openRow} />
@@ -489,12 +566,26 @@ function DetailBody({
                             onPress={openRow}
                             rates={rates}
                             transaction={item}
+                            trailing={
+                                section.key === "uncleared" ? (
+                                    <ClearButton
+                                        label={t("transaction.uncleared.markCleared")}
+                                        onPress={() => {
+                                            void clearEntry(item);
+                                        }}
+                                    />
+                                ) : undefined
+                            }
                         />
                     );
                 }}
-                renderSectionHeader={({ section }) => (
-                    <DaySectionHeader first={sections[0] === section} section={section} />
-                )}
+                renderSectionHeader={({ section }) =>
+                    section.key === "uncleared" ? (
+                        <DaySectionHeader first label={t("accounts.detail.uncleared")} section={section} />
+                    ) : (
+                        <DaySectionHeader first={sections[0] === section} section={section} />
+                    )
+                }
                 sections={sections}
                 stickySectionHeadersEnabled={false}
             />
@@ -536,6 +627,21 @@ function DetailBody({
 }
 
 const MARK_TILE = 26;
+
+function ClearButton({ label, onPress }: { label: string; onPress: () => void }) {
+    const colors = useColors();
+    return (
+        <Pressable
+            accessibilityLabel={label}
+            accessibilityRole="button"
+            className="items-center justify-center"
+            hitSlop={8}
+            onPress={onPress}
+        >
+            <HugeiconsIcon color={colors.muted} icon={CircleIcon} size={22} strokeWidth={1.5} />
+        </Pressable>
+    );
+}
 
 function DetailMark() {
     return (

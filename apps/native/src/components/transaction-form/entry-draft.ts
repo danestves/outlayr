@@ -59,6 +59,7 @@ export function formEntry(value: TransactionFormValues, facts: FormEntryFacts): 
                   type: value.recurringType,
               }
             : null,
+        uncleared: value.uncleared,
     };
     return {
         amount,

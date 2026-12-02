@@ -236,6 +236,7 @@ export function useOutsideMoveRows(
             sign: into ? "+" : "-",
             transferId: row.id,
             unreviewed: false,
+            uncleared: false,
             unsent: false,
         };
     });

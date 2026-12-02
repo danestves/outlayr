@@ -238,7 +238,7 @@ const WIRE_DEFAULTS: Partial<Record<SyncedTable, Change>> = {
     categories: { customName: false },
     outsideMoves: { adjustment: false },
     savingsGoals: { startAmount: 0, startAmountUsd: 0, targetDate: 0 },
-    transactions: { unreviewed: false },
+    transactions: { uncleared: false, unreviewed: false },
 };
 
 // The server stamps authorship, so an archive from before it existed must not read as a change to every row.

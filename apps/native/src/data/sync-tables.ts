@@ -107,7 +107,7 @@ export const SYNCED_SPECS = {
         // No `imageUri`: a peer cannot resolve the device-local path, nulls it, and pushes that null back over the
         // original photo. `imageKey` replicates; the bytes travel via `photos.ts`.
         deviceLocal: ["imageUri", "reminderLeadDays"],
-        defaults: { unreviewed: false },
+        defaults: { uncleared: false, unreviewed: false },
         serverStamped: ["createdBy"],
     }),
     budgets: synced(budgets, budgets.id),
