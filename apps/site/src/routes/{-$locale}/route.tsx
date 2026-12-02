@@ -1,18 +1,23 @@
-import { isPublished, localeFromParam, servedPath } from "@outlayr/shared/i18n";
+import { isPublished, servedPath } from "@outlayr/shared/i18n";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { getPathWithoutLocale, validatePrefix } from "intlayer";
+import { defaultLocale, getPathWithoutLocale, isDeclaredLocale } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
     beforeLoad: ({ location, params }) => {
-        const { isValid, localePrefix } = validatePrefix(params.locale);
-        if (!isValid) {
+        const { locale } = params;
+        if (locale === undefined) {
+            return;
+        }
+        if (!isDeclaredLocale(locale)) {
             throw notFound();
         }
         const path = getPathWithoutLocale(location.pathname);
-        const locale = localeFromParam(params.locale);
-        // English has no prefix, so /en/... moves to the bare path too.
-        if (localePrefix !== params.locale || !isPublished(path, locale)) {
-            throw redirect({ href: `${servedPath(path, locale)}${location.searchStr}`, statusCode: 301 });
+        const served = servedPath(path, locale);
+        // On a full load the request middleware has already moved /en/... to the bare path.
+        if ((locale !== defaultLocale && isPublished(path, locale)) || served === location.pathname) {
+            return;
         }
+        const hash = location.hash ? `#${location.hash}` : "";
+        throw redirect({ href: `${served}${location.searchStr}${hash}`, statusCode: 301 });
     },
 });

@@ -20,7 +20,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ENV } from "@/env";
 import { startMotion } from "@/lib/motion";
 import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
-import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
+import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, UNINDEXED, X_URL } from "@/lib/site";
 
 import appCss from "../index.css?url";
 
@@ -121,9 +121,9 @@ export const Route = createRootRoute({
         const alternates = publishedLocales(path);
         return {
             links: [
-                ...(found
+                ...(found ? [{ href: pageUrl(path, locale), rel: "canonical" }] : []),
+                ...(found && !UNINDEXED.has(path)
                     ? [
-                          { href: pageUrl(path, locale), rel: "canonical" },
                           ...alternates.map((alternate) => ({
                               href: pageUrl(path, alternate),
                               hrefLang: LANGUAGES[alternate].hreflang,

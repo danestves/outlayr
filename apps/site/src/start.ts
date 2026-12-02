@@ -1,12 +1,15 @@
+import { servedPath } from "@outlayr/shared/i18n";
 import { APP_URL } from "@outlayr/shared/urls";
 import { redirect } from "@tanstack/react-router";
 import { createMiddleware, createStart } from "@tanstack/react-start";
+import { defaultLocale } from "intlayer";
 
 const WWW = /^www\./u;
 const TRAILING_SLASH = /(.)\/+$/u;
 const SERVER_FN_PREFIX = "/_serverFn/";
 const APP_PAGE = /^\/(?:app(?:\/|$)|login$|connect$)/u;
 const APP_PREFIX = /^\/app/u;
+const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
 
 function contentSecurityPolicy(nonce: string) {
@@ -42,7 +45,11 @@ const canonicalUrl = createMiddleware().server(({ next, request }) => {
     const host = request.headers.get("host") ?? url.host;
     const insecure = request.headers.get("cf-visitor")?.includes('"scheme":"http"') ?? false;
     const lower = url.pathname.toLowerCase().replace(TRAILING_SLASH, "$1");
-    const canonicalPath = lower === "/policy" ? "/privacy" : lower;
+    // English has no prefix, so /en/... moves to where the English page lives, server routes included.
+    const unprefixed = DEFAULT_PREFIX.test(lower)
+        ? servedPath(lower.replace(DEFAULT_PREFIX, "") || "/", defaultLocale)
+        : lower;
+    const canonicalPath = unprefixed === "/policy" ? "/privacy" : unprefixed;
     const path = url.pathname.startsWith(SERVER_FN_PREFIX) ? url.pathname : canonicalPath;
     if (!insecure && !WWW.test(host) && path === url.pathname) {
         return next();
