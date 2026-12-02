@@ -152,10 +152,12 @@ export const logAgainValues = (ledger: Ledger, doc: Doc, at: number): EntryValue
     recurringType: RECURRING_TYPE.none,
 });
 
-/** A plan's purchase or one of its charges: their amounts and dates belong to the plan. */
-export const isFinanced = (books: Ledger["books"], doc: Doc) =>
-    doc.installmentId != null ||
+/** A live plan's purchase. Its plan keeps its own account and currency, so both stay put. */
+export const isPlanPurchase = (books: Ledger["books"], doc: Doc) =>
     books.installmentPlans.some((plan) => plan.deletedAt === null && plan.transactionId === doc.localId);
+
+/** A plan's purchase or one of its charges. Bulk changes and rules leave both alone. */
+export const isFinanced = (books: Ledger["books"], doc: Doc) => doc.installmentId != null || isPlanPurchase(books, doc);
 
 export const baseOf = (ledger: Ledger, doc: Doc): EntryBase => ({
     doc,
@@ -206,7 +208,8 @@ export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | n
     };
 }
 
-export type EntryProblem = "amount" | "category" | "date" | "rate" | "rateMissing";
+/** `split` comes from `splitProblem`, which reads the synced split rows this ledger does not carry. */
+export type EntryProblem = "amount" | "category" | "date" | "rate" | "rateMissing" | "split";
 
 /** Why this draft cannot be saved. An entry that never had a category may stay without one. */
 export function entryProblem(ledger: Ledger, draft: EntryDraft, doc: Doc | null, at: number): EntryProblem | null {

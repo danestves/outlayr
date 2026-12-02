@@ -47,7 +47,7 @@ import { timeOfDay, titled, useDateFormat, useMonthYear, useWholeMoney } from "@
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
-import { EntrySheet, editableDoc } from "@/components/dashboard/transactions/entry-sheet";
+import { EntrySheet } from "@/components/dashboard/transactions/entry-sheet";
 import type { EntryStart } from "@/components/dashboard/transactions/entry-sheet";
 import { rowOf } from "@/components/dashboard/transactions/model";
 import { deleteToasts, useDeleteEntries } from "@/components/dashboard/transactions/use-delete";
@@ -56,7 +56,9 @@ import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery } from "@/lib/account-state";
 import { checkedAccount } from "@/lib/account-writes";
 import { bankBalanceGap, linkedBankForAccount } from "@/lib/bank-balance";
+import { editableDoc } from "@/lib/bulk-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
+import { isPlanPurchase } from "@/lib/entry-writes";
 import { addDays } from "@/lib/ledger";
 import { useSyncedThrough } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -618,7 +620,9 @@ function EntryActions({
     const { actions } = useIntlayer("dashboard-accounts");
     const row = rowOf(ledger, entry.rowId);
     const isEntry = row !== null && !("fromId" in row);
-    const editable = isEntry && editableDoc(ledger, row) !== undefined;
+    const doc = isEntry ? editableDoc(ledger.books, row.id) : undefined;
+    const editable = doc !== undefined;
+    const planPurchase = doc !== undefined && isPlanPurchase(ledger.books, doc);
     return (
         <>
             <ActionItem live={!entry.outside} onPress={() => onOpen()}>
@@ -635,7 +639,7 @@ function EntryActions({
                     {actions.changeCategory}
                 </ActionItem>
             ) : null}
-            {(isEntry || entry.outside) && openAccounts(ledger.books).length > 1 ? (
+            {!planPurchase && (isEntry || entry.outside) && openAccounts(ledger.books).length > 1 ? (
                 <ActionItem live={editable} onPress={() => onOpen("account")}>
                     <Glyph icon={BankIcon} size={16} />
                     {actions.moveToAccount}

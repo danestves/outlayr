@@ -1181,6 +1181,18 @@ const dashboardTransactions = {
                 ja: "保存できませんでした。もう一度お試しください。",
                 ko: "저장하지 못했어요. 다시 시도해 주세요.",
             }),
+            splitOff: t({
+                en: "The split would no longer add up. Remove the split, then change this.",
+                de: "Die Aufteilung würde nicht mehr aufgehen. Entferne die Aufteilung und ändere es dann.",
+                es: "La división ya no cuadraría. Quita la división y luego cambia esto.",
+                fr: "La répartition ne tomberait plus juste. Retirez-la, puis modifiez ceci.",
+                pt: "A divisão deixaria de fechar. Remova a divisão e depois altere isto.",
+                "pt-PT": "A divisão deixaria de bater certo. Remova a divisão e depois altere isto.",
+                it: "La divisione non tornerebbe più. Rimuovi la divisione, poi modifica questo.",
+                nl: "De splitsing klopt dan niet meer. Verwijder de splitsing en wijzig dit daarna.",
+                ja: "分割の合計が合わなくなります。分割を解除してから変更してください。",
+                ko: "분할 합계가 맞지 않게 돼요. 분할을 해제한 다음 바꿔 주세요.",
+            }),
             title: t({
                 en: "Entry",
                 de: "Eintrag",

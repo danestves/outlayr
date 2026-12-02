@@ -5,11 +5,13 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { parseAmount } from "@/lib/account-writes";
 import { editableDoc, entryEdit, toAmount } from "@/lib/bulk-writes";
 import type { EditRefusal } from "@/lib/bulk-writes";
 import type { Ledger, LedgerRow } from "@/lib/dashboard-series-ledger";
+import { recordBooks } from "@/lib/ledger-db";
 import { cn } from "@/lib/utils";
 
 import { merchantOf } from "./entry-form";
@@ -47,11 +49,15 @@ export function amountDraft(ledger: Ledger, row: LedgerRow) {
 /** Each write answers with the message to show in the cell, or null once it has gone through. */
 export function useInlineWrites() {
     const committer = useLedgerCommitter(entryNotices);
+    const db = useLedgerDb();
     const { form } = useIntlayer("dashboard-transactions");
     const { inline } = useIntlayer("dashboard-ledger");
     const refusalText = (refusal: EditRefusal) => {
         if (refusal === "amount") {
             return form.amountRequired.value;
+        }
+        if (refusal === "split") {
+            return form.splitOff.value;
         }
         return refusal === "rateMissing" ? form.rateMissing.value : form.saveFailed.value;
     };
@@ -63,6 +69,7 @@ export function useInlineWrites() {
         }
         const edit = entryEdit(
             current,
+            recordBooks(db),
             row.id,
             toAmount(text),
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value

@@ -4,6 +4,7 @@ import { bulkEdited, entryEdit, toAccount, toAmount, toCategory, toDay } from ".
 import type { BulkChange } from "./bulk-writes";
 import { prepareLedger } from "./dashboard-series-ledger";
 import type { LedgerBooks } from "./ledger-books";
+import type { RecordBooks, SplitPart } from "./ledger-db";
 
 const NOW = Date.parse("2026-11-08T15:00:00Z");
 const OCT = Date.parse("2026-10-01T15:00:00Z");
@@ -51,7 +52,23 @@ const category = (localId: string, income: boolean) => ({
     sortOrder: 0,
 });
 
-const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = []) =>
+const unsplit: RecordBooks = { attachments: [], splits: [] };
+const splitOf = (entryId: string, amounts: number[]): RecordBooks => ({
+    attachments: [],
+    splits: amounts.map(
+        (amount, sortOrder) =>
+            // SAFETY: the rows carry every field the split check reads.
+            ({
+                ...envelope(`${entryId}-${sortOrder}`),
+                amount,
+                categoryId: "food",
+                sortOrder,
+                transactionId: entryId,
+            }) as unknown as SplitPart
+    ),
+});
+
+const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = [], exchangeRates: unknown[] = []) =>
     prepareLedger(
         {
             accounts: [account("chase", "USD"), account("amex", "USD"), account("revolut", "EUR")],
@@ -62,7 +79,7 @@ const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = []) =
             budgetPlans: [],
             budgets: [],
             categories: [category("food", false), category("rent", false), category("pay", true)],
-            exchangeRates: [],
+            exchangeRates,
             installmentPlans,
             installments: [],
             mainBudget: [],
@@ -77,7 +94,7 @@ const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = []) =
     );
 
 const run = (transactions: unknown[], ids: string[], change: BulkChange, plans: unknown[] = []) =>
-    bulkEdited(ledgerWith(transactions, plans), ids, change, () => "fee note", NOW);
+    bulkEdited(ledgerWith(transactions, plans), unsplit, ids, change, () => "fee note", NOW);
 
 const fieldsOf = (rows: ReturnType<typeof run>["rows"], id: string) =>
     new Map(Object.entries(rows.find((row) => row.localId === id)?.fields ?? {}));
@@ -142,7 +159,7 @@ describe("bulkEdited", () => {
 
 describe("entryEdit", () => {
     const edit = (transactions: unknown[], id: string, text: string) =>
-        entryEdit(ledgerWith(transactions), id, toAmount(text), () => "fee note", NOW);
+        entryEdit(ledgerWith(transactions), unsplit, id, toAmount(text), () => "fee note", NOW);
 
     it("rewrites the amount in the entry's own currency and recharges a percentage fee", () => {
         const fee = entry("fee", { amount: 3, amountUsd: 3, categoryId: null, feeForId: "a", feeRate: 0.03 });
@@ -161,5 +178,46 @@ describe("entryEdit", () => {
     it("locks a card fee and a transfer leg", () => {
         expect(edit([entry("a"), entry("card", { feeForId: "a" })], "card", "5")).toStrictEqual({ refusal: "locked" });
         expect(edit([entry("wire", { transferId: "t" })], "wire", "5")).toStrictEqual({ refusal: "locked" });
+    });
+
+    it("edits a plan's purchase alone, as the phone does, and still locks the plan's charges", () => {
+        const ledger = ledgerWith(
+            [entry("bought"), entry("charge", { installmentId: "i" })],
+            [{ ...envelope("p"), transactionId: "bought" }]
+        );
+        const bought = entryEdit(ledger, unsplit, "bought", toAmount("1,200.00"), () => "fee note", NOW);
+        const rows = "rows" in bought ? bought.rows : [];
+        expect(rows.map((row) => `${row.table}:${row.localId}`)).toStrictEqual(["transactions:bought"]);
+        expect(fieldsOf(rows, "bought").get("amount")).toBe(1200);
+        expect(entryEdit(ledger, unsplit, "charge", toAmount("5"), () => "fee note", NOW)).toStrictEqual({
+            refusal: "locked",
+        });
+    });
+
+    it("refuses an amount its split no longer adds up to, and still recategorizes an entry whose split is off", () => {
+        const ledger = ledgerWith([entry("a")], [{ ...envelope("p"), transactionId: "a" }]);
+        const note = () => "fee note";
+        expect(entryEdit(ledger, splitOf("a", [60, 40]), "a", toAmount("120"), note, NOW)).toStrictEqual({
+            refusal: "split",
+        });
+        expect("rows" in entryEdit(ledger, splitOf("a", [100]), "a", toAmount("120"), note, NOW)).toBe(true);
+        expect("rows" in entryEdit(ledger, splitOf("a", [60, 30]), "a", toCategory("rent", false), note, NOW)).toBe(
+            true
+        );
+        // $10.40 split as 5.60 + 4.80 stays balanced only in USD's decimals, so JPY must be refused outright.
+        expect(
+            entryEdit(
+                ledgerWith(
+                    [entry("a", { amount: 10.4, amountUsd: 10.4 })],
+                    [],
+                    [{ date: "2026-09-30", quote: "JPY", rate: 150, rateType: "official" }]
+                ),
+                splitOf("a", [5.6, 4.8]),
+                "a",
+                () => ({ currency: "JPY" }),
+                note,
+                NOW
+            )
+        ).toStrictEqual({ refusal: "split" });
     });
 });

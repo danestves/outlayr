@@ -26,6 +26,7 @@ import type { ReactNode, RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog, QUIET_ROW } from "@/components/dashboard/accounts/fields";
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
@@ -41,6 +42,7 @@ import {
     draftOf,
     editedEntry,
     entryProblem,
+    isPlanPurchase,
     logAgainValues,
     parseFee,
     wallText,
@@ -49,7 +51,9 @@ import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writ
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { track } from "@/lib/launch-analytics";
 import { money } from "@/lib/ledger";
+import { recordBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
 import { newTransferValues, transferAccounts } from "@/lib/transfer-create";
 import { cn } from "@/lib/utils";
@@ -160,6 +164,7 @@ export function Pick({
 }
 
 function SearchPick({
+    disabled = false,
     invalid,
     onPick,
     options,
@@ -169,6 +174,7 @@ function SearchPick({
     triggerRef,
     value,
 }: {
+    disabled?: boolean;
     invalid?: boolean;
     onPick: (value: string) => void;
     options: readonly PickOption[];
@@ -185,6 +191,7 @@ function SearchPick({
     return (
         <Combobox.Root
             autoHighlight
+            disabled={disabled}
             isItemEqualToValue={(item, choice) => item.value === choice.value}
             items={options}
             itemToStringLabel={(item) => item.label}
@@ -374,9 +381,9 @@ function DialogAmount({
     const { form } = useIntlayer("dashboard-transactions");
     const typed = values.amountText.trim();
     return (
-        <Field className="min-w-0" invalid={problem === "amount"}>
+        <Field className="min-w-0" invalid={problem === "amount" || problem === "split"}>
             <MoneyField
-                className={problem === "amount" ? "border-destructive" : undefined}
+                className={problem === "amount" || problem === "split" ? "border-destructive" : undefined}
                 codes={codes}
                 key={amountKey}
                 label={form.amount}
@@ -392,6 +399,7 @@ function DialogAmount({
                 }}
             />
             {problem === "amount" ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
+            {problem === "split" ? <Field.Error match>{form.splitOff}</Field.Error> : null}
         </Field>
     );
 }
@@ -444,11 +452,13 @@ type EntryKind = (typeof KINDS)[number];
 
 /** Expense or income, plus Transfer where picking it can swap in the transfer form. */
 export function KindTabs({
+    disabled = false,
     onPick,
     transfer,
     value,
     wide,
 }: {
+    disabled?: boolean;
     onPick: (kind: EntryKind) => void;
     transfer: boolean;
     value: EntryKind;
@@ -466,8 +476,12 @@ export function KindTabs({
             value={value}
         >
             <Tabs.List className={wide ? "w-full [&>*]:flex-1" : undefined}>
-                <Tabs.Trigger value="expense">{kind.expense}</Tabs.Trigger>
-                <Tabs.Trigger value="income">{kind.income}</Tabs.Trigger>
+                <Tabs.Trigger disabled={disabled} value="expense">
+                    {kind.expense}
+                </Tabs.Trigger>
+                <Tabs.Trigger disabled={disabled} value="income">
+                    {kind.income}
+                </Tabs.Trigger>
                 {transfer ? <Tabs.Trigger value="transfer">{kind.transfer}</Tabs.Trigger> : null}
             </Tabs.List>
         </Tabs>
@@ -486,6 +500,7 @@ function EntryFields({
     onEditMerchant,
     onPick,
     onTransfer,
+    planPurchase = false,
     problem,
     values,
 }: {
@@ -500,6 +515,8 @@ function EntryFields({
     onEditMerchant?: () => void;
     onPick: (patch: Partial<EntryValues>) => void;
     onTransfer?: () => void;
+    /** A plan's purchase stays the expense, account and currency its plan was priced from. */
+    planPurchase?: boolean;
     problem: EntryProblem | null;
     values: EntryValues;
 }) {
@@ -537,6 +554,7 @@ function EntryFields({
         values.currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];
     const kinds = (
         <KindTabs
+            disabled={planPurchase}
             onPick={(next) => (next === "transfer" ? onTransfer?.() : flip(next === "income"))}
             transfer={onTransfer !== undefined}
             value={values.income ? "income" : "expense"}
@@ -560,7 +578,11 @@ function EntryFields({
         <DialogAmount
             amountKey={amountKey}
             autoFocus={autoAmountFocus}
-            codes={[...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]}
+            codes={
+                planPurchase
+                    ? [values.currency]
+                    : [...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]
+            }
             onChange={onChange}
             onPickCurrency={pickCurrency}
             problem={problem}
@@ -613,6 +635,7 @@ function EntryFields({
                 </Slot>
                 <Slot label={form.account} quiet={quiet}>
                     <SearchPick
+                        disabled={planPurchase}
                         onPick={pickAccount}
                         options={[
                             { label: form.none.value, value: NO_ACCOUNT },
@@ -921,13 +944,20 @@ export function EntryEditor({
     total: ReactNode;
 }) {
     const { ledger } = useDashboard();
+    const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { bulk, form } = useIntlayer("dashboard-transactions");
     const [base] = useState<EntryBase>(() => baseOf(ledger, doc));
     const [values, setValues] = useState(base.start);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
-    const save = (next: EntryValues) => {
+    // A sync can move the draft key while nothing was typed, so closing checks the typed values before writing.
+    const typed = useRef(JSON.stringify(base.start));
+    const save = (next: EntryValues, closing = false) => {
+        const nextText = JSON.stringify(next);
+        if (closing && nextText === typed.current) {
+            return;
+        }
         const current = committer.current();
         const live = current.books.transactions.find((row) => row.localId === doc.localId);
         if (!live || live.deletedAt !== null) {
@@ -936,9 +966,31 @@ export function EntryEditor({
         const at = Date.now();
         const draft = draftOf(current, next, base, "");
         const key = JSON.stringify(draft);
-        const found = entryProblem(current, draft, live, at);
-        setProblem(found);
-        if (found !== null || key === saved.current) {
+        const found =
+            entryProblem(current, draft, live, at) ??
+            splitProblem(
+                recordBooks(db),
+                { amount: live.amount, currency: live.currency ?? current.currency, id: live.localId },
+                draft
+            );
+        if (!closing) {
+            setProblem(found);
+        } else if (found !== null) {
+            const messages = {
+                amount: form.amountRequired,
+                category: form.categoryRequired,
+                date: form.dateRequired,
+                rate: form.rateRequired,
+                rateMissing: form.rateMissing,
+                split: form.splitOff,
+            };
+            committer.notify({ failed: true, text: messages[found].value });
+        }
+        if (found !== null) {
+            return;
+        }
+        typed.current = nextText;
+        if (key === saved.current) {
             return;
         }
         saved.current = key;
@@ -948,11 +1000,12 @@ export function EntryEditor({
             // Cleared, not restored: the save before this one may have failed too. A repeat send changes nothing.
             if (!kept && saved.current === key) {
                 saved.current = "";
+                typed.current = "";
             }
         });
     };
     // Esc and J K unmount this with no blur to save on.
-    useOnUnmount(() => save(values));
+    useOnUnmount(() => save(values, true));
     return (
         <>
             <div onBlur={() => save(values)}>
@@ -972,6 +1025,7 @@ export function EntryEditor({
                         setValues(next);
                         save(next);
                     }}
+                    planPurchase={isPlanPurchase(ledger.books, doc)}
                     problem={problem}
                     values={values}
                 />

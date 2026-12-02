@@ -2,7 +2,7 @@ import { bulkEdited, toCategory } from "./bulk-writes";
 import type { Ledger } from "./dashboard-series-ledger";
 import type { EntryValues } from "./entry-writes";
 import type { CommitRow } from "./ledger-committer";
-import type { Tag, TagBooks, TagLink } from "./ledger-db";
+import type { RecordBooks, Tag, TagBooks, TagLink } from "./ledger-db";
 import type { CategoryKinds, Change, RuleEntry } from "./rules";
 
 export const TAG_NAME_LIMIT = 24;
@@ -176,6 +176,7 @@ export function toggledTag(books: TagBooks, entryId: string, tagId: string, at: 
 export function appliedRun(
     ledger: Ledger,
     tags: TagBooks,
+    records: RecordBooks,
     changes: readonly Change[],
     feeNoteOf: (values: EntryValues) => string,
     at = Date.now()
@@ -194,7 +195,7 @@ export function appliedRun(
         if (income === undefined) {
             continue;
         }
-        const edited = bulkEdited(ledger, ids, toCategory(categoryId, income), feeNoteOf, at);
+        const edited = bulkEdited(ledger, records, ids, toCategory(categoryId, income), feeNoteOf, at);
         rows.push(...edited.rows);
         moved += edited.count;
     }

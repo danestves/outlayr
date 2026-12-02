@@ -1,3 +1,4 @@
+import { decimalsFor } from "@outlayr/money/currency";
 import { isBalanced } from "@outlayr/money/split";
 import type { Allocation } from "@outlayr/money/split";
 import { isRealSplit } from "@outlayr/money/split-draft";
@@ -52,6 +53,28 @@ export function splitRows(
             updatedAt: at,
         })),
     ];
+}
+
+/**
+ * Whether a new amount or currency would leave the entry's saved split not adding up, which the phone refuses too.
+ * A currency change always refuses, and an amount is measured in the unchanged currency. Unchanged both is never a
+ * move, so an entry already off can still be recategorized while its split is fixed.
+ */
+export function splitProblem(
+    books: RecordBooks,
+    saved: { amount: number; currency: string; id: string },
+    next: { amount: number; currency: string }
+): "split" | null {
+    if (next.amount === saved.amount && next.currency === saved.currency) {
+        return null;
+    }
+    const parts = liveSplits(books, saved.id);
+    if (!isRealSplit(parts)) {
+        return null;
+    }
+    return next.currency !== saved.currency || !isBalanced(next.amount, parts, decimalsFor(saved.currency))
+        ? "split"
+        : null;
 }
 
 export function attachedFile(

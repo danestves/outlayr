@@ -7,7 +7,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import type { ToastSurface } from "@/components/dashboard/shell/ledger-committer";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
-import { ledgerCollections, tagBooks as tagBooksOf, useTagBooks } from "@/lib/ledger-db";
+import { ledgerCollections, recordBooks, tagBooks as tagBooksOf, useTagBooks } from "@/lib/ledger-db";
 import type { TagBooks } from "@/lib/ledger-db";
 import { useMeta, writeSettings } from "@/lib/ledger-settings";
 import { appliedRun, categoryKinds, liveTags, ruleEntries } from "@/lib/rule-writes";
@@ -77,6 +77,7 @@ export function useRuleWrites(surface: ToastSurface = ruleNotices) {
         const { moved, rows, tagged } = appliedRun(
             current,
             tagBooksOf(db),
+            recordBooks(db),
             changes,
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value
         );

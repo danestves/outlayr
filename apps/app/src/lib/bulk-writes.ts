@@ -1,7 +1,9 @@
 import type { Ledger } from "./dashboard-series-ledger";
 import { baseOf, draftOf, editedEntry, entryProblem, isFinanced } from "./entry-writes";
-import type { EntryProblem, EntryValues } from "./entry-writes";
+import type { Doc, EntryProblem, EntryValues } from "./entry-writes";
 import type { CommitRow } from "./ledger-committer";
+import type { RecordBooks } from "./ledger-db";
+import { splitProblem } from "./record-writes";
 
 const MINUTE_MS = 60_000;
 
@@ -31,27 +33,41 @@ export const toAmount =
 /** Why one entry refused a change: a single-entry rule, or an entry these writes never touch. */
 export type EditRefusal = EntryProblem | "locked" | "skipped";
 
-/** The live entry the drawer's rules let a change rewrite: not a transfer leg, a card fee or a financed entry. */
+/**
+ * The live entry the drawer's rules let a change rewrite: not a transfer leg, a card fee or a plan's charge.
+ * A plan's purchase is editable as on the phone, and its plan keeps the schedule it already has.
+ */
 export function editableDoc(books: Ledger["books"], id: string) {
     const doc = books.transactions.find((row) => row.localId === id && row.deletedAt === null);
-    return doc && doc.feeForId == null && doc.transferId == null && !isFinanced(books, doc) ? doc : undefined;
+    return doc && doc.feeForId == null && doc.transferId == null && doc.installmentId == null ? doc : undefined;
 }
 
 /**
  * The rows that apply one change to one entry through the single-entry rules, so a fee, frozen USD and a schedule
- * move as they do in the drawer. Transfers, card fees and financed entries are locked.
+ * move as they do in the drawer. Transfers, card fees and plan charges are locked.
  */
 export function entryEdit(
     ledger: Ledger,
+    records: RecordBooks,
     id: string,
     change: BulkChange,
     feeNoteOf: (values: EntryValues) => string,
     at = Date.now()
-): { refusal: EditRefusal } | { rows: CommitRow[] } {
+): EditResult {
     const doc = editableDoc(ledger.books, id);
-    if (!doc) {
-        return { refusal: "locked" };
-    }
+    return doc ? docEdit(ledger, records, doc, change, feeNoteOf, at) : { refusal: "locked" };
+}
+
+type EditResult = { refusal: EditRefusal } | { rows: CommitRow[] };
+
+function docEdit(
+    ledger: Ledger,
+    records: RecordBooks,
+    doc: Doc,
+    change: BulkChange,
+    feeNoteOf: (values: EntryValues) => string,
+    at: number
+): EditResult {
     const base = baseOf(ledger, doc);
     const patch = change(base.start);
     if (!patch) {
@@ -62,13 +78,23 @@ export function entryEdit(
     // The form's text stops at the minute, and entries logged in the same minute order by what is under it.
     const moved = values.dateText === base.start.dateText ? 0 : doc.date % MINUTE_MS;
     const draft = { ...planned, date: planned.date + moved, feeNote: feeNoteOf(values) };
-    const problem = entryProblem(ledger, draft, doc, at);
+    const problem =
+        entryProblem(ledger, draft, doc, at) ??
+        splitProblem(
+            records,
+            { amount: doc.amount, currency: doc.currency ?? ledger.currency, id: doc.localId },
+            draft
+        );
     return problem === null ? { rows: editedEntry(ledger, doc, draft, at) } : { refusal: problem };
 }
 
-/** {@link entryEdit} over many entries. Anything refused stays as it is and counts as skipped. */
+/**
+ * {@link entryEdit} over many entries. Anything refused stays as it is and counts as skipped, and so does a plan's
+ * purchase: only an edit made to it alone may move what its plan was priced from.
+ */
 export function bulkEdited(
     ledger: Ledger,
+    records: RecordBooks,
     ids: Iterable<string>,
     change: BulkChange,
     feeNoteOf: (values: EntryValues) => string,
@@ -78,7 +104,11 @@ export function bulkEdited(
     let count = 0;
     let skipped = 0;
     for (const id of ids) {
-        const edit = entryEdit(ledger, id, change, feeNoteOf, at);
+        const doc = editableDoc(ledger.books, id);
+        const edit =
+            doc && !isFinanced(ledger.books, doc)
+                ? docEdit(ledger, records, doc, change, feeNoteOf, at)
+                : { refusal: "locked" as const };
         if ("rows" in edit) {
             rows.push(...edit.rows);
             count += 1;

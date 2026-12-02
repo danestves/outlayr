@@ -12,6 +12,7 @@ import { Toolbar } from "panelui-web/toolbar";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
@@ -20,7 +21,7 @@ import { MenuContent } from "@/components/ui/menu-content";
 import { bulkEdited, toAccount, toCategory } from "@/lib/bulk-writes";
 import type { BulkChange } from "@/lib/bulk-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
-import { useTagBooks } from "@/lib/ledger-db";
+import { recordBooks, useTagBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { createdTag, findTag, linkRows, normalizeTagName, TAG_NAME_LIMIT } from "@/lib/rule-writes";
 
@@ -110,6 +111,7 @@ interface BulkBarProps {
 
 export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
     const { ledger } = useDashboard();
+    const db = useLedgerDb();
     const committer = useLedgerCommitter(entryNotices);
     const words = useIntlayer("dashboard-ledger");
     const { bulk, form } = useIntlayer("dashboard-transactions");
@@ -127,6 +129,7 @@ export function BulkBar({ list, onClear, onDelete, picked }: BulkBarProps) {
         const current = committer.current();
         const edited = bulkEdited(
             current,
+            recordBooks(db),
             ids,
             change,
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value
