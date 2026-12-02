@@ -3285,6 +3285,13 @@ html:not(.js) :is(.hz-rule, .hz-qr) {
     }
 }
 
+/* At 64-68.74rem the bank card rests 16px from the edge, so a sideways entrance would leave the hero. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (max-width: 68.74rem) {
+    .hz-layer-bank .hz-rise {
+        animation-name: hz-card-up, hz-fade-in;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
     .hz-layer-bank .hz-rise,
     .hz-layer-day .hz-rise {

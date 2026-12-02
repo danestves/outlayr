@@ -43,10 +43,7 @@ async function fetchRating(): Promise<StoreRating | null> {
         const { results } = decodeLookup(await response.json());
         const [first] = results;
         const value = first && first.userRatingCount >= 1 ? { rating: first.averageUserRating } : null;
-        if (!value) {
-            return keepLastGood();
-        }
-        cached = { expires: Date.now() + HIT_TTL_MS, value };
+        cached = { expires: Date.now() + (value ? HIT_TTL_MS : MISS_TTL_MS), value };
         return value;
     } catch {
         return keepLastGood();
