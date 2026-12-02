@@ -648,6 +648,27 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation-delay: calc(var(--i, 0) * 24ms);
 }
 
+/* An empty slot's outlines rise once and settle quieter as they go down. */
+@keyframes app-empty-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: var(--app-empty-opacity, 1);
+    }
+}
+
+.app-empty-row {
+    animation: app-empty-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(var(--i, 0) * 42ms);
+}
+
+.app-empty-bars > * {
+    animation: app-empty-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+    animation-delay: calc(var(--i, 0) * 28ms);
+}
+
 /* The paywall's picks cross-fade their frame without moving, and the chosen dot's fill grows in. */
 .app-pick {
     transition:

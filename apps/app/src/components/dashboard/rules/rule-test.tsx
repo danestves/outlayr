@@ -1,4 +1,3 @@
-import SearchRemoveIcon from "@hugeicons/core-free-icons/SearchRemoveIcon";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { useIntlayer } from "react-intlayer";
@@ -49,8 +48,7 @@ export function RuleTest({ data, onBack, rule, run }: { data: RulesData; onBack:
                         {test.back}
                     </Button>
                 }
-                icon={SearchRemoveIcon}
-                line={
+                body={
                     named
                         ? test.emptyHas({
                               count,
@@ -59,6 +57,15 @@ export function RuleTest({ data, onBack, rule, run }: { data: RulesData; onBack:
                           })
                         : test.emptyLine({ count })
                 }
+                columns={[
+                    { bar: "w-16" },
+                    { bar: "w-40" },
+                    { align: "end", bar: "w-20" },
+                    { bar: "w-24" },
+                    { bar: "w-24" },
+                ]}
+                head={[columns.date, columns.entry, columns.amount, columns.now, columns.becomes]}
+                kind="list"
                 title={test.emptyTitle}
             />
         );

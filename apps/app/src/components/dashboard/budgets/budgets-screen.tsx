@@ -689,11 +689,7 @@ function AheadCard({ model }: { model: BudgetsOverview }) {
     return (
         <Frame className="my-4 min-w-0 flex-1">
             <Frame.Panel className="flex flex-1 flex-col divide-y-0">
-                <Empty
-                    icon={Calendar03Icon}
-                    line={ahead.line}
-                    title={ahead.title({ month: names.month(model.period.key) })}
-                />
+                <Empty body={ahead.line} kind="panel" title={ahead.title({ month: names.month(model.period.key) })} />
             </Frame.Panel>
         </Frame>
     );
@@ -727,8 +723,8 @@ function NoBudgets({ model }: { model: BudgetsOverview }) {
                                 {copy.newBudget}
                             </Button>
                         }
-                        icon={PieChartIcon}
-                        line={line}
+                        body={line}
+                        kind="panel"
                         title={copy.noBudgets.title}
                     />
                 </Frame.Panel>
@@ -805,8 +801,8 @@ function NoData() {
                             {copy.add}
                         </Button>
                     }
-                    icon={Wallet01Icon}
-                    line={copy.line}
+                    body={copy.line}
+                    kind="panel"
                     title={copy.title}
                 />
             </Frame.Panel>

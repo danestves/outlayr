@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import Calendar01Icon from "@hugeicons/core-free-icons/Calendar01Icon";
-import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
@@ -247,18 +246,26 @@ function DebtsTable({ model }: { model: DebtsModel }) {
 }
 
 function EmptyDebts() {
-    const { empty, newDebt } = useIntlayer("dashboard-debts");
+    const { columns, empty, newDebt, somethingIOwe } = useIntlayer("dashboard-debts");
     const { open } = useDebtFlows();
     return (
         <Empty
             action={
-                <Button onClick={() => open({ kind: "new", personId: null, verb: "borrowed" })}>
-                    <Glyph icon={Add01Icon} size={16} />
-                    {newDebt}
-                </Button>
+                <>
+                    <Button onClick={() => open({ kind: "owe" })} variant="outline">
+                        <Glyph icon={Add01Icon} size={16} />
+                        {somethingIOwe}
+                    </Button>
+                    <Button onClick={() => open({ kind: "new", personId: null, verb: "borrowed" })}>
+                        <Glyph icon={Add01Icon} size={16} />
+                        {newDebt}
+                    </Button>
+                </>
             }
-            icon={UserGroupIcon}
-            line={empty.line}
+            body={empty.line}
+            columns={[{ bar: "w-40", lead: true }, { bar: "w-24" }, { bar: "w-32" }, { align: "end", bar: "w-24" }]}
+            head={[columns.name, columns.last, columns.plan, columns.balance]}
+            kind="list"
             title={empty.title}
         />
     );
@@ -286,14 +293,18 @@ function DebtsList() {
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
             <PageBar title={title}>
-                <Button onClick={() => open({ kind: "owe" })} variant="outline">
-                    <Glyph icon={Add01Icon} size={16} />
-                    {somethingIOwe}
-                </Button>
-                <Button onClick={() => open({ kind: "new", personId: null, verb: "borrowed" })}>
-                    <Glyph icon={Add01Icon} size={16} />
-                    {newDebt}
-                </Button>
+                {empty ? null : (
+                    <>
+                        <Button onClick={() => open({ kind: "owe" })} variant="outline">
+                            <Glyph icon={Add01Icon} size={16} />
+                            {somethingIOwe}
+                        </Button>
+                        <Button onClick={() => open({ kind: "new", personId: null, verb: "borrowed" })}>
+                            <Glyph icon={Add01Icon} size={16} />
+                            {newDebt}
+                        </Button>
+                    </>
+                )}
             </PageBar>
             <Kpis model={model} />
             {model.due ? <DueStrip due={model.due} /> : null}

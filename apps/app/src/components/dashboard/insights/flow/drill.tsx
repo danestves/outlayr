@@ -1,7 +1,6 @@
 import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
-import FlowConnectionIcon from "@hugeicons/core-free-icons/FlowConnectionIcon";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
@@ -275,8 +274,8 @@ export function Drill({ categoryId }: { categoryId: string }) {
             {drill.spent === 0 ? (
                 <Card className="mt-4 xl:h-188" title={copy.chart}>
                     <Empty
-                        icon={FlowConnectionIcon}
-                        line={copy.drill.empty({ category: name, span: fmt.spanName(span) })}
+                        body={copy.drill.empty({ category: name, span: fmt.spanName(span) })}
+                        kind="panel"
                         title={copy.drill.emptyTitle({ category: name })}
                     />
                 </Card>

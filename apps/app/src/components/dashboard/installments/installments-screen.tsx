@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
-import Invoice01Icon from "@hugeicons/core-free-icons/Invoice01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import { Link } from "@tanstack/react-router";
@@ -260,7 +259,7 @@ function NewPurchase() {
 }
 
 function EmptyOrders() {
-    const { empty } = useIntlayer("dashboard-installments");
+    const { columns, empty } = useIntlayer("dashboard-installments");
     return (
         <Empty
             action={
@@ -269,8 +268,16 @@ function EmptyOrders() {
                     <NewPurchase />
                 </>
             }
-            icon={Invoice01Icon}
-            line={empty.line}
+            body={empty.line}
+            columns={[
+                { bar: "w-32", lead: true },
+                { bar: "w-24" },
+                { bar: "w-28" },
+                { bar: "w-20" },
+                { align: "end", bar: "w-20" },
+            ]}
+            head={[columns.order, columns.plan, columns.progress, columns.next, columns.leftToPay]}
+            kind="list"
             title={empty.title}
         />
     );
@@ -422,8 +429,12 @@ function InstallmentsList() {
     return (
         <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">
             <PageBar title={title}>
-                {empty ? null : <ImportButton />}
-                <NewPurchase />
+                {empty ? null : (
+                    <>
+                        <ImportButton />
+                        <NewPurchase />
+                    </>
+                )}
             </PageBar>
             <Kpis summary={summary} />
             <div className="mt-4 flex flex-1 flex-col gap-4">

@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import ChartColumnIcon from "@hugeicons/core-free-icons/ChartColumnIcon";
 import { getRouteApi } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
@@ -253,8 +252,7 @@ function Nothing({ metric }: { metric: Metric }) {
                             {copy.empty.add}
                         </Button>
                     }
-                    icon={ChartColumnIcon}
-                    line={
+                    body={
                         metric === "spent" && income > 0 ? (
                             <>
                                 {line} {copy.empty.income({ amount: fmt.amount(income) })}
@@ -263,6 +261,7 @@ function Nothing({ metric }: { metric: Metric }) {
                             line
                         )
                     }
+                    kind="panel"
                     title={copy.empty.title}
                 />
             </Card>

@@ -241,8 +241,8 @@ export function Connections() {
                                         {copy.connect}
                                     </Button>
                                 }
-                                icon={BotIcon}
-                                line={copy.emptyBody}
+                                body={copy.emptyBody}
+                                kind="dock"
                                 title={copy.emptyTitle}
                             />
                         </SettingsCard>

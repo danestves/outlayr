@@ -1,6 +1,6 @@
 # Web taste: the rules every apps/app screen follows
 
-Tokens say what to use. These rules say why. Read this before changing anything a person sees under `apps/app`. [Doop sync](../design/doop-sync.md) maps the canvas onto code (pages, tokens, parts); the canvas guide `web-app-v2` on [qglUCf5arb](https://doop.design/c/qglUCf5arb) is the source both follow.
+Tokens say what to use. These rules say why. Read this before changing anything a person sees under `apps/app`. [Doop sync](../design/doop-sync.md) maps the canvas onto code (pages, tokens, parts); the canvas guide `web-app-v2` on [ileol1ZjRy](https://doop.design/c/ileol1ZjRy) is the source both follow.
 
 Rules are numbered so a review can cite one. A review comment that applies to more than one screen becomes a new rule here, or a lint rule when a check can catch it.
 

@@ -1,6 +1,5 @@
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
-import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReferralOverview } from "@outlayr/backend/confect/referrals.spec";
 import { api } from "@outlayr/backend/convex/_generated/api";
@@ -298,8 +297,10 @@ function FriendsCard({
                                 {copy.share}
                             </Button>
                         }
-                        icon={UserAdd01Icon}
-                        line={paid ? copy.emptyBodyPaid : copy.emptyBody({ days: REFERRAL_DAYS_TO_EARN })}
+                        body={paid ? copy.emptyBodyPaid : copy.emptyBody({ days: REFERRAL_DAYS_TO_EARN })}
+                        columns={[{ bar: "w-32", lead: true }, { bar: "w-40" }, { align: "end", bar: "w-16" }]}
+                        head={[copy.name, copy.progress, ""]}
+                        kind="list"
                         title={copy.emptyTitle}
                     />
                 </Skeleton>

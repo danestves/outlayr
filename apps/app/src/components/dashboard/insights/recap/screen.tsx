@@ -1,5 +1,4 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
-import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
@@ -245,8 +244,8 @@ export function RecapScreen() {
                                     {copy.empty.add}
                                 </Button>
                             }
-                            icon={Analytics01Icon}
-                            line={copy.empty.line}
+                            body={copy.empty.line}
+                            kind="panel"
                             title={copy.empty.title({ month: fmt.spanShort(month) })}
                         />
                     </Card>

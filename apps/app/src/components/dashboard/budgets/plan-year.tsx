@@ -2,7 +2,6 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { monthKey } from "@outlayr/money/year-plan";
 import type { YearProjection } from "@outlayr/money/year-plan";
 import { useLayoutMirror } from "@outlayr/shared/lifecycle";
@@ -523,8 +522,8 @@ function EmptyYear({ plan }: { plan: YearPlan }) {
                             {empty.planFirst({ month: months.month(first) })}
                         </Button>
                     }
-                    icon={Calendar03Icon}
-                    line={empty.yearLine}
+                    body={empty.yearLine}
+                    kind="panel"
                     title={empty.yearTitle({ year: plan.projection.year })}
                 />
             </Frame.Panel>

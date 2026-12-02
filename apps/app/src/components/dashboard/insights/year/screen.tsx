@@ -1,4 +1,3 @@
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { proPrice } from "@outlayr/money/pro-prices";
 import { Tabs } from "panelui-web/tabs";
 import { useMemo } from "react";
@@ -283,11 +282,7 @@ function Young({ fmt, model }: { fmt: Fmt; model: YearModel }) {
         <>
             <Body fmt={fmt} model={model} />
             <Card className="mt-4" panelClassName="p-0">
-                <Empty
-                    icon={Calendar03Icon}
-                    line={copy.empty.line({ count: model.monthsLogged })}
-                    title={copy.empty.title}
-                />
+                <Empty body={copy.empty.line({ count: model.monthsLogged })} kind="panel" title={copy.empty.title} />
             </Card>
         </>
     );

@@ -16,6 +16,7 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
+import { Empty } from "@/components/dashboard/home/empty";
 import { useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
@@ -490,11 +491,9 @@ function EmptyGoals({ kept, month }: { kept: number; month: string }) {
     const names = useMonthNames();
     const nudge = nudgePlan(kept, decimalsFor(ledger.currency));
     return (
-        <section className="rounded-app-lg mt-2 flex w-full max-w-xl flex-col border border-dashed px-8 py-10">
-            <h2 className="text-app-heading font-semibold">{empty.title}</h2>
-            <p className="text-muted-foreground text-app-label mt-1.5 max-w-sm leading-5">{empty.line}</p>
+        <Empty action={<NewGoal />} body={empty.line} kind="panel" title={empty.title}>
             {kept > 0 ? (
-                <dl className="mt-6 flex flex-col border-t">
+                <dl className="flex flex-col border-t">
                     <div className="text-app-label flex h-9 items-center justify-between gap-3 border-b">
                         <dt className="text-muted-foreground">{empty.keptIn({ month: names.month(month) })}</dt>
                         <dd className="dash-figure">{format(kept, ledger.currency)}</dd>
@@ -511,10 +510,7 @@ function EmptyGoals({ kept, month }: { kept: number; month: string }) {
                     </div>
                 </dl>
             ) : null}
-            <div className="mt-6">
-                <NewGoal />
-            </div>
-        </section>
+        </Empty>
     );
 }
 

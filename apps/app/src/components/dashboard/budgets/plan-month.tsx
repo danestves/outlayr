@@ -708,8 +708,8 @@ function EmptyMonth({ view }: { view: MonthView }) {
                             </Button>
                         </>
                     }
-                    icon={Calendar03Icon}
-                    line={empty.monthLine}
+                    body={empty.monthLine}
+                    kind="panel"
                     title={empty.monthTitle({ month: names.month(view.period.key) })}
                 />
             </Frame.Panel>

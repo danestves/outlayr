@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import { entryLook } from "@outlayr/money/ledger-log";
@@ -314,7 +313,17 @@ function TransactionsCard({ detail }: { detail: BudgetDetail }) {
             />
             {detail.rows.length === 0 ? (
                 <Frame.Panel className="flex flex-1 flex-col divide-y-0">
-                    <Empty icon={Invoice03Icon} title={copy.detail.noSpending} />
+                    <Empty
+                        columns={[
+                            { bar: "w-40", lead: true },
+                            { bar: "w-24" },
+                            { bar: "w-20" },
+                            { align: "end", bar: "w-20" },
+                        ]}
+                        head={[columns.merchant, columns.account, columns.date, columns.amount]}
+                        kind="list"
+                        title={copy.detail.noSpending}
+                    />
                 </Frame.Panel>
             ) : (
                 <Frame.Panel className="flex-1 p-0">
