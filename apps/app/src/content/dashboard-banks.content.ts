@@ -369,6 +369,17 @@ const dashboardBanks = {
                 ko: "{{account}} 연결을 해제하지 못했어요",
             })
         ),
+        repairUnavailable: t({
+            en: "This bank can't be reconnected here yet.",
+            de: "Diese Bank kann hier noch nicht neu verbunden werden.",
+            es: "Este banco todavía no se puede reconectar aquí.",
+            fr: "Cette banque ne peut pas encore être reconnectée ici.",
+            pt: "Este banco ainda não pode ser reconectado aqui.",
+            it: "Questa banca non può ancora essere ricollegata qui.",
+            nl: "Deze bank kan hier nog niet opnieuw worden gekoppeld.",
+            ja: "この銀行はまだここで再接続できません。",
+            ko: "이 은행은 아직 여기에서 다시 연결할 수 없습니다.",
+        }),
         cancel: t({
             en: "Cancel",
             de: "Abbrechen",

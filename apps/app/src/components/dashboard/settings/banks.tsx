@@ -318,9 +318,11 @@ function LinkBody({
     const labelOf = useCatchAllLabel();
     const [query, setQuery] = useState(request.query);
     const [picked, setPicked] = useState<BankInstitution | null>(null);
+    const unavailable = providers.length === 0;
     // The privacy policy sends only the phone's region with a bank search, so the web sends none.
     const found = useQuery({
         ...bankSearchQuery(query.trim(), null, providers),
+        enabled: !unavailable,
         placeholderData: keepPreviousData,
     });
     const rows = found.data ?? [];
@@ -332,45 +334,51 @@ function LinkBody({
                 <Dialog.Title>{copy.link}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <Combobox
-                        emptyMessage={found.isError ? copy.searchFailed.value : copy.noMatch({ query }).value}
-                        filter={false}
-                        inputValue={query}
-                        loading={found.data === undefined && !found.isError}
-                        loadingMessage={copy.searching.value}
-                        onInputValueChange={(next) => {
-                            setQuery(next);
-                            setPicked((current) => (current && labelOf(current).label === next ? current : null));
-                        }}
-                        onValueChange={(id) => setPicked(rows.find((row) => row.id === id) ?? null)}
-                        placeholder={copy.search.value}
-                        presentation="inline"
-                        value={picked?.id}
-                    >
-                        {rows.map((row) => {
-                            const { description, label } = labelOf(row);
-                            return (
-                                <Combobox.Item
-                                    description={description}
-                                    key={row.id}
-                                    label={label}
-                                    start={
-                                        row.logo ? (
-                                            <img alt="" className="rounded-app-sm size-6.5" src={row.logo} />
-                                        ) : (
-                                            <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 place-items-center">
-                                                <HugeiconsIcon icon={BankIcon} size={15} />
-                                            </span>
-                                        )
-                                    }
-                                    value={row.id}
-                                />
-                            );
-                        })}
-                    </Combobox>
-                    {noMatch ? <p className="text-muted-foreground text-app-label">{copy.noMatch({ query })}</p> : null}
-                </div>
+                {unavailable ? (
+                    <p className="text-app-body">{copy.repairUnavailable}</p>
+                ) : (
+                    <div className="flex flex-col gap-1.5">
+                        <Combobox
+                            emptyMessage={found.isError ? copy.searchFailed.value : copy.noMatch({ query }).value}
+                            filter={false}
+                            inputValue={query}
+                            loading={found.data === undefined && !found.isError}
+                            loadingMessage={copy.searching.value}
+                            onInputValueChange={(next) => {
+                                setQuery(next);
+                                setPicked((current) => (current && labelOf(current).label === next ? current : null));
+                            }}
+                            onValueChange={(id) => setPicked(rows.find((row) => row.id === id) ?? null)}
+                            placeholder={copy.search.value}
+                            presentation="inline"
+                            value={picked?.id}
+                        >
+                            {rows.map((row) => {
+                                const { description, label } = labelOf(row);
+                                return (
+                                    <Combobox.Item
+                                        description={description}
+                                        key={row.id}
+                                        label={label}
+                                        start={
+                                            row.logo ? (
+                                                <img alt="" className="rounded-app-sm size-6.5" src={row.logo} />
+                                            ) : (
+                                                <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 place-items-center">
+                                                    <HugeiconsIcon icon={BankIcon} size={15} />
+                                                </span>
+                                            )
+                                        }
+                                        value={row.id}
+                                    />
+                                );
+                            })}
+                        </Combobox>
+                        {noMatch ? (
+                            <p className="text-muted-foreground text-app-label">{copy.noMatch({ query })}</p>
+                        ) : null}
+                    </div>
+                )}
                 <ul className="text-app-body flex flex-col gap-3">
                     <Assurance
                         icon={LockIcon}
