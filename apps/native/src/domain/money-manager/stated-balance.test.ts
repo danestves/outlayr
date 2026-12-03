@@ -83,6 +83,10 @@ describe(typedBalance, () => {
         expect(typedBalance("", "1.234,56", 2)).toBe("1234.56");
     });
 
+    it("reads a paste that replaces a longer amount as a paste", () => {
+        expect(typedBalance("100000000", "1,234.56", 2)).toBe("1234.56");
+    });
+
     it("keeps a typed decimal when a second separator is tapped", () => {
         expect(typedBalance("12.34", "12.34.", 2)).toBe("12.34");
     });

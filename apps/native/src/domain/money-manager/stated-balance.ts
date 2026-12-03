@@ -11,8 +11,8 @@ const GROUPING_SEPARATOR = /[.,](?=.*[.,])/g;
 export function typedBalance(previous: string, text: string, minorUnits: number): string {
     // A pasted amount can carry thousands and decimal separators, so only its last one is decimal.
     // A keystroke never regroups: a second "." after "12.34" must not turn it into 1234.
-    const pasted = text.length - previous.length > 1;
-    const grouped = pasted && (text.match(SEPARATOR)?.length ?? 0) > 1;
+    const keystroke = [...text].some((_, index) => text.slice(0, index) + text.slice(index + 1) === previous);
+    const grouped = !keystroke && (text.match(SEPARATOR)?.length ?? 0) > 1;
     return decimalPadEntry(grouped ? text.replaceAll(GROUPING_SEPARATOR, "") : text, minorUnits, "explicitSeparator");
 }
 
