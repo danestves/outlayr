@@ -294,11 +294,11 @@ function shareAmount(row: Pick<Row, "shareBs" | "shareUsd" | "rate">, currency: 
     if (stated != null) {
         return stated;
     }
-    if (row.rate == null) {
-        return null;
-    }
     const other = currency === "VES" ? row.shareUsd : row.shareBs;
-    if (other == null) {
+    if (other == null || other === 0) {
+        return other;
+    }
+    if (row.rate == null) {
         return null;
     }
     return currency === "VES" ? other * row.rate : other / row.rate;
@@ -333,7 +333,7 @@ function ownAmountIn(
         return share;
     }
     const gross = grossAmount(row, currency);
-    return gross == null || gross === 0 ? share : gross;
+    return gross === 0 ? share : gross;
 }
 
 function usdAmount(row: Row): number | null {
@@ -492,10 +492,12 @@ function makeTransfer(out: TransferRow, incoming: TransferRow, byName: ReadonlyM
 
 /** The longest other account whose full name appears as whole words in the row's text fields. */
 function namedAccount(row: TransferRow, byName: ReadonlyMap<string, MmAccount>): MmAccount | null {
+    const source = ` ${normalizeLabel(row.account)} `;
+    // Drop mentions of the row's own account so "Desde Banco Ahorros" cannot name an account called Ahorros.
     const fields = [row.note, row.category, row.subcategory]
         .map(normalizeLabel)
         .filter((field) => field !== "")
-        .map((field) => ` ${field} `);
+        .map((field) => ` ${field} `.replaceAll(source, " "));
     let best: { account: MmAccount; length: number } | null = null;
     for (const [name, account] of byName) {
         const title = normalizeLabel(name);

@@ -263,6 +263,15 @@ describe("Rial transfers", () => {
         ]);
     });
 
+    it("ignores a shorter account named inside the row's own account name", () => {
+        const snapshot = snapshotOf(
+            "2026-03-01,08:00,Ingreso,Salario,,Pago,Ahorros,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,,,Desde Banco Ahorros para mamá,Banco Ahorros,,20.00,No,,20.00,365.00,USD,"
+        );
+        expect(snapshot.transfers).toStrictEqual([]);
+        expect(snapshot.entries.map((entry) => entry.note)).toContain("Desde Banco Ahorros para mamá");
+    });
+
     it("reads a transfer row with no other side as a plain expense or income", () => {
         const snapshot = snapshotOf(
             "2026-03-02,12:00,Transferencia,Familia,,Envío a mamá,Banco,3650.00,,No,3650.00,,365.00,VES,",
@@ -297,7 +306,10 @@ describe("Rial row edge cases", () => {
         expect(snapshot.unreadRowCount).toBe(0);
     });
 
-    it("books the whole bill of a shared row whose own part is zero", () => {
+    it("books the whole bill of a shared row whose own part is zero, even with no Tasa", () => {
+        const noRate = snapshotOf("2026-03-02,12:00,Egreso,Comida,,Invité el mercado,Banco,3650.00,,Sí,,0.00,,VES,");
+        expect(noRate.entries).toMatchObject([{ amount: 3650, currency: "VES", defaultAmount: null }]);
+
         const snapshot = snapshotOf(
             "2026-03-02,12:00,Egreso,Comida,,Invité la cena,Billetera,,30.00,Sí,,0.00,365.00,USD,"
         );
