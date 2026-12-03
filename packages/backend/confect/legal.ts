@@ -1700,6 +1700,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "We are testing free trials of different lengths, so some people see one and others don't. The Outlayr Pro screen shows whether you get one, how long it lasts, and the yearly price after it. Cancel at least 24 hours before it ends and you aren't charged.",
                     label: "Yearly plans in the app can start with a free trial.",
                 },
+                {
+                    detail: "Some US banks link through Plaid instead of Stripe. You sign in on Plaid’s screen or your bank’s own page, never in Outlayr, and the terms Plaid shows there also apply.",
+                    label: "Linking US banks through Plaid",
+                },
             ],
             de: [
                 {
@@ -1717,6 +1721,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Wir testen kostenlose Testphasen unterschiedlicher Länge, daher sehen manche Personen eine und andere nicht. Der Outlayr-Pro-Bildschirm zeigt, ob du eine bekommst, wie lange sie dauert und den Jahrespreis danach. Kündigst du mindestens 24 Stunden vor ihrem Ende, wird dir nichts berechnet.",
                     label: "Jahrespläne in der App können mit einer kostenlosen Testphase beginnen.",
+                },
+                {
+                    detail: "Manche US-Banken werden über Plaid statt über Stripe verknüpft. Du meldest dich auf dem Bildschirm von Plaid oder auf der Seite deiner Bank an, nie in Outlayr, und die dort angezeigten Bedingungen von Plaid gelten ebenfalls.",
+                    label: "US-Banken über Plaid verknüpfen",
                 },
             ],
             es: [
@@ -1736,6 +1744,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Estamos probando pruebas gratis de distinta duración, así que algunas personas ven una y otras no. La pantalla de Outlayr Pro muestra si tienes una, cuánto dura y el precio anual después. Si cancelas al menos 24 horas antes de que termine, no se te cobra.",
                     label: "Los planes anuales en la app pueden empezar con una prueba gratis.",
                 },
+                {
+                    detail: "Algunos bancos de Estados Unidos se vinculan a través de Plaid en lugar de Stripe. Inicias sesión en la pantalla de Plaid o en la página de tu propio banco, nunca en Outlayr, y también aplican los términos que Plaid muestra ahí.",
+                    label: "Vincular bancos de Estados Unidos con Plaid",
+                },
             ],
             fr: [
                 {
@@ -1753,6 +1765,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Nous testons des essais gratuits de durées différentes, donc certaines personnes en voient un et d'autres non. L'écran Outlayr Pro indique si vous y avez droit, sa durée et le prix annuel ensuite. Si vous résiliez au moins 24 heures avant la fin, rien ne vous est facturé.",
                     label: "Les formules annuelles dans l'app peuvent commencer par un essai gratuit.",
+                },
+                {
+                    detail: "Certaines banques américaines se lient via Plaid plutôt que Stripe. Vous vous connectez sur l’écran de Plaid ou sur la page de votre banque elle-même, jamais dans Outlayr, et les conditions que Plaid affiche à cet endroit s’appliquent aussi.",
+                    label: "Lier des banques américaines via Plaid",
                 },
             ],
             pt: [
@@ -1772,11 +1788,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Estamos testando testes grátis de durações diferentes, então algumas pessoas veem um e outras não. A tela do Outlayr Pro mostra se você tem um, quanto tempo dura e o preço anual depois. Se você cancelar pelo menos 24 horas antes do fim, nada é cobrado.",
                     label: "Os planos anuais no app podem começar com um teste grátis.",
                 },
+                {
+                    detail: "Alguns bancos dos EUA são vinculados pela Plaid em vez da Stripe. Você entra na tela da Plaid ou na página do seu próprio banco, nunca no Outlayr, e os termos que a Plaid mostra ali também se aplicam.",
+                    label: "Vincular bancos dos EUA pela Plaid",
+                },
             ],
         },
         document: "terms",
         effectiveAtMs: GLOBAL_BANK_PLANS_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 4),
+        postedAtMs: Date.UTC(2026, 11, 5),
     },
     {
         changes: {
@@ -1785,11 +1805,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Stripe also reads each linked account's balance as your bank reports it, when you link it and at most once a day after that. Our server keeps the latest balance until you unlink the account or delete your account, so the app can show what a linked credit card owes. Accounts linked before this share no balance until you sign in to the bank again.",
                     label: "Linked bank balances",
                 },
+                {
+                    detail: "You can link many US banks through Plaid as well as Stripe. Plaid receives your bank login, unless your bank’s own page takes it, the data your bank shares, and your account ID. Our server keeps the access key Plaid issues for each bank sign-in until you unlink its last account or delete your account, and the key never reaches your devices.",
+                    label: "Linking US banks through Plaid",
+                },
             ],
             de: [
                 {
                     detail: "Stripe liest außerdem den Kontostand jedes verknüpften Kontos, wie deine Bank ihn meldet, wenn du es verknüpfst, und danach höchstens einmal am Tag. Unser Server speichert den neuesten Kontostand, bis du die Verknüpfung aufhebst oder dein Konto löschst, damit die App zeigen kann, was du auf einer verknüpften Kreditkarte schuldest. Konten, die vorher verknüpft wurden, teilen keinen Kontostand, bis du dich erneut bei der Bank anmeldest.",
                     label: "Kontostände verknüpfter Banken",
+                },
+                {
+                    detail: "Du kannst viele US-Banken über Plaid und auch über Stripe verknüpfen. Plaid erhält deine Bank-Zugangsdaten, außer die Seite deiner Bank nimmt sie entgegen, die Daten, die deine Bank teilt, und deine Konto-ID. Unser Server speichert den Zugriffsschlüssel, den Plaid für jede Bankanmeldung ausstellt, bis du die Verknüpfung seines letzten Kontos aufhebst oder dein Konto löschst, und der Schlüssel erreicht deine Geräte nie.",
+                    label: "US-Banken über Plaid verknüpfen",
                 },
             ],
             es: [
@@ -1797,11 +1825,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Stripe también lee el saldo de cada cuenta vinculada tal como lo reporta tu banco, cuando la vinculas y como máximo una vez al día después. Nuestro servidor guarda el saldo más reciente hasta que desvincules la cuenta o elimines tu cuenta, para que la app pueda mostrar cuánto debes en una tarjeta de crédito vinculada. Las cuentas vinculadas antes de esto no comparten su saldo hasta que vuelvas a iniciar sesión en el banco.",
                     label: "Saldos de bancos vinculados",
                 },
+                {
+                    detail: "Puedes vincular muchos bancos de Estados Unidos a través de Plaid y también de Stripe. Plaid recibe tus datos de acceso al banco, salvo que la página de tu propio banco los reciba, los datos que tu banco comparte y tu ID de cuenta. Nuestro servidor guarda la clave de acceso que Plaid emite para cada inicio de sesión bancario hasta que desvincules su última cuenta o elimines tu cuenta, y la clave nunca llega a tus dispositivos.",
+                    label: "Vincular bancos de Estados Unidos con Plaid",
+                },
             ],
             fr: [
                 {
                     detail: "Stripe lit aussi le solde de chaque compte lié tel que votre banque l'indique, quand vous le liez, puis au plus une fois par jour. Notre serveur conserve le solde le plus récent jusqu'à ce que vous retiriez le lien ou supprimiez votre compte, pour que l'app puisse montrer ce que vous devez sur une carte de crédit liée. Les comptes liés avant ce changement ne partagent aucun solde tant que vous ne vous reconnectez pas à la banque.",
                     label: "Soldes des banques liées",
+                },
+                {
+                    detail: "Vous pouvez lier de nombreuses banques américaines via Plaid ainsi que via Stripe. Plaid reçoit vos identifiants bancaires, sauf si la page de votre banque elle-même les prend, les données que votre banque partage et votre identifiant de compte. Notre serveur conserve la clé d’accès que Plaid délivre pour chaque connexion bancaire jusqu’à ce que vous retiriez le lien de son dernier compte ou supprimiez votre compte, et la clé ne parvient jamais à vos appareils.",
+                    label: "Lier des banques américaines via Plaid",
                 },
             ],
             pt: [
@@ -1809,11 +1845,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "A Stripe também lê o saldo de cada conta vinculada como o seu banco o informa, quando você a vincula e no máximo uma vez por dia depois disso. Nosso servidor guarda o saldo mais recente até você desvincular a conta ou apagar sua conta, para que o app possa mostrar quanto você deve num cartão de crédito vinculado. Contas vinculadas antes disso não compartilham saldo até você entrar no banco de novo.",
                     label: "Saldos de bancos vinculados",
                 },
+                {
+                    detail: "Você pode vincular muitos bancos dos EUA pela Plaid e também pela Stripe. A Plaid recebe seus dados de acesso ao banco, a menos que a página do seu próprio banco os receba, os dados que o seu banco compartilha e seu ID de conta. Nosso servidor guarda a chave de acesso que a Plaid emite para cada login bancário até você desvincular a última conta dele ou apagar sua conta, e a chave nunca chega aos seus dispositivos.",
+                    label: "Vincular bancos dos EUA pela Plaid",
+                },
             ],
         },
         document: "privacy",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 2),
+        postedAtMs: Date.UTC(2026, 11, 5),
     },
 ];
 
