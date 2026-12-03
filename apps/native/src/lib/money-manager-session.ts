@@ -101,7 +101,7 @@ function createSession() {
                     analysis: analyzeSnapshot(snapshot, draft.ledger),
                     choices: {
                         ...draft.choices,
-                        accounts: withAccountTarget(draft.choices.accounts, uid, target, draft.analysis),
+                        accounts: withAccountTarget(draft.choices.accounts, uid, target, currency, draft.analysis),
                     },
                     snapshot,
                     unresolvedAccounts:

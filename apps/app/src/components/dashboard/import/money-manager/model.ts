@@ -46,7 +46,10 @@ export function withAccountDestination(
     return {
         ...draft,
         analysis: analyzeSnapshot(snapshot, draft.ledger),
-        choices: { ...draft.choices, accounts: withAccountTarget(draft.choices.accounts, uid, target, draft.analysis) },
+        choices: {
+            ...draft.choices,
+            accounts: withAccountTarget(draft.choices.accounts, uid, target, currency, draft.analysis),
+        },
         snapshot,
         unresolvedAccounts:
             currency === null ? draft.unresolvedAccounts : draft.unresolvedAccounts.filter((other) => other !== uid),

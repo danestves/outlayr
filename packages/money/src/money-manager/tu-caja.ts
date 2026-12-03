@@ -334,14 +334,19 @@ export function readTuCajaExport(bytes: Uint8Array, fallbackCurrency: string): T
     };
 }
 
-/** Accounts merged into `uid` get their own back: its new destination may be in another currency, or left out. */
+/** Accounts merged into `uid` get their own back once it is left out or moves to another currency. */
 export function withAccountTarget(
     accounts: MmChoices["accounts"],
     uid: string,
     target: AccountTarget,
+    currency: string | null,
     analysis: MmAnalysis
 ): MmChoices["accounts"] {
     const next = { ...accounts, [uid]: target };
+    const before = analysis.accounts.find((account) => account.uid === uid)?.currency;
+    if (target.kind !== "skip" && (currency === null || currency === before)) {
+        return next;
+    }
     for (const [other, current] of Object.entries(next)) {
         if (current.kind === "merge" && current.intoUid === uid) {
             const view = analysis.accounts.find((account) => account.uid === other);

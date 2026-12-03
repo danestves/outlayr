@@ -237,8 +237,12 @@ describe("withAccountTarget", () => {
             "tucaja:account:1": { intoUid: "tucaja:account:0", kind: "merge" },
         } as const;
 
-        const accounts = withAccountTarget(merged, "tucaja:account:0", { kind: "skip" }, analysis);
+        const left = withAccountTarget(merged, "tucaja:account:0", { kind: "skip" }, null, analysis);
+        const moved = withAccountTarget(merged, "tucaja:account:0", merged["tucaja:account:0"], "EUR", analysis);
+        const same = withAccountTarget(merged, "tucaja:account:0", merged["tucaja:account:0"], "VES", analysis);
 
-        expect(accounts["tucaja:account:1"]?.kind).toBe("new");
+        expect(left["tucaja:account:1"]?.kind).toBe("new");
+        expect(moved["tucaja:account:1"]?.kind).toBe("new");
+        expect(same["tucaja:account:1"]?.kind).toBe("merge");
     });
 });
