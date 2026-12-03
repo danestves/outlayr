@@ -298,10 +298,15 @@ export function writtenBalanceGaps(
     ledger: OutlayrLedgerState
 ): MmBalanceGap[] {
     const matched = overlapMatches(snapshot, analysis, ledger);
-    return balanceGaps({
+    const gaps = balanceGaps({
         ...snapshot,
         entries: snapshot.entries.filter((entry) => !droppedEntry(entry, choices, analysis, matched)),
         transfers: snapshot.transfers.filter((transfer) => !droppedTransfer(transfer, choices, analysis)),
+    });
+    // Only a new account takes an opening balance; an existing one keeps its own.
+    return gaps.filter((gap) => {
+        const target = resolveAccount(gap.accountUid, choices.accounts);
+        return target != null && choices.accounts[target]?.kind === "new";
     });
 }
 
