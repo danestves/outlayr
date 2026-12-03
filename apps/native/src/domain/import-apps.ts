@@ -7,8 +7,9 @@ export const IMPORT_APP_NAMES = {
     tuCaja: "Tu Caja",
 } as const satisfies Record<ImportApp, string>;
 
-/** Whether the export carries a balance per account; Rial exports movements only. */
+/** Whether the export carries a balance per account; Rial and Tu Caja export movements only. */
 export const IMPORT_APP_EXPORTS_BALANCES = {
     moneyManager: true,
     rial: false,
+    tuCaja: false,
 } as const satisfies Record<ImportApp, boolean>;

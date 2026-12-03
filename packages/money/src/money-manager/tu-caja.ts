@@ -2,7 +2,7 @@ import { detectDecimalSeparator, parseCsvAmount, parseCsvType } from "../csv-rea
 import type { DecimalSeparator } from "../csv-read";
 import { foldText } from "../merchant-key";
 import { readFirstXlsxSheet } from "../xlsx-read";
-import type { MmAccount, MmArchiveError, MmCategory, MmEntry, MmSnapshot } from "./types";
+import type { MmAccount, MmCategory, MmEntry, MmSnapshot } from "./types";
 
 export interface TuCajaReading {
     snapshot: MmSnapshot;
@@ -10,7 +10,9 @@ export interface TuCajaReading {
     currencyGuesses: Record<string, string | null>;
 }
 
-export type TuCajaReadResult = { ok: true; reading: TuCajaReading } | { ok: false; error: MmArchiveError };
+export type TuCajaReadError = { kind: "notExport" } | { kind: "damaged" };
+
+export type TuCajaReadResult = { ok: true; reading: TuCajaReading } | { ok: false; error: TuCajaReadError };
 
 const REQUIRED_HEADERS = ["monto", "fecha", "tipo", "cuenta", "categoria"] as const;
 

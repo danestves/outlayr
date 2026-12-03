@@ -24,10 +24,13 @@ export function typedBalance(previous: string, text: string, minorUnits: number)
 
 /**
  * Accounts a typed balance reaches: `planAccounts` ignores `storedBalance` for an `existing` target, and a merge
- * source folds into its own target, which is itself `new`.
+ * source folds into its own target, which is itself `new`. An unresolved account has no currency to type it in yet.
  */
 export function balanceAccounts(draft: MoneyManagerDraft): MmAccount[] {
-    return draft.snapshot.accounts.filter((account) => draft.choices.accounts[account.uid]?.kind === "new");
+    return draft.snapshot.accounts.filter(
+        (account) =>
+            draft.choices.accounts[account.uid]?.kind === "new" && !draft.unresolvedAccounts.includes(account.uid)
+    );
 }
 
 /**

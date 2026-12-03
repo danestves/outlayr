@@ -4,6 +4,7 @@ import { readRialExport } from "@outlayr/money/money-manager/rial";
 import type { RialReadError } from "@outlayr/money/money-manager/rial";
 import { readMoneyManagerSnapshot } from "@outlayr/money/money-manager/snapshot";
 import { readTuCajaExport } from "@outlayr/money/money-manager/tu-caja";
+import type { TuCajaReadError } from "@outlayr/money/money-manager/tu-caja";
 import type { MmArchiveError, MmSnapshot } from "@outlayr/money/money-manager/types";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -28,7 +29,7 @@ export interface BackupSource {
     uri: string;
 }
 
-export type MoneyManagerReadError = MmArchiveError | RialReadError;
+export type MoneyManagerReadError = MmArchiveError | RialReadError | TuCajaReadError;
 
 /** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
 export type BackupReading =

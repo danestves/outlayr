@@ -51,6 +51,7 @@ function rialDraft(): MoneyManagerDraft {
         ledger: EMPTY,
         snapshot,
         source: { app: "rial", name: "rial-movimientos.csv", uri: "file:///rial-movimientos.csv" },
+        unresolvedAccounts: [],
     };
 }
 
