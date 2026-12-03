@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { analyzeSnapshot } from "./analysis";
+import { defaultChoices } from "./defaults";
 import { buildImportPlan } from "./plan";
+import { readRialExport } from "./rial";
 import type { MmAccount, MmCategory, MmChoices, MmEntry, MmSnapshot, OutlayrLedgerState } from "./types";
 
 const LEDGER: OutlayrLedgerState = {
@@ -145,5 +147,31 @@ describe(buildImportPlan, () => {
         const target = plan.accounts.find((row) => row.key === "target");
 
         expect(target?.initialBalance).toBe(0);
+    });
+
+    it("keeps by default an account that only receives transfers, so the transfer lands as one", () => {
+        const reading = readRialExport(
+            [
+                "Fecha,Hora,Tipo,Categoría,Subcategoría,Descripción,Cuenta,Monto (Bs),Monto (USD),Compartido,Tu parte (Bs),Tu parte (USD),Tasa,Moneda,Comprobante",
+                "2026-03-01,08:00,Egreso,Casa,,Gas,Banco,730.00,,No,730.00,,365.00,VES,",
+                "2026-03-02,12:00,Transferencia,,,Ahorro,Banco,3650.00,,No,3650.00,,365.00,VES,",
+                "2026-03-02,12:00,Transferencia,,,Ahorro,Billetera,,10.00,No,,10.00,365.00,USD,",
+            ].join("\n")
+        );
+        if (!reading.ok) {
+            throw new Error(reading.error.kind);
+        }
+        const analysis = analyzeSnapshot(reading.snapshot, LEDGER);
+        const plan = buildImportPlan(
+            reading.snapshot,
+            analysis,
+            defaultChoices(reading.snapshot, analysis, LEDGER),
+            LEDGER
+        );
+
+        expect(plan.transfers).toMatchObject([
+            { fromAmount: 3650, fromCurrency: "VES", toAmount: 10, toCurrency: "USD" },
+        ]);
+        expect(plan.entries).toHaveLength(1);
     });
 });

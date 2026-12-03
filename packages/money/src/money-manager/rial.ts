@@ -130,19 +130,21 @@ function currencyOf(raw: string): Currency | null {
     return CURRENCY_BY_CODE.get(raw.toUpperCase()) ?? null;
 }
 
-/** A missing Moneda is settled by which side of the sheet holds a value; both sides means unknown. */
+function sideOf(bs: number | null, usd: number | null): Currency | null {
+    if ((bs == null) === (usd == null)) {
+        return null;
+    }
+    return bs == null ? "USD" : "VES";
+}
+
+/** A missing Moneda is settled by which side of the sheet holds a value, the Monto columns first. */
 function inferCurrency(
     amountBs: number | null,
     amountUsd: number | null,
     shareBs: number | null,
     shareUsd: number | null
 ): Currency | null {
-    const hasBs = amountBs != null || shareBs != null;
-    const hasUsd = amountUsd != null || shareUsd != null;
-    if (hasBs === hasUsd) {
-        return null;
-    }
-    return hasBs ? "VES" : "USD";
+    return sideOf(amountBs, amountUsd) ?? sideOf(shareBs, shareUsd);
 }
 
 function isTransferType(label: string): boolean {
@@ -327,11 +329,11 @@ function ownAmountIn(
         return grossAmount(row, currency);
     }
     const share = shareAmount(row, currency);
-    if (share != null && share !== 0) {
+    if (share !== 0) {
         return share;
     }
     const gross = grossAmount(row, currency);
-    return gross != null && gross !== 0 ? gross : share;
+    return gross == null || gross === 0 ? share : gross;
 }
 
 function usdAmount(row: Row): number | null {
@@ -488,27 +490,29 @@ function makeTransfer(out: TransferRow, incoming: TransferRow, byName: ReadonlyM
     };
 }
 
+/** The longest other account whose full name appears as whole words in the row's text fields. */
 function namedAccount(row: TransferRow, byName: ReadonlyMap<string, MmAccount>): MmAccount | null {
-    const fields = [row.note, row.category, row.subcategory].map(normalizeLabel).filter((field) => field !== "");
+    const fields = [row.note, row.category, row.subcategory]
+        .map(normalizeLabel)
+        .filter((field) => field !== "")
+        .map((field) => ` ${field} `);
+    let best: { account: MmAccount; length: number } | null = null;
     for (const [name, account] of byName) {
-        if (name === row.account) {
-            continue;
-        }
         const title = normalizeLabel(name);
-        if (title === "") {
+        if (name === row.account || title === "" || title.length <= (best?.length ?? 0)) {
             continue;
         }
-        if (fields.some((field) => field === title || field.endsWith(` ${title}`))) {
-            return account;
+        if (fields.some((field) => field.includes(` ${title} `))) {
+            best = { account, length: title.length };
         }
     }
-    return null;
+    return best?.account ?? null;
 }
 
 /** A lone transfer row names its other side; the amount there is this row's money in that currency. */
 function singleTransfer(row: TransferRow, other: MmAccount, byName: ReadonlyMap<string, MmAccount>): MmTransfer | null {
     const converted = row.currency === other.currency ? row.amount : accountAmount(row, other.currency);
-    if (converted == null) {
+    if (converted == null || converted <= 0) {
         return null;
     }
     if (row.direction === "in") {
