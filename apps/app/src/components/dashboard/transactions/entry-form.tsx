@@ -1,13 +1,9 @@
-import { Combobox } from "@base-ui/react/combobox";
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
-import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
-import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
@@ -20,7 +16,7 @@ import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
 import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 
 import { FlowDialog, QUIET_ROW } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
@@ -28,12 +24,15 @@ import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { ExchangeField } from "@/components/ui/exchange-field";
-import { Pick, SUB_OPTION } from "@/components/ui/pick";
+import { FeeInput } from "@/components/ui/fee-input";
+import { Pick } from "@/components/ui/pick";
 import type { PickOption } from "@/components/ui/pick";
 import { Textarea } from "@/components/ui/textarea";
 import { parseAmount } from "@/lib/account-writes";
+import { currencyOptionsFor } from "@/lib/currency-pick";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import {
@@ -46,8 +45,8 @@ import {
     entryRateTypes,
     isPlanPurchase,
     logAgainValues,
-    parseFee,
     previewUsd,
+    readFee,
     wallText,
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
@@ -59,7 +58,6 @@ import { recordBooks } from "@/lib/ledger-db";
 import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
 import { currencyPerUsd, newTransferValues, transferAccounts } from "@/lib/transfer-create";
-import { cn } from "@/lib/utils";
 
 import { useCategoryName } from "../home/format";
 import { useIncomingRules } from "../rules/incoming";
@@ -73,7 +71,6 @@ const REPEATS = [
     RECURRING_TYPE.yearly,
 ] as const;
 
-const POPUP = "app-shell z-60";
 const NO_ACCOUNT = "none";
 export const QUIET_INPUT = "border-transparent! bg-transparent! text-right shadow-none! focus-visible:border-ring!";
 
@@ -96,7 +93,7 @@ export function Slot({
             <Field.Label className={quiet ? "text-muted-foreground font-normal" : undefined}>{label}</Field.Label>
             {children}
             {error ? (
-                <Field.Error className={quiet ? "col-span-full text-right" : undefined} match>
+                <Field.Error className={quiet ? "col-span-full text-right" : undefined} match role="alert">
                     {error}
                 </Field.Error>
             ) : null}
@@ -106,111 +103,6 @@ export function Slot({
 
 export { Pick, SUB_OPTION } from "@/components/ui/pick";
 export type { PickOption } from "@/components/ui/pick";
-
-function SearchPick({
-    disabled = false,
-    invalid,
-    onPick,
-    options,
-    placeholder,
-    quiet,
-    searchLabel,
-    triggerRef,
-    value,
-}: {
-    disabled?: boolean;
-    invalid?: boolean;
-    onPick: (value: string) => void;
-    options: readonly PickOption[];
-    placeholder?: string;
-    quiet: boolean;
-    searchLabel: string;
-    triggerRef?: RefObject<HTMLButtonElement | null>;
-    value: string | null;
-}) {
-    const { palette } = useIntlayer("dashboard-shell");
-    const selected = options.find((option) => option.value === value) ?? null;
-    const [query, setQuery] = useState("");
-    const searching = query.trim() !== "";
-    return (
-        <Combobox.Root
-            autoHighlight
-            disabled={disabled}
-            isItemEqualToValue={(item, choice) => item.value === choice.value}
-            items={options}
-            itemToStringLabel={(item) => item.label}
-            itemToStringValue={(item) => item.value}
-            onInputValueChange={setQuery}
-            onValueChange={(next) => next !== null && onPick(next.value)}
-            value={selected}
-        >
-            <Combobox.Trigger
-                aria-invalid={invalid || undefined}
-                ref={triggerRef}
-                render={
-                    <Button
-                        className={
-                            quiet
-                                ? "text-muted-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground -me-2 ml-auto min-w-0 px-3 font-normal active:not-disabled:scale-100"
-                                : "data-popup-open:border-ring w-full min-w-0 justify-start font-normal"
-                        }
-                        variant={quiet ? "ghost" : "outline"}
-                    />
-                }
-            >
-                {selected?.icon}
-                <span
-                    className="data-placeholder:text-muted-foreground/80 truncate"
-                    data-placeholder={selected === null || value === NO_ACCOUNT ? "" : undefined}
-                >
-                    <Combobox.Value placeholder={placeholder} />
-                </span>
-                <HugeiconsIcon className="text-muted-foreground ms-auto shrink-0" icon={ArrowDown01Icon} size={16} />
-            </Combobox.Trigger>
-            <Combobox.Portal>
-                <Combobox.Positioner align={quiet ? "end" : "start"} className={POPUP} sideOffset={6}>
-                    <Combobox.Popup className="ph-no-capture bg-popover text-popover-foreground rounded-app-lg flex max-h-(--available-height) w-[max(var(--anchor-width),14rem)] max-w-(--available-width) flex-col border p-1 shadow-(--shadow-app-popover) outline-none">
-                        <div className="border-input rounded-app-sm focus-within:border-ring flex shrink-0 items-center gap-2 border px-2">
-                            <HugeiconsIcon className="text-muted-foreground shrink-0" icon={Search01Icon} size={15} />
-                            <Combobox.Input
-                                aria-label={searchLabel}
-                                aria-labelledby={undefined}
-                                className="placeholder:text-muted-foreground text-app-label h-8 min-w-0 flex-1 outline-none pointer-coarse:text-base"
-                                placeholder={searchLabel}
-                            />
-                        </div>
-                        <Combobox.Empty className="text-muted-foreground text-app-label not-empty:px-2 not-empty:py-2">
-                            {palette.noMatches}
-                        </Combobox.Empty>
-                        <Combobox.List className="mt-1 max-h-64 min-h-0 overflow-y-auto overscroll-contain">
-                            {(option: PickOption) => (
-                                <Combobox.Item
-                                    className={cn(
-                                        "data-highlighted:bg-accent data-highlighted:text-accent-foreground rounded-app-sm text-app-body flex min-h-8 cursor-default items-center gap-2 px-2 outline-none select-none",
-                                        option.parent && !searching && SUB_OPTION
-                                    )}
-                                    key={option.value}
-                                    value={option}
-                                >
-                                    {option.icon}
-                                    <span className="min-w-0 truncate">{option.label}</span>
-                                    {searching && option.parent ? (
-                                        <span className="text-muted-foreground max-w-[45%] shrink-0 truncate">
-                                            {option.parent}
-                                        </span>
-                                    ) : null}
-                                    <Combobox.ItemIndicator className="text-app-tint ms-auto flex shrink-0">
-                                        <HugeiconsIcon icon={Tick02Icon} size={16} />
-                                    </Combobox.ItemIndicator>
-                                </Combobox.Item>
-                            )}
-                        </Combobox.List>
-                    </Combobox.Popup>
-                </Combobox.Positioner>
-            </Combobox.Portal>
-        </Combobox.Root>
-    );
-}
 
 /** The day and time of an entry, through the shared date and time fields. */
 export function DateRow({
@@ -247,6 +139,12 @@ export function useRepeatNames() {
         [RECURRING_TYPE.weekly]: form.repeatWeekly.value,
         [RECURRING_TYPE.yearly]: form.repeatYearly.value,
     };
+}
+
+/** The noun category pickers name in their no-match line. */
+export function useCategoryNoun() {
+    const { form } = useIntlayer("dashboard-transactions");
+    return form.categoryNoun.value;
 }
 
 /** Parents, each with its children under it. */
@@ -294,17 +192,43 @@ export const focusAmount = (node: HTMLDivElement | null) => {
     node?.querySelector("input")?.focus();
 };
 
+/** Previews read the published amount, so a pending draft leaves them empty rather than showing an old figure. */
+const previewOf = (
+    pending: boolean,
+    crossed: boolean,
+    amount: number | null,
+    converted: number | null
+): number | null => {
+    if (pending) {
+        return null;
+    }
+    if (!crossed) {
+        return amount;
+    }
+    return amount === null ? null : converted;
+};
+
+const officialAmountOf = (pending: boolean, amount: number | null, pair: number | null): number | null => {
+    if (pending || amount === null || pair === null) {
+        return null;
+    }
+    return amount * pair;
+};
+
 function EntryExchange({
     accountDisabled = false,
     accountTrigger,
     accounts,
     amountKey,
+    amountPending = false,
     autoFocus,
     base,
     codes,
+    onAmountDraft,
     onChange,
     onPick,
     onPickCurrency,
+    onRateDraft,
     problem,
     values,
 }: {
@@ -312,17 +236,22 @@ function EntryExchange({
     accountTrigger?: RefObject<HTMLButtonElement | null>;
     accounts: readonly Ledger["books"]["accounts"][number][];
     amountKey?: number;
+    amountPending?: boolean;
     autoFocus: boolean;
     base?: EntryBase | null;
     codes: readonly string[];
+    onAmountDraft?: (pending: boolean) => void;
     onChange: (patch: Partial<EntryValues>) => void;
     onPick: (patch: Partial<EntryValues>) => void;
     onPickCurrency: (currency: string) => void;
+    onRateDraft?: (pending: boolean) => void;
     problem: EntryProblem | null;
     values: EntryValues;
 }) {
     const { ledger } = useDashboard();
     const { form } = useIntlayer("dashboard-transactions");
+    const { locale } = useLocale();
+    const numberLocale = useNumberLocale();
     const account = accounts.find((row) => row.localId === values.accountId);
     const toCurrency = account?.currency ?? values.currency;
     const crossed = values.currency !== toCurrency;
@@ -337,20 +266,18 @@ function EntryExchange({
     const customFrom = values.rateType === "custom" ? parseAmount(values.rateText, RATE_DECIMALS, false) : null;
     const customPair = customFrom !== null && customFrom > 0 && toPerUsd !== null ? toPerUsd / customFrom : null;
     // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
-    const frozen = previewUsd(ledger, values, base ?? null);
+    const frozen = previewUsd(ledger, values, base ?? null, numberLocale);
     const converted =
         frozen === null || toPerUsd === null ? null : roundMoney(frozen * toPerUsd, decimalsFor(toCurrency));
-    let preview = amount;
-    if (crossed) {
-        preview = amount === null ? null : converted;
-    }
+    // A draft missing part of its figure publishes nothing, so the preview hides instead of showing the old amount.
+    const preview = previewOf(amountPending, crossed, amount, converted);
     const rateTypes = entryRateTypes(values.currency);
     const rateNames: Record<EntryRateType, string> = {
         custom: form.rateCustom.value,
         eur_reference: "EUR (BCV)",
         official: values.currency === "VES" ? "USD (BCV)" : form.rateOfficial.value,
     };
-    const currencyOptions = codes.map((code) => ({ label: currencyDisplayFor(code).name, value: code }));
+    const currencyOptions = currencyOptionsFor(codes, locale);
     const accountOptions = [
         { label: form.none.value, value: NO_ACCOUNT },
         ...accounts.map((row) => ({
@@ -398,10 +325,12 @@ function EntryExchange({
                     invalid: problem === "amount" || problem === "split",
                     label: form.price.value,
                     onChange: (text) => onChange({ amountText: text }),
+                    onDraft: onAmountDraft,
                     text: values.amountText,
                 }}
                 error={generalError}
                 from={{
+                    countUnit: "currency",
                     label: form.price.value,
                     onPick: onPickCurrency,
                     options: currencyOptions,
@@ -412,9 +341,10 @@ function EntryExchange({
                         ? {
                               direction: quoteDirection(officialFrom, toPerUsd),
                               edited: values.rateType === "custom",
-                              officialAmount: amount !== null && officialPair !== null ? amount * officialPair : null,
+                              officialAmount: officialAmountOf(amountPending, amount, officialPair),
                               officialPair,
                               officialSource: "BCV",
+                              onDraft: onRateDraft,
                               onPickSource: pickRateType,
                               onRate: (next) => {
                                   if (!(next > 0) || toPerUsd === null) {
@@ -565,17 +495,22 @@ export function KindTabs({
 function EntryFields({
     accountTrigger,
     amountKey,
+    amountPending,
     autoAmountFocus = true,
     base,
     categoryTrigger,
     imageUrl,
     layout,
+    onAmountDraft,
     onChange,
     onCreateAccount,
     onDateInvalid,
     onTimeInvalid,
     onEditMerchant,
+    onFeeDraft,
+    onFeeWarn,
     onPick,
+    onRateDraft,
     onTransfer,
     planPurchase = false,
     problem,
@@ -583,17 +518,22 @@ function EntryFields({
 }: {
     accountTrigger?: RefObject<HTMLButtonElement | null>;
     amountKey?: number;
+    amountPending?: boolean;
     autoAmountFocus?: boolean;
     base?: EntryBase | null;
     categoryTrigger?: RefObject<HTMLButtonElement | null>;
     imageUrl?: string;
     layout: "dialog" | "drawer";
+    onAmountDraft?: (pending: boolean) => void;
     onChange: (patch: Partial<EntryValues>) => void;
     onCreateAccount?: () => void;
     onDateInvalid?: (invalid: boolean) => void;
     onTimeInvalid?: (invalid: boolean) => void;
     onEditMerchant?: () => void;
+    onFeeDraft?: (pending: boolean) => void;
+    onFeeWarn?: () => void;
     onPick: (patch: Partial<EntryValues>) => void;
+    onRateDraft?: (pending: boolean) => void;
     onTransfer?: () => void;
     /** A plan's purchase stays the expense, account and currency its plan was priced from. */
     planPurchase?: boolean;
@@ -631,7 +571,13 @@ function EntryFields({
                 amountText:
                     values.amountText.trim() === ""
                         ? ""
-                        : money(parseAmount(values.amountText, decimalsFor(values.currency)), currency),
+                        : money(
+                              parseAmount(values.amountText, decimalsFor(values.currency)),
+                              currency,
+                              "auto",
+                              true,
+                              numberLocale
+                          ),
                 currency,
                 currencyByHand: true,
                 rateType: "official",
@@ -644,6 +590,7 @@ function EntryFields({
             accountTrigger={accountTrigger}
             accounts={[...accounts, ...(account && !accounts.includes(account) ? [account] : [])]}
             amountKey={amountKey}
+            amountPending={amountPending}
             autoFocus={autoAmountFocus}
             base={base}
             codes={
@@ -651,14 +598,16 @@ function EntryFields({
                     ? [values.currency]
                     : [...inUse, ...PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code))]
             }
+            onAmountDraft={onAmountDraft}
             onChange={onChange}
             onPick={onPick}
             onPickCurrency={pickCurrency}
+            onRateDraft={onRateDraft}
             problem={problem}
             values={values}
         />
     );
-    const feeRate = parseFee(values.feeText, values.currency)?.rate;
+    const feeRate = readFee(values.feeText, account?.currency ?? values.currency, numberLocale)?.fee?.rate;
     const feeShown =
         feeRate == null ? null : money(feeOfRate(values, feeRate), values.currency, "auto", true, numberLocale);
     const name = <Input onChange={(event) => onChange({ note: event.target.value })} value={values.note} />;
@@ -698,8 +647,10 @@ function EntryFields({
                     </Slot>
                 )}
                 <Slot error={problem === "category" ? form.categoryRequired : null} label={form.category} quiet={quiet}>
-                    <SearchPick
+                    <Pick
+                        className="w-full min-w-0"
                         invalid={problem === "category"}
+                        noun={form.categoryNoun.value}
                         onPick={(categoryId) => onPick({ categoryId })}
                         options={categoryOptions}
                         placeholder={form.none.value}
@@ -738,10 +689,13 @@ function EntryFields({
                             {quiet && feeShown ? (
                                 <span className="font-mono font-medium tabular-nums">+{feeShown}</span>
                             ) : null}
-                            <Input
+                            <FeeInput
                                 className={`font-mono tabular-nums ${quiet ? `${QUIET_INPUT} text-muted-foreground w-14 px-1.5!` : ""}`}
-                                inputMode="decimal"
-                                onChange={(event) => onChange({ feeText: event.target.value })}
+                                currency={account?.currency ?? values.currency}
+                                invalid={problem === "fee"}
+                                onChange={(text) => onChange({ feeText: text })}
+                                onDraft={onFeeDraft}
+                                onWarn={onFeeWarn}
                                 placeholder={form.feePlaceholder.value}
                                 value={values.feeText}
                             />
@@ -749,7 +703,10 @@ function EntryFields({
                                 <Button
                                     aria-label={form.removeFee.value}
                                     className="text-muted-foreground"
-                                    onClick={() => onPick({ feeText: "" })}
+                                    onClick={() => {
+                                        onFeeDraft?.(false);
+                                        onPick({ feeText: "" });
+                                    }}
                                     size="icon-sm"
                                     type="button"
                                     variant="ghost"
@@ -795,6 +752,7 @@ export function useAddEntry(source: "form" | "voice" = "form") {
     const committer = useLedgerCommitter();
     const rules = useIncomingRules();
     const { form } = useIntlayer("dashboard-transactions");
+    const numberLocale = useNumberLocale();
     return (values: EntryValues, receipt?: string): EntryProblem | null => {
         if (values.dateText !== "" && !wallTimeExists(values.dateText, ledger.offsetAt)) {
             return "time";
@@ -807,7 +765,13 @@ export function useAddEntry(source: "form" | "voice" = "form") {
                 ? { ...values, categoryId: ruled.categoryId }
                 : values;
         const draft = {
-            ...draftOf(current, filled, null, form.feeNote({ merchant: merchantOf(ledger, filled) }).value),
+            ...draftOf(
+                current,
+                filled,
+                null,
+                form.feeNote({ merchant: merchantOf(ledger, filled) }).value,
+                numberLocale
+            ),
             receipt,
         };
         // The default minute keeps its seconds, so entries added back to back stay in the order they were typed.
@@ -870,6 +834,9 @@ export function EntryDialog({
     const dateInvalid = useRef(false);
     const timeInvalid = useRef(false);
     const [round, setRound] = useState(0);
+    const amountDraft = useAmountDraft();
+    const rateDraft = useAmountDraft();
+    const feeDraft = useAmountDraft();
     const formId = useId();
     const addEntry = useAddEntry(flow.seed ? "voice" : "form");
     const ruled = useIncomingRules()(ruleInput(values));
@@ -886,6 +853,18 @@ export function EntryDialog({
         }
         if (timeInvalid.current) {
             setProblem("time");
+            return;
+        }
+        if (amountDraft.held.current) {
+            setProblem("amount");
+            return;
+        }
+        if (rateDraft.held.current) {
+            setProblem("rate");
+            return;
+        }
+        if (feeDraft.held.current) {
+            setProblem("fee");
             return;
         }
         const found = addEntry(values, scan?.receipt ? JSON.stringify(scan.receipt) : undefined);
@@ -915,7 +894,9 @@ export function EntryDialog({
                 >
                     <EntryFields
                         amountKey={round}
+                        amountPending={amountDraft.pending}
                         layout="dialog"
+                        onAmountDraft={amountDraft.report}
                         onChange={change}
                         onCreateAccount={() => onSwitch({ kind: "create", type: "bank" })}
                         onDateInvalid={(invalid) => {
@@ -924,7 +905,10 @@ export function EntryDialog({
                         onTimeInvalid={(invalid) => {
                             timeInvalid.current = invalid;
                         }}
+                        onFeeDraft={feeDraft.report}
+                        onFeeWarn={() => setProblem("fee")}
                         onPick={change}
+                        onRateDraft={rateDraft.report}
                         onTransfer={() => {
                             const from = values.accountId ?? transferAccounts(ledger.books)[0]?.localId;
                             onSwitch({
@@ -957,7 +941,7 @@ export function EntryDialog({
                     </section>
                 </form>
             </Dialog.Body>
-            <Dialog.Footer>
+            <Dialog.Footer className="max-sm:grid max-sm:grid-cols-1 max-sm:gap-2 max-sm:*:w-full">
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
@@ -1007,10 +991,32 @@ export function EntryEditor({
     const [problem, setProblem] = useState<EntryProblem | null>(null);
     const dateInvalid = useRef(false);
     const timeInvalid = useRef(false);
-    const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
+    const amountDraft = useAmountDraft();
+    const rateDraft = useAmountDraft();
+    const feeDraft = useAmountDraft();
+    const numberLocale = useNumberLocale();
+    const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "", numberLocale)));
     // A sync can move the draft key while nothing was typed, so closing checks the typed values before writing.
     const typed = useRef(JSON.stringify(base.start));
     const save = (next: EntryValues, closing = false) => {
+        if (amountDraft.held.current) {
+            if (!closing) {
+                setProblem("amount");
+            }
+            return;
+        }
+        if (rateDraft.held.current) {
+            if (!closing) {
+                setProblem("rate");
+            }
+            return;
+        }
+        if (feeDraft.held.current) {
+            if (!closing) {
+                setProblem("fee");
+            }
+            return;
+        }
         const nextText = JSON.stringify(next);
         if (closing && nextText === typed.current) {
             return;
@@ -1021,7 +1027,7 @@ export function EntryEditor({
             return;
         }
         const at = Date.now();
-        const draft = draftOf(current, next, base, "");
+        const draft = draftOf(current, next, base, "", numberLocale);
         const key = JSON.stringify(draft);
         const missingTime = next.dateText !== "" && !wallTimeExists(next.dateText, current.offsetAt);
         const found =
@@ -1040,6 +1046,7 @@ export function EntryEditor({
                 amount: form.amountRequired,
                 category: form.categoryRequired,
                 date: form.dateRequired,
+                fee: form.amountRequired,
                 rate: form.rateRequired,
                 rateMissing: form.rateMissing,
                 split: form.splitOff,
@@ -1072,6 +1079,7 @@ export function EntryEditor({
             <div onBlur={() => save(latest.current)}>
                 <EntryFields
                     accountTrigger={accountTrigger}
+                    amountPending={amountDraft.pending}
                     autoAmountFocus={autoAmountFocus}
                     base={base}
                     categoryTrigger={categoryTrigger}
@@ -1083,6 +1091,7 @@ export function EntryEditor({
                     onTimeInvalid={(invalid) => {
                         timeInvalid.current = invalid;
                     }}
+                    onAmountDraft={amountDraft.report}
                     onEditMerchant={onEditMerchant}
                     onChange={(patch) => {
                         setValues((current) => {
@@ -1092,12 +1101,15 @@ export function EntryEditor({
                         });
                         setProblem(null);
                     }}
+                    onFeeDraft={feeDraft.report}
+                    onFeeWarn={() => setProblem("fee")}
                     onPick={(patch) => {
                         const next = { ...latest.current, ...patch };
                         latest.current = next;
                         setValues(next);
                         save(next);
                     }}
+                    onRateDraft={rateDraft.report}
                     planPurchase={isPlanPurchase(ledger.books, doc)}
                     problem={problem}
                     values={values}

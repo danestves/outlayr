@@ -15,15 +15,17 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { Tabs } from "panelui-web/tabs";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useNumberLocale } from "@/lib/exchange-locale";
@@ -35,13 +37,12 @@ import type { DraftProblem, ScheduleDraft } from "@/lib/recurring-writes";
 
 import { amountText, FlowDialog } from "../accounts/fields";
 import { Glyph } from "../accounts/glyph";
-import { NoteSlot, Pick, useCategoryOptions } from "../transactions/entry-form";
+import { NoteSlot, Pick, useCategoryNoun, useCategoryOptions } from "../transactions/entry-form";
 import { ScheduleTile, useDay, useRepeatText } from "./parts";
 
 const NO_ACCOUNT = "none";
 const PREVIEW = 3;
 const MAX_EVERY = 99;
-const POPUP = "app-shell ph-no-capture z-60";
 
 const UNITS = [
     { type: RECURRING_TYPE.daily, unit: "days" },
@@ -164,10 +165,10 @@ function EndingField({
                 <Select.Trigger aria-label={copy.fields.ending.value} className="min-w-0 flex-1">
                     <Select.Value />
                 </Select.Trigger>
-                <Select.Content className={POPUP}>
+                <SelectContent>
                     <Select.Item value="never">{copy.form.never}</Select.Item>
                     <Select.Item value="date">{copy.form.onDate}</Select.Item>
-                </Select.Content>
+                </SelectContent>
             </Select>
             {values.endDay === null ? null : (
                 <div className="min-w-0 flex-1">
@@ -462,6 +463,7 @@ function FormView({
     const { locale } = useLocale();
     const repeat = useRepeatText();
     const categoryOptions = useCategoryOptions(ledger, values.income);
+    const categoryNoun = useCategoryNoun();
     const [tried, setTried] = useState(false);
     const startInvalid = useRef(false);
     const [startShownInvalid, setStartShownInvalid] = useState(false);
@@ -475,6 +477,8 @@ function FormView({
         endInvalid.current = invalid;
         setEndShownInvalid((last) => (last === invalid ? last : invalid));
     };
+    const amountDraft = useAmountDraft();
+    const amountErrorId = useId();
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const kept = schedule && values.accountId === schedule.seed.accountId ? schedule.seed.currency : null;
     const currency = kept ?? account?.currency ?? ledger.currency;
@@ -494,11 +498,17 @@ function FormView({
         type: values.type,
     };
     const problems = new Set<DraftProblem>(tried ? draftProblems(draft) : []);
+    if (tried && amountDraft.pending) {
+        problems.add("amount");
+    }
     const preset = values.every === 1 ? PRESETS.find((each) => each.type === values.type) : undefined;
     const perMonth = draft.amount * monthlyChargeCount(values.type, values.every);
     const shownAmount = draft.amount > 0 ? amountText(draft.amount, currency, numberLocale) : "";
     const save = () => {
         setTried(true);
+        if (amountDraft.held.current) {
+            return;
+        }
         if (!startInvalid.current && !endInvalid.current && draftProblems(draft).length === 0) {
             onSave(draft);
         }
@@ -541,6 +551,7 @@ function FormView({
                     <Slot error={problems.has("category") ? errors.category : null} label={copy.fields.category}>
                         <Pick
                             invalid={problems.has("category")}
+                            noun={categoryNoun}
                             onPick={(categoryId) => set({ categoryId })}
                             options={categoryOptions}
                             placeholder={copy.form.pickCategory.value}
@@ -554,14 +565,17 @@ function FormView({
                         <MoneyField
                             className={problems.has("amount") ? "border-destructive max-w-none" : "max-w-none"}
                             codes={[currency]}
+                            describedBy={problems.has("amount") ? amountErrorId : undefined}
+                            invalid={problems.has("amount")}
                             label={copy.fields.amount}
+                            onDraft={amountDraft.report}
                             onValueChange={(next) =>
                                 set({ amountText: next.amount === null ? "" : String(next.amount) })
                             }
                             value={{ amount: Number.isFinite(amount) ? amount : null, code: currency }}
                         />
                         {problems.has("amount") ? (
-                            <Field.Error match>
+                            <Field.Error id={amountErrorId} match role="alert">
                                 {errors.amount({ zero: amountText(0, currency, numberLocale) })}
                             </Field.Error>
                         ) : null}
@@ -632,7 +646,7 @@ function FormView({
                     </Button>
                 ) : (
                     <span className="text-muted-foreground text-app-label me-auto max-sm:hidden">
-                        {perMonth > 0
+                        {perMonth > 0 && !amountDraft.pending
                             ? copy.form
                                   .adds({ amount: money(perMonth, currency) })
                                   .value.split(money(perMonth, currency))

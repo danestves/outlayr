@@ -1,5 +1,3 @@
-import type { CurrencyInputLabels } from "panelui-web/currency-input";
-import type { ExchangeLabels } from "panelui-web/exchange";
 import { useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -34,31 +32,7 @@ export function useNumberLocale(): string {
     return useMemo(() => numberLocale(language, []), [language]);
 }
 
-export function useExchangeLocale(): {
-    currencyLabels: CurrencyInputLabels;
-    labels: ExchangeLabels;
-    locale: string;
-} {
-    const { locale: language } = useLocale();
+export function useExchangeLocale(): { amountIn: (name: string) => string } {
     const text = useIntlayer("exchange");
-    return useMemo(
-        () => ({
-            currencyLabels: {
-                amountIn: (name) => text.amountIn({ name }).value,
-                changeCurrency: (name) => text.changeCurrency({ name }).value,
-                close: text.close.value,
-                currency: text.currency.value,
-                unitIn: (name) => text.unitIn({ name }).value,
-            },
-            labels: {
-                amountIn: (_label, name) => text.amountIn({ name }).value,
-                changeCurrency: (name) => text.changeCurrency({ name }).value,
-                close: text.close.value,
-                convertFrom: text.convertFrom.value,
-                convertTo: text.convertTo.value,
-            },
-            locale: numberLocale(language, navigator.languages),
-        }),
-        [language, text]
-    );
+    return useMemo(() => ({ amountIn: (name: string) => text.amountIn({ name }).value }), [text]);
 }

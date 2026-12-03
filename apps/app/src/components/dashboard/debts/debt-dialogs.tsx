@@ -18,7 +18,9 @@ import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount, SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { deletedAccount, frozenUsd } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
@@ -36,7 +38,6 @@ import {
     DayField,
     FOOTER_PILL,
     LABEL,
-    POPUP,
     PersonField,
     Pick,
     matchPerson,
@@ -257,16 +258,23 @@ function CrossField({
     onAmount: (amount: number | null) => void;
 }) {
     const { form } = useIntlayer("dashboard-debts");
+    const errorId = useId();
     return (
         <Field invalid={invalid}>
             <MoneyField
                 className={invalid ? "border-destructive max-w-none" : "max-w-none"}
                 codes={[currency]}
+                describedBy={invalid ? errorId : undefined}
+                invalid={invalid}
                 label={form.inCurrency({ currency })}
                 onValueChange={(next) => onAmount(next.amount)}
                 value={{ amount, code: currency }}
             />
-            {invalid ? <Field.Error match>{form.inCurrencyRequired({ currency })}</Field.Error> : null}
+            {invalid ? (
+                <Field.Error id={errorId} match role="alert">
+                    {form.inCurrencyRequired({ currency })}
+                </Field.Error>
+            ) : null}
         </Field>
     );
 }
@@ -384,6 +392,7 @@ function AmountField({
     currency,
     invalid,
     onAmount,
+    onDraft,
     children,
 }: {
     amount: number | null;
@@ -392,19 +401,28 @@ function AmountField({
     currency: string;
     invalid: boolean;
     onAmount: (amount: number | null) => void;
+    onDraft?: (pending: boolean) => void;
 }) {
     const { form } = useIntlayer("dashboard-debts");
+    const errorId = useId();
     return (
         <Field invalid={invalid}>
             <MoneyField
                 className={invalid ? "border-destructive max-w-none" : "max-w-none"}
                 codes={[currency]}
+                describedBy={invalid ? errorId : undefined}
+                invalid={invalid}
                 label={form.amount}
+                onDraft={onDraft}
                 onValueChange={(next) => onAmount(next.amount)}
                 ref={autoFocus ? focusAmount : undefined}
                 value={{ amount, code: currency }}
             />
-            {invalid ? <Field.Error match>{form.amountRequired}</Field.Error> : null}
+            {invalid ? (
+                <Field.Error id={errorId} match role="alert">
+                    {form.amountRequired}
+                </Field.Error>
+            ) : null}
             {children}
         </Field>
     );
@@ -463,7 +481,7 @@ function CategoryField({
                     {picked?.icon}
                     <Select.Value placeholder={placeholder ?? form.categoryPlaceholder.value} />
                 </Select.Trigger>
-                <Select.Content className={POPUP}>
+                <SelectContent>
                     {options.map((option) => (
                         <Select.Item
                             className={option.parent ? SUB_OPTION : undefined}
@@ -474,7 +492,7 @@ function CategoryField({
                             {option.label}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
             {error === null ? null : <Field.Error match>{error}</Field.Error>}
         </Field>
@@ -1107,6 +1125,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const [note, setNote] = useState("");
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
+    const amountDraft = useAmountDraft();
     const amount = typed ?? 0;
     const move = useMove(accounts, currency, amount);
     const decimals = decimalsFor(currency);
@@ -1155,7 +1174,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     };
     const dim = (shown !== null && Object.values(shown).some(Boolean)) || typed === null;
     let label: ReactNode = youOwe ? pay.submitEmpty : pay.recordEmpty;
-    if (amount > 0) {
+    if (amount > 0 && !amountDraft.pending) {
         label = (youOwe ? pay.submit : pay.record)({ amount: money(amount, currency) });
     }
     return (
@@ -1167,6 +1186,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                         currency={currency}
                         invalid={shown?.amount ?? false}
                         onAmount={setTyped}
+                        onDraft={amountDraft.report}
                     >
                         <Chips>
                             {chips.map((chip) => (
@@ -1189,7 +1209,9 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                     <NoteField onText={setNote} text={note} />
                     <div className="rounded-app-lg border px-3">
                         <Fact label={youOwe ? pay.youOweNow : pay.owesYouNow}>{money(balance, currency)}</Fact>
-                        <Fact label={pay.afterThis}>{money(Math.abs(after), currency)}</Fact>
+                        {amountDraft.pending ? null : (
+                            <Fact label={pay.afterThis}>{money(Math.abs(after), currency)}</Fact>
+                        )}
                     </div>
                     <ProblemLine problem={problem} />
                 </DebtForm>

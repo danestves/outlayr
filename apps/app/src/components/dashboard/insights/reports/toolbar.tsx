@@ -19,7 +19,7 @@ import { Menu } from "panelui-web/menu";
 import type { ReactNode } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { MenuContent } from "@/components/ui/menu-content";
+import { MenuContent, MenuSubContent } from "@/components/ui/menu-content";
 import { shiftPeriodKey } from "@/lib/dashboard-series-period";
 
 import type { Definition, Dimension, Grouping, Measure, ReportRange, Span } from "./model";
@@ -165,7 +165,7 @@ function RangeMenu({ bounds, onChange, range, words }: RangeMenuProps) {
             <Menu.SubTrigger end={<span className="dash-figure text-app-caption">{words.fmt.month(span[side])}</span>}>
                 {label}
             </Menu.SubTrigger>
-            <Menu.SubContent className={`app-shell transition-none ${LIST} w-60`}>
+            <MenuSubContent className="w-60">
                 <Menu.RadioGroup
                     onValueChange={(next) => {
                         const from = side === "from" ? next : span.from;
@@ -180,7 +180,7 @@ function RangeMenu({ bounds, onChange, range, words }: RangeMenuProps) {
                         </Menu.RadioItem>
                     ))}
                 </Menu.RadioGroup>
-            </Menu.SubContent>
+            </MenuSubContent>
         </Menu.Sub>
     );
     return (

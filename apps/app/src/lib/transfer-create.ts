@@ -32,7 +32,7 @@ export interface NewTransferValues {
     toId: string | null;
 }
 
-export type NewTransferProblem = "accounts" | "amount" | "date" | "rateMissing" | "same-account";
+export type NewTransferProblem = "accounts" | "amount" | "date" | "fee" | "rateMissing" | "same-account";
 
 export const transferAccounts = (books: Pick<Books, "accounts">) => openAccounts(books).filter((row) => !isPerson(row));
 

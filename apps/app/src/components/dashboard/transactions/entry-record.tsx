@@ -33,7 +33,7 @@ import { useUploadPhoto } from "@/lib/photo-upload";
 import { attachedFile, removedFile, splitRows } from "@/lib/record-writes";
 
 import { useCategoryName } from "../home/format";
-import { Pick as CategoryPick, useCategoryOptions } from "./entry-form";
+import { Pick as CategoryPick, useCategoryNoun, useCategoryOptions } from "./entry-form";
 import { SavedReceipt } from "./receipt-card";
 import { TagPicker } from "./tag-picker";
 import { entryNotices } from "./use-delete";
@@ -171,6 +171,7 @@ function SplitDialog({
     const { money } = useDisplayFormat();
     const formId = useId();
     const options = useCategoryOptions(ledger, entry.income);
+    const categoryNoun = useCategoryNoun();
     const decimals = decimalsFor(entry.currency);
     const [parts, setParts] = useState<Allocation[]>(() =>
         saved.length > 1
@@ -223,6 +224,7 @@ function SplitDialog({
                                 <div className="min-w-0 flex-1">
                                     <CategoryPick
                                         invalid={part.categoryId === null}
+                                        noun={categoryNoun}
                                         onPick={(categoryId) =>
                                             setParts((current) => setPartCategory(current, index, categoryId))
                                         }

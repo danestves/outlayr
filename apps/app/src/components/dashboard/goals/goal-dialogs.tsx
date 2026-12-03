@@ -26,9 +26,11 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
 import { AlertDialogContent } from "@/components/ui/alert-dialog-content";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { parseAmount } from "@/lib/account-writes";
 import { wallInstant, wallText } from "@/lib/entry-writes";
 import { addDays } from "@/lib/ledger";
@@ -65,7 +67,6 @@ import type { GoalView } from "./model";
 import { GoalBar, GoalTile, PaceBadge, PERCENT, ReachedBadge, useGoalMoney } from "./parts";
 
 const FOOTER_PILL = "min-w-max! px-3.5";
-const POPUP = "app-shell ph-no-capture z-60";
 const DEFAULT_SPAN_DAYS = 365;
 const LABEL = "data-invalid:text-foreground has-[[aria-invalid=true]]:text-foreground";
 const LOCKED =
@@ -143,13 +144,13 @@ function AccountPick({
                     </span>
                 ) : null}
             </Select.Trigger>
-            <Select.Content className={POPUP}>
+            <SelectContent>
                 {rows.map((row) => (
                     <Select.Item icon={<AccountTile account={row.look} size="sm" />} key={row.id} value={row.id}>
                         {row.name}
                     </Select.Item>
                 ))}
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }
@@ -493,9 +494,11 @@ function GoalForm({
     const { dialog } = copy;
     const format = useGoalMoney();
     const formId = useId();
+    const amountErrorId = useId();
     const save = useSaveGoal({ onClose, onSwitch, view });
     const once = useSubmitOnce();
     const date = useDateFormat();
+    const amountDraft = useAmountDraft();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const [accountId, setAccountId] = useState(view?.account.id ?? rows[0]?.id ?? null);
     const [name, setName] = useState(view?.name ?? "");
@@ -563,8 +566,11 @@ function GoalForm({
                             <MoneyField
                                 className={shown.includes("amount") ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
+                                describedBy={shown.includes("amount") ? amountErrorId : undefined}
+                                invalid={shown.includes("amount")}
                                 label={dialog.amount}
                                 onBeforeInput={figuresOnly}
+                                onDraft={amountDraft.report}
                                 onValueChange={(next) => setAmountText(next.amount === null ? "" : String(next.amount))}
                                 ref={view ? undefined : focusAmount}
                                 value={{
@@ -573,7 +579,9 @@ function GoalForm({
                                 }}
                             />
                             {shown.includes("amount") ? (
-                                <Field.Error match>{copy.amountRequired({ zero })}</Field.Error>
+                                <Field.Error id={amountErrorId} match role="alert">
+                                    {copy.amountRequired({ zero })}
+                                </Field.Error>
                             ) : null}
                         </Field>
                         <GoalDateField
@@ -587,7 +595,7 @@ function GoalForm({
                             onInvalid={onDateInvalid}
                         />
                     </div>
-                    {account && target > 0 ? (
+                    {account && target > 0 && !amountDraft.pending ? (
                         <FormPreview
                             account={account}
                             datedWrong={problems.includes("date")}
@@ -748,6 +756,10 @@ function TransferPreview({ added, after, view }: { added: number; after: number;
     );
 }
 
+/** A pending amount publishes nothing, so the preview shows its empty state. */
+const showTransferPreview = (arriving: number, error: ReactNode, comparable: boolean, pending: boolean) =>
+    !pending && arriving > 0 && error === null && comparable;
+
 function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const { ledger, overview } = useDashboard();
     const committer = useLedgerCommitter();
@@ -755,8 +767,10 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const copy = useIntlayer("dashboard-goals");
     const format = useGoalMoney();
     const formId = useId();
+    const amountErrorId = useId();
     const once = useSubmitOnce();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
+    const amountDraft = useAmountDraft();
     const [values, setValues] = useState<NewTransferValues>(() =>
         newTransferValues(ledger, view.account.id, 0, nowMs())
     );
@@ -811,7 +825,8 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
             add.onlyHolds({ account: from.name, amount: format(from.balance, from.currency) })) ||
         null;
     const dim = amountError !== null || sent <= 0;
-    const showPreview = arriving > 0 && !amountError && view.comparable;
+    // A pending amount publishes nothing, so the preview and the button show their empty states.
+    const showPreview = showTransferPreview(arriving, amountError, view.comparable, amountDraft.pending);
     return (
         <FlowDialog label={add.submitEmpty}>
             <Dialog.Body>
@@ -843,13 +858,13 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                                     </span>
                                 ) : null}
                             </Select.Trigger>
-                            <Select.Content className={POPUP}>
+                            <SelectContent>
                                 {options.map((option) => (
                                     <Select.Item icon={option.icon} key={option.value} value={option.value}>
                                         {option.label}
                                     </Select.Item>
                                 ))}
-                            </Select.Content>
+                            </SelectContent>
                         </Select>
                         {problem === "accounts" ? <Field.Error match>{add.noSource}</Field.Error> : null}
                     </Field>
@@ -858,15 +873,22 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                             <MoneyField
                                 className={amountError ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[fromCurrency]}
+                                describedBy={amountError ? amountErrorId : undefined}
+                                invalid={Boolean(amountError)}
                                 label={add.amount}
                                 onBeforeInput={figuresOnly}
+                                onDraft={amountDraft.report}
                                 onValueChange={(next) =>
                                     change(withSent(ledger, values, next.amount === null ? "" : String(next.amount)))
                                 }
                                 ref={focusAmount}
                                 value={{ amount: values.sentText.trim() === "" ? null : sent, code: fromCurrency }}
                             />
-                            {amountError ? <Field.Error match>{amountError}</Field.Error> : null}
+                            {amountError ? (
+                                <Field.Error id={amountErrorId} match role="alert">
+                                    {amountError}
+                                </Field.Error>
+                            ) : null}
                         </Field>
                         <Field invalid={problem === "date" || problem === "rateMissing"}>
                             <Field.Label className={LABEL}>{add.date}</Field.Label>
@@ -906,7 +928,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                     {cancel}
                 </Button>
                 <Button className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
-                    {sent > 0 ? add.submit({ amount: format(sent, fromCurrency) }) : add.submitEmpty}
+                    {sent > 0 && !amountDraft.pending
+                        ? add.submit({ amount: format(sent, fromCurrency) })
+                        : add.submitEmpty}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>

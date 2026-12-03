@@ -106,6 +106,7 @@ export function WorthChart({
                 <Plot.YAxis className={Y_LABEL} format={axis} ticks={STEPS} />
                 <Plot.Cursor showLine={false} />
                 <Plot.Tooltip
+                    className="app-tip"
                     formatValue={(value) => money(value, shownIn)}
                     formatX={(datum) => date.day(String(datum.day))}
                 >

@@ -8,7 +8,6 @@ import { MARKET_RATE_TYPES } from "@outlayr/money/rates";
 import type { FeeSide } from "@outlayr/money/transfer-reconcile";
 import { useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
-import { Input } from "panelui-web/input";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -16,7 +15,9 @@ import { useIntlayer } from "react-intlayer";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { ExchangeField } from "@/components/ui/exchange-field";
+import { FeeInput } from "@/components/ui/fee-input";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { quoteRate } from "@/lib/exchange-quote";
@@ -62,8 +63,24 @@ export function TransferEditor({
     const [problem, setProblem] = useState<TransferProblem | null>(null);
     const dateInvalid = useRef(false);
     const timeInvalid = useRef(false);
+    const amountDraft = useAmountDraft();
+    const rateDraft = useAmountDraft();
+    const arrivedDraft = useAmountDraft();
+    const feeDraft = useAmountDraft();
     const saved = useRef(JSON.stringify(transferInputOf(ledger, base, base.start)));
     const save = (next: TransferValues) => {
+        if (amountDraft.held.current || arrivedDraft.held.current) {
+            setProblem("empty-leg");
+            return;
+        }
+        if (rateDraft.held.current) {
+            setProblem("rateMissing");
+            return;
+        }
+        if (feeDraft.held.current) {
+            setProblem("fee");
+            return;
+        }
         const current = committer.current();
         const live = current.books.transfers.find((row) => row.localId === doc.localId);
         if (!live || live.deletedAt !== null) {
@@ -182,6 +199,7 @@ export function TransferEditor({
                     invalid: problem === "empty-leg",
                     label: detail.sent.value,
                     onChange: (text) => change(withTypedSent(ledger, base, values, text)),
+                    onDraft: amountDraft.report,
                     text: values.sentText,
                 }}
                 error={problem === "empty-leg" ? form.amountRequired : null}
@@ -196,9 +214,13 @@ export function TransferEditor({
                         ? {
                               direction,
                               edited: custom,
-                              officialAmount: sent > 0 && officialPair !== null ? sent * officialPair : null,
+                              officialAmount:
+                                  !amountDraft.pending && sent > 0 && officialPair !== null
+                                      ? sent * officialPair
+                                      : null,
                               officialPair,
                               officialSource: "BCV",
+                              onDraft: rateDraft.report,
                               onPickSource: pickRate,
                               onRate: (next) => change(withTypedRate(ledger, base, values, next)),
                               onReset: () => pickRate("official"),
@@ -220,6 +242,7 @@ export function TransferEditor({
                     label: detail.received.value,
                     muted: !crossed,
                     onChange: (text) => change(withTypedArrived(ledger, base, values, text)),
+                    onDraft: arrivedDraft.report,
                     text: values.arrivedText,
                     value: values.arrivedText.trim() === "" ? null : arrived,
                 }}
@@ -250,23 +273,14 @@ export function TransferEditor({
                     return text === null ? null : (
                         <Slot key={side} label={detail.fee} quiet>
                             <div className="flex min-w-0 items-center justify-end gap-1">
-                                <Input
-                                    aria-label={detail.fee.value}
+                                <FeeInput
+                                    ariaLabel={detail.fee.value}
                                     className={`dash-figure ${QUIET_INPUT} w-24 px-1.5!`}
-                                    inputMode="decimal"
-                                    onChange={(event) =>
-                                        change({ feeTexts: { ...values.feeTexts, [side]: event.target.value } })
-                                    }
-                                    onBlur={() =>
-                                        text.trim() === ""
-                                            ? undefined
-                                            : change({
-                                                  feeTexts: {
-                                                      ...values.feeTexts,
-                                                      [side]: money(parseAmount(text, decimalsFor(feeIn)), feeIn),
-                                                  },
-                                              })
-                                    }
+                                    currency={feeIn}
+                                    invalid={problem === "fee"}
+                                    onChange={(next) => change({ feeTexts: { ...values.feeTexts, [side]: next } })}
+                                    onDraft={feeDraft.report}
+                                    onWarn={() => setProblem("fee")}
                                     placeholder={money(0, feeIn)}
                                     value={text}
                                 />
@@ -278,7 +292,13 @@ export function TransferEditor({
                                 <Button
                                     aria-label={form.removeFee.value}
                                     className="text-muted-foreground -me-2"
-                                    onClick={() => pick({ ...values, feeTexts: { ...values.feeTexts, [side]: null } })}
+                                    onClick={() => {
+                                        feeDraft.report(false);
+                                        pick({
+                                            ...values,
+                                            feeTexts: { ...values.feeTexts, [side]: null },
+                                        });
+                                    }}
                                     size="icon-sm"
                                     type="button"
                                     variant="ghost"

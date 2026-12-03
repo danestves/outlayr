@@ -10,8 +10,8 @@ import {
     editedEntry,
     entryProblem,
     entryRateTypes,
-    parseFee,
     previewUsd,
+    readFee,
     wallInstant,
     wallText,
 } from "./entry-writes";
@@ -314,14 +314,33 @@ describe("entryProblem", () => {
     });
 });
 
-describe("parseFee", () => {
+describe("readFee", () => {
     it("reads a percent as a rate and anything else as money in the currency", () => {
-        expect(parseFee("3%", "USD")).toStrictEqual({ amount: null, rate: 0.03 });
-        expect(parseFee("2,5 %", "USD")).toStrictEqual({ amount: null, rate: 0.025 });
-        expect(parseFee("0.125%", "USD")).toStrictEqual({ amount: null, rate: 0.00125 });
-        expect(parseFee("$3.72", "USD")).toStrictEqual({ amount: 3.72, rate: null });
-        expect(parseFee("", "USD")).toBeNull();
-        expect(parseFee("0%", "USD")).toBeNull();
+        expect(readFee("3%", "USD", "en-US")).toStrictEqual({
+            fee: { amount: null, rate: 0.03 },
+            publish: true,
+        });
+        expect(readFee("2,5 %", "USD", "es-ES")).toStrictEqual({
+            fee: { amount: null, rate: 0.025 },
+            publish: true,
+        });
+        expect(readFee("0.125%", "USD", "en-US")).toStrictEqual({
+            fee: { amount: null, rate: 0.00125 },
+            publish: true,
+        });
+        expect(readFee("$3.72", "USD", "en-US")).toStrictEqual({
+            fee: { amount: 3.72, rate: null },
+            publish: true,
+        });
+        expect(readFee("", "USD", "en-US")).toStrictEqual({ fee: null, publish: true });
+        expect(readFee("0%", "USD", "en-US")).toStrictEqual({ fee: null, publish: true });
+    });
+
+    it("holds an open group and refuses one that can never close", () => {
+        expect(readFee("12,3", "USD", "en-US")).toStrictEqual({ fee: null, publish: false });
+        expect(readFee("12.", "USD", "en-US")).toStrictEqual({ fee: null, publish: false });
+        expect(readFee("1,23,456", "USD", "en-US")).toBeNull();
+        expect(readFee("12,3", "USD", "es-ES")).toStrictEqual({ fee: { amount: 12.3, rate: null }, publish: true });
     });
 });
 

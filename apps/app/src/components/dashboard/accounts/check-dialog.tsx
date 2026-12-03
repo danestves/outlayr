@@ -8,6 +8,7 @@ import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { IconButton } from "@/components/ui/icon-button";
 import { checkedAccount } from "@/lib/account-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
@@ -29,11 +30,17 @@ export function CheckDialog({ account, onClose }: { account: Account; onClose: (
     const [different, setDifferent] = useState(false);
     const [negative, setNegative] = useState(has < 0);
     const [amount, setAmount] = useState<number | null>(Math.abs(has));
+    const [tried, setTried] = useState(false);
+    const amountDraft = useAmountDraft();
     const decimals = decimalsFor(currency);
     const shows = (negative ? -1 : 1) * (amount ?? 0);
     const change = different ? roundMoney(shows - has, decimals) : 0;
 
     const save = () => {
+        if (amountDraft.held.current) {
+            setTried(true);
+            return;
+        }
         // oxlint-disable-next-line react/purity -- runs on a click, not during render.
         const at = Date.now();
         const adjustment =
@@ -87,9 +94,12 @@ export function CheckDialog({ account, onClose }: { account: Account; onClose: (
                     amount={amount}
                     autoFocus
                     currency={currency}
+                    error={tried && amountDraft.pending ? flows.amountRequired : undefined}
+                    invalid={tried && amountDraft.pending}
                     label={flows.checkShows({ name })}
                     negative={negative}
                     onAmount={setAmount}
+                    onDraft={amountDraft.report}
                     onNegative={setNegative}
                 />
                 <div>

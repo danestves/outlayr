@@ -769,6 +769,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                                     <InlineCell
                                         addon={draft.currency === ledger.currency ? null : draft.currency}
                                         align="end"
+                                        code={draft.currency}
                                         editing={isEditing("amount", row.id)}
                                         initial={draft.text}
                                         label={words.inline.editAmount({ name: list.names.merchant(row) }).value}

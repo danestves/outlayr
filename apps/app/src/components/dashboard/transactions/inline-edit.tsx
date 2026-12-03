@@ -7,10 +7,11 @@ import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
-import { parseAmount } from "@/lib/account-writes";
 import { editableDoc, entryEdit, toAmount } from "@/lib/bulk-writes";
 import type { EditRefusal } from "@/lib/bulk-writes";
+import { readCurrencyAmount } from "@/lib/currency-amount";
 import type { Ledger, LedgerRow } from "@/lib/dashboard-series-ledger";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { recordBooks } from "@/lib/ledger-db";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,7 @@ export function amountDraft(ledger: Ledger, row: LedgerRow) {
 export function useInlineWrites() {
     const committer = useLedgerCommitter(entryNotices);
     const db = useLedgerDb();
+    const locale = useNumberLocale();
     const { form } = useIntlayer("dashboard-transactions");
     const { inline } = useIntlayer("dashboard-ledger");
     const refusalText = (refusal: EditRefusal) => {
@@ -64,14 +66,21 @@ export function useInlineWrites() {
     const amount = (row: LedgerRow, text: string): string | null => {
         const current = committer.current();
         const draft = amountDraft(current, row);
-        if (draft !== null && parseAmount(text, decimalsFor(draft.currency)) === draft.amount) {
+        if (draft === null) {
+            return form.saveFailed.value;
+        }
+        const read = readCurrencyAmount(text, draft.currency, locale);
+        if (read === null || !read.publish || read.amount === null) {
+            return form.amountRequired.value;
+        }
+        if (read.amount === draft.amount) {
             return null;
         }
         const edit = entryEdit(
             current,
             recordBooks(db),
             row.id,
-            toAmount(text),
+            toAmount(String(read.amount)),
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value
         );
         if ("refusal" in edit) {
@@ -88,6 +97,7 @@ export type InlineWrites = ReturnType<typeof useInlineWrites>;
 interface EditorProps {
     addon: string | null;
     align: "end" | "start";
+    code: string;
     initial: string;
     label: string;
     numeric: boolean;
@@ -96,13 +106,21 @@ interface EditorProps {
     placeholder?: string;
 }
 
-function CellEditor({ addon, align, initial, label, numeric, onCancel, onCommit, placeholder }: EditorProps) {
+function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onCommit, placeholder }: EditorProps) {
+    const locale = useNumberLocale();
+    const { form } = useIntlayer("dashboard-transactions");
     const [text, setText] = useState(initial);
+    const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     // Enter and Escape unmount the field, and a blur on the way out must not write a second time.
     const settled = useRef(false);
     const commit = () => {
         if (settled.current) {
+            return;
+        }
+        // A draft still missing its last group keeps the field open instead of saving a partial figure.
+        if (pending) {
+            setError(form.amountRequired.value);
             return;
         }
         if (text === initial) {
@@ -121,7 +139,15 @@ function CellEditor({ addon, align, initial, label, numeric, onCancel, onCommit,
             inputMode={numeric ? "decimal" : "text"}
             onBlur={commit}
             onChange={(event) => {
-                setText(event.target.value);
+                const next = event.target.value;
+                const read = readCurrencyAmount(next, code, locale);
+                if (read === null) {
+                    // The state did not change, so React would not repaint the refused key away.
+                    event.target.value = text;
+                    return;
+                }
+                setText(next);
+                setPending(!read.publish);
                 setError(null);
             }}
             onKeyDown={(event) => {

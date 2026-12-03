@@ -1,63 +1,100 @@
-import { decimalMarkOf, parseAmount as parseFigure } from "panelui-web/exchange";
+import { decimalMarkOf } from "panelui-web/exchange";
 
-const SEPARATORS = /[.,]/g;
 const SPACES = /[\s']/g;
-const FIGURE = /^[\d.,]*$/;
-const GROUP = /^\d{3}$/;
-const OPEN_GROUP = /^\d{0,3}$/;
-const LEAD_GROUP = /^\d{1,3}$/;
+const DIGITS = /^\d*$/;
+const FIRST_GROUP = /^\d{1,3}$/;
+const FULL_GROUP = /^\d{3}$/;
+const OPEN_GROUP = /^\d{0,2}$/;
 
-function groupsFit(text: string, open: boolean) {
-    const [first = "", ...rest] = text.split(SEPARATORS);
-    if (rest.length === 0) {
-        return true;
-    }
-    if (new Set(text.match(SEPARATORS)).size > 1 || !LEAD_GROUP.test(first)) {
-        return false;
-    }
-    return rest.every((group, index) => (open && index === rest.length - 1 ? OPEN_GROUP : GROUP).test(group));
+export interface TypedAmountRead {
+    /** The figure to publish, null while the draft is empty or still incomplete. */
+    amount: number | null;
+    /** False for an incomplete draft: the form keeps the last amount it published. */
+    publish: boolean;
 }
 
-// The keystroke gate of panelui-web's Exchange field, which does not export it. The shared field must
-// read typed and pasted figures exactly as the transfer field it replaced did.
-function splitFigure(text: string, decimal: string, decimals: number) {
-    const cleaned = text.replaceAll(SPACES, "");
-    if (!FIGURE.test(cleaned)) {
-        return null;
-    }
-    const marks = cleaned.match(SEPARATORS) ?? [];
-    const last = Math.max(cleaned.lastIndexOf("."), cleaned.lastIndexOf(","));
-    if (last < 0) {
-        return { fraction: "", point: false };
-    }
-    const tail = cleaned.slice(last + 1);
-    const point =
-        new Set(marks).size > 1 ||
-        (cleaned[last] === decimal
-            ? marks.length === 1
-            : marks.length === 1 && tail.length <= decimals && tail.length !== 3);
-    return groupsFit(point ? cleaned.slice(0, last) : cleaned, !point) ? { fraction: point ? tail : "", point } : null;
-}
+type GroupRead = { digits: string } | { draft: true } | null;
 
 /**
- * What a figure typed or pasted into an amount input holds: null when the keystroke must be held back,
- * an `amount` of null while the figure is empty or still typing a thousands group. `previous` is what the
- * input showed before: one keystroke can never add a second decimal mark and turn the first into grouping.
+ * Reads a whole part whose grouping mark is fixed. The first group holds one to three digits and every
+ * later group exactly three. An unfinished last group is a draft; a group that can never close is refused.
  */
-export function readTyped(
-    text: string,
-    decimals: number,
-    locale: string,
-    previous = ""
-): { amount: number | null } | null {
+const readGroups = (whole: string, mark: string): GroupRead => {
+    if (!whole.includes(mark)) {
+        return DIGITS.test(whole) ? { digits: whole } : null;
+    }
+    const [first = "", ...rest] = whole.split(mark);
+    if (!FIRST_GROUP.test(first)) {
+        return null;
+    }
+    let digits = first;
+    for (const [index, group] of rest.entries()) {
+        if (FULL_GROUP.test(group)) {
+            digits += group;
+            continue;
+        }
+        if (index === rest.length - 1 && OPEN_GROUP.test(group)) {
+            return { draft: true };
+        }
+        return null;
+    }
+    return { digits };
+};
+
+const readWhole = (whole: string, mark: string): GroupRead => (whole === "" ? { digits: "" } : readGroups(whole, mark));
+
+/**
+ * A figure typed or pasted into an amount input: null holds the key back. The locale's decimal mark is always
+ * the decimal and the other mark always grouping, so an open group publishes nothing. A zero-decimal currency
+ * takes the decimal mark only as a trailing draft.
+ */
+export function readTyped(text: string, decimals: number, locale: string): TypedAmountRead | null {
+    const cleaned = text.replaceAll(SPACES, "");
+    if (cleaned === "") {
+        return { amount: null, publish: true };
+    }
+    if (cleaned === "-") {
+        return { amount: null, publish: false };
+    }
+    if (!/^[\d.,]+$/.test(cleaned)) {
+        return null;
+    }
+
     const decimal = decimalMarkOf(locale);
-    const split = splitFigure(text, decimal, decimals);
-    if (split === null || split.fraction.length > decimals || (decimals === 0 && split.point)) {
+    const grouping = decimal === "." ? "," : ".";
+    const point = cleaned.indexOf(decimal);
+
+    if (point !== -1) {
+        if (cleaned.lastIndexOf(decimal) !== point) {
+            return null;
+        }
+        const whole = readWhole(cleaned.slice(0, point), grouping);
+        if (whole === null || "draft" in whole) {
+            return null;
+        }
+        const fraction = cleaned.slice(point + 1);
+        if (fraction.length > decimals) {
+            return null;
+        }
+        if (fraction === "") {
+            return { amount: null, publish: false };
+        }
+        const amount = Number(`${whole.digits || "0"}.${fraction}`);
+        return Number.isFinite(amount) ? { amount, publish: true } : null;
+    }
+
+    if (!cleaned.includes(grouping)) {
+        const amount = Number(cleaned);
+        return Number.isFinite(amount) ? { amount, publish: true } : null;
+    }
+
+    const whole = readGroups(cleaned, grouping);
+    if (whole === null) {
         return null;
     }
-    const keystroke = text.length === previous.length + 1;
-    if (keystroke && text.split(decimal).length > 2) {
-        return null;
+    if ("draft" in whole) {
+        return { amount: null, publish: false };
     }
-    return { amount: parseFigure(text, decimal, decimals) };
+    const amount = Number(whole.digits);
+    return Number.isFinite(amount) ? { amount, publish: true } : null;
 }

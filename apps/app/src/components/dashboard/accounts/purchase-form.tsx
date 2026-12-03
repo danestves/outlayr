@@ -19,6 +19,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { createdAccount } from "@/lib/account-writes";
 import { openAccounts, startOfDay } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -37,7 +38,6 @@ import { logoIdentity } from "./identity-picker";
 
 const COUNTS = Array.from({ length: MAX_INSTALLMENT_COUNT }, (_, index) => String(index + 1));
 const OTHER_APP = "other";
-const CONTENT = "app-shell z-60";
 const CHEVRON = <Glyph icon={ArrowDown01Icon} size={16} />;
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -75,13 +75,13 @@ function ChoiceField<Value extends string>({
                 <Select.Trigger icon={CHEVRON}>
                     <Select.Value className={figure ? "font-mono tabular-nums" : undefined} />
                 </Select.Trigger>
-                <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                <SelectContent>
                     {options.map((option) => (
                         <Select.Item key={option.value} value={option.value}>
                             {option.label}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -109,7 +109,7 @@ function NoCardsSelect({ onAdd, onOther }: { onAdd: (app: InstallmentApp) => voi
             <Select.Trigger icon={CHEVRON}>
                 <Select.Value placeholder={purchase.pick.value} />
             </Select.Trigger>
-            <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+            <SelectContent>
                 {apps.length > 0 ? (
                     <Select.Group>
                         <Select.GroupLabel>{purchase.appsIn({ region: regionName ?? "" })}</Select.GroupLabel>
@@ -125,7 +125,7 @@ function NoCardsSelect({ onAdd, onOther }: { onAdd: (app: InstallmentApp) => voi
                 ) : null}
                 {apps.length > 0 ? <Select.Separator /> : null}
                 <Select.Item value={OTHER_APP}>{purchase.other}</Select.Item>
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }
@@ -153,13 +153,13 @@ function CategoryField({ onPick, value }: { onPick: (id: string | null) => void;
                     {chosen ? <CategoryDot color={chosen.color} /> : null}
                     <Select.Value placeholder={purchase.pick.value} />
                 </Select.Trigger>
-                <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                <SelectContent>
                     {categories.map((row) => (
                         <Select.Item icon={<CategoryDot color={row.color} />} key={row.localId} value={row.localId}>
                             {row.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -197,13 +197,13 @@ function AccountField({
                         {chosen ? <AccountTile account={accountLook(chosen)} size="sm" /> : null}
                         <Select.Value placeholder={purchase.pick.value} />
                     </Select.Trigger>
-                    <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                    <SelectContent>
                         {cards.map((row) => (
                             <Select.Item key={row.localId} value={row.localId}>
                                 {row.name}
                             </Select.Item>
                         ))}
-                    </Select.Content>
+                    </SelectContent>
                 </Select>
             )}
             {error ? <Field.Error match>{purchase.accountRequired}</Field.Error> : null}
@@ -393,6 +393,7 @@ export function PurchaseForm({
     const committer = useLedgerCommitter();
     const { reopen } = useAccountFlows();
     const id = useId();
+    const priceId = useId();
     const cards = openAccounts(ledger.books).filter((row) => row.kind === "liability");
     const [start] = useState(
         () => draft ?? startFields(seed, seed?.accountId ?? accountId ?? cards[0]?.localId ?? null)
@@ -558,11 +559,17 @@ export function PurchaseForm({
                         <MoneyField
                             className={attempted && price <= 0 ? "border-destructive max-w-none" : "max-w-none"}
                             codes={[currency]}
+                            describedBy={attempted && price <= 0 ? priceId : undefined}
+                            invalid={attempted && price <= 0}
                             label={purchase.total}
                             onValueChange={(next) => setTotalAmount(next.amount)}
                             value={{ amount: totalAmount, code: currency }}
                         />
-                        {attempted && price <= 0 ? <Field.Error match>{purchase.totalRequired}</Field.Error> : null}
+                        {attempted && price <= 0 ? (
+                            <Field.Error id={priceId} match role="alert">
+                                {purchase.totalRequired}
+                            </Field.Error>
+                        ) : null}
                     </Field>
                     <div className="grid grid-cols-2 gap-3">
                         <MoneyField

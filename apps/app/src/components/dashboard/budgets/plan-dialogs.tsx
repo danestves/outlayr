@@ -25,12 +25,14 @@ import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
-import { FOOTER_PILL, LABEL, POPUP } from "@/components/dashboard/debts/fields";
+import { FOOTER_PILL, LABEL } from "@/components/dashboard/debts/fields";
 import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { plannedMonths } from "@/lib/budget-writes";
 import { ledgerBooks } from "@/lib/ledger-db";
 
@@ -223,13 +225,13 @@ function PlanCategoryPick({ choices, onPick }: { choices: readonly Choice[]; onP
                 <Select.Trigger aria-label={dialog.category.value}>
                     <Select.Value placeholder={dialog.choose.value} />
                 </Select.Trigger>
-                <Select.Content className={POPUP}>
+                <SelectContent>
                     {choices.map((choice) => (
                         <Select.Item icon={<Dot color={choice.color} />} key={choice.id} value={choice.id}>
                             {choice.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -278,6 +280,9 @@ function PlanEditor({
     );
     const [typed, setTyped] = useState<number | null>(() => (selected === null ? null : (values.get(selected) ?? 0)));
     const [same, setSame] = useState(false);
+    const [amountTried, setAmountTried] = useState(false);
+    const amountDraft = useAmountDraft();
+    const amountId = useId();
     const [axisTop] = useState(() =>
         Math.max(
             10,
@@ -326,6 +331,10 @@ function PlanEditor({
         });
     };
     const save = () => {
+        if (amountDraft.held.current) {
+            setAmountTried(true);
+            return;
+        }
         onClose();
         if (changed.size === 0) {
             return;
@@ -366,16 +375,31 @@ function PlanEditor({
                     />
                     {selected === null ? null : (
                         <div className="mt-4 grid grid-cols-2 gap-3">
-                            <MoneyField
-                                className="max-w-none"
-                                codes={[ledger.currency]}
-                                label={months.month(selected)}
-                                onValueChange={(next) => {
-                                    setTyped(next.amount);
-                                    write(selected, next.amount ?? 0);
-                                }}
-                                value={{ amount: typed, code: ledger.currency }}
-                            />
+                            <Field invalid={amountTried && amountDraft.pending}>
+                                <MoneyField
+                                    key={selected}
+                                    className={
+                                        amountTried && amountDraft.pending
+                                            ? "border-destructive max-w-none"
+                                            : "max-w-none"
+                                    }
+                                    codes={[ledger.currency]}
+                                    describedBy={amountTried && amountDraft.pending ? amountId : undefined}
+                                    invalid={amountTried && amountDraft.pending}
+                                    label={months.month(selected)}
+                                    onDraft={amountDraft.report}
+                                    onValueChange={(next) => {
+                                        setTyped(next.amount);
+                                        write(selected, next.amount ?? 0);
+                                    }}
+                                    value={{ amount: typed, code: ledger.currency }}
+                                />
+                                {amountTried && amountDraft.pending ? (
+                                    <Field.Error id={amountId} match role="alert">
+                                        {dialog.amountRequired}
+                                    </Field.Error>
+                                ) : null}
+                            </Field>
                             <Field>
                                 <Field.Label>{dialog.fill}</Field.Label>
                                 <Button disabled={!canCopy} onClick={copyForward} type="button" variant="outline">
@@ -489,6 +513,9 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
         return { amount: Math.max(floor, Math.floor((was - deficit) / step) * step), through };
     });
     const [typed, setTyped] = useState<number | null>(opening.amount);
+    const amountDraft = useAmountDraft();
+    const amountId = useId();
+    const [amountTried, setAmountTried] = useState(false);
     const amount = typed ?? 0;
     const { through } = opening;
     const effect = useMemo(
@@ -500,6 +527,10 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
     const month = months.month(through);
     const name = planName(meta);
     const save = () => {
+        if (amountDraft.held.current) {
+            setAmountTried(true);
+            return;
+        }
         if (!ready) {
             return;
         }
@@ -525,14 +556,26 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
                         save();
                     }}
                 >
-                    <MoneyField
-                        className="max-w-none"
-                        codes={[ledger.currency]}
-                        label={dialog.trimTo}
-                        onValueChange={(next) => setTyped(next.amount)}
-                        ref={focusAmount}
-                        value={{ amount: typed, code: ledger.currency }}
-                    />
+                    <Field invalid={amountTried && amountDraft.pending}>
+                        <MoneyField
+                            className={
+                                amountTried && amountDraft.pending ? "border-destructive max-w-none" : "max-w-none"
+                            }
+                            codes={[ledger.currency]}
+                            describedBy={amountTried && amountDraft.pending ? amountId : undefined}
+                            invalid={amountTried && amountDraft.pending}
+                            label={dialog.trimTo}
+                            onDraft={amountDraft.report}
+                            onValueChange={(next) => setTyped(next.amount)}
+                            ref={focusAmount}
+                            value={{ amount: typed, code: ledger.currency }}
+                        />
+                        {amountTried && amountDraft.pending ? (
+                            <Field.Error id={amountId} match role="alert">
+                                {dialog.amountRequired}
+                            </Field.Error>
+                        ) : null}
+                    </Field>
                 </form>
                 <div className="rounded-app-lg mb-3.5 grid grid-cols-2 overflow-hidden border">
                     <div className="px-3.5 py-3">
@@ -575,7 +618,7 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
                     form={formId}
                     type="submit"
                 >
-                    {dialog.trimConfirm({ amount: money(amount), month })}
+                    {amountDraft.pending ? dialog.trim : dialog.trimConfirm({ amount: money(amount), month })}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>

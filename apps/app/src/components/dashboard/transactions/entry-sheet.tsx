@@ -43,7 +43,8 @@ import { TransferEditor } from "./transfer-editor";
 import { useWeekday } from "./use-day-title";
 
 const ISO_CURRENCY = /^[A-Z]{3}$/u;
-const HUSHED_TARGETS = "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], .dash-po";
+const HUSHED_TARGETS =
+    "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], [data-slot=popover]";
 
 function Line({ children, label, onPress }: { children: ReactNode; label: ReactNode; onPress?: () => void }) {
     return (
@@ -198,7 +199,7 @@ function MoreMenu({ id, onDelete, onEditMerchant, onLogAgain }: MoreMenuProps) {
             <Menu.Trigger aria-label={detail.more.value} render={<Button size="icon-sm" variant="ghost" />}>
                 <HugeiconsIcon icon={MoreVerticalIcon} size={18} />
             </Menu.Trigger>
-            <MenuContent className="z-60" sideOffset={6}>
+            <MenuContent sideOffset={6}>
                 <Menu.Item onClick={copyLink}>
                     <HugeiconsIcon icon={Link01Icon} size={15} />
                     {detail.copyLink}

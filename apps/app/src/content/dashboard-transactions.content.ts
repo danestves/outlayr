@@ -874,6 +874,19 @@ const dashboardTransactions = {
                 ja: "カテゴリ",
                 ko: "카테고리",
             }),
+            categoryNoun: t({
+                en: "category",
+                de: "Kategorie",
+                es: "categoría",
+                "es-ES": "categoría",
+                fr: "catégorie",
+                pt: "categoria",
+                "pt-PT": "categoria",
+                it: "categoria",
+                nl: "categorie",
+                ja: "カテゴリ",
+                ko: "카테고리",
+            }),
             categoryRequired: t({
                 en: "Pick a category first",
                 de: "Wähle zuerst eine Kategorie",
@@ -970,7 +983,7 @@ const dashboardTransactions = {
             feePlaceholder: t({
                 en: "3.72 or 3%",
                 de: "3,72 oder 3 %",
-                es: "3,72 o 3%",
+                es: "3.72 o 3%",
                 fr: "3,72 ou 3 %",
                 pt: "3,72 ou 3%",
                 it: "3,72 o 3%",

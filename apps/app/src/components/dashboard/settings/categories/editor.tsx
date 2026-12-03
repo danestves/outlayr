@@ -18,6 +18,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { CATEGORY_ICONS } from "@/components/ledger/category-icons";
 import { LookTile } from "@/components/ledger/tiles";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { SelectContent } from "@/components/ui/select-content";
 import { liveCategories } from "@/lib/category-writes";
 
 import { Choice, Swatches } from "../parts";
@@ -315,14 +316,14 @@ function ParentField({
                 <Select.Trigger className="w-full">
                     <Select.Value />
                 </Select.Trigger>
-                <Select.Content className="app-shell z-60">
+                <SelectContent>
                     <Select.Item value={NO_PARENT}>{copy.none}</Select.Item>
                     {parents.map((row) => (
                         <Select.Item key={row.localId} value={row.localId}>
                             {row.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );

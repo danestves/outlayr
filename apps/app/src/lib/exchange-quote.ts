@@ -44,4 +44,6 @@ export const figureText = (amount: number, currency: string, locale: string) =>
     new Intl.NumberFormat(locale, {
         maximumFractionDigits: decimalsFor(currency),
         minimumFractionDigits: decimalsFor(currency),
+        // Spanish leaves four-digit numbers ungrouped by default; every locale reads the same here.
+        useGrouping: "always",
     }).format(amount);

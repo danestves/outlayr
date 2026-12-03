@@ -8,15 +8,25 @@ import { roundMoney } from "@outlayr/money/round";
 import * as Effect from "effect/Effect";
 
 import { nextRow, parseAmount, ratesLookup } from "./account-writes";
+import { readCurrencyAmount } from "./currency-amount";
 import { openAccounts } from "./dashboard-series-ledger";
 import type { Ledger } from "./dashboard-series-ledger";
 import { entryPush } from "./delete-writes";
+import { carriesLabel, labelledFigure } from "./labelled-amount";
 import { money } from "./ledger";
 import type { CommitRow } from "./ledger-committer";
+import { readTyped } from "./typed-amount";
 
 export type Doc = Ledger["books"]["transactions"][number];
 
 export type FeeDraft = { amount: number; rate: null } | { amount: null; rate: number };
+
+/** What one keystroke in the fee field means: the fee to save, and whether the text is still a draft. */
+export interface FeeRead {
+    fee: FeeDraft | null;
+    /** False for an incomplete draft: the field keeps the text and refuses Save. */
+    publish: boolean;
+}
 
 export interface EntryDraft {
     accountId: string | null;
@@ -52,15 +62,31 @@ export function entryRateTypes(currency: string): EntryRateType[] {
     return currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];
 }
 
-/** "3%" is a rate and "3.72" is an amount, in `currency`. Blank or zero is no fee. */
-export function parseFee(text: string, currency: string): FeeDraft | null {
+/** "3%" is a rate and "3.72" is an amount, in `currency`, read with the locale's typed-amount rule. */
+export function readFee(text: string, currency: string, locale: string): FeeRead | null {
     const trimmed = text.trim();
-    if (trimmed.endsWith("%")) {
-        const percent = parseAmount(trimmed, RATE_DECIMALS, false);
-        return percent > 0 ? { amount: null, rate: roundMoney(percent / PERCENT, RATE_DECIMALS) } : null;
+    if (trimmed === "") {
+        return { fee: null, publish: true };
     }
-    const amount = parseAmount(trimmed, decimalsFor(currency));
-    return amount > 0 ? { amount, rate: null } : null;
+    const percent = trimmed.endsWith("%");
+    const typed = percent ? trimmed.slice(0, -1).trim() : trimmed;
+    const figure = carriesLabel(typed) ? labelledFigure(typed) : typed;
+    if (figure === null) {
+        return null;
+    }
+    const read = percent ? readTyped(figure, RATE_DECIMALS, locale) : readCurrencyAmount(figure, currency, locale);
+    if (read === null) {
+        return null;
+    }
+    if (!read.publish) {
+        return { fee: null, publish: false };
+    }
+    if (read.amount === null || !(read.amount > 0)) {
+        return { fee: null, publish: true };
+    }
+    return percent
+        ? { fee: { amount: null, rate: roundMoney(read.amount / PERCENT, RATE_DECIMALS) }, publish: true }
+        : { fee: { amount: read.amount, rate: null }, publish: true };
 }
 
 /** The wall clock of an instant in the ledger's zone, as a `datetime-local` value. */
@@ -189,7 +215,13 @@ const rateOf = (ledger: Ledger, values: EntryValues, base: EntryBase | null): En
         : { custom: null, type: values.rateType };
 };
 
-export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | null, feeNote: string): EntryDraft {
+export function draftOf(
+    ledger: Ledger,
+    values: EntryValues,
+    base: EntryBase | null,
+    feeNote: string,
+    locale = "en-US"
+): EntryDraft {
     const { doc, fee, start } = base ?? {};
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const typedAmount = parseAmount(values.amountText, decimalsFor(values.currency));
@@ -213,7 +245,7 @@ export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | n
         fee:
             values.feeText === start?.feeText && savedFee
                 ? savedFee
-                : parseFee(values.feeText, account?.currency ?? values.currency),
+                : (readFee(values.feeText, account?.currency ?? values.currency, locale)?.fee ?? null),
         feeNote,
         income: values.income,
         note: values.note,
@@ -225,7 +257,7 @@ export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | n
 }
 
 /** `split` comes from `splitProblem`, which reads the synced split rows this ledger does not carry. */
-export type EntryProblem = "amount" | "category" | "date" | "rate" | "rateMissing" | "split" | "time";
+export type EntryProblem = "amount" | "category" | "date" | "fee" | "rate" | "rateMissing" | "split" | "time";
 
 /** Why this draft cannot be saved. An entry that never had a category may stay without one. */
 export function entryProblem(ledger: Ledger, draft: EntryDraft, doc: Doc | null, at: number): EntryProblem | null {
@@ -330,8 +362,13 @@ function frozenOf(ledger: Ledger, id: string, draft: EntryDraft, doc: Doc | null
 }
 
 /** The USD this draft freezes at: what the editor saves, from the live row rather than the one the form opened on. */
-export function previewUsd(ledger: Ledger, values: EntryValues, base: EntryBase | null): number | null {
-    const draft = draftOf(ledger, values, base, "");
+export function previewUsd(
+    ledger: Ledger,
+    values: EntryValues,
+    base: EntryBase | null,
+    locale = "en-US"
+): number | null {
+    const draft = draftOf(ledger, values, base, "", locale);
     if (Number.isNaN(draft.date)) {
         return null;
     }
