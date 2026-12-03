@@ -16,7 +16,6 @@ import { useOnUnmount } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
 import { proTermAtom, UNKNOWN_PRO_TERM } from "@/lib/pro-status";
-import type { PurchaseOutcome } from "@/lib/revenuecat-service";
 import { SILENT } from "@/state/atom-command";
 import { buyPlanCommand, confirmEntitlementCommand, restorePlanCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -111,7 +110,9 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<SoldTier | null>(null);
     const tier = pickTier(tierPick, buyable, trigger);
-    const choices = tier === null || plans === null ? [] : plans[tier];
+    const choices = (tier === null || plans === null ? [] : plans[tier]).map((choice) =>
+        mode === "buy" ? choice : { ...choice, trial: null }
+    );
     const [periodPick, setPeriodPick] = useState<Period | null>(null);
     // A switch keeps the billing period the subscriber chose; a new buyer starts on yearly.
     const period = pickPeriod(periodPick, choices, mode === "upgrade" ? (term.plan?.period ?? "annual") : "annual");
@@ -119,14 +120,6 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const [failure, setFailure] = useState<TranslationKey | null>(null);
     const sale = useRef(purchaseProperties(null, trigger));
     const heldAtRestore = useRef(false);
-
-    const trackPurchaseFinished = (outcome: typeof PurchaseOutcome.Type | "failed") => {
-        posthog?.capture("purchase_finished", {
-            ...sale.current,
-            outcome,
-            trial: sale.current.trial_days !== null && outcome === "pro",
-        });
-    };
 
     const retry = () => {
         setAttempt((count) => count + 1);
@@ -167,12 +160,12 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         buyPlanCommand,
         {
             onFailure: () => {
-                trackPurchaseFinished("failed");
+                posthog?.capture("purchase_finished", { ...sale.current, outcome: "failed" });
                 setFailure("pro.failedBody");
             },
             onSettled: () => setBusy(null),
             onSuccess: ({ mirrored, outcome }) => {
-                trackPurchaseFinished(outcome);
+                posthog?.capture("purchase_finished", { ...sale.current, outcome });
                 const next = purchaseNext(outcome, mirrored);
                 if (next.failure !== null) {
                     setFailure(next.failure);
@@ -224,7 +217,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
             accountId,
             billingId,
             offer: plan.offer,
-            option: mode === "buy" ? (plan.trial?.option ?? null) : null,
+            option: plan.trial?.option ?? null,
             replaces,
         });
     };

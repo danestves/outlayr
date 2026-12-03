@@ -7,7 +7,7 @@ import { heldPlan, readPlans } from "./pro-plans";
 import type { TrialContext } from "./pro-plans";
 
 const APP = "com.tryoutlayr.app";
-const CONTROL: TrialContext = { annualTrialDays: null, iosEligible: new Set(), playOfferTag: null };
+const CONTROL: TrialContext = { annualTrialDays: null, iosIneligible: new Set(), playOfferTag: null, store: "ios" };
 
 interface Extra {
     readonly introPrice?: number | null;
@@ -46,14 +46,16 @@ const playOption = (tag: string | null, free = true, base = false): Subscription
 
 const android = (tag: string, days: number): TrialContext => ({
     annualTrialDays: days,
-    iosEligible: new Set(),
+    iosIneligible: new Set(),
     playOfferTag: tag,
+    store: "android",
 });
 
-const apple = (productId: string, days: number): TrialContext => ({
+const apple = (days: number): TrialContext => ({
     annualTrialDays: days,
-    iosEligible: new Set([productId]),
+    iosIneligible: new Set(),
     playOfferTag: `trial-${days}d`,
+    store: "ios",
 });
 
 describe("readPlans", () => {
@@ -170,14 +172,16 @@ describe("plan trials", () => {
         expect(plans.pro[0]?.trial).toBeNull();
     });
 
-    it("needs a free intro price and store eligibility for an iOS trial", () => {
+    it("shows the iOS trial unless the intro price is paid or the store ruled the buyer out", () => {
         const productId = OFFERS.pro_annual.storeProduct;
         const free = ios("pro_annual", 29.99, "ANNUAL", { introPrice: 0 });
+        const unreported = ios("pro_annual", 29.99, "ANNUAL");
         const paidIntro = ios("pro_annual", 29.99, "ANNUAL", { introPrice: 2.99 });
 
-        expect(readPlans([free], apple(productId, 7)).pro[0]?.trial).toStrictEqual({ days: 7, option: null });
-        expect(readPlans([paidIntro], apple(productId, 7)).pro[0]?.trial).toBeNull();
-        expect(readPlans([free], { ...apple(productId, 7), iosEligible: new Set() }).pro[0]?.trial).toBeNull();
+        expect(readPlans([free], apple(7)).pro[0]?.trial).toStrictEqual({ days: 7, option: null });
+        expect(readPlans([unreported], apple(7)).pro[0]?.trial).toStrictEqual({ days: 7, option: null });
+        expect(readPlans([paidIntro], apple(7)).pro[0]?.trial).toBeNull();
+        expect(readPlans([free], { ...apple(7), iosIneligible: new Set([productId]) }).pro[0]?.trial).toBeNull();
     });
 
     it("never puts a trial on a monthly plan", () => {
@@ -195,11 +199,7 @@ describe("plan trials", () => {
 
     it("sells a trial experiment's duplicate iOS product as its normal yearly plan", () => {
         const productId = `${APP}.pro.annual.trial3d`;
-        const plans = readPlans([offer(productId, 59.99, "ANNUAL", { introPrice: 0 })], {
-            annualTrialDays: 3,
-            iosEligible: new Set([productId]),
-            playOfferTag: "trial-3d",
-        });
+        const plans = readPlans([offer(productId, 59.99, "ANNUAL", { introPrice: 0 })], apple(3));
 
         expect(plans.pro_banking.map((plan) => [plan.period, plan.trial?.days])).toStrictEqual([["annual", 3]]);
     });
@@ -210,5 +210,13 @@ describe("heldPlan", () => {
         const plans = readPlans([ios("pro_banking_monthly", 9.99)], CONTROL);
 
         expect(heldPlan(plans, OFFERS.pro_banking_monthly.storeProduct)?.tier).toBe("pro_banking");
+    });
+
+    it("finds the same tier and period after the offering swapped the trial product", () => {
+        const plans = readPlans([ios("pro_banking_annual", 59.99)], CONTROL);
+
+        expect(heldPlan(plans, `${APP}.pro.annual.trial3d`)?.offer.product.identifier).toBe(
+            OFFERS.pro_banking_annual.storeProduct
+        );
     });
 });

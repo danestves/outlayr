@@ -11,8 +11,10 @@ export interface PlanTrial {
 
 export interface TrialContext {
     readonly annualTrialDays: number | null;
-    readonly iosEligible: ReadonlySet<string>;
+    readonly iosIneligible: ReadonlySet<string>;
     readonly playOfferTag: string | null;
+    /** Play names its trial option; StoreKit attaches the intro offer to the product itself. */
+    readonly store: "ios" | "android";
 }
 
 export interface Plan {
@@ -50,25 +52,23 @@ const FOR_SALE: ReadonlySet<string> = new Set(SOLD_STORE_PRODUCTS);
 function trialOf(
     offer: PurchasesPackage,
     period: SoldPeriod,
-    { annualTrialDays, iosEligible, playOfferTag }: TrialContext
+    { annualTrialDays, iosIneligible, playOfferTag, store }: TrialContext
 ): PlanTrial | null {
     if (period !== "annual" || annualTrialDays === null) {
         return null;
     }
-    const option =
-        playOfferTag === null
-            ? undefined
-            : offer.product.subscriptionOptions?.find(
-                  (candidate) => candidate.tags.includes(playOfferTag) && candidate.freePhase !== null
-              );
-    if (option !== undefined) {
-        return { days: annualTrialDays, option };
+    if (store === "android") {
+        const option = offer.product.subscriptionOptions?.find(
+            (candidate) =>
+                playOfferTag !== null && candidate.tags.includes(playOfferTag) && candidate.freePhase !== null
+        );
+        return option === undefined ? null : { days: annualTrialDays, option };
     }
-    // StoreKit applies the free intro offer itself, but only to a product RevenueCat says this buyer qualifies for.
+    // StoreKit grants a trial SKU's intro offer at checkout even when the product fetch omits it, so the
+    // offering's metadata decides and only a paid intro price or an ineligible buyer hides the trial.
     const { introPrice } = offer.product;
-    return introPrice?.price === 0 && iosEligible.has(offer.product.identifier)
-        ? { days: annualTrialDays, option: null }
-        : null;
+    const paidIntro = introPrice != null && introPrice.price !== 0;
+    return paidIntro || iosIneligible.has(offer.product.identifier) ? null : { days: annualTrialDays, option: null };
 }
 
 // Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
@@ -115,7 +115,15 @@ export function heldPlan(plans: Plans, productId: string | null): Plan | null {
         return null;
     }
     const held = [...plans.pro, ...plans.pro_banking];
-    return held.find((plan) => plan.offer.product.identifier === productId) ?? null;
+    const exact = held.find((plan) => plan.offer.product.identifier === productId);
+    if (exact !== undefined) {
+        return exact;
+    }
+    // A trial offering sells a duplicate yearly SKU, so the standard offering still holds the same plan and price.
+    const known = planOfProduct(productId);
+    return known === null
+        ? null
+        : (held.find((plan) => plan.tier === known.tier && plan.period === known.period) ?? null);
 }
 
 export function monthlyCost({ offer, period }: Plan): ProCost {

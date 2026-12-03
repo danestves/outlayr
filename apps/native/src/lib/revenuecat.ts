@@ -6,7 +6,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { Platform } from "react-native";
 import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from "react-native-purchases";
-import type { CustomerInfo, PurchasesPackage, SubscriptionOption } from "react-native-purchases";
+import type { CustomerInfo, IntroEligibility, PurchasesPackage, SubscriptionOption } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
 import { dateOf, proStatusOf } from "@/domain/pro-status";
@@ -185,15 +185,22 @@ export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPack
     return packages;
 });
 
-export const trialEligibility = Effect.fn("RevenueCat.trialEligibility")(function* trialEligibility(
+const INTRO_RULED_OUT = new Set([
+    INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE,
+    INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS,
+]);
+
+// A store that cannot answer rules nobody out; StoreKit's own sheet and Play's sheet name the real charge,
+// so an unknown status leans to showing the trial rather than hiding one the store may grant.
+export const trialIneligible = Effect.fn("RevenueCat.trialIneligible")(function* trialIneligible(
     productIds: readonly string[]
 ) {
-    const answers = yield* sdkCall(() => Purchases.checkTrialOrIntroductoryPriceEligibility([...productIds]));
+    const answers = yield* sdkCall(() => Purchases.checkTrialOrIntroductoryPriceEligibility([...productIds])).pipe(
+        Effect.orElseSucceed((): Record<string, IntroEligibility> => ({}))
+    );
     return new Set(
         Object.entries(answers)
-            .filter(
-                ([, eligibility]) => eligibility.status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE
-            )
+            .filter(([, eligibility]) => INTRO_RULED_OUT.has(eligibility.status))
             .map(([productId]) => productId)
     );
 });
