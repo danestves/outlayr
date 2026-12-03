@@ -10,8 +10,3 @@ export const BANKING_PROVIDERS: readonly OpenableProvider[] = [
 ];
 
 export const BANKING_READY = BANKING_PROVIDERS.length > 0;
-
-/** Only the providers this browser can open, so search never offers a bank it cannot link. */
-export function bankSearchArgs(q: string, region: string | null) {
-    return { providers: [...BANKING_PROVIDERS], q, region };
-}

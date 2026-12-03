@@ -32,7 +32,7 @@ import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery, bankSearchQuery } from "@/lib/account-state";
-import { BANKING_READY } from "@/lib/banking-providers";
+import { BANKING_PROVIDERS, BANKING_READY } from "@/lib/banking-providers";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -305,7 +305,10 @@ function LinkBody({
     const [query, setQuery] = useState(request.query);
     const [picked, setPicked] = useState<BankInstitution | null>(null);
     // The privacy policy sends only the phone's region with a bank search, so the web sends none.
-    const found = useQuery({ ...bankSearchQuery(query.trim(), null), placeholderData: keepPreviousData });
+    const found = useQuery({
+        ...bankSearchQuery(query.trim(), null, BANKING_PROVIDERS),
+        placeholderData: keepPreviousData,
+    });
     const rows = found.data ?? [];
     const noMatch = found.data !== undefined && query.trim() !== "" && !rows.some((row) => !row.catchAll);
     const provider = picked ? BANK_PROVIDER_NAMES[picked.provider] : null;
