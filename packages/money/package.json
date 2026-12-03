@@ -54,6 +54,7 @@
         "./money-manager/plan": "./src/money-manager/plan.ts",
         "./money-manager/rial": "./src/money-manager/rial.ts",
         "./money-manager/snapshot": "./src/money-manager/snapshot.ts",
+        "./money-manager/tu-caja": "./src/money-manager/tu-caja.ts",
         "./money-manager/types": "./src/money-manager/types.ts",
         "./merchant-key": "./src/merchant-key.ts",
         "./merchant-names": "./src/merchant-names.ts",
