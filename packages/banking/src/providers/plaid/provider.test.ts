@@ -66,7 +66,11 @@ const item = { institution_id: "ins_1", institution_name: "Test Bank", item_id: 
 
 const account = (overrides: Record<string, unknown> = {}) => ({
     account_id: "acc_1",
-    balances: { current: 1234.56, iso_currency_code: "USD" },
+    balances: {
+        current: 1234.56,
+        iso_currency_code: "USD",
+        last_updated_datetime: "2026-12-01T10:00:00Z",
+    },
     mask: "0000",
     name: "Checking",
     type: "depository",
@@ -415,6 +419,24 @@ describe("refreshBalance", () => {
         });
         expect(http.requests.map(({ url }) => url)).toStrictEqual(["https://sandbox.plaid.com/accounts/get"]);
         expect(JSON.parse(http.requests[0]?.body ?? "{}").options).toStrictEqual({ account_ids: ["acc_1"] });
+    });
+
+    it("stamps an unstamped balance with the item's last transactions update", async () => {
+        const http = stubHttp(({ url }) =>
+            url.endsWith("/item/get")
+                ? itemResponse("2026-12-02T10:00:00Z")
+                : accountsResponse([account({ balances: { current: 1234.56, iso_currency_code: "USD" } })])
+        );
+
+        const refreshed = await Effect.runPromise(
+            client().refreshBalance({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer))
+        );
+
+        expect(refreshed.pipe(Option.getOrThrow).balance?.asOf).toBe(Date.parse("2026-12-02T10:00:00Z"));
+        expect(http.requests.map(({ url }) => url)).toStrictEqual([
+            "https://sandbox.plaid.com/accounts/get",
+            "https://sandbox.plaid.com/item/get",
+        ]);
     });
 });
 

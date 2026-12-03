@@ -575,7 +575,11 @@ const startLink = FunctionImpl.make(
                 return { kind: "retired" as const };
             }
             const repaired = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            if (repair !== null && (repaired === null || repaired.userId !== user.id)) {
+            // A repair can only heal the account it names: another provider's institution would start a fresh link.
+            if (
+                repair !== null &&
+                (repaired === null || repaired.userId !== user.id || repaired.provider !== institution.provider)
+            ) {
                 return { kind: "failed" as const };
             }
             const configured = yield* configuredClients();
@@ -690,6 +694,10 @@ const finishLink = FunctionImpl.make(
                           userId: user.id,
                       });
             const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
+            // A mismatched repair would save a new feed as if it were a fresh link, so refuse it before that.
+            if (repair !== null && target !== null && target.provider !== provider) {
+                return { kind: "failed" as const };
+            }
             const repairRef =
                 target !== null && target.userId === user.id && target.provider === provider
                     ? yield* accountRef(target)
@@ -960,8 +968,13 @@ const displayNameOf = (account: { institution: string; last4: string | null; nam
 };
 
 // A bank account names the account, never the card network, so only its own name files into a ledger account:
-// sharing an issuer is not sharing an account, and an ambiguous match is worse than a new one.
-const matchLedgerAccount = (account: BankAccount, ledger: readonly AccountsDoc[]): string | null => {
+// sharing an issuer is not sharing an account, and an ambiguous match is worse than a new one. A ledger account a
+// live feed already files into is left out: a second feed would refile its overlapping history under its own keys.
+const matchLedgerAccount = (
+    account: BankAccount,
+    ledger: readonly AccountsDoc[],
+    fed: ReadonlySet<string>
+): string | null => {
     const display = displayNameOf(account);
     const suffix = account.last4 === null ? "" : ` ••${account.last4}`;
     const withoutSuffix = suffix === "" ? display : display.slice(0, -suffix.length);
@@ -971,7 +984,7 @@ const matchLedgerAccount = (account: BankAccount, ledger: readonly AccountsDoc[]
     const matches = new Set<string>();
     for (const row of ledger) {
         // Archived accounts are not part of the wallet the phone matches against either.
-        if (isPerson(row) || (row.archivedAt ?? null) !== null) {
+        if (isPerson(row) || (row.archivedAt ?? null) !== null || fed.has(row.localId)) {
             continue;
         }
         const key = merchantKey(row.name);
@@ -988,13 +1001,14 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     provider: BankingProviderName,
     account: BankAccount,
     ledger: readonly AccountsDoc[],
+    fed: ReadonlySet<string>,
     currency: string,
     seq: number,
     sortOrder: number,
     now: number
 ) {
     const display = displayNameOf(account);
-    const matched = matchLedgerAccount(account, ledger);
+    const matched = matchLedgerAccount(account, ledger, fed);
     if (matched !== null) {
         return { created: false, filesInto: matched };
     }
@@ -1030,8 +1044,8 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
 });
 
 // Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a
-// history Stripe refreshed at or after the snapshot: an older one can miss charges the snapshot already counted,
-// and the opening absorbs them only to count them again when they arrive.
+// history the provider refreshed at or after the snapshot: an older one can miss charges the snapshot already
+// counted, and the opening absorbs them only to count them again when they arrive.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
     const row = yield* getById(reader.table("bankAccounts").get(id));
@@ -1110,6 +1124,12 @@ const saveAccounts = FunctionImpl.make(
         if (yield* deletingAccount(userId)) {
             return { kind: "refused" as const };
         }
+        // A completed deletion clears the job's userId, so only the missing auth record still marks the user gone.
+        const ctx = yield* MutationCtx;
+        const authUser = yield* Effect.promise(() => authComponent.getAnyUserById(ctx, userId));
+        if (authUser === null) {
+            return { kind: "refused" as const };
+        }
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const scheduler = yield* Scheduler;
@@ -1120,6 +1140,16 @@ const saveAccounts = FunctionImpl.make(
             .table("accounts")
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect()).filter((row) => row.deletedAt === null);
+        // A live feed claims its ledger account, so another feed with the same name and mask gets its own.
+        const fed = new Set<string>();
+        for (const row of yield* reader
+            .table("bankAccounts")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .collect()) {
+            if (row.status !== "disconnected" && row.filesInto !== null && row.filesInto !== undefined) {
+                fed.add(row.filesInto);
+            }
+        }
         // No bank account carries a currency, so a created account takes the ledger's, which its entries convert from.
         const currency = (yield* setting(userId, "currency")) ?? "USD";
         const nextSortOrder = ledgerAccounts.reduce((highest, row) => Math.max(highest, row.sortOrder), -1) + 1;
@@ -1149,6 +1179,7 @@ const saveAccounts = FunctionImpl.make(
                     provider,
                     account,
                     ledgerAccounts,
+                    fed,
                     currency,
                     accountSeq,
                     nextSortOrder + created,

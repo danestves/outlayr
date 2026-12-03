@@ -44,17 +44,18 @@ const kindOf = (type: string): BankAccountKind => {
     return type === "investment" || type === "brokerage" ? "investment" : "other";
 };
 
-const balanceOf = (raw: PlaidAccount, nowMs: number): BankBalance | null => {
-    const { current, iso_currency_code: code } = raw.balances;
+const balanceOf = (raw: PlaidAccount, nowMs: number, transactionsAsOf: number | null): BankBalance | null => {
+    const { current, iso_currency_code: code, last_updated_datetime: updatedAt } = raw.balances;
     if (current === null || current === undefined || code === null || code === undefined || code === "") {
         return null;
     }
     const currency = code.toUpperCase();
     const currentMinor = Math.round(current * 10 ** fractionDigits(currency));
-    // Plaid reports what a credit line or loan owes as positive, while the contract keeps debt negative.
+    // Plaid's cached figure can predate the read, and anchoring counts history only up to the snapshot.
     return {
-        asOf: nowMs,
+        asOf: instantOf(updatedAt) ?? transactionsAsOf ?? nowMs,
         currency,
+        // Plaid reports what a credit line or loan owes as positive, while the contract keeps debt negative.
         currentMinor: raw.type === "credit" || raw.type === "loan" ? -currentMinor : currentMinor,
     };
 };
@@ -64,13 +65,15 @@ export interface AccountContext {
     readonly institution: string;
     readonly nowMs: number;
     readonly status: BankAccountStatus;
+    // The Item's last transactions update, the cheapest fallback when Plaid stamps no balance time.
+    readonly transactionsAsOf: number | null;
 }
 
 export const toBankAccount = (
     raw: PlaidAccount,
-    { connection, institution, nowMs, status }: AccountContext
+    { connection, institution, nowMs, status, transactionsAsOf }: AccountContext
 ): BankAccount => ({
-    balance: balanceOf(raw, nowMs),
+    balance: balanceOf(raw, nowMs, transactionsAsOf),
     balances: true,
     connection,
     id: raw.account_id,

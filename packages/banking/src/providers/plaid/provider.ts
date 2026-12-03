@@ -87,12 +87,16 @@ const readAccount = Effect.fn("PlaidBanking.readAccount")(function* readAccount(
         return yield* failure(operation, "disconnected");
     }
     const institution = yield* institutionName(config, response.item, operation);
+    const stamped = raw.balances.last_updated_datetime;
+    const transactionsAsOf =
+        stamped === null || stamped === undefined ? yield* transactionsUpdatedAt(config, grant, operation) : null;
     const nowMs = yield* Clock.currentTimeMillis;
     return toBankAccount(raw, {
         connection: response.item.item_id,
         institution,
         nowMs,
         status: itemStatus(response.item.error),
+        transactionsAsOf,
     });
 });
 
@@ -331,8 +335,13 @@ const linkedAccounts = Effect.fn("PlaidBanking.linkedAccounts")(function* linked
     const institution = yield* institutionName(config, response.item, "finishLink");
     const nowMs = yield* Clock.currentTimeMillis;
     const status = itemStatus(response.item.error);
+    const untimed = response.accounts.some((raw) => {
+        const stamped = raw.balances.last_updated_datetime;
+        return stamped === null || stamped === undefined;
+    });
+    const transactionsAsOf = untimed ? yield* transactionsUpdatedAt(config, accessToken, "finishLink") : null;
     return response.accounts.map((raw) =>
-        toBankAccount(raw, { connection: response.item.item_id, institution, nowMs, status })
+        toBankAccount(raw, { connection: response.item.item_id, institution, nowMs, status, transactionsAsOf })
     );
 });
 
@@ -344,6 +353,13 @@ const refreshedAtOf = (status: PlaidItemStatus | null | undefined) => {
     const parsed = Date.parse(updated);
     return Number.isFinite(parsed) ? Option.some(parsed) : Option.none<number>();
 };
+
+// /item/get is free, so an unstamped balance still gets the Item's last transactions update instead of the read time.
+const transactionsUpdatedAt = (config: PlaidConfig, grant: string, operation: string) =>
+    plaidCall(config, PlaidItemResponse, operation, "/item/get", { access_token: grant }).pipe(
+        Effect.map(({ status }) => Option.getOrNull(refreshedAtOf(status))),
+        Effect.catchCause(() => Effect.succeed(null))
+    );
 
 const institutionsPage = Effect.fn("PlaidBanking.institutionsPage")(function* institutionsPage(
     config: PlaidConfig,

@@ -92,6 +92,7 @@ const PlaidBalance = Schema.Struct({
     available: Schema.optional(Schema.NullOr(Schema.Number)),
     current: Schema.optional(Schema.NullOr(Schema.Number)),
     iso_currency_code: Schema.optional(Schema.NullOr(Schema.String)),
+    last_updated_datetime: Schema.optional(Schema.NullOr(Schema.String)),
     limit: Schema.optional(Schema.NullOr(Schema.Number)),
     unofficial_currency_code: Schema.optional(Schema.NullOr(Schema.String)),
 });

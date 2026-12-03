@@ -5,7 +5,13 @@ import { toBankAccount, toBankTransaction, toBankTransactions } from "./transfor
 
 const NOW = 1_800_000_000_000;
 
-const context = { connection: "item_1", institution: "Test Bank", nowMs: NOW, status: "active" as const };
+const context = {
+    connection: "item_1",
+    institution: "Test Bank",
+    nowMs: NOW,
+    status: "active" as const,
+    transactionsAsOf: null,
+};
 
 const account = (overrides: Partial<PlaidAccount> = {}): PlaidAccount => ({
     account_id: "acc_1",
@@ -34,6 +40,24 @@ describe("toBankAccount", () => {
             currency: "USD",
             currentMinor: 123_456,
         });
+    });
+
+    it("stamps the balance with the time Plaid says it was updated", () => {
+        const stamped = account({
+            balances: {
+                current: 1234.56,
+                iso_currency_code: "USD",
+                last_updated_datetime: "2026-11-30T09:00:00Z",
+            },
+        });
+
+        expect(toBankAccount(stamped, context).balance?.asOf).toBe(Date.parse("2026-11-30T09:00:00Z"));
+    });
+
+    it("uses the item's transactions update when the balance carries no time", () => {
+        const updated = { ...context, transactionsAsOf: Date.parse("2026-11-29T09:00:00Z") };
+
+        expect(toBankAccount(account(), updated).balance?.asOf).toBe(Date.parse("2026-11-29T09:00:00Z"));
     });
 
     it("uses no decimals for a currency that has none", () => {
