@@ -9,11 +9,17 @@ const GROUPING_SEPARATOR = /[.,](?=.*[.,])/g;
 
 /** The field text after an edit, from the text before it, so a paste and a keystroke read separators differently. */
 export function typedBalance(previous: string, text: string, minorUnits: number): string {
+    if ((text.match(SEPARATOR)?.length ?? 0) <= 1) {
+        return decimalPadEntry(text, minorUnits, "explicitSeparator");
+    }
+    // The stored text holds one separator at most, so a one-character insertion that makes two only adds a
+    // separator: a second "." after "12.34", or "1,234.56" pasted over "1234.56". Neither changes the value.
+    const oneInsertion = [...text].some((_, index) => text.slice(0, index) + text.slice(index + 1) === previous);
+    if (oneInsertion) {
+        return previous;
+    }
     // A pasted amount can carry thousands and decimal separators, so only its last one is decimal.
-    // A keystroke never regroups: a second "." after "12.34" must not turn it into 1234.
-    const keystroke = [...text].some((_, index) => text.slice(0, index) + text.slice(index + 1) === previous);
-    const grouped = !keystroke && (text.match(SEPARATOR)?.length ?? 0) > 1;
-    return decimalPadEntry(grouped ? text.replaceAll(GROUPING_SEPARATOR, "") : text, minorUnits, "explicitSeparator");
+    return decimalPadEntry(text.replaceAll(GROUPING_SEPARATOR, ""), minorUnits, "explicitSeparator");
 }
 
 /**
