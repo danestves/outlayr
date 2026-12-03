@@ -154,11 +154,9 @@ function familyOwner(
     return null;
 }
 
-function importable(view: MmAnalysis["accounts"][number]): boolean {
-    return view.entryCount > 0 || (view.balance != null && view.balance !== 0);
-}
-
-function accountChoices(analysis: MmAnalysis, ledger: OutlayrLedgerState) {
+function accountChoices(analysis: MmAnalysis, ledger: OutlayrLedgerState, transferAccounts: ReadonlySet<string>) {
+    const importable = (view: MmAnalysis["accounts"][number]): boolean =>
+        view.entryCount > 0 || transferAccounts.has(view.uid) || (view.balance != null && view.balance !== 0);
     const choices = new Map<string, AccountTarget>();
     const groups = new Map<string, MmAnalysis["accounts"][number][]>();
     for (const view of analysis.accounts) {
@@ -232,7 +230,13 @@ export function defaultChoices(
         }
     }
     return {
-        accounts: accountChoices(analysis, ledger),
+        accounts: accountChoices(
+            analysis,
+            ledger,
+            new Set(
+                snapshot.transfers.flatMap((transfer) => [transfer.fromAccountUid ?? "", transfer.toAccountUid ?? ""])
+            )
+        ),
         budgets,
         categories,
         categoryMode,

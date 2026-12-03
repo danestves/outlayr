@@ -10,7 +10,7 @@ const MOVEMENTS = [
     "2026-01-06,20:15,Egreso,Alimentación,Comer fuera,Cena compartida,Billetera,,40.00,Sí,,25.00,910.00,USD,",
     "2026-01-07,10:00,Ingreso,Salario,,Pago freelance,Ahorros,,300.00,No,,300.00,905.00,USDT,",
     "2026-01-08,11:00,Egreso,Casa,,Bombillo,Efectivo,,15.00,No,,15.00,905.00,USD,",
-    "2026-01-09,08:00,Transferencia,Casa,,Mover plata,Efectivo,800.00,,No,,,905.00,VES,",
+    "2026-01-09,08:00,Ajuste,Casa,,Cuadre de caja,Efectivo,800.00,,No,,,905.00,VES,",
 ];
 
 const FOOTER = ["Total ingresos,300.00", "Total egresos,1555.00", "Balance,-1255.00"];
@@ -168,5 +168,155 @@ describe(readRialExport, () => {
         const result = readRialExport(`${HEADER}\n${MOVEMENTS[4]}\n${FOOTER.join("\n")}\n`);
         expect(result.ok).toBeFalsy();
         expect(result.ok ? null : result.error).toStrictEqual({ kind: "notExport" });
+    });
+});
+
+function snapshotOf(...rows: string[]) {
+    const result = readRialExport(`\uFEFF${[HEADER, ...rows, ""].join("\r\n")}`);
+    if (!result.ok) {
+        throw new Error(result.error.kind);
+    }
+    return result.snapshot;
+}
+
+function accountUid(snapshot: ReturnType<typeof snapshotOf>, title: string): string | undefined {
+    return snapshot.accounts.find((account) => account.title === title)?.uid;
+}
+
+describe("Rial transfers", () => {
+    it("joins the outgoing and incoming rows of one transfer across currencies", () => {
+        const snapshot = snapshotOf(
+            "2026-03-01,08:00,Egreso,Casa,,Gas,Banco,730.00,,No,730.00,,365.00,VES,",
+            "2026-03-02,12:00,Transferencia,Transferencia,,Ahorro del mes,Banco,3650.00,,No,3650.00,,365.00,VES,",
+            "2026-03-02,12:00,Transferencia,Transferencia,,Ahorro del mes,Billetera,,10.00,No,,10.00,365.00,USD,"
+        );
+        expect(snapshot.transfers).toStrictEqual([
+            {
+                createdAt: new Date(2026, 2, 2, 12, 0).getTime(),
+                day: "2026-03-02",
+                fromAccountUid: accountUid(snapshot, "Banco"),
+                fromAmount: 3650,
+                fromCurrency: "VES",
+                note: "Ahorro del mes",
+                toAccountUid: accountUid(snapshot, "Billetera"),
+                toAmount: 10,
+                toCurrency: "USD",
+                uid: "rial:transfer:2",
+            },
+        ]);
+        expect(snapshot.accounts.map(({ title, currency }) => [title, currency])).toStrictEqual([
+            ["Banco", "VES"],
+            ["Billetera", "USD"],
+        ]);
+        expect(snapshot.entries.map((entry) => entry.note)).toStrictEqual(["Gas"]);
+        expect(snapshot.unreadRowCount).toBe(0);
+    });
+
+    it("takes the direction from the type wording or the sign over the row order", () => {
+        const worded = snapshotOf(
+            "2026-03-02,12:00,Transferencia recibida,,,Mover,Ahorros,,50.00,No,,50.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia enviada,,,Mover,Billetera,,50.00,No,,50.00,365.00,USD,"
+        );
+        expect(worded.transfers).toMatchObject([
+            { fromAccountUid: accountUid(worded, "Billetera"), toAccountUid: accountUid(worded, "Ahorros") },
+        ]);
+
+        const signed = snapshotOf(
+            "2026-03-02,12:00,Transferencia,,,Mover,Ahorros,,50.00,No,,50.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,,,Mover,Billetera,,-50.00,No,,-50.00,365.00,USD,"
+        );
+        expect(signed.transfers).toMatchObject([
+            {
+                fromAccountUid: accountUid(signed, "Billetera"),
+                fromAmount: 50,
+                toAccountUid: accountUid(signed, "Ahorros"),
+            },
+        ]);
+    });
+
+    it("finds the other account of a single transfer row in its description and converts with Tasa", () => {
+        const snapshot = snapshotOf(
+            "2026-03-01,08:00,Ingreso,Salario,,Pago,Ahorros,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,Transferencia,,Transferencia a Ahorros,Banco,3650.00,,No,3650.00,,365.00,VES,"
+        );
+        expect(snapshot.transfers).toMatchObject([
+            {
+                fromAccountUid: accountUid(snapshot, "Banco"),
+                fromAmount: 3650,
+                fromCurrency: "VES",
+                toAccountUid: accountUid(snapshot, "Ahorros"),
+                toAmount: 10,
+                toCurrency: "USD",
+            },
+        ]);
+        expect(snapshot.entries).toHaveLength(1);
+    });
+
+    it("prefers the longest account named anywhere in the description", () => {
+        const snapshot = snapshotOf(
+            "2026-03-01,08:00,Ingreso,Salario,,Pago,Ahorros,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-01,09:00,Ingreso,Salario,,Pago,Banco Ahorros,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,,,Transferencia a Banco Ahorros para abril,Billetera,,20.00,No,,20.00,365.00,USD,"
+        );
+        expect(snapshot.transfers).toMatchObject([
+            { toAccountUid: accountUid(snapshot, "Banco Ahorros"), toAmount: 20 },
+        ]);
+    });
+
+    it("ignores a shorter account named inside the row's own account name", () => {
+        const snapshot = snapshotOf(
+            "2026-03-01,08:00,Ingreso,Salario,,Pago,Ahorros,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-01,09:00,Ingreso,Salario,,Pago,Banco Ahorros USD,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,,,Banco Ahorros Banco Ahorros,Banco Ahorros,,20.00,No,,20.00,365.00,USD,",
+            "2026-03-03,12:00,Transferencia,,,Desde Banco Ahorros a Banco Ahorros USD,Banco Ahorros,,30.00,No,,30.00,365.00,USD,"
+        );
+        expect(snapshot.transfers).toMatchObject([
+            { toAccountUid: accountUid(snapshot, "Banco Ahorros USD"), toAmount: 30 },
+        ]);
+        expect(snapshot.entries.map((entry) => entry.note)).toContain("Banco Ahorros Banco Ahorros");
+    });
+
+    it("reads a transfer row with no other side as a plain expense or income", () => {
+        const snapshot = snapshotOf(
+            "2026-03-02,12:00,Transferencia,Familia,,Envío a mamá,Banco,3650.00,,No,3650.00,,365.00,VES,",
+            "2026-03-03,12:00,Transferencia recibida,,,Me devolvieron,Billetera,,20.00,No,,20.00,365.00,USD,"
+        );
+        expect(snapshot.transfers).toStrictEqual([]);
+        expect(
+            snapshot.entries.map(({ note, income, amount, currency }) => [note, income, amount, currency])
+        ).toStrictEqual([
+            ["Envío a mamá", false, 3650, "VES"],
+            ["Me devolvieron", true, 20, "USD"],
+        ]);
+        expect(snapshot.entries[0]?.categoryUid).toBe(
+            snapshot.categories.find((category) => category.title === "Familia")?.uid
+        );
+        expect(snapshot.unreadRowCount).toBe(0);
+    });
+});
+
+describe("Rial row edge cases", () => {
+    it("reads Moneda written as Bs, and infers a missing Moneda from the only filled Monto column", () => {
+        const snapshot = snapshotOf(
+            "2026-03-02,12:00,Egreso,Casa,,Agua,Banco,365.00,,No,365.00,,365.00,Bs,",
+            "2026-03-03,12:00,Egreso,Casa,,Luz,Banco,730.00,,No,730.00,,365.00,,"
+        );
+        expect(
+            snapshot.entries.map(({ note, amount, currency, defaultAmount }) => [note, amount, currency, defaultAmount])
+        ).toStrictEqual([
+            ["Agua", 365, "VES", 1],
+            ["Luz", 730, "VES", 2],
+        ]);
+        expect(snapshot.unreadRowCount).toBe(0);
+    });
+
+    it("books the whole bill of a shared row whose own part is zero, even with no Tasa", () => {
+        const noRate = snapshotOf("2026-03-02,12:00,Egreso,Comida,,Invité el mercado,Banco,3650.00,,Sí,,0.00,,VES,");
+        expect(noRate.entries).toMatchObject([{ amount: 3650, currency: "VES", defaultAmount: null }]);
+
+        const snapshot = snapshotOf(
+            "2026-03-02,12:00,Egreso,Comida,,Invité la cena,Billetera,,30.00,Sí,,0.00,365.00,USD,"
+        );
+        expect(snapshot.entries).toMatchObject([{ amount: 30, currency: "USD", defaultAmount: 30 }]);
     });
 });
