@@ -1,7 +1,6 @@
 import { writtenBalanceGaps } from "@outlayr/importer/plan";
 import type { ImportChoices, StartChoice } from "@outlayr/importer/types";
 import { Button } from "panelui-web/button";
-import { Switch } from "panelui-web/switch";
 import { Table } from "panelui-web/table";
 import { useIntlayer } from "react-intlayer";
 
@@ -9,12 +8,13 @@ import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen
 import { useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { LookTile } from "@/components/ledger/tiles";
+import { Switch } from "@/components/ui/switch";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { Card, Columns, ImportPage } from "../parts";
 import { accountOf, fill, IMPORT_APP_NAMES, planOf, spentThisMonth, targetName } from "./model";
 import type { Draft } from "./model";
-import { AppImportBar, RadioLine } from "./parts";
+import { AppImportBar, RadioLine, RadioQuestion } from "./parts";
 
 const PAIR_ROWS = 8;
 
@@ -23,6 +23,9 @@ interface Props {
     onBack: () => void;
     onChoices: (choices: ImportChoices) => void;
 }
+
+const START_KINDS = ["cutoff", "skipMatches", "all"] as const;
+const startKind = (value: string): StartChoice["kind"] => START_KINDS.find((kind) => kind === value) ?? "all";
 
 export function Uncategorized({ draft, onBack, onChoices }: Props) {
     const { money } = useDisplayFormat();
@@ -46,21 +49,16 @@ export function Uncategorized({ draft, onBack, onChoices }: Props) {
             <div className="grid items-start gap-4 @5xl:grid-cols-2">
                 {pairs.length > 0 ? (
                     <Card title={fill(copy.pairs.value, { n: pairs.length })}>
-                        <RadioLine
-                            checked={choices.pairsAsTransfers}
-                            hint={copy.pairsHint}
+                        <RadioQuestion
                             name="mm-pairs"
-                            onSelect={() => onChoices({ ...choices, pairsAsTransfers: true })}
+                            onValue={(next) => onChoices({ ...choices, pairsAsTransfers: next === "transfers" })}
+                            value={choices.pairsAsTransfers ? "transfers" : "alike"}
                         >
-                            {copy.makeTransfers}
-                        </RadioLine>
-                        <RadioLine
-                            checked={!choices.pairsAsTransfers}
-                            name="mm-pairs"
-                            onSelect={() => onChoices({ ...choices, pairsAsTransfers: false })}
-                        >
-                            {copy.treatAlike}
-                        </RadioLine>
+                            <RadioLine hint={copy.pairsHint} value="transfers">
+                                {copy.makeTransfers}
+                            </RadioLine>
+                            <RadioLine value="alike">{copy.treatAlike}</RadioLine>
+                        </RadioQuestion>
                         <DataTable head={[copy.date, copy.from, copy.to, copy.amount]} numbers={0}>
                             {pairs.slice(0, PAIR_ROWS).map((pair) => (
                                 <Table.Row key={pair.outUid}>
@@ -80,20 +78,20 @@ export function Uncategorized({ draft, onBack, onChoices }: Props) {
                 ) : null}
                 {rest > 0 || pairs.length === 0 ? (
                     <Card title={pairs.length > 0 ? fill(copy.rest.value, { n: rest.toLocaleString() }) : copy.title}>
-                        <RadioLine
-                            checked={choices.uncategorized === "leave"}
-                            hint={copy.leaveHint}
-                            onSelect={() => onChoices({ ...choices, uncategorized: "leave" })}
+                        <RadioQuestion
+                            name="mm-uncategorized"
+                            onValue={(next) =>
+                                onChoices({ ...choices, uncategorized: next === "leave" ? "leave" : "other" })
+                            }
+                            value={choices.uncategorized}
                         >
-                            {copy.leave}
-                        </RadioLine>
-                        <RadioLine
-                            checked={choices.uncategorized === "other"}
-                            hint={copy.otherHint}
-                            onSelect={() => onChoices({ ...choices, uncategorized: "other" })}
-                        >
-                            {copy.other}
-                        </RadioLine>
+                            <RadioLine hint={copy.leaveHint} value="leave">
+                                {copy.leave}
+                            </RadioLine>
+                            <RadioLine hint={copy.otherHint} value="other">
+                                {copy.other}
+                            </RadioLine>
+                        </RadioQuestion>
                     </Card>
                 ) : null}
             </div>
@@ -303,27 +301,28 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                 }
             >
                 <Card title={copy.question}>
-                    <RadioLine
-                        checked={kind === "cutoff"}
-                        hint={copy.cutoffHint}
-                        onSelect={() => choose({ kind: "cutoff" })}
+                    <RadioQuestion
+                        name="app-overlap"
+                        onValue={(next) => choose({ kind: startKind(next) })}
+                        value={kind}
                     >
-                        {fill(copy.cutoff.value, { app, day })}
-                    </RadioLine>
-                    <RadioLine
-                        checked={kind === "skipMatches"}
-                        hint={
-                            counted
-                                ? fill(copy.skipHint.value, { n: overlap.matches.toLocaleString() })
-                                : copy.skipHintPending
-                        }
-                        onSelect={() => choose({ kind: "skipMatches" })}
-                    >
-                        {copy.skip}
-                    </RadioLine>
-                    <RadioLine checked={kind === "all"} hint={copy.allHint} onSelect={() => choose({ kind: "all" })}>
-                        {copy.all}
-                    </RadioLine>
+                        <RadioLine hint={copy.cutoffHint} value="cutoff">
+                            {fill(copy.cutoff.value, { app, day })}
+                        </RadioLine>
+                        <RadioLine
+                            hint={
+                                counted
+                                    ? fill(copy.skipHint.value, { n: overlap.matches.toLocaleString() })
+                                    : copy.skipHintPending
+                            }
+                            value="skipMatches"
+                        >
+                            {copy.skip}
+                        </RadioLine>
+                        <RadioLine hint={copy.allHint} value="all">
+                            {copy.all}
+                        </RadioLine>
+                    </RadioQuestion>
                 </Card>
             </Columns>
         </ImportPage>

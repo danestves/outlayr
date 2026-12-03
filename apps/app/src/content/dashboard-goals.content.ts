@@ -713,6 +713,19 @@ const dashboardGoals = {
                 ja: "期日までに",
                 ko: "기한 전까지",
             }),
+            pace: insert(
+                t({
+                    en: "At {{amount}} a month you reach it in {{date}}",
+                    de: "Mit {{amount}} pro Monat erreichst du es im {{date}}",
+                    es: "Con {{amount}} al mes llegas en {{date}}",
+                    fr: "Avec {{amount}} par mois, tu y arrives en {{date}}",
+                    pt: "Com {{amount}} por mês, você chega em {{date}}",
+                    it: "Con {{amount}} al mese ci arrivi a {{date}}",
+                    nl: "Met {{amount}} per maand bereik je het in {{date}}",
+                    ja: "月{{amount}}で{{date}}に達成します",
+                    ko: "월 {{amount}}이면 {{date}}에 도달합니다",
+                })
+            ),
             editTitle: t({
                 en: "Edit goal",
                 de: "Sparziel bearbeiten",

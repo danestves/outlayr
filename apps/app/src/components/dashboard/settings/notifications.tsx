@@ -3,13 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "panelui-web/alert";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Input } from "panelui-web/input";
-import { Radio, RadioGroup } from "panelui-web/radio-group";
 import { useToast } from "panelui-web/toast";
 import { useState } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
+import { Radio, RadioGroup } from "@/components/ui/radio";
+import { TimeField } from "@/components/ui/time-field";
 import { pushConfigQuery, pushEndpointQuery, reminderQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { clockOf } from "@/lib/ledger";
@@ -22,11 +22,6 @@ import { Row, SectionHead, SettingsCard, ToggleRow } from "./parts";
 const MORNING = 480;
 const EVENING = 1200;
 const DEFAULT_CUSTOM = 1290;
-
-const minuteOf = (clock: string) => {
-    const [hours = 0, minutes = 0] = clock.split(":").map(Number);
-    return hours * 60 + minutes;
-};
 
 type Slot = "custom" | "evening" | "morning";
 
@@ -90,7 +85,7 @@ export function Notifications() {
                 endpoint: subscription.endpoint,
                 locale: String(locale),
                 p256dh: p256dh ?? "",
-                timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
             });
             queryClient.setQueryData(pushEndpointQuery.queryKey, { endpoint: subscription.endpoint });
         } catch {
@@ -194,18 +189,19 @@ export function Notifications() {
                                     leading={<Radio value="evening" />}
                                 />
                                 <Row label={copy.custom} leading={<Radio value="custom" />}>
-                                    <Input
-                                        aria-label={copy.custom.value}
-                                        className="w-33"
-                                        disabled={!(on && available && slot === "custom")}
-                                        onChange={(event) => {
-                                            if (event.target.value) {
-                                                void save(minuteOf(event.target.value));
-                                            }
-                                        }}
-                                        type="time"
-                                        value={clockOf(slot === "custom" && minute !== false ? minute : DEFAULT_CUSTOM)}
-                                    />
+                                    <div className="w-33">
+                                        <TimeField
+                                            disabled={!(on && available && slot === "custom")}
+                                            label={copy.custom.value}
+                                            onValue={(next) => {
+                                                if (next !== null) {
+                                                    void save(next);
+                                                }
+                                            }}
+                                            value={slot === "custom" && minute !== false ? minute : DEFAULT_CUSTOM}
+                                            zone={new Intl.DateTimeFormat().resolvedOptions().timeZone}
+                                        />
+                                    </div>
                                 </Row>
                             </RadioGroup>
                         </SettingsCard>

@@ -52,7 +52,7 @@ export function Pick({
             <Select.Trigger
                 aria-labelledby={labelledBy === undefined ? undefined : `${labelledBy} ${triggerId}`}
                 aria-invalid={invalid || undefined}
-                className={quiet ? quietClass : "aria-invalid:border-destructive"}
+                className={quiet ? quietClass : undefined}
                 icon={bare ? null : undefined}
                 id={triggerId}
                 ref={triggerRef}

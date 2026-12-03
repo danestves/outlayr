@@ -20,7 +20,7 @@ import { ExchangeField } from "@/components/ui/exchange-field";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { quoteRate } from "@/lib/exchange-quote";
-import { money } from "@/lib/ledger";
+import { money, wallTimeExists } from "@/lib/ledger";
 import {
     currencyOf,
     editedTransfer,
@@ -58,7 +58,10 @@ export function TransferEditor({
     const { bulk, detail, form } = useIntlayer("dashboard-transactions");
     const [base] = useState(() => transferBaseOf(ledger, doc));
     const [values, setValues] = useState(base.start);
+    const latest = useRef(values);
     const [problem, setProblem] = useState<TransferProblem | null>(null);
+    const dateInvalid = useRef(false);
+    const timeInvalid = useRef(false);
     const saved = useRef(JSON.stringify(transferInputOf(ledger, base, base.start)));
     const save = (next: TransferValues) => {
         const current = committer.current();
@@ -68,7 +71,15 @@ export function TransferEditor({
         }
         const input = transferInputOf(current, base, next);
         const key = JSON.stringify(input);
-        const found = transferProblem(current, live, input);
+        const missingTime = next.dateText !== "" && !wallTimeExists(next.dateText, current.offsetAt);
+        let found: TransferProblem | null = null;
+        if (dateInvalid.current) {
+            found = "date";
+        } else if (timeInvalid.current || missingTime) {
+            found = "time";
+        } else {
+            found = transferProblem(current, live, input);
+        }
         setProblem(found);
         if (found !== null || key === saved.current) {
             return;
@@ -83,14 +94,19 @@ export function TransferEditor({
         });
     };
     // Esc and J K unmount this with no blur to save on.
-    useOnUnmount(() => save(values));
+    useOnUnmount(() => save(latest.current));
 
     const pick = (next: TransferValues) => {
+        latest.current = next;
         setValues(next);
         save(next);
     };
     const change = (patch: Partial<TransferValues>) => {
-        setValues((current) => ({ ...current, ...patch }));
+        setValues((current) => {
+            const next = { ...current, ...patch };
+            latest.current = next;
+            return next;
+        });
         setProblem(null);
     };
     const sentCurrency = currencyOf(ledger.books, base, values.fromId);
@@ -150,8 +166,15 @@ export function TransferEditor({
         ...(arrivedCurrency === EUR_REFERENCE_CURRENCY ? ["eur_reference"] : []),
         ...(marketType === "binance" ? ["binance"] : []),
     ];
+    let dateError: ReactNode = null;
+    if (problem === "date") {
+        dateError = form.dateRequired;
+    }
+    if (problem === "time") {
+        dateError = form.timeRequired;
+    }
     return (
-        <div onBlur={() => save(values)}>
+        <div onBlur={() => save(latest.current)}>
             <ExchangeField
                 amount={{
                     autoFocus: true,
@@ -208,8 +231,18 @@ export function TransferEditor({
                 }}
             />
             <div className="mt-4">
-                <Slot error={problem === "date" ? form.dateRequired : null} label={detail.date} quiet>
-                    <DateRow onChange={pickDate} quiet text={values.dateText} />
+                <Slot error={dateError} label={detail.date} quiet>
+                    <DateRow
+                        onChange={pickDate}
+                        onDayInvalid={(invalid) => {
+                            dateInvalid.current = invalid;
+                        }}
+                        onInvalid={(invalid) => {
+                            timeInvalid.current = invalid;
+                        }}
+                        quiet
+                        text={values.dateText}
+                    />
                 </Slot>
                 {FEE_SIDES.map((side) => {
                     const text = values.feeTexts[side];

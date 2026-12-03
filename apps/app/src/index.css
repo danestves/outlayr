@@ -880,3 +880,20 @@ div:has(> * > .app-palette) > * {
     padding-bottom: 0;
     transition: none;
 }
+
+/* Invalid fields warn in amber, never red: red belongs to money. Unlayered so it beats @layer utilities. */
+.app-shell [aria-invalid="true"] {
+    border-color: var(--color-app-warn);
+    --tw-ring-color: color-mix(in oklab, var(--color-app-warn) 20%, transparent);
+}
+
+.app-shell [data-slot="input-group"]:has([aria-invalid="true"]),
+.app-shell [data-slot="date-typed-box"]:has([aria-invalid="true"]) {
+    border-color: var(--color-app-warn);
+    --tw-ring-color: color-mix(in oklab, var(--color-app-warn) 20%, transparent);
+}
+
+.app-shell [data-slot="field"][data-invalid] > [data-slot="field-label"],
+.app-shell [data-slot="field-error"] {
+    color: var(--color-app-warn);
+}

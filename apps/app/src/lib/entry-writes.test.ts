@@ -61,12 +61,12 @@ const VES_ACCOUNT = {
     name: "Banesco",
 };
 
-const ledgerWith = (transactions: unknown[], accounts: unknown[] = [USD_ACCOUNT]) =>
+const ledgerWith = (transactions: unknown[], accounts: unknown[] = [USD_ACCOUNT], zone = "America/Caracas") =>
     prepareLedger(
         {
             accounts,
             appMeta: [
-                { key: "timeZone", value: "America/Caracas" },
+                { key: "timeZone", value: zone },
                 { key: "currency", value: "USD" },
             ],
             budgetPlans: [],
@@ -386,5 +386,11 @@ describe("wall clock", () => {
         const ledger = ledgerWith([]);
         expect(wallText(LATE, ledger)).toBe("2026-11-07T22:30");
         expect(wallInstant("2026-11-07T22:30", ledger)).toBe(LATE);
+    });
+
+    it("maps a wall time the ledger's zone skips over instead of refusing it", () => {
+        const ledger = ledgerWith([], [USD_ACCOUNT], "America/New_York");
+        expect(wallInstant("2026-03-08T02:30", ledger)).toBe(Date.parse("2026-03-08T06:30:00Z"));
+        expect(wallInstant("2026-03-08T03:30", ledger)).toBe(Date.parse("2026-03-08T07:30:00Z"));
     });
 });

@@ -2,17 +2,19 @@ import { decimalsFor } from "@outlayr/money/currency";
 import { fromWall, wallNoon } from "@outlayr/money/ledger-zone";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { Button } from "panelui-web/button";
-import { Checkbox } from "panelui-web/checkbox";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
-import { Switch } from "panelui-web/switch";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
+import { Radio, RadioGroup } from "@/components/ui/radio";
+import { Switch } from "@/components/ui/switch";
 import { parseAmount } from "@/lib/account-writes";
 import { addDays, nextCharges } from "@/lib/recurring";
 import type { Candidate, Charge, Schedule } from "@/lib/recurring";
@@ -42,38 +44,6 @@ function Shell({ children, onClose, width }: { children: ReactNode; onClose: () 
 const roundedAmount = (amount: number, currency: string) =>
     parseAmount(amountText(amount, currency), decimalsFor(currency));
 
-function DateText({ label, onChange, value }: { label: string; onChange: (day: string) => void; value: string }) {
-    const days = useDay();
-    const input = useRef<HTMLInputElement>(null);
-    return (
-        <span className="relative">
-            <button
-                className="dash-figure text-muted-foreground hover:text-foreground text-app-label underline-offset-4 hover:underline"
-                onClick={(event) => {
-                    event.preventDefault();
-                    input.current?.showPicker();
-                }}
-                type="button"
-            >
-                {days.day(value, "")}
-            </button>
-            <input
-                aria-label={label}
-                className="pointer-events-none absolute inset-0 opacity-0"
-                onChange={(event) => {
-                    if (event.target.value !== "") {
-                        onChange(event.target.value);
-                    }
-                }}
-                ref={input}
-                tabIndex={-1}
-                type="date"
-                value={value}
-            />
-        </span>
-    );
-}
-
 export function PauseDialog({
     onClose,
     onPause,
@@ -88,10 +58,10 @@ export function PauseDialog({
     const days = useDay();
     const cash = useChargeMoney();
     const [mode, setMode] = useState<PauseMode>("until");
+    const [untilInvalid, setUntilInvalid] = useState(false);
     const [until, setUntil] = useState(
         () => nextCharges(schedule, ledger, UNTIL_STEPS).at(-1)?.day ?? addDays(ledger.today, UNTIL_FALLBACK_DAYS)
     );
-    const name = useId();
     const labels = { next: copy.pause.next, open: copy.pause.open, until: copy.pause.until };
     const trailing = (each: PauseMode) => {
         if (each === "next") {
@@ -101,35 +71,53 @@ export function PauseDialog({
                 </span>
             ) : null;
         }
-        return each === "until" ? <DateText label={copy.pause.until.value} onChange={setUntil} value={until} /> : null;
+        return each === "until" ? (
+            // A flex row shrinks a w-full trigger down to its icon.
+            <div className="w-40 flex-none">
+                <DateField
+                    ariaLabel={copy.pause.until.value}
+                    invalid={untilInvalid}
+                    onInvalid={setUntilInvalid}
+                    onValue={setUntil}
+                    value={until}
+                />
+            </div>
+        ) : null;
     };
     const resumes = resumeCharge(ledger, schedule, mode, until);
     return (
         <Shell onClose={onClose} width="max-w-105">
             <FlowDialog label={copy.pause.title({ name: schedule.name })}>
                 <Dialog.Body className="gap-2">
-                    <div aria-label={copy.pause.title({ name: schedule.name }).value} role="radiogroup">
-                        {PAUSE_MODES.map((each) => {
-                            const on = mode === each;
-                            return (
-                                <label
-                                    className={`rounded-app-md text-app-body mb-2 flex min-h-11 cursor-pointer items-center gap-2.5 border px-3 font-medium transition-colors has-disabled:cursor-default has-disabled:opacity-50 ${on ? "border-app-tint/45 bg-app-tint/10" : "hover:bg-muted/40"}`}
-                                    key={each}
-                                >
-                                    <input
-                                        checked={on}
-                                        className="accent-app-tint size-4"
-                                        disabled={each === "next" && schedule.next === null}
-                                        name={name}
-                                        onChange={() => setMode(each)}
-                                        type="radio"
-                                    />
-                                    <span className="me-auto">{labels[each]}</span>
-                                    {trailing(each)}
-                                </label>
-                            );
-                        })}
-                    </div>
+                    <Field invalid={untilInvalid}>
+                        <RadioGroup
+                            aria-label={copy.pause.title({ name: schedule.name }).value}
+                            className="gap-0"
+                            onValueChange={(next) => {
+                                const picked = PAUSE_MODES.find((each) => each === next);
+                                if (picked) {
+                                    setUntilInvalid(false);
+                                    setMode(picked);
+                                }
+                            }}
+                            value={mode}
+                        >
+                            {PAUSE_MODES.map((each) => {
+                                const on = mode === each;
+                                return (
+                                    <label
+                                        className={`rounded-app-md text-app-body mb-2 flex min-h-11 cursor-pointer items-center gap-2.5 border px-3 font-medium transition-colors has-disabled:cursor-default has-disabled:opacity-50 ${on ? "border-app-tint/45 bg-app-tint/10" : "hover:bg-muted/40"}`}
+                                        key={each}
+                                    >
+                                        <Radio disabled={each === "next" && schedule.next === null} value={each} />
+                                        <span className="me-auto">{labels[each]}</span>
+                                        {trailing(each)}
+                                    </label>
+                                );
+                            })}
+                        </RadioGroup>
+                        {untilInvalid ? <Field.Error match>{copy.form.errors.date}</Field.Error> : null}
+                    </Field>
                     {schedule.perMonth > 0 ? (
                         <p className="text-muted-foreground text-app-label">
                             {copy.pause.leaves({ amount: cash.plain(schedule.perMonth) })}
@@ -140,7 +128,14 @@ export function PauseDialog({
                     <Button onClick={onClose} variant="outline">
                         {copy.cancel}
                     </Button>
-                    <Button disabled={mode === "until" && resumes === null} onClick={() => onPause(mode, until)}>
+                    <Button
+                        disabled={mode === "until" && (resumes === null || untilInvalid)}
+                        onClick={() => {
+                            if (mode !== "until" || !untilInvalid) {
+                                onPause(mode, until);
+                            }
+                        }}
+                    >
                         {copy.actions.pause}
                     </Button>
                 </Dialog.Footer>
@@ -173,6 +168,7 @@ export function LogDialog({
     const days = useDay();
     const currency = schedule.seed.currency ?? ledger.currency;
     const [day, setDay] = useState(charge.day);
+    const [dayInvalid, setDayInvalid] = useState(false);
     const [accountId, setAccountId] = useState(schedule.seed.accountId);
     const [amount, setAmount] = useState<number | null>(() => roundedAmount(schedule.seed.amount, currency));
     const valid = amount !== null && amount > 0;
@@ -201,9 +197,16 @@ export function LogDialog({
                                 value={{ amount, code: currency }}
                             />
                         </Field>
-                        <Field>
+                        <Field invalid={dayInvalid}>
                             <Field.Label>{copy.fields.paidOn}</Field.Label>
-                            <DayField label={copy.fields.paidOn.value} onChange={setDay} value={day} />
+                            <DayField
+                                invalid={dayInvalid}
+                                label={copy.fields.paidOn.value}
+                                onChange={setDay}
+                                onInvalid={setDayInvalid}
+                                value={day}
+                            />
+                            {dayInvalid ? <Field.Error match>{copy.form.errors.date}</Field.Error> : null}
                         </Field>
                         <Field>
                             <Field.Label>{copy.fields.account}</Field.Label>
@@ -221,9 +224,9 @@ export function LogDialog({
                         {copy.cancel}
                     </Button>
                     <Button
-                        disabled={!valid}
+                        disabled={!valid || dayInvalid}
                         onClick={() => {
-                            if (amount !== null) {
+                            if (amount !== null && !dayInvalid) {
                                 onLog({ accountId, amount, date: fromWall(wallNoon(day), ledger.offsetAt) });
                             }
                         }}
@@ -313,11 +316,12 @@ export function ConfirmDialog({
     const [amount, setAmount] = useState<number | null>(original);
     const [cadence, setCadence] = useState(cadenceAtFirst);
     const [day, setDay] = useState(candidate.next.day);
+    const [dayInvalid, setDayInvalid] = useState(false);
     const [accountId, setAccountId] = useState(candidate.accountId);
     const [categoryId, setCategoryId] = useState(candidate.categoryId);
     const [link, setLink] = useState(true);
     const switchId = useId();
-    const valid = amount !== null && amount > 0 && categoryId !== null;
+    const valid = amount !== null && amount > 0 && categoryId !== null && !dayInvalid;
     const past = candidate.entries.toSorted((a, b) => a.at - b.at);
     const first = past.at(0);
     const last = past.at(-1);
@@ -386,9 +390,16 @@ export function ConfirmDialog({
                                 value={cadence}
                             />
                         </Field>
-                        <Field>
+                        <Field invalid={dayInvalid}>
                             <Field.Label>{copy.columns.nextDate}</Field.Label>
-                            <DayField label={copy.columns.nextDate.value} onChange={setDay} value={day} />
+                            <DayField
+                                invalid={dayInvalid}
+                                label={copy.columns.nextDate.value}
+                                onChange={setDay}
+                                onInvalid={setDayInvalid}
+                                value={day}
+                            />
+                            {dayInvalid ? <Field.Error match>{copy.form.errors.date}</Field.Error> : null}
                         </Field>
                         <Field>
                             <Field.Label>{copy.fields.account}</Field.Label>
@@ -422,7 +433,14 @@ export function ConfirmDialog({
                     <Button onClick={onClose} variant="outline">
                         {copy.cancel}
                     </Button>
-                    <Button disabled={!valid} onClick={confirm}>
+                    <Button
+                        disabled={!valid}
+                        onClick={() => {
+                            if (valid) {
+                                confirm();
+                            }
+                        }}
+                    >
                         {copy.detected.confirm}
                     </Button>
                 </Dialog.Footer>

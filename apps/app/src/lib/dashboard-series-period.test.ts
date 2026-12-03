@@ -47,6 +47,16 @@ describe("shiftPeriodKey", () => {
         expect(shiftPeriodKey("2026-01", -1)).toBe("2025-12");
         expect(shiftPeriodKey("2026-11", 3)).toBe("2027-02");
     });
+
+    it("keeps a four-digit year instead of mapping it into 1900", () => {
+        expect(shiftPeriodKey("0001-01", 1)).toBe("0001-02");
+        expect(shiftPeriodKey("0099-12", 1)).toBe("0100-01");
+    });
+
+    it("steps across the parser boundaries", () => {
+        expect(shiftPeriodKey("1899-12", 1)).toBe("1900-01");
+        expect(shiftPeriodKey("2100-01", -1)).toBe("2099-12");
+    });
 });
 
 describe("priorSlice", () => {

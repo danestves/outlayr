@@ -2,7 +2,6 @@ import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import FileExportIcon from "@hugeicons/core-free-icons/File01Icon";
 import SpreadsheetIcon from "@hugeicons/core-free-icons/Xls01Icon";
 import { Button } from "panelui-web/button";
-import { Checkbox } from "panelui-web/checkbox";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
@@ -11,6 +10,7 @@ import { useId, useState } from "react";
 import type { FormEvent } from "react";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
 

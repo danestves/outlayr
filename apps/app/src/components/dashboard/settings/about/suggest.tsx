@@ -4,12 +4,12 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 import { readConsent } from "@outlayr/shared/analytics";
 import { Alert } from "panelui-web/alert";
 import { Button } from "panelui-web/button";
-import { Checkbox } from "panelui-web/checkbox";
 import { Dialog } from "panelui-web/dialog";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { TextField } from "@/components/ui/text-field";
 import { convexClient } from "@/lib/convex";

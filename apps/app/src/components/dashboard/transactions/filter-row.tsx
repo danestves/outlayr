@@ -18,7 +18,6 @@ import { Chip } from "panelui-web/chip";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
-import { Switch } from "panelui-web/switch";
 import { Tabs } from "panelui-web/tabs";
 import { useState } from "react";
 import type { ReactNode, RefObject } from "react";
@@ -28,6 +27,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { CHIP } from "@/components/dashboard/shell/top-bar";
 import { MerchantTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
+import { Switch } from "@/components/ui/switch";
 import { parseAmount } from "@/lib/account-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 

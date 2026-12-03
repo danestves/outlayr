@@ -1,13 +1,13 @@
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "panelui-web/button";
-import { Checkbox } from "panelui-web/checkbox";
 import { Dialog } from "panelui-web/dialog";
 import { Tabs } from "panelui-web/tabs";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { DialogContent } from "@/components/ui/dialog-content";
 
 export interface ExportOptions {

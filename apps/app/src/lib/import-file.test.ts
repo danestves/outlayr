@@ -186,6 +186,12 @@ describe("repairRow", () => {
         expect(fixed?.at).toBe(Date.UTC(2026, 1, 28) + 5 * HOUR);
     });
 
+    it("leaves a date fault out until a date is picked", () => {
+        const row = faultyRow({ amount: 900, dateText: "31/02/2026", fault: "date" });
+
+        expect(repairRow(row, { amount: "", date: "" }, DAY_FIRST)).toBeNull();
+    });
+
     it("refuses a zero amount", () => {
         expect(repairRow(faultyRow({}), { amount: "0", date: "" }, DAY_FIRST)).toBeNull();
     });

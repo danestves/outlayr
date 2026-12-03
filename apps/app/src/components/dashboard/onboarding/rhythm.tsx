@@ -1,5 +1,3 @@
-import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "panelui-web/button";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
@@ -7,25 +5,14 @@ import { useIntlayer } from "react-intlayer";
 
 import { SettingsCard } from "@/components/dashboard/settings/parts";
 import { LogoMark } from "@/components/logo-mark";
+import { TimeField } from "@/components/ui/time-field";
 import { clockOf } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { DEFAULT_REMINDER_MINUTE } from "@/lib/onboarding";
 import type { OnboardingStep } from "@/lib/onboarding";
 import { pushAccess } from "@/lib/web-push";
 
-import { FIELD, Plate, PlateFoot, PlateHead, QUIET, Staged } from "./chrome";
-
-const MINUTES_IN_HOUR = 60;
-// The browser's own clock button is kept for its picker but drawn over by ours.
-const NATIVE_CLOCK =
-    "[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-10 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0";
-
-function minuteOf(clock: string) {
-    const [hours, minutes] = clock.split(":").map(Number);
-    return hours === undefined || minutes === undefined || Number.isNaN(hours + minutes)
-        ? null
-        : hours * MINUTES_IN_HOUR + minutes;
-}
+import { Plate, PlateFoot, PlateHead, QUIET, Staged } from "./chrome";
 
 function Nudge({ line, when }: { line: ReactNode; when: ReactNode }) {
     return (
@@ -54,6 +41,7 @@ export function Rhythm({
     const { rhythm } = useIntlayer("dashboard-onboarding");
     const { clockTime } = useDisplayFormat();
     const [minute, setMinute] = useState(saved ?? DEFAULT_REMINDER_MINUTE);
+    const [invalid, setInvalid] = useState(false);
     const [access] = useState(pushAccess);
     const fieldId = useId();
     const time = clockTime(clockOf(minute));
@@ -66,29 +54,22 @@ export function Rhythm({
                     <label className="text-app-body mb-2 block w-fit font-medium" htmlFor={fieldId}>
                         {rhythm.time}
                     </label>
-                    <div className="relative">
-                        <input
-                            className={`dash-figure relative ${FIELD} ${NATIVE_CLOCK}`}
-                            disabled={!reachable}
-                            id={fieldId}
-                            onChange={(event) => setMinute((last) => minuteOf(event.target.value) ?? last)}
-                            type="time"
-                            value={clockOf(minute)}
-                        />
-                        <HugeiconsIcon
-                            className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-                            icon={Clock01Icon}
-                            size={16}
-                        />
-                    </div>
+                    <TimeField
+                        disabled={!reachable}
+                        id={fieldId}
+                        onInvalid={setInvalid}
+                        onValue={(next) => setMinute(next ?? DEFAULT_REMINDER_MINUTE)}
+                        value={minute}
+                        zone={new Intl.DateTimeFormat().resolvedOptions().timeZone}
+                    />
                     {reachable ? null : <p className={`mt-2 ${QUIET}`}>{rhythm.unsupported}</p>}
                 </div>
                 <PlateFoot>
                     <Button className="mr-auto" onClick={() => onAnswer(null)} size="sm" variant="outline">
                         {rhythm.none}
                     </Button>
-                    <Button disabled={!reachable} onClick={() => onAnswer(minute)}>
-                        {rhythm.remind({ time })}
+                    <Button disabled={!reachable || invalid} onClick={() => onAnswer(minute)}>
+                        {invalid ? rhythm.remindPlain : rhythm.remind({ time })}
                     </Button>
                 </PlateFoot>
             </Plate>

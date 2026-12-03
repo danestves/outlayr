@@ -1,6 +1,5 @@
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowLeft02Icon from "@hugeicons/core-free-icons/ArrowLeft02Icon";
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import CalendarRemove01Icon from "@hugeicons/core-free-icons/CalendarRemove01Icon";
 import MinusSignIcon from "@hugeicons/core-free-icons/MinusSignIcon";
 import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon";
@@ -22,6 +21,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
+import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
 import { parseAmount } from "@/lib/account-writes";
@@ -101,45 +101,25 @@ export function DayField({
     invalid = false,
     label,
     onChange,
+    onInvalid,
     value,
 }: {
     disabled?: boolean;
     invalid?: boolean;
     label: string;
     onChange: (day: string) => void;
+    onInvalid?: (invalid: boolean) => void;
     value: string;
 }) {
-    const days = useDay();
-    const input = useRef<HTMLInputElement>(null);
     return (
-        <div className="relative">
-            <Button
-                aria-invalid={invalid || undefined}
-                className="dash-figure aria-invalid:border-destructive w-full justify-between font-normal"
-                disabled={disabled}
-                onClick={() => input.current?.showPicker()}
-                type="button"
-                variant="outline"
-            >
-                {days.day(value, "")}
-                <Glyph icon={Calendar03Icon} className="text-muted-foreground" size={16} />
-            </Button>
-            {/* iOS keeps its own wider width on a date input until its appearance is off. */}
-            <input
-                aria-label={label}
-                disabled={disabled}
-                className="pointer-events-none absolute inset-0 appearance-none opacity-0 pointer-coarse:pointer-events-auto"
-                onChange={(event) => {
-                    if (event.target.value !== "") {
-                        onChange(event.target.value);
-                    }
-                }}
-                ref={input}
-                tabIndex={-1}
-                type="date"
-                value={value}
-            />
-        </div>
+        <DateField
+            ariaLabel={label}
+            disabled={disabled}
+            invalid={invalid}
+            onInvalid={onInvalid}
+            onValue={onChange}
+            value={value}
+        />
     );
 }
 
@@ -153,7 +133,15 @@ function Slot({ children, error, label }: { children: ReactNode; error?: ReactNo
     );
 }
 
-function EndingField({ onChange, values }: { onChange: (endDay: string | null) => void; values: Values }) {
+function EndingField({
+    onChange,
+    onInvalid,
+    values,
+}: {
+    onChange: (endDay: string | null) => void;
+    onInvalid?: (invalid: boolean) => void;
+    values: Values;
+}) {
     const copy = useIntlayer("dashboard-recurring");
     const choice = values.endDay === null ? "never" : "date";
     return (
@@ -165,6 +153,7 @@ function EndingField({ onChange, values }: { onChange: (endDay: string | null) =
                 ]}
                 onValueChange={(next) => {
                     if (next === "never") {
+                        onInvalid?.(false);
                         onChange(null);
                     } else if (next === "date" && values.endDay === null) {
                         onChange(addDays(values.startDay, 365));
@@ -182,7 +171,12 @@ function EndingField({ onChange, values }: { onChange: (endDay: string | null) =
             </Select>
             {values.endDay === null ? null : (
                 <div className="min-w-0 flex-1">
-                    <DayField label={copy.fields.ending.value} onChange={onChange} value={values.endDay} />
+                    <DayField
+                        label={copy.fields.ending.value}
+                        onChange={onChange}
+                        onInvalid={onInvalid}
+                        value={values.endDay}
+                    />
                 </div>
             )}
         </div>
@@ -277,6 +271,18 @@ function CustomView({
         startDay: values.startDay,
         type: values.type,
     });
+    const startInvalid = useRef(false);
+    const [startShownInvalid, setStartShownInvalid] = useState(false);
+    const onStartInvalid = (invalid: boolean) => {
+        startInvalid.current = invalid;
+        setStartShownInvalid((last) => (last === invalid ? last : invalid));
+    };
+    const endInvalid = useRef(false);
+    const [endShownInvalid, setEndShownInvalid] = useState(false);
+    const onEndInvalid = (invalid: boolean) => {
+        endInvalid.current = invalid;
+        setEndShownInvalid((last) => (last === invalid ? last : invalid));
+    };
     const rows = previewOf(draft, PREVIEW);
     const every = repeat.everyText(draft.type, draft.every);
     const split = every.lastIndexOf(" ") + 1;
@@ -290,6 +296,12 @@ function CustomView({
         .value.split(marker);
     const clamps = rows.some((row) => row.short);
     const badEnd = draft.endDay !== null && draft.endDay <= draft.startDay;
+    let endingError: ReactNode = null;
+    if (badEnd) {
+        endingError = copy.form.errors.ending;
+    } else if (endShownInvalid) {
+        endingError = copy.form.errors.date;
+    }
     return (
         <>
             <Dialog.Header data-view="custom">
@@ -328,17 +340,20 @@ function CustomView({
                     </div>
                 </Slot>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Slot label={copy.fields.starting}>
+                    <Slot error={startShownInvalid ? copy.form.errors.date : null} label={copy.fields.starting}>
                         <DayField
                             disabled={locked}
+                            invalid={startShownInvalid}
                             label={copy.fields.starting.value}
                             onChange={(startDay) => setDraft({ ...draft, startDay })}
+                            onInvalid={onStartInvalid}
                             value={draft.startDay}
                         />
                     </Slot>
-                    <Slot error={badEnd ? copy.form.errors.ending : null} label={copy.fields.ending}>
+                    <Slot error={endingError} label={copy.fields.ending}>
                         <EndingField
                             onChange={(endDay) => setDraft({ ...draft, endDay })}
+                            onInvalid={onEndInvalid}
                             values={{ ...values, ...draft }}
                         />
                     </Slot>
@@ -352,7 +367,15 @@ function CustomView({
                 <Button className="flex-1" onClick={onBack} variant="secondary">
                     {copy.form.back}
                 </Button>
-                <Button className="flex-1" disabled={badEnd} onClick={() => onDone(draft)}>
+                <Button
+                    className="flex-1"
+                    disabled={badEnd || startShownInvalid || endShownInvalid}
+                    onClick={() => {
+                        if (!startInvalid.current && !endInvalid.current) {
+                            onDone(draft);
+                        }
+                    }}
+                >
                     {copy.form.done}
                 </Button>
             </Dialog.Footer>
@@ -440,6 +463,18 @@ function FormView({
     const repeat = useRepeatText();
     const categoryOptions = useCategoryOptions(ledger, values.income);
     const [tried, setTried] = useState(false);
+    const startInvalid = useRef(false);
+    const [startShownInvalid, setStartShownInvalid] = useState(false);
+    const onStartInvalid = (invalid: boolean) => {
+        startInvalid.current = invalid;
+        setStartShownInvalid((last) => (last === invalid ? last : invalid));
+    };
+    const endInvalid = useRef(false);
+    const [endShownInvalid, setEndShownInvalid] = useState(false);
+    const onEndInvalid = (invalid: boolean) => {
+        endInvalid.current = invalid;
+        setEndShownInvalid((last) => (last === invalid ? last : invalid));
+    };
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const kept = schedule && values.accountId === schedule.seed.accountId ? schedule.seed.currency : null;
     const currency = kept ?? account?.currency ?? ledger.currency;
@@ -464,12 +499,18 @@ function FormView({
     const shownAmount = draft.amount > 0 ? amountText(draft.amount, currency, numberLocale) : "";
     const save = () => {
         setTried(true);
-        if (draftProblems(draft).length === 0) {
+        if (!startInvalid.current && !endInvalid.current && draftProblems(draft).length === 0) {
             onSave(draft);
         }
     };
     const set = (patch: Partial<Values>) => setValues({ ...values, ...patch });
     const { errors } = copy.form;
+    let endingError: ReactNode = null;
+    if (problems.has("ending")) {
+        endingError = errors.ending;
+    } else if (endShownInvalid) {
+        endingError = errors.date;
+    }
     return (
         <FlowDialog
             head={schedule ? <ScheduleTile name={schedule.name} seed={schedule.seed} size="md" /> : null}
@@ -528,11 +569,16 @@ function FormView({
                     <Slot label={copy.fields.account}>
                         <AccountPick onPick={(accountId) => set({ accountId })} value={values.accountId} />
                     </Slot>
-                    <Slot label={schedule ? copy.fields.nextCharge : copy.fields.starting}>
+                    <Slot
+                        error={startShownInvalid ? errors.date : null}
+                        label={schedule ? copy.fields.nextCharge : copy.fields.starting}
+                    >
                         <DayField
                             disabled={schedule?.pause != null}
+                            invalid={startShownInvalid}
                             label={(schedule ? copy.fields.nextCharge : copy.fields.starting).value}
                             onChange={(startDay) => set({ startDay })}
+                            onInvalid={onStartInvalid}
                             value={values.startDay}
                         />
                     </Slot>
@@ -565,8 +611,8 @@ function FormView({
                         </Button>
                     </div>
                 </Slot>
-                <Slot error={problems.has("ending") ? errors.ending : null} label={copy.fields.ending}>
-                    <EndingField onChange={(endDay) => set({ endDay })} values={values} />
+                <Slot error={endingError} label={copy.fields.ending}>
+                    <EndingField onChange={(endDay) => set({ endDay })} onInvalid={onEndInvalid} values={values} />
                 </Slot>
                 <NoteSlot onChange={(details) => set({ details })} quiet={false} text={values.details} />
                 <Slot label={copy.fields.nextCharges}>
@@ -606,7 +652,7 @@ function FormView({
                 <Button onClick={onClose} variant="secondary">
                     {copy.cancel}
                 </Button>
-                <Button disabled={problems.size > 0} onClick={save}>
+                <Button disabled={problems.size > 0 || startShownInvalid || endShownInvalid} onClick={save}>
                     {copy.form.save}
                 </Button>
             </Dialog.Footer>

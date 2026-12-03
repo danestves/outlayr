@@ -3,7 +3,6 @@ import { Link, useRouteContext } from "@tanstack/react-router";
 import { ChoiceCards } from "panelui-web/choice-cards";
 import { Frame } from "panelui-web/frame";
 import { Label } from "panelui-web/label";
-import { Switch } from "panelui-web/switch";
 import { Tabs } from "panelui-web/tabs";
 import { useToast } from "panelui-web/toast";
 import { useId } from "react";
@@ -11,6 +10,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { IconButton } from "@/components/ui/icon-button";
+import { Switch } from "@/components/ui/switch";
 import { writeSettings } from "@/lib/ledger-settings";
 
 import { StatusBars } from "../shell/status";

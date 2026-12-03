@@ -8,7 +8,6 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
-import { Switch } from "panelui-web/switch";
 import { Table } from "panelui-web/table";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
@@ -25,6 +24,7 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { LookTile, MerchantTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
+import { Switch } from "@/components/ui/switch";
 import { editedBudget } from "@/lib/budget-writes";
 import type { LedgerRow } from "@/lib/dashboard-series-ledger";
 import { daysBetween } from "@/lib/ledger";

@@ -6,7 +6,8 @@ import { roundMoney } from "@outlayr/money/round";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Input } from "panelui-web/input";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
@@ -20,6 +21,7 @@ import { parseAmount } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
 import { quoteDirection } from "@/lib/exchange-quote";
+import { wallTimeExists } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import {
     arrivalAmount,
@@ -162,7 +164,9 @@ export function TransferDialog({
         const statement = row && statementOf(ledger, row);
         return newTransferValues(ledger, accountId, row && isCard(row) ? (statement?.due ?? 0) : null, Date.now());
     });
-    const [problem, setProblem] = useState<NewTransferProblem | null>(null);
+    const [problem, setProblem] = useState<NewTransferProblem | "time" | null>(null);
+    const dateInvalid = useRef(false);
+    const timeInvalid = useRef(false);
     const [round, setRound] = useState(0);
     const formId = useId();
     const addTransfer = useAddTransfer();
@@ -214,7 +218,22 @@ export function TransferDialog({
         card === null ? null : (
             <CardPayButtons card={card} copy={detail.card} ledger={ledger} onChange={change} values={values} />
         );
+    let dateError: ReactNode = null;
+    if (problem === "date") {
+        dateError = form.dateRequired;
+    }
+    if (problem === "time") {
+        dateError = form.timeRequired;
+    }
     const submit = (another: boolean) => {
+        if (dateInvalid.current) {
+            setProblem("date");
+            return;
+        }
+        if (timeInvalid.current || (values.dateText !== "" && !wallTimeExists(values.dateText, ledger.offsetAt))) {
+            setProblem("time");
+            return;
+        }
         const found = addTransfer(values);
         setProblem(found);
         if (found !== null) {
@@ -244,7 +263,8 @@ export function TransferDialog({
                     noValidate
                     onSubmit={(event) => {
                         event.preventDefault();
-                        submit(false);
+                        const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
+                        submit(submitter instanceof HTMLButtonElement && submitter.name === "addAnother");
                     }}
                 >
                     {onKind ? (
@@ -313,9 +333,15 @@ export function TransferDialog({
                     />
                     {cardPay}
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[3fr_2fr]">
-                        <Slot error={problem === "date" ? form.dateRequired : null} label={form.date} quiet={false}>
+                        <Slot error={dateError} label={form.date} quiet={false}>
                             <DateRow
                                 onChange={(dateText) => change(repriced(ledger, { ...values, dateText }))}
+                                onDayInvalid={(invalid) => {
+                                    dateInvalid.current = invalid;
+                                }}
+                                onInvalid={(invalid) => {
+                                    timeInvalid.current = invalid;
+                                }}
                                 quiet={false}
                                 text={values.dateText}
                             />
@@ -340,14 +366,15 @@ export function TransferDialog({
                 </form>
             </Dialog.Body>
             <Dialog.Footer>
-                <Button onClick={() => submit(true)} variant="secondary">
-                    {form.addAnother}
-                </Button>
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
                 <Button form={formId} type="submit">
                     {flows.saveTransfer}
+                </Button>
+                {/* Enter must keep saving, so this stays after Save in the DOM and moves left in the flex row. */}
+                <Button className="order-first" form={formId} name="addAnother" type="submit" variant="secondary">
+                    {form.addAnother}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>

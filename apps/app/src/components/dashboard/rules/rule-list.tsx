@@ -10,7 +10,6 @@ import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import TestTubeIcon from "@hugeicons/core-free-icons/TestTubeIcon";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
-import { Switch } from "panelui-web/switch";
 import { Table } from "panelui-web/table";
 import { useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
@@ -18,6 +17,7 @@ import { useIntlayer } from "react-intlayer";
 
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
+import { Switch } from "@/components/ui/switch";
 import { categoryOf, tagsOf } from "@/lib/rules";
 import type { Rule } from "@/lib/rules";
 

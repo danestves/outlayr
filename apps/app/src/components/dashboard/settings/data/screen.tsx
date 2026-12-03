@@ -2,21 +2,20 @@ import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon";
 import FolderOpenIcon from "@hugeicons/core-free-icons/FolderOpenIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { isoDay, wallNoon } from "@outlayr/money/ledger-zone";
 import { transactionsToCsv } from "@outlayr/money/transaction-csv";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Chip } from "panelui-web/chip";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Frame } from "panelui-web/frame";
 import { Input } from "panelui-web/input";
-import { Radio, RadioGroup } from "panelui-web/radio-group";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
 import { useId, useMemo, useRef, useState } from "react";
-import type { DragEvent, ReactNode } from "react";
+import type { DragEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
@@ -26,8 +25,13 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { MerchantTile } from "@/components/ledger/tiles";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DateRangeField } from "@/components/ui/date-range-field";
+import type { DateRangePreset } from "@/components/ui/date-range-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
+import { Radio, RadioGroup } from "@/components/ui/radio";
+import { shiftPeriodKey } from "@/lib/dashboard-series-period";
+import { addDays } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { pushRows } from "@/lib/ledger-write";
 
@@ -57,6 +61,8 @@ const CELL = "whitespace-nowrap";
 const WIDE = "max-md:hidden";
 const TWO_UP = "grid items-start gap-4 lg:grid-cols-2";
 const nowMs = () => Date.now();
+const monthLabel = (key: string) =>
+    new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(wallNoon(`${key}-15`));
 const PLACEHOLDER_ROWS: readonly PulledRow[] = ["a", "b", "c"].map((localId) => ({
     deletedAt: 0,
     fields: { amount: 10_000, date: 0, income: false, note: "Placeholder" },
@@ -87,10 +93,47 @@ function ExportTab() {
     const date = useDateFormat();
     const [now] = useState(() => new Date());
     const names = ledger.books.categories;
+    const { today } = ledger;
+    const year = today.slice(0, 4);
+    const monthKey = today.slice(0, 7);
+    const monthStart = `${monthKey}-01`;
+    let earliestAt: number | null = null;
+    let latestAt: number | null = null;
+    for (const row of entries) {
+        if (earliestAt === null || row.date < earliestAt) {
+            earliestAt = row.date;
+        }
+        if (latestAt === null || row.date > latestAt) {
+            latestAt = row.date;
+        }
+    }
+    const earliest = earliestAt === null ? today : isoDay(earliestAt, ledger.offsetAt(earliestAt));
+    const latest = latestAt === null ? today : isoDay(latestAt, ledger.offsetAt(latestAt));
+    const ceiling = latest > today ? latest : today;
+    const nextMonthStart = `${shiftPeriodKey(monthKey, 1)}-01`;
+    const presets: readonly DateRangePreset<RangeKey>[] = [
+        { from: "", key: "all", label: copy.allTime, to: "" },
+        { from: `${year}-01-01`, key: "year", label: year, to: `${year}-12-31` },
+        { from: monthStart, key: "month", label: monthLabel(monthKey), to: addDays(nextMonthStart, -1) },
+        {
+            from: `${shiftPeriodKey(monthKey, -1)}-01`,
+            key: "lastMonth",
+            label: monthLabel(shiftPeriodKey(monthKey, -1)),
+            to: addDays(monthStart, -1),
+        },
+    ];
+    const rangePreset = range.key === "custom" ? undefined : presets.find((preset) => preset.key === range.key);
+    const rangeValue = {
+        from: range.key === "custom" ? range.from : (rangePreset?.from ?? ""),
+        key: range.key,
+        to: range.key === "custom" ? range.to : (rangePreset?.to ?? ""),
+    };
     const csv = useMemo(() => {
         const nameOf = new Map(names.map((row) => [row.localId, row.name]));
         const picked = entries
-            .filter((row) => inRange(row.date, range, now))
+            .filter((row) =>
+                inRange(row.date, { from: rangeValue.from, key: "custom", to: rangeValue.to }, today, ledger.offsetAt)
+            )
             .toSorted((a, b) => b.date - a.date)
             .map((row) => ({
                 amount: row.amount,
@@ -108,7 +151,7 @@ function ExportTab() {
             first: picked.at(-1)?.date.getTime(),
             last: picked[0]?.date.getTime(),
         };
-    }, [entries, names, ledger.currency, range, now]);
+    }, [entries, names, ledger.currency, ledger.offsetAt, rangeValue.from, rangeValue.to, today]);
     const [header, sample] = csv.body.split("\n").map((line) => line.split(","));
     const isArchive = format === "archive";
     const exportLabel = isArchive ? copy.exportArchive : copy.exportCsv;
@@ -127,18 +170,6 @@ function ExportTab() {
             setBusy(false);
         }
     };
-    const year = String(now.getFullYear());
-    const month = (offset: number) =>
-        new Intl.DateTimeFormat(undefined, { month: "long" }).format(
-            new Date(now.getFullYear(), now.getMonth() + offset, 1)
-        );
-    const rangeOptions: readonly { label: ReactNode; value: RangeKey }[] = [
-        { label: copy.allTime, value: "all" },
-        { label: year, value: "year" },
-        { label: month(0), value: "month" },
-        { label: month(-1), value: "lastMonth" },
-        { label: copy.custom, value: "custom" },
-    ];
     return (
         <div className={TWO_UP}>
             <div className="flex min-w-0 flex-col gap-4">
@@ -166,52 +197,28 @@ function ExportTab() {
                         action={
                             csv.first === undefined || csv.last === undefined ? null : (
                                 <span className="dash-figure text-muted-foreground text-app-label">
-                                    {date.day(localDay(csv.first))} - {date.day(localDay(csv.last))}
+                                    {date.day(isoDay(csv.first, ledger.offsetAt(csv.first)))} -{" "}
+                                    {date.day(isoDay(csv.last, ledger.offsetAt(csv.last)))}
                                 </span>
                             )
                         }
                         title={copy.range}
                     >
                         <div className="px-4 py-3">
-                            <Chip.Group
-                                aria-label={copy.range.value}
-                                multiple={false}
-                                onValueChange={(next) => {
-                                    const [picked] = next;
-                                    const option = rangeOptions.find(({ value }) => value === picked);
-                                    if (option) {
-                                        setRange({ ...range, key: option.value });
-                                    }
-                                }}
-                                value={[range.key]}
-                            >
-                                {rangeOptions.map(({ label, value }) => (
-                                    <Chip key={value} value={value}>
-                                        {label}
-                                    </Chip>
-                                ))}
-                            </Chip.Group>
+                            <DateRangeField
+                                max={ceiling}
+                                min={earliest}
+                                onValue={(next) =>
+                                    setRange(
+                                        next.key === "custom"
+                                            ? { from: next.from, key: next.key, to: next.to }
+                                            : { from: "", key: next.key, to: "" }
+                                    )
+                                }
+                                presets={presets}
+                                value={rangeValue}
+                            />
                         </div>
-                        {range.key === "custom" ? (
-                            <div className="border-border grid grid-cols-2 gap-3 border-t px-4 py-3">
-                                <Field>
-                                    <Field.Label>{copy.from}</Field.Label>
-                                    <Input
-                                        onChange={(event) => setRange({ ...range, from: event.target.value })}
-                                        type="date"
-                                        value={range.from}
-                                    />
-                                </Field>
-                                <Field>
-                                    <Field.Label>{copy.to}</Field.Label>
-                                    <Input
-                                        onChange={(event) => setRange({ ...range, to: event.target.value })}
-                                        type="date"
-                                        value={range.to}
-                                    />
-                                </Field>
-                            </div>
-                        ) : null}
                     </SettingsCard>
                 )}
                 <Frame className="min-w-0">

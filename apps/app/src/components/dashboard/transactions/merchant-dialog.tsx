@@ -7,7 +7,6 @@ import { merchantKey } from "@outlayr/money/merchant-key";
 import { MERCHANT_NAMES_KEY, merchantNamesOf, renamedMerchant } from "@outlayr/money/merchant-names";
 import { useRouteContext } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { Checkbox } from "panelui-web/checkbox";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
@@ -21,6 +20,7 @@ import { logoUrl, useUploadSquare } from "@/components/dashboard/accounts/identi
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { MerchantTile } from "@/components/ledger/tiles";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { hasAiConsent } from "@/lib/ai-consent";

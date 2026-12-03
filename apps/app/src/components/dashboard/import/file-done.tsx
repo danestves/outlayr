@@ -17,6 +17,7 @@ import { KpiBand } from "@/components/dashboard/accounts/parts";
 import { useCategoryLook } from "@/components/dashboard/rules/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { DateField } from "@/components/ui/date-field";
 import { groupKey, repairRow } from "@/lib/import-file";
 import type { FaultyRow, FileRow, StatementCheck } from "@/lib/import-file";
 import { planOf } from "@/lib/import-plan";
@@ -358,8 +359,10 @@ function WhereItWent({ record }: { record: ImportRecord }) {
 interface Fix {
     amount: string;
     date: string;
+    /** The date box holds unreadable text; the committed date stays so Escape can bring it back. */
+    unreadable: boolean;
 }
-const NO_FIX: Fix = { amount: "", date: "" };
+const NO_FIX: Fix = { amount: "", date: "", unreadable: false };
 
 function FaultyRows({
     faulty,
@@ -370,7 +373,7 @@ function FaultyRows({
 }: {
     faulty: readonly FaultyRow[];
     fixes: Readonly<Record<number, Fix>>;
-    onFix: (index: number, fix: Fix) => void;
+    onFix: (index: number, change: Partial<Fix>) => void;
     onLeave: () => void;
     record: ImportRecord;
 }) {
@@ -414,21 +417,20 @@ function FaultyRows({
                                 </Table.Cell>
                                 <Table.Cell className={`${ROW} w-36`}>
                                     {row.fault === "date" ? (
-                                        <Input
-                                            aria-label={done.unreadableDate.value}
-                                            className="dash-figure h-8 w-32"
-                                            onChange={(event) => onFix(row.index, { ...fix, date: event.target.value })}
-                                            type="date"
-                                            value={fix.date}
+                                        <DateField
+                                            ariaLabel={done.unreadableDate.value}
+                                            onInvalid={(unreadable) => onFix(row.index, { unreadable })}
+                                            onValue={(date) => onFix(row.index, { date: date ?? "" })}
+                                            optional
+                                            rail={false}
+                                            value={fix.date || null}
                                         />
                                     ) : (
                                         <Input
                                             aria-label={done.unreadableAmount.value}
                                             className="dash-figure h-8 w-32"
                                             inputMode="decimal"
-                                            onChange={(event) =>
-                                                onFix(row.index, { ...fix, amount: event.target.value })
-                                            }
+                                            onChange={(event) => onFix(row.index, { amount: event.target.value })}
                                             placeholder={done.amountPlaceholder.value}
                                             value={fix.amount}
                                         />
@@ -489,7 +491,8 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
     const { offsetAt } = ledger;
     const dateFormat = draft.dateFormat ?? "";
     const repaired = remaining.flatMap((row) => {
-        const fixed = repairRow(row, fixes[row.index] ?? NO_FIX, { dateFormat, offsetAt });
+        const fix = fixes[row.index] ?? NO_FIX;
+        const fixed = fix.unreadable ? null : repairRow(row, fix, { dateFormat, offsetAt });
         return fixed ? [{ fixed, row }] : [];
     });
     const partial = standing && remaining.length > 0 && !left;
@@ -685,7 +688,9 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                         <FaultyRows
                             faulty={remaining}
                             fixes={fixes}
-                            onFix={(index, fix) => setFixes({ ...fixes, [index]: fix })}
+                            onFix={(index, change) =>
+                                setFixes((last) => ({ ...last, [index]: { ...(last[index] ?? NO_FIX), ...change } }))
+                            }
                             onLeave={() => setLeft(true)}
                             record={record}
                         />

@@ -1,19 +1,17 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
 import { Select } from "panelui-web/select";
-import { useRef } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
-import { useDateFormat } from "@/components/dashboard/home/format";
 import { AccountTile } from "@/components/ledger/tiles";
+import { DateField } from "@/components/ui/date-field";
 import { MenuContent } from "@/components/ui/menu-content";
 
 export const FOOTER_PILL = "min-w-max! px-3.5";
@@ -35,6 +33,7 @@ export function DayField({
     max,
     min,
     onDay,
+    onInvalid,
 }: {
     day: string;
     invalid?: boolean;
@@ -42,39 +41,18 @@ export function DayField({
     max?: string;
     min?: string;
     onDay: (day: string) => void;
+    onInvalid?: (invalid: boolean) => void;
 }) {
-    const date = useDateFormat();
-    const input = useRef<HTMLInputElement>(null);
     return (
-        <div className="relative flex w-full items-center">
-            <Button
-                aria-invalid={invalid || undefined}
-                aria-label={label}
-                className="dash-figure aria-invalid:border-destructive aria-invalid:ring-destructive/20 w-full justify-start gap-2 px-3 font-normal aria-invalid:ring-3"
-                onClick={() => input.current?.showPicker()}
-                type="button"
-                variant="outline"
-            >
-                {date.full(day)}
-                <Glyph icon={Calendar03Icon} className="text-muted-foreground ml-auto" size={16} />
-            </Button>
-            <input
-                aria-hidden
-                className="pointer-events-none absolute inset-0 appearance-none opacity-0 pointer-coarse:pointer-events-auto"
-                max={max}
-                min={min}
-                onChange={({ target: { value } }) => {
-                    // Some mobile date pickers let a day outside min and max through.
-                    if (value && value <= (max ?? value) && value >= (min ?? value)) {
-                        onDay(value);
-                    }
-                }}
-                ref={input}
-                tabIndex={-1}
-                type="date"
-                value={day}
-            />
-        </div>
+        <DateField
+            ariaLabel={label}
+            invalid={invalid}
+            max={max}
+            min={min}
+            onInvalid={onInvalid}
+            onValue={onDay}
+            value={day}
+        />
     );
 }
 
