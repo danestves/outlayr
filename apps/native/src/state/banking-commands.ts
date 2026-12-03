@@ -2,9 +2,12 @@ import { BANK_ANALYTICS_AT_MS } from "@outlayr/backend/confect/legal";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
+import { Platform } from "react-native";
 
 import type { BankInstitution, LinkedBankAccount } from "@/domain/linked-banks";
+import { duringHandoff } from "@/lib/app-handoff";
 import { cloudAction, cloudMutation } from "@/lib/convex";
+import { openPlaidLink } from "@/lib/plaid-link";
 import { posthog } from "@/lib/posthog";
 import { collectBankAccounts } from "@/lib/stripe-link";
 
@@ -14,23 +17,45 @@ const linkBank = Effect.fn("Banking.linkBank")(function* linkBank(
     institution: BankInstitution["id"],
     repair: LinkedBankAccount["id"] | null
 ) {
-    const started = yield* cloudAction(api.banking.startLink, { institution, repair });
+    const request = { institution, platform: Platform.OS === "ios" ? ("ios" as const) : ("android" as const), repair };
+    const started = yield* cloudAction(api.banking.startLink, request);
     if (started.kind === "redirect") {
         return { kind: "failed" as const };
     }
     if (started.kind !== "sdk") {
         return started;
     }
-    const sheet = yield* collectBankAccounts(started.clientSecret);
-    if (sheet.kind !== "collected") {
-        return sheet;
+    switch (started.provider) {
+        case "plaid": {
+            const link = yield* duringHandoff(Effect.promise(() => openPlaidLink(started.clientSecret)));
+            if (link.kind !== "collected") {
+                return link;
+            }
+            return yield* cloudAction(api.banking.finishLink, {
+                completion: link.publicToken,
+                provider: started.provider,
+                repair,
+                sessionId: started.id,
+            });
+        }
+        case "stripe": {
+            const sheet = yield* collectBankAccounts(started.clientSecret);
+            if (sheet.kind !== "collected") {
+                return sheet;
+            }
+            return yield* cloudAction(api.banking.finishLink, {
+                completion: null,
+                provider: started.provider,
+                repair,
+                sessionId: sheet.sessionId,
+            });
+        }
+        default: {
+            // A new provider must be handled before it can reach the finish call.
+            const unhandled: never = started.provider;
+            return unhandled;
+        }
     }
-    return yield* cloudAction(api.banking.finishLink, {
-        completion: null,
-        provider: started.provider,
-        repair,
-        sessionId: sheet.sessionId,
-    });
 });
 
 export type BankLinkOutcome = Effect.Success<ReturnType<typeof linkBank>>;

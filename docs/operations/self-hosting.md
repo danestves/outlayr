@@ -99,6 +99,7 @@ Builds need no Hugeicons Pro token: only the native app and the marketing site u
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | No | Web push. The keys are a P-256 pair in base64url. |
 | `NOTION_CLIENT_ID`, `NOTION_CLIENT_SECRET` | No | Notion import. |
 | `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_AUTH`, `STRIPE_SECRET_KEY`, `REVENUECAT_STRIPE_PUBLIC_KEY` | No | Pro and web billing, see [web-billing.md](./web-billing.md). |
+| `STRIPE_SECRET_KEY`, `STRIPE_BANKING_WEBHOOK_SECRET`, `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV`, `PLAID_REDIRECT_URI`, `PLAID_ANDROID_PACKAGE` | No | Bank syncing. `PLAID_ENV` is `sandbox` or `production`; each provider is enabled once its own variables are set. |
 | `POSTHOG_PROJECT_TOKEN` | No | Server-side product analytics. |
 | `MCP_CONSENT_URL` | No | Where MCP clients send people to approve a connection. |
 

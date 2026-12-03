@@ -1,6 +1,12 @@
 /// <reference types="vite/client" />
 
-import type { BankAccount, Institution, LinkRequest } from "@outlayr/banking/provider";
+import type {
+    BankAccount,
+    BankAccountRef,
+    BankingProviderName,
+    Institution,
+    LinkRequest,
+} from "@outlayr/banking/provider";
 import { BankingError } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
@@ -17,10 +23,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { api, components, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
-import { toBankEntry } from "./banking";
-import { nextBalance, openingFromBank, rankInstitutions } from "./banking.impl";
+import { toBankEntry, forgetBankUser } from "./banking";
+import { changedLogos, logoHash, nextBalance, openingFromBank, planLogos, rankInstitutions } from "./banking.impl";
 import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
+import { sealGrant } from "./lib/bankGrant";
+import { outboundHttp } from "./lib/http";
+import { runEdge } from "./lib/runEdge";
 import { incomingWins } from "./lib/syncTables";
 import { keyedLocalId } from "./mcpEntries";
 import { authenticatedAs, grantPro, seedAuthUser, seedProUser } from "./test.helpers";
@@ -158,6 +167,19 @@ const file = (t: TestClient, id: Awaited<ReturnType<typeof insertBank>>, lease: 
 
 const localIdOf = async (userId: string, key: string) => Effect.runPromise(keyedLocalId(userId, key));
 
+const sealedGrant = (t: TestClient, grant: string) => t.run((ctx) => Effect.runPromise(sealGrant(ctx, grant)));
+
+const deleteAuthUser = (t: TestClient, userId: string) =>
+    t.run(async (ctx) => {
+        // SAFETY: the component types its references against its own generated api.
+        await ctx.runMutation(
+            components.betterAuth.adapter.deleteOne as never,
+            {
+                input: { model: "user", where: [{ field: "_id", operator: "eq", value: userId }] },
+            } as never
+        );
+    });
+
 const storedEntry = (t: TestClient, userId: string, localId: string) =>
     t.run((ctx) =>
         ctx.db
@@ -233,6 +255,13 @@ const syncEntitlement = async (t: TestClient, userId: string, expiresDate: strin
 const configureStripe = () => {
     vi.stubEnv("STRIPE_BANKING_WEBHOOK_SECRET", "whsec_banking_test");
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_banking");
+};
+
+const configurePlaid = () => {
+    vi.stubEnv("CONVEX_SITE_URL", "https://example.convex.site");
+    vi.stubEnv("PLAID_CLIENT_ID", "plaid-client-id");
+    vi.stubEnv("PLAID_ENV", "sandbox");
+    vi.stubEnv("PLAID_SECRET", "plaid-secret");
 };
 
 const stripeFetch = () =>
@@ -2678,7 +2707,8 @@ describe("bank accounts", () => {
 
     it("creates an account at link time when no ledger account matches by name", async () => {
         const t = setup();
-        await seedLedger(t, "user-1");
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
 
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
@@ -2686,6 +2716,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2693,11 +2724,13 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
-            userId: "user-1",
+            repair: false,
+            userId: owner.userId,
         });
 
-        const localId = await localIdOf("user-1", "bank-account:stripe:acct_1");
+        const localId = await localIdOf(owner.userId, "bank-account:stripe:acct_1");
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
@@ -2708,7 +2741,7 @@ describe("bank accounts", () => {
         const created = await t.run((ctx) =>
             ctx.db
                 .query("accounts")
-                .withIndex("by_user_and_localId", (q) => q.eq("userId", "user-1").eq("localId", localId))
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", localId))
                 .unique()
         );
         expect(created).toMatchObject({
@@ -2717,15 +2750,16 @@ describe("bank accounts", () => {
             kind: "liability",
             name: "Chase Sapphire ••9999",
             seq: 1000,
-            updatedAt: NOW,
         });
-        expect((await nextSeqOf(t, "user-1"))?.nextSeq).toBe(1001);
+        expect(created?.updatedAt).toBeGreaterThanOrEqual(NOW);
+        expect((await nextSeqOf(t, owner.userId))?.nextSeq).toBe(1001);
     });
 
     it("creates a new account for a card that only shares its bank with a ledger account", async () => {
         const t = setup();
-        await seedLedger(t, "user-1", {
-            accounts: [accountRow("user-1", "chase-checking", { name: "Chase Checking" })],
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId, {
+            accounts: [accountRow(owner.userId, "chase-checking", { name: "Chase Checking" })],
         });
 
         await t.mutation(internal.banking.saveAccounts, {
@@ -2734,6 +2768,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2741,11 +2776,13 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
-            userId: "user-1",
+            repair: false,
+            userId: owner.userId,
         });
 
-        const localId = await localIdOf("user-1", "bank-account:stripe:acct_1");
+        const localId = await localIdOf(owner.userId, "bank-account:stripe:acct_1");
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
@@ -2756,7 +2793,7 @@ describe("bank accounts", () => {
         const created = await t.run((ctx) =>
             ctx.db
                 .query("accounts")
-                .withIndex("by_user_and_localId", (q) => q.eq("userId", "user-1").eq("localId", localId))
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", localId))
                 .unique()
         );
         expect(created).toMatchObject({ kind: "liability", name: "Chase Sapphire ••9999" });
@@ -2765,8 +2802,9 @@ describe("bank accounts", () => {
 
     it("creates a new account for a card whose issuer only shares its name with a ledger account", async () => {
         const t = setup();
-        await seedLedger(t, "user-1", {
-            accounts: [accountRow("user-1", "chase-checking", { name: "Chase Checking" })],
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId, {
+            accounts: [accountRow(owner.userId, "chase-checking", { name: "Chase Checking" })],
         });
 
         await t.mutation(internal.banking.saveAccounts, {
@@ -2775,6 +2813,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: null,
@@ -2782,11 +2821,13 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
-            userId: "user-1",
+            repair: false,
+            userId: owner.userId,
         });
 
-        const localId = await localIdOf("user-1", "bank-account:stripe:acct_1");
+        const localId = await localIdOf(owner.userId, "bank-account:stripe:acct_1");
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
@@ -2797,7 +2838,7 @@ describe("bank accounts", () => {
         const created = await t.run((ctx) =>
             ctx.db
                 .query("accounts")
-                .withIndex("by_user_and_localId", (q) => q.eq("userId", "user-1").eq("localId", localId))
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", localId))
                 .unique()
         );
         expect(created).toMatchObject({ name: "Chase Visa" });
@@ -2806,8 +2847,9 @@ describe("bank accounts", () => {
 
     it("files into a ledger account that keeps the card's last four digits", async () => {
         const t = setup();
-        await seedLedger(t, "user-1", {
-            accounts: [accountRow("user-1", "sapphire", { name: "Sapphire 9999" })],
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId, {
+            accounts: [accountRow(owner.userId, "sapphire", { name: "Sapphire 9999" })],
         });
 
         await t.mutation(internal.banking.saveAccounts, {
@@ -2816,6 +2858,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2823,8 +2866,10 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
-            userId: "user-1",
+            repair: false,
+            userId: owner.userId,
         });
 
         const row = await t.run((ctx) =>
@@ -2839,18 +2884,26 @@ describe("bank accounts", () => {
 
     it("files into a ledger account whose name matches and never creates a second one on relink", async () => {
         const t = setup();
-        await seedLedger(t, "user-1");
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
         const linked: BankAccount = {
             balance: null,
             balances: false,
             id: "acct_1",
+            connection: "acct_1",
             institution: "Bank",
             kind: "cash",
             last4: "4242",
             name: "checking",
             status: "active",
         };
-        await t.mutation(internal.banking.saveAccounts, { accounts: [linked], provider: "stripe", userId: "user-1" });
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked],
+            grant: null,
+            provider: "stripe",
+            repair: false,
+            userId: owner.userId,
+        });
 
         const row = await t.run((ctx) =>
             ctx.db
@@ -2862,7 +2915,13 @@ describe("bank accounts", () => {
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(1);
 
         await t.mutation(internal.banking.removeAccount, { id: row?._id ?? fail("expected a linked account") });
-        await t.mutation(internal.banking.saveAccounts, { accounts: [linked], provider: "stripe", userId: "user-1" });
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked],
+            grant: null,
+            provider: "stripe",
+            repair: false,
+            userId: owner.userId,
+        });
 
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(1);
         const relinked = await t.run((ctx) =>
@@ -2872,6 +2931,118 @@ describe("bank accounts", () => {
                 .unique()
         );
         expect(relinked?.filesInto).toBe("checking");
+    });
+
+    it("creates its own account when another live feed already files into the match", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId, {
+            accounts: [accountRow(owner.userId, "checking", { name: "Chase Checking" })],
+        });
+        await insertBank(t, owner.userId, {
+            accountId: "acct_stripe",
+            filesInto: "checking",
+            name: "Chase Checking",
+            last4: "4242",
+            provider: "stripe",
+        });
+
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [
+                {
+                    balance: null,
+                    balances: false,
+                    id: "acct_plaid",
+                    connection: "item_1",
+                    institution: "Chase",
+                    kind: "cash",
+                    last4: "4242",
+                    name: "Chase Checking",
+                    status: "active",
+                },
+            ],
+            grant: null,
+            provider: "plaid",
+            repair: false,
+            userId: owner.userId,
+        });
+
+        const own = await localIdOf(owner.userId, "bank-account:plaid:acct_plaid");
+        const row = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "plaid").eq("accountId", "acct_plaid"))
+                .unique()
+        );
+        expect(row?.filesInto).toBe(own);
+        await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
+    });
+
+    it("gives the second account of one link its own ledger account", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        const linked = (id: string): BankAccount => ({
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id,
+            institution: "Chase",
+            kind: "cash",
+            last4: "4242",
+            name: "checking",
+            status: "active",
+        });
+
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked("acct_1"), linked("acct_2")],
+            grant: null,
+            provider: "plaid",
+            repair: false,
+            userId: owner.userId,
+        });
+
+        const rows = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_userId", (q) => q.eq("userId", owner.userId))
+                .collect()
+        );
+        const filesInto = new Map(rows.map((row) => [row.accountId, row.filesInto]));
+        expect(filesInto.get("acct_1")).toBe("checking");
+        expect(filesInto.get("acct_2")).toBe(await localIdOf(owner.userId, "bank-account:plaid:acct_2"));
+        await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
+    });
+
+    it("refuses to save accounts for a user whose deletion already finished", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        await deleteAuthUser(t, owner.userId);
+
+        await expect(
+            t.mutation(internal.banking.saveAccounts, {
+                accounts: [
+                    {
+                        balance: null,
+                        balances: false,
+                        id: "acct_1",
+                        connection: "acct_1",
+                        institution: "Chase",
+                        kind: "credit",
+                        last4: "9999",
+                        name: "Sapphire",
+                        status: "active",
+                    },
+                ],
+                grant: null,
+                provider: "stripe",
+                repair: false,
+                userId: owner.userId,
+            })
+        ).resolves.toStrictEqual({ kind: "refused" });
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
+        await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(1);
     });
 
     it("starts filing into a live account the user picks", async () => {
@@ -2972,6 +3143,170 @@ describe("bank unlink", () => {
         vi.useRealTimers();
     });
 
+    const stubDisconnect = () => {
+        const original = bankingProviders.stripe;
+        const calls: BankAccountRef[] = [];
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        return {
+            calls,
+            restore: () => {
+                bankingProviders.stripe = original;
+            },
+        };
+    };
+
+    it("keeps a shared connection open until its last row unlinks", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const grant = await sealedGrant(t, "access_1");
+        const first = await insertBank(t, owner.userId, {
+            accountId: "acct_1",
+            connection: "item_1",
+            grant,
+        });
+        const second = await insertBank(t, owner.userId, {
+            accountId: "acct_2",
+            connection: "item_1",
+            grant,
+            name: "Checking",
+        });
+        const { calls, restore } = stubDisconnect();
+        try {
+            await expect(authenticatedAs(t, owner).action(api.banking.unlink, { id: first })).resolves.toBeTruthy();
+            expect(calls).toStrictEqual([]);
+            await expect(t.run((ctx) => ctx.db.get(first))).resolves.toBeNull();
+            await expect(t.run((ctx) => ctx.db.get(second))).resolves.not.toBeNull();
+
+            await expect(authenticatedAs(t, owner).action(api.banking.unlink, { id: second })).resolves.toBeTruthy();
+            expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_2" }]);
+            await expect(t.run((ctx) => ctx.db.get(second))).resolves.toBeNull();
+        } finally {
+            restore();
+        }
+    });
+
+    it("hands the provider the plaintext of a sealed grant", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const account: BankAccount = {
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id: "acct_1",
+            institution: "Chase",
+            kind: "credit",
+            last4: "9999",
+            name: "Sapphire",
+            status: "active",
+        };
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            finishLink: () => Effect.succeed({ accounts: [account], grant: "access_1" }),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+        } finally {
+            bankingProviders.stripe = original;
+        }
+
+        const row = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                .unique()
+        );
+        expect(row?.grant).not.toBe("access_1");
+
+        const { calls, restore } = stubDisconnect();
+        try {
+            await expect(
+                authenticatedAs(t, owner).action(api.banking.unlink, {
+                    id: row?._id ?? fail("expected the link to insert the account"),
+                })
+            ).resolves.toBeTruthy();
+        } finally {
+            restore();
+        }
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_1" }]);
+    });
+
+    it("disconnects a shared connection once when the account is deleted", async () => {
+        configureStripe();
+        const calls: BankAccountRef[] = [];
+        const forgotten: string[][] = [];
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                            forgetUser: (_userId: string, holders: readonly string[]) => {
+                                forgotten.push([...holders]);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await runEdge(
+                forgetBankUser(
+                    "user-1",
+                    [{ holder: "cus_1", provider: "stripe" }],
+                    [
+                        { accountId: "acct_1", connection: "item_1", grant: "access_1", provider: "stripe" },
+                        { accountId: "acct_2", connection: "item_1", grant: "access_1", provider: "stripe" },
+                    ]
+                ).pipe(Effect.provide(outboundHttp))
+            );
+        } finally {
+            bankingProviders.stripe = original;
+        }
+
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_1" }]);
+        expect(forgotten).toStrictEqual([["cus_1"]]);
+    });
+
     it("deletes the records in batches and leaves the filed entries alone", async () => {
         const t = setup();
         await seedLedger(t, "user-1");
@@ -3003,7 +3338,7 @@ describe("bank unlink", () => {
         await expect(t.run((ctx) => ctx.db.query("transactions").collect())).resolves.toHaveLength(1);
     });
 
-    it("purges the records when the account is deleted", async () => {
+    it("purges the records but keeps the bank rows until their provider disconnects", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);
         await seedLedger(t, owner.userId);
@@ -3021,6 +3356,91 @@ describe("bank unlink", () => {
         }
 
         await expect(t.run((ctx) => ctx.db.query("bankEntries").collect())).resolves.toHaveLength(0);
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
+    });
+
+    it("hands the plaintext grant to the provider and drops the bank rows with the billing erase", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            connection: "item_1",
+            grant: await sealedGrant(t, "access_1"),
+            provider: "plaid",
+        });
+        const calls: BankAccountRef[] = [];
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ deletion_errors: [] }))
+        );
+        try {
+            const { resumeSecret } = await authenticatedAs(t, owner).mutation(api.accountDeletion.prepare, {});
+            await t.mutation(api.accountDeletion.recordAppleRevocation, { resumeSecret });
+            for (let step = 0; step < 20; step += 1) {
+                const status = await t.mutation(api.accountDeletion.advance, { resumeSecret });
+                if (status.phase === "purged") {
+                    break;
+                }
+            }
+            await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
+
+            await expect(t.action(api.accountDeletion.eraseBilling, { resumeSecret })).resolves.toMatchObject({
+                phase: "billingErased",
+            });
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_plaid" }]);
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
+    });
+
+    it("still finishes the erase when a stored grant cannot be opened", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            connection: "item_1",
+            grant: "not-a-sealed-grant",
+            provider: "plaid",
+        });
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ deletion_errors: [] }))
+        );
+
+        const { resumeSecret } = await authenticatedAs(t, owner).mutation(api.accountDeletion.prepare, {});
+        await t.mutation(api.accountDeletion.recordAppleRevocation, { resumeSecret });
+        for (let step = 0; step < 20; step += 1) {
+            const status = await t.mutation(api.accountDeletion.advance, { resumeSecret });
+            if (status.phase === "purged") {
+                break;
+            }
+        }
+
+        await expect(t.action(api.accountDeletion.eraseBilling, { resumeSecret })).resolves.toMatchObject({
+            phase: "billingErased",
+        });
         await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
     });
 
@@ -3388,6 +3808,77 @@ describe("bank institutions", () => {
         expect(rows[0]).toMatchObject({ country: "US", name: "Zeta Local" });
     });
 
+    it("serves only the providers a build names, defaulting to Stripe", async () => {
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        await t.run(async (ctx) => {
+            await ctx.db.insert(
+                "bankInstitutions",
+                institutionRow({ externalId: "ins_stripe", name: "Zeta Stripe", provider: "stripe" })
+            );
+            await ctx.db.insert(
+                "bankInstitutions",
+                institutionRow({ externalId: "ins_plaid", name: "Zeta Plaid", provider: "plaid" })
+            );
+        });
+
+        const shipped = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            q: "zeta",
+            region: null,
+        });
+        expect(shipped).toMatchObject([{ name: "Zeta Stripe", provider: "stripe" }]);
+
+        const both = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            providers: ["stripe", "plaid"],
+            q: "zeta",
+            region: null,
+        });
+        expect(both).toHaveLength(2);
+    });
+
+    it("keeps a Stripe match visible when Plaid fills the page", async () => {
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        await t.run(async (ctx) => {
+            for (let index = 0; index < 120; index += 1) {
+                await ctx.db.insert(
+                    "bankInstitutions",
+                    institutionRow({ externalId: `ins_plaid_${index}`, name: "Zeta Plaid", provider: "plaid" })
+                );
+            }
+            await ctx.db.insert(
+                "bankInstitutions",
+                institutionRow({ externalId: "ins_stripe", name: "Zeta Stripe", provider: "stripe" })
+            );
+        });
+
+        const rows = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            providers: ["stripe", "plaid"],
+            q: "zeta",
+            region: null,
+        });
+
+        expect(rows).toContainEqual(expect.objectContaining({ name: "Zeta Stripe", provider: "stripe" }));
+    });
+
+    it("writes a data logo once and leaves https, null and an unchanged hash alone", () => {
+        const siteUrl = "https://example.convex.site";
+        const rows: Institution[] = [
+            { catchAll: false, country: "US", id: "ins_1", logo: "data:image/png;base64,AAAA", name: "Chase" },
+            { catchAll: false, country: "US", id: "ins_2", logo: "https://cdn.example/logo.png", name: "Wells" },
+            { catchAll: false, country: "US", id: "ins_3", logo: null, name: "None" },
+        ];
+
+        const planned = planLogos(rows, "plaid", siteUrl);
+
+        expect(planned.institutions[0]?.logo).toBe(`${siteUrl}/banking/logos/plaid/ins_1?v=${logoHash("AAAA")}`);
+        expect(planned.institutions[1]?.logo).toBe(rows[1]?.logo);
+        expect(planned.logos).toHaveLength(1);
+        expect(changedLogos(planned.logos, [])).toHaveLength(1);
+        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: logoHash("AAAA") }])).toStrictEqual([]);
+        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: "stale" }])).toHaveLength(1);
+    });
+
     it("refuses to start a link on a retired institution", async () => {
         vi.useFakeTimers({ now: Date.UTC(2026, 10, 29) });
         try {
@@ -3426,7 +3917,7 @@ describe("bank link", () => {
         vi.useRealTimers();
     });
 
-    const stubLink = (accounts: readonly BankAccount[], sessionId = "fcs_1") => {
+    const stubLink = (accounts: readonly BankAccount[], grant: string | null = null, sessionId = "fcs_1") => {
         const original = bankingProviders.stripe;
         bankingProviders.stripe = {
             connect: original.connect.pipe(
@@ -3434,7 +3925,7 @@ describe("bank link", () => {
                     client.pipe(
                         Option.map((value) => ({
                             ...value,
-                            finishLink: () => Effect.succeed(accounts),
+                            finishLink: () => Effect.succeed({ accounts, grant }),
                             startLink: () =>
                                 Effect.succeed({ clientSecret: "secret", id: sessionId, kind: "sdk" as const }),
                         }))
@@ -3508,6 +3999,7 @@ describe("bank link", () => {
             balance: null,
             balances: false,
             id: "acct_1",
+            connection: "acct_1",
             institution: "Chase",
             kind: "credit",
             last4: "9999",
@@ -3542,6 +4034,208 @@ describe("bank link", () => {
         }
     });
 
+    it("releases a new item when the save refuses because deletion began", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const account: BankAccount = {
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id: "acct_1",
+            institution: "Chase",
+            kind: "credit",
+            last4: "9999",
+            name: "Sapphire",
+            status: "active",
+        };
+        const calls: BankAccountRef[] = [];
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                            // Deletion starts after finishLink has admitted the holder, so only the save can refuse.
+                            finishLink: () =>
+                                Effect.promise(async () => {
+                                    await t.run((ctx) =>
+                                        ctx.db.insert("accountDeletionJobs", {
+                                            errorCode: null,
+                                            expiresAt: NOW + 60_000,
+                                            googleReceiptChallengeHash: null,
+                                            googleReceiptDigest: null,
+                                            phase: "providersRevoked",
+                                            provider: "credentialOnly",
+                                            secretHash: "hash",
+                                            userId: owner.userId,
+                                        })
+                                    );
+                                    return { accounts: [account], grant: "access_1" };
+                                }),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(
+                authenticatedAs(t, owner).action(api.banking.finishLink, {
+                    completion: null,
+                    provider: "stripe",
+                    repair: null,
+                    sessionId: "fcs_1",
+                })
+            ).resolves.toStrictEqual({ kind: "failed" });
+        } finally {
+            bankingProviders.stripe = original;
+        }
+
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_1" }]);
+        await expect(
+            t.run((ctx) =>
+                ctx.db
+                    .query("bankAccounts")
+                    .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                    .unique()
+            )
+        ).resolves.toBeNull();
+    });
+
+    it("stores the connection and grant a link returns, and refreshes the grant on a repair", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const account: BankAccount = {
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id: "acct_1",
+            institution: "Chase",
+            kind: "credit",
+            last4: "9999",
+            name: "Sapphire",
+            status: "active",
+        };
+        const restoreFirst = stubLink([account], "access_1");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+        } finally {
+            restoreFirst();
+        }
+        const row = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                .unique()
+        );
+        expect(row).toMatchObject({ connection: "item_1" });
+        expect(row?.grant).not.toBe("access_1");
+        expect(row?.grant).toBeTypeOf("string");
+
+        const repair = row?._id ?? fail("expected the link to insert the account");
+        const restoreRepair = stubLink([account], "access_2", "fcs_2");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_2",
+            });
+        } finally {
+            restoreRepair();
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(repair))).resolves.toMatchObject({ connection: "item_1" });
+        const repaired = await t.run((ctx) => ctx.db.get(repair));
+        expect(repaired?.grant).not.toBe("access_2");
+        expect(repaired?.grant).toBeTypeOf("string");
+    });
+
+    it("does not bring back a sibling the user unlinked when repairing the Item", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const onItem = (id: string): BankAccount => ({
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id,
+            institution: "Chase",
+            kind: "cash",
+            last4: null,
+            name: id,
+            status: "active",
+        });
+        const rowOf = (accountId: string) =>
+            t.run((ctx) =>
+                ctx.db
+                    .query("bankAccounts")
+                    .withIndex("by_provider_and_accountId", (q) =>
+                        q.eq("provider", "stripe").eq("accountId", accountId)
+                    )
+                    .unique()
+            );
+        const linked = stubLink([onItem("acct_1"), onItem("acct_2")]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+        } finally {
+            linked();
+        }
+        const keep = await rowOf("acct_1");
+        const unlinked = await rowOf("acct_2");
+        if (keep === null || unlinked === null) {
+            throw new Error("expected the link to insert both accounts");
+        }
+        await t.mutation(internal.banking.detachAccount, { id: unlinked._id });
+
+        const repair = stubLink([onItem("acct_1"), onItem("acct_2")], "access_2", "fcs_2");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair: keep._id });
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: keep._id,
+                sessionId: "fcs_2",
+            });
+        } finally {
+            repair();
+        }
+
+        await expect(rowOf("acct_1")).resolves.toMatchObject({ status: "active" });
+        await expect(rowOf("acct_2")).resolves.toBeNull();
+    });
+
     it("counts the link's prefetch as today's balance ask and rechecks it once", async () => {
         configureStripe();
         const t = setup();
@@ -3555,6 +4249,7 @@ describe("bank link", () => {
                 balance: { asOf: 1, currency: "USD", currentMinor: 500 },
                 balances: true,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "cash",
                 last4: "1111",
@@ -3607,6 +4302,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_2",
+                connection: "acct_2",
                 institution: "Chase",
                 kind: "cash",
                 last4: "1111",
@@ -3643,6 +4339,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3680,6 +4377,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3722,6 +4420,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: true,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3758,6 +4457,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3800,6 +4500,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_2",
+                connection: "acct_2",
                 institution: "Chase",
                 kind: "cash",
                 last4: "2222",
@@ -3836,6 +4537,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3872,6 +4574,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3908,6 +4611,102 @@ describe("bank link", () => {
         ).resolves.toStrictEqual({ kind: "failed" });
         expect(fetchMock).not.toHaveBeenCalled();
     });
+
+    it("refuses to repair another provider's account from the picked institution", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const plaid = await insertBank(t, owner.userId, { connection: "item_1", provider: "plaid" });
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                connection: "item_1",
+                id: "acct_2",
+                institution: "Chase",
+                kind: "cash",
+                last4: "1111",
+                name: "Checking",
+                status: "active",
+            },
+        ]);
+        try {
+            await expect(
+                authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair: plaid })
+            ).resolves.toStrictEqual({ kind: "failed" });
+        } finally {
+            restore();
+        }
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
+    });
+
+    it("refuses to finish a repair whose account no longer exists", async () => {
+        const fetchMock = vi.fn(() => Promise.reject(new Error("unexpected provider call")));
+        vi.stubGlobal("fetch", fetchMock);
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const gone = await insertBank(t, owner.userId);
+        await t.mutation(internal.banking.removeAccount, { id: gone });
+
+        await expect(
+            authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: gone,
+                sessionId: "fcs_1",
+            })
+        ).resolves.toStrictEqual({ kind: "failed" });
+        expect(fetchMock).not.toHaveBeenCalled();
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toStrictEqual([]);
+    });
+
+    it("never saves a fresh feed when finishLink gets a repair of another provider", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const plaid = await insertBank(t, owner.userId, { connection: "item_1", provider: "plaid" });
+        const restore = stubLink([
+            {
+                balance: null,
+                balances: false,
+                connection: "item_1",
+                id: "acct_2",
+                institution: "Chase",
+                kind: "cash",
+                last4: "1111",
+                name: "Checking",
+                status: "active",
+            },
+        ]);
+        try {
+            await expect(
+                authenticatedAs(t, owner).action(api.banking.finishLink, {
+                    completion: null,
+                    provider: "stripe",
+                    repair: plaid,
+                    sessionId: "fcs_1",
+                })
+            ).resolves.toStrictEqual({ kind: "failed" });
+        } finally {
+            restore();
+        }
+        const rows = await t.run((ctx) => ctx.db.query("bankAccounts").collect());
+        expect(rows.map(({ provider }) => provider)).toStrictEqual(["plaid"]);
+    });
 });
 
 describe("bank account cursor", () => {
@@ -3917,14 +4716,28 @@ describe("bank account cursor", () => {
         const lease = await claimLease(t, id);
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c1",
+            })
         ).resolves.toBeTruthy();
         const advanced = await t.run((ctx) => ctx.db.get(id));
         expect(advanced).toMatchObject({ cursor: "c1", transactionsAsOf: NOW });
         expect(advanced?.pulledAt).toBeTypeOf("number");
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c2" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c2",
+            })
         ).resolves.toBeFalsy();
         await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ cursor: "c1" });
     });
@@ -3938,7 +4751,14 @@ describe("bank pull lease", () => {
 
         await expect(t.mutation(internal.banking.claimPull, { id })).resolves.toBeNull();
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c1",
+            })
         ).resolves.toBeTruthy();
 
         const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
@@ -3959,6 +4779,24 @@ describe("bank events", () => {
             })
         ).resolves.toBeNull();
         await expect(t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).resolves.toStrictEqual([]);
+    });
+
+    it("schedules the same work for every row of an event's connection", async () => {
+        const t = setup();
+        await insertBank(t, "user-1", { accountId: "acct_1", connection: "item_1" });
+        await insertBank(t, "user-1", { accountId: "acct_2", connection: "item_1" });
+        await insertBank(t, "user-1", { accountId: "acct_3", connection: "item_2" });
+
+        await expect(
+            t.mutation(internal.banking.onEvent, {
+                connection: "item_1",
+                kind: "transactions",
+                provider: "stripe",
+            })
+        ).resolves.toBeNull();
+        const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+
+        expect(scheduled.filter(({ name }) => name === "banking:pull")).toHaveLength(2);
     });
 });
 
@@ -4031,9 +4869,9 @@ describe("bank balances", () => {
                     client.pipe(
                         Option.map((value) => ({
                             ...value,
-                            refreshBalance: (accountId: string) => {
-                                refreshed.push(accountId);
-                                return Effect.void;
+                            refreshBalance: (ref: BankAccountRef) => {
+                                refreshed.push(ref.id);
+                                return Effect.succeed(Option.none());
                             },
                         }))
                     )
@@ -4076,6 +4914,143 @@ describe("bank balances", () => {
         await insertBank(t, owner.userId, { balances: true });
 
         await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+    });
+
+    it("saves the balance a Plaid refresh returns, since /accounts/get is the only refresh it has", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            balances: true,
+            provider: "plaid",
+        });
+        const balance = { asOf: NOW, currency: "USD", currentMinor: 25_000 };
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            refreshBalance: () =>
+                                Effect.succeed(
+                                    Option.some({
+                                        balance,
+                                        balances: true,
+                                        connection: "item_1",
+                                        id: "acct_plaid",
+                                        institution: "Bank",
+                                        kind: "cash" as const,
+                                        last4: null,
+                                        name: "Checking",
+                                        status: "active" as const,
+                                    })
+                                ),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.requestBalance, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ balance });
+    });
+
+    it("leaves a deleting user's rows alone until the billing erase clears them", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            balances: true,
+            provider: "plaid",
+        });
+        await t.run((ctx) =>
+            ctx.db.insert("accountDeletionJobs", {
+                errorCode: null,
+                expiresAt: NOW + 60_000,
+                googleReceiptChallengeHash: null,
+                googleReceiptDigest: null,
+                phase: "purged",
+                provider: "appleServerRevoked",
+                secretHash: "hash",
+                userId: owner.userId,
+            })
+        );
+        const calls: string[] = [];
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            account: () => {
+                                calls.push("account");
+                                return Effect.succeed({
+                                    balance: null,
+                                    balances: true,
+                                    connection: "item_1",
+                                    id: "acct_plaid",
+                                    institution: "Bank",
+                                    kind: "cash" as const,
+                                    last4: null,
+                                    name: "Checking",
+                                    status: "active" as const,
+                                });
+                            },
+                            refreshBalance: () => {
+                                calls.push("refreshBalance");
+                                return Effect.succeed(Option.none());
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.requestBalance, { id })).resolves.toBeNull();
+            await expect(t.action(internal.banking.refreshAccount, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        expect(calls).toStrictEqual([]);
+    });
+
+    it("marks an account for relink when the provider says its sign-in expired", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, { accountId: "acct_plaid", provider: "plaid" });
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            account: () =>
+                                Effect.fail(
+                                    new BankingError({ operation: "account", provider: "plaid", reason: "relink" })
+                                ),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.refreshAccount, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ status: "relink" });
     });
 
     it("stores the balance a balance event reports", async () => {
@@ -4147,14 +5122,16 @@ describe("bank opening anchor", () => {
         vi.useRealTimers();
     });
 
-    const linkedCard = async (t: TestClient) => {
-        await seedLedger(t, "user-1");
+    const linkedCard = async (t: TestClient, provider: BankingProviderName = "stripe") => {
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
         await t.mutation(internal.banking.saveAccounts, {
             accounts: [
                 {
                     balance: null,
                     balances: true,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -4162,19 +5139,22 @@ describe("bank opening anchor", () => {
                     status: "active",
                 },
             ],
-            provider: "stripe",
-            userId: "user-1",
+            grant: null,
+            provider,
+            repair: false,
+            userId: owner.userId,
         });
+
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
-                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", provider).eq("accountId", "acct_1"))
                 .unique()
         );
         if (row === null) {
             throw new Error("expected saveAccounts to link the card");
         }
-        return row;
+        return { row, userId: owner.userId };
     };
 
     const filesIntoOf = (row: Doc<"bankAccounts">) => {
@@ -4184,21 +5164,21 @@ describe("bank opening anchor", () => {
         return row.filesInto;
     };
 
-    const ledgerAccount = (t: TestClient, localId: string) =>
+    const ledgerAccount = (t: TestClient, userId: string, localId: string) =>
         t.run((ctx) =>
             ctx.db
                 .query("accounts")
-                .withIndex("by_user_and_localId", (q) => q.eq("userId", "user-1").eq("localId", localId))
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", userId).eq("localId", localId))
                 .unique()
         );
 
-    const derivedBalance = async (t: TestClient, localId: string) => {
+    const derivedBalance = async (t: TestClient, userId: string, localId: string) => {
         const [account, entries] = await Promise.all([
-            ledgerAccount(t, localId),
+            ledgerAccount(t, userId, localId),
             t.run((ctx) =>
                 ctx.db
                     .query("transactions")
-                    .withIndex("by_user_and_seq", (q) => q.eq("userId", "user-1"))
+                    .withIndex("by_user_and_seq", (q) => q.eq("userId", userId))
                     .collect()
             ),
         ]);
@@ -4225,34 +5205,35 @@ describe("bank opening anchor", () => {
 
     it("sets the opening balance of a server-created card account to what the bank reports", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [bank()]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW + 3_600_000,
             to: "c1",
         });
-        const before = await ledgerAccount(t, localId);
+        const before = await ledgerAccount(t, userId, localId);
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW + 3_599_000 });
 
-        const anchored = await ledgerAccount(t, localId);
+        const anchored = await ledgerAccount(t, userId, localId);
         expect(anchored).toMatchObject({ initialBalance: -111.11, initialBalanceUsd: null });
         expect(anchored?.seq).toBeGreaterThan(before?.seq ?? Number.POSITIVE_INFINITY);
         expect(anchored?.updatedAt).toBe((before?.updatedAt ?? 0) + 1);
-        await expect(nextSeqOf(t, "user-1")).resolves.toMatchObject({ nextSeq: (anchored?.seq ?? 0) + 1 });
-        await expect(derivedBalance(t, localId)).resolves.toBeCloseTo(-123.45, 2);
+        await expect(nextSeqOf(t, userId)).resolves.toMatchObject({ nextSeq: (anchored?.seq ?? 0) + 1 });
+        await expect(derivedBalance(t, userId, localId)).resolves.toBeCloseTo(-123.45, 2);
         const linked = await t.run((ctx) => ctx.db.get(row._id));
         expect(linked?.anchoredAt).toBeGreaterThanOrEqual(NOW);
     });
 
     it("counts only posted history dated up to the snapshot", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [
@@ -4262,6 +5243,7 @@ describe("bank opening anchor", () => {
         ]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -4270,12 +5252,12 @@ describe("bank opening anchor", () => {
 
         await storeBalance(t, row._id, -5000, { asOf: NOW - 1000 });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -40 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -40 });
     });
 
     it("leaves a charge pending at the snapshot out of the opening after it posts", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [
@@ -4292,6 +5274,7 @@ describe("bank opening anchor", () => {
         ]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -4299,18 +5282,19 @@ describe("bank opening anchor", () => {
         });
         await storeBalance(t, row._id, -5000, { asOf: NOW - 1000 });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -50 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -50 });
     });
 
     it("waits for a Stripe refresh at or after the snapshot", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         // The pull runs after the snapshot, but the history it lists is a refresh from before it.
         vi.setSystemTime(NOW + 5000);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW - 1000,
@@ -4319,70 +5303,110 @@ describe("bank opening anchor", () => {
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const early = await t.run((ctx) => ctx.db.get(row._id));
         expect(early?.anchoredAt).toBeUndefined();
 
         const later = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: "c1",
+            historyComplete: true,
             id: row._id,
             lease: later,
             refreshedAt: NOW,
             to: "c2",
         });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
+    });
+
+    it("waits for Plaid's historical backfill before anchoring", async () => {
+        const t = setup();
+        const { row, userId } = await linkedCard(t, "plaid");
+        const localId = filesIntoOf(row);
+        const lease = await claimLease(t, row._id);
+        await file(t, row._id, lease, [bank()]);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            historyComplete: false,
+            id: row._id,
+            lease,
+            refreshedAt: NOW + 3_600_000,
+            to: "c1",
+        });
+
+        await storeBalance(t, row._id, -12_345, { asOf: NOW + 3_599_000 });
+
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        const early = await t.run((ctx) => ctx.db.get(row._id));
+        expect(early?.anchoredAt).toBeUndefined();
+
+        const later = await claimLease(t, row._id);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: "c1",
+            historyComplete: true,
+            id: row._id,
+            lease: later,
+            refreshedAt: NOW + 3_600_000,
+            to: "c2",
+        });
+
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -111.11 });
+        const anchored = await t.run((ctx) => ctx.db.get(row._id));
+        expect(anchored?.anchoredAt).toBeGreaterThanOrEqual(NOW);
     });
 
     it("waits for a pull that lists history when a balance arrives before it", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW - 1000 });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const empty = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease: empty,
             refreshedAt: NOW,
             to: null,
         });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const early = await t.run((ctx) => ctx.db.get(row._id));
         expect(early?.anchoredAt).toBeUndefined();
 
         const lease = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
             to: "c1",
         });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
         const pulled = await t.run((ctx) => ctx.db.get(row._id));
         expect(pulled?.anchoredAt).toBeGreaterThanOrEqual(NOW);
     });
 
     it("still subtracts a filed charge the user deleted", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [bank({ transactedAt: NOW - 3000 })]);
-        const filed = await storedEntry(t, "user-1", await localIdOf("user-1", "bank:stripe:tx_1"));
+        const filed = await storedEntry(t, userId, await localIdOf(userId, "bank:stripe:tx_1"));
         if (filed === null) {
             throw new Error("expected the filed charge");
         }
         await t.run((ctx) => ctx.db.patch(filed._id, { deletedAt: NOW }));
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -4391,7 +5415,7 @@ describe("bank opening anchor", () => {
 
         await storeBalance(t, row._id, -12_345, { asOf: NOW - 1000 });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: -111.11 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -111.11 });
     });
 
     it("never changes a matched ledger account's opening balance", async () => {
@@ -4403,23 +5427,24 @@ describe("bank opening anchor", () => {
             cursor: "c1",
             transactionsAsOf: NOW,
         });
-        const before = await ledgerAccount(t, "checking");
+        const before = await ledgerAccount(t, "user-1", "checking");
 
         await storeBalance(t, id, -12_345);
 
-        await expect(ledgerAccount(t, "checking")).resolves.toStrictEqual(before);
+        await expect(ledgerAccount(t, "user-1", "checking")).resolves.toStrictEqual(before);
         const matched = await t.run((ctx) => ctx.db.get(id));
         expect(matched?.anchoredAt).toBeGreaterThanOrEqual(NOW);
     });
 
     it("keeps an opening balance of zero once anchored", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await file(t, row._id, lease, [bank({ transactedAt: NOW - 3000 })]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -4427,13 +5452,14 @@ describe("bank opening anchor", () => {
         });
 
         await storeBalance(t, row._id, -1234, { asOf: NOW - 1000 });
-        const anchored = await ledgerAccount(t, localId);
+        const anchored = await ledgerAccount(t, userId, localId);
         expect(anchored).toMatchObject({ initialBalance: 0 });
         const anchoredAt = (await t.run((ctx) => ctx.db.get(row._id)))?.anchoredAt;
 
         const later = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: "c1",
+            historyComplete: true,
             id: row._id,
             lease: later,
             refreshedAt: NOW,
@@ -4441,7 +5467,7 @@ describe("bank opening anchor", () => {
         });
         await storeBalance(t, row._id, -20_000, { asOf: NOW - 1000 });
 
-        const after = await ledgerAccount(t, localId);
+        const after = await ledgerAccount(t, userId, localId);
         expect(after).toMatchObject({ initialBalance: 0, seq: anchored?.seq });
         const unchanged = await t.run((ctx) => ctx.db.get(row._id));
         expect(unchanged?.anchoredAt).toBe(anchoredAt);
@@ -4450,11 +5476,12 @@ describe("bank opening anchor", () => {
 
     it("leaves the account alone when the balance counts another currency", async () => {
         const t = setup();
-        const row = await linkedCard(t);
+        const { row, userId } = await linkedCard(t);
         const localId = filesIntoOf(row);
         const lease = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -4463,22 +5490,23 @@ describe("bank opening anchor", () => {
 
         await storeBalance(t, row._id, -12_345, { currency: "EUR" });
 
-        await expect(ledgerAccount(t, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
         const mismatched = await t.run((ctx) => ctx.db.get(row._id));
         expect(mismatched?.anchoredAt).toBeUndefined();
     });
 
     it("anchors a relinked account without taking the seq of the account the link creates", async () => {
         const t = setup();
-        await seedLedger(t, "user-1");
-        const existingInto = await localIdOf("user-1", "bank-account:stripe:acct_old");
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        const existingInto = await localIdOf(owner.userId, "bank-account:stripe:acct_old");
         await t.run((ctx) =>
             ctx.db.insert(
                 "accounts",
-                accountRow("user-1", existingInto, { kind: "liability", name: "Chase Old Card ••1111" })
+                accountRow(owner.userId, existingInto, { kind: "liability", name: "Chase Old Card ••1111" })
             )
         );
-        await insertBank(t, "user-1", {
+        await insertBank(t, owner.userId, {
             accountId: "acct_old",
             balance: null,
             balances: true,
@@ -4496,6 +5524,7 @@ describe("bank opening anchor", () => {
                     balance: { asOf: NOW, currency: "USD", currentMinor: -12_345 },
                     balances: true,
                     id: "acct_old",
+                    connection: "acct_old",
                     institution: "Chase",
                     kind: "credit",
                     last4: "1111",
@@ -4506,6 +5535,7 @@ describe("bank opening anchor", () => {
                     balance: null,
                     balances: true,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -4513,14 +5543,20 @@ describe("bank opening anchor", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
-            userId: "user-1",
+            repair: false,
+            userId: owner.userId,
         });
 
-        const anchored = await ledgerAccount(t, existingInto);
-        const created = await ledgerAccount(t, await localIdOf("user-1", "bank-account:stripe:acct_1"));
+        const anchored = await ledgerAccount(t, owner.userId, existingInto);
+        const created = await ledgerAccount(
+            t,
+            owner.userId,
+            await localIdOf(owner.userId, "bank-account:stripe:acct_1")
+        );
         expect(anchored).toMatchObject({ initialBalance: -123.45 });
         expect(created?.seq).not.toBe(anchored?.seq);
-        await expect(nextSeqOf(t, "user-1")).resolves.toMatchObject({ nextSeq: (anchored?.seq ?? 0) + 1 });
+        await expect(nextSeqOf(t, owner.userId)).resolves.toMatchObject({ nextSeq: (anchored?.seq ?? 0) + 1 });
     });
 });

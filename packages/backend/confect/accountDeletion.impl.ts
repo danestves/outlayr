@@ -41,6 +41,7 @@ import spec from "./accountDeletion.spec";
 import { forgetBankUser } from "./banking";
 import { purgeUserBatch } from "./lib/account";
 import { requireUserId } from "./lib/auth";
+import { tryOpenGrant } from "./lib/bankGrant";
 import { appleRevokeClients, decryptStoredToken } from "./lib/betterAuth";
 import { appleConfig } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
@@ -492,12 +493,35 @@ const eraseBilling = FunctionImpl.make(
         const { runMutation } = yield* MutationRunner;
         const appUserId = yield* runQuery(refs.internal.accountDeletion.billingTarget, args);
         if (appUserId !== null) {
+            const ctx = yield* ActionCtx;
             const holders = yield* runQuery(refs.internal.banking.holdersOf, { userId: appUserId });
+            const stored = yield* runQuery(refs.internal.banking.accountsOf, { userId: appUserId });
+            const accounts = [];
+            for (const account of stored) {
+                if (account.grant === null) {
+                    accounts.push(account);
+                    continue;
+                }
+                const grant = yield* tryOpenGrant(ctx, account.grant);
+                if (Option.isNone(grant)) {
+                    // One unreadable grant must not block deletion, or the same row fails every retry.
+                    yield* Console.warn(
+                        `[banking] cannot open ${account.provider} grant for ${account.accountId}; skipping its disconnect`
+                    );
+                    continue;
+                }
+                accounts.push({ ...account, grant: grant.value });
+            }
             yield* eraseStripeCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* eraseUpstreamCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* erasePostHogPerson(appUserId).pipe(Effect.provide(outboundHttp));
-            yield* forgetBankUser(appUserId, holders).pipe(Effect.provide(outboundHttp));
+            yield* forgetBankUser(appUserId, holders, accounts).pipe(Effect.provide(outboundHttp));
             yield* runMutation(refs.internal.banking.dropHolders, { userId: appUserId });
+            // The disconnect above reads each row's grant, so the rows can only go once it has run.
+            let drained = false;
+            while (!drained) {
+                drained = yield* runMutation(refs.internal.banking.dropAccounts, { userId: appUserId });
+            }
         }
         return yield* runMutation(refs.internal.accountDeletion.recordBillingErased, args);
     }, Effect.orDie)

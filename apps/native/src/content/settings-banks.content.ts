@@ -362,6 +362,13 @@ const settingsBanks = {
             pt: "Essa conta bancária não está mais vinculada. Escolha o banco dela para vinculá-la de novo.",
             "pt-PT": "Essa conta bancária já não está ligada. Escolha o banco dela para a ligar novamente.",
         }),
+        "settings.banks.repair.unavailable": t({
+            en: "This bank can't be reconnected here yet.",
+            de: "Diese Bank kann hier noch nicht neu verbunden werden.",
+            es: "Este banco todavía no se puede reconectar aquí.",
+            fr: "Cette banque ne peut pas encore être reconnectée ici.",
+            pt: "Este banco ainda não pode ser reconectado aqui.",
+        }),
         "settings.banks.failure.notNow": t({
             en: "Not now",
             de: "Nicht jetzt",

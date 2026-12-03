@@ -18,6 +18,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as DotwellKnownAiCatalogDotjsonRouteImport } from './routes/[.]well-known.ai-catalog[.]json'
 import { Route as DotwellKnownApiCatalogRouteImport } from './routes/[.]well-known.api-catalog'
+import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
 import { Route as DotwellKnownHttpMessageSignaturesDirectoryRouteImport } from './routes/[.]well-known.http-message-signatures-directory'
 import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
 import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
@@ -44,6 +45,7 @@ import { Route as Char123LocaleChar125HelpIndexRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125HelpSlugRouteImport } from './routes/{-$locale}/help.$slug'
 import { Route as Char123LocaleChar125ICodeRouteImport } from './routes/{-$locale}/i.$code'
 import { Route as Char123LocaleChar125JoinCodeRouteImport } from './routes/{-$locale}/join.$code'
+import { Route as Char123LocaleChar125PlaidOauthRouteImport } from './routes/{-$locale}/plaid.oauth'
 import { Route as Char123LocaleChar125RSlugRouteImport } from './routes/{-$locale}/r.$slug'
 import { Route as Char123LocaleChar125ToolsIndexRouteImport } from './routes/{-$locale}/tools.index'
 import { Route as Char123LocaleChar125ToolsSlugRouteImport } from './routes/{-$locale}/tools.$slug'
@@ -95,6 +97,12 @@ const DotwellKnownApiCatalogRoute = DotwellKnownApiCatalogRouteImport.update({
   path: '/.well-known/api-catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleAppSiteAssociationRoute =
+  DotwellKnownAppleAppSiteAssociationRouteImport.update({
+    id: '/.well-known/apple-app-site-association',
+    path: '/.well-known/apple-app-site-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DotwellKnownHttpMessageSignaturesDirectoryRoute =
   DotwellKnownHttpMessageSignaturesDirectoryRouteImport.update({
     id: '/.well-known/http-message-signatures-directory',
@@ -251,6 +259,12 @@ const Char123LocaleChar125JoinCodeRoute =
     path: '/join/$code',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125PlaidOauthRoute =
+  Char123LocaleChar125PlaidOauthRouteImport.update({
+    id: '/plaid/oauth',
+    path: '/plaid/oauth',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125RSlugRoute =
   Char123LocaleChar125RSlugRouteImport.update({
     id: '/r/$slug',
@@ -280,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/http-message-signatures-directory': typeof DotwellKnownHttpMessageSignaturesDirectoryRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -302,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/help/$slug': typeof Char123LocaleChar125HelpSlugRoute
   '/{-$locale}/i/$code': typeof Char123LocaleChar125ICodeRoute
   '/{-$locale}/join/$code': typeof Char123LocaleChar125JoinCodeRoute
+  '/{-$locale}/plaid/oauth': typeof Char123LocaleChar125PlaidOauthRoute
   '/{-$locale}/r/$slug': typeof Char123LocaleChar125RSlugRoute
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
@@ -319,6 +335,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/http-message-signatures-directory': typeof DotwellKnownHttpMessageSignaturesDirectoryRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -341,6 +358,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/help/$slug': typeof Char123LocaleChar125HelpSlugRoute
   '/{-$locale}/i/$code': typeof Char123LocaleChar125ICodeRoute
   '/{-$locale}/join/$code': typeof Char123LocaleChar125JoinCodeRoute
+  '/{-$locale}/plaid/oauth': typeof Char123LocaleChar125PlaidOauthRoute
   '/{-$locale}/r/$slug': typeof Char123LocaleChar125RSlugRoute
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog': typeof Char123LocaleChar125BlogIndexRoute
@@ -360,6 +378,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/http-message-signatures-directory': typeof DotwellKnownHttpMessageSignaturesDirectoryRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -382,6 +401,7 @@ export interface FileRoutesById {
   '/{-$locale}/help/$slug': typeof Char123LocaleChar125HelpSlugRoute
   '/{-$locale}/i/$code': typeof Char123LocaleChar125ICodeRoute
   '/{-$locale}/join/$code': typeof Char123LocaleChar125JoinCodeRoute
+  '/{-$locale}/plaid/oauth': typeof Char123LocaleChar125PlaidOauthRoute
   '/{-$locale}/r/$slug': typeof Char123LocaleChar125RSlugRoute
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
@@ -402,6 +422,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/http-message-signatures-directory'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -424,6 +445,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/help/$slug'
     | '/{-$locale}/i/$code'
     | '/{-$locale}/join/$code'
+    | '/{-$locale}/plaid/oauth'
     | '/{-$locale}/r/$slug'
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog/'
@@ -441,6 +463,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/http-message-signatures-directory'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -463,6 +486,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/help/$slug'
     | '/{-$locale}/i/$code'
     | '/{-$locale}/join/$code'
+    | '/{-$locale}/plaid/oauth'
     | '/{-$locale}/r/$slug'
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog'
@@ -481,6 +505,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
+    | '/.well-known/apple-app-site-association'
     | '/.well-known/http-message-signatures-directory'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -503,6 +528,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/help/$slug'
     | '/{-$locale}/i/$code'
     | '/{-$locale}/join/$code'
+    | '/{-$locale}/plaid/oauth'
     | '/{-$locale}/r/$slug'
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog/'
@@ -522,6 +548,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotwellKnownAiCatalogDotjsonRoute: typeof DotwellKnownAiCatalogDotjsonRoute
   DotwellKnownApiCatalogRoute: typeof DotwellKnownApiCatalogRoute
+  DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   DotwellKnownHttpMessageSignaturesDirectoryRoute: typeof DotwellKnownHttpMessageSignaturesDirectoryRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
@@ -591,6 +618,13 @@ declare module '@tanstack/react-router' {
       path: '/.well-known/api-catalog'
       fullPath: '/.well-known/api-catalog'
       preLoaderRoute: typeof DotwellKnownApiCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/apple-app-site-association': {
+      id: '/.well-known/apple-app-site-association'
+      path: '/.well-known/apple-app-site-association'
+      fullPath: '/.well-known/apple-app-site-association'
+      preLoaderRoute: typeof DotwellKnownAppleAppSiteAssociationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/http-message-signatures-directory': {
@@ -775,6 +809,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125JoinCodeRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/plaid/oauth': {
+      id: '/{-$locale}/plaid/oauth'
+      path: '/plaid/oauth'
+      fullPath: '/{-$locale}/plaid/oauth'
+      preLoaderRoute: typeof Char123LocaleChar125PlaidOauthRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/r/$slug': {
       id: '/{-$locale}/r/$slug'
       path: '/r/$slug'
@@ -818,6 +859,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125HelpSlugRoute: typeof Char123LocaleChar125HelpSlugRoute
   Char123LocaleChar125ICodeRoute: typeof Char123LocaleChar125ICodeRoute
   Char123LocaleChar125JoinCodeRoute: typeof Char123LocaleChar125JoinCodeRoute
+  Char123LocaleChar125PlaidOauthRoute: typeof Char123LocaleChar125PlaidOauthRoute
   Char123LocaleChar125RSlugRoute: typeof Char123LocaleChar125RSlugRoute
   Char123LocaleChar125ToolsSlugRoute: typeof Char123LocaleChar125ToolsSlugRoute
   Char123LocaleChar125BlogIndexRoute: typeof Char123LocaleChar125BlogIndexRoute
@@ -849,6 +891,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125HelpSlugRoute: Char123LocaleChar125HelpSlugRoute,
     Char123LocaleChar125ICodeRoute: Char123LocaleChar125ICodeRoute,
     Char123LocaleChar125JoinCodeRoute: Char123LocaleChar125JoinCodeRoute,
+    Char123LocaleChar125PlaidOauthRoute: Char123LocaleChar125PlaidOauthRoute,
     Char123LocaleChar125RSlugRoute: Char123LocaleChar125RSlugRoute,
     Char123LocaleChar125ToolsSlugRoute: Char123LocaleChar125ToolsSlugRoute,
     Char123LocaleChar125BlogIndexRoute: Char123LocaleChar125BlogIndexRoute,
@@ -874,6 +917,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotwellKnownAiCatalogDotjsonRoute: DotwellKnownAiCatalogDotjsonRoute,
   DotwellKnownApiCatalogRoute: DotwellKnownApiCatalogRoute,
+  DotwellKnownAppleAppSiteAssociationRoute:
+    DotwellKnownAppleAppSiteAssociationRoute,
   DotwellKnownHttpMessageSignaturesDirectoryRoute:
     DotwellKnownHttpMessageSignaturesDirectoryRoute,
   DotwellKnownOauthAuthorizationServerRoute:

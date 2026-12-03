@@ -49,8 +49,8 @@ import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useCardPayments } from "@/hooks/use-card-payments";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { notifyFailure, notifyUndoable } from "@/lib/notify";
-import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
 import { DebtTerms } from "@/screens/debts/debt-terms";
@@ -213,7 +213,7 @@ function DetailBody({
     const liveMoves = moveRows.filter((row) => row.id !== pendingId);
     const pendingPurchase = usePendingPurchaseRows(db, useDeferredDelete("purchase").pendingId);
     const bankOverview = useBankOverview();
-    const cardPayments = useCardPayments(!person && bankEntryShown(bankOverview, STRIPE_READY), nowMs);
+    const cardPayments = useCardPayments(!person && bankEntryShown(bankOverview, BANKING_READY), nowMs);
     const payment = paymentSuggestionFor(cardPayments, account.id);
     const paymentFrom =
         payment === null ? null : (accounts.find((row) => row.id === payment.outflow.accountId) ?? null);
@@ -527,7 +527,7 @@ function DetailBody({
                                         />
                                     </View>
                                 )}
-                                {relink !== null && STRIPE_READY ? (
+                                {relink !== null && BANKING_READY ? (
                                     <Pressable
                                         accessibilityRole="button"
                                         className="flex-row items-center justify-center gap-1 pt-2.5 active:opacity-60"

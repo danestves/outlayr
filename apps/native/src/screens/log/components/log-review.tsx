@@ -10,7 +10,7 @@ import type { TransactionWithCategory } from "@/data/transactions";
 import { latestSync, SHELF_ROWS, syncedWhen } from "@/domain/review-queue";
 import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { STRIPE_READY } from "@/lib/stripe-link";
+import { BANKING_READY } from "@/lib/banking-providers";
 
 import { SwipeableTransactionRow } from "./swipeable-transaction-row";
 
@@ -97,7 +97,7 @@ function ReviewedLine({ nowMs }: { nowMs: number }) {
     const { language } = useLanguage();
     const { use24Hour } = useDisplaySettings().state;
     const overview = useBankOverview();
-    const synced = STRIPE_READY && overview.kind === "ready" ? latestSync(overview.overview.accounts) : null;
+    const synced = BANKING_READY && overview.kind === "ready" ? latestSync(overview.overview.accounts) : null;
     if (synced === null) {
         return null;
     }

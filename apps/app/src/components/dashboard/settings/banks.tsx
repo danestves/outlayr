@@ -32,12 +32,12 @@ import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery, bankSearchQuery } from "@/lib/account-state";
+import { BANKING_PROVIDERS, BANKING_READY } from "@/lib/banking-providers";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { BANK_PROVIDER_NAMES, byInstitution, linkBank, needsSignIn } from "@/lib/linked-banks";
 import type { BankInstitution, BankLinkOutcome, InstitutionGroup, LinkedBankAccount } from "@/lib/linked-banks";
-import { STRIPE_READY } from "@/lib/stripe-link";
 
 import { Row, SettingsCard } from "./parts";
 
@@ -282,6 +282,18 @@ function useCatchAllLabel() {
     };
 }
 
+// A repair can only sign in to the bank it names, so searching another provider would offer a dead end.
+function searchProviders(repair: string | null, accounts: readonly Shown[]): readonly BankInstitution["provider"][] {
+    if (repair === null) {
+        return BANKING_PROVIDERS;
+    }
+    const provider = accounts.find((account) => account.id === repair)?.provider;
+    if (provider === undefined) {
+        return BANKING_PROVIDERS;
+    }
+    return BANKING_PROVIDERS.includes(provider) ? [provider] : [];
+}
+
 function Assurance({ icon, text }: { icon: IconSvgElement; text: ReactNode }) {
     return (
         <li className="flex items-start gap-3">
@@ -294,18 +306,25 @@ function Assurance({ icon, text }: { icon: IconSvgElement; text: ReactNode }) {
 function LinkBody({
     onCancel,
     onContinue,
+    providers,
     request,
 }: {
     onCancel: () => void;
     onContinue: (institution: BankInstitution) => void;
+    providers: readonly BankInstitution["provider"][];
     request: LinkRequest;
 }) {
     const copy = useIntlayer("dashboard-banks");
     const labelOf = useCatchAllLabel();
     const [query, setQuery] = useState(request.query);
     const [picked, setPicked] = useState<BankInstitution | null>(null);
+    const unavailable = providers.length === 0;
     // The privacy policy sends only the phone's region with a bank search, so the web sends none.
-    const found = useQuery({ ...bankSearchQuery(query.trim(), null), placeholderData: keepPreviousData });
+    const found = useQuery({
+        ...bankSearchQuery(query.trim(), null, providers),
+        enabled: !unavailable,
+        placeholderData: keepPreviousData,
+    });
     const rows = found.data ?? [];
     const noMatch = found.data !== undefined && query.trim() !== "" && !rows.some((row) => !row.catchAll);
     const provider = picked ? BANK_PROVIDER_NAMES[picked.provider] : null;
@@ -315,45 +334,51 @@ function LinkBody({
                 <Dialog.Title>{copy.link}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <Combobox
-                        emptyMessage={found.isError ? copy.searchFailed.value : copy.noMatch({ query }).value}
-                        filter={false}
-                        inputValue={query}
-                        loading={found.data === undefined && !found.isError}
-                        loadingMessage={copy.searching.value}
-                        onInputValueChange={(next) => {
-                            setQuery(next);
-                            setPicked((current) => (current && labelOf(current).label === next ? current : null));
-                        }}
-                        onValueChange={(id) => setPicked(rows.find((row) => row.id === id) ?? null)}
-                        placeholder={copy.search.value}
-                        presentation="inline"
-                        value={picked?.id}
-                    >
-                        {rows.map((row) => {
-                            const { description, label } = labelOf(row);
-                            return (
-                                <Combobox.Item
-                                    description={description}
-                                    key={row.id}
-                                    label={label}
-                                    start={
-                                        row.logo ? (
-                                            <img alt="" className="rounded-app-sm size-6.5" src={row.logo} />
-                                        ) : (
-                                            <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 place-items-center">
-                                                <HugeiconsIcon icon={BankIcon} size={15} />
-                                            </span>
-                                        )
-                                    }
-                                    value={row.id}
-                                />
-                            );
-                        })}
-                    </Combobox>
-                    {noMatch ? <p className="text-muted-foreground text-app-label">{copy.noMatch({ query })}</p> : null}
-                </div>
+                {unavailable ? (
+                    <p className="text-app-body">{copy.repairUnavailable}</p>
+                ) : (
+                    <div className="flex flex-col gap-1.5">
+                        <Combobox
+                            emptyMessage={found.isError ? copy.searchFailed.value : copy.noMatch({ query }).value}
+                            filter={false}
+                            inputValue={query}
+                            loading={found.data === undefined && !found.isError}
+                            loadingMessage={copy.searching.value}
+                            onInputValueChange={(next) => {
+                                setQuery(next);
+                                setPicked((current) => (current && labelOf(current).label === next ? current : null));
+                            }}
+                            onValueChange={(id) => setPicked(rows.find((row) => row.id === id) ?? null)}
+                            placeholder={copy.search.value}
+                            presentation="inline"
+                            value={picked?.id}
+                        >
+                            {rows.map((row) => {
+                                const { description, label } = labelOf(row);
+                                return (
+                                    <Combobox.Item
+                                        description={description}
+                                        key={row.id}
+                                        label={label}
+                                        start={
+                                            row.logo ? (
+                                                <img alt="" className="rounded-app-sm size-6.5" src={row.logo} />
+                                            ) : (
+                                                <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 place-items-center">
+                                                    <HugeiconsIcon icon={BankIcon} size={15} />
+                                                </span>
+                                            )
+                                        }
+                                        value={row.id}
+                                    />
+                                );
+                            })}
+                        </Combobox>
+                        {noMatch ? (
+                            <p className="text-muted-foreground text-app-label">{copy.noMatch({ query })}</p>
+                        ) : null}
+                    </div>
+                )}
                 <ul className="text-app-body flex flex-col gap-3">
                     <Assurance
                         icon={LockIcon}
@@ -519,7 +544,7 @@ export function Banks() {
     const accounts = (data?.accounts ?? []).filter(({ id }) => !gone.has(id));
     const link = useBankLink(accounts);
 
-    if (!STRIPE_READY || data === null || data?.access === "unavailable") {
+    if (!BANKING_READY || data === null || data?.access === "unavailable") {
         return null;
     }
     const canLink = data?.access === "allowed";
@@ -687,6 +712,7 @@ export function Banks() {
                         <LinkBody
                             onCancel={() => link.setStep(null)}
                             onContinue={(institution) => link.run(institution, step.request)}
+                            providers={searchProviders(step.request.repair, accounts)}
                             request={step.request}
                         />
                     ) : null}

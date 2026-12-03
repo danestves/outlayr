@@ -37,22 +37,22 @@ export interface BanksScreenInput {
     /** `link` is the link screen itself: it never falls back to the list. */
     mode: "link" | "list";
     overview: BankOverviewResult;
+    bankingReady: boolean;
     personal: boolean;
     signedIn: boolean;
-    stripeReady: boolean;
     syncOn: boolean;
 }
 
 /** Accounts already linked stay listed whatever a gate says, so a lapsed plan can still unlink them. */
 export function banksScreen({
+    bankingReady,
     mode,
     overview,
     personal,
     signedIn,
-    stripeReady,
     syncOn,
 }: BanksScreenInput): BanksScreen {
-    if (!(signedIn && stripeReady)) {
+    if (!(signedIn && bankingReady)) {
         return { kind: "hidden" };
     }
     if (overview.kind !== "ready") {
@@ -78,8 +78,8 @@ export function banksScreen({
     return { kind: "entry" };
 }
 
-export function bankEntryShown(overview: BankOverviewResult, stripeReady: boolean): boolean {
-    return stripeReady && overview.kind === "ready" && overview.overview.access !== "unavailable";
+export function bankEntryShown(overview: BankOverviewResult, bankingReady: boolean): boolean {
+    return bankingReady && overview.kind === "ready" && overview.overview.access !== "unavailable";
 }
 
 export function accountTitle({ last4, name }: Pick<LinkedBankAccount, "last4" | "name">): string {

@@ -7,6 +7,7 @@ export type AppMetaDoc = Document.Document<typeof schemaDefinition, "appMeta">;
 export type BankAccountsDoc = Document.Document<typeof schemaDefinition, "bankAccounts">;
 export type BankEntriesDoc = Document.Document<typeof schemaDefinition, "bankEntries">;
 export type BankHoldersDoc = Document.Document<typeof schemaDefinition, "bankHolders">;
+export type BankInstitutionLogosDoc = Document.Document<typeof schemaDefinition, "bankInstitutionLogos">;
 export type BankInstitutionSyncsDoc = Document.Document<typeof schemaDefinition, "bankInstitutionSyncs">;
 export type BankInstitutionsDoc = Document.Document<typeof schemaDefinition, "bankInstitutions">;
 export type BudgetAlertChecksDoc = Document.Document<typeof schemaDefinition, "budgetAlertChecks">;
@@ -68,6 +69,7 @@ export interface Docs {
   bankAccounts: BankAccountsDoc;
   bankEntries: BankEntriesDoc;
   bankHolders: BankHoldersDoc;
+  bankInstitutionLogos: BankInstitutionLogosDoc;
   bankInstitutionSyncs: BankInstitutionSyncsDoc;
   bankInstitutions: BankInstitutionsDoc;
   budgetAlertChecks: BudgetAlertChecksDoc;

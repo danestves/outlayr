@@ -44,9 +44,9 @@ import type { Language } from "@/i18n/languages";
 import { activeProfileId } from "@/lib/active-profile";
 import { openInAppBrowser } from "@/lib/app-handoff";
 import { useAuthSession } from "@/lib/auth-session";
+import { BANKING_READY, institutionSearchArgs, repairProviders } from "@/lib/banking-providers";
 import { legalUrl } from "@/lib/legal-url";
 import { notifyFailure } from "@/lib/notify";
-import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
 import { unlinkBankCommand } from "@/state/banking-commands";
@@ -57,6 +57,7 @@ import { useColors } from "@/theme/use-colors";
 import { BankFilesIntoRow, BankGlyph, BankMark, kindLabel, useBankLink } from "./bank-parts";
 
 const NO_ACCOUNTS: readonly LinkedBankAccount[] = [];
+const NO_REQUEST = {};
 const FIT_CONTENT = { alignSelf: "stretch" } as const;
 const ROW_MARK = 20;
 const ENTRY_MARK = 32;
@@ -112,8 +113,8 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
         mode,
         overview,
         personal: activeProfileId() === undefined,
+        bankingReady: BANKING_READY,
         signedIn: accountId !== null,
-        stripeReady: STRIPE_READY,
         syncOn,
     });
 
@@ -153,6 +154,7 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
                         bankLink={bankLink}
                         initialQuery={query}
                         repair={repairing.kind === "found" ? repairing.account.id : null}
+                        repairProvider={repairing.kind === "found" ? repairing.account.provider : null}
                         onLeave={
                             mode === "link"
                                 ? () => {
@@ -195,7 +197,7 @@ export function OnboardingLinkBank() {
 
     return (
         <>
-            <BankEntry bankLink={bankLink} manual={false} repair={null} />
+            <BankEntry bankLink={bankLink} manual={false} repair={null} repairProvider={null} />
             {bankLink.sheets}
         </>
     );
@@ -358,6 +360,7 @@ function BankEntry({
     manual = true,
     onLeave,
     repair,
+    repairProvider,
 }: {
     bankLink: BankLink;
     initialQuery?: string;
@@ -365,6 +368,7 @@ function BankEntry({
     manual?: boolean;
     onLeave?: () => void;
     repair: LinkedBankAccount["id"] | null;
+    repairProvider: BankInstitution["provider"] | null;
 }) {
     const t = useTranslation();
     const colors = useColors();
@@ -374,12 +378,18 @@ function BankEntry({
     const [query, setQuery] = useState(initialQuery ?? "");
     const [previous, setPrevious] = useState<readonly BankInstitution[]>([]);
     const [tapped, setTapped] = useState<BankInstitution["id"] | null>(null);
-    const found: readonly BankInstitution[] | Error | undefined = useQueries({
-        institutions: {
-            args: { q: query, region: region?.toUpperCase() ?? null },
-            query: api.banking.searchInstitutions,
-        },
-    }).institutions;
+    const providers = repairProviders(repairProvider);
+    const unavailable = providers.length === 0;
+    const found: readonly BankInstitution[] | Error | undefined = useQueries(
+        unavailable
+            ? NO_REQUEST
+            : {
+                  institutions: {
+                      args: institutionSearchArgs(query, region?.toUpperCase() ?? null, providers),
+                      query: api.banking.searchInstitutions,
+                  },
+              }
+    ).institutions;
     const failed = found instanceof Error;
     const loaded = failed ? null : found;
     const rows = loaded ?? previous;
@@ -405,78 +415,101 @@ function BankEntry({
 
     return (
         <SettingsScreen keyboardShouldPersistTaps="handled">
-            <View className="pt-4">
-                <View className="bg-surface flex-row items-center gap-2 rounded-full px-4 py-2.5">
-                    <HugeiconsIcon color={colors.muted} icon={Search01Icon} size={16} strokeWidth={2} />
-                    <TextInput
-                        accessibilityLabel={t("settings.banks.search.placeholder")}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        onChangeText={changeQuery}
-                        placeholder={t("settings.banks.search.placeholder")}
-                        placeholderTextColor={colors.muted}
-                        returnKeyType="search"
-                        style={[SEARCH_FIELD, { color: colors.foreground }]}
-                        value={query}
-                    />
-                    {query === "" ? null : (
-                        <Pressable
-                            accessibilityLabel={t("common.clearSearch")}
-                            accessibilityRole="button"
-                            hitSlop={8}
-                            onPress={() => changeQuery("")}
-                        >
-                            <HugeiconsIcon color={colors.muted} icon={Cancel01Icon} size={16} strokeWidth={2} />
-                        </Pressable>
-                    )}
-                </View>
-            </View>
-            <SettingsSection {...consent}>
-                {failed && rows.length === 0 ? (
-                    <View className="border-border border-b py-3.5">
-                        <InlineFailure message={t("settings.banks.search.failed")} />
+            {unavailable ? null : (
+                <View className="pt-4">
+                    <View className="bg-surface flex-row items-center gap-2 rounded-full px-4 py-2.5">
+                        <HugeiconsIcon color={colors.muted} icon={Search01Icon} size={16} strokeWidth={2} />
+                        <TextInput
+                            accessibilityLabel={t("settings.banks.search.placeholder")}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            onChangeText={changeQuery}
+                            placeholder={t("settings.banks.search.placeholder")}
+                            placeholderTextColor={colors.muted}
+                            returnKeyType="search"
+                            style={[SEARCH_FIELD, { color: colors.foreground }]}
+                            value={query}
+                        />
+                        {query === "" ? null : (
+                            <Pressable
+                                accessibilityLabel={t("common.clearSearch")}
+                                accessibilityRole="button"
+                                hitSlop={8}
+                                onPress={() => changeQuery("")}
+                            >
+                                <HugeiconsIcon color={colors.muted} icon={Cancel01Icon} size={16} strokeWidth={2} />
+                            </Pressable>
+                        )}
                     </View>
-                ) : null}
-                {noMatch ? (
+                </View>
+            )}
+            <SettingsSection {...consent}>
+                {unavailable ? (
                     <View className="border-border border-b py-3.5">
                         <Text className="text-foreground text-body font-sans-semibold">
-                            {t("settings.banks.search.noMatch", { query })}
+                            {t("settings.banks.repair.unavailable")}
                         </Text>
                     </View>
-                ) : null}
-                {rows.map((row) => {
-                    const copy = institutionCopy(t, language, row);
-                    return (
-                        <InstitutionRow
-                            busy={busyId === row.id}
-                            detail={copy.detail}
-                            disabled={bankLink.busy}
-                            key={row.id}
-                            leading={
-                                row.catchAll ? <BankGlyph size={ENTRY_MARK} /> : <InstitutionMark logo={row.logo} />
-                            }
-                            onPress={() => {
-                                // Otherwise iOS hands focus back to the field when the result sheet closes.
-                                Keyboard.dismiss();
-                                setTapped(row.id);
-                                bankLink.link(row, repair);
-                            }}
-                            title={copy.title}
-                        />
-                    );
-                })}
-                {offerManual ? (
-                    <InstitutionRow
-                        busy={false}
-                        disabled={bankLink.busy}
-                        leading={<HugeiconsIcon color={colors.tint} icon={PlusSignIcon} size={20} strokeWidth={1.9} />}
-                        onPress={() => {
-                            onLeave?.();
-                            createAccount();
-                        }}
-                        title={t("settings.banks.search.manual")}
-                    />
-                ) : null}
+                ) : (
+                    <>
+                        {failed && rows.length === 0 ? (
+                            <View className="border-border border-b py-3.5">
+                                <InlineFailure message={t("settings.banks.search.failed")} />
+                            </View>
+                        ) : null}
+                        {noMatch ? (
+                            <View className="border-border border-b py-3.5">
+                                <Text className="text-foreground text-body font-sans-semibold">
+                                    {t("settings.banks.search.noMatch", { query })}
+                                </Text>
+                            </View>
+                        ) : null}
+                        {rows.map((row) => {
+                            const copy = institutionCopy(t, language, row);
+                            return (
+                                <InstitutionRow
+                                    busy={busyId === row.id}
+                                    detail={copy.detail}
+                                    disabled={bankLink.busy}
+                                    key={row.id}
+                                    leading={
+                                        row.catchAll ? (
+                                            <BankGlyph size={ENTRY_MARK} />
+                                        ) : (
+                                            <InstitutionMark logo={row.logo} />
+                                        )
+                                    }
+                                    onPress={() => {
+                                        // Otherwise iOS hands focus back to the field when the result sheet closes.
+                                        Keyboard.dismiss();
+                                        setTapped(row.id);
+                                        bankLink.link(row, repair);
+                                    }}
+                                    title={copy.title}
+                                />
+                            );
+                        })}
+                        {offerManual ? (
+                            <InstitutionRow
+                                busy={false}
+                                disabled={bankLink.busy}
+                                leading={
+                                    <HugeiconsIcon
+                                        color={colors.tint}
+                                        icon={PlusSignIcon}
+                                        size={20}
+                                        strokeWidth={1.9}
+                                    />
+                                }
+                                onPress={() => {
+                                    onLeave?.();
+                                    createAccount();
+                                }}
+                                title={t("settings.banks.search.manual")}
+                            />
+                        ) : null}
+                    </>
+                )}
             </SettingsSection>
         </SettingsScreen>
     );

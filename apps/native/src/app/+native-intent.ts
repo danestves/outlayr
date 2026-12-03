@@ -5,12 +5,16 @@ import { appImportSession } from "@/lib/app-import-session";
 import { backupHandover } from "@/lib/backup-handover";
 import { deepLinkTarget, inviteLink, redirectLaunchPath } from "@/lib/deep-links";
 import { holdInviteLink } from "@/lib/pending-invite-link";
+import { isPlaidOAuthReturn } from "@/lib/plaid-link";
 import { posthog } from "@/lib/posthog";
 import { prefetchProfileInvite } from "@/lib/profile-sharing";
 import { handOverStripeReturn, stripeReturnUrl } from "@/lib/stripe-link";
 
 // Every link from outside the bundle (widgets, App Intents, Siri, quick actions, opened files) passes through here.
 export function redirectSystemPath(event: { path: string | null; initial: boolean }) {
+    if (event.path !== null && isPlaidOAuthReturn(event.path)) {
+        return null;
+    }
     const stripeReturn = event.path === null ? null : stripeReturnUrl(event.path);
     if (stripeReturn !== null) {
         handOverStripeReturn(stripeReturn);

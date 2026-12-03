@@ -34,18 +34,18 @@ function input(overview: Partial<BankOverviewView>, overrides: Partial<BanksScre
             kind: "ready",
             overview: { access: "allowed", accounts: [], balancesOpenAt: DECEMBER_NOTICE_AT_MS, ...overview },
         },
+        bankingReady: true,
         personal: true,
         signedIn: true,
-        stripeReady: true,
         syncOn: true,
         ...overrides,
     };
 }
 
 describe("banksScreen", () => {
-    it("hides bank linking before launch, without Stripe, or signed out", () => {
+    it("hides bank linking before launch, without a linkable provider, or signed out", () => {
         expect(banksScreen(input({ access: "unavailable", accounts: [account()] })).kind).toBe("hidden");
-        expect(banksScreen(input({}, { stripeReady: false })).kind).toBe("hidden");
+        expect(banksScreen(input({}, { bankingReady: false })).kind).toBe("hidden");
         expect(banksScreen(input({}, { signedIn: false })).kind).toBe("hidden");
     });
 

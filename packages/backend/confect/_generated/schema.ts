@@ -6,6 +6,7 @@ import appMeta from "./tables/appMeta";
 import bankAccounts from "./tables/bankAccounts";
 import bankEntries from "./tables/bankEntries";
 import bankHolders from "./tables/bankHolders";
+import bankInstitutionLogos from "./tables/bankInstitutionLogos";
 import bankInstitutionSyncs from "./tables/bankInstitutionSyncs";
 import bankInstitutions from "./tables/bankInstitutions";
 import budgetAlertChecks from "./tables/budgetAlertChecks";
@@ -67,6 +68,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly bankAccounts: typeof bankAccounts;
   readonly bankEntries: typeof bankEntries;
   readonly bankHolders: typeof bankHolders;
+  readonly bankInstitutionLogos: typeof bankInstitutionLogos;
   readonly bankInstitutionSyncs: typeof bankInstitutionSyncs;
   readonly bankInstitutions: typeof bankInstitutions;
   readonly budgetAlertChecks: typeof budgetAlertChecks;
@@ -127,6 +129,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   bankAccounts,
   bankEntries,
   bankHolders,
+  bankInstitutionLogos,
   bankInstitutionSyncs,
   bankInstitutions,
   budgetAlertChecks,

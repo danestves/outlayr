@@ -5,7 +5,7 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-export const BankingProviderName = Schema.Literals(["stripe"]);
+export const BankingProviderName = Schema.Literals(["stripe", "plaid"]);
 export type BankingProviderName = typeof BankingProviderName.Type;
 
 export const BankAccountKind = Schema.Literals(["cash", "credit", "investment", "other"]);
@@ -32,6 +32,9 @@ export const BankAccount = Schema.Struct({
     balance: Schema.NullOr(BankBalance),
     // Whether the user granted balance access; links made before it was requested need a relink.
     balances: Schema.Boolean,
+    // Accounts from one bank sign-in share it. Where the provider can only end the whole sign-in (Plaid's Item),
+    // disconnecting waits for the last account of it.
+    connection: Schema.String,
     id: Schema.String,
     institution: Schema.String,
     kind: BankAccountKind,
@@ -60,9 +63,17 @@ export const BankTransaction = Schema.Struct({
 export type BankTransaction = typeof BankTransaction.Type;
 
 // Signals only: events arrive late, twice or out of order, so read the account or pull from the cursor.
-export interface BankingEvent {
-    readonly accountId: string;
-    readonly kind: "account" | "balance" | "transactions";
+// A provider that reports per sign-in names the `connection`, which covers every account linked in it.
+export type BankingEvent = { readonly kind: "account" | "balance" | "transactions" } & (
+    | { readonly accountId: string }
+    | { readonly connection: string }
+);
+
+// `grant` is the provider's credential for the account's connection (Plaid's access token): stored server-side only,
+// never logged, never sent to a client. Null for providers that reach an account by id alone.
+export interface BankAccountRef {
+    readonly grant: string | null;
+    readonly id: string;
 }
 
 export class BankingError extends Schema.TaggedError<BankingError>()("BankingError", {
@@ -85,19 +96,40 @@ export const Institution = Schema.Struct({
     country: Schema.String.check(Schema.isPattern(/^[A-Z]{2}$/)),
     // The provider's own id, stable across syncs.
     id: Schema.String,
+    // An https URL or a data: URI.
     logo: Schema.NullOr(Schema.String),
     name: Schema.String,
 });
 export type Institution = typeof Institution.Type;
+
+export const LinkPlatform = Schema.Literals(["android", "ios", "web"]);
+export type LinkPlatform = typeof LinkPlatform.Type;
 
 export interface LinkRequest {
     // Ask for balance access too; off until the policy that names balances is in force.
     readonly balances: boolean;
     readonly holder: string;
     readonly institution: Institution;
-    // The provider's id of a linked account whose sign-in expired; a provider with an update flow repairs
-    // that connection instead of starting a new one.
-    readonly repair: string | null;
+    // Where the link UI opens; bank sign-ins that leave the app come back differently on each.
+    readonly platform: LinkPlatform;
+    // A linked account whose sign-in expired; a provider with an update flow repairs that connection instead of
+    // starting a new one.
+    readonly repair: BankAccountRef | null;
+}
+
+export interface FinishLinkRequest {
+    // What the flow handed back on success (a public token, a redirect's code); Stripe needs none.
+    readonly completion: string | null;
+    readonly holder: string;
+    // Set when the session was started to repair this account.
+    readonly repair: BankAccountRef | null;
+    readonly sessionId: string;
+}
+
+export interface LinkedAccounts {
+    readonly accounts: readonly BankAccount[];
+    // The credential every later call on these accounts needs; see `BankAccountRef`.
+    readonly grant: string | null;
 }
 
 export type LinkSession =
@@ -108,6 +140,8 @@ export type LinkSession =
 export interface TransactionPage {
     // Hand back on the next pull to get only what was added or changed since this one.
     readonly cursor: Option.Option<string>;
+    // False while the provider is still backfilling older history, so a total computed from it can still change.
+    readonly historyComplete: boolean;
     // When the provider last refreshed this history, so a snapshot newer than it is not anchored yet.
     readonly refreshedAt: Option.Option<number>;
     readonly transactions: readonly BankTransaction[];
@@ -116,24 +150,25 @@ export interface TransactionPage {
 type Call<A> = Effect.Effect<A, BankingError, HttpClient.HttpClient>;
 
 export interface BankingClient {
-    readonly account: (accountId: string) => Call<BankAccount>;
+    readonly account: (account: BankAccountRef) => Call<BankAccount>;
     // Retrying after a timeout must not leave the user with a second holder.
     readonly createHolder: (user: { readonly email: string; readonly id: string }) => Call<string>;
-    readonly disconnect: (accountId: string) => Call<void>;
-    // Fails with `rejected` when the session was not started for `holder`. `completion` is what the flow handed back
-    // on success (a public token, a redirect's code); Stripe needs none.
-    readonly finishLink: (holder: string, sessionId: string, completion: string | null) => Call<readonly BankAccount[]>;
-    readonly readWebhook: (body: string, headers: Headers) => Effect.Effect<Option.Option<BankingEvent>, BankingError>;
+    // Ends the account's connection at providers that cannot drop one account alone.
+    readonly disconnect: (account: BankAccountRef) => Call<void>;
+    // Fails with `rejected` when the session was not started for `holder`.
+    readonly finishLink: (request: FinishLinkRequest) => Call<LinkedAccounts>;
+    readonly readWebhook: (body: string, headers: Headers) => Call<Option.Option<BankingEvent>>;
     // Disconnects every account of the given holders plus any holder found by search for this user, then deletes
     // those holders. Safe to repeat.
     readonly forgetUser: (userId: string, holders: readonly string[]) => Call<void>;
     // Every bank the provider can link today; a bank missing from a successful call is retired from search.
     readonly institutions: () => Call<readonly Institution[]>;
-    // Asks the provider for a fresh balance; providers may reject while one is not available yet.
-    readonly refreshBalance: (accountId: string) => Call<void>;
+    // Asks the provider for a fresh balance; providers may reject while one is not available yet. A provider that
+    // refreshes in the background returns none and reports the snapshot as a later event.
+    readonly refreshBalance: (account: BankAccountRef) => Call<Option.Option<BankAccount>>;
     readonly startLink: (request: LinkRequest) => Call<LinkSession>;
     // An account with no finished refresh yet returns no transactions and keeps the cursor.
-    readonly transactions: (accountId: string, cursor: Option.Option<string>) => Call<TransactionPage>;
+    readonly transactions: (account: BankAccountRef, cursor: Option.Option<string>) => Call<TransactionPage>;
 }
 
 export interface BankingProvider {

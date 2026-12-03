@@ -6,6 +6,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import { authClient } from "./auth-client";
 import { convexClient } from "./convex";
+import type { BankInstitution } from "./linked-banks";
 import { currentProfileId } from "./profile";
 import { keepKnownJoined } from "./profile-access";
 import { profilesQuery } from "./profile-registry";
@@ -62,8 +63,12 @@ export const reminderQuery = (endpoint: string | null | undefined) => ({
     ...kept,
 });
 
-export const bankSearchQuery = (q: string, region: string | null) => ({
-    ...convexQuery(api.banking.searchInstitutions, { q, region }),
+export const bankSearchQuery = (
+    q: string,
+    region: string | null,
+    providers: readonly BankInstitution["provider"][]
+) => ({
+    ...convexQuery(api.banking.searchInstitutions, { providers: [...providers], q, region }),
     ...kept,
 });
 

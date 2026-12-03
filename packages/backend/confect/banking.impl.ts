@@ -2,11 +2,11 @@ import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
 import type { PatchValue } from "@confect/server/DatabaseWriter";
 import type {
+    BankingProviderName,
     BankAccount,
     BankAccountStatus,
     BankBalance,
     BankLinkIntent,
-    BankingProviderName,
     Institution,
 } from "@outlayr/banking/provider";
 import { isPerson, toAccountKind } from "@outlayr/money/account-kind";
@@ -45,15 +45,16 @@ import {
     QueryRunner,
     Scheduler,
 } from "./_generated/services";
-import { BANK_DEVICE_ID, configuredClients, toBankEntry } from "./banking";
+import { BANK_DEVICE_ID, configuredClients, isAlreadyDisconnected, toBankEntry } from "./banking";
 import type { BankEntry } from "./banking";
 import spec from "./banking.spec";
 import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { optionalUserId, requireUserId } from "./lib/auth";
+import { openGrant, sealGrant } from "./lib/bankGrant";
 import { authComponent } from "./lib/betterAuth";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
-import { revenueCatSecretKey } from "./lib/config";
+import { convexSiteUrl, revenueCatSecretKey } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
 import { outboundHttp } from "./lib/http";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
@@ -100,9 +101,16 @@ const INSTITUTION_SEARCH_LIMIT = 50;
 const REGION_ROWS = 20;
 const POPULAR_ROWS = 8;
 const CATCH_ALL_LIMIT = 20;
+// Builds that omit `providers` predate Plaid, so they still see only Stripe.
+const DEFAULT_PROVIDERS: readonly BankingProviderName[] = ["stripe"];
 const SEARCH_MAX_LENGTH = 100;
 const SEARCH_MAX_TERMS = 16;
 const WHITESPACE = /\s+/;
+// One bank sign-in's rows are few; this bounds the sibling read without cutting a real connection short.
+const CONNECTION_ROWS = 100;
+const LOGO_PREFIX = "data:";
+// Base64 images are large, so each mutation carries a small batch well under the argument limit.
+const LOGO_BATCH = 50;
 
 type Configured = Effect.Success<ReturnType<typeof configuredClients>>[number];
 
@@ -111,6 +119,18 @@ const getById = <A>(effect: Effect.Effect<A, Document.DocumentDecodeError | Quer
 
 const getByIndex = <A>(effect: Effect.Effect<A, Document.DocumentDecodeError | QueryInitializer.GetByIndexFailure>) =>
     effect.pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+
+// Every provider call takes the row's credential with its id; old rows have none, which providers that use ids ignore.
+const accountRef = Effect.fn("Banking.accountRef")(function* accountRef(row: {
+    readonly accountId: string;
+    readonly grant?: string | null;
+}) {
+    const grant = row.grant ?? null;
+    return {
+        grant: grant === null ? null : yield* openGrant(yield* ActionCtx, grant),
+        id: row.accountId,
+    };
+});
 
 // Convex search rejects a query with more than 16 terms.
 const boundSearch = (query: string) =>
@@ -126,6 +146,89 @@ export const rankInstitutions = <Row extends { readonly country: string }>(
     }
     const local = rows.filter((row) => row.country === region);
     return [...local, ...rows.filter((row) => row.country !== region)];
+};
+
+// Round-robin keeps every wanted provider visible in a page one provider could otherwise fill.
+const interleave = <Row>(pages: readonly (readonly Row[])[]): Row[] => {
+    const merged: Row[] = [];
+    const longest = Math.max(0, ...pages.map((page) => page.length));
+    for (let index = 0; index < longest; index += 1) {
+        for (const page of pages) {
+            const row = page[index];
+            if (row !== undefined) {
+                merged.push(row);
+            }
+        }
+    }
+    return merged;
+};
+
+export const logoHash = (data: string) => {
+    let hash = 0x81_1c_9d_c5;
+    for (let index = 0; index < data.length; index += 1) {
+        // oxlint-disable-next-line no-bitwise -- FNV-1a is defined over XOR and an unsigned multiply.
+        hash ^= data.codePointAt(index) ?? 0;
+        hash = Math.imul(hash, 0x01_00_01_93);
+    }
+    // oxlint-disable-next-line no-bitwise -- an unsigned cast keeps the hex stable across runs.
+    return (hash >>> 0).toString(16).padStart(8, "0");
+};
+
+const decodedLogo = (logo: string) => {
+    const comma = logo.indexOf(",");
+    if (comma === -1) {
+        return null;
+    }
+    const [contentType, encoding] = logo.slice(LOGO_PREFIX.length, comma).split(";");
+    if (contentType === undefined || !contentType.startsWith("image/") || encoding !== "base64") {
+        return null;
+    }
+    const data = logo.slice(comma + 1);
+    return data === "" ? null : { contentType, data };
+};
+
+export interface InstitutionLogo {
+    readonly contentType: string;
+    readonly data: string;
+    readonly externalId: string;
+    readonly hash: string;
+}
+
+// The served URL stands in for the image, so search and the sync never carry megabytes of base64 in a row.
+export const planLogos = (
+    institutions: readonly Institution[],
+    provider: BankingProviderName,
+    siteUrl: string | null
+) => {
+    const logos = new Map<string, InstitutionLogo>();
+    const rewritten = institutions.map((institution) => {
+        const { logo } = institution;
+        if (siteUrl === null || logo === null || !logo.startsWith(LOGO_PREFIX)) {
+            return institution;
+        }
+        const decoded = decodedLogo(logo);
+        if (decoded === null) {
+            return institution;
+        }
+        const hash = logoHash(decoded.data);
+        if (!logos.has(institution.id)) {
+            logos.set(institution.id, { ...decoded, externalId: institution.id, hash });
+        }
+        return {
+            ...institution,
+            logo: `${siteUrl}/banking/logos/${provider}/${encodeURIComponent(institution.id)}?v=${hash}`,
+        };
+    });
+    return { institutions: rewritten, logos: [...logos.values()] };
+};
+
+// A stored hash that matches means the bytes never changed, so the sync writes no image for it.
+export const changedLogos = (
+    logos: readonly InstitutionLogo[],
+    stored: readonly { readonly externalId: string; readonly hash: string }[]
+) => {
+    const known = new Map(stored.map((row) => [row.externalId, row.hash]));
+    return logos.filter((logo) => known.get(logo.externalId) !== logo.hash);
 };
 
 // Snapshots arrive out of order, so a late or null one must not erase a balance that is newer than it.
@@ -192,9 +295,6 @@ const bankingUser = Effect.fn("Banking.user")(function* bankingUser() {
     const user = yield* Effect.promise(() => authComponent.safeGetAuthUser(ctx));
     return user && user.isAnonymous !== true ? { email: user.email, id: String(user._id) } : null;
 });
-
-const isAlreadyDisconnected = (error: { readonly reason: string; readonly status?: number }) =>
-    error.reason === "disconnected" || (error.reason === "rejected" && error.status === 404);
 
 const deletingAccount = (userId: string) =>
     refuseWhileDeleting(userId).pipe(
@@ -328,6 +428,9 @@ const refreshBalances = FunctionImpl.make(
         function* refreshBalances() {
             const ctx = yield* MutationCtx;
             const userId = yield* requireUserId(ctx);
+            if (yield* deletingAccount(userId)) {
+                return 0;
+            }
             const configured = yield* configuredClients();
             if ((yield* accessForUser(ctx, userId, configured)) !== "allowed") {
                 return 0;
@@ -364,52 +467,89 @@ const searchInstitutions = FunctionImpl.make(
     spec,
     "searchInstitutions",
     Effect.fn("Banking.searchInstitutions")(
-        function* searchInstitutions({ q: query, region }) {
+        function* searchInstitutions({ providers, q: query, region }) {
             const ctx = yield* QueryCtx;
             yield* requireUserId(ctx);
             const reader = yield* DatabaseReader;
             const country = region === null ? null : region.trim().toUpperCase();
-            const catchAllRows = yield* reader
-                .table("bankInstitutions")
-                .index("by_retired_and_catchAll", (range) => range.eq("retired", false).eq("catchAll", true))
-                .take(CATCH_ALL_LIMIT);
+            const wanted = [...new Set(providers ?? DEFAULT_PROVIDERS)];
+            const catchAllPages: (readonly InstitutionDoc[])[] = [];
+            for (const provider of wanted) {
+                catchAllPages.push(
+                    yield* reader
+                        .table("bankInstitutions")
+                        .index("by_retired_and_catchAll_and_provider", (range) =>
+                            range.eq("retired", false).eq("catchAll", true).eq("provider", provider)
+                        )
+                        .take(CATCH_ALL_LIMIT)
+                );
+            }
+            const catchAllRows = interleave(catchAllPages).slice(0, CATCH_ALL_LIMIT);
             const text = boundSearch(query);
             let rows: readonly InstitutionDoc[] = [];
             if (text !== "") {
-                let local: readonly InstitutionDoc[] = [];
+                const localPages: (readonly InstitutionDoc[])[] = [];
                 if (country !== null) {
-                    local = yield* reader
-                        .table("bankInstitutions")
-                        .search("search_name", (search) =>
-                            search
-                                .search("name", text)
-                                .eq("retired", false)
-                                .eq("catchAll", false)
-                                .eq("country", country)
-                        )
-                        .take(REGION_ROWS);
+                    for (const provider of wanted) {
+                        localPages.push(
+                            yield* reader
+                                .table("bankInstitutions")
+                                .search("search_name", (search) =>
+                                    search
+                                        .search("name", text)
+                                        .eq("retired", false)
+                                        .eq("catchAll", false)
+                                        .eq("provider", provider)
+                                        .eq("country", country)
+                                )
+                                .take(REGION_ROWS)
+                        );
+                    }
                 }
-                const global = yield* reader
-                    .table("bankInstitutions")
-                    .search("search_name", (search) =>
-                        search.search("name", text).eq("retired", false).eq("catchAll", false)
-                    )
-                    .take(INSTITUTION_SEARCH_LIMIT);
+                const local = interleave(localPages).slice(0, REGION_ROWS);
+                const globalPages: (readonly InstitutionDoc[])[] = [];
+                for (const provider of wanted) {
+                    globalPages.push(
+                        yield* reader
+                            .table("bankInstitutions")
+                            .search("search_name", (search) =>
+                                search
+                                    .search("name", text)
+                                    .eq("retired", false)
+                                    .eq("catchAll", false)
+                                    .eq("provider", provider)
+                            )
+                            .take(INSTITUTION_SEARCH_LIMIT)
+                    );
+                }
                 const localIds = new Set(local.map((row) => row._id));
-                rows = [...local, ...global.filter((row) => !localIds.has(row._id))];
+                rows = [
+                    ...local,
+                    ...interleave(globalPages)
+                        .filter((row) => !localIds.has(row._id))
+                        .slice(0, INSTITUTION_SEARCH_LIMIT),
+                ];
             } else if (country !== null) {
-                const regional = yield* (
-                    reader
-                        .table("bankInstitutions")
-                        .index(
-                            "by_retired_and_country_and_popularity",
-                            (range) => range.eq("retired", false).eq("country", country),
-                            "desc"
+                const regionalPages: (readonly InstitutionDoc[])[] = [];
+                for (const provider of wanted) {
+                    regionalPages.push(
+                        yield* (
+                            reader
+                                .table("bankInstitutions")
+                                .index(
+                                    "by_retired_and_provider_and_country_and_popularity",
+                                    (range) =>
+                                        range.eq("retired", false).eq("provider", provider).eq("country", country),
+                                    "desc"
+                                )
+                                // Catch-all rows share the country, so leave room for them before the cut.
+                                .take(POPULAR_ROWS + catchAllRows.length)
                         )
-                        // Catch-all rows share the country, so leave room for them before the cut.
-                        .take(POPULAR_ROWS + catchAllRows.length)
-                );
-                rows = regional.filter((row) => !row.catchAll).slice(0, POPULAR_ROWS);
+                    );
+                }
+                rows = interleave(regionalPages)
+                    .filter((row) => !row.catchAll)
+                    .slice(0, POPULAR_ROWS);
             }
             return [...rows.map(institutionView), ...rankInstitutions(catchAllRows, country).map(institutionView)];
         },
@@ -423,7 +563,7 @@ const startLink = FunctionImpl.make(
     spec,
     "startLink",
     Effect.fn("Banking.startLink")(
-        function* startLink({ institution: institutionId, repair }) {
+        function* startLink({ institution: institutionId, platform, repair }) {
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const user = yield* bankingUser();
@@ -435,7 +575,11 @@ const startLink = FunctionImpl.make(
                 return { kind: "retired" as const };
             }
             const repaired = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            if (repair !== null && (repaired === null || repaired.userId !== user.id)) {
+            // A repair can only heal the account it names: another provider's institution would start a fresh link.
+            if (
+                repair !== null &&
+                (repaired === null || repaired.userId !== user.id || repaired.provider !== institution.provider)
+            ) {
                 return { kind: "failed" as const };
             }
             const configured = yield* configuredClients();
@@ -480,12 +624,15 @@ const startLink = FunctionImpl.make(
             if (repaired !== null && repaired.provider === match.name) {
                 intent = repaired.status === "active" ? "balances" : "access";
             }
+            const repairRef =
+                repaired !== null && repaired.provider === match.name ? yield* accountRef(repaired) : null;
             const session = yield* match.client.startLink({
                 // Balances open with the privacy notice dated this day, which adds them.
                 balances: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
                 holder,
                 institution: institution.institution,
-                repair: repaired !== null && repaired.provider === match.name ? repaired.accountId : null,
+                platform: platform ?? "web",
+                repair: repairRef,
             });
             // Decide the intent now: a webhook can reactivate the account before finishLink reads it,
             // which would hide a reconnect.
@@ -547,12 +694,54 @@ const finishLink = FunctionImpl.make(
                           userId: user.id,
                       });
             const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            const accounts = yield* match.client.finishLink(existing.holder, sessionId, completion);
-            const added = yield* runMutation(refs.internal.banking.saveAccounts, {
-                accounts,
-                provider,
-                userId: user.id,
+            // Refuse before the exchange, or a missing or foreign target would save its accounts as a fresh link.
+            if (repair !== null && (target === null || target.userId !== user.id || target.provider !== provider)) {
+                return { kind: "failed" as const };
+            }
+            const repairRef = target === null ? null : yield* accountRef(target);
+            const linked = yield* match.client.finishLink({
+                completion,
+                holder: existing.holder,
+                repair: repairRef,
+                sessionId,
             });
+            const { accounts, grant } = linked;
+            const [first] = accounts;
+            const saved = yield* runMutation(refs.internal.banking.saveAccounts, {
+                accounts,
+                grant,
+                provider,
+                repair: repairRef !== null,
+                userId: user.id,
+            }).pipe(
+                // A billed connection whose rows never saved has no owner left to unlink it from the app.
+                Effect.catchCause((cause) =>
+                    Effect.suspend(() => {
+                        if (grant === null || repairRef !== null || first === undefined) {
+                            return Effect.failCause(cause);
+                        }
+                        return match.client.disconnect({ grant, id: first.id }).pipe(
+                            Effect.catchCause((failure) =>
+                                Console.warn("[banking] could not release a link whose save failed", failure)
+                            ),
+                            Effect.andThen(Effect.failCause(cause))
+                        );
+                    })
+                )
+            );
+            // A refused save means deletion began, so a just-billed Item must not outlive the failed link.
+            if (saved.kind === "refused") {
+                if (grant !== null && repairRef === null && first !== undefined) {
+                    yield* match.client
+                        .disconnect({ grant, id: first.id })
+                        .pipe(
+                            Effect.catchCause((failure) =>
+                                Console.warn("[banking] could not release a refused link", failure)
+                            )
+                        );
+                }
+                return { kind: "failed" as const };
+            }
             const after = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
             // The intent recorded at start decides what repaired means, since saveAccounts refreshes status after it.
             const repaired =
@@ -565,7 +754,7 @@ const finishLink = FunctionImpl.make(
                     target.provider === provider &&
                     after.status === "active" &&
                     (started.intent === "access" || after.balances));
-            return { added, kind: "linked" as const, repaired };
+            return { added: saved.added, kind: "linked" as const, repaired };
         },
         Effect.provide(outboundHttp),
         Effect.catchTags({
@@ -597,7 +786,12 @@ const unlink = FunctionImpl.make(
             if (match === undefined) {
                 return false;
             }
-            const disconnected = yield* match.client.disconnect(target.accountId).pipe(
+            // A connection shared with a row that stays linked must not be ended at the provider.
+            const last = yield* runMutation(refs.internal.banking.detachAccount, { id });
+            if (!last) {
+                return true;
+            }
+            const disconnected = yield* match.client.disconnect(yield* accountRef(target)).pipe(
                 Effect.as(true),
                 Effect.catchTags({
                     BankingError: (error) =>
@@ -639,6 +833,15 @@ const holderFor = FunctionImpl.make(
             (yield* DatabaseReader).table("bankHolders").get("by_userId_and_provider", userId, provider)
         );
         return row === null ? { kind: "none" as const } : { holder: row.holder, kind: "holder" as const };
+    }, Effect.orDie)
+);
+
+const deleting = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "deleting",
+    Effect.fn("Banking.deleting")(function* deleting({ userId }) {
+        return yield* deletingAccount(userId);
     }, Effect.orDie)
 );
 
@@ -735,6 +938,24 @@ const dropHolders = FunctionImpl.make(
     }, Effect.orDie)
 );
 
+// Account deletion keeps these rows until `forgetBankUser` has read their grants, then clears them here.
+const dropAccounts = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "dropAccounts",
+    Effect.fn("Banking.dropAccounts")(function* dropAccounts({ userId }) {
+        const writer = yield* DatabaseWriter;
+        const rows = yield* (yield* DatabaseReader)
+            .table("bankAccounts")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .take(PURGE_BATCH);
+        for (const row of rows) {
+            yield* writer.table("bankAccounts").delete(row._id);
+        }
+        return rows.length < PURGE_BATCH;
+    }, Effect.orDie)
+);
+
 const displayNameOf = (account: { institution: string; last4: string | null; name: string }) => {
     const name = account.name.trim();
     const institution = account.institution.trim();
@@ -744,8 +965,13 @@ const displayNameOf = (account: { institution: string; last4: string | null; nam
 };
 
 // A bank account names the account, never the card network, so only its own name files into a ledger account:
-// sharing an issuer is not sharing an account, and an ambiguous match is worse than a new one.
-const matchLedgerAccount = (account: BankAccount, ledger: readonly AccountsDoc[]): string | null => {
+// sharing an issuer is not sharing an account, and an ambiguous match is worse than a new one. A ledger account a
+// live feed already files into is left out: a second feed would refile its overlapping history under its own keys.
+const matchLedgerAccount = (
+    account: BankAccount,
+    ledger: readonly AccountsDoc[],
+    fed: ReadonlySet<string>
+): string | null => {
     const display = displayNameOf(account);
     const suffix = account.last4 === null ? "" : ` ••${account.last4}`;
     const withoutSuffix = suffix === "" ? display : display.slice(0, -suffix.length);
@@ -755,7 +981,7 @@ const matchLedgerAccount = (account: BankAccount, ledger: readonly AccountsDoc[]
     const matches = new Set<string>();
     for (const row of ledger) {
         // Archived accounts are not part of the wallet the phone matches against either.
-        if (isPerson(row) || (row.archivedAt ?? null) !== null) {
+        if (isPerson(row) || (row.archivedAt ?? null) !== null || fed.has(row.localId)) {
             continue;
         }
         const key = merchantKey(row.name);
@@ -772,13 +998,14 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
     provider: BankingProviderName,
     account: BankAccount,
     ledger: readonly AccountsDoc[],
+    fed: ReadonlySet<string>,
     currency: string,
     seq: number,
     sortOrder: number,
     now: number
 ) {
     const display = displayNameOf(account);
-    const matched = matchLedgerAccount(account, ledger);
+    const matched = matchLedgerAccount(account, ledger, fed);
     if (matched !== null) {
         return { created: false, filesInto: matched };
     }
@@ -814,8 +1041,8 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
 });
 
 // Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a
-// history Stripe refreshed at or after the snapshot: an older one can miss charges the snapshot already counted,
-// and the opening absorbs them only to count them again when they arrive.
+// history the provider refreshed at or after the snapshot and for a completed backfill, since charges arriving
+// later would land outside an opening that already absorbed them.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
     const row = yield* getById(reader.table("bankAccounts").get(id));
@@ -825,6 +1052,7 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         row === null ||
         row.anchoredAt !== undefined ||
         row.status !== "active" ||
+        row.historyComplete === false ||
         balance === null ||
         row.cursor === undefined ||
         row.transactionsAsOf === undefined ||
@@ -890,19 +1118,36 @@ const saveAccounts = FunctionImpl.make(
     databaseSchema,
     spec,
     "saveAccounts",
-    Effect.fn("Banking.saveAccounts")(function* saveAccounts({ accounts, provider, userId }) {
+    Effect.fn("Banking.saveAccounts")(function* saveAccounts({ accounts, grant, provider, repair, userId }) {
         if (yield* deletingAccount(userId)) {
-            return [];
+            return { kind: "refused" as const };
+        }
+        // A completed deletion clears the job's userId, so only the missing auth record still marks the user gone.
+        const ctx = yield* MutationCtx;
+        const authUser = yield* Effect.promise(() => authComponent.getAnyUserById(ctx, userId));
+        if (authUser === null) {
+            return { kind: "refused" as const };
         }
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const scheduler = yield* Scheduler;
         const now = yield* Clock.currentTimeMillis;
         const counter = yield* seqCounter(userId);
+        const sealed = grant === null ? null : yield* sealGrant(yield* MutationCtx, grant);
         const ledgerAccounts = (yield* reader
             .table("accounts")
             .index("by_user_and_seq", (q) => q.eq("userId", userId))
             .collect()).filter((row) => row.deletedAt === null);
+        // A live feed claims its ledger account, so another feed with the same name and mask gets its own.
+        const fed = new Set<string>();
+        for (const row of yield* reader
+            .table("bankAccounts")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .collect()) {
+            if (row.status !== "disconnected" && row.filesInto !== null && row.filesInto !== undefined) {
+                fed.add(row.filesInto);
+            }
+        }
         // No bank account carries a currency, so a created account takes the ledger's, which its entries convert from.
         const currency = (yield* setting(userId, "currency")) ?? "USD";
         const nextSortOrder = ledgerAccounts.reduce((highest, row) => Math.max(highest, row.sortOrder), -1) + 1;
@@ -914,6 +1159,10 @@ const saveAccounts = FunctionImpl.make(
                 reader.table("bankAccounts").get("by_provider_and_accountId", provider, account.id)
             );
             if (existing !== null && existing.userId !== userId) {
+                continue;
+            }
+            // A repair replays the whole Item, so an account the user unlinked must not be brought back.
+            if (repair && existing === null) {
                 continue;
             }
             const access = { balances: account.balances, status: account.status };
@@ -928,6 +1177,7 @@ const saveAccounts = FunctionImpl.make(
                     provider,
                     account,
                     ledgerAccounts,
+                    fed,
                     currency,
                     accountSeq,
                     nextSortOrder + created,
@@ -939,10 +1189,11 @@ const saveAccounts = FunctionImpl.make(
                     filedSeq = accountSeq;
                 }
                 filesInto = linkedInto;
-                const inserted = yield* writer.table("bankAccounts").insert({
+                const fields = {
                     accountId: account.id,
                     balance: nextBalance(null, account.balance, access),
                     balances: account.balances,
+                    connection: account.connection,
                     filesInto,
                     institution: account.institution,
                     kind: account.kind,
@@ -952,22 +1203,33 @@ const saveAccounts = FunctionImpl.make(
                     provider,
                     status: account.status,
                     userId,
-                });
+                };
+                const inserted = yield* writer
+                    .table("bankAccounts")
+                    .insert(sealed === null ? fields : { ...fields, grant: sealed });
                 id = inserted;
                 added.push(inserted);
                 if (filedSeq !== null) {
                     yield* writer.table("bankAccounts").patch(inserted, { filedSeq });
                 }
             } else {
-                yield* writer.table("bankAccounts").patch(existing._id, {
+                const fields = {
                     balance: nextBalance(existing.balance ?? null, account.balance, access),
                     balances: account.balances,
+                    connection: account.connection,
                     institution: account.institution,
                     kind: account.kind,
                     last4: account.last4,
                     name: account.name,
                     status: account.status,
-                });
+                };
+                yield* writer
+                    .table("bankAccounts")
+                    .patch(existing._id, sealed === null ? fields : { ...fields, grant: sealed });
+            }
+            // Claim it now, or a second account of this link matches the same ledger account.
+            if (filesInto !== null && account.status !== "disconnected") {
+                fed.add(filesInto);
             }
             if (id !== undefined) {
                 touched.push(id);
@@ -988,7 +1250,7 @@ const saveAccounts = FunctionImpl.make(
         for (const id of touched) {
             yield* anchorOpening(id);
         }
-        return added;
+        return { added, kind: "saved" as const };
     }, Effect.orDie)
 );
 
@@ -1033,12 +1295,32 @@ const pullTarget = FunctionImpl.make(
             accountId: row.accountId,
             balances: row.balances ?? false,
             cursor: row.cursor ?? null,
+            grant: row.grant ?? null,
             institution: row.institution,
             last4: row.last4,
             provider: row.provider,
             status: row.status,
             userId: row.userId,
         };
+    }, Effect.orDie)
+);
+
+// Account deletion calls this to end each provider connection with its own credential.
+const accountsOf = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "accountsOf",
+    Effect.fn("Banking.accountsOf")(function* accountsOf({ userId }) {
+        const rows = yield* (yield* DatabaseReader)
+            .table("bankAccounts")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .collect();
+        return rows.map((row) => ({
+            accountId: row.accountId,
+            connection: row.connection ?? null,
+            grant: row.grant ?? null,
+            provider: row.provider,
+        }));
     }, Effect.orDie)
 );
 
@@ -2483,7 +2765,7 @@ const advanceCursor = FunctionImpl.make(
     databaseSchema,
     spec,
     "advanceCursor",
-    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, refreshedAt, to }) {
+    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, historyComplete, id, lease, refreshedAt, to }) {
         const reader = yield* DatabaseReader;
         const row = yield* getById(reader.table("bankAccounts").get(id));
         if (row === null || row.pullLease?.token !== lease || (row.cursor ?? null) !== from) {
@@ -2492,6 +2774,7 @@ const advanceCursor = FunctionImpl.make(
         const again = row.pullAgain === true;
         let patch: PatchValue<Document.Document<typeof databaseSchema, "bankAccounts">> = {
             cursor: to ?? undefined,
+            historyComplete,
             pullAgain: undefined,
             pullLease: undefined,
             pulledAt: yield* Clock.currentTimeMillis,
@@ -2582,21 +2865,60 @@ const removeAccount = FunctionImpl.make(
     }, Effect.orDie)
 );
 
+// Check and removal commit together: a racing unlink of the last sibling sees this row gone and calls the provider.
+// Worst case is an extra call if a link lands between check and call, never a missed one.
+const detachAccount = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "detachAccount",
+    Effect.fn("Banking.detachAccount")(function* detachAccount({ id }) {
+        const reader = yield* DatabaseReader;
+        const row = yield* getById(reader.table("bankAccounts").get(id));
+        if (row === null || row.connection === undefined) {
+            return true;
+        }
+        const siblings = yield* reader
+            .table("bankAccounts")
+            .index("by_provider_and_connection", (q) =>
+                q.eq("provider", row.provider).eq("connection", row.connection ?? "")
+            )
+            .take(CONNECTION_ROWS);
+        // A disconnected sibling no longer holds the provider connection open.
+        if (!siblings.some((sibling) => sibling._id !== id && sibling.status !== "disconnected")) {
+            return true;
+        }
+        yield* (yield* DatabaseWriter).table("bankAccounts").delete(id);
+        yield* dropBankEntriesBatch(id);
+        return false;
+    }, Effect.orDie)
+);
+
 const onEvent = FunctionImpl.make(
     databaseSchema,
     spec,
     "onEvent",
-    Effect.fn("Banking.onEvent")(function* onEvent({ accountId, kind, provider }) {
-        const row = yield* getByIndex(
-            (yield* DatabaseReader).table("bankAccounts").get("by_provider_and_accountId", provider, accountId)
-        );
-        if (row === null) {
-            return null;
+    Effect.fn("Banking.onEvent")(function* onEvent({ accountId, connection, kind, provider }) {
+        const reader = yield* DatabaseReader;
+        let rows: readonly (BankAccountsDoc | null)[] = [];
+        if (accountId !== undefined) {
+            rows = [
+                yield* getByIndex(reader.table("bankAccounts").get("by_provider_and_accountId", provider, accountId)),
+            ];
+        } else if (connection !== undefined) {
+            rows = yield* reader
+                .table("bankAccounts")
+                .index("by_provider_and_connection", (q) => q.eq("provider", provider).eq("connection", connection))
+                .take(CONNECTION_ROWS);
         }
         const scheduler = yield* Scheduler;
-        yield* kind === "transactions"
-            ? scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id: row._id })
-            : scheduler.runAfter(Duration.zero, refs.internal.banking.refreshAccount, { id: row._id });
+        for (const row of rows) {
+            if (row === null || (yield* deletingAccount(row.userId))) {
+                continue;
+            }
+            yield* kind === "transactions"
+                ? scheduler.runAfter(Duration.zero, refs.internal.banking.pull, { id: row._id })
+                : scheduler.runAfter(Duration.zero, refs.internal.banking.refreshAccount, { id: row._id });
+        }
         return null;
     }, Effect.orDie)
 );
@@ -2630,22 +2952,24 @@ const pull = FunctionImpl.make(
             const cursor = (yield* runQuery(refs.internal.banking.pullTarget, { id }))?.cursor ?? null;
             let advanced = false;
             return yield* Effect.gen(function* pullClaimed() {
-                const outcome = yield* match.client.transactions(target.accountId, Option.fromNullishOr(cursor)).pipe(
-                    Effect.map((page) => ({ kind: "page" as const, page })),
-                    Effect.catchTags({
-                        BankingError: (error) => {
-                            if (error.reason === "relink" || error.reason === "disconnected") {
-                                return runMutation(refs.internal.banking.setStatus, {
-                                    id,
-                                    status: error.reason,
-                                }).pipe(Effect.as({ kind: "stopped" as const }));
-                            }
-                            return Console.warn("[banking] transaction pull failed", error).pipe(
-                                Effect.as({ kind: "stopped" as const })
-                            );
-                        },
-                    })
-                );
+                const outcome = yield* match.client
+                    .transactions(yield* accountRef(target), Option.fromNullishOr(cursor))
+                    .pipe(
+                        Effect.map((page) => ({ kind: "page" as const, page })),
+                        Effect.catchTags({
+                            BankingError: (error) => {
+                                if (error.reason === "relink" || error.reason === "disconnected") {
+                                    return runMutation(refs.internal.banking.setStatus, {
+                                        id,
+                                        status: error.reason,
+                                    }).pipe(Effect.as({ kind: "stopped" as const }));
+                                }
+                                return Console.warn("[banking] transaction pull failed", error).pipe(
+                                    Effect.as({ kind: "stopped" as const })
+                                );
+                            },
+                        })
+                    );
                 if (outcome.kind !== "page") {
                     return null;
                 }
@@ -2662,6 +2986,7 @@ const pull = FunctionImpl.make(
                 }
                 advanced = yield* runMutation(refs.internal.banking.advanceCursor, {
                     from: cursor,
+                    historyComplete: outcome.page.historyComplete,
                     id,
                     lease,
                     refreshedAt: Option.getOrNull(outcome.page.refreshedAt),
@@ -2693,7 +3018,7 @@ const refreshAccount = FunctionImpl.make(
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
-            if (target === null) {
+            if (target === null || (yield* runQuery(refs.internal.banking.deleting, { userId: target.userId }))) {
                 return null;
             }
             const configured = yield* configuredClients();
@@ -2701,11 +3026,11 @@ const refreshAccount = FunctionImpl.make(
             if (match === undefined) {
                 return null;
             }
-            const account = yield* match.client.account(target.accountId).pipe(
+            const account = yield* match.client.account(yield* accountRef(target)).pipe(
                 Effect.catchTags({
                     BankingError: (error) => {
-                        if (error.reason === "disconnected") {
-                            return runMutation(refs.internal.banking.setStatus, { id, status: "disconnected" }).pipe(
+                        if (error.reason === "relink" || error.reason === "disconnected") {
+                            return runMutation(refs.internal.banking.setStatus, { id, status: error.reason }).pipe(
                                 Effect.as(null)
                             );
                         }
@@ -2762,7 +3087,11 @@ const requestBalance = FunctionImpl.make(
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
-            if (target === null || target.status !== "active") {
+            if (
+                target === null ||
+                target.status !== "active" ||
+                (yield* runQuery(refs.internal.banking.deleting, { userId: target.userId }))
+            ) {
                 return null;
             }
             const configured = yield* configuredClients();
@@ -2770,21 +3099,33 @@ const requestBalance = FunctionImpl.make(
             if (match === undefined) {
                 return null;
             }
-            yield* match.client.refreshBalance(target.accountId).pipe(
+            const refreshed = yield* match.client.refreshBalance(yield* accountRef(target)).pipe(
                 Effect.catchTags({
                     BankingError: (error) => {
                         if (error.reason === "relink" || error.reason === "disconnected") {
                             return runMutation(refs.internal.banking.setStatus, { id, status: error.reason }).pipe(
-                                Effect.asVoid
+                                Effect.as(Option.none<BankAccount>())
                             );
                         }
                         // `rejected` means the provider has no refresh to give yet, which is not a failure to report.
                         return error.reason === "rejected"
-                            ? Effect.void
-                            : Console.warn("[banking] balance refresh failed", error);
+                            ? Effect.succeed(Option.none<BankAccount>())
+                            : Console.warn("[banking] balance refresh failed", error).pipe(
+                                  Effect.as(Option.none<BankAccount>())
+                              );
                     },
                 })
             );
+            // A provider whose balance rides the account read returns the snapshot here, so it lands like an event.
+            if (Option.isSome(refreshed)) {
+                const account = refreshed.value;
+                yield* runMutation(refs.internal.banking.saveAccountState, {
+                    balance: account.balance,
+                    balances: account.balances,
+                    id,
+                    status: account.status,
+                });
+            }
             return null;
         },
         Effect.provide(outboundHttp),
@@ -2854,7 +3195,12 @@ const sweep = FunctionImpl.make(
                     yield* Console.warn(`[banking] cannot disconnect ${target.provider}: not configured`);
                     continue;
                 }
-                const disconnected = yield* match.client.disconnect(target.accountId).pipe(
+                // A connection shared with a row that stays linked must not be ended at the provider.
+                const last = yield* runMutation(refs.internal.banking.detachAccount, { id });
+                if (!last) {
+                    continue;
+                }
+                const disconnected = yield* match.client.disconnect(yield* accountRef(target)).pipe(
                     Effect.as(true),
                     Effect.catchTags({
                         BankingError: (error) =>
@@ -3039,6 +3385,67 @@ const retireInstitutions = FunctionImpl.make(
     }, Effect.orDie)
 );
 
+const institutionLogo = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "institutionLogo",
+    Effect.fn("Banking.institutionLogo")(function* institutionLogo({ externalId, provider }) {
+        const row = yield* getByIndex(
+            (yield* DatabaseReader)
+                .table("bankInstitutionLogos")
+                .get("by_provider_and_externalId", provider, externalId)
+        );
+        return row === null ? null : { contentType: row.contentType, data: row.data };
+    }, Effect.orDie)
+);
+
+const institutionLogoHashes = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "institutionLogoHashes",
+    Effect.fn("Banking.institutionLogoHashes")(function* institutionLogoHashes({ externalIds, provider }) {
+        const reader = yield* DatabaseReader;
+        const stored: { externalId: string; hash: string }[] = [];
+        for (const externalId of externalIds) {
+            const row = yield* getByIndex(
+                reader.table("bankInstitutionLogos").get("by_provider_and_externalId", provider, externalId)
+            );
+            if (row !== null) {
+                stored.push({ externalId, hash: row.hash });
+            }
+        }
+        return stored;
+    }, Effect.orDie)
+);
+
+const saveInstitutionLogos = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "saveInstitutionLogos",
+    Effect.fn("Banking.saveInstitutionLogos")(function* saveInstitutionLogos({ logos, provider, seenAt }) {
+        const reader = yield* DatabaseReader;
+        const generation = yield* getByIndex(reader.table("bankInstitutionSyncs").get("by_provider", provider));
+        if (generation !== null && generation.seenAt > seenAt) {
+            return false;
+        }
+        const writer = yield* DatabaseWriter;
+        for (const logo of logos) {
+            const existing = yield* getByIndex(
+                reader.table("bankInstitutionLogos").get("by_provider_and_externalId", provider, logo.externalId)
+            );
+            if (existing === null) {
+                yield* writer.table("bankInstitutionLogos").insert({ ...logo, provider });
+                continue;
+            }
+            if (existing.hash === logo.hash) {
+                continue;
+            }
+            yield* writer.table("bankInstitutionLogos").patch(existing._id, logo);
+        }
+        return true;
+    }, Effect.orDie)
+);
+
 const syncInstitutions = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -3046,8 +3453,13 @@ const syncInstitutions = FunctionImpl.make(
     Effect.fn("Banking.syncInstitutions")(
         function* syncInstitutions() {
             const { runMutation } = yield* MutationRunner;
+            const { runQuery } = yield* QueryRunner;
             const configured = yield* configuredClients();
             const seenAt = yield* Clock.currentTimeMillis;
+            const siteUrl = Option.match(yield* convexSiteUrl, {
+                onNone: () => null,
+                onSome: (url) => url.replace(/\/+$/, "") || null,
+            });
             for (const { client, name } of configured) {
                 const listed = yield* client.institutions().pipe(
                     Effect.map((rows) => Option.some(rows)),
@@ -3072,11 +3484,30 @@ const syncInstitutions = FunctionImpl.make(
                 const unique = [...byCountryAndId.values()];
                 let saved = true;
                 for (let start = 0; start < unique.length && saved; start += INSTITUTION_PAGE) {
-                    saved = yield* runMutation(refs.internal.banking.saveInstitutions, {
-                        institutions: unique.slice(start, start + INSTITUTION_PAGE),
-                        provider: name,
-                        seenAt,
-                    });
+                    const page = unique.slice(start, start + INSTITUTION_PAGE);
+                    const planned = planLogos(page, name, siteUrl);
+                    const stored =
+                        planned.logos.length === 0
+                            ? []
+                            : yield* runQuery(refs.internal.banking.institutionLogoHashes, {
+                                  externalIds: planned.logos.map((logo) => logo.externalId),
+                                  provider: name,
+                              });
+                    const changed = changedLogos(planned.logos, stored);
+                    for (let logoStart = 0; logoStart < changed.length && saved; logoStart += LOGO_BATCH) {
+                        saved = yield* runMutation(refs.internal.banking.saveInstitutionLogos, {
+                            logos: changed.slice(logoStart, logoStart + LOGO_BATCH),
+                            provider: name,
+                            seenAt,
+                        });
+                    }
+                    if (saved) {
+                        saved = yield* runMutation(refs.internal.banking.saveInstitutions, {
+                            institutions: planned.institutions,
+                            provider: name,
+                            seenAt,
+                        });
+                    }
                 }
                 // A newer run took over mid-loop, so its own retire decides what is gone.
                 if (!saved) {
@@ -3106,15 +3537,15 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(finishLink),
     Layer.provide(unlink),
     Layer.provide(setFilesInto),
-    Layer.provide(accessFor),
+    Layer.provide(Layer.mergeAll(accessFor, deleting)),
     Layer.provide(holderFor),
     Layer.provide(Layer.mergeAll(saveHolder, saveLinkIntent, linkIntentFor)),
+    Layer.provide(Layer.mergeAll(holdersOf, accountsOf, dropHolders, dropAccounts)),
     Layer.provide(saveAccounts),
     Layer.provide(pullTarget),
-    Layer.provide(Layer.mergeAll(holdersOf, dropHolders)),
     Layer.provide(Layer.mergeAll(claimPull, fileTransactions, releasePull)),
     Layer.provide(advanceCursor),
-    Layer.provide(Layer.mergeAll(removeAccount, dropBankEntries)),
+    Layer.provide(Layer.mergeAll(removeAccount, detachAccount, dropBankEntries)),
     Layer.provide(Layer.mergeAll(setStatus, saveAccountState, onEvent)),
     Layer.provide(pull),
     Layer.provide(Layer.mergeAll(refreshAccount, requestBalance)),
@@ -3130,7 +3561,10 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
             countInstitutionUse,
             beginInstitutionSync,
             saveInstitutions,
-            retireInstitutions
+            retireInstitutions,
+            institutionLogo,
+            institutionLogoHashes,
+            saveInstitutionLogos
         )
     ),
     GroupImpl.finalize

@@ -6,7 +6,16 @@ import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
 import { BankingError, secret } from "../../provider";
-import type { BankingClient, BankingEvent, BankingProvider, Institution, LinkRequest } from "../../provider";
+import type {
+    BankAccount,
+    BankAccountRef,
+    BankingClient,
+    BankingEvent,
+    BankingProvider,
+    FinishLinkRequest,
+    Institution,
+    LinkRequest,
+} from "../../provider";
 import { List, StripeAccount, StripeEvent, StripeSession, StripeTransaction, listAll, stripeCall } from "./api";
 import { verifySignature } from "./signature";
 import { toBankAccount, toBankTransaction } from "./transform";
@@ -58,8 +67,7 @@ const eventFor = (
 };
 
 const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClient => ({
-    account: (accountId) =>
-        stripeCall(key, StripeAccount, "account", accountPath(accountId)).pipe(Effect.map(toBankAccount)),
+    account: ({ id }) => stripeCall(key, StripeAccount, "account", accountPath(id)).pipe(Effect.map(toBankAccount)),
     createHolder: ({ email, id }) =>
         stripeCall(key, Schema.Struct({ id: Schema.String }), "createHolder", "/customers", {
             form: [
@@ -68,11 +76,11 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
             ],
             idempotencyKey: `outlayr-bank-holder-${id}`,
         }).pipe(Effect.map((customer) => customer.id)),
-    disconnect: (accountId) =>
-        stripeCall(key, Schema.Unknown, "disconnect", `${accountPath(accountId)}/disconnect`, { form: [] }).pipe(
+    disconnect: ({ id }) =>
+        stripeCall(key, Schema.Unknown, "disconnect", `${accountPath(id)}/disconnect`, { form: [] }).pipe(
             Effect.asVoid
         ),
-    finishLink: Effect.fn("StripeBanking.finishLink")(function* finishLink(holder: string, sessionId: string) {
+    finishLink: Effect.fn("StripeBanking.finishLink")(function* finishLink({ holder, sessionId }: FinishLinkRequest) {
         const session = yield* stripeCall(
             key,
             StripeSession,
@@ -107,7 +115,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
                 })
             )
         );
-        return accounts.map(toBankAccount);
+        return { accounts: accounts.map(toBankAccount), grant: null };
     }),
     readWebhook: Effect.fn("StripeBanking.readWebhook")(function* readWebhook(body: string, headers: Headers) {
         const header = headers.get("stripe-signature");
@@ -162,10 +170,10 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         }
     }),
     institutions: () => Effect.succeed(CATCH_ALL),
-    refreshBalance: (accountId) =>
-        stripeCall(key, Schema.Unknown, "refreshBalance", `${accountPath(accountId)}/refresh`, {
+    refreshBalance: ({ id }) =>
+        stripeCall(key, Schema.Unknown, "refreshBalance", `${accountPath(id)}/refresh`, {
             form: [["features[]", "balance"]],
-        }).pipe(Effect.asVoid),
+        }).pipe(Effect.as(Option.none<BankAccount>())),
     startLink: Effect.fn("StripeBanking.startLink")(function* startLink({
         balances,
         holder,
@@ -177,7 +185,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
             return yield* failure("startLink", "rejected");
         }
         const account =
-            repair === null ? null : yield* stripeCall(key, StripeAccount, "startLink", accountPath(repair));
+            repair === null ? null : yield* stripeCall(key, StripeAccount, "startLink", accountPath(repair.id));
         const authorization = account?.authorization ?? null;
         // Without an authorization Stripe cannot reopen the old connection, and a plain session would leave it expired.
         if (repair !== null && authorization === null) {
@@ -210,7 +218,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         return { clientSecret: session.client_secret, id: session.id, kind: "sdk" as const };
     }),
     transactions: Effect.fn("StripeBanking.transactions")(function* transactions(
-        accountId: string,
+        { id: accountId }: BankAccountRef,
         cursor: Option.Option<string>
     ) {
         const account = yield* stripeCall(key, StripeAccount, "transactions", accountPath(accountId));
@@ -222,7 +230,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
             refresh?.status === "succeeded" ? Option.some(refresh.last_attempted_at * 1000) : Option.none();
         // Listing before any refresh has finished is a Stripe error, not an empty list.
         if (Option.isNone(cursor) && refresh?.status !== "succeeded") {
-            return { cursor, refreshedAt, transactions: [] };
+            return { cursor, historyComplete: true, refreshedAt, transactions: [] };
         }
         const rows = yield* listAll(key, StripeTransaction, "transactions", "/financial_connections/transactions", [
             ["account", accountId],
@@ -233,6 +241,8 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         ]);
         return {
             cursor: refresh?.status === "succeeded" ? Option.some(refresh.id) : cursor,
+            // Stripe has no separate historical phase, so a finished refresh is the whole history it holds.
+            historyComplete: true,
             refreshedAt,
             transactions: rows.map(toBankTransaction),
         };
