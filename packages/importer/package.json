@@ -11,6 +11,7 @@
         "./plan": "./src/plan.ts",
         "./sources/money-manager/archive": "./src/sources/money-manager/archive.ts",
         "./sources/money-manager/snapshot": "./src/sources/money-manager/snapshot.ts",
+        "./sources/bluecoins": "./src/sources/bluecoins.ts",
         "./sources/rial": "./src/sources/rial.ts",
         "./sources/tu-caja": "./src/sources/tu-caja.ts",
         "./types": "./src/types.ts"

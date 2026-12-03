@@ -31,6 +31,11 @@ const COPY = {
     realbyte: ["appImport.wrongFile.realbyte", "appImport.wrongFile.realbyteBody"],
 } as const satisfies Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>;
 
+const BLUECOINS_COPY = {
+    damaged: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
+    notExport: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
+} as const satisfies Partial<Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>>;
+
 export function AppImportWrongFile() {
     const db = useDatabase();
     const router = useRouter();
@@ -54,7 +59,9 @@ export function AppImportWrongFile() {
         SILENT
     );
     const kind = failure?.error.kind ?? "notBackup";
-    const [titleKey, bodyKey] = COPY[kind];
+    const override =
+        app === "bluecoins" && (kind === "damaged" || kind === "notExport") ? BLUECOINS_COPY[kind] : undefined;
+    const [titleKey, bodyKey] = override ?? COPY[kind];
     const appName = IMPORT_APP_NAMES[app];
 
     return (

@@ -6,7 +6,7 @@ import type { ImportApp } from "./import-app";
 export type CategoryPreset = CanonicalCategoryName<"expense" | "income">;
 
 /**
- * Rows from a source app (Money Manager, Rial, Tu Caja), in major units and resolved currencies.
+ * Rows from a source app (Money Manager, Rial, Tu Caja, Bluecoins), in major units and resolved currencies.
  * Deleted rows are kept, flagged.
  */
 export interface SourceAccount {
@@ -22,6 +22,10 @@ export interface SourceAccount {
     removed: boolean;
     /** The source app's cached balance; null when the export has none. */
     storedBalance: number | null;
+    /** The starting balance the source records outside its movements, in the account's currency. */
+    openingBalance?: number;
+    /** `YYYY-MM-DD` the opening balance was recorded. */
+    openingDay?: string;
     position: number;
 }
 

@@ -264,6 +264,16 @@ export const features = {
             { see: "The file starts with transacciones and ends in .xlsx" },
         ],
     },
+    "import-bluecoins": {
+        link: "/import",
+        proves: "Bluecoins is an import source and its intro explains how to back up the fydb.",
+        says: ["import from Bluecoins", "bring my Bluecoins data", "move from Bluecoins"],
+        steps: [
+            { press: 'id="import-source-bluecoins"' },
+            { see: "Back up Bluecoins first" },
+            { see: "The file starts with Bluecoins and ends in .fydb" },
+        ],
+    },
     categories: {
         link: "/settings/categories",
         proves: "The categories list opens and its New category action opens the create sheet.",

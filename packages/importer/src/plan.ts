@@ -448,9 +448,15 @@ function planAccounts(
             continue;
         }
         const members = memberUids(uid, choices.accounts);
-        const days = snapshot.entries
-            .filter((entry) => entry.accountUid != null && members.includes(entry.accountUid) && entry.day !== "")
-            .map((entry) => entry.day)
+        const touches = (accountUid: string | null) => accountUid != null && members.includes(accountUid);
+        const days = [
+            ...snapshot.entries.filter((entry) => touches(entry.accountUid)).map((entry) => entry.day),
+            ...snapshot.transfers
+                .filter((transfer) => touches(transfer.fromAccountUid) || touches(transfer.toAccountUid))
+                .map((transfer) => transfer.day),
+            ...members.map((member) => accountByUid.get(member)?.openingDay ?? ""),
+        ]
+            .filter((day) => day !== "")
             .sort();
         let gapCents = 0;
         let hasGap = false;
@@ -479,6 +485,11 @@ function planAccounts(
                     }
                 }
                 continue;
+            }
+            // The opening balance is not a movement, so it starts the account even when matching is off.
+            if (memberAccount != null && memberAccount.openingBalance != null && memberAccount.openingBalance !== 0) {
+                gapCents += cents(memberAccount.openingBalance);
+                hasGap = true;
             }
             if (choices.matchBalances[member] === false) {
                 continue;

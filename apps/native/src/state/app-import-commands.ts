@@ -24,6 +24,7 @@ const IMPORT_SOURCE = {
     moneyManager: "money_manager",
     rial: "rial",
     tuCaja: "tu_caja",
+    bluecoins: "bluecoins",
 } as const satisfies Record<ImportApp, string>;
 
 /** Without a `source` it asks for a file first; "Open in" and the share sheet hand one over. */

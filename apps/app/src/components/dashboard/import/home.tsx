@@ -24,9 +24,9 @@ import { useImportStore } from "./undo";
 type Tab = "history" | "new";
 
 const RECENT = 6;
-const READABLE = /\.(?:csv|tsv|txt|pdf|mmbackup|xlsx)$/i;
+const READABLE = /\.(?:csv|tsv|txt|pdf|mmbackup|xlsx|fydb)$/i;
 const ZIP = /\.zip$/i;
-const ACCEPT = ".csv,.tsv,.txt,.pdf,.mmbackup,.xlsx,text/csv,application/pdf";
+const ACCEPT = ".csv,.tsv,.txt,.pdf,.mmbackup,.xlsx,.fydb,text/csv,application/pdf";
 const NOTION_ACCEPT = `${ACCEPT},.zip,application/zip`;
 
 function useOpenFile() {
@@ -134,6 +134,12 @@ function Sources({ onNotion }: { onNotion: () => void }) {
                     onClick={() => navigate({ to: "/import/tu-caja", viewTransition: viewTransition("push-left") })}
                     source="tuCaja"
                     title={sources.tuCaja}
+                />
+                <SourceRow
+                    hint={sources.bluecoinsHint}
+                    onClick={() => navigate({ to: "/import/bluecoins", viewTransition: viewTransition("push-left") })}
+                    source="bluecoins"
+                    title={sources.bluecoins}
                 />
                 {notionAllowed ? (
                     <SourceRow hint={notionHint} onClick={onNotion} source="notion" title={sources.notion} />

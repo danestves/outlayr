@@ -220,7 +220,7 @@ function maximumMatch(expenses: readonly SourceEntry[], incomes: readonly Source
 }
 
 function movementCents(snapshot: ImportSnapshot, account: SourceAccount): number {
-    let computedCents = 0;
+    let computedCents = cents(account.openingBalance ?? 0);
     for (const entry of snapshot.entries) {
         if (entry.accountUid !== account.uid) {
             continue;

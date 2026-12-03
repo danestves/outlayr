@@ -43,6 +43,7 @@ const nowMs = () => Date.now();
 const IMPORT_SOURCE = {
     moneyManager: "money_manager",
     tuCaja: "tu_caja",
+    bluecoins: "bluecoins",
 } as const satisfies Record<WebImportApp, string>;
 
 export function AppImport({ app }: { app: WebImportApp }) {

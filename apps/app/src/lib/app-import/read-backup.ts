@@ -1,3 +1,5 @@
+import { isSqliteFile, readBluecoinsSnapshot } from "@outlayr/importer/sources/bluecoins";
+import type { BluecoinsReadError } from "@outlayr/importer/sources/bluecoins";
 import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager/archive";
 import type { MoneyManagerArchiveError } from "@outlayr/importer/sources/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
@@ -8,7 +10,7 @@ import type { ImportSnapshot } from "@outlayr/importer/types";
 
 import type { WebImportApp } from "@/components/dashboard/import/app/model";
 
-export type AppImportReadError = MoneyManagerArchiveError | TuCajaReadError;
+export type AppImportReadError = MoneyManagerArchiveError | TuCajaReadError | BluecoinsReadError;
 
 /** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
 export type BackupReading =
@@ -32,6 +34,21 @@ async function openDatabase(bytes: Uint8Array) {
     return new sql.Database(bytes);
 }
 
+function tableReader(database: Awaited<ReturnType<typeof openDatabase>>): SqlAll {
+    return (sql) => {
+        const statement = database.prepare(sql);
+        const rows: object[] = [];
+        try {
+            while (statement.step()) {
+                rows.push(statement.getAsObject());
+            }
+        } finally {
+            statement.free();
+        }
+        return rows;
+    };
+}
+
 async function readMoneyManager(bytes: Uint8Array): Promise<BackupReading> {
     await paint();
     const archive = readMoneyManagerArchive(bytes);
@@ -41,23 +58,11 @@ async function readMoneyManager(bytes: Uint8Array): Promise<BackupReading> {
     await paint();
     try {
         const database = await openDatabase(archive.database);
-        const all: SqlAll = (sql) => {
-            const statement = database.prepare(sql);
-            const rows: object[] = [];
-            try {
-                while (statement.step()) {
-                    rows.push(statement.getAsObject());
-                }
-            } finally {
-                statement.free();
-            }
-            return rows;
-        };
         try {
             return {
                 currencyGuesses: {},
                 ok: true,
-                snapshot: readMoneyManagerSnapshot(all, archive.version),
+                snapshot: readMoneyManagerSnapshot(tableReader(database), archive.version),
             };
         } finally {
             database.close();
@@ -79,6 +84,25 @@ async function readTuCaja(bytes: Uint8Array, fallbackCurrency: string): Promise<
         : reading;
 }
 
+async function readBluecoins(bytes: Uint8Array): Promise<BackupReading> {
+    // The wizard was opened for Bluecoins, so a file without the SQLite header is simply the wrong one.
+    if (!isSqliteFile(bytes)) {
+        return { error: { kind: "notExport" }, ok: false };
+    }
+    await paint();
+    try {
+        const database = await openDatabase(bytes);
+        try {
+            const reading = readBluecoinsSnapshot(tableReader(database));
+            return reading.ok ? { currencyGuesses: {}, ok: true, snapshot: reading.snapshot } : reading;
+        } finally {
+            database.close();
+        }
+    } catch {
+        return DAMAGED;
+    }
+}
+
 export async function readBackupFile(file: File, app: WebImportApp, fallbackCurrency: string): Promise<BackupReading> {
     let bytes: Uint8Array;
     try {
@@ -86,5 +110,8 @@ export async function readBackupFile(file: File, app: WebImportApp, fallbackCurr
     } catch {
         return DAMAGED;
     }
-    return app === "tuCaja" ? readTuCaja(bytes, fallbackCurrency) : readMoneyManager(bytes);
+    if (app === "tuCaja") {
+        return readTuCaja(bytes, fallbackCurrency);
+    }
+    return app === "bluecoins" ? readBluecoins(bytes) : readMoneyManager(bytes);
 }

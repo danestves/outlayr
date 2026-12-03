@@ -227,6 +227,7 @@ const READ_BY: Record<ImportSource, "readByAi" | "readByDevice" | "readByNotion"
     notion: "readByNotion",
     pdf: "readByAi",
     tuCaja: "readByDevice",
+    bluecoins: "readByDevice",
 };
 
 export function LastImportCard({ record, rich }: { record: ImportRecord; rich: boolean }) {
@@ -357,7 +358,7 @@ interface Filters {
     span: Span;
 }
 
-const SOURCES: readonly ImportSource[] = ["csv", "pdf", "notion", "moneyManager", "tuCaja"];
+const SOURCES: readonly ImportSource[] = ["csv", "pdf", "notion", "moneyManager", "tuCaja", "bluecoins"];
 
 function FilterChip({
     active,
@@ -414,6 +415,7 @@ export function HistoryTable({ records, store }: { records: readonly ImportRecor
         notion: sources.notion,
         pdf: sources.pdf,
         tuCaja: sources.tuCaja,
+        bluecoins: sources.bluecoins,
     };
     const accountIds = [...new Set(records.flatMap((record) => record.accountIds))];
     const set = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));

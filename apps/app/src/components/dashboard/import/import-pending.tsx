@@ -34,6 +34,12 @@ export function ImportPending() {
                                 source="tuCaja"
                                 title={sources.tuCaja}
                             />
+                            <SourceRow
+                                hint={sources.bluecoinsHint}
+                                onClick={noop}
+                                source="bluecoins"
+                                title={sources.bluecoins}
+                            />
                             <SourceRow hint={sources.csvHint} onClick={noop} source="csv" title={sources.csv} />
                         </div>
                         <DropAnywhere onFile={noop} over={false} />

@@ -2,6 +2,8 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { strFromU8, unzipSync } from "fflate";
 
+import { isSqliteFile } from "../sqlite-file";
+
 export type MoneyManagerArchiveError =
     | { kind: "notBackup" }
     | { kind: "realbyte" }
@@ -9,23 +11,10 @@ export type MoneyManagerArchiveError =
     | { kind: "newer"; version: number };
 
 const ZIP_SCAN = 64;
-const SQLITE_HEADER = [0x53, 0x51, 0x4c, 0x69, 0x74, 0x65, 0x20, 0x66, 0x6f, 0x72, 0x6d, 0x61, 0x74, 0x20, 0x33, 0x00];
 
 export type MoneyManagerArchive =
     | { ok: true; database: Uint8Array; version: number }
     | { ok: false; error: MoneyManagerArchiveError };
-
-function startsWithSqlite(bytes: Uint8Array): boolean {
-    if (bytes.length < SQLITE_HEADER.length) {
-        return false;
-    }
-    for (let index = 0; index < SQLITE_HEADER.length; index += 1) {
-        if (bytes[index] !== SQLITE_HEADER[index]) {
-            return false;
-        }
-    }
-    return true;
-}
 
 // The backup prefixes the zip with padding, so the signature is not always at byte 0.
 function findZipOffset(bytes: Uint8Array): number {
@@ -70,7 +59,7 @@ function metaVersion(bytes: Uint8Array | undefined): number | "damaged" {
 }
 
 export function readMoneyManagerArchive(bytes: Uint8Array): MoneyManagerArchive {
-    if (startsWithSqlite(bytes)) {
+    if (isSqliteFile(bytes)) {
         return { error: { kind: "realbyte" }, ok: false };
     }
     const offset = findZipOffset(bytes);
