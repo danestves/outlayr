@@ -121,6 +121,7 @@ const ICON_FAMILY = {
 
 const NAME_PRESET = {
     academia: "Fitness",
+    alimentacion: "Groceries",
     aluguel: "Rent",
     alquiler: "Rent",
     arriendo: "Rent",
@@ -128,6 +129,7 @@ const NAME_PRESET = {
     barberia: "Personal Care",
     beleza: "Personal Care",
     belleza: "Personal Care",
+    bienestar: "Fitness",
     bills: "Utilities",
     bono: "Bonus",
     bonus: "Bonus",
@@ -214,6 +216,7 @@ const NAME_PRESET = {
     refueling: "Fuel",
     regalo: "Gifts",
     regalos: "Gifts",
+    "regalos y donaciones": "Gifts",
     rent: "Rent",
     renta: "Rent",
     restaurant: "Dining Out",

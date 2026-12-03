@@ -6,6 +6,7 @@ import { MonoLabel } from "@/components/mono-label";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { formatTargetDate, monthAbbrev } from "@/domain/dates";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
 import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import { withAlpha } from "@/theme/shade";
@@ -20,8 +21,8 @@ function dayDate(day: string): Date {
     return new Date(`${day}T12:00:00`);
 }
 
-/** The last three months only: three years of Money Manager would squeeze the overlap to a sliver. */
-function Timeline({ lastDay, overlap }: { lastDay: string; overlap: MmOverlap }) {
+/** The last three months only: three years of history would squeeze the overlap to a sliver. */
+function Timeline({ appName, lastDay, overlap }: { appName: string; lastDay: string; overlap: MmOverlap }) {
     const colors = useColors();
     const end = dayDate(lastDay);
     const axisStart = new Date(end.getFullYear(), end.getMonth() - (AXIS_MONTHS - 1), 1, 12);
@@ -46,7 +47,7 @@ function Timeline({ lastDay, overlap }: { lastDay: string; overlap: MmOverlap })
                         width: `${(lastAt - overlapFrom) * 100}%`,
                     }}
                 />
-                <MonoLabel className="pt-1">MONEY MANAGER</MonoLabel>
+                <MonoLabel className="pt-1">{appName.toUpperCase()}</MonoLabel>
                 <View className="bg-foreground mt-1.5 h-2.5 rounded-full" style={{ width: `${lastAt * 100}%` }} />
                 <MonoLabel className="pt-3">OUTLAYR</MonoLabel>
                 <View
@@ -71,8 +72,13 @@ export function MoneyManagerStart() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     const day = formatTargetDate(dayDate(overlap.outlayrFirstDay));
+    const appName = IMPORT_APP_NAMES[draft.source.app];
     const options: { detail: string; label: string; value: StartChoice["kind"] }[] = [
-        { detail: t("mmImport.start.cutoffDetail"), label: t("mmImport.start.cutoff", { day }), value: "cutoff" },
+        {
+            detail: t("mmImport.start.cutoffDetail"),
+            label: t("mmImport.start.cutoff", { app: appName, day }),
+            value: "cutoff",
+        },
         {
             detail: t("mmImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) }),
             label: t("mmImport.start.skipMatches"),
@@ -85,9 +91,10 @@ export function MoneyManagerStart() {
         <SettingsScreen>
             <View className="pt-6">
                 <MonoLabel>{t("mmImport.start.eyebrow", { day })}</MonoLabel>
-                <Timeline lastDay={draft.analysis.lastDay} overlap={overlap} />
+                <Timeline appName={appName} lastDay={draft.analysis.lastDay} overlap={overlap} />
                 <Text className="text-body font-sans-medium text-foreground pt-4 leading-snug">
                     {t("mmImport.start.summary", {
+                        app: appName,
                         mm: grouped(overlap.mmEntries),
                         outlayr: grouped(overlap.outlayrEntries),
                     })}

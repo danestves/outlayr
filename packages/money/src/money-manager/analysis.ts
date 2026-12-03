@@ -219,31 +219,41 @@ function maximumMatch(expenses: readonly MmEntry[], incomes: readonly MmEntry[])
     return matched;
 }
 
+function movementCents(snapshot: MmSnapshot, account: MmAccount): number {
+    let computedCents = 0;
+    for (const entry of snapshot.entries) {
+        if (entry.accountUid !== account.uid) {
+            continue;
+        }
+        const face = entry.accountAmount ?? (entry.currency === account.currency ? entry.amount : null);
+        if (face == null) {
+            continue;
+        }
+        computedCents += (entry.income ? 1 : -1) * cents(face);
+    }
+    for (const transfer of snapshot.transfers) {
+        if (transfer.fromAccountUid === account.uid && transfer.fromCurrency === account.currency) {
+            computedCents -= cents(transfer.fromAmount);
+        }
+        if (transfer.toAccountUid === account.uid && transfer.toCurrency === account.currency) {
+            computedCents += cents(transfer.toAmount);
+        }
+    }
+    return computedCents;
+}
+
+/** What an account's movements add up to, the figure a stated balance is compared against. */
+export function accountMovementBalance(snapshot: MmSnapshot, account: MmAccount): number {
+    return movementCents(snapshot, account) / 100;
+}
+
 export function balanceGaps(snapshot: MmSnapshot): MmBalanceGap[] {
     const gaps: MmBalanceGap[] = [];
     for (const account of snapshot.accounts) {
         if (account.removed || account.storedBalance == null) {
             continue;
         }
-        let computedCents = 0;
-        for (const entry of snapshot.entries) {
-            if (entry.accountUid !== account.uid) {
-                continue;
-            }
-            const face = entry.accountAmount ?? (entry.currency === account.currency ? entry.amount : null);
-            if (face == null) {
-                continue;
-            }
-            computedCents += (entry.income ? 1 : -1) * cents(face);
-        }
-        for (const transfer of snapshot.transfers) {
-            if (transfer.fromAccountUid === account.uid && transfer.fromCurrency === account.currency) {
-                computedCents -= cents(transfer.fromAmount);
-            }
-            if (transfer.toAccountUid === account.uid && transfer.toCurrency === account.currency) {
-                computedCents += cents(transfer.toAmount);
-            }
-        }
+        const computedCents = movementCents(snapshot, account);
         const storedCents = cents(account.storedBalance);
         if (Math.abs(storedCents - computedCents) > 0) {
             gaps.push({
@@ -392,5 +402,6 @@ export function analyzeSnapshot(snapshot: MmSnapshot, ledger: OutlayrLedgerState
             income: uncategorizedIncome,
             pairs: pairEntries(snapshot, accounts),
         },
+        unreadRowCount: snapshot.unreadRowCount,
     };
 }

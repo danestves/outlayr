@@ -5,6 +5,7 @@ import { ChoiceRow, SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { formatTargetDate } from "@/domain/dates";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
@@ -32,6 +33,7 @@ export function MoneyManagerUncategorized() {
     const total = uncategorized.expense + uncategorized.income;
     const { pairs } = uncategorized;
     const rest = draft.choices.pairsAsTransfers ? total - pairs.length * 2 : total;
+    const appName = IMPORT_APP_NAMES[draft.source.app];
 
     return (
         <SettingsScreen>
@@ -40,7 +42,7 @@ export function MoneyManagerUncategorized() {
                     expense: grouped(uncategorized.expense),
                     income: grouped(uncategorized.income),
                 })}
-                eyebrow={t("mmImport.uncategorized.eyebrow")}
+                eyebrow={t("mmImport.uncategorized.eyebrow", { app: appName })}
                 value={grouped(total)}
             />
             {pairs.length > 0 ? (

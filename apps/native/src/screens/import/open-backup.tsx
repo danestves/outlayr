@@ -1,13 +1,14 @@
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useRef } from "react";
 import { View } from "react-native";
 
 import { BusyText } from "@/components/busy-text";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { useDatabase } from "@/contexts/local-data-context";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
 import { useOnMount } from "@/lib/lifecycle";
-import { moneyManagerSession } from "@/lib/money-manager-session";
+import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import { notifyFailure } from "@/lib/notify";
 import { SILENT } from "@/state/atom-command";
 import { loadMoneyManagerBackupCommand } from "@/state/money-manager-commands";
@@ -23,6 +24,7 @@ export function MoneyManagerOpenBackup() {
     const t = useTranslation();
     const colors = useColors();
     const { paths } = useImportPaths();
+    const { app } = useMoneyManagerSession();
     const load = useAtomAction(
         loadMoneyManagerBackupCommand,
         {
@@ -55,6 +57,7 @@ export function MoneyManagerOpenBackup() {
 
     return (
         <SettingsScreen>
+            <Stack.Screen options={{ title: IMPORT_APP_NAMES[app] }} />
             <View className="items-center pt-24">
                 <BusyText className="text-body" color={colors.muted}>
                     {t("mmImport.intro.reading")}

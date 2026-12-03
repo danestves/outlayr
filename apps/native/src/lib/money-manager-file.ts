@@ -1,4 +1,7 @@
 import { readMoneyManagerArchive } from "@outlayr/money/money-manager/archive";
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+import { readRialExport } from "@outlayr/money/money-manager/rial";
+import type { RialReadError } from "@outlayr/money/money-manager/rial";
 import { readMoneyManagerSnapshot } from "@outlayr/money/money-manager/snapshot";
 import type { MmArchiveError, MmSnapshot } from "@outlayr/money/money-manager/types";
 import * as Effect from "effect/Effect";
@@ -19,14 +22,17 @@ export class MoneyManagerFileError extends Schema.TaggedError<MoneyManagerFileEr
 }
 
 export interface BackupSource {
+    app: ImportApp;
     name: string;
     uri: string;
 }
 
-export type BackupReading = { ok: true; snapshot: MmSnapshot } | { ok: false; error: MmArchiveError };
+export type MoneyManagerReadError = MmArchiveError | RialReadError;
 
-/** Any type: no platform knows `.mmbackup`, so the contents decide (`readMoneyManagerArchive`). */
-export const pickBackupFile = Effect.fn("MoneyManagerFile.pick")(function* pickBackupFile() {
+export type BackupReading = { ok: true; snapshot: MmSnapshot } | { ok: false; error: MoneyManagerReadError };
+
+/** Any type: the picker cannot know which app's file it is, so the chosen source app decides the read. */
+export const pickBackupFile = Effect.fn("MoneyManagerFile.pick")(function* pickBackupFile(app: ImportApp) {
     const result = yield* duringHandoff(
         Effect.tryPromise({
             catch: (cause) => new MoneyManagerFileError({ cause, operation: "pick" }),
@@ -34,10 +40,17 @@ export const pickBackupFile = Effect.fn("MoneyManagerFile.pick")(function* pickB
         })
     );
     const asset = result.canceled ? null : result.assets[0];
-    return asset == null ? null : ({ name: asset.name, uri: asset.uri } satisfies BackupSource);
+    return asset == null ? null : ({ app, name: asset.name, uri: asset.uri } satisfies BackupSource);
 });
 
 export const readBackupFile = Effect.fn("MoneyManagerFile.read")(function* readBackupFile(source: BackupSource) {
+    if (source.app === "rial") {
+        const text = yield* Effect.tryPromise({
+            catch: (cause) => new MoneyManagerFileError({ cause, operation: "read" }),
+            try: () => new File(source.uri).text(),
+        });
+        return readRialExport(text);
+    }
     const bytes = yield* Effect.tryPromise({
         catch: (cause) => new MoneyManagerFileError({ cause, operation: "read" }),
         try: () => new File(source.uri).bytes(),

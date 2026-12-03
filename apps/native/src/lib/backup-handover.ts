@@ -11,10 +11,10 @@ const FALLBACK_NAME = "backup.mmbackup";
 export function backupHandover(path: string): BackupSource | null {
     const bare = path.split("?")[0] ?? path;
     if (FILE_URL.test(path)) {
-        return { name: fileName(bare), uri: path };
+        return { app: "moneyManager", name: fileName(bare), uri: path };
     }
     if (bare.startsWith("/") && BACKUP_EXTENSION.test(bare)) {
-        return { name: fileName(bare), uri: `file://${bare}` };
+        return { app: "moneyManager", name: fileName(bare), uri: `file://${bare}` };
     }
     return null;
 }

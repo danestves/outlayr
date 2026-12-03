@@ -1,7 +1,7 @@
 import { CATEGORY_PALETTE, capitalizeCategoryName, SUGGESTED_CATEGORY_PRESETS } from "../category-rules";
 import { CANONICAL_CATEGORY_NAMES } from "../contract";
 import type { Face } from "./analysis";
-import { balanceGaps, bookedFace, matchedEntryUids } from "./analysis";
+import { accountMovementBalance, balanceGaps, bookedFace, matchedEntryUids } from "./analysis";
 import { nearestPaletteColor, normalizeLabel, outlayrIconFor, suggestAccountKind } from "./matching";
 import type {
     CategoryPreset,
@@ -262,6 +262,83 @@ function parentOf(
     return null;
 }
 
+function parentDisplayName(
+    category: PlannedCategory,
+    planned: ReadonlyMap<string, PlannedCategory>,
+    ledger: OutlayrLedgerState
+): string | null {
+    const { parent } = category;
+    if (parent == null) {
+        return null;
+    }
+    if ("categoryId" in parent) {
+        return ledger.categories.find((row) => row.id === parent.categoryId)?.name ?? null;
+    }
+    return planned.get(parent.key)?.name ?? null;
+}
+
+function parentDepth(
+    category: PlannedCategory,
+    planned: ReadonlyMap<string, PlannedCategory>,
+    seen: ReadonlySet<string>
+): number {
+    const { parent } = category;
+    if (parent == null || !("key" in parent) || seen.has(parent.key)) {
+        return 0;
+    }
+    const next = planned.get(parent.key);
+    return next == null ? 1 : 1 + parentDepth(next, planned, new Set([...seen, parent.key]));
+}
+
+// Outlayr rejects two categories sharing a name in one namespace, parents and children alike; renaming happens here
+// because the plan is the last point that can still change what gets created.
+function uniquePlannedNames(planned: PlannedCategories, ledger: OutlayrLedgerState): void {
+    for (const income of [false, true]) {
+        const taken = new Set<string>();
+        const add = (name: string) => {
+            const key = capitalizeCategoryName(name);
+            if (key !== "") {
+                taken.add(key);
+            }
+        };
+        for (const category of ledger.categories) {
+            if (category.income === income) {
+                add(category.name);
+            }
+        }
+        const candidates: PlannedCategory[] = [];
+        for (const category of planned.values()) {
+            if (category.income !== income) {
+                continue;
+            }
+            // Presets and rows mapped onto an Outlayr category already exist under that name.
+            if (category.existingId != null || category.key.startsWith("preset:")) {
+                add(category.name);
+            } else {
+                candidates.push(category);
+            }
+        }
+        candidates.sort(
+            (left, right) => parentDepth(left, planned, new Set()) - parentDepth(right, planned, new Set())
+        );
+        for (const category of candidates) {
+            let { name } = category;
+            if (capitalizeCategoryName(name) !== "" && taken.has(capitalizeCategoryName(name))) {
+                const parent = parentDisplayName(category, planned, ledger);
+                const base = parent == null ? name : `${name} (${parent})`;
+                name = base;
+                let suffix = 2;
+                while (taken.has(capitalizeCategoryName(name))) {
+                    name = `${base} ${suffix}`;
+                    suffix += 1;
+                }
+                planned.set(category.key, { ...category, name });
+            }
+            add(name);
+        }
+    }
+}
+
 function orderCategories(categories: PlannedCategory[]): PlannedCategory[] {
     const pending = [...categories];
     const placed = new Set<string>();
@@ -291,18 +368,27 @@ function overlapMatches(snapshot: MmSnapshot, analysis: MmAnalysis, ledger: Outl
 }
 
 // The gap must come from the movements the plan writes, not the whole backup: a cutoff leaves later entries behind.
+export function writtenSnapshot(
+    snapshot: MmSnapshot,
+    analysis: MmAnalysis,
+    choices: MmChoices,
+    ledger: OutlayrLedgerState
+): MmSnapshot {
+    const matched = overlapMatches(snapshot, analysis, ledger);
+    return {
+        ...snapshot,
+        entries: snapshot.entries.filter((entry) => !droppedEntry(entry, choices, analysis, matched)),
+        transfers: snapshot.transfers.filter((transfer) => !droppedTransfer(transfer, choices, analysis)),
+    };
+}
+
 export function writtenBalanceGaps(
     snapshot: MmSnapshot,
     analysis: MmAnalysis,
     choices: MmChoices,
     ledger: OutlayrLedgerState
 ): MmBalanceGap[] {
-    const matched = overlapMatches(snapshot, analysis, ledger);
-    const gaps = balanceGaps({
-        ...snapshot,
-        entries: snapshot.entries.filter((entry) => !droppedEntry(entry, choices, analysis, matched)),
-        transfers: snapshot.transfers.filter((transfer) => !droppedTransfer(transfer, choices, analysis)),
-    });
+    const gaps = balanceGaps(writtenSnapshot(snapshot, analysis, choices, ledger));
     // Only a new account takes an opening balance; an existing one keeps its own.
     return gaps.filter((gap) => {
         const target = resolveAccount(gap.accountUid, choices.accounts);
@@ -336,11 +422,11 @@ function planAccounts(
     analysis: MmAnalysis,
     choices: MmChoices,
     ledger: OutlayrLedgerState,
-    gaps: readonly MmBalanceGap[]
+    written: MmSnapshot
 ): PlannedAccount[] {
     const accountByUid = new Map(snapshot.accounts.map((account) => [account.uid, account]));
     const viewByUid = new Map(analysis.accounts.map((account) => [account.uid, account]));
-    const gapByUid = new Map(gaps.map((gap) => [gap.accountUid, gap]));
+    const gapByUid = new Map(balanceGaps(written).map((gap) => [gap.accountUid, gap]));
     const accounts: PlannedAccount[] = [];
     for (const [uid, choice] of Object.entries(choices.accounts)) {
         if (choice.kind !== "new" && choice.kind !== "existing") {
@@ -365,6 +451,24 @@ function planAccounts(
             if (memberAccount?.storedBalance != null) {
                 storedCents += cents(memberAccount.storedBalance);
                 hasStored = true;
+            }
+        }
+        // A blank member only shifts the gap when the person asked to match the stated balance.
+        const nettingStored = members.some(
+            (member) => accountByUid.get(member)?.storedBalance != null && choices.matchBalances[member] !== false
+        );
+        for (const member of members) {
+            const memberAccount = accountByUid.get(member);
+            if (memberAccount != null && memberAccount.storedBalance == null) {
+                // A blank member's movements still land in the target, so the gap nets them when matching.
+                if (hasStored && nettingStored) {
+                    const movements = cents(accountMovementBalance(written, memberAccount));
+                    if (movements !== 0) {
+                        gapCents -= movements;
+                        hasGap = true;
+                    }
+                }
+                continue;
             }
             if (choices.matchBalances[member] === false) {
                 continue;
@@ -448,6 +552,7 @@ function planCategories(
             });
         }
     }
+    uniquePlannedNames(planned, ledger);
     return planned;
 }
 
@@ -612,13 +717,7 @@ export function buildImportPlan(
     choices: MmChoices,
     ledger: OutlayrLedgerState
 ): MmImportPlan {
-    const accounts = planAccounts(
-        snapshot,
-        analysis,
-        choices,
-        ledger,
-        writtenBalanceGaps(snapshot, analysis, choices, ledger)
-    );
+    const accounts = planAccounts(snapshot, analysis, choices, ledger, writtenSnapshot(snapshot, analysis, choices, ledger));
     const planned = planCategories(snapshot, analysis, choices, ledger);
     const matched = overlapMatches(snapshot, analysis, ledger);
     const pairs = planPairTransfers(snapshot, analysis, choices, matched);

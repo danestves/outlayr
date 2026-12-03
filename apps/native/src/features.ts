@@ -248,6 +248,12 @@ export const features = {
         says: ["import a CSV", "bring in my bank statement", "move my data in"],
         steps: [{ see: "From a file" }],
     },
+    "import-rial": {
+        link: "/import",
+        proves: "Rial is offered as a source and opens its own export instructions.",
+        says: ["import from Rial", "move my data from Rial", "bring in my Rial movements"],
+        steps: [{ press: 'id="import-source-rial"' }, { see: "Export your movements first" }],
+    },
     categories: {
         link: "/settings/categories",
         proves: "The categories list opens and its New category action opens the create sheet.",

@@ -1,5 +1,5 @@
 import { buildImportPlan, writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { CategoryIconTile } from "@/components/category-icon-tile";
@@ -9,9 +9,11 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { formatTargetDate, formatTargetMonth } from "@/domain/dates";
+import { IMPORT_APP_EXPORTS_BALANCES, IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import { importCapsPassed } from "@/domain/money-manager/pro-caps";
 import type { ImportCap } from "@/domain/money-manager/pro-caps";
+import { balanceAccounts } from "@/domain/money-manager/stated-balance";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useProLocked } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
@@ -61,6 +63,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const locked = useProLocked();
     const openPaywall = useOpenPaywall();
     const { analysis, choices } = draft;
+    const appName = IMPORT_APP_NAMES[draft.source.app];
     const plan = buildImportPlan(draft.snapshot, analysis, choices, draft.ledger);
     const total = plan.entries.length + plan.transfers.length;
     const apply = useAtomAction(
@@ -77,6 +80,12 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const { matched, created } = categoryTally(draft);
     const uncategorized = analysis.uncategorized.expense + analysis.uncategorized.income;
     const gaps = writtenBalanceGaps(draft.snapshot, analysis, choices, draft.ledger);
+    const exportsBalances = IMPORT_APP_EXPORTS_BALANCES[draft.source.app];
+    // Balances typed on the current-balances screen are stated, not the app's, so they are not a "Needs a look" gap.
+    const hasGaps = exportsBalances && gaps.length > 0;
+    const balances = balanceAccounts(draft);
+    const balanceNames = balances.map((account) => account.title);
+    const balancesSet = balances.filter((account) => account.storedBalance != null).length;
     const budgetNames = plan.budgets.map((budget) => {
         const planned = plan.categories.find((category) => category.key === budget.categoryKey);
         return planned?.name ?? "";
@@ -132,6 +141,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
 
     return (
         <SettingsScreen>
+            <Stack.Screen options={{ title: appName }} />
             <View className="flex-row items-end justify-between gap-4">
                 <View className="flex-1">
                     <ImportHero
@@ -145,7 +155,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 </View>
             </View>
 
-            {uncategorized > 0 || gaps.length > 0 ? (
+            {uncategorized > 0 || hasGaps ? (
                 <SettingsSection title={t("mmImport.overview.needsALook")}>
                     {uncategorized > 0 ? (
                         <ImportRow
@@ -163,7 +173,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                             title={t("mmImport.overview.uncategorized", { shown: grouped(uncategorized) })}
                         />
                     ) : null}
-                    {gaps.length > 0 && firstGap ? (
+                    {hasGaps && firstGap ? (
                         <ImportRow
                             detail={
                                 gaps.length === 1
@@ -216,7 +226,10 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                     />
                 ) : null}
                 <ImportRow
-                    detail={t("mmImport.overview.currenciesDetail", { codes: analysis.currencies.join(", ") })}
+                    detail={t("mmImport.overview.currenciesDetail", {
+                        app: appName,
+                        codes: analysis.currencies.join(", "),
+                    })}
                     leading={<CategoryIconTile color={CURRENCIES} icon="Coins01" size={32} />}
                     title={t("mmImport.overview.currencies")}
                     value={String(analysis.currencies.length)}
@@ -232,7 +245,31 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 )}
             </SettingsSection>
 
-            {analysis.removedEntryCount + analysis.removedAccountCount + analysis.reminderCount > 0 ? (
+            {exportsBalances || balances.length === 0 ? null : (
+                <SettingsSection title={t("mmImport.overview.optional")}>
+                    <ImportRow
+                        detail={balancesDetail(balanceNames, t)}
+                        leading={<CategoryIconTile color={ACCOUNTS} icon="MoneyBag01" size={32} />}
+                        onPress={() => router.push(paths.currentBalances)}
+                        testID="mm-overview-current-balances"
+                        title={t("mmImport.overview.currentBalances")}
+                        value={
+                            balancesSet === 0
+                                ? t("mmImport.overview.balancesNotSet")
+                                : t("mmImport.overview.balancesSet", {
+                                      set: grouped(balancesSet),
+                                      total: grouped(balances.length),
+                                  })
+                        }
+                    />
+                </SettingsSection>
+            )}
+
+            {analysis.removedEntryCount +
+                analysis.removedAccountCount +
+                analysis.reminderCount +
+                analysis.unreadRowCount >
+            0 ? (
                 <SettingsSection title={t("mmImport.overview.leftBehind")}>
                     {analysis.removedEntryCount > 0 ? (
                         <LeftBehind
@@ -251,6 +288,9 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                             label={t("mmImport.overview.reminders")}
                             value={t("mmImport.overview.remindersValue")}
                         />
+                    ) : null}
+                    {analysis.unreadRowCount > 0 ? (
+                        <LeftBehind label={t("mmImport.overview.unreadRows")} value={String(analysis.unreadRowCount)} />
                     ) : null}
                 </SettingsSection>
             ) : null}
@@ -305,14 +345,25 @@ function accountName(draft: MoneyManagerDraft, uid: string): string {
     return draft.analysis.accounts.find((account) => account.uid === uid)?.title ?? "";
 }
 
-const BUDGET_NAMES_SHOWN = 2;
+const NAMES_SHOWN = 2;
+
+function balancesDetail(names: readonly string[], t: ReturnType<typeof useTranslation>): string {
+    if (names.length <= NAMES_SHOWN) {
+        return names.join(", ");
+    }
+    return t("mmImport.overview.currentBalancesDetail", {
+        count: names.length - NAMES_SHOWN,
+        first: names[0] ?? "",
+        second: names[1] ?? "",
+    });
+}
 
 function budgetSummary(names: readonly string[], t: ReturnType<typeof useTranslation>): string {
-    if (names.length <= BUDGET_NAMES_SHOWN) {
+    if (names.length <= NAMES_SHOWN) {
         return names.join(", ");
     }
     return t("mmImport.overview.andMore", {
-        shown: grouped(names.length - BUDGET_NAMES_SHOWN),
-        first: names.slice(0, BUDGET_NAMES_SHOWN).join(", "),
+        shown: grouped(names.length - NAMES_SHOWN),
+        first: names.slice(0, NAMES_SHOWN).join(", "),
     });
 }

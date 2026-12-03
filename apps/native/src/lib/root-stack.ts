@@ -41,6 +41,11 @@ const IMPORT_SCREENS: readonly RootScreen[] = [
     { chrome: "titled", name: "import/money-manager/categories", titleKey: "nav.categories" },
     { chrome: "titled", name: "import/money-manager/uncategorized", titleKey: "mmImport.nav.uncategorized" },
     { chrome: "titled", name: "import/money-manager/balances", titleKey: "mmImport.nav.balances" },
+    {
+        chrome: "titled",
+        name: "import/money-manager/current-balances",
+        titleKey: "mmImport.nav.currentBalances",
+    },
     { chrome: "titled", name: "import/money-manager/budgets", titleKey: "mmImport.nav.budgets" },
     { chrome: "titled", name: "import/money-manager/start", titleKey: "mmImport.nav.start" },
     { chrome: "titled", locked: true, name: "import/money-manager/importing", titleKey: "mmImport.nav.importing" },

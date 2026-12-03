@@ -1,17 +1,60 @@
 import { iconFamilyPreset, normalizeLabel, presetForMoneyManager } from "./matching";
-import type { AccountTarget, CategoryTarget, MmAnalysis, MmChoices, MmSnapshot, OutlayrLedgerState } from "./types";
+import type {
+    AccountTarget,
+    CategoryTarget,
+    MmAnalysis,
+    MmCategoryView,
+    MmChoices,
+    MmSnapshot,
+    OutlayrLedgerState,
+} from "./types";
 
 type CategoryParent = Extract<CategoryTarget, { kind: "sub" }>["parent"];
 
-export function keepModeCategories(snapshot: MmSnapshot, analysis: MmAnalysis, ledger: OutlayrLedgerState) {
+/** A parent with no entries of its own still has to exist when one of its subcategories is imported. */
+function skippedCategories(snapshot: MmSnapshot, analysis: MmAnalysis): Set<string> {
     const removed = new Set(snapshot.categories.filter((category) => category.removed).map((category) => category.uid));
+    const kept = new Set<string>();
+    for (const view of analysis.categories) {
+        if (!removed.has(view.uid) && (view.entryCount > 0 || view.limit != null)) {
+            kept.add(view.uid);
+        }
+    }
+    const parentOf = new Map(snapshot.categories.map((category) => [category.uid, category.parentUid]));
+    const ancestors = analysis.categories.filter((view) => kept.has(view.uid)).map((view) => parentOf.get(view.uid));
+    for (const parent of ancestors) {
+        if (parent != null) {
+            kept.add(parent);
+        }
+    }
+    return new Set(
+        analysis.categories.filter((view) => removed.has(view.uid) || !kept.has(view.uid)).map((view) => view.uid)
+    );
+}
+
+/** The parent's uid when the source category sits under one that will be imported, so the plan can nest it. */
+function subParent(
+    snapshot: MmSnapshot,
+    view: MmCategoryView,
+    analyzed: ReadonlySet<string>,
+    skipped: ReadonlySet<string>
+): string | null {
+    const parentUid = snapshot.categories.find((category) => category.uid === view.uid)?.parentUid ?? null;
+    return parentUid != null && analyzed.has(parentUid) && !skipped.has(parentUid) ? parentUid : null;
+}
+
+export function keepModeCategories(snapshot: MmSnapshot, analysis: MmAnalysis, ledger: OutlayrLedgerState) {
+    const analyzed = new Set(analysis.categories.map((view) => view.uid));
+    const skipped = skippedCategories(snapshot, analysis);
     const choices = new Map<string, CategoryTarget>();
     for (const view of analysis.categories) {
-        if (removed.has(view.uid)) {
+        if (skipped.has(view.uid)) {
+            choices.set(view.uid, { kind: "skip" });
             continue;
         }
-        if (view.entryCount === 0 && view.limit == null) {
-            choices.set(view.uid, { kind: "skip" });
+        const parent = subParent(snapshot, view, analyzed, skipped);
+        if (parent != null) {
+            choices.set(view.uid, { kind: "sub", parent: { mmUid: parent } });
             continue;
         }
         const existing = ledger.categories.find(
@@ -24,12 +67,19 @@ export function keepModeCategories(snapshot: MmSnapshot, analysis: MmAnalysis, l
 }
 
 function matchCategories(snapshot: MmSnapshot, analysis: MmAnalysis, ledger: OutlayrLedgerState) {
+    const analyzed = new Set(analysis.categories.map((view) => view.uid));
+    const skipped = skippedCategories(snapshot, analysis);
     const byUid = new Map(snapshot.categories.map((category) => [category.uid, category]));
     const choices = new Map<string, CategoryTarget>();
     const undecided: string[] = [];
     for (const view of analysis.categories) {
-        if (view.entryCount === 0 && view.limit == null) {
+        if (skipped.has(view.uid)) {
             choices.set(view.uid, { kind: "skip" });
+            continue;
+        }
+        const parent = subParent(snapshot, view, analyzed, skipped);
+        if (parent != null) {
+            choices.set(view.uid, { kind: "sub", parent: { mmUid: parent } });
             continue;
         }
         const existing = ledger.categories.find(

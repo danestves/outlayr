@@ -5,6 +5,7 @@ type ImportPath =
     | "balances"
     | "budgets"
     | "categories"
+    | "currentBalances"
     | "done"
     | "importing"
     | "intro"
@@ -20,6 +21,7 @@ const LEDGER = {
     balances: "/import/money-manager/balances",
     budgets: "/import/money-manager/budgets",
     categories: "/import/money-manager/categories",
+    currentBalances: "/import/money-manager/current-balances",
     done: "/import/money-manager/done",
     importing: "/import/money-manager/importing",
     intro: "/import/money-manager",
@@ -37,6 +39,7 @@ const ONBOARDING = {
     balances: "/onboarding/import/money-manager/balances",
     budgets: "/onboarding/import/money-manager/budgets",
     categories: "/onboarding/import/money-manager/categories",
+    currentBalances: "/onboarding/import/money-manager/current-balances",
     done: "/onboarding/import/money-manager/done",
     importing: "/onboarding/import/money-manager/importing",
     intro: "/onboarding/import/money-manager",

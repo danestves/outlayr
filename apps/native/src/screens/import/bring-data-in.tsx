@@ -7,12 +7,14 @@ import { ImportSheet } from "@/components/import-sheet/import-sheet";
 import type { ImportSheetHandle } from "@/components/import-sheet/import-sheet";
 import { SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import type { ImportFlowEvent } from "@/domain/import-flow";
 import type { ImportSourceId } from "@/domain/import-sources";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useTranslation } from "@/i18n/context";
 import { useAuthSession } from "@/lib/auth-session";
 import { importDraftStore } from "@/lib/import-draft-store";
+import { moneyManagerSession } from "@/lib/money-manager-session";
 import { emailSupport } from "@/lib/support-link";
 import { notionConnectionAtom } from "@/state/notion-commands";
 import { useColors } from "@/theme/use-colors";
@@ -73,9 +75,22 @@ export function BringDataIn() {
                 <ImportRow
                     detail={t("mmImport.sources.moneyManagerDetail")}
                     leading={<SourceLogo source="moneyManager" />}
-                    onPress={() => router.push(paths.intro)}
+                    onPress={() => {
+                        moneyManagerSession.selectApp("moneyManager");
+                        router.push(paths.intro);
+                    }}
                     testID="import-source-money-manager"
                     title={t("mmImport.nav.moneyManager")}
+                />
+                <ImportRow
+                    detail={t("mmImport.sources.rialDetail")}
+                    leading={<SourceLogo source="rial" />}
+                    onPress={() => {
+                        moneyManagerSession.selectApp("rial");
+                        router.push(paths.intro);
+                    }}
+                    testID="import-source-rial"
+                    title={IMPORT_APP_NAMES.rial}
                 />
                 <ImportRow
                     detail={notionDetail()}
