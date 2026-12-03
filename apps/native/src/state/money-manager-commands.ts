@@ -1,6 +1,7 @@
 import { countBucket } from "@outlayr/money/count-bucket";
 import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import { defaultChoices } from "@outlayr/money/money-manager/defaults";
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
 import { buildImportPlan } from "@outlayr/money/money-manager/plan";
 import * as Effect from "effect/Effect";
 
@@ -24,6 +25,12 @@ export type BackupLoad =
     | { kind: "failed"; error: MoneyManagerReadError; fileName: string }
     | { kind: "ready" };
 
+const IMPORT_SOURCE = {
+    moneyManager: "money_manager",
+    rial: "rial",
+    tuCaja: "tu_caja",
+} as const satisfies Record<ImportApp, string>;
+
 /** Without a `source` it asks for a file first; "Open in" and the share sheet hand one over. */
 export const loadMoneyManagerBackupCommand = createCommand({
     execute: Effect.fn("MoneyManager.loadBackup")(function* loadBackup(input: {
@@ -34,12 +41,12 @@ export const loadMoneyManagerBackupCommand = createCommand({
         if (source === null) {
             return { kind: "cancelled" } satisfies BackupLoad;
         }
-        const reading = yield* readBackupFile(source);
+        const ledger = yield* readLedgerState(input.db);
+        const reading = yield* readBackupFile(source, ledger.currency);
         if (!reading.ok) {
             moneyManagerSession.fail({ error: reading.error, fileName: source.name });
             return { error: reading.error, fileName: source.name, kind: "failed" } satisfies BackupLoad;
         }
-        const ledger = yield* readLedgerState(input.db);
         const analysis = analyzeSnapshot(reading.snapshot, ledger);
         moneyManagerSession.begin({
             analysis,
@@ -48,6 +55,9 @@ export const loadMoneyManagerBackupCommand = createCommand({
             ledger,
             snapshot: reading.snapshot,
             source,
+            unresolvedAccounts: Object.entries(reading.currencyGuesses).flatMap(([uid, guess]) =>
+                guess === null ? [uid] : []
+            ),
         });
         return { kind: "ready" } satisfies BackupLoad;
     }),
@@ -67,7 +77,7 @@ export const applyMoneyManagerImportCommand = createCommand({
         moneyManagerSession.finish({ checks, record });
         posthog?.capture("import_finished", {
             rows: countBucket(plan.entries.length + plan.transfers.length),
-            source: input.draft.source.app === "rial" ? "rial" : "money_manager",
+            source: IMPORT_SOURCE[input.draft.source.app],
         });
         return record;
     }),

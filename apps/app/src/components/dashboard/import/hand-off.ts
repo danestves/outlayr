@@ -19,9 +19,14 @@ export function takeHandOff(): HandOff | null {
 
 const MM_BACKUP = /\.mmbackup$/i;
 const PDF = /\.pdf$/i;
+// Tu Caja is the only xlsx source; its reader says so when a sheet is something else.
+const XLSX = /\.xlsx$/i;
 
-export function routeOf(file: File): "/import/file" | "/import/money-manager" {
-    return MM_BACKUP.test(file.name) ? "/import/money-manager" : "/import/file";
+export function routeOf(file: File): "/import/file" | "/import/money-manager" | "/import/tu-caja" {
+    if (MM_BACKUP.test(file.name)) {
+        return "/import/money-manager";
+    }
+    return XLSX.test(file.name) ? "/import/tu-caja" : "/import/file";
 }
 
 export const kindOf = (file: File): "csv" | "pdf" =>

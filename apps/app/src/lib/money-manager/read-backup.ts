@@ -1,9 +1,18 @@
 import { readMoneyManagerArchive } from "@outlayr/money/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/money/money-manager/snapshot";
 import type { SqlAll } from "@outlayr/money/money-manager/snapshot";
+import { readTuCajaExport } from "@outlayr/money/money-manager/tu-caja";
+import type { TuCajaReadError } from "@outlayr/money/money-manager/tu-caja";
 import type { MmArchiveError, MmSnapshot } from "@outlayr/money/money-manager/types";
 
-export type BackupReading = { ok: true; snapshot: MmSnapshot } | { ok: false; error: MmArchiveError };
+import type { WebImportApp } from "@/components/dashboard/import/money-manager/model";
+
+export type MoneyManagerReadError = MmArchiveError | TuCajaReadError;
+
+/** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
+export type BackupReading =
+    | { ok: true; currencyGuesses: Record<string, string | null>; snapshot: MmSnapshot }
+    | { ok: false; error: MoneyManagerReadError };
 
 const DAMAGED: BackupReading = { error: { kind: "damaged" }, ok: false };
 
@@ -22,13 +31,7 @@ async function openDatabase(bytes: Uint8Array) {
     return new sql.Database(bytes);
 }
 
-export async function readBackupFile(file: File): Promise<BackupReading> {
-    let bytes: Uint8Array;
-    try {
-        bytes = new Uint8Array(await file.arrayBuffer());
-    } catch {
-        return DAMAGED;
-    }
+async function readMoneyManager(bytes: Uint8Array): Promise<BackupReading> {
     await paint();
     const archive = readMoneyManagerArchive(bytes);
     if (!archive.ok) {
@@ -50,11 +53,37 @@ export async function readBackupFile(file: File): Promise<BackupReading> {
             return rows;
         };
         try {
-            return { ok: true, snapshot: readMoneyManagerSnapshot(all, archive.version) };
+            return {
+                currencyGuesses: {},
+                ok: true,
+                snapshot: readMoneyManagerSnapshot(all, archive.version),
+            };
         } finally {
             database.close();
         }
     } catch {
         return DAMAGED;
     }
+}
+
+async function readTuCaja(bytes: Uint8Array, fallbackCurrency: string): Promise<BackupReading> {
+    await paint();
+    const reading = readTuCajaExport(bytes, fallbackCurrency);
+    return reading.ok
+        ? {
+              currencyGuesses: reading.reading.currencyGuesses,
+              ok: true,
+              snapshot: reading.reading.snapshot,
+          }
+        : reading;
+}
+
+export async function readBackupFile(file: File, app: WebImportApp, fallbackCurrency: string): Promise<BackupReading> {
+    let bytes: Uint8Array;
+    try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+    } catch {
+        return DAMAGED;
+    }
+    return app === "tuCaja" ? readTuCaja(bytes, fallbackCurrency) : readMoneyManager(bytes);
 }

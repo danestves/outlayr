@@ -85,53 +85,51 @@ const dashboardImportMm = {
                 ko: "들어갈 곳",
             }),
             groupDeleted: text(
-                "Deleted in Money Manager",
-                "In Money Manager gelöscht",
-                "Eliminadas en Money Manager",
-                "Supprimés dans Money Manager",
-                "Excluídas no Money Manager",
+                "Deleted in {app}",
+                "In {app} gelöscht",
+                "Eliminadas en {app}",
+                "Supprimés dans {app}",
+                "Excluídas no {app}",
                 {
-                    "pt-PT": "Eliminadas no Money Manager",
-                    it: "Eliminati in Money Manager",
-                    nl: "Verwijderd in Money Manager",
-                    ja: "Money Managerで削除済み",
-                    ko: "Money Manager에서 삭제됨",
+                    "pt-PT": "Eliminadas no {app}",
+                    it: "Eliminati in {app}",
+                    nl: "Verwijderd in {app}",
+                    ja: "{app}で削除済み",
+                    ko: "{app}에서 삭제됨",
                 }
             ),
             groupHidden: text(
-                "Hidden in Money Manager",
-                "In Money Manager ausgeblendet",
-                "Ocultas en Money Manager",
-                "Masqués dans Money Manager",
-                "Ocultas no Money Manager",
+                "Hidden in {app}",
+                "In {app} ausgeblendet",
+                "Ocultas en {app}",
+                "Masqués dans {app}",
+                "Ocultas no {app}",
                 {
-                    it: "Nascosti in Money Manager",
-                    nl: "Verborgen in Money Manager",
-                    ja: "Money Managerで非表示",
-                    ko: "Money Manager에서 숨김",
+                    it: "Nascosti in {app}",
+                    nl: "Verborgen in {app}",
+                    ja: "{app}で非表示",
+                    ko: "{app}에서 숨김",
                 }
             ),
             groupOpen: text(
-                "Open in Money Manager",
-                "In Money Manager offen",
-                "Abiertas en Money Manager",
-                "Ouverts dans Money Manager",
-                "Abertas no Money Manager",
+                "Open in {app}",
+                "In {app} offen",
+                "Abiertas en {app}",
+                "Ouverts dans {app}",
+                "Abertas no {app}",
                 {
-                    it: "Aperti in Money Manager",
-                    nl: "Open in Money Manager",
-                    ja: "Money Managerで表示中",
-                    ko: "Money Manager에서 표시 중",
+                    it: "Aperti in {app}",
+                    nl: "Open in {app}",
+                    ja: "{app}で表示中",
+                    ko: "{app}에서 표시 중",
                 }
             ),
-            inMm: text(
-                "In Money Manager",
-                "In Money Manager",
-                "En Money Manager",
-                "Dans Money Manager",
-                "No Money Manager",
-                { it: "In Money Manager", nl: "In Money Manager", ja: "Money Manager内", ko: "Money Manager 안" }
-            ),
+            inMm: text("In {app}", "In {app}", "En {app}", "Dans {app}", "No {app}", {
+                it: "In {app}",
+                nl: "In {app}",
+                ja: "{app}内",
+                ko: "{app} 안",
+            }),
             into: text("Into {name}", "In {name}", "En {name}", "Vers {name}", "Em {name}", {
                 it: "In {name}",
                 nl: "Naar {name}",
@@ -189,18 +187,89 @@ const dashboardImportMm = {
                 ko: "계좌 없음",
             }),
             note: text(
-                "Each balance is checked against Money Manager once the import is done.",
-                "Jeder Kontostand wird mit Money Manager abgeglichen, sobald der Import fertig ist.",
-                "Cada saldo se compara con Money Manager cuando termina la importación.",
-                "Chaque solde est comparé à Money Manager une fois l'import terminé.",
-                "Cada saldo é conferido com o Money Manager quando a importação termina.",
+                "Each balance is checked against {app} once the import is done.",
+                "Jeder Kontostand wird mit {app} abgeglichen, sobald der Import fertig ist.",
+                "Cada saldo se compara con {app} cuando termina la importación.",
+                "Chaque solde est comparé à {app} une fois l'import terminé.",
+                "Cada saldo é conferido com {app} quando a importação termina.",
                 {
-                    it: "Ogni saldo viene confrontato con Money Manager al termine dell'importazione.",
-                    nl: "Elk saldo wordt na de import vergeleken met Money Manager.",
-                    ja: "インポートが終わると、各残高をMoney Managerと照合します。",
-                    ko: "가져오기가 끝나면 각 잔액을 Money Manager와 대조해요.",
+                    it: "Ogni saldo viene confrontato con {app} al termine dell'importazione.",
+                    nl: "Elk saldo wordt na de import vergeleken met {app}.",
+                    ja: "インポートが終わると、各残高を{app}と照合します。",
+                    ko: "가져오기가 끝나면 각 잔액을 {app}와 대조해요.",
                 }
             ),
+            noteTuCaja: text(
+                "Each account lands in the currency you choose.",
+                "Jedes Konto landet in der Währung, die du wählst.",
+                "Cada cuenta entra con la moneda que elijas.",
+                "Chaque compte arrive dans la devise que vous choisissez.",
+                "Cada conta entra na moeda que você escolher.",
+                {
+                    it: "Ogni conto arriva nella valuta che scegli.",
+                    nl: "Elke rekening komt binnen in de valuta die je kiest.",
+                    ja: "各口座は選んだ通貨で取り込まれます。",
+                    ko: "각 계좌는 선택한 통화로 들어와요.",
+                }
+            ),
+            chooseDestination: text(
+                "Choose destination",
+                "Ziel wählen",
+                "Elegir destino",
+                "Choisir la destination",
+                "Escolher destino",
+                {
+                    it: "Scegli destinazione",
+                    nl: "Kies bestemming",
+                    ja: "振り分け先を選ぶ",
+                    ko: "들어갈 곳 선택",
+                }
+            ),
+            currency: {
+                COP: text(
+                    "Colombian pesos",
+                    "Kolumbianische Pesos",
+                    "Pesos colombianos",
+                    "Pesos colombiens",
+                    "Pesos colombianos",
+                    {
+                        it: "Pesos colombiani",
+                        nl: "Colombiaanse pesos",
+                        ja: "コロンビアペソ",
+                        ko: "콜롬비아 페소",
+                    }
+                ),
+                EUR: text("Euros", "Euro", "Euros", "Euros", "Euros", {
+                    it: "Euro",
+                    nl: "Euro",
+                    ja: "ユーロ",
+                    ko: "유로",
+                }),
+                USD: text("Dollars", "Dollar", "Dólares", "Dollars", "Dólares", {
+                    it: "Dollari",
+                    nl: "Dollar",
+                    ja: "ドル",
+                    ko: "달러",
+                }),
+                VES: text("Bolívares", "Bolívares", "Bolívares", "Bolívares", "Bolívares", {
+                    it: "Bolívar",
+                    nl: "Bolívar",
+                    ja: "ボリバル",
+                    ko: "볼리바르",
+                }),
+            },
+            newIn: text("New account in", "Neues Konto in", "Cuenta nueva en", "Nouveau compte en", "Conta nova em", {
+                it: "Nuovo conto in",
+                nl: "Nieuwe rekening in",
+                ja: "新しい口座の通貨",
+                ko: "새 계좌 통화",
+            }),
+            other: text("Other", "Andere Option", "Otra opción", "Autre option", "Outra opção", {
+                it: "Altra opzione",
+                nl: "Andere optie",
+                ja: "その他",
+                ko: "기타",
+            }),
             orphan: text(
                 "Their accounts were deleted",
                 "Ihre Konten wurden gelöscht",
@@ -294,19 +363,12 @@ const dashboardImportMm = {
                     ko: "{name}의 초기 잔액은 0이라서 오늘은 {shown}(으)로 보여요.",
                 }
             ),
-            shows: text(
-                "Money Manager shows",
-                "Money Manager zeigt",
-                "Money Manager muestra",
-                "Money Manager affiche",
-                "O Money Manager mostra",
-                {
-                    it: "Money Manager mostra",
-                    nl: "Money Manager toont",
-                    ja: "Money Managerの表示",
-                    ko: "Money Manager 표시",
-                }
-            ),
+            shows: text("{app} shows", "{app} zeigt", "{app} muestra", "{app} affiche", "O {app} mostra", {
+                it: "{app} mostra",
+                nl: "{app} toont",
+                ja: "{app}の表示",
+                ko: "{app} 표시",
+            }),
             summary: text("{n} accounts", "{n} Konten", "{n} cuentas", "{n} comptes", "{n} contas", {
                 it: "{n} conti",
                 nl: "{n} rekeningen",
@@ -360,11 +422,11 @@ const dashboardImportMm = {
                     ko: "기록 {n}건 가져오기",
                 }
             ),
-            title: text("Money Manager", "Money Manager", "Money Manager", "Money Manager", "Money Manager", {
-                it: "Money Manager",
-                nl: "Money Manager",
-                ja: "Money Manager",
-                ko: "Money Manager",
+            title: text("{app}", "{app}", "{app}", "{app}", "{app}", {
+                it: "{app}",
+                nl: "{app}",
+                ja: "{app}",
+                ko: "{app}",
             }),
         },
         budgets: {
@@ -382,16 +444,16 @@ const dashboardImportMm = {
             }),
             from: text("From", "Von", "Desde", "Depuis", "De", { it: "Da", nl: "Van", ja: "元", ko: "출처" }),
             fromLimits: text(
-                "From Money Manager limits",
-                "Aus den Limits von Money Manager",
-                "De los límites de Money Manager",
-                "Des limites de Money Manager",
-                "Dos limites do Money Manager",
+                "From {app} limits",
+                "Aus den Limits von {app}",
+                "De los límites de {app}",
+                "Des limites de {app}",
+                "Dos limites do {app}",
                 {
-                    it: "Dai limiti di Money Manager",
-                    nl: "Uit de limieten van Money Manager",
-                    ja: "Money Managerの上限から",
-                    ko: "Money Manager 한도에서",
+                    it: "Dai limiti di {app}",
+                    nl: "Uit de limieten van {app}",
+                    ja: "{app}の上限から",
+                    ko: "{app} 한도에서",
                 }
             ),
             fromName: text("From {name}", "Von {name}", "Desde {name}", "Depuis {name}", "De {name}", {
@@ -495,14 +557,12 @@ const dashboardImportMm = {
                 ja: "収入",
                 ko: "수입",
             }),
-            inMm: text(
-                "In Money Manager",
-                "In Money Manager",
-                "En Money Manager",
-                "Dans Money Manager",
-                "No Money Manager",
-                { it: "In Money Manager", nl: "In Money Manager", ja: "Money Manager内", ko: "Money Manager 안" }
-            ),
+            inMm: text("In {app}", "In {app}", "En {app}", "Dans {app}", "No {app}", {
+                it: "In {app}",
+                nl: "In {app}",
+                ja: "{app}内",
+                ko: "{app} 안",
+            }),
             left: text("Left out", "Weggelassen", "Fuera", "Exclue", "Fora", {
                 it: "Esclusi",
                 nl: "Weggelaten",
@@ -687,16 +747,16 @@ const dashboardImportMm = {
                 ko: "Outlayr에 있음",
             }),
             matchesMm: text(
-                "Matches Money Manager",
-                "Stimmt mit Money Manager überein",
-                "Coincide con Money Manager",
-                "Concorde avec Money Manager",
-                "Bate com o Money Manager",
+                "Matches {app}",
+                "Stimmt mit {app} überein",
+                "Coincide con {app}",
+                "Concorde avec {app}",
+                "Bate com {app}",
                 {
-                    it: "Corrisponde a Money Manager",
-                    nl: "Komt overeen met Money Manager",
-                    ja: "Money Managerと一致",
-                    ko: "Money Manager와 일치",
+                    it: "Corrisponde a {app}",
+                    nl: "Komt overeen met {app}",
+                    ja: "{app}と一致",
+                    ko: "{app}와 일치",
                 }
             ),
             movedIn: text(
@@ -708,16 +768,16 @@ const dashboardImportMm = {
                 { it: "Importato, {day}", nl: "Overgezet, {day}", ja: "移行済み、{day}", ko: "옮김, {day}" }
             ),
             noCheck: text(
-                "Money Manager kept no balances to check.",
-                "Money Manager hat keine Kontostände zum Prüfen gespeichert.",
-                "Money Manager no guardó saldos para comprobar.",
-                "Money Manager n'a gardé aucun solde à vérifier.",
-                "O Money Manager não guardou saldos para conferir.",
+                "{app} kept no balances to check.",
+                "{app} hat keine Kontostände zum Prüfen gespeichert.",
+                "{app} no guardó saldos para comprobar.",
+                "{app} n'a gardé aucun solde à vérifier.",
+                "O {app} não guardou saldos para conferir.",
                 {
-                    it: "Money Manager non aveva saldi da controllare.",
-                    nl: "Money Manager had geen saldo's om te controleren.",
-                    ja: "Money Managerには確認できる残高がありませんでした。",
-                    ko: "확인할 Money Manager 잔액이 없었어요.",
+                    it: "{app} non aveva saldi da controllare.",
+                    nl: "{app} had geen saldo's om te controleren.",
+                    ja: "{app}には確認できる残高がありませんでした。",
+                    ko: "확인할 {app} 잔액이 없었어요.",
                 }
             ),
             openTransactions: text(
@@ -734,19 +794,12 @@ const dashboardImportMm = {
                     ko: "기록 열기",
                 }
             ),
-            shows: text(
-                "Money Manager shows",
-                "Money Manager zeigt",
-                "Money Manager muestra",
-                "Money Manager affiche",
-                "O Money Manager mostra",
-                {
-                    it: "Money Manager mostra",
-                    nl: "Money Manager toont",
-                    ja: "Money Managerの表示",
-                    ko: "Money Manager 표시",
-                }
-            ),
+            shows: text("{app} shows", "{app} zeigt", "{app} muestra", "{app} affiche", "O {app} mostra", {
+                it: "{app} mostra",
+                nl: "{app} toont",
+                ja: "{app}の表示",
+                ko: "{app} 표시",
+            }),
             undo: text(
                 "Undo import",
                 "Import rückgängig machen",
@@ -778,16 +831,16 @@ const dashboardImportMm = {
                 }
             ),
             undoConfirm: text(
-                "Undo the Money Manager import?",
-                "Den Money-Manager-Import rückgängig machen?",
-                "¿Deshacer la importación de Money Manager?",
-                "Annuler l'import Money Manager ?",
-                "Desfazer a importação do Money Manager?",
+                "Undo the {app} import?",
+                "Den {app}-Import rückgängig machen?",
+                "¿Deshacer la importación de {app}?",
+                "Annuler l'import {app} ?",
+                "Desfazer a importação do {app}?",
                 {
-                    it: "Annullare l'importazione da Money Manager?",
-                    nl: "De import van Money Manager ongedaan maken?",
-                    ja: "Money Managerのインポートを取り消しますか？",
-                    ko: "Money Manager 가져오기를 취소할까요?",
+                    it: "Annullare l'importazione da {app}?",
+                    nl: "De import van {app} ongedaan maken?",
+                    ja: "{app}のインポートを取り消しますか？",
+                    ko: "{app} 가져오기를 취소할까요?",
                 }
             ),
             undoFailed: text(
@@ -804,16 +857,16 @@ const dashboardImportMm = {
                 }
             ),
             undoTitle: text(
-                "Undo Money Manager import",
-                "Money-Manager-Import rückgängig machen",
-                "Deshacer importación de Money Manager",
-                "Annuler l'import Money Manager",
-                "Desfazer importação do Money Manager",
+                "Undo {app} import",
+                "{app}-Import rückgängig machen",
+                "Deshacer importación de {app}",
+                "Annuler l'import {app}",
+                "Desfazer importação do {app}",
                 {
-                    it: "Annulla importazione da Money Manager",
-                    nl: "Import van Money Manager ongedaan maken",
-                    ja: "Money Managerのインポートを取り消す",
-                    ko: "Money Manager 가져오기 취소",
+                    it: "Annulla importazione da {app}",
+                    nl: "Import van {app} ongedaan maken",
+                    ja: "{app}のインポートを取り消す",
+                    ko: "{app} 가져오기 취소",
                 }
             ),
             undone: text(
@@ -951,6 +1004,136 @@ const dashboardImportMm = {
             }),
         },
         intro: {
+            tuCaja: {
+                choose: text(
+                    "Choose the file",
+                    "Datei auswählen",
+                    "Elegir el archivo",
+                    "Choisir le fichier",
+                    "Escolher o arquivo",
+                    {
+                        "pt-PT": "Escolher o ficheiro",
+                        it: "Scegli il file",
+                        nl: "Kies het bestand",
+                        ja: "ファイルを選ぶ",
+                        ko: "파일 선택",
+                    }
+                ),
+                drop: text(
+                    "Drop the export here",
+                    "Lege den Export hier ab",
+                    "Suelta la exportación aquí",
+                    "Déposez l'export ici",
+                    "Solte a exportação aqui",
+                    {
+                        it: "Trascina qui l'esportazione",
+                        nl: "Zet de export hier neer",
+                        ja: "エクスポートをここにドロップ",
+                        ko: "내보낸 파일을 여기에 놓으세요",
+                    }
+                ),
+                fileHint: text(
+                    "The file starts with transacciones and ends in .xlsx",
+                    "Die Datei beginnt mit transacciones und endet auf .xlsx",
+                    "El archivo empieza con transacciones y termina en .xlsx",
+                    "Le fichier commence par transacciones et se termine par .xlsx",
+                    "O arquivo começa com transacciones e termina em .xlsx",
+                    {
+                        it: "Il file inizia con transacciones e termina in .xlsx",
+                        nl: "Het bestand begint met transacciones en eindigt op .xlsx",
+                        ja: "ファイル名はtransaccionesで始まり、.xlsxで終わります",
+                        ko: "파일 이름이 transacciones로 시작하고 .xlsx로 끝나요",
+                    }
+                ),
+                steps: [
+                    text(
+                        "In Tu Caja, open Export transactions.",
+                        "Öffne in Tu Caja den Punkt Transaktionen exportieren.",
+                        "En Tu Caja, abre Exportar transacciones.",
+                        "Dans Tu Caja, ouvrez Export des transactions.",
+                        "No Tu Caja, abra Exportar transações.",
+                        {
+                            it: "In Tu Caja, apri Esporta transazioni.",
+                            nl: "Open in Tu Caja de optie Transacties exporteren.",
+                            ja: "Tu Cajaで取引のエクスポートを開きます。",
+                            ko: "Tu Caja에서 거래 내보내기를 여세요.",
+                        }
+                    ),
+                    text(
+                        "Pick every date and export it as Excel.",
+                        "Wähle alle Daten und exportiere als Excel.",
+                        "Elige todas las fechas y expórtalo en Excel.",
+                        "Choisissez toutes les dates et exportez-le en Excel.",
+                        "Escolha todas as datas e exporte em Excel.",
+                        {
+                            it: "Scegli tutte le date ed esporta in Excel.",
+                            nl: "Kies alle datums en exporteer als Excel.",
+                            ja: "すべての日付を選び、Excelで書き出します。",
+                            ko: "모든 날짜를 고르고 Excel로 내보내세요.",
+                        }
+                    ),
+                    text(
+                        "Save the file and choose it below.",
+                        "Speichere die Datei und wähle sie unten aus.",
+                        "Guarda el archivo y selecciónalo abajo.",
+                        "Enregistrez le fichier et choisissez-le ci-dessous.",
+                        "Salve o arquivo e escolha-o abaixo.",
+                        {
+                            it: "Salva il file e sceglilo qui sotto.",
+                            nl: "Sla het bestand op en kies het hieronder.",
+                            ja: "ファイルを保存し、下から選んでください。",
+                            ko: "파일을 저장한 뒤 아래에서 선택하세요.",
+                        }
+                    ),
+                ],
+                items: [
+                    text(
+                        "Entries and transfers",
+                        "Einträge und Umbuchungen",
+                        "Movimientos y transferencias",
+                        "Opérations et virements",
+                        "Lançamentos e transferências",
+                        {
+                            "pt-PT": "Registos e transferências",
+                            it: "Movimenti e trasferimenti",
+                            nl: "Transacties en overboekingen",
+                            ja: "記録と振替",
+                            ko: "기록과 이체",
+                        }
+                    ),
+                    text("Accounts", "Konten", "Cuentas", "Comptes", "Contas", {
+                        it: "Conti",
+                        nl: "Rekeningen",
+                        ja: "口座",
+                        ko: "계좌",
+                    }),
+                    text("Categories", "Kategorien", "Categorías", "Catégories", "Categorias", {
+                        it: "Categorie",
+                        nl: "Categorieën",
+                        ja: "カテゴリ",
+                        ko: "카테고리",
+                    }),
+                    text("Currencies", "Währungen", "Monedas", "Devises", "Moedas", {
+                        it: "Valute",
+                        nl: "Valuta",
+                        ja: "通貨",
+                        ko: "통화",
+                    }),
+                ],
+                title: text(
+                    "Export your transactions first",
+                    "Exportiere zuerst deine Transaktionen",
+                    "Primero exporta tus transacciones",
+                    "Exportez d'abord vos transactions",
+                    "Primeiro exporte suas transações",
+                    {
+                        it: "Esporta prima le tue transazioni",
+                        nl: "Exporteer eerst je transacties",
+                        ja: "先に取引をエクスポートしてください",
+                        ko: "먼저 거래 내역을 내보내세요",
+                    }
+                ),
+            },
             backupTitle: text(
                 "Make a backup first",
                 "Zuerst ein Backup erstellen",
@@ -1198,17 +1381,17 @@ const dashboardImportMm = {
                 ko: "통화",
             }),
             currenciesDetail: text(
-                "{list} at Money Manager's rates",
-                "{list} zu den Kursen von Money Manager",
-                "{list} a las tasas de Money Manager",
-                "{list} aux taux de Money Manager",
-                "{list} nas taxas do Money Manager",
+                "{list} at {app}'s rates",
+                "{list} zu den Kursen von {app}",
+                "{list} a las tasas de {app}",
+                "{list} aux taux de {app}",
+                "{list} nas taxas do {app}",
                 {
-                    "es-ES": "{list} a las Tipos de cambio de Money Manager",
-                    it: "{list} ai tassi di Money Manager",
-                    nl: "{list} tegen de koersen van Money Manager",
-                    ja: "Money Managerのレートで{list}",
-                    ko: "Money Manager 환율로 {list}",
+                    "es-ES": "{list} a las Tipos de cambio de {app}",
+                    it: "{list} ai tassi di {app}",
+                    nl: "{list} tegen de koersen van {app}",
+                    ja: "{app}のレートで{list}",
+                    ko: "{app} 환율로 {list}",
                 }
             ),
             deletedAccounts: text(
@@ -1405,6 +1588,45 @@ const dashboardImportMm = {
                     ko: "모두, 일치 항목은 건너뛰기",
                 }
             ),
+            unreadRows: text(
+                "Rows Outlayr couldn't read",
+                "Zeilen, die Outlayr nicht lesen konnte",
+                "Filas que Outlayr no pudo leer",
+                "Lignes qu'Outlayr n'a pas pu lire",
+                "Linhas que o Outlayr não conseguiu ler",
+                {
+                    it: "Righe che Outlayr non è riuscito a leggere",
+                    nl: "Rijen die Outlayr niet kon lezen",
+                    ja: "Outlayrが読み取れなかった行",
+                    ko: "Outlayr가 읽지 못한 행",
+                }
+            ),
+            unresolvedOne: text(
+                "Choose where {n} account goes before importing.",
+                "Wähle, wohin {n} Konto geht, bevor du importierst.",
+                "Elige a dónde va {n} cuenta antes de importar.",
+                "Choisissez où va {n} compte avant d'importer.",
+                "Escolha para onde vai {n} conta antes de importar.",
+                {
+                    it: "Scegli dove va {n} conto prima di importare.",
+                    nl: "Kies waar {n} rekening heen gaat voordat je importeert.",
+                    ja: "{n}件の口座の振り分け先を選んでからインポートしてください。",
+                    ko: "가져오기 전에 {n}개 계좌의 들어갈 곳을 선택하세요.",
+                }
+            ),
+            unresolvedOther: text(
+                "Choose where {n} accounts go before importing.",
+                "Wähle, wohin {n} Konten gehen, bevor du importierst.",
+                "Elige a dónde van {n} cuentas antes de importar.",
+                "Choisissez où vont {n} comptes avant d'importer.",
+                "Escolha para onde vão {n} contas antes de importar.",
+                {
+                    it: "Scegli dove vanno {n} conti prima di importare.",
+                    nl: "Kies waar {n} rekeningen heen gaan voordat je importeert.",
+                    ja: "{n}件の口座の振り分け先を選んでからインポートしてください。",
+                    ko: "가져오기 전에 {n}개 계좌의 들어갈 곳을 선택하세요.",
+                }
+            ),
             undo: text("Undo", "Rückgängig", "Deshacer", "Annuler", "Desfazer", {
                 it: "Annulla",
                 nl: "Ongedaan maken",
@@ -1525,16 +1747,16 @@ const dashboardImportMm = {
                 }
             ),
             cutoff: text(
-                "Stop Money Manager before {day}",
-                "Money Manager vor dem {day} beenden",
-                "Parar Money Manager antes del {day}",
-                "Arrêter Money Manager avant le {day}",
-                "Parar o Money Manager antes de {day}",
+                "Stop {app} before {day}",
+                "{app} vor dem {day} beenden",
+                "Parar {app} antes del {day}",
+                "Arrêter {app} avant le {day}",
+                "Parar o {app} antes de {day}",
                 {
-                    it: "Smetti di usare Money Manager prima del {day}",
-                    nl: "Stop met Money Manager vóór {day}",
-                    ja: "{day}より前にMoney Managerの使用をやめてください",
-                    ko: "{day} 전에 Money Manager 사용을 멈추세요",
+                    it: "Smetti di usare {app} prima del {day}",
+                    nl: "Stop met {app} vóór {day}",
+                    ja: "{day}より前に{app}の使用をやめてください",
+                    ko: "{day} 전에 {app} 사용을 멈추세요",
                 }
             ),
             cutoffHint: text(
@@ -1564,14 +1786,12 @@ const dashboardImportMm = {
                 ja: "{day}から",
                 ko: "{day}부터",
             }),
-            inMm: text(
-                "In Money Manager",
-                "In Money Manager",
-                "En Money Manager",
-                "Dans Money Manager",
-                "No Money Manager",
-                { it: "In Money Manager", nl: "In Money Manager", ja: "Money Manager内", ko: "Money Manager 안" }
-            ),
+            inMm: text("In {app}", "In {app}", "En {app}", "Dans {app}", "No {app}", {
+                it: "In {app}",
+                nl: "In {app}",
+                ja: "{app}内",
+                ko: "{app} 안",
+            }),
             inOutlayr: text("In Outlayr", "In Outlayr", "En Outlayr", "Dans Outlayr", "No Outlayr", {
                 it: "In Outlayr",
                 nl: "In Outlayr",
@@ -1912,6 +2132,32 @@ const dashboardImportMm = {
                     nl: "Deze back-up komt van een nieuwere versie",
                     ja: "このバックアップは新しいバージョンのものです",
                     ko: "이 백업은 더 최신 버전에서 만들어졌어요",
+                }
+            ),
+            notExportBody: text(
+                "Export your transactions from {app} again and choose that file.",
+                "Exportiere deine Transaktionen erneut aus {app} und wähle diese Datei.",
+                "Exporta tus transacciones de {app} otra vez y elige ese archivo.",
+                "Exportez à nouveau vos transactions depuis {app} et choisissez ce fichier.",
+                "Exporte suas transações do {app} de novo e escolha esse arquivo.",
+                {
+                    it: "Esporta di nuovo le tue transazioni da {app} e scegli quel file.",
+                    nl: "Exporteer je transacties opnieuw uit {app} en kies dat bestand.",
+                    ja: "{app}から取引をもう一度エクスポートし、そのファイルを選んでください。",
+                    ko: "{app}에서 거래 내역을 다시 내보내고 그 파일을 선택하세요.",
+                }
+            ),
+            notExportTitle: text(
+                "This isn't a {app} export",
+                "Das ist kein {app}-Export",
+                "Este archivo no es una exportación de {app}",
+                "Ce n'est pas un export {app}",
+                "Este arquivo não é uma exportação do {app}",
+                {
+                    it: "Questo non è un'esportazione di {app}",
+                    nl: "Dit is geen export van {app}",
+                    ja: "{app}のエクスポートではありません",
+                    ko: "{app} 내보내기 파일이 아니에요",
                 }
             ),
             notBackupBody: text(

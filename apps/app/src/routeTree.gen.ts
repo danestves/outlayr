@@ -40,6 +40,7 @@ import { Route as AccountAppGoalsGoalIdRouteImport } from './routes/_account/_ap
 import { Route as AccountAppImportIndexRouteImport } from './routes/_account/_app.import.index'
 import { Route as AccountAppImportFileRouteImport } from './routes/_account/_app.import.file'
 import { Route as AccountAppImportMoneyManagerRouteImport } from './routes/_account/_app.import.money-manager'
+import { Route as AccountAppImportTuCajaRouteImport } from './routes/_account/_app.import.tu-caja'
 import { Route as AccountAppInsightsIndexRouteImport } from './routes/_account/_app.insights.index'
 import { Route as AccountAppInsightsBreakdownRouteImport } from './routes/_account/_app.insights.breakdown'
 import { Route as AccountAppInsightsCashFlowRouteImport } from './routes/_account/_app.insights.cash-flow'
@@ -228,6 +229,11 @@ const AccountAppImportMoneyManagerRoute =
     path: '/money-manager',
     getParentRoute: () => AccountAppImportRoute,
   } as any)
+const AccountAppImportTuCajaRoute = AccountAppImportTuCajaRouteImport.update({
+  id: '/tu-caja',
+  path: '/tu-caja',
+  getParentRoute: () => AccountAppImportRoute,
+} as any)
 const AccountAppInsightsIndexRoute = AccountAppInsightsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -411,6 +417,7 @@ export interface FileRoutesByFullPath {
   '/goals/$goalId': typeof AccountAppGoalsGoalIdRoute
   '/import/file': typeof AccountAppImportFileRoute
   '/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
   '/insights/recap': typeof AccountAppInsightsRecapRoute
@@ -467,6 +474,7 @@ export interface FileRoutesByTo {
   '/goals/$goalId': typeof AccountAppGoalsGoalIdRoute
   '/import/file': typeof AccountAppImportFileRoute
   '/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
   '/insights/recap': typeof AccountAppInsightsRecapRoute
@@ -529,6 +537,7 @@ export interface FileRoutesById {
   '/_account/_app/goals/$goalId': typeof AccountAppGoalsGoalIdRoute
   '/_account/_app/import/file': typeof AccountAppImportFileRoute
   '/_account/_app/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/_account/_app/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/_account/_app/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/_account/_app/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
   '/_account/_app/insights/recap': typeof AccountAppInsightsRecapRoute
@@ -590,6 +599,7 @@ export interface FileRouteTypes {
     | '/goals/$goalId'
     | '/import/file'
     | '/import/money-manager'
+    | '/import/tu-caja'
     | '/insights/breakdown'
     | '/insights/cash-flow'
     | '/insights/recap'
@@ -646,6 +656,7 @@ export interface FileRouteTypes {
     | '/goals/$goalId'
     | '/import/file'
     | '/import/money-manager'
+    | '/import/tu-caja'
     | '/insights/breakdown'
     | '/insights/cash-flow'
     | '/insights/recap'
@@ -707,6 +718,7 @@ export interface FileRouteTypes {
     | '/_account/_app/goals/$goalId'
     | '/_account/_app/import/file'
     | '/_account/_app/import/money-manager'
+    | '/_account/_app/import/tu-caja'
     | '/_account/_app/insights/breakdown'
     | '/_account/_app/insights/cash-flow'
     | '/_account/_app/insights/recap'
@@ -968,6 +980,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountAppImportMoneyManagerRouteImport
       parentRoute: typeof AccountAppImportRoute
     }
+    '/_account/_app/import/tu-caja': {
+      id: '/_account/_app/import/tu-caja'
+      path: '/tu-caja'
+      fullPath: '/import/tu-caja'
+      preLoaderRoute: typeof AccountAppImportTuCajaRouteImport
+      parentRoute: typeof AccountAppImportRoute
+    }
     '/_account/_app/insights/': {
       id: '/_account/_app/insights/'
       path: '/'
@@ -1170,12 +1189,14 @@ declare module '@tanstack/react-router' {
 interface AccountAppImportRouteChildren {
   AccountAppImportFileRoute: typeof AccountAppImportFileRoute
   AccountAppImportMoneyManagerRoute: typeof AccountAppImportMoneyManagerRoute
+  AccountAppImportTuCajaRoute: typeof AccountAppImportTuCajaRoute
   AccountAppImportIndexRoute: typeof AccountAppImportIndexRoute
 }
 
 const AccountAppImportRouteChildren: AccountAppImportRouteChildren = {
   AccountAppImportFileRoute: AccountAppImportFileRoute,
   AccountAppImportMoneyManagerRoute: AccountAppImportMoneyManagerRoute,
+  AccountAppImportTuCajaRoute: AccountAppImportTuCajaRoute,
   AccountAppImportIndexRoute: AccountAppImportIndexRoute,
 }
 

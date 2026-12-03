@@ -30,6 +30,11 @@ const STEPS: Record<ImportApp, readonly (readonly [string, TranslationKey])[]> =
         ["02", "mmImport.intro.rial.step2"],
         ["03", "mmImport.intro.rial.step3"],
     ],
+    tuCaja: [
+        ["01", "mmImport.intro.tuCaja.step1"],
+        ["02", "mmImport.intro.tuCaja.step2"],
+        ["03", "mmImport.intro.tuCaja.step3"],
+    ],
 };
 
 const HEADING: Record<
@@ -47,6 +52,12 @@ const HEADING: Record<
         detail: "mmImport.intro.rial.detail",
         fileHint: "mmImport.intro.rial.fileHint",
         title: "mmImport.intro.rial.title",
+    },
+    tuCaja: {
+        choose: "mmImport.intro.chooseFile",
+        detail: "mmImport.intro.tuCaja.detail",
+        fileHint: "mmImport.intro.tuCaja.fileHint",
+        title: "mmImport.intro.tuCaja.title",
     },
 };
 

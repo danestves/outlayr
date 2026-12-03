@@ -13,7 +13,7 @@ import { useDateFormat, useMonthYear } from "@/components/dashboard/home/format"
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { Card, Columns, ImportPage } from "../parts";
-import { fill, planOf, planSize } from "./model";
+import { fill, IMPORT_APP_NAMES, planOf, planSize } from "./model";
 import type { Draft, Screen } from "./model";
 import { MmBar, NavRow, Tile, ValueRow } from "./parts";
 
@@ -33,8 +33,10 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
     const date = useDateFormat();
     const monthYear = useMonthYear();
     const { analysis, choices } = draft;
+    const app = IMPORT_APP_NAMES[draft.app];
     const plan = planOf(draft);
     const count = planSize(plan);
+    const unresolved = draft.unresolvedAccounts.length;
     const uncategorized = analysis.uncategorized.expense + analysis.uncategorized.income;
     const gaps = writtenBalanceGaps(draft.snapshot, analysis, choices, draft.ledger);
     const [gap] = gaps;
@@ -58,13 +60,22 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
         Number(uncategorized > 0) + Number(analysis.uncategorized.pairs.length > 0) + Number(gaps.length > 0);
     return (
         <ImportPage>
-            <MmBar onBack={onCancel} title={bar.title}>
+            <MmBar onBack={onCancel} title={fill(bar.title.value, { app })}>
                 <Button onClick={onCancel} variant="outline">
                     {bar.cancel}
                 </Button>
-                <Button disabled={count === 0} onClick={onImport}>
-                    {fill(bar.import.value, { n: count.toLocaleString() })}
-                </Button>
+                <div className="flex flex-col items-end gap-1">
+                    <Button disabled={count === 0 || unresolved > 0} onClick={onImport}>
+                        {fill(bar.import.value, { n: count.toLocaleString() })}
+                    </Button>
+                    {unresolved > 0 ? (
+                        <span className="text-app-warn text-app-caption">
+                            {fill((unresolved === 1 ? overview.unresolvedOne : overview.unresolvedOther).value, {
+                                n: unresolved,
+                            })}
+                        </span>
+                    ) : null}
+                </div>
             </MmBar>
             <Columns
                 rail={
@@ -108,6 +119,9 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
                             <ValueRow label={overview.deletedEntries} value={analysis.removedEntryCount} />
                             <ValueRow label={overview.deletedAccounts} value={analysis.removedAccountCount} />
                             <ValueRow label={overview.reminders} value={analysis.reminderCount} />
+                            {analysis.unreadRowCount > 0 ? (
+                                <ValueRow label={overview.unreadRows} value={analysis.unreadRowCount} />
+                            ) : null}
                         </Card>
                         <Card title={overview.undo}>
                             <p className="text-muted-foreground text-app-body px-4 py-3 leading-5">
@@ -171,6 +185,7 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
                         leading={<Tile icon={CreditCardIcon} />}
                         onClick={() => onOpen("accounts")}
                         title={overview.accounts}
+                        tone={unresolved > 0 ? WARN : ""}
                     />
                     <NavRow
                         detail={fill(overview.categoriesDetail.value, {
@@ -191,7 +206,10 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
                     ) : null}
                     {analysis.currencies.length > 1 ? (
                         <NavRow
-                            detail={fill(overview.currenciesDetail.value, { list: analysis.currencies.join(", ") })}
+                            detail={fill(overview.currenciesDetail.value, {
+                                app,
+                                list: analysis.currencies.join(", "),
+                            })}
                             leading={<Tile icon={MoneyExchange01Icon} />}
                             title={overview.currencies}
                         />

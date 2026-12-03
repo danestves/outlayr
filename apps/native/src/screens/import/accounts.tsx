@@ -66,17 +66,24 @@ export function MoneyManagerAccounts() {
                 }
                 return (
                     <SettingsSection key={group} title={`${t(titleKey, { app: appName })} · ${rows.length}`}>
-                        {rows.map((account) => (
-                            <ImportRow
-                                detail={accountDetail(account, t)}
-                                key={account.uid}
-                                leading={<CategoryIconTile color={account.color} icon={account.icon} size={32} />}
-                                onPress={() => edit(account.uid)}
-                                target={accountTarget(draft, account.uid, t)}
-                                testID={`mm-account-${account.uid}`}
-                                title={account.title}
-                            />
-                        ))}
+                        {rows.map((account) => {
+                            const unresolved = draft.unresolvedAccounts.includes(account.uid);
+                            return (
+                                <ImportRow
+                                    detail={accountDetail(account, t, unresolved)}
+                                    key={account.uid}
+                                    leading={<CategoryIconTile color={account.color} icon={account.icon} size={32} />}
+                                    onPress={() => edit(account.uid)}
+                                    target={
+                                        unresolved
+                                            ? { label: t("mmImport.target.chooseDestination"), loud: true }
+                                            : accountTarget(draft, account.uid, t)
+                                    }
+                                    testID={`mm-account-${account.uid}`}
+                                    title={account.title}
+                                />
+                            );
+                        })}
                     </SettingsSection>
                 );
             })}
@@ -96,30 +103,44 @@ export function MoneyManagerAccounts() {
                 <View className="pt-3" />
             )}
             <ChoiceSheet
-                detail={edited ? accountDetail(edited, t) : undefined}
+                detail={edited ? accountDetail(edited, t, draft.unresolvedAccounts.includes(edited.uid)) : undefined}
                 leading={edited ? <CategoryIconTile color={edited.color} icon={edited.icon} size={32} /> : undefined}
                 onDismiss={() => setEditing(null)}
                 ref={sheet}
                 title={edited?.title ?? ""}
             >
-                {edited ? (
-                    <AccountChoices
-                        account={edited}
-                        draft={draft}
-                        onPicked={(target) => {
-                            setAccountTarget(edited.uid, target, draft);
-                            sheet.current?.dismiss();
-                        }}
-                    />
-                ) : null}
+                {edited !== null &&
+                    (draft.source.app === "tuCaja" ? (
+                        <TuCajaDestinations
+                            account={edited}
+                            draft={draft}
+                            onPick={(currency, target) => {
+                                moneyManagerSession.chooseAccountDestination(edited.uid, currency, target);
+                                sheet.current?.dismiss();
+                            }}
+                        />
+                    ) : (
+                        <AccountChoices
+                            account={edited}
+                            draft={draft}
+                            onPicked={(target) => {
+                                setAccountTarget(edited.uid, target, draft);
+                                sheet.current?.dismiss();
+                            }}
+                        />
+                    ))}
             </ChoiceSheet>
         </SettingsScreen>
     );
 }
 
-function accountDetail(account: MmAccountView, t: ReturnType<typeof useTranslation>): string {
+function accountDetail(account: MmAccountView, t: ReturnType<typeof useTranslation>, unresolved: boolean): string {
     const entries = tc(t, "mmImport.count.entries", account.entryCount);
-    return account.balance === null ? entries : `${money(account.balance, account.currency)} · ${entries}`;
+    // An unresolved account still holds a placeholder currency, so its balance would lie.
+    if (unresolved || account.balance === null) {
+        return entries;
+    }
+    return `${money(account.balance, account.currency)} · ${entries}`;
 }
 
 function AccountChoices({
@@ -186,6 +207,81 @@ function AccountChoices({
                             selected={current?.kind === "existing" && current.accountId === other.id}
                         />
                     ))}
+                </SettingsSection>
+            ) : null}
+        </View>
+    );
+}
+
+const TU_CAJA_CURRENCIES = ["VES", "USD", "EUR", "COP"] as const;
+
+const CURRENCY_LABEL = {
+    COP: "mmImport.accountSheet.currency.COP",
+    EUR: "mmImport.accountSheet.currency.EUR",
+    USD: "mmImport.accountSheet.currency.USD",
+    VES: "mmImport.accountSheet.currency.VES",
+} as const satisfies Record<(typeof TU_CAJA_CURRENCIES)[number], TranslationKey>;
+
+/** The destination carries the currency: settling one of these is what resolves the account. */
+function TuCajaDestinations({
+    account,
+    draft,
+    onPick,
+}: {
+    account: MmAccountView;
+    draft: MoneyManagerDraft;
+    onPick: (currency: string | null, target: AccountTarget) => void;
+}) {
+    const t = useTranslation();
+    const current = draft.choices.accounts[account.uid];
+    const resolved = !draft.unresolvedAccounts.includes(account.uid);
+
+    return (
+        <View>
+            {draft.ledger.accounts.length > 0 ? (
+                <SettingsSection title={t("mmImport.accountSheet.join")}>
+                    {draft.ledger.accounts.map((other) => (
+                        <ChoiceRow
+                            detail={other.currency}
+                            key={other.id}
+                            label={other.name}
+                            onPress={() => onPick(other.currency, { accountId: other.id, kind: "existing" })}
+                            selected={resolved && current?.kind === "existing" && current.accountId === other.id}
+                        />
+                    ))}
+                </SettingsSection>
+            ) : null}
+            <SettingsSection title={t("mmImport.accountSheet.newIn")}>
+                {TU_CAJA_CURRENCIES.map((currency) => (
+                    <ChoiceRow
+                        detail={currency}
+                        key={currency}
+                        label={t(CURRENCY_LABEL[currency])}
+                        onPress={() => onPick(currency, { accountKind: "asset", kind: "new" })}
+                        selected={
+                            resolved &&
+                            current?.kind === "new" &&
+                            current.accountKind === "asset" &&
+                            account.currency === currency
+                        }
+                    />
+                ))}
+            </SettingsSection>
+            {/* Left out, an account's entries still come in, so they need its currency first. */}
+            {resolved ? (
+                <SettingsSection title={t("mmImport.accountSheet.other")}>
+                    <ChoiceRow
+                        detail={t("mmImport.accountSheet.asCardDetail")}
+                        label={t("mmImport.accountSheet.asCard")}
+                        onPress={() => onPick(null, { accountKind: "liability", kind: "new" })}
+                        selected={current?.kind === "new" && current.accountKind === "liability"}
+                    />
+                    <ChoiceRow
+                        detail={tc(t, "mmImport.accountSheet.leaveOutDetail", account.entryCount)}
+                        label={t("mmImport.accountSheet.leaveOut")}
+                        onPress={() => onPick(null, { kind: "skip" })}
+                        selected={current?.kind === "skip"}
+                    />
                 </SettingsSection>
             ) : null}
         </View>

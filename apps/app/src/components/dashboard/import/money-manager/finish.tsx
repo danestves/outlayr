@@ -18,8 +18,8 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import type { MoneyManagerImported } from "@/lib/money-manager/writes";
 
 import { Banner, Card, Columns, ImportPage } from "../parts";
-import { fill, planOf, planSize } from "./model";
-import type { Draft } from "./model";
+import { fill, IMPORT_APP_NAMES, planOf, planSize } from "./model";
+import type { Draft, WebImportApp } from "./model";
 import { Figures, MmBar } from "./parts";
 
 const CENT = 0.005;
@@ -97,6 +97,7 @@ export function Failed({ onBack, onRetry }: { onBack: () => void; onRetry: () =>
 }
 
 interface DoneProps {
+    app: WebImportApp;
     at: number;
     entryCount: number;
     imported: MoneyManagerImported;
@@ -104,9 +105,10 @@ interface DoneProps {
     undone: boolean;
 }
 
-export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
+export function Done({ app, at, entryCount, imported, onUndo, undone }: DoneProps) {
     const { money } = useDisplayFormat();
     const { bar, done } = useIntlayer("dashboard-import-mm");
+    const appName = IMPORT_APP_NAMES[app];
     const date = useDateFormat();
     const { ledger, overview } = useDashboard();
     const [asking, setAsking] = useState(false);
@@ -154,7 +156,7 @@ export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
             />
             <Columns
                 rail={
-                    <Card title={done.undoTitle}>
+                    <Card title={fill(done.undoTitle.value, { app: appName })}>
                         <p className="text-muted-foreground text-app-label px-4 py-3 leading-5">
                             {fill(done.undoBody.value, { day, n: entryCount.toLocaleString() })}
                         </p>
@@ -179,7 +181,7 @@ export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
                             matching === checks.length ? (
                                 <span className="text-app-income text-app-caption flex items-center gap-1.5">
                                     <span aria-hidden className="bg-app-income size-1.5 rounded-full" />
-                                    {done.matchesMm}
+                                    {fill(done.matchesMm.value, { app: appName })}
                                 </span>
                             ) : undefined
                         }
@@ -189,7 +191,10 @@ export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
                                 : fill(done.balancesSome.value, { n: matching, total: checks.length })
                         }
                     >
-                        <DataTable head={[done.account, done.shows, done.inOutlayr, ""]} numbers={2}>
+                        <DataTable
+                            head={[done.account, fill(done.shows.value, { app: appName }), done.inOutlayr, ""]}
+                            numbers={2}
+                        >
                             {checks.map(({ expected, row }) => {
                                 const ok = Math.abs(row.balance - expected) < CENT;
                                 return (
@@ -216,7 +221,9 @@ export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
                     </Card>
                 ) : (
                     <Card>
-                        <p className="text-muted-foreground text-app-label px-4 py-3">{done.noCheck}</p>
+                        <p className="text-muted-foreground text-app-label px-4 py-3">
+                            {fill(done.noCheck.value, { app: appName })}
+                        </p>
                     </Card>
                 )}
             </Columns>
@@ -227,7 +234,7 @@ export function Done({ at, entryCount, imported, onUndo, undone }: DoneProps) {
                 onAction={confirm}
                 onOpenChange={setAsking}
                 open={asking}
-                title={done.undoConfirm}
+                title={fill(done.undoConfirm.value, { app: appName })}
                 tone="destructive"
             />
         </ImportPage>

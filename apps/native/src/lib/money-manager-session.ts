@@ -1,5 +1,8 @@
+import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+import { withAccountCurrency, withAccountTarget } from "@outlayr/money/money-manager/tu-caja";
 import type {
+    AccountTarget,
     MmAnalysis,
     MmBalanceCheck,
     MmChoices,
@@ -20,6 +23,8 @@ export interface MoneyManagerDraft {
     ledger: OutlayrLedgerState;
     source: BackupSource;
     snapshot: MmSnapshot;
+    /** Uids whose currency the source did not say, so the import can't land them yet. */
+    unresolvedAccounts: readonly string[];
 }
 
 export interface MoneyManagerResult {
@@ -78,6 +83,33 @@ function createSession() {
             }
             commit({ ...state, failed: false, progress: { done: 0, total } });
             return true;
+        },
+        /** `currency` null keeps the account's currency: card and leave out are offered only once it is settled. */
+        chooseAccountDestination: (uid: string, currency: string | null, target: AccountTarget) => {
+            if (state.draft === null) {
+                return;
+            }
+            const current = state.draft.snapshot.accounts.find((account) => account.uid === uid)?.currency;
+            // A balance typed in the old currency would carry over as the same number in the new one.
+            const draft =
+                currency === null || currency === current ? state.draft : withStatedBalance(state.draft, uid, null);
+            const snapshot = currency === null ? draft.snapshot : withAccountCurrency(draft.snapshot, uid, currency);
+            commit({
+                ...state,
+                draft: {
+                    ...draft,
+                    analysis: analyzeSnapshot(snapshot, draft.ledger),
+                    choices: {
+                        ...draft.choices,
+                        accounts: withAccountTarget(draft.choices.accounts, uid, target, currency, draft.analysis),
+                    },
+                    snapshot,
+                    unresolvedAccounts:
+                        currency === null
+                            ? draft.unresolvedAccounts
+                            : draft.unresolvedAccounts.filter((other) => other !== uid),
+                },
+            });
         },
         fail: (failure: NonNullable<MoneyManagerSession["failure"]>) => commit({ ...state, failure }),
         finish: (result: MoneyManagerResult) => commit({ ...state, progress: null, result }),

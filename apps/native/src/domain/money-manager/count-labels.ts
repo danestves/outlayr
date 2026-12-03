@@ -13,6 +13,7 @@ export type CountedStem =
     | "mmImport.overview.import"
     | "mmImport.overview.pairs"
     | "mmImport.overview.startSkipMatches"
+    | "mmImport.overview.unresolved"
     | "mmImport.uncategorized.morePairs"
     | "mmImport.uncategorized.pairsTitle";
 

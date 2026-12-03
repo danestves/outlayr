@@ -114,6 +114,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
 
     const passed = locked ? importCapsPassed(plan, draft.ledger) : [];
     const [firstPassed] = passed;
+    const unresolved = draft.unresolvedAccounts.length;
 
     const goPro = () => {
         if (onboarding) {
@@ -203,6 +204,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                     }
                     leading={<CategoryIconTile color={ACCOUNTS} icon="Wallet01" size={32} />}
                     onPress={() => router.push(paths.accounts)}
+                    target={unresolved > 0 ? { label: t("mmImport.target.chooseDestination"), loud: true } : undefined}
                     testID="mm-overview-accounts"
                     title={t("accounts.title")}
                     value={String(plan.accounts.length)}
@@ -312,23 +314,51 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 </SettingsSection>
             ) : null}
 
-            <View className="gap-3 pt-10">
-                <SettingsAction
-                    busy={false}
-                    busyLabel=""
-                    disabled={total === 0}
-                    label={
-                        firstPassed
-                            ? t(onboarding ? "mmImport.pro.later" : "mmImport.pro.continue")
-                            : tc(t, "mmImport.overview.import", total)
-                    }
-                    onPress={firstPassed ? goPro : runImport}
-                />
-                {firstPassed ? null : (
-                    <Text className="text-muted text-footnote text-center">{t("mmImport.overview.undo")}</Text>
-                )}
-            </View>
+            <ImportAction
+                onPress={firstPassed ? goPro : runImport}
+                onboarding={onboarding}
+                paywall={firstPassed !== undefined}
+                total={total}
+                unresolved={unresolved}
+            />
         </SettingsScreen>
+    );
+}
+
+function ImportAction({
+    onboarding,
+    onPress,
+    paywall,
+    total,
+    unresolved,
+}: {
+    onboarding: boolean;
+    onPress: () => void;
+    /** A Pro cap passed, so the action leads to the paywall instead of importing. */
+    paywall: boolean;
+    total: number;
+    unresolved: number;
+}) {
+    const t = useTranslation();
+    const note = unresolved > 0 ? tc(t, "mmImport.overview.unresolved", unresolved) : null;
+    return (
+        <View className="gap-3 pt-10">
+            <SettingsAction
+                busy={false}
+                busyLabel=""
+                disabled={total === 0 || unresolved > 0}
+                label={
+                    paywall
+                        ? t(onboarding ? "mmImport.pro.later" : "mmImport.pro.continue")
+                        : tc(t, "mmImport.overview.import", total)
+                }
+                onPress={onPress}
+            />
+            {note === null && !paywall ? (
+                <Text className="text-muted text-footnote text-center">{t("mmImport.overview.undo")}</Text>
+            ) : null}
+            {note === null ? null : <Text className="text-muted text-footnote text-center">{note}</Text>}
+        </View>
     );
 }
 

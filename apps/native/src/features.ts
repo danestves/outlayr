@@ -254,6 +254,16 @@ export const features = {
         says: ["import from Rial", "move my data from Rial", "bring in my Rial movements"],
         steps: [{ press: 'id="import-source-rial"' }, { see: "Export your movements first" }],
     },
+    "import-tu-caja": {
+        link: "/import",
+        proves: "Tu Caja is an import source and its intro explains how to export the xlsx.",
+        says: ["import from Tu Caja", "bring my Tu Caja data", "move from Tu Caja"],
+        steps: [
+            { press: 'id="import-source-tu-caja"' },
+            { see: "Export your transactions first" },
+            { see: "The file starts with transacciones and ends in .xlsx" },
+        ],
+    },
     categories: {
         link: "/settings/categories",
         proves: "The categories list opens and its New category action opens the create sheet.",

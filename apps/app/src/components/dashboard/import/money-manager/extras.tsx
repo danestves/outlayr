@@ -12,7 +12,7 @@ import { LookTile } from "@/components/ledger/tiles";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { Card, Columns, ImportPage } from "../parts";
-import { accountOf, fill, planOf, spentThisMonth, targetName } from "./model";
+import { accountOf, fill, IMPORT_APP_NAMES, planOf, spentThisMonth, targetName } from "./model";
 import type { Draft } from "./model";
 import { MmBar, RadioLine } from "./parts";
 
@@ -126,7 +126,7 @@ export function Budgets({ draft, onBack, onChoices }: Props) {
                         {fill(copy.total.value, { amount: whole(broughtTotal), n: brought.length })}
                     </span>
                 }
-                title={copy.fromLimits}
+                title={fill(copy.fromLimits.value, { app: IMPORT_APP_NAMES[draft.app] })}
             >
                 <DataTable
                     head={[
@@ -202,7 +202,16 @@ export function Balances({ draft, onBack, onChoices }: Props) {
                 footer={<span className="text-muted-foreground">{copy.note}</span>}
                 title={fill(copy.summaryOff.value, { n: gaps.length })}
             >
-                <DataTable head={[copy.account, copy.shows, copy.adds, copy.off, copy.match]} numbers={3}>
+                <DataTable
+                    head={[
+                        copy.account,
+                        fill(copy.shows.value, { app: IMPORT_APP_NAMES[draft.app] }),
+                        copy.adds,
+                        copy.off,
+                        copy.match,
+                    ]}
+                    numbers={3}
+                >
                     {gaps.map((gap) => {
                         const view = accountOf(draft, gap.accountUid);
                         return (
@@ -251,6 +260,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
     }
     const day = date.full(overlap.outlayrFirstDay);
     const { kind } = draft.choices.start;
+    const app = IMPORT_APP_NAMES[draft.app];
     const choose = (start: StartChoice) => onChoices({ ...draft.choices, start });
     return (
         <ImportPage>
@@ -265,7 +275,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                         <Card title={copy.both.value.replace("{day}", day)}>
                             <ul className="divide-border text-app-body divide-y">
                                 <li className="flex justify-between px-4 py-2.5">
-                                    <span>{copy.inMm}</span>
+                                    <span>{fill(copy.inMm.value, { app })}</span>
                                     <b className="dash-figure font-medium">
                                         {fill(copy.entries.value, { n: overlap.mmEntries.toLocaleString() })}
                                     </b>
@@ -294,7 +304,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                         hint={copy.cutoffHint}
                         onSelect={() => choose({ kind: "cutoff" })}
                     >
-                        {fill(copy.cutoff.value, { day })}
+                        {fill(copy.cutoff.value, { app, day })}
                     </RadioLine>
                     <RadioLine
                         checked={kind === "skipMatches"}
