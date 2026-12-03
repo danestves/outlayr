@@ -84,12 +84,15 @@ function createSession() {
             commit({ ...state, failed: false, progress: { done: 0, total } });
             return true;
         },
-        /** `currency` null keeps the guess and the account unresolved, so leaving it out can't pick a currency. */
+        /** `currency` null keeps the account's currency: card and leave out are offered only once it is settled. */
         chooseAccountDestination: (uid: string, currency: string | null, target: AccountTarget) => {
             if (state.draft === null) {
                 return;
             }
-            const { draft } = state;
+            const current = state.draft.snapshot.accounts.find((account) => account.uid === uid)?.currency;
+            // A balance typed in the old currency would carry over as the same number in the new one.
+            const draft =
+                currency === null || currency === current ? state.draft : withStatedBalance(state.draft, uid, null);
             const snapshot = currency === null ? draft.snapshot : withAccountCurrency(draft.snapshot, uid, currency);
             commit({
                 ...state,
@@ -152,11 +155,6 @@ function createSession() {
 }
 
 export const moneyManagerSession = createSession();
-
-/** Unresolved accounts the import would still write; a left-out one needs no currency. */
-export function accountsAwaitingDestination(draft: MoneyManagerDraft): readonly string[] {
-    return draft.unresolvedAccounts.filter((uid) => draft.choices.accounts[uid]?.kind !== "skip");
-}
 
 export function useMoneyManagerSession(): MoneyManagerSession {
     return useSyncExternalStore(moneyManagerSession.subscribe, moneyManagerSession.getSnapshot);

@@ -18,7 +18,7 @@ import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useProLocked } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { accountsAwaitingDestination, moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
 import { SILENT } from "@/state/atom-command";
 import { applyMoneyManagerImportCommand } from "@/state/money-manager-commands";
@@ -114,7 +114,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
 
     const passed = locked ? importCapsPassed(plan, draft.ledger) : [];
     const [firstPassed] = passed;
-    const unresolved = accountsAwaitingDestination(draft).length;
+    const unresolved = draft.unresolvedAccounts.length;
 
     const goPro = () => {
         if (onboarding) {

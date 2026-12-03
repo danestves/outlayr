@@ -9,7 +9,7 @@ import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { accountsAwaitingDestination, moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
 
 import { ChoiceSheet } from "./components/choice-sheet";
@@ -51,7 +51,6 @@ export function MoneyManagerAccounts() {
     const { analysis } = draft;
     const appName = IMPORT_APP_NAMES[draft.source.app];
     const edited = analysis.accounts.find((account) => account.uid === editing) ?? null;
-    const awaitingAccounts = accountsAwaitingDestination(draft);
 
     const edit = (uid: string) => {
         setEditing(uid);
@@ -69,7 +68,6 @@ export function MoneyManagerAccounts() {
                     <SettingsSection key={group} title={`${t(titleKey, { app: appName })} · ${rows.length}`}>
                         {rows.map((account) => {
                             const unresolved = draft.unresolvedAccounts.includes(account.uid);
-                            const awaiting = awaitingAccounts.includes(account.uid);
                             return (
                                 <ImportRow
                                     detail={accountDetail(account, t, unresolved)}
@@ -77,7 +75,7 @@ export function MoneyManagerAccounts() {
                                     leading={<CategoryIconTile color={account.color} icon={account.icon} size={32} />}
                                     onPress={() => edit(account.uid)}
                                     target={
-                                        awaiting
+                                        unresolved
                                             ? { label: t("mmImport.target.chooseDestination"), loud: true }
                                             : accountTarget(draft, account.uid, t)
                                     }
@@ -269,22 +267,23 @@ function TuCajaDestinations({
                     />
                 ))}
             </SettingsSection>
-            <SettingsSection title={t("mmImport.accountSheet.other")}>
-                {resolved ? (
+            {/* Left out, an account's entries still come in, so they need its currency first. */}
+            {resolved ? (
+                <SettingsSection title={t("mmImport.accountSheet.other")}>
                     <ChoiceRow
                         detail={t("mmImport.accountSheet.asCardDetail")}
                         label={t("mmImport.accountSheet.asCard")}
                         onPress={() => onPick(null, { accountKind: "liability", kind: "new" })}
                         selected={current?.kind === "new" && current.accountKind === "liability"}
                     />
-                ) : null}
-                <ChoiceRow
-                    detail={tc(t, "mmImport.accountSheet.leaveOutDetail", account.entryCount)}
-                    label={t("mmImport.accountSheet.leaveOut")}
-                    onPress={() => onPick(null, { kind: "skip" })}
-                    selected={current?.kind === "skip"}
-                />
-            </SettingsSection>
+                    <ChoiceRow
+                        detail={tc(t, "mmImport.accountSheet.leaveOutDetail", account.entryCount)}
+                        label={t("mmImport.accountSheet.leaveOut")}
+                        onPress={() => onPick(null, { kind: "skip" })}
+                        selected={current?.kind === "skip"}
+                    />
+                </SettingsSection>
+            ) : null}
         </View>
     );
 }

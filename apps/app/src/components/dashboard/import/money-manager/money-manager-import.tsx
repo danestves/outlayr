@@ -1,7 +1,7 @@
 import { countBucket } from "@outlayr/money/count-bucket";
 import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import { defaultChoices } from "@outlayr/money/money-manager/defaults";
-import type { MmArchiveError, MmChoices } from "@outlayr/money/money-manager/types";
+import type { AccountTarget, MmChoices } from "@outlayr/money/money-manager/types";
 import { capture } from "@outlayr/shared/analytics";
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { useMatch, useNavigate } from "@tanstack/react-router";
@@ -13,6 +13,7 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { keepImported } from "@/lib/money-manager/extras";
 import { outlayrLedgerState } from "@/lib/money-manager/ledger-state";
 import { readBackupFile } from "@/lib/money-manager/read-backup";
+import type { MoneyManagerReadError } from "@/lib/money-manager/read-backup";
 import { moneyManagerRows, undoMoneyManagerRows } from "@/lib/money-manager/writes";
 import type { MoneyManagerImported } from "@/lib/money-manager/writes";
 import { viewTransition } from "@/lib/motion";
@@ -24,14 +25,14 @@ import { Categories } from "./categories";
 import { Balances, Budgets, Start, Uncategorized } from "./extras";
 import { Done, Failed, Importing } from "./finish";
 import { Intro, Reading, WrongFile } from "./intro";
-import { budgetsFit, planOf } from "./model";
-import type { Draft, Screen } from "./model";
+import { budgetsFit, planOf, withAccountDestination } from "./model";
+import type { Draft, Screen, WebImportApp } from "./model";
 import { Overview } from "./overview";
 
 type Phase =
     | { kind: "intro" }
     | { kind: "reading"; name: string; size: number }
-    | { kind: "wrong"; error: MmArchiveError; name: string; size: number }
+    | { kind: "wrong"; error: MoneyManagerReadError; name: string; size: number }
     | { kind: "review"; draft: Draft; screen: Screen }
     | { kind: "importing"; draft: Draft }
     | { kind: "failed"; draft: Draft; retry: () => void }
@@ -39,7 +40,12 @@ type Phase =
 
 const nowMs = () => Date.now();
 
-export function MoneyManagerImport() {
+const IMPORT_SOURCE = {
+    moneyManager: "money_manager",
+    tuCaja: "tu_caja",
+} as const satisfies Record<WebImportApp, string>;
+
+export function MoneyManagerImport({ app }: { app: WebImportApp }) {
     const navigate = useNavigate();
     const dashboard = useDashboard();
     const committer = useLedgerCommitter();
@@ -52,17 +58,28 @@ export function MoneyManagerImport() {
 
     const read = async (file: File) => {
         setPhase({ kind: "reading", name: file.name, size: file.size });
-        const reading = await readBackupFile(file);
+        const ledger = outlayrLedgerState(dashboard.ledger, presetLabel);
+        const reading = await readBackupFile(file, app, ledger.currency);
         if (!reading.ok) {
             setPhase({ error: reading.error, kind: "wrong", name: file.name, size: file.size });
             return;
         }
-        const ledger = outlayrLedgerState(dashboard.ledger, presetLabel);
         const analysis = analyzeSnapshot(reading.snapshot, ledger);
         const base = defaultChoices(reading.snapshot, analysis, ledger);
         const choices: MmChoices = budgetsFit(reading.snapshot, ledger) ? base : { ...base, budgets: {} };
         setPhase({
-            draft: { analysis, choices, ledger, name: file.name, size: file.size, snapshot: reading.snapshot },
+            draft: {
+                analysis,
+                app,
+                choices,
+                ledger,
+                name: file.name,
+                size: file.size,
+                snapshot: reading.snapshot,
+                unresolvedAccounts: Object.entries(reading.currencyGuesses).flatMap(([uid, guess]) =>
+                    guess === null ? [uid] : []
+                ),
+            },
             kind: "review",
             screen: analysis.overlap === null ? "overview" : "start",
         });
@@ -100,8 +117,11 @@ export function MoneyManagerImport() {
             setPhase({ draft, kind: "failed", retry });
             return;
         }
-        const { defaultCurrency } = draft.snapshot;
-        const counted = plan.entries.filter((entry) => entry.currency === defaultCurrency);
+        // Tu Caja's default is the ledger's, a placeholder, so a one-currency import totals in its own.
+        const currencies = new Set(plan.entries.map((entry) => entry.currency));
+        const [only] = currencies;
+        const currency = currencies.size === 1 && only !== undefined ? only : draft.snapshot.defaultCurrency;
+        const counted = plan.entries.filter((entry) => entry.currency === currency);
         const sum = (income: boolean) =>
             counted.filter((entry) => entry.income === income).reduce((total, entry) => total + entry.amount, 0);
         const id = crypto.randomUUID();
@@ -113,7 +133,7 @@ export function MoneyManagerImport() {
                 at,
                 createdAccountIds: [...imported.accountIds],
                 createdCategoryIds: [...imported.categoryIds],
-                currency: defaultCurrency,
+                currency,
                 duplicates: draft.choices.start.kind === "skipMatches" ? (draft.analysis.overlap?.matches ?? 0) : 0,
                 entryIds: [...imported.entryIds],
                 id,
@@ -122,13 +142,13 @@ export function MoneyManagerImport() {
                 name: draft.name,
                 out: sum(false),
                 outCount: counted.filter((entry) => !entry.income).length,
-                source: "moneyManager",
+                source: draft.app,
                 statement: null,
                 undoneAt: null,
             });
         }
         const entryCount = imported.entryIds.length + imported.transferIds.length;
-        capture("import_finished", { rows: countBucket(entryCount), source: "money_manager" });
+        capture("import_finished", { rows: countBucket(entryCount), source: IMPORT_SOURCE[draft.app] });
         setPhase({
             at,
             entryCount,
@@ -151,19 +171,30 @@ export function MoneyManagerImport() {
     };
 
     const edit = (draft: Draft, screen: Screen) => ({
+        onAccountDestination: (uid: string, currency: string | null, target: AccountTarget) =>
+            setPhase({ draft: withAccountDestination(draft, uid, currency, target), kind: "review", screen }),
         onBack: () => setPhase({ draft, kind: "review", screen: "overview" }),
         onChoices: (choices: MmChoices) => setPhase({ draft: { ...draft, choices }, kind: "review", screen }),
     });
 
     switch (phase.kind) {
         case "intro": {
-            return <Intro onCancel={leave} onFile={read} />;
+            return <Intro app={app} onCancel={leave} onFile={read} />;
         }
         case "reading": {
-            return <Reading name={phase.name} onCancel={leave} size={phase.size} />;
+            return <Reading app={app} name={phase.name} onCancel={leave} size={phase.size} />;
         }
         case "wrong": {
-            return <WrongFile error={phase.error} name={phase.name} onCancel={leave} onFile={read} size={phase.size} />;
+            return (
+                <WrongFile
+                    app={app}
+                    error={phase.error}
+                    name={phase.name}
+                    onCancel={leave}
+                    onFile={read}
+                    size={phase.size}
+                />
+            );
         }
         case "importing": {
             return <Importing draft={phase.draft} />;
@@ -179,6 +210,7 @@ export function MoneyManagerImport() {
         case "done": {
             return (
                 <Done
+                    app={app}
                     at={phase.at}
                     entryCount={phase.entryCount}
                     imported={phase.imported}

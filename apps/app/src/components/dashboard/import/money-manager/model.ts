@@ -1,6 +1,10 @@
 import { capitalizeCategoryName } from "@outlayr/money/category-rules";
+import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
 import { buildImportPlan } from "@outlayr/money/money-manager/plan";
+import { withAccountCurrency } from "@outlayr/money/money-manager/tu-caja";
 import type {
+    AccountTarget,
     CategoryTarget,
     MmAnalysis,
     MmAccountView,
@@ -10,13 +14,43 @@ import type {
     OutlayrLedgerState,
 } from "@outlayr/money/money-manager/types";
 
+/** Rial is not offered on web, so only these two reach the wizard. */
+export type WebImportApp = Extract<ImportApp, "moneyManager" | "tuCaja">;
+
+// Brand names, so every language reads them the way the apps spell them.
+export const IMPORT_APP_NAMES = {
+    moneyManager: "Money Manager",
+    tuCaja: "Tu Caja",
+} as const satisfies Record<WebImportApp, string>;
+
 export interface Draft {
     analysis: MmAnalysis;
+    app: WebImportApp;
     choices: MmChoices;
     ledger: OutlayrLedgerState;
     name: string;
     size: number;
     snapshot: MmSnapshot;
+    /** Uids whose currency the source did not say, so the import can't land them yet. */
+    unresolvedAccounts: readonly string[];
+}
+
+/** Settling a destination is what resolves a Tu Caja account: its currency comes with it. */
+export function withAccountDestination(
+    draft: Draft,
+    uid: string,
+    currency: string | null,
+    target: AccountTarget
+): Draft {
+    const snapshot = currency === null ? draft.snapshot : withAccountCurrency(draft.snapshot, uid, currency);
+    return {
+        ...draft,
+        analysis: analyzeSnapshot(snapshot, draft.ledger),
+        choices: { ...draft.choices, accounts: { ...draft.choices.accounts, [uid]: target } },
+        snapshot,
+        unresolvedAccounts:
+            currency === null ? draft.unresolvedAccounts : draft.unresolvedAccounts.filter((other) => other !== uid),
+    };
 }
 
 export type Screen = "accounts" | "balances" | "budgets" | "categories" | "overview" | "start" | "uncategorized";

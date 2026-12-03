@@ -28,6 +28,12 @@ export function ImportPending() {
                                 source="moneyManager"
                                 title={sources.moneyManager}
                             />
+                            <SourceRow
+                                hint={sources.tuCajaHint}
+                                onClick={noop}
+                                source="tuCaja"
+                                title={sources.tuCaja}
+                            />
                             <SourceRow hint={sources.csvHint} onClick={noop} source="csv" title={sources.csv} />
                         </div>
                         <DropAnywhere onFile={noop} over={false} />

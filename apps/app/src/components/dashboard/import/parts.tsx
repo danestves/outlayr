@@ -4,6 +4,7 @@ import Download04Icon from "@hugeicons/core-free-icons/Download04Icon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import Note01Icon from "@hugeicons/core-free-icons/Note01Icon";
 import Notion01Icon from "@hugeicons/core-free-icons/Notion01Icon";
+import PackageIcon from "@hugeicons/core-free-icons/PackageIcon";
 import Pdf01Icon from "@hugeicons/core-free-icons/Pdf01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import Upload04Icon from "@hugeicons/core-free-icons/Upload04Icon";
@@ -124,6 +125,7 @@ export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
     moneyManager: Wallet01Icon,
     notion: Notion01Icon,
     pdf: Pdf01Icon,
+    tuCaja: PackageIcon,
 };
 
 export function SourceTile({ size = "md", source }: { size?: "md" | "sm"; source: ImportSource }) {

@@ -129,6 +129,12 @@ function Sources({ onNotion }: { onNotion: () => void }) {
                     source="moneyManager"
                     title={sources.moneyManager}
                 />
+                <SourceRow
+                    hint={sources.tuCajaHint}
+                    onClick={() => navigate({ to: "/import/tu-caja", viewTransition: viewTransition("push-left") })}
+                    source="tuCaja"
+                    title={sources.tuCaja}
+                />
                 {notionAllowed ? (
                     <SourceRow hint={notionHint} onClick={onNotion} source="notion" title={sources.notion} />
                 ) : null}

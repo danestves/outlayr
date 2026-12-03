@@ -81,6 +81,7 @@ export function NavRow({
 
 export interface PickOption {
     current?: boolean;
+    detail?: ReactNode;
     key: string;
     label: ReactNode;
     onPick: () => void;
@@ -112,6 +113,11 @@ export function Pick({ groups, label }: { groups: readonly PickGroup[]; label: R
                         {group.options.map((option) => (
                             <Menu.Item key={option.key} onClick={option.onPick}>
                                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                                {option.detail ? (
+                                    <span className="text-muted-foreground text-app-caption flex-none">
+                                        {option.detail}
+                                    </span>
+                                ) : null}
                                 {option.current ? <Glyph icon={Tick02Icon} size={14} /> : null}
                             </Menu.Item>
                         ))}

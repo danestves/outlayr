@@ -10,7 +10,7 @@ import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen
 import { LookTile } from "@/components/ledger/tiles";
 
 import { Card, ImportPage } from "../parts";
-import { parentName, targetName } from "./model";
+import { fill, IMPORT_APP_NAMES, parentName, targetName } from "./model";
 import type { Draft } from "./model";
 import { MmBar, Pick } from "./parts";
 import type { PickGroup } from "./parts";
@@ -138,7 +138,15 @@ export function Categories({ draft, onBack, onChoices }: Props) {
                 <Button onClick={onBack}>{bar.done}</Button>
             </MmBar>
             <Card head={tabs}>
-                <DataTable head={[copy.inMm, copy.entries, copy.goesTo, copy.how]} numbers={0}>
+                <DataTable
+                    head={[
+                        fill(copy.inMm.value, { app: IMPORT_APP_NAMES[draft.app] }),
+                        copy.entries,
+                        copy.goesTo,
+                        copy.how,
+                    ]}
+                    numbers={0}
+                >
                     {rows.map((view) => (
                         <Table.Row key={view.uid}>
                             <Cell>
