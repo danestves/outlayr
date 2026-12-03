@@ -16,6 +16,7 @@ import { useOnUnmount } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
 import { proTermAtom, UNKNOWN_PRO_TERM } from "@/lib/pro-status";
+import type { PurchaseOutcome } from "@/lib/revenuecat-service";
 import { SILENT } from "@/state/atom-command";
 import { buyPlanCommand, confirmEntitlementCommand, restorePlanCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -25,12 +26,20 @@ import { buyableTiers, entryModeOf, paywallModeOf, saleStateOf, tiersOf } from "
 
 function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Type) {
     return {
+        offering_id: plan?.offer.presentedOfferingContext?.offeringIdentifier ?? null,
         period: plan?.period ?? null,
         product_id: plan?.offer.product.identifier ?? null,
         tier: plan?.tier ?? null,
+        trial_days: plan?.trial?.days ?? null,
         trigger,
     };
 }
+
+// All plans come from one offering, so any loaded plan names it.
+const offeringIdOf = (plans: Plans | null) => {
+    const first = plans?.pro[0] ?? plans?.pro_banking[0];
+    return first?.offer.presentedOfferingContext?.offeringIdentifier ?? null;
+};
 
 // By tier and period, not list position: a guest made at checkout reloads the plans,
 // and a cancelled sheet keeps the pick.
@@ -111,6 +120,14 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const sale = useRef(purchaseProperties(null, trigger));
     const heldAtRestore = useRef(false);
 
+    const trackPurchaseFinished = (outcome: typeof PurchaseOutcome.Type | "failed") => {
+        posthog?.capture("purchase_finished", {
+            ...sale.current,
+            outcome,
+            trial: sale.current.trial_days !== null && outcome === "pro",
+        });
+    };
+
     const retry = () => {
         setAttempt((count) => count + 1);
     };
@@ -150,12 +167,12 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         buyPlanCommand,
         {
             onFailure: () => {
-                posthog?.capture("purchase_finished", { ...sale.current, outcome: "failed" });
+                trackPurchaseFinished("failed");
                 setFailure("pro.failedBody");
             },
             onSettled: () => setBusy(null),
             onSuccess: ({ mirrored, outcome }) => {
-                posthog?.capture("purchase_finished", { ...sale.current, outcome });
+                trackPurchaseFinished(outcome);
                 const next = purchaseNext(outcome, mirrored);
                 if (next.failure !== null) {
                     setFailure(next.failure);
@@ -203,7 +220,13 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         sale.current = purchaseProperties(plan, trigger);
         posthog?.capture("purchase_started", sale.current);
         const replaces = mode === "upgrade" ? subscriptionOf(term.productId) : null;
-        buyPlan({ accountId, billingId, offer: plan.offer, replaces });
+        buyPlan({
+            accountId,
+            billingId,
+            offer: plan.offer,
+            option: mode === "buy" ? (plan.trial?.option ?? null) : null,
+            replaces,
+        });
     };
 
     const restore = () => {
@@ -219,7 +242,12 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
 
     useOnUnmount(() => {
         if (saleState !== "pro") {
-            posthog?.capture("paywall_dismissed", { mode, sale_state: saleState, trigger });
+            posthog?.capture("paywall_dismissed", {
+                mode,
+                offering_id: offeringIdOf(plans),
+                sale_state: saleState,
+                trigger,
+            });
         }
     });
 

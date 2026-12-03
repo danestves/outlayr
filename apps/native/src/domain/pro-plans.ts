@@ -1,8 +1,19 @@
 import { decimalsFor } from "@outlayr/money/currency";
-import { OFFERS, planOfProduct } from "@outlayr/money/pro-catalog";
+import { planOfProduct, SOLD_STORE_PRODUCTS } from "@outlayr/money/pro-catalog";
 import type { Period, SoldPeriod, SoldTier } from "@outlayr/money/pro-catalog";
 import { roundMoney } from "@outlayr/money/round";
-import type { PurchasesPackage } from "react-native-purchases";
+import type { PurchasesPackage, SubscriptionOption } from "react-native-purchases";
+
+export interface PlanTrial {
+    readonly days: number;
+    readonly option: SubscriptionOption | null;
+}
+
+export interface TrialContext {
+    readonly annualTrialDays: number | null;
+    readonly iosEligible: ReadonlySet<string>;
+    readonly playOfferTag: string | null;
+}
 
 export interface Plan {
     offer: PurchasesPackage;
@@ -11,6 +22,7 @@ export interface Plan {
     priceString: string;
     savingsPercent: number | null;
     tier: SoldTier;
+    trial: PlanTrial | null;
 }
 
 export type Plans = Readonly<Record<SoldTier, readonly Plan[]>>;
@@ -32,12 +44,35 @@ function savingsAgainstMonthly(annual: PurchasesPackage, monthly: PurchasesPacka
 }
 
 // Retired products still map to a plan for their owners, but only catalog offers are sold.
-const FOR_SALE: ReadonlySet<string> = new Set(
-    Object.values(OFFERS).flatMap(({ playProduct, storeProduct }) => [playProduct, storeProduct])
-);
+const FOR_SALE: ReadonlySet<string> = new Set(SOLD_STORE_PRODUCTS);
+
+// Play decides eligibility by only listing the trial offer for a buyer who never subscribed here.
+function trialOf(
+    offer: PurchasesPackage,
+    period: SoldPeriod,
+    { annualTrialDays, iosEligible, playOfferTag }: TrialContext
+): PlanTrial | null {
+    if (period !== "annual" || annualTrialDays === null) {
+        return null;
+    }
+    const option =
+        playOfferTag === null
+            ? undefined
+            : offer.product.subscriptionOptions?.find(
+                  (candidate) => candidate.tags.includes(playOfferTag) && candidate.freePhase !== null
+              );
+    if (option !== undefined) {
+        return { days: annualTrialDays, option };
+    }
+    // StoreKit applies the free intro offer itself, but only to a product RevenueCat says this buyer qualifies for.
+    const { introPrice } = offer.product;
+    return introPrice?.price === 0 && iosEligible.has(offer.product.identifier)
+        ? { days: annualTrialDays, option: null }
+        : null;
+}
 
 // Keyed by store product, not package type: one offering carries a yearly Pro and a yearly Pro + Banking.
-export function readPlans(packages: readonly PurchasesPackage[]): Plans {
+export function readPlans(packages: readonly PurchasesPackage[], trialContext: TrialContext): Plans {
     const found = new Map<`${SoldTier}:${Period}`, PurchasesPackage>();
     for (const offer of packages) {
         const held = FOR_SALE.has(offer.product.identifier) ? planOfProduct(offer.product.identifier) : null;
@@ -62,6 +97,7 @@ export function readPlans(packages: readonly PurchasesPackage[]): Plans {
                     priceString: offer.product.priceString,
                     savingsPercent: period === "annual" ? savingsAgainstMonthly(offer, monthly) : null,
                     tier,
+                    trial: trialOf(offer, period, trialContext),
                 },
             ];
         });

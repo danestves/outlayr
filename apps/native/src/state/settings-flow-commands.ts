@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 import { checkForUpdateAsync, fetchUpdateAsync, reloadAsync } from "expo-updates";
-import type { PurchasesPackage } from "react-native-purchases";
+import type { PurchasesPackage, SubscriptionOption } from "react-native-purchases";
 
 import { Meta } from "@/data/app-meta-core";
 import { clearReminderChosen, finishOnboarding, markReminderChosen } from "@/data/onboarding-core";
@@ -231,10 +231,14 @@ export const buyPlanCommand = revenueCatFlow(
     "buy",
     Effect.fn("Paywall.buy")(function* buy(
         revenueCat: RevenueCat["Service"],
-        input: Billed & { readonly offer: PurchasesPackage; readonly replaces: string | null }
+        input: Billed & {
+            readonly offer: PurchasesPackage;
+            readonly option: SubscriptionOption | null;
+            readonly replaces: string | null;
+        }
     ) {
         const accountId = yield* billedAccount(input);
-        const outcome = yield* revenueCat.purchase(accountId, input.offer, input.replaces);
+        const outcome = yield* revenueCat.purchase(accountId, input.offer, input.replaces, input.option);
         const mirrored = outcome !== "pro" || (yield* revenueCat.mirror(accountId));
         return { mirrored, outcome };
     })

@@ -51,6 +51,16 @@ describe("heldProducts", () => {
         expect(plans(held)).toStrictEqual([{ period: "annual", tier: "pro_banking" }]);
     });
 
+    it("reads a trial experiment's duplicate iOS product as its normal yearly plan", () => {
+        const banking = "com.tryoutlayr.app.pro.annual.trial7d";
+        const pro = "com.tryoutlayr.app.pro.v2.annual.trial3d";
+
+        expect(plans(heldProducts(purchases({ banking: term(banking), pro: term(banking) })))).toStrictEqual([
+            { period: "annual", tier: "pro_banking" },
+        ]);
+        expect(plans(heldProducts(purchases({ pro: term(pro) })))).toStrictEqual([{ period: "annual", tier: "pro" }]);
+    });
+
     it("shows a second subscription the entitlements do not name, so no charge hides", () => {
         const yearly = OFFERS.pro_banking_annual.storeProduct;
         const web = "outlayr_v2_pro_banking_monthly";

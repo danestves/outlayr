@@ -1,4 +1,5 @@
 import type { Period, SoldPeriod } from "@outlayr/money/pro-catalog";
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { BusyText } from "@/components/busy-text";
@@ -11,6 +12,7 @@ import { useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 
 import { PAYWALL } from "./paywall-palette";
+import { splitAroundPrice } from "./trial-copy";
 
 export interface PlanChoicesProps {
     disabled: boolean;
@@ -59,9 +61,62 @@ function PlanRow({
     const name = t(PERIOD_NAME[plan.period]);
     const note = noteOf(plan, t);
     const unit = t(PERIOD_UNIT[plan.period]);
+    const { trial } = plan;
+    const savings = plan.savingsPercent === null ? null : t("pro.plan.save", { percent: plan.savingsPercent });
+    const trialLine = trial === null ? null : t("pro.plan.trialThen", { days: trial.days, price: plan.priceString });
+    const label = trialLine === null ? [name, note, plan.priceString, unit] : [name, trialLine, savings];
+    const split = trialLine === null ? null : splitAroundPrice(trialLine, plan.priceString);
+    let detail: ReactNode = null;
+    if (trialLine === null) {
+        detail =
+            note === null ? null : (
+                <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: PAYWALL.good }}>
+                    {note}
+                </Text>
+            );
+    } else {
+        detail = (
+            <Text className="font-sans-bold text-[14px] leading-[19px]" style={{ color: PAYWALL.ink }}>
+                {split === null ? (
+                    trialLine
+                ) : (
+                    <>
+                        {split.before}
+                        <Text className="font-extrabold">{split.price}</Text>
+                        {split.after}
+                    </>
+                )}
+            </Text>
+        );
+    }
+    let aside: ReactNode = (
+        <View style={{ alignItems: "baseline", flexDirection: "row", gap: 6 }}>
+            <Text
+                adjustsFontSizeToFit
+                // One size for every row, so selecting a plan never reflows its neighbours.
+                className="font-sans-bold text-[19px] leading-[24px] tracking-tight"
+                minimumFontScale={0.6}
+                numberOfLines={1}
+                style={{ color: PAYWALL.ink, fontVariant: ["tabular-nums"] }}
+            >
+                {plan.priceString}
+            </Text>
+            <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: PAYWALL.faint }}>
+                {unit}
+            </Text>
+        </View>
+    );
+    if (trialLine !== null) {
+        aside =
+            savings === null ? null : (
+                <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: PAYWALL.good }}>
+                    {savings}
+                </Text>
+            );
+    }
     return (
         <Pressable
-            accessibilityLabel={[name, note, plan.priceString, unit].filter(Boolean).join(", ")}
+            accessibilityLabel={label.filter(Boolean).join(", ")}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected, disabled }}
             disabled={disabled}
@@ -96,27 +151,9 @@ function PlanRow({
                 <Text className="text-body font-sans-bold" style={{ color: PAYWALL.ink }}>
                     {name}
                 </Text>
-                {note === null ? null : (
-                    <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: PAYWALL.good }}>
-                        {note}
-                    </Text>
-                )}
+                {detail}
             </View>
-            <View style={{ alignItems: "baseline", flexDirection: "row", gap: 6 }}>
-                <Text
-                    adjustsFontSizeToFit
-                    // One size for every row, so selecting a plan never reflows its neighbours.
-                    className="font-sans-bold text-[19px] leading-[24px] tracking-tight"
-                    minimumFontScale={0.6}
-                    numberOfLines={1}
-                    style={{ color: PAYWALL.ink, fontVariant: ["tabular-nums"] }}
-                >
-                    {plan.priceString}
-                </Text>
-                <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: PAYWALL.faint }}>
-                    {unit}
-                </Text>
-            </View>
+            {aside}
         </Pressable>
     );
 }
