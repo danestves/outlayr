@@ -1,4 +1,4 @@
-import { writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
+import { writtenBalanceGaps } from "@outlayr/importer/plan";
 import { View } from "react-native";
 
 import { SettingsSection } from "@/components/list/list-row";
@@ -6,13 +6,13 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
 
 import { ImportRow } from "./components/import-row";
 import { accountTitle, money } from "./labels";
 
-export function MoneyManagerBalances() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportBalances() {
+    const { draft } = useAppImportSession();
     const t = useTranslation();
     if (draft === null) {
         return <SettingsScreen>{null}</SettingsScreen>;
@@ -28,14 +28,14 @@ export function MoneyManagerBalances() {
                         <View className="border-border flex-row gap-4 border-b py-3.5">
                             <View className="flex-1 gap-1">
                                 <Text className="text-muted text-subtitle">
-                                    {t("mmImport.balances.shows", { app: appName })}
+                                    {t("appImport.balances.shows", { app: appName })}
                                 </Text>
                                 <Text className="font-sans-semibold text-foreground text-title tabular-nums">
                                     {money(gap.stored, gap.currency)}
                                 </Text>
                             </View>
                             <View className="flex-1 gap-1">
-                                <Text className="text-muted text-subtitle">{t("mmImport.balances.sum")}</Text>
+                                <Text className="text-muted text-subtitle">{t("appImport.balances.sum")}</Text>
                                 <Text className="font-sans-semibold text-foreground text-title tabular-nums">
                                     {money(gap.computed, gap.currency)}
                                 </Text>
@@ -44,17 +44,17 @@ export function MoneyManagerBalances() {
                         <ImportRow
                             detail={
                                 matched
-                                    ? t("mmImport.balances.matchOn", {
+                                    ? t("appImport.balances.matchOn", {
                                           opening: money(gap.stored - gap.computed, gap.currency),
                                           stored: money(gap.stored, gap.currency),
                                       })
-                                    : t("mmImport.balances.matchOff", { computed: money(gap.computed, gap.currency) })
+                                    : t("appImport.balances.matchOff", { computed: money(gap.computed, gap.currency) })
                             }
                             testID={`mm-balance-${gap.accountUid}`}
-                            title={t("mmImport.balances.match", { app: appName })}
+                            title={t("appImport.balances.match", { app: appName })}
                             toggle={{
                                 onValueChange: (value) =>
-                                    moneyManagerSession.updateChoices((choices) => ({
+                                    appImportSession.updateChoices((choices) => ({
                                         ...choices,
                                         matchBalances: { ...choices.matchBalances, [gap.accountUid]: value },
                                     })),

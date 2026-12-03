@@ -1,1 +1,1 @@
-export { MoneyManagerOpenBackup as default } from "@/screens/import/open-backup";
+export { AppImportOpenBackup as default } from "@/screens/import/open-backup";

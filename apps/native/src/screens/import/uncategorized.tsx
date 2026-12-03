@@ -1,15 +1,15 @@
-import type { UncategorizedChoice } from "@outlayr/money/money-manager/types";
+import type { UncategorizedChoice } from "@outlayr/importer/types";
 import { View } from "react-native";
 
 import { ChoiceRow, SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
+import { tc } from "@/domain/app-import/count-labels";
 import { formatTargetDate } from "@/domain/dates";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
-import { tc } from "@/domain/money-manager/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
 
 import { ImportRow } from "./components/import-row";
 import { ImportHero } from "./components/parts";
@@ -18,13 +18,13 @@ import { accountTitle, grouped, money } from "./labels";
 const PREVIEW_PAIRS = 3;
 
 const OPTIONS = [
-    ["leave", "mmImport.uncategorized.leave", "mmImport.uncategorized.leaveDetail"],
-    ["review", "mmImport.uncategorized.review", "mmImport.uncategorized.reviewDetail"],
-    ["other", "mmImport.uncategorized.other", "mmImport.uncategorized.otherDetail"],
+    ["leave", "appImport.uncategorized.leave", "appImport.uncategorized.leaveDetail"],
+    ["review", "appImport.uncategorized.review", "appImport.uncategorized.reviewDetail"],
+    ["other", "appImport.uncategorized.other", "appImport.uncategorized.otherDetail"],
 ] as const satisfies readonly (readonly [UncategorizedChoice, TranslationKey, TranslationKey])[];
 
-export function MoneyManagerUncategorized() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportUncategorized() {
+    const { draft } = useAppImportSession();
     const t = useTranslation();
     if (draft === null) {
         return <SettingsScreen>{null}</SettingsScreen>;
@@ -38,22 +38,22 @@ export function MoneyManagerUncategorized() {
     return (
         <SettingsScreen>
             <ImportHero
-                caption={t("mmImport.uncategorized.caption", {
+                caption={t("appImport.uncategorized.caption", {
                     expense: grouped(uncategorized.expense),
                     income: grouped(uncategorized.income),
                 })}
-                eyebrow={t("mmImport.uncategorized.eyebrow", { app: appName })}
+                eyebrow={t("appImport.uncategorized.eyebrow", { app: appName })}
                 value={grouped(total)}
             />
             {pairs.length > 0 ? (
-                <SettingsSection title={tc(t, "mmImport.uncategorized.pairsTitle", pairs.length)}>
+                <SettingsSection title={tc(t, "appImport.uncategorized.pairsTitle", pairs.length)}>
                     <ImportRow
-                        detail={t("mmImport.uncategorized.makeTransfersDetail")}
+                        detail={t("appImport.uncategorized.makeTransfersDetail")}
                         testID="mm-pairs-toggle"
-                        title={t("mmImport.uncategorized.makeTransfers")}
+                        title={t("appImport.uncategorized.makeTransfers")}
                         toggle={{
                             onValueChange: (value) =>
-                                moneyManagerSession.updateChoices((choices) => ({
+                                appImportSession.updateChoices((choices) => ({
                                     ...choices,
                                     pairsAsTransfers: value,
                                 })),
@@ -75,20 +75,20 @@ export function MoneyManagerUncategorized() {
                     ))}
                     {pairs.length > PREVIEW_PAIRS ? (
                         <Text className="text-muted text-subtitle py-3">
-                            {tc(t, "mmImport.uncategorized.morePairs", pairs.length - PREVIEW_PAIRS)}
+                            {tc(t, "appImport.uncategorized.morePairs", pairs.length - PREVIEW_PAIRS)}
                         </Text>
                     ) : null}
                 </SettingsSection>
             ) : null}
             {rest > 0 ? (
-                <SettingsSection title={t("mmImport.uncategorized.rest", { shown: grouped(rest) })}>
+                <SettingsSection title={t("appImport.uncategorized.rest", { shown: grouped(rest) })}>
                     {OPTIONS.map(([value, label, detail]) => (
                         <ChoiceRow
                             detail={t(detail)}
                             key={value}
                             label={t(label)}
                             onPress={() =>
-                                moneyManagerSession.updateChoices((choices) => ({ ...choices, uncategorized: value }))
+                                appImportSession.updateChoices((choices) => ({ ...choices, uncategorized: value }))
                             }
                             selected={draft.choices.uncategorized === value}
                         />

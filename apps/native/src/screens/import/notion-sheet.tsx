@@ -60,12 +60,12 @@ type Screen =
     | { kind: "signedOut" };
 
 const FAILURE_COPY = {
-    notConnected: "mmImport.notion.revoked",
-    proRequired: "mmImport.notion.needsPro",
-    rateLimited: "mmImport.notion.rateLimited",
-    revoked: "mmImport.notion.revoked",
-    signedOut: "mmImport.notion.signedOutBody",
-    unavailable: "mmImport.notion.unavailable",
+    notConnected: "appImport.notion.revoked",
+    proRequired: "appImport.notion.needsPro",
+    rateLimited: "appImport.notion.rateLimited",
+    revoked: "appImport.notion.revoked",
+    signedOut: "appImport.notion.signedOutBody",
+    unavailable: "appImport.notion.unavailable",
 } satisfies Record<NotionFailure, TranslationKey>;
 
 function failureReason(cause: Cause.Cause<unknown>): NotionFailure {
@@ -174,7 +174,7 @@ export function NotionSheet({ connection, onImport, onRefresh, onUpload, ref }: 
                         <SheetHeader
                             onBack={confirming ? () => setConfirming(false) : undefined}
                             onClose={() => sheetRef.current?.dismiss()}
-                            title={t("mmImport.sources.notion")}
+                            title={t("appImport.sources.notion")}
                         />
                     </View>
                     <GrowToContent maxHeight={sheetHeight - SHEET_CHROME - bottom - headerHeight}>
@@ -271,33 +271,33 @@ function ConnectionBody({ onDisconnect, onImport, onRefresh, onSignIn, onUpload,
             return (
                 <SheetBody>
                     <SettingsSection
-                        accessory={<MonoLabel className="text-tint">{t("mmImport.notion.pro")}</MonoLabel>}
-                        title={t("mmImport.notion.connect")}
+                        accessory={<MonoLabel className="text-tint">{t("appImport.notion.pro")}</MonoLabel>}
+                        title={t("appImport.notion.connect")}
                     >
                         <Text className="text-muted text-subtitle py-3 leading-snug">{t(connectCopy(screen))}</Text>
                         {screen.kind === "signedOut" ? (
                             onSignIn && (
                                 <Button className="rounded-full" fullWidth onPress={onSignIn} variant="secondary">
-                                    {t("mmImport.notion.signInAction")}
+                                    {t("appImport.notion.signInAction")}
                                 </Button>
                             )
                         ) : (
                             <StepCta
                                 busy={connecting}
-                                busyLabel={t("mmImport.notion.checking")}
-                                label={t("mmImport.notion.connectAction")}
+                                busyLabel={t("appImport.notion.checking")}
+                                label={t("appImport.notion.connectAction")}
                                 onPress={connect}
                                 testID="notion-connect"
                             />
                         )}
                     </SettingsSection>
                     <SettingsSection
-                        accessory={<MonoLabel>{t("mmImport.notion.free")}</MonoLabel>}
-                        title={t("mmImport.notion.exportSection")}
+                        accessory={<MonoLabel>{t("appImport.notion.free")}</MonoLabel>}
+                        title={t("appImport.notion.exportSection")}
                     >
                         <UploadRow
-                            detail={t("mmImport.notion.uploadDetail")}
-                            label={t("mmImport.notion.upload")}
+                            detail={t("appImport.notion.uploadDetail")}
+                            label={t("appImport.notion.upload")}
                             onPress={onUpload}
                         />
                     </SettingsSection>
@@ -307,7 +307,7 @@ function ConnectionBody({ onDisconnect, onImport, onRefresh, onSignIn, onUpload,
                         onPress={() => openWebLink(NOTION_EXPORT_HELP)}
                     >
                         <Text className="text-tint text-subtitle font-sans-semibold">
-                            {t("mmImport.notion.howToExport")}
+                            {t("appImport.notion.howToExport")}
                         </Text>
                     </Pressable>
                 </SheetBody>
@@ -349,9 +349,9 @@ function ConnectionBody({ onDisconnect, onImport, onRefresh, onSignIn, onUpload,
 
 function connectCopy(screen: Extract<Screen, { kind: "connect" | "signedOut" }>): TranslationKey {
     if (screen.kind === "signedOut") {
-        return "mmImport.notion.signedOutBody";
+        return "appImport.notion.signedOutBody";
     }
-    return screen.notice === "revoked" ? "mmImport.notion.revoked" : "mmImport.notion.connectBody";
+    return screen.notice === "revoked" ? "appImport.notion.revoked" : "appImport.notion.connectBody";
 }
 
 function WorkspaceHeader({ name }: { name: string | null }) {
@@ -361,9 +361,9 @@ function WorkspaceHeader({ name }: { name: string | null }) {
             <SourceLogo source="notion" />
             <View className="flex-1 gap-0.5">
                 <Text className="text-body font-sans-medium text-foreground" numberOfLines={1}>
-                    {name ?? t("mmImport.sources.notion")}
+                    {name ?? t("appImport.sources.notion")}
                 </Text>
-                <Text className="text-subtitle text-muted">{t("mmImport.notion.connected")}</Text>
+                <Text className="text-subtitle text-muted">{t("appImport.notion.connected")}</Text>
             </View>
         </View>
     );
@@ -394,11 +394,11 @@ function Databases({ connecting, found, onChangePages, onDisconnect, onImport, o
             onSettled: () => setImporting(false),
             onSuccess: ({ chosen: file, truncated }) => {
                 if (file === null || "error" in file) {
-                    setProblem("mmImport.notion.noLedger");
+                    setProblem("appImport.notion.noLedger");
                     return;
                 }
                 if (truncated) {
-                    notifyWarning({ title: t("mmImport.notion.truncated") });
+                    notifyWarning({ title: t("appImport.notion.truncated") });
                 }
                 onImport(file.event);
             },
@@ -417,7 +417,7 @@ function Databases({ connecting, found, onChangePages, onDisconnect, onImport, o
     const startImport = () => {
         setProblem(null);
         setImporting(true);
-        runImport({ ids, name: found.workspaceName ?? t("mmImport.sources.notion") });
+        runImport({ ids, name: found.workspaceName ?? t("appImport.sources.notion") });
     };
 
     const footer =
@@ -426,9 +426,9 @@ function Databases({ connecting, found, onChangePages, onDisconnect, onImport, o
                 {problem ? <Text className="text-danger text-subtitle">{t(problem)}</Text> : null}
                 <StepCta
                     busy={importing}
-                    busyLabel={t("mmImport.notion.reading")}
+                    busyLabel={t("appImport.notion.reading")}
                     disabled={ids.length === 0}
-                    label={t("mmImport.notion.import")}
+                    label={t("appImport.notion.import")}
                     onPress={startImport}
                     testID="notion-import"
                 />
@@ -442,24 +442,24 @@ function Databases({ connecting, found, onChangePages, onDisconnect, onImport, o
                 accessory={
                     found.sources.length > 0 ? (
                         <MonoLabel>
-                            {t("mmImport.notion.picked", { picked: ids.length, total: found.sources.length })}
+                            {t("appImport.notion.picked", { picked: ids.length, total: found.sources.length })}
                         </MonoLabel>
                     ) : undefined
                 }
-                title={t("mmImport.notion.databases")}
+                title={t("appImport.notion.databases")}
             >
                 {found.sources.length === 0 ? (
                     <View className="gap-3 py-3">
                         <Text className="text-body font-sans-medium text-foreground">
-                            {t("mmImport.notion.nothingShared")}
+                            {t("appImport.notion.nothingShared")}
                         </Text>
                         <Text className="text-muted text-subtitle leading-snug">
-                            {t("mmImport.notion.nothingSharedBody")}
+                            {t("appImport.notion.nothingSharedBody")}
                         </Text>
                         <StepCta
                             busy={connecting}
-                            busyLabel={t("mmImport.notion.checking")}
-                            label={t("mmImport.notion.choosePages")}
+                            busyLabel={t("appImport.notion.checking")}
+                            label={t("appImport.notion.choosePages")}
                             onPress={onChangePages}
                         />
                     </View>
@@ -482,7 +482,9 @@ function Databases({ connecting, found, onChangePages, onDisconnect, onImport, o
                     className="self-start pt-4 active:opacity-60"
                     onPress={onChangePages}
                 >
-                    <Text className="text-tint text-subtitle font-sans-semibold">{t("mmImport.notion.shareMore")}</Text>
+                    <Text className="text-tint text-subtitle font-sans-semibold">
+                        {t("appImport.notion.shareMore")}
+                    </Text>
                 </Pressable>
             ) : null}
             <MoreSection onChangePages={onChangePages} onDisconnect={onDisconnect} onUpload={onUpload} />
@@ -501,7 +503,7 @@ interface DatabaseRowProps {
 function DatabaseRow({ columns, ledger, onToggle, selected, title }: DatabaseRowProps) {
     const t = useTranslation();
     const colors = useColors();
-    const detail = ledger ? columns.slice(0, COLUMN_PREVIEW).join(" · ") : t("mmImport.notion.noLedgerColumns");
+    const detail = ledger ? columns.slice(0, COLUMN_PREVIEW).join(" · ") : t("appImport.notion.noLedgerColumns");
     return (
         <Pressable
             accessibilityRole="checkbox"
@@ -548,12 +550,12 @@ function MoreSection({ onChangePages, onDisconnect, onUpload }: MoreSectionProps
     const t = useTranslation();
     const colors = useColors();
     return (
-        <SettingsSection title={t("mmImport.notion.more")}>
-            <UploadRow label={t("mmImport.notion.uploadShort")} onPress={onUpload} />
+        <SettingsSection title={t("appImport.notion.more")}>
+            <UploadRow label={t("appImport.notion.uploadShort")} onPress={onUpload} />
             <ImportRow
                 leading={<HugeiconsIcon color={colors.foreground} icon={Link01Icon} size={22} />}
                 onPress={onChangePages}
-                title={t("mmImport.notion.changePages")}
+                title={t("appImport.notion.changePages")}
             />
             <Pressable
                 accessibilityRole="button"
@@ -562,7 +564,7 @@ function MoreSection({ onChangePages, onDisconnect, onUpload }: MoreSectionProps
                 testID="notion-disconnect"
             >
                 <HugeiconsIcon color={colors.danger} icon={Unlink01Icon} size={22} />
-                <Text className="text-body font-sans-medium text-danger">{t("mmImport.notion.disconnect")}</Text>
+                <Text className="text-body font-sans-medium text-danger">{t("appImport.notion.disconnect")}</Text>
             </Pressable>
         </SettingsSection>
     );
@@ -585,12 +587,12 @@ function DisconnectConfirm({ onDisconnected, onKeep }: { onDisconnected: () => v
         <SheetBody>
             <View className="gap-2 pt-4" testID="notion-disconnect-confirm">
                 <Text accessibilityRole="header" className="text-title font-sans-bold text-foreground tracking-tight">
-                    {t("mmImport.notion.confirmTitle")}
+                    {t("appImport.notion.confirmTitle")}
                 </Text>
-                <Text className="text-muted text-subtitle leading-snug">{t("mmImport.notion.confirmBody")}</Text>
+                <Text className="text-muted text-subtitle leading-snug">{t("appImport.notion.confirmBody")}</Text>
                 <View className="gap-2 pt-8">
                     <Button className="rounded-full" fullWidth onPress={onKeep} variant="secondary">
-                        {t("mmImport.notion.keep")}
+                        {t("appImport.notion.keep")}
                     </Button>
                     <Button
                         disabled={busy}
@@ -604,7 +606,7 @@ function DisconnectConfirm({ onDisconnected, onKeep }: { onDisconnected: () => v
                         labelClassName="text-danger"
                         variant="outline"
                     >
-                        {busy ? t("mmImport.notion.disconnecting") : t("mmImport.notion.disconnectAction")}
+                        {busy ? t("appImport.notion.disconnecting") : t("appImport.notion.disconnectAction")}
                     </Button>
                 </View>
             </View>

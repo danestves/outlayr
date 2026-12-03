@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { MoneyManagerImport } from "@/components/dashboard/import/money-manager/money-manager-import";
+import { AppImport } from "@/components/dashboard/import/app/app-import";
 import { pageHead } from "@/lib/route-title";
 
 export const Route = createFileRoute("/_account/_app/import/tu-caja")({
@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_account/_app/import/tu-caja")({
 });
 
 function TuCajaRoute() {
-    return <MoneyManagerImport app="tuCaja" />;
+    return <AppImport app="tuCaja" />;
 }

@@ -1,6 +1,6 @@
 import Tick02Icon from "@hugeicons-pro/core-stroke-rounded/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import type { MmBalanceCheck } from "@outlayr/money/money-manager/types";
+import type { BalanceCheck } from "@outlayr/importer/types";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
@@ -11,15 +11,15 @@ import { SettingsAction } from "@/components/settings/settings-action";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
+import { tc } from "@/domain/app-import/count-labels";
 import { flyleafDate } from "@/domain/flyleaf";
 import { IMPORT_APP_EXPORTS_BALANCES, IMPORT_APP_NAMES } from "@/domain/import-apps";
-import { tc } from "@/domain/money-manager/count-labels";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
 import { useOnUnmount } from "@/lib/lifecycle";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import { notifyFailure } from "@/lib/notify";
+import { undoAppImportCommand } from "@/state/app-import-commands";
 import { SILENT } from "@/state/atom-command";
-import { undoMoneyManagerImportCommand } from "@/state/money-manager-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
@@ -32,32 +32,32 @@ import { useHardwareBack } from "./use-hardware-back";
 const CHECKS_SHOWN = 5;
 
 /** Mismatches first: those are the rows the person has to look at. */
-function ordered(checks: readonly MmBalanceCheck[]): MmBalanceCheck[] {
+function ordered(checks: readonly BalanceCheck[]): BalanceCheck[] {
     return [...checks].sort(
         (a, b) => Number(a.matches) - Number(b.matches) || Math.abs(b.balance) - Math.abs(a.balance)
     );
 }
 
-export function MoneyManagerDone() {
+export function AppImportDone() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
     const { language } = useLanguage();
     const { onboarding } = useImportPaths();
-    const { result } = useMoneyManagerSession();
+    const { result } = useAppImportSession();
     const [undoing, setUndoing] = useState(false);
     // Reset only once the screen is gone: a reset while it still shows leaves it blank if navigation stalls.
-    useOnUnmount(moneyManagerSession.reset);
+    useOnUnmount(appImportSession.reset);
     const leave = () => {
         router.dismissAll();
         router.navigate(onboarding ? "/onboarding/auto-log" : "/");
     };
     useHardwareBack(leave);
     const undo = useAtomAction(
-        undoMoneyManagerImportCommand,
+        undoAppImportCommand,
         {
-            onFailure: () => notifyFailure({ title: t("mmImport.undo.failed") }),
+            onFailure: () => notifyFailure({ title: t("appImport.undo.failed") }),
             onSettled: () => setUndoing(false),
             onSuccess: () => router.dismissAll(),
         },
@@ -75,7 +75,7 @@ export function MoneyManagerDone() {
     const entries = record.transactionIds.length + record.transferIds.length;
 
     const confirmUndo = () => {
-        Alert.alert(t("mmImport.undo.title"), t("mmImport.undo.body"), [
+        Alert.alert(t("appImport.undo.title"), t("appImport.undo.body"), [
             { style: "cancel", text: t("common.cancel") },
             {
                 onPress: () => {
@@ -83,7 +83,7 @@ export function MoneyManagerDone() {
                     undo({ db });
                 },
                 style: "destructive",
-                text: t("mmImport.undo.confirm"),
+                text: t("appImport.undo.confirm"),
             },
         ]);
     };
@@ -93,20 +93,20 @@ export function MoneyManagerDone() {
             <Stack.Screen options={{ title: appName }} />
             <ImportHero
                 caption={[
-                    tc(t, "mmImport.count.accounts", Object.keys(record.accountKeys).length),
-                    tc(t, "mmImport.count.categories", record.categoryIds.length),
-                    tc(t, "mmImport.count.budgets", record.budgetIds.length),
+                    tc(t, "appImport.count.accounts", Object.keys(record.accountKeys).length),
+                    tc(t, "appImport.count.categories", record.categoryIds.length),
+                    tc(t, "appImport.count.budgets", record.budgetIds.length),
                 ].join(", ")}
-                eyebrow={t("mmImport.done.eyebrow", { date: flyleafDate(new Date(record.importedAt), language) })}
+                eyebrow={t("appImport.done.eyebrow", { date: flyleafDate(new Date(record.importedAt), language) })}
                 eyebrowTone="tint"
-                value={tc(t, "mmImport.count.entries", entries)}
+                value={tc(t, "appImport.count.entries", entries)}
             />
             {checks.length > 0 ? (
                 <SettingsSection
                     title={
                         off === 0
-                            ? tc(t, "mmImport.done.allMatch", checks.length)
-                            : t("mmImport.done.someOff", { shown: String(off) })
+                            ? tc(t, "appImport.done.allMatch", checks.length)
+                            : t("appImport.done.someOff", { shown: String(off) })
                     }
                 >
                     {shown.map((check) => (
@@ -128,7 +128,7 @@ export function MoneyManagerDone() {
                         <View className="border-border flex-row items-center gap-2 border-b py-3">
                             <HugeiconsIcon color={colors.income} icon={Tick02Icon} size={16} strokeWidth={2.4} />
                             <Text className="text-muted text-subtitle">
-                                {tc(t, "mmImport.done.more", checks.length - CHECKS_SHOWN)}
+                                {tc(t, "appImport.done.more", checks.length - CHECKS_SHOWN)}
                             </Text>
                         </View>
                     ) : null}
@@ -139,7 +139,7 @@ export function MoneyManagerDone() {
                     busy={false}
                     busyLabel=""
                     disabled={undoing}
-                    label={onboarding ? t("common.continue") : t("mmImport.done.openLog")}
+                    label={onboarding ? t("common.continue") : t("appImport.done.openLog")}
                     onPress={leave}
                 />
                 <Pressable
@@ -149,7 +149,7 @@ export function MoneyManagerDone() {
                     onPress={confirmUndo}
                     testID="mm-undo"
                 >
-                    <Text className="text-danger text-callout font-sans-semibold">{t("mmImport.undo.action")}</Text>
+                    <Text className="text-danger text-callout font-sans-semibold">{t("appImport.undo.action")}</Text>
                 </Pressable>
             </View>
         </SettingsScreen>
@@ -157,19 +157,19 @@ export function MoneyManagerDone() {
 }
 
 function checkDetail(
-    check: MmBalanceCheck,
+    check: BalanceCheck,
     t: ReturnType<typeof useTranslation>,
     app: string,
     exportsBalances: boolean
 ): string {
     if (!check.matches) {
-        return t(exportsBalances ? "mmImport.done.shows" : "mmImport.done.statedShows", {
+        return t(exportsBalances ? "appImport.done.shows" : "appImport.done.statedShows", {
             amount: money(check.expected, check.currency),
             app,
         });
     }
     if (check.adjusted) {
-        return t("mmImport.done.adjusted");
+        return t("appImport.done.adjusted");
     }
-    return exportsBalances ? t("mmImport.done.matches", { app }) : t("mmImport.done.statedMatches");
+    return exportsBalances ? t("appImport.done.matches", { app }) : t("appImport.done.statedMatches");
 }

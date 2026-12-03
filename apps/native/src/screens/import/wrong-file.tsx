@@ -12,38 +12,38 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import type { MoneyManagerReadError } from "@/lib/money-manager-file";
-import { useMoneyManagerSession } from "@/lib/money-manager-session";
+import type { AppImportReadError } from "@/lib/app-import-file";
+import { useAppImportSession } from "@/lib/app-import-session";
 import { notifyFailure } from "@/lib/notify";
 import { emailSupport } from "@/lib/support-link";
+import { loadAppImportBackupCommand } from "@/state/app-import-commands";
 import { SILENT } from "@/state/atom-command";
-import { loadMoneyManagerBackupCommand } from "@/state/money-manager-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
 import { useImportPaths } from "./paths";
 
 const COPY = {
-    damaged: ["mmImport.wrongFile.damaged", "mmImport.wrongFile.damagedBody"],
-    newer: ["mmImport.wrongFile.newer", "mmImport.wrongFile.newerBody"],
-    notBackup: ["mmImport.wrongFile.notBackup", "mmImport.wrongFile.notBackupBody"],
-    notExport: ["mmImport.wrongFile.notExport", "mmImport.wrongFile.notExportBody"],
-    realbyte: ["mmImport.wrongFile.realbyte", "mmImport.wrongFile.realbyteBody"],
-} as const satisfies Record<MoneyManagerReadError["kind"], readonly [TranslationKey, TranslationKey]>;
+    damaged: ["appImport.wrongFile.damaged", "appImport.wrongFile.damagedBody"],
+    newer: ["appImport.wrongFile.newer", "appImport.wrongFile.newerBody"],
+    notBackup: ["appImport.wrongFile.notBackup", "appImport.wrongFile.notBackupBody"],
+    notExport: ["appImport.wrongFile.notExport", "appImport.wrongFile.notExportBody"],
+    realbyte: ["appImport.wrongFile.realbyte", "appImport.wrongFile.realbyteBody"],
+} as const satisfies Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>;
 
-export function MoneyManagerWrongFile() {
+export function AppImportWrongFile() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
     const { paths } = useImportPaths();
-    const { app, failure } = useMoneyManagerSession();
+    const { app, failure } = useAppImportSession();
     const [busy, setBusy] = useState(false);
     const load = useAtomAction(
-        loadMoneyManagerBackupCommand,
+        loadAppImportBackupCommand,
         {
             onFailure: () =>
-                notifyFailure({ body: t("alerts.transfer.unreadableFile"), title: t("mmImport.wrongFile.eyebrow") }),
+                notifyFailure({ body: t("alerts.transfer.unreadableFile"), title: t("appImport.wrongFile.eyebrow") }),
             onSettled: () => setBusy(false),
             onSuccess: (outcome) => {
                 if (outcome.kind === "ready") {
@@ -61,7 +61,7 @@ export function MoneyManagerWrongFile() {
         <SettingsScreen>
             <Stack.Screen options={{ title: appName }} />
             <View className="gap-2 pt-8">
-                <MonoLabel className="text-tint">{t("mmImport.wrongFile.eyebrow")}</MonoLabel>
+                <MonoLabel className="text-tint">{t("appImport.wrongFile.eyebrow")}</MonoLabel>
                 <Text className="font-sans-bold text-foreground text-title leading-tight tracking-tight">
                     {t(titleKey, { app: appName })}
                 </Text>
@@ -78,7 +78,7 @@ export function MoneyManagerWrongFile() {
             <View className="gap-1 pt-10">
                 <SettingsAction
                     busy={busy}
-                    busyLabel={t("mmImport.intro.reading")}
+                    busyLabel={t("appImport.intro.reading")}
                     disabled={busy}
                     label={t("import.chooseDifferentFile")}
                     onPress={() => {
@@ -90,10 +90,10 @@ export function MoneyManagerWrongFile() {
                     <Pressable
                         accessibilityRole="link"
                         className="h-12 items-center justify-center active:opacity-60"
-                        onPress={() => emailSupport(t("mmImport.sources.requestSubject"))}
+                        onPress={() => emailSupport(t("appImport.sources.requestSubject"))}
                     >
                         <Text className="text-foreground text-callout font-sans-semibold">
-                            {t("mmImport.wrongFile.tellUs")}
+                            {t("appImport.wrongFile.tellUs")}
                         </Text>
                     </Pressable>
                 ) : null}

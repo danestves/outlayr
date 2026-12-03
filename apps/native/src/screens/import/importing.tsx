@@ -8,10 +8,10 @@ import { SettingsAction } from "@/components/settings/settings-action";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
-import { tc } from "@/domain/money-manager/count-labels";
+import { tc } from "@/domain/app-import/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { useMoneyManagerSession } from "@/lib/money-manager-session";
+import { useAppImportSession } from "@/lib/app-import-session";
 import { useColors } from "@/theme/use-colors";
 
 import { ImportHero } from "./components/parts";
@@ -23,11 +23,11 @@ type Stage = "done" | "now" | "next";
 const SETUP_STAGES = [
     "accounts.title",
     "nav.categories",
-    "mmImport.nav.budgets",
+    "appImport.nav.budgets",
 ] as const satisfies readonly TranslationKey[];
 
-export function MoneyManagerImporting() {
-    const { failed, progress, result } = useMoneyManagerSession();
+export function AppImportImporting() {
+    const { failed, progress, result } = useAppImportSession();
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
@@ -45,9 +45,9 @@ export function MoneyManagerImporting() {
             <SettingsScreen>
                 <View className="gap-2 pt-10">
                     <Text className="font-sans-bold text-foreground text-title">
-                        {t("mmImport.importing.failedTitle")}
+                        {t("appImport.importing.failedTitle")}
                     </Text>
-                    <Text className="text-muted text-subtitle">{t("mmImport.importing.failedBody")}</Text>
+                    <Text className="text-muted text-subtitle">{t("appImport.importing.failedBody")}</Text>
                 </View>
                 <View className="pt-10">
                     <SettingsAction
@@ -65,17 +65,17 @@ export function MoneyManagerImporting() {
     const stages: [string, Stage][] = [
         ...SETUP_STAGES.map((key): [string, Stage] => [t(key), writing ? "done" : "now"]),
         [
-            tc(t, "mmImport.count.entries", total, { shown: `${grouped(done)} / ${grouped(total)}` }),
+            tc(t, "appImport.count.entries", total, { shown: `${grouped(done)} / ${grouped(total)}` }),
             writing ? "now" : "next",
         ],
-        [t("mmImport.importing.balanceCheck"), result === null ? "next" : "now"],
+        [t("appImport.importing.balanceCheck"), result === null ? "next" : "now"],
     ];
 
     return (
-        <SettingsScreen footer={t("mmImport.importing.keepOpen")}>
+        <SettingsScreen footer={t("appImport.importing.keepOpen")}>
             <ImportHero
-                caption={t("mmImport.importing.of", { total: grouped(total) })}
-                eyebrow={t("mmImport.importing.eyebrow")}
+                caption={t("appImport.importing.of", { total: grouped(total) })}
+                eyebrow={t("appImport.importing.eyebrow")}
                 value={grouped(done)}
             />
             <View className="pt-5">

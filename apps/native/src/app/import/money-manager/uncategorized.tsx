@@ -1,1 +1,1 @@
-export { MoneyManagerUncategorized as default } from "@/screens/import/uncategorized";
+export { AppImportUncategorized as default } from "@/screens/import/uncategorized";

@@ -46,16 +46,6 @@
         "./ledger-zone": "./src/ledger-zone.ts",
         "./limit-projection": "./src/limit-projection.ts",
         "./match-card-account": "./src/match-card-account.ts",
-        "./money-manager/analysis": "./src/money-manager/analysis.ts",
-        "./money-manager/archive": "./src/money-manager/archive.ts",
-        "./money-manager/defaults": "./src/money-manager/defaults.ts",
-        "./money-manager/import-app": "./src/money-manager/import-app.ts",
-        "./money-manager/matching": "./src/money-manager/matching.ts",
-        "./money-manager/plan": "./src/money-manager/plan.ts",
-        "./money-manager/rial": "./src/money-manager/rial.ts",
-        "./money-manager/snapshot": "./src/money-manager/snapshot.ts",
-        "./money-manager/tu-caja": "./src/money-manager/tu-caja.ts",
-        "./money-manager/types": "./src/money-manager/types.ts",
         "./merchant-key": "./src/merchant-key.ts",
         "./merchant-names": "./src/merchant-names.ts",
         "./occurrence": "./src/occurrence.ts",
@@ -91,8 +81,7 @@
     "dependencies": {
         "@noble/hashes": "^2.4.0",
         "dinero.js": "^2.0.2",
-        "effect": "catalog:",
-        "fflate": "^0.8.3"
+        "effect": "catalog:"
     },
     "devDependencies": {
         "@outlayr/config": "workspace:*",

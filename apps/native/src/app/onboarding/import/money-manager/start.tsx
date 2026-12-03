@@ -1,1 +1,1 @@
-export { MoneyManagerStart as default } from "@/screens/import/start";
+export { AppImportStart as default } from "@/screens/import/start";

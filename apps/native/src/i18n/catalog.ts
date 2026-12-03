@@ -24,7 +24,7 @@ type ImportSheet = typeof import("@/content/import.content").default;
 type Insights = typeof import("@/content/insights.content").default;
 type Installments = typeof import("@/content/installments.content").default;
 type Log = typeof import("@/content/log.content").default;
-type MoneyManagerImport = typeof import("@/content/money-manager-import.content").default;
+type AppImport = typeof import("@/content/app-import.content").default;
 type Onboarding = typeof import("@/content/onboarding.content").default;
 type PolicyNotice = typeof import("@/content/policy-notice.content").default;
 type Pro = typeof import("@/content/pro.content").default;
@@ -68,7 +68,7 @@ export const DICTIONARY_KEYS = [
     "insights",
     "installments",
     "log",
-    "money-manager-import",
+    "app-import",
     "onboarding",
     "policy-notice",
     "pro",
@@ -112,7 +112,7 @@ type Content =
     | Insights["content"]
     | Installments["content"]
     | Log["content"]
-    | MoneyManagerImport["content"]
+    | AppImport["content"]
     | Onboarding["content"]
     | PolicyNotice["content"]
     | Pro["content"]

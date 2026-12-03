@@ -1,4 +1,4 @@
-import { buildImportPlan, writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
+import { buildImportPlan, writtenBalanceGaps } from "@outlayr/importer/plan";
 import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 
@@ -8,20 +8,20 @@ import { SettingsAction } from "@/components/settings/settings-action";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
+import { tc } from "@/domain/app-import/count-labels";
+import { importCapsPassed } from "@/domain/app-import/pro-caps";
+import type { ImportCap } from "@/domain/app-import/pro-caps";
+import { balanceAccounts } from "@/domain/app-import/stated-balance";
 import { formatTargetDate, formatTargetMonth } from "@/domain/dates";
 import { IMPORT_APP_EXPORTS_BALANCES, IMPORT_APP_NAMES } from "@/domain/import-apps";
-import { tc } from "@/domain/money-manager/count-labels";
-import { importCapsPassed } from "@/domain/money-manager/pro-caps";
-import type { ImportCap } from "@/domain/money-manager/pro-caps";
-import { balanceAccounts } from "@/domain/money-manager/stated-balance";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useProLocked } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
-import type { MoneyManagerDraft } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
+import type { AppImportDraft } from "@/lib/app-import-session";
+import { applyAppImportCommand } from "@/state/app-import-commands";
 import { SILENT } from "@/state/atom-command";
-import { applyMoneyManagerImportCommand } from "@/state/money-manager-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { ImportRow } from "./components/import-row";
@@ -38,8 +38,8 @@ const CALENDAR = "#6C7BBD";
 
 const CAP_LABEL = {
     accounts: "accounts.title",
-    budgets: "mmImport.nav.budgets",
-    currencies: "mmImport.overview.currencies",
+    budgets: "appImport.nav.budgets",
+    currencies: "appImport.overview.currencies",
     installmentApps: "pro.row.installmentApps",
 } as const satisfies Record<ImportCap, TranslationKey>;
 
@@ -47,15 +47,15 @@ function dayDate(day: string): Date {
     return new Date(`${day}T12:00:00`);
 }
 
-export function MoneyManagerOverview() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportOverview() {
+    const { draft } = useAppImportSession();
     if (draft === null) {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     return <Overview draft={draft} />;
 }
 
-function Overview({ draft }: { draft: MoneyManagerDraft }) {
+function Overview({ draft }: { draft: AppImportDraft }) {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
@@ -67,9 +67,9 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const plan = buildImportPlan(draft.snapshot, analysis, choices, draft.ledger);
     const total = plan.entries.length + plan.transfers.length;
     const apply = useAtomAction(
-        applyMoneyManagerImportCommand,
+        applyAppImportCommand,
         {
-            onFailure: () => moneyManagerSession.markFailed(),
+            onFailure: () => appImportSession.markFailed(),
             onSuccess: () => router.replace(paths.done),
         },
         SILENT
@@ -94,25 +94,25 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const to = analysis.lastDay ? formatTargetMonth(dayDate(analysis.lastDay)) : null;
     let range: string | undefined;
     if (from !== null && to !== null) {
-        range = from === to ? from : t("mmImport.overview.caption", { from, to });
+        range = from === to ? from : t("appImport.overview.caption", { from, to });
     }
 
     const startDetail = () => {
         if (analysis.overlap === null) {
-            return t("mmImport.overview.startAll");
+            return t("appImport.overview.startAll");
         }
         if (choices.start.kind === "cutoff") {
-            return t("mmImport.overview.startCutoff", {
+            return t("appImport.overview.startCutoff", {
                 day: formatTargetDate(dayDate(analysis.overlap.outlayrFirstDay)),
             });
         }
         if (choices.start.kind === "skipMatches") {
             if (draft.unresolvedAccounts.length > 0) {
-                return t("mmImport.start.skipMatchesPending");
+                return t("appImport.start.skipMatchesPending");
             }
-            return tc(t, "mmImport.overview.startSkipMatches", analysis.overlap.matches);
+            return tc(t, "appImport.overview.startSkipMatches", analysis.overlap.matches);
         }
-        return t("mmImport.overview.startAll");
+        return t("appImport.overview.startAll");
     };
 
     const passed = locked ? importCapsPassed(plan, draft.ledger) : [];
@@ -121,7 +121,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
 
     const goPro = () => {
         if (onboarding) {
-            moneyManagerSession.resumeInLedger(draft.source);
+            appImportSession.resumeInLedger(draft.source);
             router.push("/onboarding/currency");
             return;
         }
@@ -130,7 +130,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     };
 
     const runImport = () => {
-        if (!moneyManagerSession.claimApply(total)) {
+        if (!appImportSession.claimApply(total)) {
             return;
         }
         apply({ db, draft });
@@ -140,8 +140,8 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const [firstGap] = gaps;
     const gapTitle =
         gaps.length === 1 && firstGap
-            ? t("mmImport.overview.gapOne", { account: accountName(draft, firstGap.accountUid) })
-            : t("mmImport.overview.gapMany", { shown: grouped(gaps.length) });
+            ? t("appImport.overview.gapOne", { account: accountName(draft, firstGap.accountUid) })
+            : t("appImport.overview.gapMany", { shown: grouped(gaps.length) });
 
     return (
         <SettingsScreen>
@@ -150,8 +150,8 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 <View className="flex-1">
                     <ImportHero
                         caption={range}
-                        eyebrow={t("mmImport.overview.comingOver")}
-                        value={tc(t, "mmImport.count.entries", analysis.entryCount)}
+                        eyebrow={t("appImport.overview.comingOver")}
+                        value={tc(t, "appImport.count.entries", analysis.entryCount)}
                     />
                 </View>
                 <View className="pb-1">
@@ -160,13 +160,13 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
             </View>
 
             {uncategorized > 0 || hasGaps ? (
-                <SettingsSection title={t("mmImport.overview.needsALook")}>
+                <SettingsSection title={t("appImport.overview.needsALook")}>
                     {uncategorized > 0 ? (
                         <ImportRow
                             detail={
                                 analysis.uncategorized.pairs.length > 0
-                                    ? tc(t, "mmImport.overview.pairs", analysis.uncategorized.pairs.length)
-                                    : t("mmImport.uncategorized.caption", {
+                                    ? tc(t, "appImport.overview.pairs", analysis.uncategorized.pairs.length)
+                                    : t("appImport.uncategorized.caption", {
                                           expense: grouped(analysis.uncategorized.expense),
                                           income: grouped(analysis.uncategorized.income),
                                       })
@@ -174,14 +174,14 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                             leading={<CategoryIconTile color={ATTENTION} icon="MoreHorizontalCircle01" size={32} />}
                             onPress={() => router.push(paths.uncategorized)}
                             testID="mm-overview-uncategorized"
-                            title={t("mmImport.overview.uncategorized", { shown: grouped(uncategorized) })}
+                            title={t("appImport.overview.uncategorized", { shown: grouped(uncategorized) })}
                         />
                     ) : null}
                     {hasGaps && firstGap ? (
                         <ImportRow
                             detail={
                                 gaps.length === 1
-                                    ? t("mmImport.overview.gapDetail", {
+                                    ? t("appImport.overview.gapDetail", {
                                           amount: money(
                                               Math.abs(firstGap.stored - firstGap.computed),
                                               firstGap.currency
@@ -198,22 +198,22 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 </SettingsSection>
             ) : null}
 
-            <SettingsSection title={t("mmImport.overview.setUp")}>
+            <SettingsSection title={t("appImport.overview.setUp")}>
                 <ImportRow
                     detail={
                         hidden > 0
-                            ? t("mmImport.overview.accountsDetail", { hidden, open })
-                            : t("mmImport.overview.accountsDetailOpen", { open })
+                            ? t("appImport.overview.accountsDetail", { hidden, open })
+                            : t("appImport.overview.accountsDetailOpen", { open })
                     }
                     leading={<CategoryIconTile color={ACCOUNTS} icon="Wallet01" size={32} />}
                     onPress={() => router.push(paths.accounts)}
-                    target={unresolved > 0 ? { label: t("mmImport.target.chooseDestination"), loud: true } : undefined}
+                    target={unresolved > 0 ? { label: t("appImport.target.chooseDestination"), loud: true } : undefined}
                     testID="mm-overview-accounts"
                     title={t("accounts.title")}
                     value={String(plan.accounts.length)}
                 />
                 <ImportRow
-                    detail={t("mmImport.overview.categoriesDetail", { created, matched })}
+                    detail={t("appImport.overview.categoriesDetail", { created, matched })}
                     leading={<CategoryIconTile color={CATEGORIES} icon="Tag01" size={32} />}
                     onPress={() => router.push(paths.categories)}
                     testID="mm-overview-categories"
@@ -226,17 +226,17 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                         leading={<CategoryIconTile color={BUDGETS} icon="Target01" size={32} />}
                         onPress={() => router.push(paths.budgets)}
                         testID="mm-overview-budgets"
-                        title={t("mmImport.nav.budgets")}
+                        title={t("appImport.nav.budgets")}
                         value={String(plan.budgets.length)}
                     />
                 ) : null}
                 <ImportRow
-                    detail={t("mmImport.overview.currenciesDetail", {
+                    detail={t("appImport.overview.currenciesDetail", {
                         app: appName,
                         codes: analysis.currencies.join(", "),
                     })}
                     leading={<CategoryIconTile color={CURRENCIES} icon="Coins01" size={32} />}
-                    title={t("mmImport.overview.currencies")}
+                    title={t("appImport.overview.currencies")}
                     value={String(analysis.currencies.length)}
                 />
                 {analysis.overlap === null ? null : (
@@ -245,23 +245,23 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                         leading={<CategoryIconTile color={CALENDAR} icon="Calendar01" size={32} />}
                         onPress={() => router.push(paths.start)}
                         testID="mm-overview-start"
-                        title={t("mmImport.nav.start")}
+                        title={t("appImport.nav.start")}
                     />
                 )}
             </SettingsSection>
 
             {exportsBalances || balances.length === 0 ? null : (
-                <SettingsSection title={t("mmImport.overview.optional")}>
+                <SettingsSection title={t("appImport.overview.optional")}>
                     <ImportRow
                         detail={balancesDetail(balanceNames, t)}
                         leading={<CategoryIconTile color={ACCOUNTS} icon="MoneyBag01" size={32} />}
                         onPress={() => router.push(paths.currentBalances)}
                         testID="mm-overview-current-balances"
-                        title={t("mmImport.overview.currentBalances")}
+                        title={t("appImport.overview.currentBalances")}
                         value={
                             balancesSet === 0
-                                ? t("mmImport.overview.balancesNotSet")
-                                : t("mmImport.overview.balancesSet", {
+                                ? t("appImport.overview.balancesNotSet")
+                                : t("appImport.overview.balancesSet", {
                                       set: grouped(balancesSet),
                                       total: grouped(balances.length),
                                   })
@@ -275,39 +275,42 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 analysis.reminderCount +
                 analysis.unreadRowCount >
             0 ? (
-                <SettingsSection title={t("mmImport.overview.leftBehind")}>
+                <SettingsSection title={t("appImport.overview.leftBehind")}>
                     {analysis.removedEntryCount > 0 ? (
                         <LeftBehind
-                            label={t("mmImport.overview.deletedEntries")}
+                            label={t("appImport.overview.deletedEntries")}
                             value={String(analysis.removedEntryCount)}
                         />
                     ) : null}
                     {analysis.removedAccountCount > 0 ? (
                         <LeftBehind
-                            label={t("mmImport.overview.deletedAccounts")}
+                            label={t("appImport.overview.deletedAccounts")}
                             value={String(analysis.removedAccountCount)}
                         />
                     ) : null}
                     {analysis.reminderCount > 0 ? (
                         <LeftBehind
-                            label={t("mmImport.overview.reminders")}
-                            value={t("mmImport.overview.remindersValue")}
+                            label={t("appImport.overview.reminders")}
+                            value={t("appImport.overview.remindersValue")}
                         />
                     ) : null}
                     {analysis.unreadRowCount > 0 ? (
-                        <LeftBehind label={t("mmImport.overview.unreadRows")} value={String(analysis.unreadRowCount)} />
+                        <LeftBehind
+                            label={t("appImport.overview.unreadRows")}
+                            value={String(analysis.unreadRowCount)}
+                        />
                     ) : null}
                 </SettingsSection>
             ) : null}
 
             {firstPassed ? (
                 <SettingsSection
-                    footer={t(onboarding ? "mmImport.pro.laterNote" : "mmImport.pro.note")}
-                    title={t("mmImport.pro.section")}
+                    footer={t(onboarding ? "appImport.pro.laterNote" : "appImport.pro.note")}
+                    title={t("appImport.pro.section")}
                 >
                     {passed.map(({ cap, count, free }) => (
                         <ImportRow
-                            detail={t("mmImport.pro.freeKeeps", { shown: grouped(free) })}
+                            detail={t("appImport.pro.freeKeeps", { shown: grouped(free) })}
                             key={cap}
                             testID={`mm-overview-pro-${cap}`}
                             title={t(CAP_LABEL[cap])}
@@ -343,7 +346,7 @@ function ImportAction({
     unresolved: number;
 }) {
     const t = useTranslation();
-    const note = unresolved > 0 ? tc(t, "mmImport.overview.unresolved", unresolved) : null;
+    const note = unresolved > 0 ? tc(t, "appImport.overview.unresolved", unresolved) : null;
     return (
         <View className="gap-3 pt-10">
             <SettingsAction
@@ -352,13 +355,13 @@ function ImportAction({
                 disabled={total === 0 || unresolved > 0}
                 label={
                     paywall
-                        ? t(onboarding ? "mmImport.pro.later" : "mmImport.pro.continue")
-                        : tc(t, "mmImport.overview.import", total)
+                        ? t(onboarding ? "appImport.pro.later" : "appImport.pro.continue")
+                        : tc(t, "appImport.overview.import", total)
                 }
                 onPress={onPress}
             />
             {note === null && !paywall ? (
-                <Text className="text-muted text-footnote text-center">{t("mmImport.overview.undo")}</Text>
+                <Text className="text-muted text-footnote text-center">{t("appImport.overview.undo")}</Text>
             ) : null}
             {note === null ? null : <Text className="text-muted text-footnote text-center">{note}</Text>}
         </View>
@@ -374,7 +377,7 @@ function LeftBehind({ label, value }: { label: string; value: string }) {
     );
 }
 
-function accountName(draft: MoneyManagerDraft, uid: string): string {
+function accountName(draft: AppImportDraft, uid: string): string {
     return draft.analysis.accounts.find((account) => account.uid === uid)?.title ?? "";
 }
 
@@ -384,7 +387,7 @@ function balancesDetail(names: readonly string[], t: ReturnType<typeof useTransl
     if (names.length <= NAMES_SHOWN) {
         return names.join(", ");
     }
-    return t("mmImport.overview.currentBalancesDetail", {
+    return t("appImport.overview.currentBalancesDetail", {
         count: names.length - NAMES_SHOWN,
         first: names[0] ?? "",
         second: names[1] ?? "",
@@ -395,7 +398,7 @@ function budgetSummary(names: readonly string[], t: ReturnType<typeof useTransla
     if (names.length <= NAMES_SHOWN) {
         return names.join(", ");
     }
-    return t("mmImport.overview.andMore", {
+    return t("appImport.overview.andMore", {
         shown: grouped(names.length - NAMES_SHOWN),
         first: names.slice(0, NAMES_SHOWN).join(", "),
     });

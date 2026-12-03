@@ -19,22 +19,22 @@ export function NewCategoryChoices({ category, onPicked, options, override }: Ne
 
     return (
         <View>
-            <SettingsSection title={t("mmImport.categorySheet.putIn")}>
+            <SettingsSection title={t("appImport.categorySheet.putIn")}>
                 <ChoiceRow
-                    detail={t("mmImport.categorySheet.newDetail", { name: category.name })}
-                    label={t("mmImport.categorySheet.new")}
+                    detail={t("appImport.categorySheet.newDetail", { name: category.name })}
+                    label={t("appImport.categorySheet.new")}
                     onPress={() => onPicked(null)}
                     selected={override === undefined}
                 />
                 <ChoiceRow
                     detail={t("import.reviewLeaveOutDetail")}
-                    label={t("mmImport.accountSheet.leaveOut")}
+                    label={t("appImport.accountSheet.leaveOut")}
                     onPress={() => onPicked({ kind: "skip" })}
                     selected={override?.kind === "skip"}
                 />
             </SettingsSection>
             {sameSide.length === 0 ? null : (
-                <SettingsSection title={t("mmImport.categorySheet.other")}>
+                <SettingsSection title={t("appImport.categorySheet.other")}>
                     {sameSide.map((option) => (
                         <ChoiceRow
                             key={option.id}

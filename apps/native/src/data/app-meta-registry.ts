@@ -12,7 +12,7 @@ import {
     FileImportRecord,
     LastWalletEntry,
     MerchantBook,
-    MoneyManagerImportRecord,
+    AppImportRecord,
     NotificationText,
     NumberText,
     PendingWrite,
@@ -138,7 +138,7 @@ const BOOKKEEPING = defineMeta({
     // Device-local: undo must not delete another device's rows.
     moneyManagerImport: {
         default: null,
-        schema: Schema.fromJsonString(MoneyManagerImportRecord),
+        schema: Schema.fromJsonString(AppImportRecord),
         scope: "device",
     },
     notificationTexts: { elements: NotificationText, scope: "device" },

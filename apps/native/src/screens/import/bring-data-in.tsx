@@ -12,9 +12,9 @@ import type { ImportFlowEvent } from "@/domain/import-flow";
 import type { ImportSourceId } from "@/domain/import-sources";
 import { useProEntitled } from "@/hooks/use-pro-locked";
 import { useTranslation } from "@/i18n/context";
+import { appImportSession } from "@/lib/app-import-session";
 import { useAuthSession } from "@/lib/auth-session";
 import { importDraftStore } from "@/lib/import-draft-store";
-import { moneyManagerSession } from "@/lib/money-manager-session";
 import { emailSupport } from "@/lib/support-link";
 import { notionConnectionAtom } from "@/state/notion-commands";
 import { useColors } from "@/theme/use-colors";
@@ -60,43 +60,43 @@ export function BringDataIn() {
 
     const notionDetail = () => {
         if (workspace === null) {
-            return t("mmImport.sources.notionDetail");
+            return t("appImport.sources.notionDetail");
         }
         return workspace.name === null
-            ? t("mmImport.notion.connected")
-            : t("mmImport.notion.connectedTo", { workspace: workspace.name });
+            ? t("appImport.notion.connected")
+            : t("appImport.notion.connectedTo", { workspace: workspace.name });
     };
 
-    const askForApp = () => emailSupport(t("mmImport.sources.requestSubject"));
+    const askForApp = () => emailSupport(t("appImport.sources.requestSubject"));
 
     return (
         <SettingsScreen>
-            <SettingsSection title={t("mmImport.sources.apps")}>
+            <SettingsSection title={t("appImport.sources.apps")}>
                 <ImportRow
-                    detail={t("mmImport.sources.moneyManagerDetail")}
+                    detail={t("appImport.sources.moneyManagerDetail")}
                     leading={<SourceLogo source="moneyManager" />}
                     onPress={() => {
-                        moneyManagerSession.selectApp("moneyManager");
+                        appImportSession.selectApp("moneyManager");
                         router.push(paths.intro);
                     }}
                     testID="import-source-money-manager"
-                    title={t("mmImport.nav.moneyManager")}
+                    title={t("appImport.nav.moneyManager")}
                 />
                 <ImportRow
-                    detail={t("mmImport.sources.rialDetail")}
+                    detail={t("appImport.sources.rialDetail")}
                     leading={<SourceLogo source="rial" />}
                     onPress={() => {
-                        moneyManagerSession.selectApp("rial");
+                        appImportSession.selectApp("rial");
                         router.push(paths.intro);
                     }}
                     testID="import-source-rial"
                     title={IMPORT_APP_NAMES.rial}
                 />
                 <ImportRow
-                    detail={t("mmImport.sources.tuCajaDetail")}
+                    detail={t("appImport.sources.tuCajaDetail")}
                     leading={<SourceLogo source="tuCaja" />}
                     onPress={() => {
-                        moneyManagerSession.selectApp("tuCaja");
+                        appImportSession.selectApp("tuCaja");
                         router.push(paths.intro);
                     }}
                     testID="import-source-tu-caja"
@@ -114,27 +114,27 @@ export function BringDataIn() {
                         notionSheet.current?.present();
                     }}
                     testID="import-source-notion"
-                    title={t("mmImport.sources.notion")}
+                    title={t("appImport.sources.notion")}
                 />
             </SettingsSection>
             <SettingsSection
-                footer={t("mmImport.sources.footer")}
-                footerLink={{ label: t("mmImport.sources.request"), onPress: askForApp }}
-                title={t("mmImport.sources.file")}
+                footer={t("appImport.sources.footer")}
+                footerLink={{ label: t("appImport.sources.request"), onPress: askForApp }}
+                title={t("appImport.sources.file")}
             >
                 <ImportRow
-                    detail={t("mmImport.sources.csvDetail")}
+                    detail={t("appImport.sources.csvDetail")}
                     leading={<CategoryIconTile color={colors.foreground} icon="Invoice03" size={32} type="solid" />}
                     onPress={() => openFileImport("csv")}
                     testID="import-source-csv"
-                    title={t("mmImport.sources.csv")}
+                    title={t("appImport.sources.csv")}
                 />
                 <ImportRow
-                    detail={t("mmImport.sources.pdfDetail")}
+                    detail={t("appImport.sources.pdfDetail")}
                     leading={<CategoryIconTile color={colors.foreground} icon="Pdf01" size={32} type="solid" />}
                     onPress={() => openFileImport("pdf")}
                     testID="import-source-pdf"
-                    title={t("mmImport.sources.pdf")}
+                    title={t("appImport.sources.pdf")}
                 />
             </SettingsSection>
             <ImportSheet ref={csvSheet} />

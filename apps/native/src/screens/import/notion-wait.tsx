@@ -81,7 +81,7 @@ export function NotionWait() {
                 </View>
             </View>
             <BusyText className="text-subtitle font-sans-medium mt-4" color={colors.muted}>
-                {t("mmImport.notion.checking")}
+                {t("appImport.notion.checking")}
             </BusyText>
         </View>
     );

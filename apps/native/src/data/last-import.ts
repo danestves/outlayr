@@ -1,8 +1,8 @@
-import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+import type { ImportApp } from "@outlayr/importer/import-app";
 
 import { useMeta } from "@/data/app-meta";
 import type { Database } from "@/db/client";
-import type { FileImportRecord, MoneyManagerImportRecord } from "@/domain/meta-values";
+import type { FileImportRecord, AppImportRecord } from "@/domain/meta-values";
 
 export interface LastImport {
     /** Set on the money-manager kind; missing on records written before other apps could be imported. */
@@ -14,7 +14,7 @@ export interface LastImport {
 
 interface ImportRecords {
     csv: FileImportRecord | null;
-    moneyManager: MoneyManagerImportRecord | null;
+    moneyManager: AppImportRecord | null;
     pdf: FileImportRecord | null;
 }
 

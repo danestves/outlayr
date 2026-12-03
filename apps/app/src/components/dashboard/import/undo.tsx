@@ -8,10 +8,10 @@ import { Fact } from "@/components/dashboard/accounts/fields";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
+import { keptImported } from "@/lib/app-import/extras";
+import { undoAppImportRows } from "@/lib/app-import/writes";
 import { undoRows } from "@/lib/import-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { keptImported } from "@/lib/money-manager/extras";
-import { undoMoneyManagerRows } from "@/lib/money-manager/writes";
 
 import { draftStore } from "./draft";
 import { importStore } from "./store";
@@ -56,7 +56,7 @@ export function useUndoImport() {
         const now = Date.now();
         const kept = record.source === "moneyManager" || record.source === "tuCaja" ? keptImported(record.id) : null;
         const { rows } = kept
-            ? undoMoneyManagerRows(ledger, kept, now)
+            ? undoAppImportRows(ledger, kept, now)
             : undoRows(
                   ledger.books,
                   {

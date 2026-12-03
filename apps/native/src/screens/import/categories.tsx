@@ -1,5 +1,5 @@
-import { defaultChoices } from "@outlayr/money/money-manager/defaults";
-import type { CategoryTarget, MmCategoryView } from "@outlayr/money/money-manager/types";
+import { defaultChoices } from "@outlayr/importer/defaults";
+import type { CategoryTarget, CategoryView } from "@outlayr/importer/types";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
@@ -13,12 +13,12 @@ import {
     presetLabel,
     SUGGESTED_CATEGORY_PRESETS,
 } from "@/data/categories-core";
+import { tc } from "@/domain/app-import/count-labels";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
-import { tc } from "@/domain/money-manager/count-labels";
 import { useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
-import type { MoneyManagerDraft } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
+import type { AppImportDraft } from "@/lib/app-import-session";
 
 import { ChoiceSheet } from "./components/choice-sheet";
 import type { ChoiceSheetHandle } from "./components/choice-sheet";
@@ -27,8 +27,8 @@ import { categoryName, categoryTarget } from "./labels";
 
 const MODES = ["match", "keep"] as const;
 
-export function MoneyManagerCategories() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportCategories() {
+    const { draft } = useAppImportSession();
     const t = useTranslation();
     const sheet = useRef<ChoiceSheetHandle>(null);
     const [editing, setEditing] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export function MoneyManagerCategories() {
     const setMode = (index: number) => {
         const mode = MODES[index] ?? "match";
         const fresh = defaultChoices(draft.snapshot, draft.analysis, draft.ledger, mode);
-        moneyManagerSession.updateChoices((choices) => ({
+        appImportSession.updateChoices((choices) => ({
             ...choices,
             budgets: fresh.budgets,
             categories: fresh.categories,
@@ -61,11 +61,11 @@ export function MoneyManagerCategories() {
         }
         return (
             <SettingsSection
-                title={`${t(income ? "mmImport.categories.income" : "mmImport.categories.expenses")} · ${rows.length}`}
+                title={`${t(income ? "appImport.categories.income" : "appImport.categories.expenses")} · ${rows.length}`}
             >
                 {rows.map((category) => (
                     <ImportRow
-                        detail={tc(t, "mmImport.count.entries", category.entryCount)}
+                        detail={tc(t, "appImport.count.entries", category.entryCount)}
                         key={category.uid}
                         leading={<CategoryIconTile color={category.color} icon={category.icon} size={32} />}
                         onPress={() => edit(category.uid)}
@@ -79,27 +79,27 @@ export function MoneyManagerCategories() {
     };
 
     return (
-        <SettingsScreen footer={t("mmImport.categories.footer", { app: appName })}>
+        <SettingsScreen footer={t("appImport.categories.footer", { app: appName })}>
             <View className="pt-4">
                 <SegmentedRow
                     icon="SwatchBook"
                     onChange={setMode}
                     options={[
                         {
-                            label: t("mmImport.categories.outlayrs"),
-                            note: t("mmImport.categories.matchNote"),
+                            label: t("appImport.categories.outlayrs"),
+                            note: t("appImport.categories.matchNote"),
                             value: 0,
                         },
-                        { label: t("mmImport.categories.mine"), note: t("mmImport.categories.keepNote"), value: 1 },
+                        { label: t("appImport.categories.mine"), note: t("appImport.categories.keepNote"), value: 1 },
                     ]}
-                    title={t("mmImport.categories.modeTitle")}
+                    title={t("appImport.categories.modeTitle")}
                     value={draft.choices.categoryMode === "keep" ? 1 : 0}
                 />
             </View>
             {section(false)}
             {section(true)}
             <ChoiceSheet
-                detail={edited ? tc(t, "mmImport.count.entries", edited.entryCount) : undefined}
+                detail={edited ? tc(t, "appImport.count.entries", edited.entryCount) : undefined}
                 leading={edited ? <CategoryIconTile color={edited.color} icon={edited.icon} size={32} /> : undefined}
                 onDismiss={() => setEditing(null)}
                 ref={sheet}
@@ -110,7 +110,7 @@ export function MoneyManagerCategories() {
                         category={edited}
                         draft={draft}
                         onPicked={(target) => {
-                            moneyManagerSession.updateChoices((choices) => ({
+                            appImportSession.updateChoices((choices) => ({
                                 ...choices,
                                 categories: { ...choices.categories, [edited.uid]: target },
                             }));
@@ -132,7 +132,7 @@ interface Candidate {
 }
 
 /** Outlayr's live categories first, then the presets it does not have yet, by name. */
-function candidates(draft: MoneyManagerDraft, income: boolean, t: TranslateFn): Candidate[] {
+function candidates(draft: AppImportDraft, income: boolean, t: TranslateFn): Candidate[] {
     const live = draft.ledger.categories.filter((category) => category.income === income && category.parentId === null);
     const taken = new Set(live.flatMap((category) => [capitalizeCategoryName(category.name), category.preset]));
     const pool = income ? SUGGESTED_CATEGORY_PRESETS.income : SUGGESTED_CATEGORY_PRESETS.expense;
@@ -181,8 +181,8 @@ function CategoryChoices({
     draft,
     onPicked,
 }: {
-    category: MmCategoryView;
-    draft: MoneyManagerDraft;
+    category: CategoryView;
+    draft: AppImportDraft;
     onPicked: (target: CategoryTarget) => void;
 }) {
     const t = useTranslation();
@@ -198,29 +198,29 @@ function CategoryChoices({
 
     return (
         <View>
-            <SettingsSection title={t("mmImport.categorySheet.putIn")}>
+            <SettingsSection title={t("appImport.categorySheet.putIn")}>
                 {sub !== null && parent !== null ? (
                     <ChoiceRow
-                        detail={t("mmImport.categorySheet.underDetail", { name: category.title, parent })}
-                        label={t("mmImport.categorySheet.under", { parent })}
+                        detail={t("appImport.categorySheet.underDetail", { name: category.title, parent })}
+                        label={t("appImport.categorySheet.under", { parent })}
                         onPress={() => onPicked(sub)}
                         selected={current?.kind === "sub"}
                     />
                 ) : null}
                 <ChoiceRow
-                    detail={t("mmImport.categorySheet.newDetail", { name: category.title })}
-                    label={t("mmImport.categorySheet.new")}
+                    detail={t("appImport.categorySheet.newDetail", { name: category.title })}
+                    label={t("appImport.categorySheet.new")}
                     onPress={() => onPicked({ kind: "new" })}
                     selected={current?.kind === "new"}
                 />
                 <ChoiceRow
-                    detail={t("mmImport.categorySheet.leaveOutDetail")}
-                    label={t("mmImport.accountSheet.leaveOut")}
+                    detail={t("appImport.categorySheet.leaveOutDetail")}
+                    label={t("appImport.accountSheet.leaveOut")}
                     onPress={() => onPicked({ kind: "skip" })}
                     selected={current?.kind === "skip"}
                 />
             </SettingsSection>
-            <SettingsSection title={t("mmImport.categorySheet.other")}>
+            <SettingsSection title={t("appImport.categorySheet.other")}>
                 {candidates(draft, category.income, t).map((candidate) => (
                     <ChoiceRow
                         key={candidate.key}

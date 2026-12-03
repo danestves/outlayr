@@ -1,4 +1,4 @@
-import type { MmOverlap, StartChoice } from "@outlayr/money/money-manager/types";
+import type { ImportOverlap, StartChoice } from "@outlayr/importer/types";
 import { View } from "react-native";
 
 import { ChoiceRow, SettingsSection } from "@/components/list/list-row";
@@ -8,7 +8,7 @@ import { Text } from "@/components/text";
 import { formatTargetDate, monthAbbrev } from "@/domain/dates";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
@@ -22,7 +22,7 @@ function dayDate(day: string): Date {
 }
 
 /** The last three months only: three years of history would squeeze the overlap to a sliver. */
-function Timeline({ appName, lastDay, overlap }: { appName: string; lastDay: string; overlap: MmOverlap }) {
+function Timeline({ appName, lastDay, overlap }: { appName: string; lastDay: string; overlap: ImportOverlap }) {
     const colors = useColors();
     const end = dayDate(lastDay);
     const axisStart = new Date(end.getFullYear(), end.getMonth() - (AXIS_MONTHS - 1), 1, 12);
@@ -64,8 +64,8 @@ function Timeline({ appName, lastDay, overlap }: { appName: string; lastDay: str
     );
 }
 
-export function MoneyManagerStart() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportStart() {
+    const { draft } = useAppImportSession();
     const t = useTranslation();
     const overlap = draft?.analysis.overlap ?? null;
     if (draft === null || overlap === null || draft.analysis.lastDay === null) {
@@ -75,29 +75,29 @@ export function MoneyManagerStart() {
     const appName = IMPORT_APP_NAMES[draft.source.app];
     const options: { detail: string; label: string; value: StartChoice["kind"] }[] = [
         {
-            detail: t("mmImport.start.cutoffDetail"),
-            label: t("mmImport.start.cutoff", { app: appName, day }),
+            detail: t("appImport.start.cutoffDetail"),
+            label: t("appImport.start.cutoff", { app: appName, day }),
             value: "cutoff",
         },
         {
             // Matching compares currencies, so the count is only real once every account has one.
             detail:
                 draft.unresolvedAccounts.length === 0
-                    ? t("mmImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) })
-                    : t("mmImport.start.skipMatchesPending"),
-            label: t("mmImport.start.skipMatches"),
+                    ? t("appImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) })
+                    : t("appImport.start.skipMatchesPending"),
+            label: t("appImport.start.skipMatches"),
             value: "skipMatches",
         },
-        { detail: t("mmImport.start.allDetail"), label: t("mmImport.start.all"), value: "all" },
+        { detail: t("appImport.start.allDetail"), label: t("appImport.start.all"), value: "all" },
     ];
 
     return (
         <SettingsScreen>
             <View className="pt-6">
-                <MonoLabel>{t("mmImport.start.eyebrow", { day })}</MonoLabel>
+                <MonoLabel>{t("appImport.start.eyebrow", { day })}</MonoLabel>
                 <Timeline appName={appName} lastDay={draft.analysis.lastDay} overlap={overlap} />
                 <Text className="text-body font-sans-medium text-foreground pt-4 leading-snug">
-                    {t("mmImport.start.summary", {
+                    {t("appImport.start.summary", {
                         app: appName,
                         mm: grouped(overlap.mmEntries),
                         outlayr: grouped(overlap.outlayrEntries),
@@ -111,7 +111,7 @@ export function MoneyManagerStart() {
                         key={option.value}
                         label={option.label}
                         onPress={() =>
-                            moneyManagerSession.updateChoices((choices) => ({
+                            appImportSession.updateChoices((choices) => ({
                                 ...choices,
                                 start: { kind: option.value },
                             }))
