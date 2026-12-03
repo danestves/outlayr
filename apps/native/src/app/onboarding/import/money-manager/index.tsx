@@ -1,1 +1,1 @@
-export { MoneyManagerIntro as default } from "@/screens/import/intro";
+export { AppImportIntro as default } from "@/screens/import/intro";

@@ -1,0 +1,34 @@
+{
+    "name": "@outlayr/importer",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./analysis": "./src/analysis.ts",
+        "./defaults": "./src/defaults.ts",
+        "./import-app": "./src/import-app.ts",
+        "./matching": "./src/matching.ts",
+        "./plan": "./src/plan.ts",
+        "./sources/money-manager/archive": "./src/sources/money-manager/archive.ts",
+        "./sources/money-manager/snapshot": "./src/sources/money-manager/snapshot.ts",
+        "./sources/rial": "./src/sources/rial.ts",
+        "./sources/tu-caja": "./src/sources/tu-caja.ts",
+        "./types": "./src/types.ts"
+    },
+    "scripts": {
+        "check-types": "tsc --noEmit",
+        "test": "vp test run",
+        "test:watch": "vp test"
+    },
+    "dependencies": {
+        "@outlayr/money": "workspace:*",
+        "effect": "catalog:",
+        "fflate": "^0.8.3"
+    },
+    "devDependencies": {
+        "@outlayr/config": "workspace:*",
+        "@types/node": "^26.6.5",
+        "typescript": "^6",
+        "vite": "catalog:"
+    }
+}

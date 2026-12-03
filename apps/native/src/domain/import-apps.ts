@@ -1,4 +1,4 @@
-import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+import type { ImportApp } from "@outlayr/importer/import-app";
 
 // Brand names, so every language reads them the way the apps spell them.
 export const IMPORT_APP_NAMES = {

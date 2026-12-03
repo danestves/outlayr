@@ -1,40 +1,40 @@
-import { accountMovementBalance } from "@outlayr/money/money-manager/analysis";
-import { writtenSnapshot } from "@outlayr/money/money-manager/plan";
-import type { MmAccount } from "@outlayr/money/money-manager/types";
+import { accountMovementBalance } from "@outlayr/importer/analysis";
+import { writtenSnapshot } from "@outlayr/importer/plan";
+import type { SourceAccount } from "@outlayr/importer/types";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text, TextInput } from "@/components/text";
 import { cn } from "@/components/tw";
+import { balanceAccounts, typedBalance } from "@/domain/app-import/stated-balance";
 import { minorUnitsFor } from "@/domain/money";
-import { balanceAccounts, typedBalance } from "@/domain/money-manager/stated-balance";
 import { numpadToNumber } from "@/domain/numpad";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
-import type { MoneyManagerDraft } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
+import type { AppImportDraft } from "@/lib/app-import-session";
 import { useColors } from "@/theme/use-colors";
 
 import { money } from "./labels";
 
-export function MoneyManagerCurrentBalances() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportCurrentBalances() {
+    const { draft } = useAppImportSession();
     if (draft === null) {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     return <CurrentBalances draft={draft} />;
 }
 
-function commitBalance(account: MmAccount, magnitude: string, isNegative: boolean): void {
+function commitBalance(account: SourceAccount, magnitude: string, isNegative: boolean): void {
     if (magnitude === "") {
-        moneyManagerSession.setStatedBalance(account.uid, null);
+        appImportSession.setStatedBalance(account.uid, null);
         return;
     }
     const amount = numpadToNumber(magnitude);
-    moneyManagerSession.setStatedBalance(account.uid, isNegative ? -amount : amount);
+    appImportSession.setStatedBalance(account.uid, isNegative ? -amount : amount);
 }
 
-function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
+function CurrentBalances({ draft }: { draft: AppImportDraft }) {
     const t = useTranslation();
     const colors = useColors();
     const accounts = balanceAccounts(draft);
@@ -53,7 +53,7 @@ function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
         )
     );
 
-    const typeBalance = (account: MmAccount, text: string) => {
+    const typeBalance = (account: SourceAccount, text: string) => {
         const next = typedBalance(typed[account.uid] ?? "", text, minorUnitsFor(account.currency));
         const negativePasted = /^[-−]/.test(text.trim());
         setTyped((current) => ({ ...current, [account.uid]: next }));
@@ -63,7 +63,7 @@ function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
         commitBalance(account, next, negativePasted || negative[account.uid] === true);
     };
 
-    const toggleSign = (account: MmAccount) => {
+    const toggleSign = (account: SourceAccount) => {
         const next = !(negative[account.uid] === true);
         setNegative((current) => ({ ...current, [account.uid]: next }));
         // An empty field states nothing, so flipping the sign alone must not invent a zero balance.
@@ -77,7 +77,7 @@ function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
     const written = writtenSnapshot(draft.snapshot, draft.analysis, draft.choices, draft.ledger);
 
     return (
-        <SettingsScreen footer={t("mmImport.currentBalances.footer")} keyboardShouldPersistTaps="handled">
+        <SettingsScreen footer={t("appImport.currentBalances.footer")} keyboardShouldPersistTaps="handled">
             <View className="pt-3">
                 {accounts.map((account) => {
                     const sum = accountMovementBalance(written, account);
@@ -115,7 +115,7 @@ function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
                             </View>
                             {stated === null ? null : (
                                 <Text className="text-muted text-subtitle pb-2.5 text-right">
-                                    {t("mmImport.balances.opensAt", {
+                                    {t("appImport.balances.opensAt", {
                                         opening: money(stated - sum, account.currency),
                                     })}
                                 </Text>

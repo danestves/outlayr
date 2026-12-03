@@ -7,29 +7,29 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { useDatabase } from "@/contexts/local-data-context";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
 import { useOnMount } from "@/lib/lifecycle";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import { notifyFailure } from "@/lib/notify";
+import { loadAppImportBackupCommand } from "@/state/app-import-commands";
 import { SILENT } from "@/state/atom-command";
-import { loadMoneyManagerBackupCommand } from "@/state/money-manager-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
 import { useImportPaths } from "./paths";
 
 /** Where "Open in Outlayr" lands: it reads the handed-over file, then steps aside for the overview. */
-export function MoneyManagerOpenBackup() {
+export function AppImportOpenBackup() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
     const { paths } = useImportPaths();
-    const { app } = useMoneyManagerSession();
+    const { app } = useAppImportSession();
     const load = useAtomAction(
-        loadMoneyManagerBackupCommand,
+        loadAppImportBackupCommand,
         {
             onFailure: () => {
-                notifyFailure({ body: t("alerts.transfer.unreadableFile"), title: t("mmImport.wrongFile.eyebrow") });
+                notifyFailure({ body: t("alerts.transfer.unreadableFile"), title: t("appImport.wrongFile.eyebrow") });
                 router.replace(paths.intro);
             },
             onSuccess: (outcome) => {
@@ -47,7 +47,7 @@ export function MoneyManagerOpenBackup() {
             return;
         }
         started.current = true;
-        const source = moneyManagerSession.takePending();
+        const source = appImportSession.takePending();
         if (source === null) {
             router.replace(paths.intro);
             return;
@@ -60,7 +60,7 @@ export function MoneyManagerOpenBackup() {
             <Stack.Screen options={{ title: IMPORT_APP_NAMES[app] }} />
             <View className="items-center pt-24">
                 <BusyText className="text-body" color={colors.muted}>
-                    {t("mmImport.intro.reading")}
+                    {t("appImport.intro.reading")}
                 </BusyText>
             </View>
         </SettingsScreen>

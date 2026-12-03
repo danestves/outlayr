@@ -1,4 +1,4 @@
-import type { BackupSource } from "./money-manager-file";
+import type { BackupSource } from "./app-import-file";
 
 const FILE_URL = /^(?:file|content):\/\//i;
 const BACKUP_EXTENSION = /\.mmbackup$/i;

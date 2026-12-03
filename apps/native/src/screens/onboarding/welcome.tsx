@@ -5,15 +5,15 @@ import { OutlayrMark } from "@/components/outlayr-mark";
 import { useNow } from "@/data/use-now";
 import { flyleafDate } from "@/domain/flyleaf";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useAppImportSession } from "@/lib/app-import-session";
 import { useWhen } from "@/lib/lifecycle";
-import { useMoneyManagerSession } from "@/lib/money-manager-session";
 
 export function OnboardingWelcome() {
     const nowMs = useNow();
     const router = useRouter();
     const t = useTranslation();
     const { language } = useLanguage();
-    const { pending } = useMoneyManagerSession();
+    const { pending } = useAppImportSession();
 
     // A backup opened in Outlayr before the first run lands here, since the guard keeps the ledger's routes shut.
     useWhen(pending !== null, () => {
@@ -33,7 +33,7 @@ export function OnboardingWelcome() {
             })}
             note={t("onboarding.cover.noSignUp")}
             object={<OutlayrMark size={92} />}
-            skip={{ label: t("mmImport.welcome.switching"), onPress: () => router.push("/onboarding/import") }}
+            skip={{ label: t("appImport.welcome.switching"), onPress: () => router.push("/onboarding/import") }}
             title={t("onboarding.welcome.title")}
         />
     );

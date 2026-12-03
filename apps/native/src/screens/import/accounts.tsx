@@ -1,16 +1,16 @@
-import type { AccountTarget, MmAccountGroup, MmAccountView } from "@outlayr/money/money-manager/types";
+import type { AccountTarget, AccountGroup, AccountView } from "@outlayr/importer/types";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
 import { CategoryIconTile } from "@/components/category-icon-tile";
 import { ChoiceRow, SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { tc } from "@/domain/app-import/count-labels";
 import { IMPORT_APP_NAMES } from "@/domain/import-apps";
-import { tc } from "@/domain/money-manager/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
-import type { MoneyManagerDraft } from "@/lib/money-manager-session";
+import { appImportSession, useAppImportSession } from "@/lib/app-import-session";
+import type { AppImportDraft } from "@/lib/app-import-session";
 
 import { ChoiceSheet } from "./components/choice-sheet";
 import type { ChoiceSheetHandle } from "./components/choice-sheet";
@@ -18,15 +18,15 @@ import { ImportRow } from "./components/import-row";
 import { accountTarget, money } from "./labels";
 
 const GROUPS = [
-    ["open", "mmImport.accounts.open"],
-    ["hidden", "mmImport.accounts.hidden"],
-] as const satisfies readonly (readonly [MmAccountGroup, TranslationKey])[];
+    ["open", "appImport.accounts.open"],
+    ["hidden", "appImport.accounts.hidden"],
+] as const satisfies readonly (readonly [AccountGroup, TranslationKey])[];
 
 const ORPHAN_COLOR = "#7D76BA";
 
 /** Accounts merged into `uid` go back to their own account once `uid` is left out. */
-function setAccountTarget(uid: string, target: AccountTarget, draft: MoneyManagerDraft) {
-    moneyManagerSession.updateChoices((choices) => {
+function setAccountTarget(uid: string, target: AccountTarget, draft: AppImportDraft) {
+    appImportSession.updateChoices((choices) => {
         const accounts = { ...choices.accounts, [uid]: target };
         if (target.kind === "skip") {
             for (const [other, current] of Object.entries(accounts)) {
@@ -40,8 +40,8 @@ function setAccountTarget(uid: string, target: AccountTarget, draft: MoneyManage
     });
 }
 
-export function MoneyManagerAccounts() {
-    const { draft } = useMoneyManagerSession();
+export function AppImportAccounts() {
+    const { draft } = useAppImportSession();
     const t = useTranslation();
     const sheet = useRef<ChoiceSheetHandle>(null);
     const [editing, setEditing] = useState<string | null>(null);
@@ -76,7 +76,7 @@ export function MoneyManagerAccounts() {
                                     onPress={() => edit(account.uid)}
                                     target={
                                         unresolved
-                                            ? { label: t("mmImport.target.chooseDestination"), loud: true }
+                                            ? { label: t("appImport.target.chooseDestination"), loud: true }
                                             : accountTarget(draft, account.uid, t)
                                     }
                                     testID={`mm-account-${account.uid}`}
@@ -89,14 +89,14 @@ export function MoneyManagerAccounts() {
             })}
             {analysis.orphanedEntryCount > 0 ? (
                 <SettingsSection
-                    footer={t("mmImport.accounts.footer", { app: appName })}
-                    title={t("mmImport.accounts.deleted", { app: appName })}
+                    footer={t("appImport.accounts.footer", { app: appName })}
+                    title={t("appImport.accounts.deleted", { app: appName })}
                 >
                     <ImportRow
-                        detail={t("mmImport.accounts.orphanedDetail")}
+                        detail={t("appImport.accounts.orphanedDetail")}
                         leading={<CategoryIconTile color={ORPHAN_COLOR} icon="Delete02" size={32} />}
-                        target={{ label: t("mmImport.target.noAccount"), loud: true }}
-                        title={tc(t, "mmImport.count.entries", analysis.orphanedEntryCount)}
+                        target={{ label: t("appImport.target.noAccount"), loud: true }}
+                        title={tc(t, "appImport.count.entries", analysis.orphanedEntryCount)}
                     />
                 </SettingsSection>
             ) : (
@@ -115,7 +115,7 @@ export function MoneyManagerAccounts() {
                             account={edited}
                             draft={draft}
                             onPick={(currency, target) => {
-                                moneyManagerSession.chooseAccountDestination(edited.uid, currency, target);
+                                appImportSession.chooseAccountDestination(edited.uid, currency, target);
                                 sheet.current?.dismiss();
                             }}
                         />
@@ -134,8 +134,8 @@ export function MoneyManagerAccounts() {
     );
 }
 
-function accountDetail(account: MmAccountView, t: ReturnType<typeof useTranslation>, unresolved: boolean): string {
-    const entries = tc(t, "mmImport.count.entries", account.entryCount);
+function accountDetail(account: AccountView, t: ReturnType<typeof useTranslation>, unresolved: boolean): string {
+    const entries = tc(t, "appImport.count.entries", account.entryCount);
     // An unresolved account still holds a placeholder currency, so its balance would lie.
     if (unresolved || account.balance === null) {
         return entries;
@@ -148,8 +148,8 @@ function AccountChoices({
     draft,
     onPicked,
 }: {
-    account: MmAccountView;
-    draft: MoneyManagerDraft;
+    account: AccountView;
+    draft: AppImportDraft;
     onPicked: (target: AccountTarget) => void;
 }) {
     const t = useTranslation();
@@ -166,31 +166,31 @@ function AccountChoices({
 
     return (
         <View>
-            <SettingsSection title={t("mmImport.accountSheet.bringAs")}>
+            <SettingsSection title={t("appImport.accountSheet.bringAs")}>
                 <ChoiceRow
-                    detail={t("mmImport.accountSheet.asNewDetail")}
-                    label={t("mmImport.accountSheet.asNew")}
+                    detail={t("appImport.accountSheet.asNewDetail")}
+                    label={t("appImport.accountSheet.asNew")}
                     onPress={() => onPicked({ accountKind: "asset", kind: "new" })}
                     selected={current?.kind === "new" && current.accountKind !== "liability"}
                 />
                 <ChoiceRow
-                    detail={t("mmImport.accountSheet.asCardDetail")}
-                    label={t("mmImport.accountSheet.asCard")}
+                    detail={t("appImport.accountSheet.asCardDetail")}
+                    label={t("appImport.accountSheet.asCard")}
                     onPress={() => onPicked({ accountKind: "liability", kind: "new" })}
                     selected={current?.kind === "new" && current.accountKind === "liability"}
                 />
                 <ChoiceRow
-                    detail={tc(t, "mmImport.accountSheet.leaveOutDetail", account.entryCount)}
-                    label={t("mmImport.accountSheet.leaveOut")}
+                    detail={tc(t, "appImport.accountSheet.leaveOutDetail", account.entryCount)}
+                    label={t("appImport.accountSheet.leaveOut")}
                     onPress={() => onPicked({ kind: "skip" })}
                     selected={current?.kind === "skip"}
                 />
             </SettingsSection>
             {mergeable.length + existing.length > 0 ? (
-                <SettingsSection title={t("mmImport.accountSheet.join")}>
+                <SettingsSection title={t("appImport.accountSheet.join")}>
                     {mergeable.map((other) => (
                         <ChoiceRow
-                            detail={t("mmImport.accountSheet.fromMoneyManager", { app: appName })}
+                            detail={t("appImport.accountSheet.fromMoneyManager", { app: appName })}
                             key={other.uid}
                             label={other.title}
                             leading={<CategoryIconTile color={other.color} icon={other.icon} size={28} />}
@@ -200,7 +200,7 @@ function AccountChoices({
                     ))}
                     {existing.map((other) => (
                         <ChoiceRow
-                            detail={t("mmImport.accountSheet.inOutlayr")}
+                            detail={t("appImport.accountSheet.inOutlayr")}
                             key={other.id}
                             label={other.name}
                             onPress={() => onPicked({ accountId: other.id, kind: "existing" })}
@@ -216,10 +216,10 @@ function AccountChoices({
 const TU_CAJA_CURRENCIES = ["VES", "USD", "EUR", "COP"] as const;
 
 const CURRENCY_LABEL = {
-    COP: "mmImport.accountSheet.currency.COP",
-    EUR: "mmImport.accountSheet.currency.EUR",
-    USD: "mmImport.accountSheet.currency.USD",
-    VES: "mmImport.accountSheet.currency.VES",
+    COP: "appImport.accountSheet.currency.COP",
+    EUR: "appImport.accountSheet.currency.EUR",
+    USD: "appImport.accountSheet.currency.USD",
+    VES: "appImport.accountSheet.currency.VES",
 } as const satisfies Record<(typeof TU_CAJA_CURRENCIES)[number], TranslationKey>;
 
 /** The destination carries the currency: settling one of these is what resolves the account. */
@@ -228,8 +228,8 @@ function TuCajaDestinations({
     draft,
     onPick,
 }: {
-    account: MmAccountView;
-    draft: MoneyManagerDraft;
+    account: AccountView;
+    draft: AppImportDraft;
     onPick: (currency: string | null, target: AccountTarget) => void;
 }) {
     const t = useTranslation();
@@ -239,7 +239,7 @@ function TuCajaDestinations({
     return (
         <View>
             {draft.ledger.accounts.length > 0 ? (
-                <SettingsSection title={t("mmImport.accountSheet.join")}>
+                <SettingsSection title={t("appImport.accountSheet.join")}>
                     {draft.ledger.accounts.map((other) => (
                         <ChoiceRow
                             detail={other.currency}
@@ -251,7 +251,7 @@ function TuCajaDestinations({
                     ))}
                 </SettingsSection>
             ) : null}
-            <SettingsSection title={t("mmImport.accountSheet.newIn")}>
+            <SettingsSection title={t("appImport.accountSheet.newIn")}>
                 {TU_CAJA_CURRENCIES.map((currency) => (
                     <ChoiceRow
                         detail={currency}
@@ -269,16 +269,16 @@ function TuCajaDestinations({
             </SettingsSection>
             {/* Left out, an account's entries still come in, so they need its currency first. */}
             {resolved ? (
-                <SettingsSection title={t("mmImport.accountSheet.other")}>
+                <SettingsSection title={t("appImport.accountSheet.other")}>
                     <ChoiceRow
-                        detail={t("mmImport.accountSheet.asCardDetail")}
-                        label={t("mmImport.accountSheet.asCard")}
+                        detail={t("appImport.accountSheet.asCardDetail")}
+                        label={t("appImport.accountSheet.asCard")}
                         onPress={() => onPick(null, { accountKind: "liability", kind: "new" })}
                         selected={current?.kind === "new" && current.accountKind === "liability"}
                     />
                     <ChoiceRow
-                        detail={tc(t, "mmImport.accountSheet.leaveOutDetail", account.entryCount)}
-                        label={t("mmImport.accountSheet.leaveOut")}
+                        detail={tc(t, "appImport.accountSheet.leaveOutDetail", account.entryCount)}
+                        label={t("appImport.accountSheet.leaveOut")}
                         onPress={() => onPick(null, { kind: "skip" })}
                         selected={current?.kind === "skip"}
                     />

@@ -1,1 +1,1 @@
-export { MoneyManagerCategories as default } from "@/screens/import/categories";
+export { AppImportCategories as default } from "@/screens/import/categories";

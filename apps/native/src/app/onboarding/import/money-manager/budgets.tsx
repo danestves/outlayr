@@ -1,1 +1,1 @@
-export { MoneyManagerBudgets as default } from "@/screens/import/budgets";
+export { AppImportBudgets as default } from "@/screens/import/budgets";

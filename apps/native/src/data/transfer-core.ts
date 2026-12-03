@@ -15,10 +15,10 @@ import { presetForName } from "@/domain/category-presets";
 import { splitHeaderAndRows } from "@/domain/import-header";
 import type { ColumnMapping } from "@/domain/import-header";
 
+import { NOTHING_UNDONE, undoRecordedImport } from "./app-import-core";
 import { Meta } from "./app-meta-core";
 import type { MetaName } from "./app-meta-registry";
 import { capitalizeCategoryName, ensureCategoryByName, formatCategoryName } from "./categories-core";
-import { NOTHING_UNDONE, undoRecordedImport } from "./money-manager-import-core";
 import { transactionsRepo } from "./transactions-core";
 
 const CsvTransferOperation = Schema.Literals(["export", "import", "undo"]);

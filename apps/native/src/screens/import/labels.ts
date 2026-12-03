@@ -1,10 +1,10 @@
-import { keptCategoryNames, matchedKey } from "@outlayr/money/money-manager/plan";
+import { keptCategoryNames, matchedKey } from "@outlayr/importer/plan";
 
 import { presetLabel, SUGGESTED_CATEGORY_PRESETS } from "@/data/categories-core";
 import { formatSignedAmount } from "@/domain/account-display";
 import { formatFixed } from "@/domain/money";
 import type { TranslateFn } from "@/i18n/context";
-import type { MoneyManagerDraft } from "@/lib/money-manager-session";
+import type { AppImportDraft } from "@/lib/app-import-session";
 
 import type { ImportRowProps } from "./components/import-row";
 
@@ -19,15 +19,15 @@ export function money(amount: number, currency: string): string {
     return formatSignedAmount(amount, currency);
 }
 
-export function accountTitle(draft: MoneyManagerDraft, uid: string): string {
+export function accountTitle(draft: AppImportDraft, uid: string): string {
     return draft.analysis.accounts.find((account) => account.uid === uid)?.title ?? "";
 }
 
 /** The account row's right-hand side: quiet for the default, loud when it lands somewhere else. */
-export function accountTarget(draft: MoneyManagerDraft, uid: string, t: TranslateFn): Target {
+export function accountTarget(draft: AppImportDraft, uid: string, t: TranslateFn): Target {
     const target = draft.choices.accounts[uid];
     if (target === undefined || target.kind === "skip") {
-        return { label: t("mmImport.target.leftOut"), loud: true };
+        return { label: t("appImport.target.leftOut"), loud: true };
     }
     if (target.kind === "merge") {
         // A merge can point at an account that joined another one; name where the entries finally land.
@@ -35,17 +35,17 @@ export function accountTarget(draft: MoneyManagerDraft, uid: string, t: Translat
         if (into?.kind === "merge" || into?.kind === "existing") {
             return accountTarget(draft, target.intoUid, t);
         }
-        return { label: t("mmImport.target.into", { name: accountTitle(draft, target.intoUid) }), loud: true };
+        return { label: t("appImport.target.into", { name: accountTitle(draft, target.intoUid) }), loud: true };
     }
     if (target.kind === "existing") {
         const name = draft.ledger.accounts.find((account) => account.id === target.accountId)?.name ?? "";
-        return { how: t("mmImport.target.howExisting"), label: t("mmImport.target.into", { name }), loud: true };
+        return { how: t("appImport.target.howExisting"), label: t("appImport.target.into", { name }), loud: true };
     }
-    return { label: t(target.accountKind === "liability" ? "mmImport.target.newCard" : "mmImport.target.new") };
+    return { label: t(target.accountKind === "liability" ? "appImport.target.newCard" : "appImport.target.new") };
 }
 
 export function categoryName(
-    draft: MoneyManagerDraft,
+    draft: AppImportDraft,
     parent: { categoryId: string } | { presetName: string } | { mmUid: string },
     income: boolean
 ): string {
@@ -71,33 +71,33 @@ export function categoryName(
     return presetLabel(target.presetName);
 }
 
-export function categoryTarget(draft: MoneyManagerDraft, uid: string, t: TranslateFn): Target {
+export function categoryTarget(draft: AppImportDraft, uid: string, t: TranslateFn): Target {
     const target = draft.choices.categories[uid];
     const view = draft.analysis.categories.find((category) => category.uid === uid);
     const title = view?.title ?? "";
     if (target === undefined || target.kind === "skip") {
         const unused = (view?.entryCount ?? 0) === 0;
-        return { label: t(unused ? "mmImport.target.noEntries" : "mmImport.target.leftOut"), loud: !unused };
+        return { label: t(unused ? "appImport.target.noEntries" : "appImport.target.leftOut"), loud: !unused };
     }
     if (target.kind === "existing" || target.kind === "preset") {
         return {
-            how: t("mmImport.target.howMatched"),
+            how: t("appImport.target.howMatched"),
             label: categoryName(draft, target, view?.income ?? false),
             tone: "matched",
         };
     }
     if (target.kind === "sub") {
         return {
-            how: t("mmImport.target.howIn", { parent: categoryName(draft, target.parent, view?.income ?? false) }),
+            how: t("appImport.target.howIn", { parent: categoryName(draft, target.parent, view?.income ?? false) }),
             label: title,
             tone: "nested",
         };
     }
-    return { how: t("mmImport.target.howNew"), label: title };
+    return { how: t("appImport.target.howNew"), label: title };
 }
 
 /** Matched lands on an Outlayr category; created makes one, nested or not. */
-export function categoryTally(draft: MoneyManagerDraft) {
+export function categoryTally(draft: AppImportDraft) {
     let matched = 0;
     let created = 0;
     for (const target of Object.values(draft.choices.categories)) {
@@ -110,8 +110,8 @@ export function categoryTally(draft: MoneyManagerDraft) {
     return { created, matched };
 }
 
-/** The tile a Money Manager category wears once it lands on an Outlayr category, or its own when it keeps it. */
-export function categoryLook(draft: MoneyManagerDraft, uid: string) {
+/** The tile a source category wears once it lands on an Outlayr category, or its own when it keeps it. */
+export function categoryLook(draft: AppImportDraft, uid: string) {
     const view = draft.analysis.categories.find((category) => category.uid === uid);
     const own = { color: view?.color ?? "", icon: view?.icon ?? null };
     const target = draft.choices.categories[uid];

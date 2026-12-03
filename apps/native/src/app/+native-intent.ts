@@ -1,9 +1,9 @@
 import { clearInitialURL } from "expo-linking";
 
 import { IMPORT_PATHS } from "@/domain/import-paths";
+import { appImportSession } from "@/lib/app-import-session";
 import { backupHandover } from "@/lib/backup-handover";
 import { deepLinkTarget, inviteLink, redirectLaunchPath } from "@/lib/deep-links";
-import { moneyManagerSession } from "@/lib/money-manager-session";
 import { holdInviteLink } from "@/lib/pending-invite-link";
 import { posthog } from "@/lib/posthog";
 import { prefetchProfileInvite } from "@/lib/profile-sharing";
@@ -23,7 +23,7 @@ export function redirectSystemPath(event: { path: string | null; initial: boolea
             drainLaunchURL();
         }
         // During the first run the guard sends this to the cover, which picks the backup up from the session.
-        moneyManagerSession.handOver(handover);
+        appImportSession.handOver(handover);
         return IMPORT_PATHS.ledger.open;
     }
     const target = event.path === null ? null : deepLinkTarget(event.path);

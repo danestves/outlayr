@@ -1,8 +1,8 @@
 import { countBucket } from "@outlayr/money/count-bucket";
 import * as Effect from "effect/Effect";
 
+import { undoAppImport } from "@/data/app-import-core";
 import type { LastImport } from "@/data/last-import";
-import { undoMoneyManagerImport } from "@/data/money-manager-import-core";
 import { transactionsRepo } from "@/data/transactions-core";
 import { applyImport, undoFileImport } from "@/data/transfer-core";
 import type { FileImportKind, ImportPlan } from "@/data/transfer-core";
@@ -38,7 +38,7 @@ export const undoImportCommand = ledgerCommand(
     "undo-import",
     Effect.fn("Ledger.undoImport")(function* undoImport(input: { db: Database; kind: LastImport["kind"] }) {
         return input.kind === "moneyManager"
-            ? yield* undoMoneyManagerImport(input.db)
+            ? yield* undoAppImport(input.db)
             : yield* undoFileImport(input.db, input.kind);
     })
 );

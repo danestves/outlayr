@@ -1,1 +1,1 @@
-export { MoneyManagerDone as default } from "@/screens/import/done";
+export { AppImportDone as default } from "@/screens/import/done";

@@ -33,24 +33,24 @@ export type RootScreen =
  * its own routes, and the import runs from Settings and from the first-run cover alike.
  */
 const IMPORT_SCREENS: readonly RootScreen[] = [
-    { chrome: "titled", name: "import/index", titleKey: "mmImport.nav.bringDataIn" },
-    { chrome: "titled", name: "import/money-manager/index", titleKey: "mmImport.nav.moneyManager" },
-    { chrome: "titled", name: "import/money-manager/open", titleKey: "mmImport.nav.moneyManager" },
-    { chrome: "titled", name: "import/money-manager/overview", titleKey: "mmImport.nav.moneyManager" },
+    { chrome: "titled", name: "import/index", titleKey: "appImport.nav.bringDataIn" },
+    { chrome: "titled", name: "import/money-manager/index", titleKey: "appImport.nav.moneyManager" },
+    { chrome: "titled", name: "import/money-manager/open", titleKey: "appImport.nav.moneyManager" },
+    { chrome: "titled", name: "import/money-manager/overview", titleKey: "appImport.nav.moneyManager" },
     { chrome: "titled", name: "import/money-manager/accounts", titleKey: "accounts.title" },
     { chrome: "titled", name: "import/money-manager/categories", titleKey: "nav.categories" },
-    { chrome: "titled", name: "import/money-manager/uncategorized", titleKey: "mmImport.nav.uncategorized" },
-    { chrome: "titled", name: "import/money-manager/balances", titleKey: "mmImport.nav.balances" },
+    { chrome: "titled", name: "import/money-manager/uncategorized", titleKey: "appImport.nav.uncategorized" },
+    { chrome: "titled", name: "import/money-manager/balances", titleKey: "appImport.nav.balances" },
     {
         chrome: "titled",
         name: "import/money-manager/current-balances",
-        titleKey: "mmImport.nav.currentBalances",
+        titleKey: "appImport.nav.currentBalances",
     },
-    { chrome: "titled", name: "import/money-manager/budgets", titleKey: "mmImport.nav.budgets" },
-    { chrome: "titled", name: "import/money-manager/start", titleKey: "mmImport.nav.start" },
-    { chrome: "titled", locked: true, name: "import/money-manager/importing", titleKey: "mmImport.nav.importing" },
-    { chrome: "titled", locked: true, name: "import/money-manager/done", titleKey: "mmImport.nav.moneyManager" },
-    { chrome: "titled", name: "import/money-manager/wrong-file", titleKey: "mmImport.nav.moneyManager" },
+    { chrome: "titled", name: "import/money-manager/budgets", titleKey: "appImport.nav.budgets" },
+    { chrome: "titled", name: "import/money-manager/start", titleKey: "appImport.nav.start" },
+    { chrome: "titled", locked: true, name: "import/money-manager/importing", titleKey: "appImport.nav.importing" },
+    { chrome: "titled", locked: true, name: "import/money-manager/done", titleKey: "appImport.nav.moneyManager" },
+    { chrome: "titled", name: "import/money-manager/wrong-file", titleKey: "appImport.nav.moneyManager" },
 ];
 
 /**

@@ -274,7 +274,7 @@ From the canvas page `Web · Settings`, under `components/dashboard/settings`:
 
 From the canvas page `Web · Import`, under `components/dashboard/import`:
 
-- **Chrome:** `ImportBar`, the `Stepper`, the `DROPZONE` and `MmBar` are the chrome guide's parts, on contract tokens. The notice bands are the app's own `Banner`.
+- **Chrome:** `ImportBar`, the `Stepper`, the `DROPZONE` and `AppImportBar` are the chrome guide's parts, on contract tokens. The notice bands are the app's own `Banner`.
 - **Motion:** source choice to a file or Money Manager pushes left, and cancel or leave reverses. The New and History tabs and the review filter tabs dissolve. Match, resolve, review and importing are state swaps inside one route, so they do not animate.
 - **Menus:** the category, account and record menus are 240 wide on `MenuContent`, and history's row action is an `IconButton`.
 - **Progress:** reading is the static two-step bar with a `1/2` or `2/2` figure. Importing is a single await, so it shows no bar and no invented count.
@@ -355,7 +355,7 @@ These still use `AmountInput` (`components/dashboard/accounts/fields.tsx`) or a 
 
 - `AmountInput`: `transactions/transfer-editor.tsx`
 - Not amount entry, or an inline slot, so they stay as they are: `onboarding/first-entry.tsx` (an amount slot inside the sentence), `transactions/filter-row.tsx` (the amount filter), `settings/currency-converter.tsx` (a converter, closer to Exchange) and the unreadable-amount fix in `import/file-done.tsx` (raw cell text the parser reads again, inside a 128 wide table cell). The transfer flow already uses Exchange.
-- `settings/plan.tsx` and `import/money-manager/overview.tsx` had no decimal input left to move.
+- `settings/plan.tsx` and `import/app/overview.tsx` had no decimal input left to move.
 
 ## Off contract
 

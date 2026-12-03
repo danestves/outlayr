@@ -15,9 +15,9 @@ import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { CategoryOverride, ImportEntry, SkipReason } from "@/data/transfer-core";
+import { tc } from "@/domain/app-import/count-labels";
 import { formatDayHeader, formatSentenceDate } from "@/domain/dates";
 import { importCurrencyEntry, importOutTotals } from "@/domain/import-totals";
-import { tc } from "@/domain/money-manager/count-labels";
 import { FALLBACK_IDENTITY_COLOR } from "@/domain/transaction-identity";
 import type { ImportReviewResult, ReviewCategoryTile, ReviewNewCategory, ReviewRow } from "@/hooks/use-import-review";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
@@ -247,13 +247,13 @@ function newCategoryTarget(
     t: ReturnType<typeof useTranslation>
 ): NonNullable<ImportRowProps["target"]> {
     if (override === undefined) {
-        return { label: t("mmImport.target.howNew") };
+        return { label: t("appImport.target.howNew") };
     }
     if (override.kind === "skip") {
-        return { label: t("mmImport.target.leftOut"), loud: true };
+        return { label: t("appImport.target.leftOut"), loud: true };
     }
     return {
-        how: t("mmImport.target.howMatched"),
+        how: t("appImport.target.howMatched"),
         label: names.get(override.categoryId) ?? "",
         tone: "matched",
     };
@@ -281,7 +281,7 @@ function NewCategoriesHeader({ expanded, names, onEdit, onToggle, rows, tiles }:
                       const tile = tiles.get(category.id);
                       return (
                           <ImportRow
-                              detail={tc(t, "mmImport.count.entries", count)}
+                              detail={tc(t, "appImport.count.entries", count)}
                               key={category.id}
                               leading={
                                   <CategoryIconTile
@@ -521,7 +521,7 @@ function ReviewList({ entryRows, review, sections, skippedRows }: ReviewListProp
             </View>
 
             <ChoiceSheet
-                detail={edited ? tc(t, "mmImport.count.entries", edited.count) : undefined}
+                detail={edited ? tc(t, "appImport.count.entries", edited.count) : undefined}
                 leading={
                     edited ? (
                         <CategoryIconTile

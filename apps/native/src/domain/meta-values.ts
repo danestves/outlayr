@@ -1,6 +1,6 @@
 import { DebtInstallment, DebtVerb } from "@outlayr/backend/confect/notificationRead.spec";
+import { ImportApp } from "@outlayr/importer/import-app";
 import { parseFavourites, serialiseFavourites } from "@outlayr/money/favourite-currencies";
-import { ImportApp } from "@outlayr/money/money-manager/import-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
@@ -169,7 +169,7 @@ export const FileImportRecord = Schema.Struct({
 
 export type FileImportRecord = typeof FileImportRecord.Type;
 
-export const MoneyManagerImportRecord = Schema.Struct({
+export const AppImportRecord = Schema.Struct({
     accountIds: IdList,
     accountKeys: Schema.Record(Schema.String, Schema.String),
     adjustedAccountIds: IdList,
@@ -187,7 +187,7 @@ export const MoneyManagerImportRecord = Schema.Struct({
     transferIds: IdList,
 });
 
-export type MoneyManagerImportRecord = typeof MoneyManagerImportRecord.Type;
+export type AppImportRecord = typeof AppImportRecord.Type;
 
 export const MerchantBook = Schema.Record(
     Schema.String,

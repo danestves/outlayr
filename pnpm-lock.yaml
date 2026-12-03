@@ -168,6 +168,9 @@ importers:
       '@outlayr/backend':
         specifier: workspace:*
         version: link:../../packages/backend
+      '@outlayr/importer':
+        specifier: workspace:*
+        version: link:../../packages/importer
       '@outlayr/money':
         specifier: workspace:*
         version: link:../../packages/money
@@ -402,6 +405,9 @@ importers:
       '@outlayr/backend':
         specifier: workspace:*
         version: link:../../packages/backend
+      '@outlayr/importer':
+        specifier: workspace:*
+        version: link:../../packages/importer
       '@outlayr/money':
         specifier: workspace:*
         version: link:../../packages/money
@@ -1133,6 +1139,31 @@ importers:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
 
+  packages/importer:
+    dependencies:
+      '@outlayr/money':
+        specifier: workspace:*
+        version: link:../money
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.4
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.3
+    devDependencies:
+      '@outlayr/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
+      typescript:
+        specifier: ^6
+        version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+
   packages/model-router:
     dependencies:
       effect:
@@ -1163,9 +1194,6 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.1.4
-      fflate:
-        specifier: ^0.8.3
-        version: 0.8.3
     devDependencies:
       '@outlayr/config':
         specifier: workspace:*
