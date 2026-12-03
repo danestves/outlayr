@@ -1,3 +1,4 @@
+import { writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
 import { View } from "react-native";
 
 import { SettingsSection } from "@/components/list/list-row";
@@ -18,8 +19,8 @@ export function MoneyManagerBalances() {
 
     return (
         <SettingsScreen>
-            {draft.analysis.balanceGaps.map((gap) => {
-                const matched = draft.choices.matchBalances[gap.accountUid] ?? false;
+            {writtenBalanceGaps(draft.snapshot, draft.analysis, draft.choices, draft.ledger).map((gap) => {
+                const matched = draft.choices.matchBalances[gap.accountUid] !== false;
                 return (
                     <SettingsSection key={gap.accountUid} title={accountTitle(draft, gap.accountUid)}>
                         <View className="border-border flex-row gap-4 border-b py-3.5">

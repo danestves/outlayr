@@ -1,3 +1,4 @@
+import { writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
 import type { MmChoices, StartChoice } from "@outlayr/money/money-manager/types";
 import { Button } from "panelui-web/button";
 import { Switch } from "panelui-web/switch";
@@ -190,7 +191,8 @@ export function Budgets({ draft, onBack, onChoices }: Props) {
 export function Balances({ draft, onBack, onChoices }: Props) {
     const { money } = useDisplayFormat();
     const { balances: copy, bar } = useIntlayer("dashboard-import-mm");
-    const { analysis, choices } = draft;
+    const { choices } = draft;
+    const gaps = writtenBalanceGaps(draft.snapshot, draft.analysis, draft.choices, draft.ledger);
     return (
         <ImportPage>
             <MmBar onBack={onBack} title={copy.title}>
@@ -198,10 +200,10 @@ export function Balances({ draft, onBack, onChoices }: Props) {
             </MmBar>
             <Card
                 footer={<span className="text-muted-foreground">{copy.note}</span>}
-                title={fill(copy.summaryOff.value, { n: analysis.balanceGaps.length })}
+                title={fill(copy.summaryOff.value, { n: gaps.length })}
             >
                 <DataTable head={[copy.account, copy.shows, copy.adds, copy.off, copy.match]} numbers={3}>
-                    {analysis.balanceGaps.map((gap) => {
+                    {gaps.map((gap) => {
                         const view = accountOf(draft, gap.accountUid);
                         return (
                             <Table.Row key={gap.accountUid}>
@@ -219,7 +221,7 @@ export function Balances({ draft, onBack, onChoices }: Props) {
                                 <Cell>
                                     <Switch
                                         aria-label={copy.match.value}
-                                        checked={choices.matchBalances[gap.accountUid] === true}
+                                        checked={choices.matchBalances[gap.accountUid] !== false}
                                         onCheckedChange={(next) =>
                                             onChoices({
                                                 ...choices,

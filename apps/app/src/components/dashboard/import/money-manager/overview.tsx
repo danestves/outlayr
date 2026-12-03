@@ -5,6 +5,7 @@ import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01I
 import MoneyExchange01Icon from "@hugeicons/core-free-icons/MoneyExchange01Icon";
 import PieChartIcon from "@hugeicons/core-free-icons/PieChartIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
+import { writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
 import { Button } from "panelui-web/button";
 import { useIntlayer } from "react-intlayer";
 
@@ -35,7 +36,8 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
     const plan = planOf(draft);
     const count = planSize(plan);
     const uncategorized = analysis.uncategorized.expense + analysis.uncategorized.income;
-    const [gap] = analysis.balanceGaps;
+    const gaps = writtenBalanceGaps(draft.snapshot, analysis, choices, draft.ledger);
+    const [gap] = gaps;
     const gapAccount = analysis.accounts.find((account) => account.uid === gap?.accountUid);
     const open = analysis.accounts.filter((account) => account.group === "open").length;
     const hidden = analysis.accounts.filter((account) => account.group === "hidden").length;
@@ -53,9 +55,7 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
             ? fill(start.value, { day: date.full(analysis.overlap.outlayrFirstDay) })
             : start.value;
     const needsCount =
-        Number(uncategorized > 0) +
-        Number(analysis.uncategorized.pairs.length > 0) +
-        Number(analysis.balanceGaps.length > 0);
+        Number(uncategorized > 0) + Number(analysis.uncategorized.pairs.length > 0) + Number(gaps.length > 0);
     return (
         <ImportPage>
             <MmBar onBack={onCancel} title={bar.title}>
@@ -143,7 +143,7 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
                                 tone={WARN}
                             />
                         ) : null}
-                        {gap && analysis.balanceGaps.length === 1 ? (
+                        {gap && gaps.length === 1 ? (
                             <NavRow
                                 detail={fill(overview.offOneDetail.value, {
                                     amount: money(Math.abs(gap.stored - gap.computed), gap.currency),
@@ -154,9 +154,9 @@ export function Overview({ draft, onCancel, onImport, onOpen }: Props) {
                                 tone={WARN}
                             />
                         ) : null}
-                        {analysis.balanceGaps.length > 1 ? (
+                        {gaps.length > 1 ? (
                             <NavRow
-                                detail={fill(overview.offManyDetail.value, { n: analysis.balanceGaps.length })}
+                                detail={fill(overview.offManyDetail.value, { n: gaps.length })}
                                 leading={<Tile icon={BalanceScaleIcon} />}
                                 onClick={() => onOpen("balances")}
                                 title={overview.offMany}

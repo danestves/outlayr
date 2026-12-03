@@ -1,11 +1,13 @@
 import { CATEGORY_PALETTE, capitalizeCategoryName, SUGGESTED_CATEGORY_PRESETS } from "../category-rules";
 import { CANONICAL_CATEGORY_NAMES } from "../contract";
-import { matchedEntryUids } from "./analysis";
+import type { Face } from "./analysis";
+import { balanceGaps, bookedFace, matchedEntryUids } from "./analysis";
 import { nearestPaletteColor, normalizeLabel, outlayrIconFor, suggestAccountKind } from "./matching";
 import type {
     CategoryPreset,
     CategoryTarget,
     MmAnalysis,
+    MmBalanceGap,
     MmChoices,
     MmEntry,
     MmCategoryView,
@@ -57,26 +59,6 @@ function localDay(date: Date): string {
 function localMidnight(day: string): Date {
     const [year, month, date] = day.split("-").map(Number);
     return new Date(year ?? 1970, (month ?? 1) - 1, date ?? 1);
-}
-
-interface Face {
-    amount: number;
-    currency: string;
-}
-
-// Outlayr values a foreign entry on a non-USD account at that day's market rate, which drifts from what Money Manager
-// booked, so the entry comes over at the amount the account was actually charged.
-function bookedFace(entry: MmEntry, accountCurrency: string | undefined): Face {
-    if (
-        accountCurrency != null &&
-        accountCurrency !== "USD" &&
-        entry.currency !== accountCurrency &&
-        entry.accountAmount != null &&
-        entry.accountAmount > 0
-    ) {
-        return { amount: entry.accountAmount, currency: accountCurrency };
-    }
-    return { amount: entry.amount, currency: entry.currency };
 }
 
 // Official rates older than ~90 days are often missing, so the backup's own conversion is frozen.
@@ -302,6 +284,27 @@ function orderCategories(categories: PlannedCategory[]): PlannedCategory[] {
     return ordered;
 }
 
+function overlapMatches(snapshot: MmSnapshot, analysis: MmAnalysis, ledger: OutlayrLedgerState): ReadonlySet<string> {
+    return analysis.overlap == null
+        ? new Set<string>()
+        : matchedEntryUids(snapshot, ledger, analysis.overlap.outlayrFirstDay);
+}
+
+// The gap must come from the movements the plan writes, not the whole backup: a cutoff leaves later entries behind.
+export function writtenBalanceGaps(
+    snapshot: MmSnapshot,
+    analysis: MmAnalysis,
+    choices: MmChoices,
+    ledger: OutlayrLedgerState
+): MmBalanceGap[] {
+    const matched = overlapMatches(snapshot, analysis, ledger);
+    return balanceGaps({
+        ...snapshot,
+        entries: snapshot.entries.filter((entry) => !droppedEntry(entry, choices, analysis, matched)),
+        transfers: snapshot.transfers.filter((transfer) => !droppedTransfer(transfer, choices, analysis)),
+    });
+}
+
 function droppedEntry(entry: MmEntry, choices: MmChoices, analysis: MmAnalysis, matched: ReadonlySet<string>): boolean {
     if (choices.start.kind === "cutoff") {
         return analysis.overlap != null && entry.day >= analysis.overlap.outlayrFirstDay;
@@ -327,11 +330,12 @@ function planAccounts(
     snapshot: MmSnapshot,
     analysis: MmAnalysis,
     choices: MmChoices,
-    ledger: OutlayrLedgerState
+    ledger: OutlayrLedgerState,
+    gaps: readonly MmBalanceGap[]
 ): PlannedAccount[] {
     const accountByUid = new Map(snapshot.accounts.map((account) => [account.uid, account]));
     const viewByUid = new Map(analysis.accounts.map((account) => [account.uid, account]));
-    const gapByUid = new Map(analysis.balanceGaps.map((gap) => [gap.accountUid, gap]));
+    const gapByUid = new Map(gaps.map((gap) => [gap.accountUid, gap]));
     const accounts: PlannedAccount[] = [];
     for (const [uid, choice] of Object.entries(choices.accounts)) {
         if (choice.kind !== "new" && choice.kind !== "existing") {
@@ -357,7 +361,7 @@ function planAccounts(
                 storedCents += cents(memberAccount.storedBalance);
                 hasStored = true;
             }
-            if (choices.matchBalances[member] !== true) {
+            if (choices.matchBalances[member] === false) {
                 continue;
             }
             const gap = gapByUid.get(member);
@@ -603,12 +607,15 @@ export function buildImportPlan(
     choices: MmChoices,
     ledger: OutlayrLedgerState
 ): MmImportPlan {
-    const accounts = planAccounts(snapshot, analysis, choices, ledger);
+    const accounts = planAccounts(
+        snapshot,
+        analysis,
+        choices,
+        ledger,
+        writtenBalanceGaps(snapshot, analysis, choices, ledger)
+    );
     const planned = planCategories(snapshot, analysis, choices, ledger);
-    const matched =
-        analysis.overlap == null
-            ? new Set<string>()
-            : matchedEntryUids(snapshot, ledger, analysis.overlap.outlayrFirstDay);
+    const matched = overlapMatches(snapshot, analysis, ledger);
     const pairs = planPairTransfers(snapshot, analysis, choices, matched);
     const entries = planPlainEntries(snapshot, analysis, choices, planned, matched, pairs.consumed);
     const recorded = planRecordedTransfers(snapshot, analysis, choices);

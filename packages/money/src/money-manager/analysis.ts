@@ -9,6 +9,26 @@ import type {
     OutlayrLedgerState,
 } from "./types";
 
+export interface Face {
+    amount: number;
+    currency: string;
+}
+
+// Outlayr values a foreign entry on a non-USD account at that day's market rate, which drifts from what Money Manager
+// booked, so the entry comes over at the amount the account was actually charged.
+export function bookedFace(entry: MmEntry, accountCurrency: string | undefined): Face {
+    if (
+        accountCurrency != null &&
+        accountCurrency !== "USD" &&
+        entry.currency !== accountCurrency &&
+        entry.accountAmount != null &&
+        entry.accountAmount > 0
+    ) {
+        return { amount: entry.accountAmount, currency: accountCurrency };
+    }
+    return { amount: entry.amount, currency: entry.currency };
+}
+
 export function localDay(epochMs: number): string {
     const date = new Date(epochMs);
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -37,8 +57,10 @@ export function matchedEntryUids(snapshot: MmSnapshot, ledger: OutlayrLedgerStat
         held.set(key, (held.get(key) ?? 0) + 1);
     }
     const candidates = new Map<string, MmEntry[]>();
+    const accountCurrency = new Map(snapshot.accounts.map((account) => [account.uid, account.currency]));
     for (const entry of snapshot.entries) {
-        const key = ledgerMatchKey(entry.day, entry.amount, entry.currency, entry.income);
+        const face = bookedFace(entry, accountCurrency.get(entry.accountUid ?? ""));
+        const key = ledgerMatchKey(entry.day, face.amount, face.currency, entry.income);
         if (entry.day < fromDay || !held.has(key)) {
             continue;
         }
@@ -197,9 +219,9 @@ function maximumMatch(expenses: readonly MmEntry[], incomes: readonly MmEntry[])
     return matched;
 }
 
-function balanceGaps(snapshot: MmSnapshot, accounts: readonly MmAccount[]): MmBalanceGap[] {
+export function balanceGaps(snapshot: MmSnapshot): MmBalanceGap[] {
     const gaps: MmBalanceGap[] = [];
-    for (const account of accounts) {
+    for (const account of snapshot.accounts) {
         if (account.removed || account.storedBalance == null) {
             continue;
         }
@@ -337,7 +359,6 @@ export function analyzeSnapshot(snapshot: MmSnapshot, ledger: OutlayrLedgerState
             title: account.title,
             uid: account.uid,
         })),
-        balanceGaps: balanceGaps(snapshot, snapshot.accounts),
         categories: snapshot.categories
             .filter((category) => !category.removed)
             .sort(byPosition)
