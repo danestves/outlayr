@@ -1,5 +1,6 @@
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
+import DatabaseBackupIcon from "@hugeicons/core-free-icons/DatabaseBackupIcon";
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon";
 import File01Icon from "@hugeicons/core-free-icons/File01Icon";
 import Note01Icon from "@hugeicons/core-free-icons/Note01Icon";
@@ -125,6 +126,7 @@ export function Card({
 }
 
 export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
+    bluecoins: DatabaseBackupIcon,
     csv: Note01Icon,
     moneyManager: Wallet01Icon,
     notion: Notion01Icon,

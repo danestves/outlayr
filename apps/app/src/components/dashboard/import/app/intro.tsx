@@ -12,6 +12,13 @@ import { AppImportBar, NavRow } from "./parts";
 
 const MONEY_MANAGER_ACCEPT = ".mmbackup";
 const TU_CAJA_ACCEPT = ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const BLUECOINS_ACCEPT = ".fydb";
+
+const ACCEPT = {
+    moneyManager: MONEY_MANAGER_ACCEPT,
+    tuCaja: TU_CAJA_ACCEPT,
+    bluecoins: BLUECOINS_ACCEPT,
+} as const satisfies Record<WebImportApp, string>;
 
 export function Intro({
     app,
@@ -25,14 +32,32 @@ export function Intro({
     const { bar, intro } = useIntlayer("dashboard-import-app");
     const drop = useFileDrop(onFile);
     const appName = IMPORT_APP_NAMES[app];
-    const tuCaja = app === "tuCaja";
-    const accept = tuCaja ? TU_CAJA_ACCEPT : MONEY_MANAGER_ACCEPT;
-    const title = tuCaja ? intro.tuCaja.title : intro.backupTitle;
-    const steps = tuCaja ? intro.tuCaja.steps : intro.steps;
-    const items = tuCaja ? intro.tuCaja.items : intro.items;
-    const dropTitle = tuCaja ? intro.tuCaja.drop : intro.drop;
-    const dropHint = tuCaja ? intro.tuCaja.fileHint : intro.dropHint;
-    const choose = tuCaja ? intro.tuCaja.choose : intro.choose;
+    const copy = {
+        bluecoins: {
+            choose: intro.bluecoins.choose,
+            drop: intro.bluecoins.drop,
+            hint: intro.bluecoins.fileHint,
+            items: intro.bluecoins.items,
+            steps: intro.bluecoins.steps,
+            title: intro.bluecoins.title,
+        },
+        moneyManager: {
+            choose: intro.choose,
+            drop: intro.drop,
+            hint: intro.dropHint,
+            items: intro.items,
+            steps: intro.steps,
+            title: intro.backupTitle,
+        },
+        tuCaja: {
+            choose: intro.tuCaja.choose,
+            drop: intro.tuCaja.drop,
+            hint: intro.tuCaja.fileHint,
+            items: intro.tuCaja.items,
+            steps: intro.tuCaja.steps,
+            title: intro.tuCaja.title,
+        },
+    }[app];
     return (
         <ImportPage>
             <AppImportBar onBack={onCancel} title={fill(bar.title.value, { app: appName })} />
@@ -41,7 +66,7 @@ export function Intro({
                     <>
                         <Card title={intro.comesOver}>
                             <ul className="divide-border divide-y">
-                                {items.map((item, index) => (
+                                {copy.items.map((item, index) => (
                                     <li
                                         className="text-muted-foreground text-app-label flex min-h-9 items-center justify-between gap-3 px-4"
                                         key={index}
@@ -60,9 +85,9 @@ export function Intro({
                     </>
                 }
             >
-                <Card title={title}>
+                <Card title={copy.title}>
                     <ol className="divide-border divide-y">
-                        {steps.map((step, index) => (
+                        {copy.steps.map((step, index) => (
                             <li className="text-app-body flex min-h-14 items-center gap-3 px-4 font-medium" key={index}>
                                 <span className="bg-app-fill dash-figure rounded-app-sm text-app-caption flex size-8 flex-none items-center justify-center border font-medium">
                                     {index + 1}
@@ -71,16 +96,16 @@ export function Intro({
                             </li>
                         ))}
                     </ol>
-                    <FilePicker accept={accept} onFile={onFile}>
+                    <FilePicker accept={ACCEPT[app]} onFile={onFile}>
                         {(open) => (
                             <div className="p-5" {...drop.props}>
                                 <div className={`${DROPZONE} h-84 ${drop.over ? "bg-app-fill" : ""}`}>
                                     <DropTile />
-                                    <b className="text-app-body font-semibold">{dropTitle}</b>
+                                    <b className="text-app-body font-semibold">{copy.drop}</b>
                                     <small className="text-muted-foreground text-app-label mt-1.5 mb-4">
-                                        {dropHint}
+                                        {copy.hint}
                                     </small>
-                                    <Button onClick={open}>{choose}</Button>
+                                    <Button onClick={open}>{copy.choose}</Button>
                                 </div>
                             </div>
                         )}
@@ -139,7 +164,7 @@ export function WrongFile({
 }) {
     const { bar, wrong } = useIntlayer("dashboard-import-app");
     const appName = IMPORT_APP_NAMES[app];
-    const accept = app === "tuCaja" ? TU_CAJA_ACCEPT : MONEY_MANAGER_ACCEPT;
+    const accept = ACCEPT[app];
     const copy = {
         damaged: { body: wrong.damagedBody, title: wrong.damagedTitle },
         newer: { body: wrong.newerBody, title: wrong.newerTitle },
@@ -150,6 +175,11 @@ export function WrongFile({
         },
         realbyte: { body: wrong.realbyteBody, title: wrong.realbyteTitle },
     }[error.kind];
+    const bluecoinsCopy =
+        error.kind === "damaged" || error.kind === "notExport"
+            ? { body: wrong.bluecoinsBody, title: error.kind === "damaged" ? wrong.damagedTitle : wrong.bluecoinsTitle }
+            : null;
+    const shown = app === "bluecoins" && bluecoinsCopy != null ? bluecoinsCopy : copy;
     return (
         <ImportPage>
             <AppImportBar onBack={onCancel} title={fill(bar.title.value, { app: appName })} />
@@ -188,9 +218,9 @@ export function WrongFile({
                     <div className="p-5">
                         <div className={`${DROPZONE} h-105`}>
                             <DropTile bad />
-                            <b className="text-app-body font-semibold">{copy.title}</b>
+                            <b className="text-app-body font-semibold">{shown.title}</b>
                             <small className="text-muted-foreground text-app-label mt-1.5 mb-4 max-w-sm leading-5">
-                                {copy.body}
+                                {shown.body}
                             </small>
                             <FilePicker accept={accept} onFile={onFile}>
                                 {(open) => <Button onClick={open}>{wrong.chooseOther}</Button>}

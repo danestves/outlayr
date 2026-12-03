@@ -21,10 +21,17 @@ const MM_BACKUP = /\.mmbackup$/i;
 const PDF = /\.pdf$/i;
 // Tu Caja is the only xlsx source; its reader says so when a sheet is something else.
 const XLSX = /\.xlsx$/i;
+// Bluecoins' backup is a plain SQLite database, so only the extension can route it.
+const BLUECOINS = /\.fydb$/i;
 
-export function routeOf(file: File): "/import/file" | "/import/money-manager" | "/import/tu-caja" {
+export function routeOf(
+    file: File
+): "/import/file" | "/import/money-manager" | "/import/tu-caja" | "/import/bluecoins" {
     if (MM_BACKUP.test(file.name)) {
         return "/import/money-manager";
+    }
+    if (BLUECOINS.test(file.name)) {
+        return "/import/bluecoins";
     }
     return XLSX.test(file.name) ? "/import/tu-caja" : "/import/file";
 }

@@ -1,4 +1,6 @@
 import type { ImportApp } from "@outlayr/importer/import-app";
+import { isSqliteFile, readBluecoinsSnapshot } from "@outlayr/importer/sources/bluecoins";
+import type { BluecoinsReadError } from "@outlayr/importer/sources/bluecoins";
 import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager/archive";
 import type { MoneyManagerArchiveError } from "@outlayr/importer/sources/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
@@ -30,7 +32,7 @@ export interface BackupSource {
     uri: string;
 }
 
-export type AppImportReadError = MoneyManagerArchiveError | RialReadError | TuCajaReadError;
+export type AppImportReadError = MoneyManagerArchiveError | RialReadError | TuCajaReadError | BluecoinsReadError;
 
 /** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
 export type BackupReading =
@@ -74,6 +76,26 @@ export const readBackupFile = Effect.fn("AppImportFile.read")(function* readBack
                   snapshot: reading.reading.snapshot,
               } satisfies BackupReading)
             : reading;
+    }
+    if (source.app === "bluecoins") {
+        if (!isSqliteFile(bytes)) {
+            return { error: { kind: "notExport" }, ok: false } satisfies BackupReading;
+        }
+        return yield* Effect.sync((): BackupReading => {
+            let database: ReturnType<typeof deserializeDatabaseSync> | null = null;
+            try {
+                database = deserializeDatabaseSync(bytes);
+                const opened = database;
+                const reading = readBluecoinsSnapshot((sql) => opened.getAllSync<object>(sql));
+                return reading.ok
+                    ? ({ currencyGuesses: {}, ok: true, snapshot: reading.snapshot } satisfies BackupReading)
+                    : reading;
+            } catch {
+                return { error: { kind: "damaged" }, ok: false };
+            } finally {
+                database?.closeSync();
+            }
+        });
     }
     const archive = readMoneyManagerArchive(bytes);
     if (!archive.ok) {

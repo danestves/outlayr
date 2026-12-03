@@ -54,7 +54,10 @@ export function useUndoImport() {
             return;
         }
         const now = Date.now();
-        const kept = record.source === "moneyManager" || record.source === "tuCaja" ? keptImported(record.id) : null;
+        const kept =
+            record.source === "moneyManager" || record.source === "tuCaja" || record.source === "bluecoins"
+                ? keptImported(record.id)
+                : null;
         const { rows } = kept
             ? undoAppImportRows(ledger, kept, now)
             : undoRows(

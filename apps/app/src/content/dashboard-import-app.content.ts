@@ -1004,6 +1004,151 @@ const dashboardImportApp = {
             }),
         },
         intro: {
+            bluecoins: {
+                choose: text(
+                    "Choose the file",
+                    "Datei auswählen",
+                    "Elegir el archivo",
+                    "Choisir le fichier",
+                    "Escolher o arquivo",
+                    {
+                        "pt-PT": "Escolher o ficheiro",
+                        it: "Scegli il file",
+                        nl: "Kies het bestand",
+                        ja: "ファイルを選ぶ",
+                        ko: "파일 선택",
+                    }
+                ),
+                drop: text(
+                    "Drop the backup here",
+                    "Lege die Sicherung hier ab",
+                    "Suelta la copia aquí",
+                    "Déposez la sauvegarde ici",
+                    "Solte a cópia aqui",
+                    {
+                        it: "Trascina qui il backup",
+                        nl: "Zet de back-up hier neer",
+                        ja: "バックアップをここにドロップ",
+                        ko: "백업을 여기에 놓으세요",
+                    }
+                ),
+                fileHint: text(
+                    "The file starts with Bluecoins and ends in .fydb",
+                    "Die Datei beginnt mit Bluecoins und endet auf .fydb",
+                    "El archivo empieza con Bluecoins y termina en .fydb",
+                    "Le fichier commence par Bluecoins et se termine par .fydb",
+                    "O arquivo começa com Bluecoins e termina em .fydb",
+                    {
+                        "es-ES": "El archivo empieza con Bluecoins y termina en .fydb",
+                        it: "Il file inizia con Bluecoins e termina in .fydb",
+                        nl: "Het bestand begint met Bluecoins en eindigt op .fydb",
+                        ja: "ファイル名はBluecoinsで始まり、.fydbで終わります",
+                        ko: "파일 이름은 Bluecoins로 시작하고 .fydb로 끝나요",
+                    }
+                ),
+                steps: [
+                    text(
+                        "In Bluecoins, open Settings › Data Management › Phone Storage.",
+                        "In Bluecoins, öffne Einstellungen › Datenmanagement › Telefonspeicher.",
+                        "En Bluecoins, abre Ajustes › Gestión de datos › Almacenamiento del teléfono.",
+                        "Dans Bluecoins, ouvrez Paramètres › Gestion des données › Stockage du téléphone.",
+                        "No Bluecoins, abra Configurações › Gestão de Dados › Armazenamento do Telefone.",
+                        {
+                            "es-ES": "En Bluecoins, abre Ajustes › Gestión de datos › Almacenamiento del teléfono.",
+                            it: "In Bluecoins, apri Impostazioni › Gestione dati › Memoria del telefono.",
+                            nl: "Open in Bluecoins Instellingen › Gegevensbeheer › Telefoonopslag.",
+                            ja: "Bluecoinsで設定 › データ管理 › 端末ストレージを開きます。",
+                            ko: "Bluecoins에서 설정 › 데이터 관리 › 휴대폰 저장 공간을 엽니다.",
+                        }
+                    ),
+                    text(
+                        "Back up your data to the phone.",
+                        "Sichere deine Daten auf dem Telefon.",
+                        "Haz una copia de seguridad en el teléfono.",
+                        "Sauvegardez vos données sur le téléphone.",
+                        "Faça uma cópia de segurança no telefone.",
+                        {
+                            "es-ES": "Haz una copia de seguridad en el teléfono.",
+                            it: "Salva i tuoi dati sul telefono.",
+                            nl: "Maak een back-up van je gegevens op de telefoon.",
+                            ja: "データを端末にバックアップします。",
+                            ko: "데이터를 휴대폰에 백업합니다.",
+                        }
+                    ),
+                    text(
+                        "Choose the backup below. Bluecoins saves it in Downloads › Bluecoins.",
+                        "Wähle unten die Sicherung. Bluecoins legt sie in Downloads › Bluecoins ab.",
+                        "Elige la copia abajo. Bluecoins la guarda en Downloads › Bluecoins.",
+                        "Choisissez la sauvegarde ci-dessous. Bluecoins l'enregistre dans Downloads › Bluecoins.",
+                        "Escolha a cópia abaixo. O Bluecoins a guarda em Downloads › Bluecoins.",
+                        {
+                            "es-ES": "Elige la copia abajo. Bluecoins la guarda en Downloads › Bluecoins.",
+                            it: "Scegli il backup qui sotto. Bluecoins lo salva in Downloads › Bluecoins.",
+                            nl: "Kies hieronder de back-up. Bluecoins bewaart hem in Downloads › Bluecoins.",
+                            ja: "下のバックアップを選びます。BluecoinsはDownloads › Bluecoinsに保存します。",
+                            ko: "아래에서 백업을 선택하세요. Bluecoins는 Downloads › Bluecoins에 저장합니다.",
+                        }
+                    ),
+                ],
+                items: [
+                    text(
+                        "Entries and transfers",
+                        "Einträge und Umbuchungen",
+                        "Movimientos y transferencias",
+                        "Opérations et virements",
+                        "Lançamentos e transferências",
+                        {
+                            "pt-PT": "Registos e transferências",
+                            it: "Movimenti e trasferimenti",
+                            nl: "Transacties en overboekingen",
+                            ja: "記録と振替",
+                            ko: "기록과 이체",
+                        }
+                    ),
+                    text(
+                        "Accounts and balances",
+                        "Konten und Kontostände",
+                        "Cuentas y saldos",
+                        "Comptes et soldes",
+                        "Contas e saldos",
+                        { it: "Conti e saldi", nl: "Rekeningen en saldo's", ja: "口座と残高", ko: "계좌와 잔액" }
+                    ),
+                    text("Categories", "Kategorien", "Categorías", "Catégories", "Categorias", {
+                        it: "Categorie",
+                        nl: "Categorieën",
+                        ja: "カテゴリ",
+                        ko: "카테고리",
+                    }),
+                    text(
+                        "Currencies and rates",
+                        "Währungen und Kurse",
+                        "Monedas y tasas",
+                        "Devises et taux",
+                        "Moedas e taxas",
+                        {
+                            "es-ES": "Monedas y Tipos de cambio",
+                            it: "Valute e tassi",
+                            nl: "Valuta en koersen",
+                            ja: "通貨とレート",
+                            ko: "통화와 환율",
+                        }
+                    ),
+                ],
+                title: text(
+                    "Back up Bluecoins first",
+                    "Sichere zuerst Bluecoins",
+                    "Primero haz una copia de Bluecoins",
+                    "Sauvegardez d'abord Bluecoins",
+                    "Faça um backup do Bluecoins primeiro",
+                    {
+                        "es-ES": "Primero haz una copia de Bluecoins",
+                        it: "Fai prima un backup di Bluecoins",
+                        nl: "Maak eerst een back-up van Bluecoins",
+                        ja: "まずBluecoinsをバックアップ",
+                        ko: "먼저 Bluecoins 백업하기",
+                    }
+                ),
+            },
             tuCaja: {
                 choose: text(
                     "Choose the file",
@@ -2062,6 +2207,35 @@ const dashboardImportApp = {
             ),
         },
         wrong: {
+            bluecoinsBody: text(
+                "In Bluecoins, open Settings › Data Management › Phone Storage, make a new backup and choose that .fydb file.",
+                "Öffne in Bluecoins Einstellungen › Datenmanagement › Telefonspeicher, erstelle eine neue Sicherung und wähle diese .fydb-Datei.",
+                "En Bluecoins, abre Ajustes › Gestión de datos › Almacenamiento del teléfono, haz una copia nueva y elige ese archivo .fydb.",
+                "Dans Bluecoins, ouvrez Paramètres › Gestion des données › Stockage du téléphone, faites une nouvelle sauvegarde et choisissez ce fichier .fydb.",
+                "No Bluecoins, abra Configurações › Gestão de Dados › Armazenamento do Telefone, faça um novo backup e escolha esse arquivo .fydb.",
+                {
+                    "pt-PT":
+                        "No Bluecoins, abra Configurações › Gestão de Dados › Armazenamento do Telefone, faça uma nova cópia e escolha esse ficheiro .fydb.",
+                    it: "In Bluecoins, apri Impostazioni › Gestione dati › Memoria del telefono, crea un nuovo backup e scegli quel file .fydb.",
+                    nl: "Open in Bluecoins Instellingen › Gegevensbeheer › Telefoonopslag, maak een nieuwe back-up en kies dat .fydb-bestand.",
+                    ja: "Bluecoinsで設定 › データ管理 › 端末ストレージを開き、新しいバックアップを作成して、その.fydbファイルを選んでください。",
+                    ko: "Bluecoins에서 설정 › 데이터 관리 › 휴대폰 저장소를 열고 새 백업을 만든 뒤 그 .fydb 파일을 선택하세요.",
+                }
+            ),
+            bluecoinsTitle: text(
+                "This isn't a Bluecoins backup",
+                "Das ist keine Bluecoins-Sicherung",
+                "Esto no es una copia de Bluecoins",
+                "Ce n'est pas une sauvegarde Bluecoins",
+                "Isto não é um backup do Bluecoins",
+                {
+                    "pt-PT": "Isto não é uma cópia do Bluecoins",
+                    it: "Questo non è un backup di Bluecoins",
+                    nl: "Dit is geen Bluecoins-back-up",
+                    ja: "これはBluecoinsのバックアップではありません",
+                    ko: "Bluecoins 백업이 아니에요",
+                }
+            ),
             chooseOther: text(
                 "Choose a different file",
                 "Andere Datei wählen",

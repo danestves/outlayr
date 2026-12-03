@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 import { scopedStorageKey } from "@/lib/profile";
 
-export const ImportSource = Schema.Literals(["csv", "pdf", "notion", "moneyManager", "tuCaja"]);
+export const ImportSource = Schema.Literals(["csv", "pdf", "notion", "moneyManager", "tuCaja", "bluecoins"]);
 export type ImportSource = typeof ImportSource.Type;
 
 const Statement = Schema.Struct({ end: Schema.Number, start: Schema.Number });

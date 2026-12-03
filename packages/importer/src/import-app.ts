@@ -1,4 +1,4 @@
 import * as Schema from "effect/Schema";
 
-export const ImportApp = Schema.Literals(["moneyManager", "rial", "tuCaja"]);
+export const ImportApp = Schema.Literals(["moneyManager", "rial", "tuCaja", "bluecoins"]);
 export type ImportApp = typeof ImportApp.Type;
