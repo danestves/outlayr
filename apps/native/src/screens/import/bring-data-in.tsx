@@ -93,6 +93,16 @@ export function BringDataIn() {
                     title={IMPORT_APP_NAMES.rial}
                 />
                 <ImportRow
+                    detail={t("mmImport.sources.tuCajaDetail")}
+                    leading={<SourceLogo source="tuCaja" />}
+                    onPress={() => {
+                        moneyManagerSession.selectApp("tuCaja");
+                        router.push(paths.intro);
+                    }}
+                    testID="import-source-tu-caja"
+                    title={IMPORT_APP_NAMES.tuCaja}
+                />
+                <ImportRow
                     detail={notionDetail()}
                     leading={<SourceLogo source="notion" />}
                     onPress={() => {

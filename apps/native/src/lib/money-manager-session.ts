@@ -1,5 +1,8 @@
+import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+import { withAccountCurrency } from "@outlayr/money/money-manager/tu-caja";
 import type {
+    AccountTarget,
     MmAnalysis,
     MmBalanceCheck,
     MmChoices,
@@ -20,6 +23,8 @@ export interface MoneyManagerDraft {
     ledger: OutlayrLedgerState;
     source: BackupSource;
     snapshot: MmSnapshot;
+    /** Uids whose currency the source did not say, so the import can't land them yet. */
+    unresolvedAccounts: readonly string[];
 }
 
 export interface MoneyManagerResult {
@@ -79,6 +84,27 @@ function createSession() {
             commit({ ...state, failed: false, progress: { done: 0, total } });
             return true;
         },
+        /** `currency` null keeps the guess and the account unresolved, so leaving it out can't pick a currency. */
+        chooseAccountDestination: (uid: string, currency: string | null, target: AccountTarget) => {
+            if (state.draft === null) {
+                return;
+            }
+            const { draft } = state;
+            const snapshot = currency === null ? draft.snapshot : withAccountCurrency(draft.snapshot, uid, currency);
+            commit({
+                ...state,
+                draft: {
+                    ...draft,
+                    analysis: analyzeSnapshot(snapshot, draft.ledger),
+                    choices: { ...draft.choices, accounts: { ...draft.choices.accounts, [uid]: target } },
+                    snapshot,
+                    unresolvedAccounts:
+                        currency === null
+                            ? draft.unresolvedAccounts
+                            : draft.unresolvedAccounts.filter((other) => other !== uid),
+                },
+            });
+        },
         fail: (failure: NonNullable<MoneyManagerSession["failure"]>) => commit({ ...state, failure }),
         finish: (result: MoneyManagerResult) => commit({ ...state, progress: null, result }),
         getSnapshot: () => state,
@@ -126,6 +152,11 @@ function createSession() {
 }
 
 export const moneyManagerSession = createSession();
+
+/** Unresolved accounts the import would still write; a left-out one needs no currency. */
+export function accountsAwaitingDestination(draft: MoneyManagerDraft): readonly string[] {
+    return draft.unresolvedAccounts.filter((uid) => draft.choices.accounts[uid]?.kind !== "skip");
+}
 
 export function useMoneyManagerSession(): MoneyManagerSession {
     return useSyncExternalStore(moneyManagerSession.subscribe, moneyManagerSession.getSnapshot);

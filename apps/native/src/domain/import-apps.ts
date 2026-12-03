@@ -4,6 +4,7 @@ import type { ImportApp } from "@outlayr/money/money-manager/import-app";
 export const IMPORT_APP_NAMES = {
     moneyManager: "Money Manager",
     rial: "Rial",
+    tuCaja: "Tu Caja",
 } as const satisfies Record<ImportApp, string>;
 
 /** Whether the export carries a balance per account; Rial exports movements only. */

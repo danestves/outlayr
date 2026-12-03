@@ -18,7 +18,7 @@ import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useProLocked } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
-import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
+import { accountsAwaitingDestination, moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
 import { SILENT } from "@/state/atom-command";
 import { applyMoneyManagerImportCommand } from "@/state/money-manager-commands";
@@ -114,6 +114,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
 
     const passed = locked ? importCapsPassed(plan, draft.ledger) : [];
     const [firstPassed] = passed;
+    const unresolved = accountsAwaitingDestination(draft).length;
 
     const goPro = () => {
         if (onboarding) {
@@ -203,6 +204,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                     }
                     leading={<CategoryIconTile color={ACCOUNTS} icon="Wallet01" size={32} />}
                     onPress={() => router.push(paths.accounts)}
+                    target={unresolved > 0 ? { label: t("mmImport.target.chooseDestination"), loud: true } : undefined}
                     testID="mm-overview-accounts"
                     title={t("accounts.title")}
                     value={String(plan.accounts.length)}
@@ -316,7 +318,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                 <SettingsAction
                     busy={false}
                     busyLabel=""
-                    disabled={total === 0}
+                    disabled={total === 0 || unresolved > 0}
                     label={
                         firstPassed
                             ? t(onboarding ? "mmImport.pro.later" : "mmImport.pro.continue")
@@ -324,9 +326,14 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
                     }
                     onPress={firstPassed ? goPro : runImport}
                 />
-                {firstPassed ? null : (
+                {unresolved > 0 ? (
+                    <Text className="text-muted text-footnote text-center">
+                        {tc(t, "mmImport.overview.unresolved", unresolved)}
+                    </Text>
+                ) : null}
+                {unresolved === 0 && !firstPassed ? (
                     <Text className="text-muted text-footnote text-center">{t("mmImport.overview.undo")}</Text>
-                )}
+                ) : null}
             </View>
         </SettingsScreen>
     );
