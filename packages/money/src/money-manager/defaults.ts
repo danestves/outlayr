@@ -181,16 +181,12 @@ export function defaultChoices(
             budgets[view.uid] = true;
         }
     }
-    const matchBalances: Record<string, boolean> = {};
-    for (const gap of analysis.balanceGaps) {
-        matchBalances[gap.accountUid] = true;
-    }
     return {
         accounts: accountChoices(analysis, ledger),
         budgets,
         categories,
         categoryMode,
-        matchBalances,
+        matchBalances: {},
         pairsAsTransfers: true,
         start: analysis.overlap == null ? { kind: "all" } : { kind: "cutoff" },
         uncategorized: "leave",

@@ -1,4 +1,4 @@
-import { buildImportPlan } from "@outlayr/money/money-manager/plan";
+import { buildImportPlan, writtenBalanceGaps } from "@outlayr/money/money-manager/plan";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
@@ -76,7 +76,7 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
     const hidden = analysis.accounts.filter((account) => account.group === "hidden").length;
     const { matched, created } = categoryTally(draft);
     const uncategorized = analysis.uncategorized.expense + analysis.uncategorized.income;
-    const gaps = analysis.balanceGaps;
+    const gaps = writtenBalanceGaps(draft.snapshot, analysis, choices, draft.ledger);
     const budgetNames = plan.budgets.map((budget) => {
         const planned = plan.categories.find((category) => category.key === budget.categoryKey);
         return planned?.name ?? "";

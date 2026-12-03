@@ -174,7 +174,6 @@ export interface MmAnalysis {
     /** Entries whose account was deleted in Money Manager, or is missing. */
     orphanedEntryCount: number;
     uncategorized: { expense: number; income: number; pairs: readonly MmTransferPair[] };
-    balanceGaps: readonly MmBalanceGap[];
     currencies: readonly string[];
     removedEntryCount: number;
     removedAccountCount: number;
@@ -214,7 +213,10 @@ export interface MmChoices {
     uncategorized: UncategorizedChoice;
     /** Money Manager category uid → whether its limit becomes a monthly budget. */
     budgets: Record<string, boolean>;
-    /** Money Manager account uid → whether the opening balance is set to land on Money Manager's balance. */
+    /**
+     * Money Manager account uid → whether the opening balance is set to land on Money Manager's balance.
+     * An absent entry means matched.
+     */
     matchBalances: Record<string, boolean>;
     start: StartChoice;
 }

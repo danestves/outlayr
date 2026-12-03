@@ -1,4 +1,4 @@
-import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
+import { analyzeSnapshot, balanceGaps } from "@outlayr/money/money-manager/analysis";
 import { readMoneyManagerArchive } from "@outlayr/money/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/money/money-manager/snapshot";
 import type { SqlAll } from "@outlayr/money/money-manager/snapshot";
@@ -47,7 +47,7 @@ describe("analyzeSnapshot", () => {
             }),
         ]);
         expect(analysis.orphanedEntryCount).toBe(1);
-        expect(analysis.balanceGaps.map((gap) => gap.accountUid)).toStrictEqual(["spare"]);
+        expect(balanceGaps(snapshot()).map((gap) => gap.accountUid)).toStrictEqual(["spare"]);
         expect(analysis.accounts.find((account) => account.uid === "cash")?.entryCount).toBe(4);
     });
 
