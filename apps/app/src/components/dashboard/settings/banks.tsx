@@ -1,8 +1,8 @@
+import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Invoice01Icon from "@hugeicons/core-free-icons/Invoice01Icon";
 import LockIcon from "@hugeicons/core-free-icons/LockIcon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
-import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
@@ -29,6 +29,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { SiteLink } from "@/components/site-link";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery, bankSearchQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
@@ -153,12 +154,14 @@ function BankGroup({
     onUnlink: (account: Shown) => void;
 }) {
     const copy = useIntlayer("dashboard-banks");
+    const { bank, bankNoTime } = useIntlayer("dashboard-shell").loadError;
     const { day, when } = usePulledAt();
     const status = {
         active: { label: copy.statuses.active, variant: "success" },
         disconnected: { label: copy.statuses.disconnected, variant: "secondary" },
         relink: { label: copy.statuses.relink, variant: "warning" },
     } as const;
+    const affectedPulledAt = group.accounts.find((account) => account.status === "relink")?.pulledAt ?? null;
     return (
         <>
             <Table.Row className="bg-app-fill/40 hover:bg-app-fill/40">
@@ -171,15 +174,31 @@ function BankGroup({
                         <span className="text-muted-foreground text-app-label shrink-0">
                             {copy.linkedOn({ date: day(group.linkedAt) })}
                         </span>
-                        {onSignIn ? (
-                            <Button className="ml-auto" onClick={onSignIn} size="sm" variant="outline">
-                                <HugeiconsIcon icon={RefreshIcon} size={15} />
-                                {copy.signInAgain}
-                            </Button>
-                        ) : null}
                     </span>
                 </Table.Cell>
             </Table.Row>
+            {onSignIn ? (
+                <Table.Row className="bg-app-warn/5 hover:bg-app-warn/5">
+                    <Table.Cell colSpan={6}>
+                        <span className="text-app-warn text-app-label flex flex-wrap items-center gap-2">
+                            <HugeiconsIcon className="shrink-0" icon={AlertCircleIcon} size={16} />
+                            <span className="min-w-0 flex-1">
+                                {affectedPulledAt === null
+                                    ? bankNoTime({
+                                          bank: <span className="ph-no-capture">{group.institution}</span>,
+                                      })
+                                    : bank({
+                                          bank: <span className="ph-no-capture">{group.institution}</span>,
+                                          when: <span className="font-mono">{when(affectedPulledAt)}</span>,
+                                      })}
+                            </span>
+                            <Button onClick={onSignIn} size="sm" variant="outline">
+                                {copy.reconnect}
+                            </Button>
+                        </span>
+                    </Table.Cell>
+                </Table.Row>
+            ) : null}
             {group.accounts.map((account) => {
                 const gone = account.status === "disconnected";
                 const title = account.last4 === null ? account.name : `${account.name} ••${account.last4}`;
@@ -488,14 +507,19 @@ function useBankLink(accounts: readonly LinkedBankAccount[]) {
 export function Banks() {
     const copy = useIntlayer("dashboard-banks");
     const toast = useToast();
-    const { data, isError } = useQuery(bankOverviewQuery);
+    const query = useQuery(bankOverviewQuery);
+    const { data } = query;
+    const firstLoad = useKeptFailure(query.error, query.isPending);
+    const failure = firstLoad.error ?? new Error("The banks did not load");
+    const failed = query.isError;
+    const firstLoadFailed = firstLoad.error !== null && data === undefined;
     const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
     const [unlinking, setUnlinking] = useState<Shown | null>(null);
     const [unlinkOpen, setUnlinkOpen] = useState(false);
     const accounts = (data?.accounts ?? []).filter(({ id }) => !gone.has(id));
     const link = useBankLink(accounts);
 
-    if (!STRIPE_READY || isError || data === null || data?.access === "unavailable") {
+    if (!STRIPE_READY || data === null || data?.access === "unavailable") {
         return null;
     }
     const canLink = data?.access === "allowed";
@@ -557,12 +581,16 @@ export function Banks() {
 
     const { step } = link;
     const fresh = step?.kind === "result" ? accounts.filter((account) => step.added.has(account.id)) : [];
+    let headerAction: ReactNode = null;
+    if (!firstLoadFailed && (accounts.length > 0 || data === undefined)) {
+        headerAction = linkButton("outline");
+    }
 
     return (
         <>
-            <Skeleton loading={data === undefined}>
+            <Skeleton loading={data === undefined && !firstLoadFailed}>
                 <SettingsCard
-                    action={accounts.length > 0 || data === undefined ? linkButton("outline") : null}
+                    action={headerAction}
                     footer={
                         accounts.length > 0 ? (
                             <span className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -579,44 +607,77 @@ export function Banks() {
                     }
                     title={copy.banks}
                 >
-                    {data !== undefined && accounts.length === 0 ? (
-                        <Row
-                            hint={copy.emptyBody}
-                            label={copy.emptyTitle}
-                            leading={
-                                <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-8 shrink-0 place-items-center">
-                                    <HugeiconsIcon icon={BankIcon} size={16} />
-                                </span>
-                            }
-                        >
-                            {linkButton("default")}
-                        </Row>
+                    {firstLoadFailed ? (
+                        <LoadError
+                            error={failure}
+                            kind="dock"
+                            onRetry={() => query.refetch()}
+                            retrying={firstLoad.retrying}
+                            title={copy.searchFailed}
+                            works={copy.works}
+                        />
                     ) : (
-                        <BankTable>
-                            {data === undefined ? (
-                                <BankGroup group={SAMPLE_GROUP} onFile={NOOP} onSignIn={null} onUnlink={NOOP} />
-                            ) : (
-                                groups.map((group) => {
-                                    const expired = needsSignIn(group);
-                                    return (
-                                        <BankGroup
-                                            group={group}
-                                            key={group.institution}
-                                            onFile={file}
-                                            onSignIn={
-                                                expired && canLink && !link.busy
-                                                    ? () => link.open({ query: group.institution, repair: expired.id })
-                                                    : null
-                                            }
-                                            onUnlink={(account) => {
-                                                setUnlinking(account);
-                                                setUnlinkOpen(true);
-                                            }}
-                                        />
-                                    );
-                                })
-                            )}
-                        </BankTable>
+                        <>
+                            {failed ? (
+                                <StaleLine
+                                    at={query.dataUpdatedAt}
+                                    error={failure}
+                                    onRetry={() => query.refetch()}
+                                    retrying={query.isFetching}
+                                    works={copy.works}
+                                />
+                            ) : null}
+                            <div>
+                                {data !== undefined && accounts.length === 0 ? (
+                                    <Row
+                                        hint={copy.emptyBody}
+                                        label={copy.emptyTitle}
+                                        leading={
+                                            <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-8 shrink-0 place-items-center">
+                                                <HugeiconsIcon icon={BankIcon} size={16} />
+                                            </span>
+                                        }
+                                    >
+                                        {linkButton("default")}
+                                    </Row>
+                                ) : (
+                                    <BankTable>
+                                        {data === undefined ? (
+                                            <BankGroup
+                                                group={SAMPLE_GROUP}
+                                                onFile={NOOP}
+                                                onSignIn={null}
+                                                onUnlink={NOOP}
+                                            />
+                                        ) : (
+                                            groups.map((group) => {
+                                                const expired = needsSignIn(group);
+                                                return (
+                                                    <BankGroup
+                                                        group={group}
+                                                        key={group.institution}
+                                                        onFile={file}
+                                                        onSignIn={
+                                                            expired && canLink && !link.busy
+                                                                ? () =>
+                                                                      link.open({
+                                                                          query: group.institution,
+                                                                          repair: expired.id,
+                                                                      })
+                                                                : null
+                                                        }
+                                                        onUnlink={(account) => {
+                                                            setUnlinking(account);
+                                                            setUnlinkOpen(true);
+                                                        }}
+                                                    />
+                                                );
+                                            })
+                                        )}
+                                    </BankTable>
+                                )}
+                            </div>
+                        </>
                     )}
                 </SettingsCard>
             </Skeleton>

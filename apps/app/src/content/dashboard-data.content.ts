@@ -790,6 +790,18 @@ const dashboardData = {
                 ja: "削除した記録を読み込めませんでした。",
                 ko: "삭제한 기록을 불러오지 못했어요.",
             }),
+            works: t({
+                en: "Nothing is erased while this loads.",
+                de: "Nichts wird gelöscht, während das lädt.",
+                es: "Nada se borra mientras esto carga.",
+                fr: "Rien n'est effacé pendant ce chargement.",
+                pt: "Nada é apagado enquanto isso carrega.",
+                "pt-PT": "Nada é apagado enquanto isto carrega.",
+                it: "Niente viene cancellato mentre questo carica.",
+                nl: "Er wordt niets gewist terwijl dit laadt.",
+                ja: "読み込み中も何も消えません。",
+                ko: "불러오는 동안 아무것도 지워지지 않아요.",
+            }),
             retry: t({
                 en: "Try again",
                 de: "Versuch es noch mal",

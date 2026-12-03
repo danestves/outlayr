@@ -21,6 +21,7 @@ import type { CSSProperties } from "react";
 import { useIntlayer } from "react-intlayer";
 import * as Skullet from "skullet";
 
+import { useWide } from "@/components/dashboard/insights/use-wide";
 import { SiteLink } from "@/components/site-link";
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
@@ -236,6 +237,7 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
 }
 
 export function AccountSheet() {
+    const wide = useWide();
     const { email, name } = useIdentity();
     const { account } = useIntlayer("dashboard");
     const { notifications } = useIntlayer("dashboard-shell");
@@ -247,7 +249,7 @@ export function AccountSheet() {
         panel.close();
     };
     return (
-        <Sheet onOpenChange={(next) => (next ? setOpen(true) : close())} open={open} side="top">
+        <Sheet onOpenChange={(next) => (next ? setOpen(true) : close())} open={open} side={wide ? "top" : "bottom"}>
             <Sheet.Trigger
                 aria-label={account.label.value}
                 className="mx-[5px] flex size-11 items-center justify-center rounded-full"

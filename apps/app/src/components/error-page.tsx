@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { errorRef } from "@/lib/error-ref";
 import { stretch } from "@/lib/svg-stretch";
 
 const WIDTH = 1200;
@@ -125,28 +126,13 @@ export function LostPage() {
     );
 }
 
-const HASH_SEED = 5381;
-const HASH_FACTOR = 33;
-const HASH_SPACE = 2 ** 32;
-const HEX = 16;
-const REF_LENGTH = 8;
-
-function refOf(error: Error) {
-    const text = `${error.name}:${error.message}:${error.stack ?? ""}`;
-    let hash = HASH_SEED;
-    for (const char of text) {
-        hash = (hash * HASH_FACTOR + (char.codePointAt(0) ?? 0)) % HASH_SPACE;
-    }
-    return hash.toString(HEX).padStart(REF_LENGTH, "0");
-}
-
 const reload = () => window.location.reload();
 
 export function CrashPage({ error }: ErrorComponentProps) {
     const copy = useIntlayer("dashboard-shell");
     const [copied, setCopied] = useState(false);
     const failure = error instanceof Error ? error : new Error(String(error));
-    const ref = refOf(failure);
+    const ref = errorRef(failure);
     const copyRef = async () => {
         await navigator.clipboard.writeText(`Ref ${ref}\n${failure.message}\n${failure.stack ?? ""}`);
         setCopied(true);

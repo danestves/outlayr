@@ -16,6 +16,7 @@ import type { DragEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
+import { StatusBars } from "@/components/dashboard/shell/status";
 
 import type { ImportSource } from "./store";
 
@@ -62,10 +63,13 @@ export function Stepper({ step }: { step: Step }) {
 export function ImportBar({ children, step }: { children?: ReactNode; step?: Step }) {
     const { title } = useIntlayer("dashboard-import");
     return (
-        <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3">
-            <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
-            {step ? <Stepper step={step} /> : null}
-            <div className="ml-auto flex items-center gap-2">{children}</div>
+        <div>
+            <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3">
+                <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
+                {step ? <Stepper step={step} /> : null}
+                <div className="ml-auto flex items-center gap-2">{children}</div>
+            </div>
+            <StatusBars className="max-lg:hidden" />
         </div>
     );
 }

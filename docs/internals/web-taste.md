@@ -30,7 +30,7 @@ Rules are numbered so a review can cite one. A review comment that applies to mo
 ## States
 
 15. Empty: thin outlines of what the slot will hold, fading into one short title, one line and the screen's real add verb. Filter and period empties offer their way out (Clear filters, Back to October) instead.
-16. Errors sit inline in the panel with a Retry button. Offline is a thin bar under the page bar.
+16. Errors keep what loaded and say so in one line with Retry. Offline is a thin bar under the page bar.
 17. No screen changes or blocks because there is no account. Each form handles it the way `apps/native` does.
 
 ## Page templates

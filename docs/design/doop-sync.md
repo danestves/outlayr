@@ -134,7 +134,7 @@ The chrome every ledger page shares, from the canvas page `Web · Shell`:
 - **Palette:** `shell/command-palette.tsx`, opened by `mod+k`, the sidebar's Search and the mobile bar. Its open state lives in `shell/palette-open.ts`, because those triggers sit outside the ledger's providers.
 - **Review badge:** the sidebar's Transactions row counts live entries flagged `unreviewed` (`shell/review-count.ts`), read from the subscribed ledger with no extra query. It shows nothing until the whole ledger has loaded and nothing at zero, as the canvas's `count=""` does; folded, it is a tint dot.
 - **Notifications:** `shell/notifications.tsx`, opened from the sidebar user card's menu (the account sheet on mobile). The list is derived in `shell/notices.ts`: recurring charges and installments that are due or late. Unread is everything that arrived after the synced `notificationsSeenAt` key, which opening the panel moves.
-- **Global states:** `shell/status.tsx` holds the offline bar, the sync card and the session expired dialog. The sync card shows only while a backlog drains after the connection dropped, so an ordinary save never flashes it.
+- **Global states:** `shell/status.tsx` holds the one status bar under the page bar (session expired, then offline, then a failed sync) and the sync card. The card shows only while a backlog drains after the connection dropped, so an ordinary save never flashes it.
 - **Error pages:** `components/error-page.tsx`. The 404 renders in the shell as `/_account/_app`'s not-found component, and the crash page is the router's default error component. The wave illustration is static.
 
 ## Dashboard
@@ -312,7 +312,7 @@ From the canvas page `Web · Auth`, under `components/account`:
 
 - **Chrome:** `AuthSplit` (`account/auth.tsx`) is the form on the left and `DashboardShot` on the right, as onboarding's welcome lays it out, with `app-shell` on its root. The connect page and the ledger gate are `BrandPage` with one card under the brand bar.
 - **Fields:** email is `TextField`. Password is `PasswordField`, a Field with an end addon that shows and hides it. The code is `CodeField`, six slots over one hidden input.
-- **Errors:** an email, password or code error sits on its field. Rate limits, too many attempts and unknown failures are an `ErrorBand`, which the guide keeps apart from Alert.
+- **Errors:** an email, password or code error sits on its field. Rate limits, too many attempts and unknown failures are a `FormError`, which the guide keeps apart from Alert.
 - **Busy buttons:** disabled, `aria-busy` and the progress label ("Signing in…", "Creating account…", "Verifying…", "Saving…", "Checking…", "Approving…").
 - **Connect:** the consent loads into static bones, as the frame draws them, instead of the empty screen it showed before. A closed or expired request is an `ArtCard` with Enter a code. The copy stays English, as it was.
 - **Gates:** the ledger that did not sync is an `ArtCard` with Try again.

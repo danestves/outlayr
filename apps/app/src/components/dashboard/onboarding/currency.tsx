@@ -10,7 +10,7 @@ import { useId } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { SettingsCard } from "@/components/dashboard/settings/parts";
-import { ErrorBand } from "@/components/error-band";
+import { FormError } from "@/components/ui/form-error";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import type { OnboardingStep } from "@/lib/onboarding";
 
@@ -113,7 +113,7 @@ export function Currency({
                     </label>
                     <CurrencyPicker code={code} id={fieldId} onPick={onPick} />
                 </div>
-                {failed ? <ErrorBand className="border-t px-5 py-2.5">{currency.failed}</ErrorBand> : null}
+                {failed ? <FormError className="border-t px-5 py-2.5">{currency.failed}</FormError> : null}
                 <PlateFoot>
                     <Button className="mr-auto" onClick={onLeave} size="sm" variant="outline">
                         {currency.account}

@@ -27,6 +27,10 @@ export interface EmptyProps extends EmptyContent {
     /** The real table's headings. Given, the empty draws the frame and its header too. */
     head?: readonly ReactNode[];
     kind?: "list" | "panel" | "dock";
+    /** Enter motion for the message row, when it replaces a load rather than an empty list. */
+    messageClassName?: string;
+    /** Announces the message as a polite status, for a slot that failed to load. */
+    messageLive?: boolean;
 }
 
 const BAR = "border-app-ghost block h-2 rounded-full border";
@@ -57,13 +61,29 @@ function OutlineCell({ column }: { column: EmptyColumn }) {
     );
 }
 
-function MessageRow({ action, count, body, title }: EmptyContent & { count: number }) {
+function MessageRow({
+    action,
+    count,
+    body,
+    messageClassName,
+    messageLive,
+    title,
+}: EmptyContent & { count: number; messageClassName?: string; messageLive?: boolean }) {
     return (
         <Table.Row className="border-b-0 hover:bg-transparent">
             <Table.Cell className={MESSAGE} colSpan={count}>
                 {/* The cell spans a table that scrolls sideways on a phone, so the message pins to the screen. */}
-                <div className="sticky start-0 flex max-w-[calc(100vw-4.5rem)] flex-wrap items-center justify-between gap-x-6 gap-y-4">
-                    <div className="min-w-0">
+                <div
+                    className={cn(
+                        "sticky start-0 flex max-w-[calc(100vw-4.5rem)] flex-wrap items-center justify-between gap-x-6 gap-y-4",
+                        messageClassName
+                    )}
+                >
+                    <div
+                        aria-live={messageLive ? "polite" : undefined}
+                        className="min-w-0"
+                        role={messageLive ? "status" : undefined}
+                    >
                         <p className="text-app-body text-foreground min-w-0 font-medium">{title}</p>
                         {body ? <p className="text-muted-foreground text-app-label mt-1 max-w-96">{body}</p> : null}
                     </div>
@@ -86,12 +106,19 @@ function OutlineRows({ columns, count }: { columns: readonly EmptyColumn[]; coun
     ));
 }
 
-function ListEmpty({ action, body, children, columns, head, title }: EmptyProps) {
+function ListEmpty({ action, body, children, columns, head, messageClassName, messageLive, title }: EmptyProps) {
     const listColumns = columns && columns.length > 0 ? columns : DEFAULT_COLUMNS;
     const count = Math.max(listColumns.length, head?.length ?? 0);
     const rows = (
         <>
-            <MessageRow action={action} body={body} count={count} title={title} />
+            <MessageRow
+                action={action}
+                body={body}
+                count={count}
+                messageClassName={messageClassName}
+                messageLive={messageLive}
+                title={title}
+            />
             {children}
             <OutlineRows columns={listColumns} count={count} />
         </>
@@ -119,11 +146,15 @@ function ListEmpty({ action, body, children, columns, head, title }: EmptyProps)
     );
 }
 
-function PanelEmpty({ action, body, children, title }: EmptyProps) {
+function PanelEmpty({ action, body, children, messageClassName, messageLive, title }: EmptyProps) {
     return (
         <div className="flex flex-1 flex-col gap-5 px-5 py-5">
-            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                <div className="min-w-0">
+            <div className={cn("flex flex-wrap items-start justify-between gap-x-6 gap-y-3", messageClassName)}>
+                <div
+                    aria-live={messageLive ? "polite" : undefined}
+                    className="min-w-0"
+                    role={messageLive ? "status" : undefined}
+                >
                     <p className="text-app-body text-foreground font-medium">{title}</p>
                     {body ? <p className="text-muted-foreground text-app-label mt-1 max-w-96">{body}</p> : null}
                 </div>
@@ -147,11 +178,15 @@ function PanelEmpty({ action, body, children, title }: EmptyProps) {
     );
 }
 
-function DockEmpty({ action, body, children, title }: EmptyProps) {
+function DockEmpty({ action, body, children, messageClassName, messageLive, title }: EmptyProps) {
     return (
         <div className="flex flex-col px-4 py-3">
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <div className="min-w-0">
+            <div className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-2", messageClassName)}>
+                <div
+                    aria-live={messageLive ? "polite" : undefined}
+                    className="min-w-0"
+                    role={messageLive ? "status" : undefined}
+                >
                     <p className="text-app-body text-foreground font-medium">{title}</p>
                     {body ? <p className="text-muted-foreground text-app-label mt-1 max-w-96">{body}</p> : null}
                 </div>

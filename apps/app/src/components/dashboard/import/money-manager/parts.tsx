@@ -10,16 +10,20 @@ import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand } from "@/components/dashboard/accounts/parts";
+import { StatusBars } from "@/components/dashboard/shell/status";
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
 
 export function MmBar({ children, onBack, title }: { children?: ReactNode; onBack?: () => void; title: ReactNode }) {
     const { bar } = useIntlayer("dashboard-import-mm");
     return (
-        <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-3">
-            {onBack ? <IconButton icon={ArrowLeft01Icon} label={bar.back.value} onClick={onBack} /> : null}
-            <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
-            <div className="ml-auto flex items-center gap-2">{children}</div>
+        <div>
+            <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-3">
+                {onBack ? <IconButton icon={ArrowLeft01Icon} label={bar.back.value} onClick={onBack} /> : null}
+                <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
+                <div className="ml-auto flex items-center gap-2">{children}</div>
+            </div>
+            <StatusBars className="max-lg:hidden" />
         </div>
     );
 }

@@ -25,6 +25,7 @@ import { Skeleton } from "skullet/react";
 
 import { OfferCta, ProOfferCard } from "@/components/dashboard/paywall/pro-offer";
 import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
+import { StatusBars } from "@/components/dashboard/shell/status";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
 import { limitsQuery, notionQuery, planQuery } from "@/lib/account-state";
@@ -777,6 +778,7 @@ export function Plan() {
                 />
                 <h1 className="text-app-heading font-semibold">{copy.title}</h1>
             </div>
+            <StatusBars className="max-lg:hidden" />
             {reason === "profiles" ? (
                 <p className="bg-app-fill text-app-body rounded-app-md mb-4 px-3 py-2">{profiles.proReason}</p>
             ) : null}

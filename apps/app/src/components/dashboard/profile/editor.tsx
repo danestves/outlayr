@@ -4,15 +4,15 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
-import { useToast } from "panelui-web/toast";
 import { useId, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { usePresetLabel } from "@/components/dashboard/settings/categories/preset-label";
 import { Choice, Swatches } from "@/components/dashboard/settings/parts";
 import { CATEGORY_ICONS } from "@/components/ledger/category-icons";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { FormError } from "@/components/ui/form-error";
 import { useLedgerSettings } from "@/lib/ledger-settings";
 import {
     DEFAULT_PROFILE_COLOR,
@@ -94,7 +94,7 @@ export function ProfileEditor({
     target: LedgerProfile | null;
 }) {
     const copy = useIntlayer("profiles");
-    const toast = useToast();
+    const { form: formCopy } = useIntlayer("dashboard-shell").loadError;
     const { currency } = useLedgerSettings();
     const categoryLabel = usePresetLabel();
     const formId = useId();
@@ -103,6 +103,7 @@ export function ProfileEditor({
     const [icon, setIcon] = useState<string | null>(target === null ? DEFAULT_PROFILE_ICON : target.icon);
     const [emoji, setEmoji] = useState<string | null>(target?.emoji ?? null);
     const [busy, setBusy] = useState(false);
+    const [failed, setFailed] = useState(false);
     const editing = target !== null;
     const look = { color, emoji, icon, imageKey: emoji === null && icon === null ? (target?.imageKey ?? null) : null };
 
@@ -123,6 +124,7 @@ export function ProfileEditor({
             return;
         }
         setBusy(true);
+        setFailed(false);
         const identity = { color, emoji, icon };
         try {
             if (target === null) {
@@ -134,12 +136,20 @@ export function ProfileEditor({
                 onClose();
             }
         } catch {
-            toast.add({ title: copy.saveFailed.value, type: "destructive" });
+            setFailed(true);
         } finally {
             setBusy(false);
         }
     };
 
+    let submitLabel: ReactNode;
+    if (failed) {
+        submitLabel = formCopy.tryAgain;
+    } else if (editing) {
+        submitLabel = copy.save;
+    } else {
+        submitLabel = copy.create;
+    }
     return (
         <Dialog onOpenChange={(next) => next || busy || onClose()} open={open}>
             <DialogContent size="md">
@@ -198,11 +208,15 @@ export function ProfileEditor({
                     </form>
                 </Dialog.Body>
                 <Dialog.Footer>
-                    <Button onClick={onClose} type="button" variant="outline">
-                        {copy.cancel}
-                    </Button>
+                    {failed ? (
+                        <FormError>{formCopy.saveFailed}</FormError>
+                    ) : (
+                        <Button onClick={onClose} type="button" variant="outline">
+                            {copy.cancel}
+                        </Button>
+                    )}
                     <Button disabled={name.trim() === "" || busy} form={formId} type="submit">
-                        {editing ? copy.save : copy.create}
+                        {submitLabel}
                     </Button>
                 </Dialog.Footer>
             </DialogContent>

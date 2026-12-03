@@ -23,6 +23,7 @@ import { toggledAccounts } from "@/components/dashboard/shell/filters";
 import { CHIP } from "@/components/dashboard/shell/top-bar";
 import { AccountTile } from "@/components/ledger/tiles";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SheetContent } from "@/components/ui/sheet-content";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
@@ -169,8 +170,7 @@ export function FilterMenu({
                 >
                     {chip}
                 </Sheet.Trigger>
-                <Sheet.Content className="app-shell ph-no-capture">
-                    <Sheet.Header title={label} />
+                <SheetContent bar={{ title: label }}>
                     <div className="px-4">{search(false)}</div>
                     <Sheet.Body className="px-2 [&_.dash-menu-list]:max-h-none [&_.dash-menu-list]:overflow-visible">
                         <InSheet value>{children(matches)}</InSheet>
@@ -184,7 +184,7 @@ export function FilterMenu({
                             ) : null}
                         </Button>
                     </Sheet.Footer>
-                </Sheet.Content>
+                </SheetContent>
             </Sheet>
         </>
     );

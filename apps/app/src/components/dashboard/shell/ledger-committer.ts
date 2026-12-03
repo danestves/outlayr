@@ -62,6 +62,9 @@ export function useLedgerCommitter(surface?: ToastSurface) {
         current: (): Ledger => ({ ...ledger, books: ledgerBooks(db) }),
         flushAll: committer.flushAll,
         notify: host.show,
+        pending: committer.getSnapshot,
+        replayable: committer.replayable,
         resume: committer.resume,
+        subscribe: committer.subscribe,
     };
 }

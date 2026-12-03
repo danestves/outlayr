@@ -1,14 +1,17 @@
 import DatabaseSync01Icon from "@hugeicons/core-free-icons/DatabaseSync01Icon";
+import LockKeyIcon from "@hugeicons/core-free-icons/LockKeyIcon";
 import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { Button } from "panelui-web/button";
-import { useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useDisplayFormat } from "@/lib/ledger-settings";
 import { INITIAL_SYNC, readSync, subscribeSync } from "@/lib/sync-status";
+import { cn } from "@/lib/utils";
 
 import { useLedgerCommitter } from "./ledger-committer";
 
@@ -30,55 +33,42 @@ const useOnline = () =>
 
 const useSync = () => useSyncExternalStore(subscribeSync, readSync, () => INITIAL_SYNC);
 
-export function OfflineBar() {
-    const online = useOnline();
-    const { waiting } = useSync();
-    const { offline: copy } = useIntlayer("dashboard-shell");
-    if (online) {
-        return null;
-    }
-    return (
-        <output className="border-app-warn/30 bg-app-warn/10 text-app-warn text-app-caption rounded-app-sm mx-4 mt-3 flex items-center gap-2 border px-2.5 py-1 sm:mx-6">
-            <HugeiconsIcon className="shrink-0" icon={WifiOff01Icon} size={14} strokeWidth={2} />
-            <span className="min-w-0 flex-1 truncate">{copy.line}</span>
-            {waiting > 0 ? <span className="shrink-0 font-mono">{copy.waiting({ count: waiting })}</span> : null}
-        </output>
+const noChanges = () => () => undefined;
+
+/** False through SSR and hydration, so the bars never land somewhere the server did not draw. */
+const useHydrated = () =>
+    useSyncExternalStore(
+        noChanges,
+        () => true,
+        () => false
     );
+
+const pad = (value: number) => String(value).padStart(2, "0");
+
+/** Rendered inside the bar, not the provider, so it reads the shell's 24-hour preference. */
+function ClockTime({ at }: { at: number }) {
+    const { clockTime } = useDisplayFormat();
+    const date = new Date(at);
+    return clockTime(`${pad(date.getHours())}:${pad(date.getMinutes())}`);
 }
 
 const CARD =
     "app-shell ph-no-capture bg-popover text-popover-foreground border-border rounded-app-xl text-app-label fixed end-4 bottom-4 z-40 flex w-80 items-center gap-3 border p-3 shadow-(--shadow-app-popover)";
 
+const BAR = "border-border text-app-label mb-3 flex min-h-10 items-center gap-2 border-y ps-4 pe-2";
+
 export function SyncCard() {
     const online = useOnline();
     const { peak, status, waiting } = useSync();
-    const committer = useLedgerCommitter();
     const { sync: copy } = useIntlayer("dashboard-shell");
     const [draining, setDraining] = useState(false);
-    if ((!online || status === "failed") && !draining) {
+    if (!online && !draining) {
         setDraining(true);
     } else if (online && status === "upToDate" && draining) {
         setDraining(false);
     }
     if (!online) {
         return null;
-    }
-    if (status === "failed") {
-        let line = copy.failed({ count: waiting }).value;
-        if (waiting === 0) {
-            line = copy.failedNone.value;
-        } else if (waiting === 1) {
-            line = copy.failedOne.value;
-        }
-        return (
-            <div className={CARD} role="alert">
-                <HugeiconsIcon className="text-destructive shrink-0" icon={DatabaseSync01Icon} size={16} />
-                <span className="min-w-0 flex-1">{line}</span>
-                <Button onClick={committer.resume} size="sm" variant="outline">
-                    {copy.retry}
-                </Button>
-            </div>
-        );
     }
     if (!draining || status !== "syncing" || peak === 0) {
         return null;
@@ -102,27 +92,117 @@ export const leaveSession = () => {
     leaving = true;
 };
 
-export function SessionExpired() {
+function Bar({
+    children,
+    className,
+    onRise,
+    risen,
+}: {
+    children: ReactNode;
+    className?: string;
+    onRise: () => void;
+    risen: boolean;
+}) {
+    return (
+        <div
+            className={cn(BAR, !risen && "app-rise-in", className)}
+            onAnimationEnd={(event) => {
+                if (event.animationName === "app-rise-in") {
+                    onRise();
+                }
+            }}
+        >
+            {children}
+        </div>
+    );
+}
+
+const StatusBarsNode = createContext<ReactNode>(null);
+
+/** One bar under the page bar, highest priority first: session, offline, failed sync. */
+export function StatusBarsProvider({ children }: { children: ReactNode }) {
+    const online = useOnline();
+    const { lastSyncedAt, status, waiting } = useSync();
     const { isAuthenticated, isLoading } = useConvexAuth();
     const href = useLocation({ select: (location) => location.href });
     const navigate = useNavigate();
-    const { session: copy } = useIntlayer("dashboard-shell");
+    const committer = useLedgerCommitter();
+    const replayable = useSyncExternalStore(committer.subscribe, committer.replayable, committer.replayable);
+    const hydrated = useHydrated();
+    const { loadError, offline, session, sync } = useIntlayer("dashboard-shell");
     const [seen, setSeen] = useState(false);
-    const [dismissed, setDismissed] = useState(false);
-    if (isAuthenticated && (!seen || dismissed)) {
+    const [risen, setRisen] = useState(false);
+    if (isAuthenticated && !seen) {
         setSeen(true);
-        setDismissed(false);
     }
-    const expired = seen && !isLoading && !isAuthenticated && !leaving;
-    return (
-        <ConfirmDialog
-            action={copy.signIn}
-            body={copy.body}
-            cancel={copy.later}
-            onAction={() => navigate({ search: { redirect: href }, to: "/login" })}
-            onOpenChange={(open) => setDismissed(!open)}
-            open={expired && !dismissed}
-            title={copy.title}
-        />
-    );
+    const onRise = () => setRisen(true);
+    let bar: ReactNode = null;
+    if (seen && !isLoading && !isAuthenticated && !leaving) {
+        bar = (
+            <Bar onRise={onRise} risen={risen}>
+                <HugeiconsIcon className="text-app-warn shrink-0" icon={LockKeyIcon} size={16} />
+                <output className="block min-w-0 flex-1 truncate">
+                    {session.bar} <span className="text-muted-foreground">{session.barLine}</span>
+                </output>
+                {waiting > 0 ? (
+                    <span className="text-muted-foreground text-app-caption shrink-0 font-mono">
+                        {offline.waiting({ count: waiting })}
+                    </span>
+                ) : null}
+                <Button
+                    onClick={() => navigate({ search: { redirect: href }, to: "/login" })}
+                    size="sm"
+                    variant="outline"
+                >
+                    {session.signIn}
+                </Button>
+            </Bar>
+        );
+    } else if (!online) {
+        bar = (
+            <Bar className="text-app-warn" onRise={onRise} risen={risen}>
+                <HugeiconsIcon className="shrink-0" icon={WifiOff01Icon} size={14} strokeWidth={2} />
+                <output className="block min-w-0 flex-1 truncate">{offline.line}</output>
+                {waiting > 0 ? <span className="shrink-0 font-mono">{offline.waiting({ count: waiting })}</span> : null}
+            </Bar>
+        );
+    } else if (status === "failed") {
+        bar = (
+            <Bar onRise={onRise} risen={risen}>
+                <HugeiconsIcon className="text-app-warn shrink-0" icon={DatabaseSync01Icon} size={16} />
+                <output className="block min-w-0 flex-1">
+                    {sync.failedLine}
+                    {lastSyncedAt === null ? null : (
+                        <span className="text-muted-foreground">
+                            {" "}
+                            {loadError.savedAt({
+                                time: (
+                                    <span className="text-foreground font-mono font-medium">
+                                        <ClockTime at={lastSyncedAt} />
+                                    </span>
+                                ),
+                            })}
+                        </span>
+                    )}
+                </output>
+                {replayable > 0 ? (
+                    <Button onClick={committer.resume} size="sm" variant="ghost">
+                        {loadError.retry}
+                    </Button>
+                ) : (
+                    <span className="text-muted-foreground text-app-label shrink-0">{sync.reconnecting}</span>
+                )}
+            </Bar>
+        );
+    }
+    return <StatusBarsNode value={hydrated ? bar : null}>{children}</StatusBarsNode>;
+}
+
+/** Draws the provider's bar where the page header or the phone shell leaves room for it. */
+export function StatusBars({ className }: { className?: string }) {
+    const bars = useContext(StatusBarsNode);
+    if (bars === null) {
+        return null;
+    }
+    return <div className={className}>{bars}</div>;
 }

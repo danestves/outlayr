@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useWide } from "@/components/dashboard/insights/use-wide";
 import { SheetContent } from "@/components/ui/sheet-content";
 
 import licenses from "../../../../../../native/src/screens/settings/licenses.json";
@@ -24,6 +25,7 @@ const isFilter = (value: string): value is Filter =>
     value === "all" || value === "other" || NAMED.some((name) => name === value);
 
 export function LicensesTab() {
+    const wide = useWide();
     const copy = useIntlayer("dashboard-about");
     const [filter, setFilter] = useState<Filter>("all");
     const [expanded, setExpanded] = useState(false);
@@ -95,7 +97,7 @@ export function LicensesTab() {
                     </div>
                 </Frame.Footer>
             </Frame>
-            <Sheet onOpenChange={(next) => next || setOpen(null)} open={open !== null} side="right">
+            <Sheet onOpenChange={(next) => next || setOpen(null)} open={open !== null} side={wide ? "right" : "bottom"}>
                 <SheetContent>
                     <Sheet.Header>
                         <Sheet.Title>{open?.name}</Sheet.Title>
