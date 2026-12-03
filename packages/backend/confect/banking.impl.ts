@@ -49,7 +49,7 @@ import {
 import { BANK_DEVICE_ID, configuredClients, isAlreadyDisconnected, toBankEntry } from "./banking";
 import type { BankEntry } from "./banking";
 import spec from "./banking.spec";
-import { DECEMBER_NOTICE_AT_MS, PLAID_NOTICE_AT_MS } from "./legal";
+import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { optionalUserId, requireUserId } from "./lib/auth";
 import { authComponent } from "./lib/betterAuth";
@@ -447,9 +447,6 @@ const searchInstitutions = FunctionImpl.make(
             const reader = yield* DatabaseReader;
             const country = region === null ? null : region.trim().toUpperCase();
             const wanted = new Set(providers ?? ["stripe"]);
-            if ((yield* Clock.currentTimeMillis) < PLAID_NOTICE_AT_MS) {
-                wanted.delete("plaid");
-            }
             const extra = BankingProviderName.literals.length;
             const catchAllRows = (yield* reader
                 .table("bankInstitutions")
@@ -528,8 +525,7 @@ const startLink = FunctionImpl.make(
             }
             const configured = yield* configuredClients();
             const match = configured.find(({ name }) => name === institution.provider);
-            const plaidClosed = match?.name === "plaid" && (yield* Clock.currentTimeMillis) < PLAID_NOTICE_AT_MS;
-            if (match === undefined || plaidClosed) {
+            if (match === undefined) {
                 return { kind: "unavailable" as const };
             }
             const access = yield* accessForUser(yield* ActionCtx, user.id, configured);

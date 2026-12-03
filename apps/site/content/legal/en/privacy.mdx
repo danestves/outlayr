@@ -14,7 +14,7 @@ intro: "This policy explains what Outlayr collects, where it goes, how long it s
 - The app sends usage analytics and crash reports to PostHog: which screens you open, which features you use, and errors. Never amounts, merchants, notes, or names. It starts off if your device’s region is in the EEA or UK, and on everywhere else. Change it in **Settings › Share analytics**. Our server also tells PostHog the size, cost, and speed of each request to Anthropic, never what it contained, and links it to your account only while Share analytics is on.
 - This website uses PostHog too, with a cookie. If you’re in the EEA or UK, it asks first. Change your answer in the footer under **Cookies**.
 - With Outlayr Pro you can connect Notion to import expenses from your Notion databases. We keep Notion’s access key encrypted on our servers so you can import again, until you disconnect Notion or delete your account. What we read from Notion passes through our server to your device and isn’t stored.
-- With Pro + Banking, Outlayr Pro bought before November 30, 2026, or a bank sync add-on bought before December 1, 2026, you can link accounts at banks in the US and Canada through Stripe, and at many US banks through Plaid. You sign in to your bank on Stripe’s or Plaid’s screen, or on your bank’s own page, and we never see your bank login. Our server files their transactions into your synced ledger as entries.
+- With Pro + Banking, Outlayr Pro bought before November 30, 2026, or a bank sync add-on bought before December 1, 2026, you can link accounts at banks in the US and Canada through Stripe. You sign in to your bank on Stripe’s screen, and we never see your bank login. Our server files their transactions into your synced ledger as entries.
 - You can connect an AI assistant such as Claude to your account. Once you approve it, it can read what your devices synced, and with Outlayr Pro add entries. What it reads is handled under that assistant’s privacy policy. Our server tells PostHog which tool it used and how long it took, never what it read.
 - If you invite friends, each one sees your first name on your invite, and you see their first name, whether they bought Pro, and when. Never what they logged or what they paid.
 - With Outlayr Pro you can share a profile with up to 5 people. Everyone in it sees and can change that profile’s ledger and photos, and sees the first names of the people in it, including on the entries they logged.
@@ -54,11 +54,10 @@ Every kind of data Outlayr handles, in one place. The sections below explain eac
 | A PDF statement you choose, and its text | Bank statement PDF import | Our servers, Anthropic (Pro) | Deleted after reading, at most about 75 minutes if the import never finishes |
 | Notion access key (encrypted), Notion user ID | Connect Notion (Pro) | Our servers | Until you disconnect Notion or delete your account |
 | Names, columns, and rows of the Notion databases you pick | Notion import (Pro) | Notion, our servers, your device | Not kept on our servers |
-| Bank name, account name, last 4 digits, account type, link status, when it was linked and last refreshed, Stripe customer and account IDs, or Plaid account and sign-in IDs | Link a bank | Our servers, Stripe or Plaid | Until you unlink the account or delete your account. Stripe and Plaid: their policies |
-| Plaid’s access key for a bank sign-in | Link a bank through Plaid | Our servers, Plaid | Until you unlink the last account of that sign-in or delete your account |
-| Bank transactions: amount, currency, description, date, status | Link a bank | Stripe or Plaid, our servers, your devices | On our servers, as entries in your synced ledger, until you delete them or your account. Stripe and Plaid: their policies |
-| Account balance as the bank reports it, and when the bank calculated it | Link a bank | Stripe or Plaid, our servers, your devices | Until you unlink the account or delete your account. Stripe and Plaid: their policies |
-| Your bank login | Link a bank | Your bank, and Stripe or Plaid | Never reaches us |
+| Bank name, account name, last 4 digits, account type, link status, when it was linked and last refreshed, Stripe customer and account IDs | Link a bank | Our servers, Stripe | Until you unlink the account or delete your account. Stripe: its policy |
+| Bank transactions: amount, currency, description, date, status | Link a bank | Stripe, our servers, your devices | On our servers, as entries in your synced ledger, until you delete them or your account. Stripe: its policy |
+| Account balance as the bank reports it, and when the bank calculated it | Link a bank | Stripe, our servers, your devices | Until you unlink the account or delete your account. Stripe: its policy |
+| Your bank login | Link a bank | Stripe and your bank | Never reaches us |
 | What you type to find your bank, and your phone’s region | Link a bank | Our servers | Not kept |
 | Merchant name, a web address you add, a general category | Add website | Our servers, shared with everyone | Refreshed after 90 days. Not linked to you |
 | Web address, IP address | Logos | Our servers (Cloudflare) | Web address stored with the logo; IP address not kept |
@@ -189,19 +188,19 @@ Notion Labs, Inc. handles your workspace under [its own privacy policy](https://
 
 With Pro + Banking, Outlayr Pro bought before November 30, 2026, or a bank sync add-on bought before December 1, 2026, you can link accounts at banks in the United States and Canada. It isn’t part of the free plan, and it needs sync on. Nothing is linked until you start it in the app.
 
-Linking runs through Stripe Financial Connections, or for many US banks through Plaid. You find your bank by searching in the app: what you type and your phone’s region go to our server to pick matching banks, and we don’t keep them. Then you sign in to your bank on Stripe’s or Plaid’s screen, or on your bank’s own page when it asks, so your bank login goes to your bank and that provider, never to us. Each shows its own terms there, and handles your bank connection and what it reads from your bank under its own privacy policy: [Stripe’s](https://stripe.com/privacy) or [Plaid’s](https://plaid.com/legal/#end-user-privacy-policy). Plaid also receives your account ID, so it can tell your bank sign-ins apart.
+Linking runs through Stripe Financial Connections. You find your bank by searching in the app: what you type and your phone’s region go to our server to pick matching banks, and we don’t keep them. Then you sign in to your bank on Stripe’s screen, so your bank login goes to your bank and Stripe, never to us. Stripe shows its own terms there, and handles your bank connection and what it reads from your bank under [its privacy policy](https://stripe.com/privacy).
 
-For each account you link, our server keeps the bank’s name, the account’s name, its last 4 digits, its type (checking or savings, credit, investment, or other), whether the link works, when you linked it and when it was last refreshed, and the IDs Stripe gives the account and you as its customer, or the IDs Plaid gives the account and your bank sign-in. For a bank linked through Plaid, our server also keeps the access key Plaid issues for that sign-in, which never reaches your devices. We also keep, for each transaction, what the bank last sent and which entry it filed into, so a later update changes the right entry.
+For each account you link, our server keeps the bank’s name, the account’s name, its last 4 digits, its type (checking or savings, credit, investment, or other), whether the link works, when you linked it and when it was last refreshed, and the IDs Stripe gives the account and you as its customer. We also keep, for each transaction, what the bank last sent and which entry it filed into, so a later update changes the right entry.
 
-When Stripe or Plaid has new transactions, our server reads each one’s amount, currency, description, date, and whether it’s pending, posted, or voided, and files it into your Personal ledger as an entry, which syncs to your devices like any other. A pending charge is updated when it posts. If it’s voided, an entry the bank added is removed, and an entry you logged yourself stays. If you changed an entry’s amount, date, or note, your change stays. If you already logged the same charge, by hand, from Wallet, or from a notification, with the same amount within a few days, the bank transaction is attached to that entry instead of adding a second one, and a subscription you track is marked as charged at the price the bank shows. Each linked account files into an account in your ledger: one whose name matches, or a new one named after the bank account, which you can change.
+When Stripe has new transactions, our server reads each one’s amount, currency, description, date, and whether it’s pending, posted, or voided, and files it into your Personal ledger as an entry, which syncs to your devices like any other. A pending charge is updated when it posts. If it’s voided, an entry the bank added is removed, and an entry you logged yourself stays. If you changed an entry’s amount, date, or note, your change stays. If you already logged the same charge, by hand, from Wallet, or from a notification, with the same amount within a few days, the bank transaction is attached to that entry instead of adding a second one, and a subscription you track is marked as charged at the price the bank shows. Each linked account files into an account in your ledger: one whose name matches, or a new one named after the bank account, which you can change.
 
-Stripe also reads each account’s balance, as your bank reports it, when you link the account and at most once a day after that. Plaid sends the balance your bank last reported when you link the account and when it tells us the account changed. Our server keeps the latest balance and when the bank calculated it, so the app can show what a linked account holds or a linked credit card owes. Accounts you linked before allowing this share no balance until you sign in to the bank again.
+Stripe also reads each account’s balance, as your bank reports it, when you link the account and at most once a day after that. Our server keeps the latest balance and when the bank calculated it, so the app can show what a linked account holds or a linked credit card owes. Accounts you linked before allowing this share no balance until you sign in to the bank again.
 
 On an iPhone, the app also gives our server its push address so we can tell you when new bank entries wait for review. The notification says only how many there are, never a merchant or an amount, goes through Apple’s push service, and comes at most once a day. Turn it off in **Settings › Notifications**, which deletes the push address from our server.
 
-- **Unlink** any account in the app. Our server disconnects it at Stripe and deletes its record. At Plaid, one bank sign-in can cover several accounts, so our server deletes each account’s record when you unlink it and removes the sign-in at Plaid, with its access key, when you unlink the last of them. Entries already filed stay.
-- If the plan that includes linked banks ends, we disconnect your accounts at Stripe and Plaid, and nothing new arrives.
-- Deleting your account disconnects every account at Stripe and Plaid, deletes your Stripe customer, and deletes Plaid’s access keys.
+- **Unlink** any account in the app. Our server disconnects it at Stripe and deletes its record. Entries already filed stay.
+- If the plan that includes linked banks ends, we disconnect your accounts at Stripe, and nothing new arrives.
+- Deleting your account disconnects every account at Stripe and deletes your Stripe customer.
 
 ## Suggestions, voice, and receipts
 
@@ -356,7 +355,6 @@ These companies help run Outlayr. Each receives only what its job needs.
 - **[Apple](https://www.apple.com/legal/privacy/)** provides Sign in with Apple, App Store payments, and iOS features such as Siri and Shortcuts, under its own policy. Its push service delivers the Apple Pay suggestions above, receiving your iPhone’s push address and an encrypted message it can’t read, and the count of bank entries to review and budget alerts, which it can read.
 - **[Google](https://policies.google.com/privacy)** provides Sign in with Google and Google Play payments, under its own policy.
 - **[Stripe](https://stripe.com/privacy)** processes purchases on the web, and its Link service sells them. It receives your name, email, account ID, the plan you chose, and the payment details and billing address you enter at checkout. If you link a bank, Stripe Financial Connections connects to it: it receives your bank login and the data your bank shares, and sends us the account details and transactions described in [Linking a bank](#linking-a-bank).
-- **[Plaid](https://plaid.com/legal/#end-user-privacy-policy)** connects to US banks you link through it. It receives your bank login, unless your bank’s own page takes it, the data your bank shares, and your account ID, and sends us the account details, balances, and transactions described in [Linking a bank](#linking-a-bank).
 - **[Expo](https://expo.dev/privacy)** delivers app updates. It receives a random install ID, the app version, your IP address, and update error messages.
 - **Your browser’s push service**, run by your browser’s maker such as Google, Apple, Mozilla, or Microsoft, delivers the daily web reminder if you turn it on. It receives your browser’s push address and an encrypted message it can’t read.
 - **[PostHog](https://posthog.com/privacy)** provides usage analytics and crash reports, from servers in the United States. It receives the events described in [What the app sends even without an account](#what-the-app-sends-even-without-an-account), a random install ID, and your account ID once you sign in, plus the [records of AI requests](#records-of-ai-requests) and [AI assistant tool calls](#ai-assistants) our server sends. It also receives this website’s analytics, described in [This website](#this-website).
@@ -414,7 +412,7 @@ The [table above](#data-at-a-glance) lists how long each kind of data is kept. A
 - Recordings pass through our server to ElevenLabs, and receipt photos, installment plan screenshots, and notification text to Anthropic. We don’t store any of them.
 - The Notion access key and your Notion user ID are kept until you disconnect Notion or delete your account. Rows read from Notion aren’t kept on our servers.
 - AI assistant connections (the assistant’s name and address, your approval, and its access keys) are kept until you delete your account. Access keys stop working after an hour, or after 30 days without renewal.
-- A linked bank account’s record is kept until you unlink it or delete your account, Plaid’s access key for a bank sign-in until you unlink its last account or delete your account, and your Stripe customer ID until you delete your account. Bank transactions become entries in your synced ledger and are kept until you delete them or your account; what the bank last sent for each one is kept until you unlink the account or delete your account.
+- A linked bank account’s record is kept until you unlink it or delete your account, and your Stripe customer ID until you delete your account. Bank transactions become entries in your synced ledger and are kept until you delete them or your account; what the bank last sent for each one is kept until you unlink the account or delete your account.
 - Webhook tokens and addresses are kept until you remove them or delete your account. A received entry waits until one of your devices collects it, and an entry to send waits until it’s delivered or about 9 hours of retries run out.
 - Merchant suggestion requests aren’t kept once answered. Ones queued in the background wait on our server until your device collects the answer.
 - Your app language and the record of which welcome, Pro, and change notices you got are deleted with your account.
@@ -426,7 +424,7 @@ The [table above](#data-at-a-glance) lists how long each kind of data is kept. A
 - Analytics events linked to your account are deleted with it. PostHog erases them in a later batch, so they can remain for a while after the app reports the deletion finished. Events from an install that never signed in carry only a random install ID and are kept under PostHog’s retention policy. Records of AI requests sent while Share analytics was off carry a random ID instead of your account ID, plus the conversation ID for voice entry, and are kept the same way, as are AI assistant tool calls, which carry a connection ID instead.
 - Website events carry a random browser ID, or a code that changes daily if you declined cookies, and are kept under PostHog’s retention policy.
 - The copy of a report you share is deleted when you turn its link off, within a day of the link expiring, when you delete the report on this site, or when you delete your account.
-- Our providers, including Anthropic, ElevenLabs, Apple, Google, and Expo, and Notion, Stripe, or Plaid if you connect them, keep the data they receive under their own retention policies.
+- Our providers, including Anthropic, ElevenLabs, Apple, Google, and Expo, and Notion or Stripe if you connect them, keep the data they receive under their own retention policies.
 
 ## Deleting and exporting
 
@@ -436,7 +434,7 @@ Open **Settings › Account › Delete account**. You may be asked to sign in ag
 
 - Outlayr’s access to your Apple or Google sign-in is revoked. For Apple, our server asks Apple to revoke it. For Google, the app does.
 - If you connected Notion, our server asks Notion to revoke Outlayr’s access key.
-- If you linked banks, our server disconnects each account at Stripe and Plaid and deletes your Stripe customer, then deletes our records of them, including Plaid’s access keys and what the bank last sent for each transaction.
+- If you linked banks, our server disconnects each account at Stripe and deletes your Stripe customer, then deletes our records of them, including what the bank last sent for each transaction.
 - Your webhook token, addresses, and entries waiting to be received or sent are deleted, so nothing new is sent. A delivery already under way can still finish.
 - Your synced ledger, deletion records, backed-up photos, and pending suggestion requests are deleted from our servers. That includes the ledger of profiles you share, and photos you added to profiles others share. Entries you added to someone else’s profile stay there without your name. Copies on other members’ devices, and exports they made, can remain.
 - Your customer records at RevenueCat and Stripe and our copy of your subscription status are deleted.
@@ -482,14 +480,14 @@ If you live in California or another US state with a privacy law, this is what w
 
 | Category and examples | Received by |
 | --- | --- |
-| **Identifiers:** name, email, account ID, install ID, IP address | OVHcloud, Hetzner, RevenueCat, Stripe, Plaid (account ID), Expo, PostHog, Google, Cloudflare (email, logos), Anthropic (whatever a bank statement you import shows) |
+| **Identifiers:** name, email, account ID, install ID, IP address | OVHcloud, Hetzner, RevenueCat, Stripe, Expo, PostHog, Google, Cloudflare (email, logos), Anthropic (whatever a bank statement you import shows) |
 | **Commercial information:** subscription and purchase records | Apple, Google, Stripe, RevenueCat, OVHcloud, Hetzner |
-| **Financial information:** linked bank account names and last 4 digits, bank transactions | Stripe, Plaid, OVHcloud |
+| **Financial information:** linked bank account names and last 4 digits, bank transactions | Stripe, OVHcloud |
 | **Audio and visual information:** voice clips, receipt scans, installment plan screenshots, attached photos | ElevenLabs (clips), Anthropic (scans), Cloudflare (photos, clips in transit) |
 | **Internet or network activity:** IP address, user agent, request logs, app and website usage, crash reports | OVHcloud, Hetzner, Expo, PostHog |
 | **Records you create:** synced entries, amounts, merchants, notes, budgets | OVHcloud, Hetzner; merchant, category, and account names to Anthropic; category and account names to ElevenLabs; budget names and amounts in budget alerts to Apple |
 
-It comes from you, your device, Apple, Google, and Stripe or Plaid for banks you link, and we use it for the purposes described in this policy. We keep it for the periods in [Data at a glance](#data-at-a-glance).
+It comes from you, your device, Apple, Google, and Stripe for banks you link, and we use it for the purposes described in this policy. We keep it for the periods in [Data at a glance](#data-at-a-glance).
 
 We don’t sell personal information or share it for cross-context behavioral advertising, and we haven’t in the past 12 months. We don’t use sensitive personal information to infer anything about you.
 
@@ -502,8 +500,7 @@ Because we don’t sell or share, there is nothing for a Global Privacy Control 
 - Traffic between the app, our servers, and our providers travels over encrypted HTTPS connections.
 - Every request for your data is tied to your signed-in session, and our server decides whose data a request can touch. One account can’t read or write another’s ledger or photos.
 - Sign-in refresh tokens and the Notion access key are encrypted before we store them.
-- We never receive your bank login. Linking a bank happens on Stripe’s or Plaid’s screen, or on your bank’s own page.
-- Plaid’s access keys stay on our servers. They never reach your devices and are never written to our logs.
+- We never receive your bank login. Linking a bank happens on Stripe’s screen.
 - Requests to Anthropic and ElevenLabs carry no name, email, or account ID, apart from what a bank statement you import shows.
 - You can lock Outlayr behind your device’s biometric lock (Face ID or Touch ID on iPhone).
 
@@ -511,7 +508,7 @@ No system is perfectly secure. If you find a security problem, write to [support
 
 ## International transfers
 
-Our servers are in the United States, hosted by OVHcloud. danestves LLC is a US company, and Anthropic, ElevenLabs, RevenueCat, Stripe, Plaid, Expo, PostHog, Cloudflare, Apple, Google, and Notion also process the data they receive mainly in the United States, whose laws may protect it differently from your own. For personal data from the European Economic Area and the United Kingdom, each provider that processes it for us in the United States is bound by the EU-US Data Privacy Framework and its UK Extension where it is certified, and otherwise by the European Commission’s Standard Contractual Clauses with the UK Addendum, in its data processing agreement. Write to [support@tryoutlayr.com](mailto:support@tryoutlayr.com) for a copy.
+Our servers are in the United States, hosted by OVHcloud. danestves LLC is a US company, and Anthropic, ElevenLabs, RevenueCat, Stripe, Expo, PostHog, Cloudflare, Apple, Google, and Notion also process the data they receive mainly in the United States, whose laws may protect it differently from your own. For personal data from the European Economic Area and the United Kingdom, each provider that processes it for us in the United States is bound by the EU-US Data Privacy Framework and its UK Extension where it is certified, and otherwise by the European Commission’s Standard Contractual Clauses with the UK Addendum, in its data processing agreement. Write to [support@tryoutlayr.com](mailto:support@tryoutlayr.com) for a copy.
 
 ## Children
 

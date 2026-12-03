@@ -33,9 +33,6 @@ export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
 // The gate opens the day both 1.25.0 store builds were approved.
 export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 
-// Plaid banks stay hidden until the store builds with its SDK are approved; a turn-on change moves this to that day.
-export const PLAID_NOTICE_AT_MS = Date.UTC(2027, 0, 4);
-
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const VOICE_KEYTERMS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
@@ -1817,80 +1814,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         document: "privacy",
         effectiveAtMs: DECEMBER_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 2),
-    },
-    {
-        changes: {
-            en: [
-                {
-                    detail: "You can link many US banks through Plaid as well as Stripe. Plaid receives your bank login, unless your bank’s own page takes it, the data your bank shares, and your account ID. Our server keeps the access key Plaid issues for each bank sign-in until you unlink its last account or delete your account, and the key never reaches your devices.",
-                    label: "Linking US banks through Plaid",
-                },
-            ],
-            de: [
-                {
-                    detail: "Du kannst viele US-Banken über Plaid und auch über Stripe verknüpfen. Plaid erhält deine Bank-Zugangsdaten, außer die Seite deiner Bank nimmt sie entgegen, die Daten, die deine Bank teilt, und deine Konto-ID. Unser Server speichert den Zugriffsschlüssel, den Plaid für jede Bankanmeldung ausstellt, bis du die Verknüpfung seines letzten Kontos aufhebst oder dein Konto löschst, und der Schlüssel erreicht deine Geräte nie.",
-                    label: "US-Banken über Plaid verknüpfen",
-                },
-            ],
-            es: [
-                {
-                    detail: "Puedes vincular muchos bancos de Estados Unidos a través de Plaid y también de Stripe. Plaid recibe tus datos de acceso al banco, salvo que la página de tu propio banco los reciba, los datos que tu banco comparte y tu ID de cuenta. Nuestro servidor guarda la clave de acceso que Plaid emite para cada inicio de sesión bancario hasta que desvincules su última cuenta o elimines tu cuenta, y la clave nunca llega a tus dispositivos.",
-                    label: "Vincular bancos de Estados Unidos con Plaid",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Vous pouvez lier de nombreuses banques américaines via Plaid ainsi que via Stripe. Plaid reçoit vos identifiants bancaires, sauf si la page de votre banque elle-même les prend, les données que votre banque partage et votre identifiant de compte. Notre serveur conserve la clé d’accès que Plaid délivre pour chaque connexion bancaire jusqu’à ce que vous retiriez le lien de son dernier compte ou supprimiez votre compte, et la clé ne parvient jamais à vos appareils.",
-                    label: "Lier des banques américaines via Plaid",
-                },
-            ],
-            pt: [
-                {
-                    detail: "Você pode vincular muitos bancos dos EUA pela Plaid e também pela Stripe. A Plaid recebe seus dados de acesso ao banco, a menos que a página do seu próprio banco os receba, os dados que o seu banco compartilha e seu ID de conta. Nosso servidor guarda a chave de acesso que a Plaid emite para cada login bancário até você desvincular a última conta dele ou apagar sua conta, e a chave nunca chega aos seus dispositivos.",
-                    label: "Vincular bancos dos EUA pela Plaid",
-                },
-            ],
-        },
-        document: "privacy",
-        effectiveAtMs: PLAID_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2027, 0, 5),
-    },
-    {
-        changes: {
-            en: [
-                {
-                    detail: "Some US banks link through Plaid instead of Stripe. You sign in on Plaid’s screen or your bank’s own page, never in Outlayr, and the terms Plaid shows there also apply.",
-                    label: "Linking US banks through Plaid",
-                },
-            ],
-            de: [
-                {
-                    detail: "Manche US-Banken werden über Plaid statt über Stripe verknüpft. Du meldest dich auf dem Bildschirm von Plaid oder auf der Seite deiner Bank an, nie in Outlayr, und die dort angezeigten Bedingungen von Plaid gelten ebenfalls.",
-                    label: "US-Banken über Plaid verknüpfen",
-                },
-            ],
-            es: [
-                {
-                    detail: "Algunos bancos de Estados Unidos se vinculan a través de Plaid en lugar de Stripe. Inicias sesión en la pantalla de Plaid o en la página de tu propio banco, nunca en Outlayr, y también aplican los términos que Plaid muestra ahí.",
-                    label: "Vincular bancos de Estados Unidos con Plaid",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Certaines banques américaines se lient via Plaid plutôt que Stripe. Vous vous connectez sur l’écran de Plaid ou sur la page de votre banque elle-même, jamais dans Outlayr, et les conditions que Plaid affiche à cet endroit s’appliquent aussi.",
-                    label: "Lier des banques américaines via Plaid",
-                },
-            ],
-            pt: [
-                {
-                    detail: "Alguns bancos dos EUA são vinculados pela Plaid em vez da Stripe. Você entra na tela da Plaid ou na página do seu próprio banco, nunca no Outlayr, e os termos que a Plaid mostra ali também se aplicam.",
-                    label: "Vincular bancos dos EUA pela Plaid",
-                },
-            ],
-        },
-        document: "terms",
-        effectiveAtMs: PLAID_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2027, 0, 5),
     },
 ];
 

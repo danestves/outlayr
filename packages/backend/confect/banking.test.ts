@@ -19,7 +19,7 @@ import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { toBankEntry, forgetBankUser } from "./banking";
 import { changedLogos, logoHash, nextBalance, openingFromBank, planLogos, rankInstitutions } from "./banking.impl";
-import { DECEMBER_NOTICE_AT_MS, PLAID_NOTICE_AT_MS } from "./legal";
+import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { outboundHttp } from "./lib/http";
 import { runEdge } from "./lib/runEdge";
@@ -3293,10 +3293,6 @@ describe("lapsed bank sweep", () => {
 });
 
 describe("bank institutions", () => {
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
     const failingStripe = () => {
         const original = bankingProviders.stripe;
         bankingProviders.stripe = {
@@ -3512,8 +3508,7 @@ describe("bank institutions", () => {
         expect(rows[0]).toMatchObject({ country: "US", name: "Zeta Local" });
     });
 
-    it("serves only the providers a build names, defaulting to Stripe, and Plaid only from its notice day", async () => {
-        vi.useFakeTimers({ now: PLAID_NOTICE_AT_MS - 86_400_000 });
+    it("serves only the providers a build names, defaulting to Stripe", async () => {
         const t = setup();
         const identity = await seedAuthUser(t);
         await t.run(async (ctx) => {
@@ -3533,12 +3528,11 @@ describe("bank institutions", () => {
         });
         expect(shipped).toMatchObject([{ name: "Zeta Stripe", provider: "stripe" }]);
 
-        const search = { providers: ["stripe" as const, "plaid" as const], q: "zeta", region: null };
-        const early = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, search);
-        expect(early).toMatchObject([{ provider: "stripe" }]);
-
-        vi.setSystemTime(PLAID_NOTICE_AT_MS);
-        const both = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, search);
+        const both = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            providers: ["stripe", "plaid"],
+            q: "zeta",
+            region: null,
+        });
         expect(both).toHaveLength(2);
     });
 
