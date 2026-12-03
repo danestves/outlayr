@@ -19,6 +19,7 @@ const GRANT = "access-token-value";
 const ENV = {
     CONVEX_SITE_URL: "https://example.convex.site",
     PLAID_CLIENT_ID: "client-id-value",
+    PLAID_ENV: "sandbox",
     PLAID_SECRET: SECRET,
 };
 
@@ -27,6 +28,11 @@ const client = (env: Record<string, string> = ENV): BankingClient =>
         Effect.runSync(
             plaid.connect.pipe(Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromEnv({ env })))
         )
+    );
+
+const configured = (env: Record<string, string>) =>
+    Effect.runSync(
+        plaid.connect.pipe(Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromEnv({ env })))
     );
 
 const failureOf = async (effect: Effect.Effect<unknown, BankingError>) => {
@@ -139,6 +145,14 @@ describe("errors", () => {
         expect(`${JSON.stringify(error)}${String(error.cause)}`).not.toContain(GRANT);
     });
 
+    it("treats an account deselected in update mode as disconnected", async () => {
+        const http = stubHttp(() => plaidError("INVALID_INPUT", "INVALID_ACCOUNT_ID", 400));
+
+        await expect(
+            failureReason(client().account({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer)))
+        ).resolves.toBe("disconnected");
+    });
+
     it("maps the item's login error even though the accounts call succeeds", async () => {
         const cases = [
             { code: "ITEM_LOGIN_REQUIRED", status: "relink" },
@@ -155,6 +169,20 @@ describe("errors", () => {
 
             expect(mapped.status).toBe(status);
         }
+    });
+});
+
+describe("config", () => {
+    it("stays unconfigured without a valid PLAID_ENV, so production tokens never reach sandbox", () => {
+        const withoutEnvironment = {
+            CONVEX_SITE_URL: ENV.CONVEX_SITE_URL,
+            PLAID_CLIENT_ID: ENV.PLAID_CLIENT_ID,
+            PLAID_SECRET: SECRET,
+        };
+
+        expect(Option.isNone(configured(withoutEnvironment))).toBeTruthy();
+        expect(Option.isNone(configured({ ...withoutEnvironment, PLAID_ENV: "staging" }))).toBeTruthy();
+        expect(Option.isSome(configured({ ...withoutEnvironment, PLAID_ENV: "production" }))).toBeTruthy();
     });
 });
 
@@ -438,6 +466,37 @@ describe("refreshBalance", () => {
             "https://sandbox.plaid.com/item/get",
         ]);
     });
+
+    it("produces no balance when the item lookup fails, so the stored snapshot stays", async () => {
+        const http = stubHttp(({ url }) =>
+            url.endsWith("/item/get")
+                ? plaidError("API_ERROR", "INTERNAL_SERVER_ERROR", 500)
+                : accountsResponse([account({ balances: { current: 1234.56, iso_currency_code: "USD" } })])
+        );
+
+        const refreshed = await Effect.runPromise(
+            client().refreshBalance({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer))
+        );
+
+        expect(refreshed.pipe(Option.getOrThrow).balance).toBeNull();
+    });
+
+    it("dates an untimed balance by this read while the item has no update yet", async () => {
+        const before = Date.now();
+        const http = stubHttp(({ url }) =>
+            url.endsWith("/item/get")
+                ? itemResponse()
+                : accountsResponse([account({ balances: { current: 1234.56, iso_currency_code: "USD" } })])
+        );
+
+        const refreshed = await Effect.runPromise(
+            client().refreshBalance({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer))
+        );
+
+        const { balance } = refreshed.pipe(Option.getOrThrow);
+        expect(balance?.asOf).toBeGreaterThanOrEqual(before);
+        expect(balance?.asOf).toBeLessThanOrEqual(Date.now());
+    });
 });
 
 describe("transactions", () => {
@@ -475,6 +534,24 @@ describe("transactions", () => {
         expect(page.cursor).toStrictEqual(Option.some("cursor_2"));
     });
 
+    it("reports the history complete only once Plaid finishes the historical update", async () => {
+        const statuses = [
+            { complete: false, status: "INITIAL_UPDATE_COMPLETE" },
+            { complete: true, status: "HISTORICAL_UPDATE_COMPLETE" },
+        ] as const;
+        for (const { complete, status } of statuses) {
+            const http = stubHttp(({ url }) =>
+                url.endsWith("/item/get") ? itemResponse() : syncPage({ transactions_update_status: status })
+            );
+
+            const page = await Effect.runPromise(
+                client().transactions({ grant: GRANT, id: "acc_1" }, Option.none()).pipe(Effect.provide(http.layer))
+            );
+
+            expect(page.historyComplete).toBe(complete);
+        }
+    });
+
     it("keeps the cursor when Plaid has no data ready yet", async () => {
         const http = stubHttp(({ url }) =>
             url.endsWith("/item/get") ? itemResponse() : syncPage({ next_cursor: "" })
@@ -488,6 +565,7 @@ describe("transactions", () => {
 
         expect(page).toStrictEqual({
             cursor: Option.some("cursor_1"),
+            historyComplete: false,
             refreshedAt: Option.none(),
             transactions: [],
         });

@@ -20,6 +20,8 @@ export default Table.make(() =>
         filedSeq: Schema.optional(Schema.Number),
         // Provider credential for the connection (Plaid's access token), sealed at rest: never returned or logged.
         grant: Schema.optional(Schema.String),
+        // From the provider's sync: false while a backfill is still arriving, so the opening balance waits for it.
+        historyComplete: Schema.optional(Schema.Boolean),
         institution: Schema.String,
         kind: BankAccountKind,
         last4: Schema.NullOr(Schema.String),

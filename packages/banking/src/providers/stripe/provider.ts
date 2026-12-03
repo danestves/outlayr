@@ -230,7 +230,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
             refresh?.status === "succeeded" ? Option.some(refresh.last_attempted_at * 1000) : Option.none();
         // Listing before any refresh has finished is a Stripe error, not an empty list.
         if (Option.isNone(cursor) && refresh?.status !== "succeeded") {
-            return { cursor, refreshedAt, transactions: [] };
+            return { cursor, historyComplete: true, refreshedAt, transactions: [] };
         }
         const rows = yield* listAll(key, StripeTransaction, "transactions", "/financial_connections/transactions", [
             ["account", accountId],
@@ -241,6 +241,8 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
         ]);
         return {
             cursor: refresh?.status === "succeeded" ? Option.some(refresh.id) : cursor,
+            // Stripe has no separate historical phase, so a finished refresh is the whole history it holds.
+            historyComplete: true,
             refreshedAt,
             transactions: rows.map(toBankTransaction),
         };

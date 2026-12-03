@@ -335,6 +335,7 @@ describe("transactions", () => {
         );
 
         expect(Option.getOrNull(page.refreshedAt)).toBe(1_800_000_000_000);
+        expect(page.historyComplete).toBeTruthy();
         expect(page.cursor).toStrictEqual(Option.some("trr_1"));
     });
 
@@ -345,7 +346,12 @@ describe("transactions", () => {
             client(ENV).transactions({ grant: null, id: "fca_1" }, Option.none()).pipe(Effect.provide(http.layer))
         );
 
-        expect(page).toStrictEqual({ cursor: Option.none(), refreshedAt: Option.none(), transactions: [] });
+        expect(page).toStrictEqual({
+            cursor: Option.none(),
+            historyComplete: true,
+            refreshedAt: Option.none(),
+            transactions: [],
+        });
         expect(http.requests).toHaveLength(1);
     });
 });

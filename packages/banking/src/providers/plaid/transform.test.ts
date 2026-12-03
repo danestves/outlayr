@@ -1,3 +1,4 @@
+import * as Option from "effect/Option";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { PlaidAccount, PlaidSync, PlaidTransaction } from "./api";
@@ -6,11 +7,10 @@ import { toBankAccount, toBankTransaction, toBankTransactions } from "./transfor
 const NOW = 1_800_000_000_000;
 
 const context = {
+    balanceAsOf: Option.some(NOW),
     connection: "item_1",
     institution: "Test Bank",
-    nowMs: NOW,
     status: "active" as const,
-    transactionsAsOf: null,
 };
 
 const account = (overrides: Partial<PlaidAccount> = {}): PlaidAccount => ({
@@ -55,9 +55,13 @@ describe("toBankAccount", () => {
     });
 
     it("uses the item's transactions update when the balance carries no time", () => {
-        const updated = { ...context, transactionsAsOf: Date.parse("2026-11-29T09:00:00Z") };
+        const updated = { ...context, balanceAsOf: Option.some(Date.parse("2026-11-29T09:00:00Z")) };
 
         expect(toBankAccount(account(), updated).balance?.asOf).toBe(Date.parse("2026-11-29T09:00:00Z"));
+    });
+
+    it("leaves out a balance nothing can date, so a stored snapshot is not stamped as fresh", () => {
+        expect(toBankAccount(account(), { ...context, balanceAsOf: Option.none() }).balance).toBeNull();
     });
 
     it("uses no decimals for a currency that has none", () => {

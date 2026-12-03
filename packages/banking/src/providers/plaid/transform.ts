@@ -1,3 +1,5 @@
+import * as Option from "effect/Option";
+
 import type { BankAccount, BankAccountKind, BankAccountStatus, BankBalance, BankTransaction } from "../../provider";
 import type { PlaidAccount, PlaidSync, PlaidTransaction } from "./api";
 
@@ -44,7 +46,7 @@ const kindOf = (type: string): BankAccountKind => {
     return type === "investment" || type === "brokerage" ? "investment" : "other";
 };
 
-const balanceOf = (raw: PlaidAccount, nowMs: number, transactionsAsOf: number | null): BankBalance | null => {
+const balanceOf = (raw: PlaidAccount, balanceAsOf: Option.Option<number>): BankBalance | null => {
     const { current, iso_currency_code: code, last_updated_datetime: updatedAt } = raw.balances;
     if (current === null || current === undefined || code === null || code === undefined || code === "") {
         return null;
@@ -52,8 +54,13 @@ const balanceOf = (raw: PlaidAccount, nowMs: number, transactionsAsOf: number | 
     const currency = code.toUpperCase();
     const currentMinor = Math.round(current * 10 ** fractionDigits(currency));
     // Plaid's cached figure can predate the read, and anchoring counts history only up to the snapshot.
+    const asOf = instantOf(updatedAt) ?? Option.getOrNull(balanceAsOf);
+    // A balance nothing can date is left out, so a stored snapshot is not replaced by a stale one read as fresh.
+    if (asOf === null) {
+        return null;
+    }
     return {
-        asOf: instantOf(updatedAt) ?? transactionsAsOf ?? nowMs,
+        asOf,
         currency,
         // Plaid reports what a credit line or loan owes as positive, while the contract keeps debt negative.
         currentMinor: raw.type === "credit" || raw.type === "loan" ? -currentMinor : currentMinor,
@@ -61,19 +68,19 @@ const balanceOf = (raw: PlaidAccount, nowMs: number, transactionsAsOf: number | 
 };
 
 export interface AccountContext {
+    // Some when the balance has no stamp of its own: the Item's last update, or this read while the Item has none
+    // yet. None means the Item read failed, so the balance is left out and a stored one stays.
+    readonly balanceAsOf: Option.Option<number>;
     readonly connection: string;
     readonly institution: string;
-    readonly nowMs: number;
     readonly status: BankAccountStatus;
-    // The Item's last transactions update, the cheapest fallback when Plaid stamps no balance time.
-    readonly transactionsAsOf: number | null;
 }
 
 export const toBankAccount = (
     raw: PlaidAccount,
-    { connection, institution, nowMs, status, transactionsAsOf }: AccountContext
+    { balanceAsOf, connection, institution, status }: AccountContext
 ): BankAccount => ({
-    balance: balanceOf(raw, nowMs, transactionsAsOf),
+    balance: balanceOf(raw, balanceAsOf),
     balances: true,
     connection,
     id: raw.account_id,

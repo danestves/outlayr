@@ -1,6 +1,12 @@
 /// <reference types="vite/client" />
 
-import type { BankAccount, BankAccountRef, Institution, LinkRequest } from "@outlayr/banking/provider";
+import type {
+    BankAccount,
+    BankAccountRef,
+    BankingProviderName,
+    Institution,
+    LinkRequest,
+} from "@outlayr/banking/provider";
 import { BankingError } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
@@ -254,6 +260,7 @@ const configureStripe = () => {
 const configurePlaid = () => {
     vi.stubEnv("CONVEX_SITE_URL", "https://example.convex.site");
     vi.stubEnv("PLAID_CLIENT_ID", "plaid-client-id");
+    vi.stubEnv("PLAID_ENV", "sandbox");
     vi.stubEnv("PLAID_SECRET", "plaid-secret");
 };
 
@@ -2971,6 +2978,42 @@ describe("bank accounts", () => {
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
     });
 
+    it("gives the second account of one link its own ledger account", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t);
+        await seedLedger(t, owner.userId);
+        const linked = (id: string): BankAccount => ({
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id,
+            institution: "Chase",
+            kind: "cash",
+            last4: "4242",
+            name: "checking",
+            status: "active",
+        });
+
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked("acct_1"), linked("acct_2")],
+            grant: null,
+            provider: "plaid",
+            repair: false,
+            userId: owner.userId,
+        });
+
+        const rows = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_userId", (q) => q.eq("userId", owner.userId))
+                .collect()
+        );
+        const filesInto = new Map(rows.map((row) => [row.accountId, row.filesInto]));
+        expect(filesInto.get("acct_1")).toBe("checking");
+        expect(filesInto.get("acct_2")).toBe(await localIdOf(owner.userId, "bank-account:plaid:acct_2"));
+        await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
+    });
+
     it("refuses to save accounts for a user whose deletion already finished", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);
@@ -4602,6 +4645,31 @@ describe("bank link", () => {
         await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
     });
 
+    it("refuses to finish a repair whose account no longer exists", async () => {
+        const fetchMock = vi.fn(() => Promise.reject(new Error("unexpected provider call")));
+        vi.stubGlobal("fetch", fetchMock);
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const gone = await insertBank(t, owner.userId);
+        await t.mutation(internal.banking.removeAccount, { id: gone });
+
+        await expect(
+            authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: gone,
+                sessionId: "fcs_1",
+            })
+        ).resolves.toStrictEqual({ kind: "failed" });
+        expect(fetchMock).not.toHaveBeenCalled();
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toStrictEqual([]);
+    });
+
     it("never saves a fresh feed when finishLink gets a repair of another provider", async () => {
         configureStripe();
         const t = setup();
@@ -4648,14 +4716,28 @@ describe("bank account cursor", () => {
         const lease = await claimLease(t, id);
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c1",
+            })
         ).resolves.toBeTruthy();
         const advanced = await t.run((ctx) => ctx.db.get(id));
         expect(advanced).toMatchObject({ cursor: "c1", transactionsAsOf: NOW });
         expect(advanced?.pulledAt).toBeTypeOf("number");
 
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c2" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c2",
+            })
         ).resolves.toBeFalsy();
         await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ cursor: "c1" });
     });
@@ -4669,7 +4751,14 @@ describe("bank pull lease", () => {
 
         await expect(t.mutation(internal.banking.claimPull, { id })).resolves.toBeNull();
         await expect(
-            t.mutation(internal.banking.advanceCursor, { from: null, id, lease, refreshedAt: NOW, to: "c1" })
+            t.mutation(internal.banking.advanceCursor, {
+                from: null,
+                historyComplete: true,
+                id,
+                lease,
+                refreshedAt: NOW,
+                to: "c1",
+            })
         ).resolves.toBeTruthy();
 
         const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
@@ -5033,7 +5122,7 @@ describe("bank opening anchor", () => {
         vi.useRealTimers();
     });
 
-    const linkedCard = async (t: TestClient) => {
+    const linkedCard = async (t: TestClient, provider: BankingProviderName = "stripe") => {
         const owner = await seedAuthUser(t);
         await seedLedger(t, owner.userId);
         await t.mutation(internal.banking.saveAccounts, {
@@ -5051,7 +5140,7 @@ describe("bank opening anchor", () => {
                 },
             ],
             grant: null,
-            provider: "stripe",
+            provider,
             repair: false,
             userId: owner.userId,
         });
@@ -5059,7 +5148,7 @@ describe("bank opening anchor", () => {
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
-                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", provider).eq("accountId", "acct_1"))
                 .unique()
         );
         if (row === null) {
@@ -5122,6 +5211,7 @@ describe("bank opening anchor", () => {
         await file(t, row._id, lease, [bank()]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW + 3_600_000,
@@ -5153,6 +5243,7 @@ describe("bank opening anchor", () => {
         ]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -5183,6 +5274,7 @@ describe("bank opening anchor", () => {
         ]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -5202,6 +5294,7 @@ describe("bank opening anchor", () => {
         vi.setSystemTime(NOW + 5000);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW - 1000,
@@ -5217,6 +5310,7 @@ describe("bank opening anchor", () => {
         const later = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: "c1",
+            historyComplete: true,
             id: row._id,
             lease: later,
             refreshedAt: NOW,
@@ -5224,6 +5318,42 @@ describe("bank opening anchor", () => {
         });
 
         await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -123.45 });
+    });
+
+    it("waits for Plaid's historical backfill before anchoring", async () => {
+        const t = setup();
+        const { row, userId } = await linkedCard(t, "plaid");
+        const localId = filesIntoOf(row);
+        const lease = await claimLease(t, row._id);
+        await file(t, row._id, lease, [bank()]);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: null,
+            historyComplete: false,
+            id: row._id,
+            lease,
+            refreshedAt: NOW + 3_600_000,
+            to: "c1",
+        });
+
+        await storeBalance(t, row._id, -12_345, { asOf: NOW + 3_599_000 });
+
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
+        const early = await t.run((ctx) => ctx.db.get(row._id));
+        expect(early?.anchoredAt).toBeUndefined();
+
+        const later = await claimLease(t, row._id);
+        await t.mutation(internal.banking.advanceCursor, {
+            from: "c1",
+            historyComplete: true,
+            id: row._id,
+            lease: later,
+            refreshedAt: NOW + 3_600_000,
+            to: "c2",
+        });
+
+        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: -111.11 });
+        const anchored = await t.run((ctx) => ctx.db.get(row._id));
+        expect(anchored?.anchoredAt).toBeGreaterThanOrEqual(NOW);
     });
 
     it("waits for a pull that lists history when a balance arrives before it", async () => {
@@ -5237,6 +5367,7 @@ describe("bank opening anchor", () => {
         const empty = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease: empty,
             refreshedAt: NOW,
@@ -5250,6 +5381,7 @@ describe("bank opening anchor", () => {
         const lease = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -5274,6 +5406,7 @@ describe("bank opening anchor", () => {
         await t.run((ctx) => ctx.db.patch(filed._id, { deletedAt: NOW }));
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -5311,6 +5444,7 @@ describe("bank opening anchor", () => {
         await file(t, row._id, lease, [bank({ transactedAt: NOW - 3000 })]);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,
@@ -5325,6 +5459,7 @@ describe("bank opening anchor", () => {
         const later = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: "c1",
+            historyComplete: true,
             id: row._id,
             lease: later,
             refreshedAt: NOW,
@@ -5346,6 +5481,7 @@ describe("bank opening anchor", () => {
         const lease = await claimLease(t, row._id);
         await t.mutation(internal.banking.advanceCursor, {
             from: null,
+            historyComplete: true,
             id: row._id,
             lease,
             refreshedAt: NOW,

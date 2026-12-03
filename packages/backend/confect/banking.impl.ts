@@ -694,14 +694,11 @@ const finishLink = FunctionImpl.make(
                           userId: user.id,
                       });
             const target = repair === null ? null : yield* runQuery(refs.internal.banking.pullTarget, { id: repair });
-            // A mismatched repair would save a new feed as if it were a fresh link, so refuse it before that.
-            if (repair !== null && target !== null && target.provider !== provider) {
+            // Refuse before the exchange, or a missing or foreign target would save its accounts as a fresh link.
+            if (repair !== null && (target === null || target.userId !== user.id || target.provider !== provider)) {
                 return { kind: "failed" as const };
             }
-            const repairRef =
-                target !== null && target.userId === user.id && target.provider === provider
-                    ? yield* accountRef(target)
-                    : null;
+            const repairRef = target === null ? null : yield* accountRef(target);
             const linked = yield* match.client.finishLink({
                 completion,
                 holder: existing.holder,
@@ -1044,8 +1041,8 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
 });
 
 // Sets the opening balance from the bank, once, and only on the account the server made for it. It waits for a
-// history the provider refreshed at or after the snapshot: an older one can miss charges the snapshot already
-// counted, and the opening absorbs them only to count them again when they arrive.
+// history the provider refreshed at or after the snapshot and for a completed backfill, since charges arriving
+// later would land outside an opening that already absorbed them.
 const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening(id: Id<"bankAccounts">) {
     const reader = yield* DatabaseReader;
     const row = yield* getById(reader.table("bankAccounts").get(id));
@@ -1055,6 +1052,7 @@ const anchorOpening = Effect.fn("Banking.anchorOpening")(function* anchorOpening
         row === null ||
         row.anchoredAt !== undefined ||
         row.status !== "active" ||
+        row.historyComplete === false ||
         balance === null ||
         row.cursor === undefined ||
         row.transactionsAsOf === undefined ||
@@ -1228,6 +1226,10 @@ const saveAccounts = FunctionImpl.make(
                 yield* writer
                     .table("bankAccounts")
                     .patch(existing._id, sealed === null ? fields : { ...fields, grant: sealed });
+            }
+            // Claim it now, or a second account of this link matches the same ledger account.
+            if (filesInto !== null && account.status !== "disconnected") {
+                fed.add(filesInto);
             }
             if (id !== undefined) {
                 touched.push(id);
@@ -2763,7 +2765,7 @@ const advanceCursor = FunctionImpl.make(
     databaseSchema,
     spec,
     "advanceCursor",
-    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, id, lease, refreshedAt, to }) {
+    Effect.fn("Banking.advanceCursor")(function* advanceCursor({ from, historyComplete, id, lease, refreshedAt, to }) {
         const reader = yield* DatabaseReader;
         const row = yield* getById(reader.table("bankAccounts").get(id));
         if (row === null || row.pullLease?.token !== lease || (row.cursor ?? null) !== from) {
@@ -2772,6 +2774,7 @@ const advanceCursor = FunctionImpl.make(
         const again = row.pullAgain === true;
         let patch: PatchValue<Document.Document<typeof databaseSchema, "bankAccounts">> = {
             cursor: to ?? undefined,
+            historyComplete,
             pullAgain: undefined,
             pullLease: undefined,
             pulledAt: yield* Clock.currentTimeMillis,
@@ -2983,6 +2986,7 @@ const pull = FunctionImpl.make(
                 }
                 advanced = yield* runMutation(refs.internal.banking.advanceCursor, {
                     from: cursor,
+                    historyComplete: outcome.page.historyComplete,
                     id,
                     lease,
                     refreshedAt: Option.getOrNull(outcome.page.refreshedAt),

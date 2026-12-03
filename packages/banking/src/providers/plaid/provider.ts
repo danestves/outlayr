@@ -15,7 +15,14 @@ import type {
     Institution,
     LinkRequest,
 } from "../../provider";
-import type { PlaidConfig, PlaidItem, PlaidItemStatus, PlaidRequestBody, PlaidWebhookKey } from "./api";
+import type {
+    PlaidConfig,
+    PlaidEnvironment,
+    PlaidItem,
+    PlaidItemStatus,
+    PlaidRequestBody,
+    PlaidWebhookKey,
+} from "./api";
 import {
     itemStatus,
     PlaidAccounts,
@@ -87,16 +94,17 @@ const readAccount = Effect.fn("PlaidBanking.readAccount")(function* readAccount(
         return yield* failure(operation, "disconnected");
     }
     const institution = yield* institutionName(config, response.item, operation);
-    const stamped = raw.balances.last_updated_datetime;
-    const transactionsAsOf =
-        stamped === null || stamped === undefined ? yield* transactionsUpdatedAt(config, grant, operation) : null;
     const nowMs = yield* Clock.currentTimeMillis;
+    const stamped = raw.balances.last_updated_datetime;
+    const balanceAsOf =
+        stamped === null || stamped === undefined
+            ? yield* untimedBalanceAsOf(config, grant, operation, nowMs)
+            : Option.none<number>();
     return toBankAccount(raw, {
+        balanceAsOf,
         connection: response.item.item_id,
         institution,
-        nowMs,
         status: itemStatus(response.item.error),
-        transactionsAsOf,
     });
 });
 
@@ -273,7 +281,7 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
                         break;
                     }
                     if (pages.length === 0 && page.value.next_cursor === "") {
-                        return { cursor, refreshedAt: Option.none<number>(), transactions: [] };
+                        return { cursor, historyComplete: false, refreshedAt: Option.none<number>(), transactions: [] };
                     }
                     pages.push(page.value);
                     if (!page.value.has_more) {
@@ -293,6 +301,10 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
                 };
                 return {
                     cursor: Option.some(merged.next_cursor),
+                    // The initial sync returns about 30 days; only the historical run that follows is the whole past.
+                    historyComplete: pages.some(
+                        ({ transactions_update_status }) => transactions_update_status === "HISTORICAL_UPDATE_COMPLETE"
+                    ),
                     refreshedAt,
                     transactions: toBankTransactions(merged, id, nowMs),
                 };
@@ -339,9 +351,9 @@ const linkedAccounts = Effect.fn("PlaidBanking.linkedAccounts")(function* linked
         const stamped = raw.balances.last_updated_datetime;
         return stamped === null || stamped === undefined;
     });
-    const transactionsAsOf = untimed ? yield* transactionsUpdatedAt(config, accessToken, "finishLink") : null;
+    const balanceAsOf = untimed ? yield* untimedBalanceAsOf(config, accessToken, "finishLink", nowMs) : Option.none();
     return response.accounts.map((raw) =>
-        toBankAccount(raw, { connection: response.item.item_id, institution, nowMs, status, transactionsAsOf })
+        toBankAccount(raw, { balanceAsOf, connection: response.item.item_id, institution, status })
     );
 });
 
@@ -354,11 +366,12 @@ const refreshedAtOf = (status: PlaidItemStatus | null | undefined) => {
     return Number.isFinite(parsed) ? Option.some(parsed) : Option.none<number>();
 };
 
-// /item/get is free, so an unstamped balance still gets the Item's last transactions update instead of the read time.
-const transactionsUpdatedAt = (config: PlaidConfig, grant: string, operation: string) =>
+// /item/get is free, so an unstamped balance gets the Item's last transactions update instead of the read time.
+// `none` means the read failed, so the balance has no date and must not replace a stored one.
+const untimedBalanceAsOf = (config: PlaidConfig, grant: string, operation: string, nowMs: number) =>
     plaidCall(config, PlaidItemResponse, operation, "/item/get", { access_token: grant }).pipe(
-        Effect.map(({ status }) => Option.getOrNull(refreshedAtOf(status))),
-        Effect.catchCause(() => Effect.succeed(null))
+        Effect.map(({ status }) => Option.some(Option.getOrElse(refreshedAtOf(status), () => nowMs))),
+        Effect.catchCause(() => Effect.succeed(Option.none<number>()))
     );
 
 const institutionsPage = Effect.fn("PlaidBanking.institutionsPage")(function* institutionsPage(
@@ -389,8 +402,12 @@ export const plaid: BankingProvider = {
     connect: Config.all({
         androidPackage: optionalString("PLAID_ANDROID_PACKAGE"),
         clientId: secret("PLAID_CLIENT_ID"),
-        environment: Config.Literals(["sandbox", "production"], "PLAID_ENV").pipe(
-            Config.withDefault("sandbox" as const)
+        // No default: sandbox answers production tokens with INVALID_ACCESS_TOKEN, which reads as a deleted Item.
+        environment: Config.String("PLAID_ENV").pipe(
+            Config.option,
+            Config.map(
+                Option.filter((value): value is PlaidEnvironment => value === "sandbox" || value === "production")
+            )
         ),
         redirectUri: optionalString("PLAID_REDIRECT_URI"),
         secret: secret("PLAID_SECRET"),
@@ -400,14 +417,19 @@ export const plaid: BankingProvider = {
         ),
     }).pipe(
         Config.map(({ androidPackage, clientId, environment, redirectUri, secret: plaidSecret, siteUrl }) => {
-            if (Option.isNone(clientId) || Option.isNone(plaidSecret) || Option.isNone(siteUrl)) {
+            if (
+                Option.isNone(clientId) ||
+                Option.isNone(environment) ||
+                Option.isNone(plaidSecret) ||
+                Option.isNone(siteUrl)
+            ) {
                 return Option.none();
             }
             return Option.some(
                 makeClient({
                     androidPackage: Option.getOrElse(androidPackage, () => DEFAULT_ANDROID_PACKAGE),
                     clientId: clientId.value,
-                    environment,
+                    environment: environment.value,
                     redirectUri,
                     secret: plaidSecret.value,
                     webhookUrl: `${siteUrl.value.replace(/\/+$/, "")}/banking/plaid`,

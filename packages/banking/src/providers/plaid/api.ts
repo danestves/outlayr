@@ -28,6 +28,8 @@ const RELINK_CODES = new Set([
 
 const DISCONNECTED_CODES = new Set([
     "ACCOUNT_NOT_FOUND",
+    // An account the user deselected in update mode answers every account-scoped call with this.
+    "INVALID_ACCOUNT_ID",
     "INVALID_ACCESS_TOKEN",
     "ITEM_NOT_FOUND",
     "USER_ACCOUNT_REVOKED",
@@ -181,6 +183,8 @@ export const PlaidSync = Schema.Struct({
     modified: Schema.Array(PlaidTransaction),
     next_cursor: Schema.String,
     removed: Schema.Array(PlaidRemovedTransaction),
+    // Absent on API versions before Plaid added it, so a missing status never reads as complete.
+    transactions_update_status: Schema.optional(Schema.NullOr(Schema.String)),
 });
 export type PlaidSync = typeof PlaidSync.Type;
 

@@ -16,6 +16,7 @@ const KID = "kid_1";
 const ENV = {
     CONVEX_SITE_URL: "https://example.convex.site",
     PLAID_CLIENT_ID: "client-id-value",
+    PLAID_ENV: "sandbox",
     PLAID_SECRET: "plaid-secret-value",
 };
 

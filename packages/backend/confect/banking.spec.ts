@@ -389,6 +389,7 @@ export default GroupSpec.make()
             args: () => ({
                 ...AccountRef,
                 from: Schema.NullOr(Schema.String),
+                historyComplete: Schema.Boolean,
                 lease: Schema.String,
                 refreshedAt: Schema.NullOr(Schema.Number),
                 to: Schema.NullOr(Schema.String),
