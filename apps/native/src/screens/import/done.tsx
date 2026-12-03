@@ -15,6 +15,7 @@ import { flyleafDate } from "@/domain/flyleaf";
 import { IMPORT_APP_EXPORTS_BALANCES, IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useOnUnmount } from "@/lib/lifecycle";
 import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import { notifyFailure } from "@/lib/notify";
 import { SILENT } from "@/state/atom-command";
@@ -46,8 +47,9 @@ export function MoneyManagerDone() {
     const { onboarding } = useImportPaths();
     const { result } = useMoneyManagerSession();
     const [undoing, setUndoing] = useState(false);
+    // Reset only once the screen is gone: a reset while it still shows leaves it blank if navigation stalls.
+    useOnUnmount(moneyManagerSession.reset);
     const leave = () => {
-        moneyManagerSession.reset();
         router.dismissAll();
         router.navigate(onboarding ? "/onboarding/auto-log" : "/");
     };
@@ -57,10 +59,7 @@ export function MoneyManagerDone() {
         {
             onFailure: () => notifyFailure({ title: t("mmImport.undo.failed") }),
             onSettled: () => setUndoing(false),
-            onSuccess: () => {
-                moneyManagerSession.reset();
-                router.dismissAll();
-            },
+            onSuccess: () => router.dismissAll(),
         },
         SILENT
     );
