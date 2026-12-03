@@ -2,7 +2,7 @@ import type { DecimalSeparator } from "../csv-read";
 import { detectDecimalSeparator, parseCsv, parseCsvAmount, parseCsvDate, parseCsvType } from "../csv-read";
 import { localDay } from "./analysis";
 import { normalizeLabel } from "./matching";
-import type { MmAccount, MmCategory, MmEntry, MmSnapshot } from "./types";
+import type { MmAccount, MmCategory, MmEntry, MmSnapshot, MmTransfer } from "./types";
 
 export interface RialReadError {
     kind: "notExport";
@@ -11,6 +11,8 @@ export interface RialReadError {
 export type RialReading = { ok: true; snapshot: MmSnapshot } | { ok: false; error: RialReadError };
 
 type Currency = "VES" | "USD";
+
+type Direction = "out" | "in" | null;
 
 type Column =
     | "date"
@@ -49,14 +51,21 @@ const REQUIRED: readonly Column[] = ["date", "type", "category", "account", "cur
 const FOOTER_LABEL = /^(total|balance|saldo)/;
 // Rial books USDT in the USD columns; Outlayr has no USDT asset, so a USDT balance is imported as USD.
 const CURRENCY_BY_CODE = new Map<string, Currency>([
+    ["BS", "VES"],
+    ["BS.", "VES"],
+    ["BSD", "VES"],
+    ["BSS", "VES"],
     ["USD", "USD"],
     ["USDT", "USD"],
+    ["VEF", "VES"],
     ["VES", "VES"],
 ]);
 
-interface Movement {
+const OUT_WORDS = ["enviad", "salida", "saliente", "egreso"] as const;
+const IN_WORDS = ["recibid", "entrada", "entrante", "ingreso"] as const;
+
+interface Row {
     index: number;
-    income: boolean;
     day: string;
     createdAt: number;
     category: string;
@@ -70,6 +79,14 @@ interface Movement {
     shareBs: number | null;
     shareUsd: number | null;
     rate: number | null;
+}
+
+interface Movement extends Row {
+    income: boolean;
+}
+
+interface TransferRow extends Row {
+    direction: Direction;
 }
 
 function notExport(): RialReading {
@@ -109,9 +126,43 @@ function amountCells(row: readonly string[], columns: ReadonlyMap<Column, number
     );
 }
 
-function readMovements(rows: readonly string[][], columns: ReadonlyMap<Column, number>) {
+function currencyOf(raw: string): Currency | null {
+    return CURRENCY_BY_CODE.get(raw.toUpperCase()) ?? null;
+}
+
+/** A missing Moneda is settled by which side of the sheet holds a value; both sides means unknown. */
+function inferCurrency(
+    amountBs: number | null,
+    amountUsd: number | null,
+    shareBs: number | null,
+    shareUsd: number | null
+): Currency | null {
+    const hasBs = amountBs != null || shareBs != null;
+    const hasUsd = amountUsd != null || shareUsd != null;
+    if (hasBs === hasUsd) {
+        return null;
+    }
+    return hasBs ? "VES" : "USD";
+}
+
+function isTransferType(label: string): boolean {
+    return label.startsWith("transfer") || label.startsWith("traspaso");
+}
+
+function directionWords(label: string): Direction {
+    if (OUT_WORDS.some((word) => label.includes(word))) {
+        return "out";
+    }
+    if (IN_WORDS.some((word) => label.includes(word))) {
+        return "in";
+    }
+    return null;
+}
+
+function readRows(rows: readonly string[][], columns: ReadonlyMap<Column, number>) {
     const separator = detectDecimalSeparator(rows.flatMap((row) => amountCells(row, columns)));
     const movements: Movement[] = [];
+    const transfers: TransferRow[] = [];
     let unreadRowCount = 0;
 
     for (const [offset, row] of rows.entries()) {
@@ -120,8 +171,8 @@ function readMovements(rows: readonly string[][], columns: ReadonlyMap<Column, n
             continue;
         }
         const indexed = offset + 1;
-        const income = parseCsvType(cell(row, columns, "type"));
-        const currency = CURRENCY_BY_CODE.get(cell(row, columns, "currency").toUpperCase()) ?? null;
+        const typeText = cell(row, columns, "type");
+        const label = normalizeLabel(typeText);
         const date = parseCsvDate(dateText, "yyyy-MM-dd");
         const amountBs = numberIn(cell(row, columns, "amountBs"), separator);
         const amountUsd = numberIn(cell(row, columns, "amountUsd"), separator);
@@ -129,23 +180,23 @@ function readMovements(rows: readonly string[][], columns: ReadonlyMap<Column, n
         const shareUsd = numberIn(cell(row, columns, "shareUsd"), separator);
         const rate = numberIn(cell(row, columns, "rate"), separator);
         const shares = { rate: rate != null && rate > 0 ? rate : null, shareBs, shareUsd };
-        let ownAmount: number | null = null;
-        if (currency != null) {
-            ownAmount = isShared(shares)
-                ? shareAmount(shares, currency)
-                : grossAmount({ amountBs, amountUsd, rate: shares.rate }, currency);
-        }
+        const currency =
+            currencyOf(cell(row, columns, "currency")) ?? inferCurrency(amountBs, amountUsd, shareBs, shareUsd);
+        const own =
+            currency == null
+                ? null
+                : ownAmountIn({ amountBs, amountUsd, currency, rate: shares.rate, shareBs, shareUsd }, currency);
 
-        if (income == null || currency == null || date == null || ownAmount == null || ownAmount === 0) {
+        if (date == null || currency == null || own == null || own === 0) {
             unreadRowCount += 1;
             continue;
         }
 
         const { hours, minutes } = timeOf(cell(row, columns, "time"));
         const createdAt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes).getTime();
-        movements.push({
+        const base: Row = {
             account: cell(row, columns, "account"),
-            amount: Math.abs(ownAmount),
+            amount: Math.abs(own),
             amountBs,
             amountUsd,
             category: cell(row, columns, "category"),
@@ -153,16 +204,26 @@ function readMovements(rows: readonly string[][], columns: ReadonlyMap<Column, n
             currency,
             day: localDay(createdAt),
             index: indexed,
-            income,
             note: cell(row, columns, "description"),
             rate: shares.rate,
             shareBs,
             shareUsd,
             subcategory: cell(row, columns, "subcategory"),
-        });
+        };
+
+        const income = parseCsvType(typeText);
+        if (income != null) {
+            movements.push({ ...base, income });
+            continue;
+        }
+        if (!isTransferType(label)) {
+            unreadRowCount += 1;
+            continue;
+        }
+        transfers.push({ ...base, direction: directionWords(label) ?? (own < 0 ? "out" : null) });
     }
 
-    return { movements, unreadRowCount };
+    return { movements, transfers, unreadRowCount };
 }
 
 function slug(raw: string): string {
@@ -181,15 +242,15 @@ function uniqueUid(base: string, used: Set<string>): string {
     return uid;
 }
 
-function buildAccounts(movements: readonly Movement[]) {
+function buildAccounts(rows: readonly Pick<Row, "account" | "currency">[]) {
     const counts = new Map<string, Map<Currency, number>>();
-    for (const movement of movements) {
-        if (movement.account === "") {
+    for (const row of rows) {
+        if (row.account === "") {
             continue;
         }
-        const tally = counts.get(movement.account) ?? new Map<Currency, number>();
-        tally.set(movement.currency, (tally.get(movement.currency) ?? 0) + 1);
-        counts.set(movement.account, tally);
+        const tally = counts.get(row.account) ?? new Map<Currency, number>();
+        tally.set(row.currency, (tally.get(row.currency) ?? 0) + 1);
+        counts.set(row.account, tally);
     }
     const used = new Set<string>();
     const accounts: MmAccount[] = [];
@@ -221,78 +282,72 @@ function buildAccounts(movements: readonly Movement[]) {
 }
 
 // A shared row's own money lives in the "Tu parte" columns; the gross Monto columns belong to the whole bill.
-function isShared(movement: Pick<Movement, "shareBs" | "shareUsd">): boolean {
-    return movement.shareBs != null || movement.shareUsd != null;
+function isShared(row: Pick<Row, "shareBs" | "shareUsd">): boolean {
+    return row.shareBs != null || row.shareUsd != null;
 }
 
 /** The share in `currency`, converting with Tasa when only the other side's share is filled. */
-function shareAmount(movement: Pick<Movement, "shareBs" | "shareUsd" | "rate">, currency: Currency): number | null {
-    const stated = currency === "VES" ? movement.shareBs : movement.shareUsd;
-    if (stated != null) {
-        return Math.abs(stated);
-    }
-    if (movement.rate == null) {
-        return null;
-    }
-    const other = currency === "VES" ? movement.shareUsd : movement.shareBs;
-    if (other == null) {
-        return null;
-    }
-    return Math.abs(currency === "VES" ? other * movement.rate : other / movement.rate);
-}
-
-/** The row's own gross in `currency`, converting the other column with Tasa when its own is empty. */
-function grossAmount(amounts: Pick<Movement, "amountBs" | "amountUsd" | "rate">, currency: Currency): number | null {
-    const stated = currency === "VES" ? amounts.amountBs : amounts.amountUsd;
+function shareAmount(row: Pick<Row, "shareBs" | "shareUsd" | "rate">, currency: Currency): number | null {
+    const stated = currency === "VES" ? row.shareBs : row.shareUsd;
     if (stated != null) {
         return stated;
     }
-    if (amounts.rate == null) {
+    if (row.rate == null) {
         return null;
     }
-    const other = currency === "VES" ? amounts.amountUsd : amounts.amountBs;
+    const other = currency === "VES" ? row.shareUsd : row.shareBs;
     if (other == null) {
         return null;
     }
-    return currency === "VES" ? other * amounts.rate : other / amounts.rate;
+    return currency === "VES" ? other * row.rate : other / row.rate;
 }
 
-function usdAmount(movement: Movement): number | null {
-    if (isShared(movement)) {
-        return shareAmount(movement, "USD");
-    }
-    const stated = movement.amountUsd;
+/** The row's own gross in `currency`, converting the other column with Tasa when its own is empty. */
+function grossAmount(row: Pick<Row, "amountBs" | "amountUsd" | "rate">, currency: Currency): number | null {
+    const stated = currency === "VES" ? row.amountBs : row.amountUsd;
     if (stated != null) {
-        return Math.abs(stated);
+        return stated;
     }
-    if (movement.currency === "USD") {
-        return movement.amount;
-    }
-    return movement.rate == null ? null : movement.amount / movement.rate;
-}
-
-function accountAmount(movement: Movement, accountCurrency: string | undefined): number | null {
-    if (accountCurrency == null || accountCurrency === movement.currency) {
+    if (row.rate == null) {
         return null;
     }
-    if (isShared(movement)) {
-        return shareAmount(movement, accountCurrency === "VES" ? "VES" : "USD");
+    const other = currency === "VES" ? row.amountUsd : row.amountBs;
+    if (other == null) {
+        return null;
     }
-    if (accountCurrency === "VES") {
-        const stated = movement.amountBs;
-        if (stated != null) {
-            return Math.abs(stated);
-        }
-        return movement.rate == null ? null : movement.amount * movement.rate;
-    }
-    const stated = movement.amountUsd;
-    if (stated != null) {
-        return Math.abs(stated);
-    }
-    return movement.rate == null ? null : movement.amount / movement.rate;
+    return currency === "VES" ? other * row.rate : other / row.rate;
 }
 
-function buildEntries(movements: readonly Movement[], byName: ReadonlyMap<string, MmAccount>) {
+/** The row's own money in `currency`, signed. A zero share with a filled gross means the payer covered it all. */
+function ownAmountIn(
+    row: Pick<Row, "currency" | "amountBs" | "amountUsd" | "shareBs" | "shareUsd" | "rate">,
+    currency: Currency
+): number | null {
+    if (!isShared(row)) {
+        return grossAmount(row, currency);
+    }
+    const share = shareAmount(row, currency);
+    if (share != null && share !== 0) {
+        return share;
+    }
+    const gross = grossAmount(row, currency);
+    return gross != null && gross !== 0 ? gross : share;
+}
+
+function usdAmount(row: Row): number | null {
+    const value = ownAmountIn(row, "USD");
+    return value == null ? null : Math.abs(value);
+}
+
+function accountAmount(row: Row, accountCurrency: string | undefined): number | null {
+    if (accountCurrency == null || accountCurrency === row.currency) {
+        return null;
+    }
+    const value = ownAmountIn(row, accountCurrency === "VES" ? "VES" : "USD");
+    return value == null ? null : Math.abs(value);
+}
+
+function buildEntries(rows: readonly Movement[], byName: ReadonlyMap<string, MmAccount>) {
     const categories: MmCategory[] = [];
     const byKey = new Map<string, MmCategory>();
     const used = new Set<string>();
@@ -320,31 +375,172 @@ function buildEntries(movements: readonly Movement[], byName: ReadonlyMap<string
     };
 
     const entries: MmEntry[] = [];
-    for (const movement of movements) {
-        const account = movement.account === "" ? undefined : byName.get(movement.account);
+    for (const row of rows) {
+        const account = row.account === "" ? undefined : byName.get(row.account);
         let categoryUid: string | null = null;
-        if (movement.category !== "") {
-            const parent = ensureCategory(movement.income, movement.category, null);
+        if (row.category !== "") {
+            const parent = ensureCategory(row.income, row.category, null);
             categoryUid = parent.uid;
-            if (movement.subcategory !== "") {
-                categoryUid = ensureCategory(movement.income, movement.subcategory, parent).uid;
+            if (row.subcategory !== "") {
+                categoryUid = ensureCategory(row.income, row.subcategory, parent).uid;
             }
         }
         entries.push({
-            accountAmount: accountAmount(movement, account?.currency),
+            accountAmount: accountAmount(row, account?.currency),
             accountUid: account?.uid ?? null,
-            amount: movement.amount,
+            amount: row.amount,
             categoryUid,
-            createdAt: movement.createdAt,
-            currency: movement.currency,
-            day: movement.day,
-            defaultAmount: usdAmount(movement),
-            income: movement.income,
-            note: movement.note,
-            uid: `rial:${movement.index}`,
+            createdAt: row.createdAt,
+            currency: row.currency,
+            day: row.day,
+            defaultAmount: usdAmount(row),
+            income: row.income,
+            note: row.note,
+            uid: `rial:${row.index}`,
         });
     }
     return { categories, entries };
+}
+
+function groupByCreatedAt(rows: readonly TransferRow[]): TransferRow[][] {
+    const groups = new Map<number, TransferRow[]>();
+    for (const row of rows) {
+        const group = groups.get(row.createdAt) ?? [];
+        group.push(row);
+        groups.set(row.createdAt, group);
+    }
+    return [...groups.values()];
+}
+
+function outOf(left: TransferRow, right: TransferRow): TransferRow | null {
+    if (left.direction === "out") {
+        return left;
+    }
+    return right.direction === "out" ? right : null;
+}
+
+function inOf(left: TransferRow, right: TransferRow): TransferRow | null {
+    if (left.direction === "in") {
+        return left;
+    }
+    return right.direction === "in" ? right : null;
+}
+
+/** Both sides known and pointing the same way cannot be one transfer; otherwise the known side leads. */
+function resolvePair(left: TransferRow, right: TransferRow): { out: TransferRow; incoming: TransferRow } | null {
+    if (left.direction != null && left.direction === right.direction) {
+        return null;
+    }
+    const out = outOf(left, right);
+    const incoming = inOf(left, right);
+    if (out != null && incoming != null) {
+        return out === left ? { incoming: right, out: left } : { incoming: left, out: right };
+    }
+    if (out != null) {
+        return { incoming: out === left ? right : left, out };
+    }
+    if (incoming != null) {
+        return { incoming, out: incoming === left ? right : left };
+    }
+    return { incoming: right, out: left };
+}
+
+function pairTransfers(rows: readonly TransferRow[]) {
+    const paired = new Set<number>();
+    const pairs: { out: TransferRow; incoming: TransferRow }[] = [];
+    for (const group of groupByCreatedAt(rows)) {
+        for (let i = 0; i < group.length; i += 1) {
+            const left = group[i];
+            if (left == null || paired.has(left.index)) {
+                continue;
+            }
+            for (let j = i + 1; j < group.length; j += 1) {
+                const right = group[j];
+                if (right == null || paired.has(right.index) || right.account === left.account) {
+                    continue;
+                }
+                const resolved = resolvePair(left, right);
+                if (resolved == null) {
+                    continue;
+                }
+                paired.add(left.index);
+                paired.add(right.index);
+                pairs.push(resolved);
+                break;
+            }
+        }
+    }
+    return { leftover: rows.filter((row) => !paired.has(row.index)), pairs };
+}
+
+function makeTransfer(out: TransferRow, incoming: TransferRow, byName: ReadonlyMap<string, MmAccount>): MmTransfer {
+    return {
+        createdAt: out.createdAt,
+        day: out.day,
+        fromAccountUid: byName.get(out.account)?.uid ?? null,
+        fromAmount: out.amount,
+        fromCurrency: out.currency,
+        note: out.note === "" ? incoming.note : out.note,
+        toAccountUid: byName.get(incoming.account)?.uid ?? null,
+        toAmount: incoming.amount,
+        toCurrency: incoming.currency,
+        uid: `rial:transfer:${out.index}`,
+    };
+}
+
+function namedAccount(row: TransferRow, byName: ReadonlyMap<string, MmAccount>): MmAccount | null {
+    const fields = [row.note, row.category, row.subcategory].map(normalizeLabel).filter((field) => field !== "");
+    for (const [name, account] of byName) {
+        if (name === row.account) {
+            continue;
+        }
+        const title = normalizeLabel(name);
+        if (title === "") {
+            continue;
+        }
+        if (fields.some((field) => field === title || field.endsWith(` ${title}`))) {
+            return account;
+        }
+    }
+    return null;
+}
+
+/** A lone transfer row names its other side; the amount there is this row's money in that currency. */
+function singleTransfer(row: TransferRow, other: MmAccount, byName: ReadonlyMap<string, MmAccount>): MmTransfer | null {
+    const converted = row.currency === other.currency ? row.amount : accountAmount(row, other.currency);
+    if (converted == null) {
+        return null;
+    }
+    if (row.direction === "in") {
+        return {
+            createdAt: row.createdAt,
+            day: row.day,
+            fromAccountUid: other.uid,
+            fromAmount: converted,
+            fromCurrency: other.currency,
+            note: row.note,
+            toAccountUid: byName.get(row.account)?.uid ?? null,
+            toAmount: row.amount,
+            toCurrency: row.currency,
+            uid: `rial:transfer:${row.index}`,
+        };
+    }
+    return {
+        createdAt: row.createdAt,
+        day: row.day,
+        fromAccountUid: byName.get(row.account)?.uid ?? null,
+        fromAmount: row.amount,
+        fromCurrency: row.currency,
+        note: row.note,
+        toAccountUid: other.uid,
+        toAmount: converted,
+        toCurrency: other.currency,
+        uid: `rial:transfer:${row.index}`,
+    };
+}
+
+function asMovement({ direction, ...row }: TransferRow): Movement {
+    return { ...row, income: direction === "in" };
 }
 
 export function readRialExport(text: string): RialReading {
@@ -358,13 +554,28 @@ export function readRialExport(text: string): RialReading {
         return notExport();
     }
 
-    const { movements, unreadRowCount } = readMovements(rows, columns);
-    if (movements.length === 0) {
+    const { movements, transfers: transferRows, unreadRowCount } = readRows(rows, columns);
+    const { accounts, byName } = buildAccounts([...movements, ...transferRows]);
+    const { leftover, pairs } = pairTransfers(transferRows);
+
+    const transfers: MmTransfer[] = pairs.map(({ out, incoming }) => makeTransfer(out, incoming, byName));
+    const converted: Movement[] = [];
+    for (const row of leftover) {
+        const other = namedAccount(row, byName);
+        const transfer = other == null ? null : singleTransfer(row, other, byName);
+        if (transfer == null) {
+            converted.push(asMovement(row));
+        } else {
+            transfers.push(transfer);
+        }
+    }
+
+    const entryRows = [...movements, ...converted].sort((left, right) => left.index - right.index);
+    const { categories, entries } = buildEntries(entryRows, byName);
+    if (entries.length === 0 && transfers.length === 0) {
         return notExport();
     }
 
-    const { accounts, byName } = buildAccounts(movements);
-    const { categories, entries } = buildEntries(movements, byName);
     return {
         ok: true,
         snapshot: {
@@ -374,7 +585,7 @@ export function readRialExport(text: string): RialReading {
             entries,
             reminderCount: 0,
             removedEntryCount: 0,
-            transfers: [],
+            transfers,
             unreadRowCount,
             version: 0,
         },
