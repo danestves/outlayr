@@ -144,6 +144,7 @@ describe(readRialExport, () => {
         const csv = `\uFEFF${[
             HEADER,
             "2026-02-02,10:00,Egreso,Casa,Otros,Bombillo,Banco,2500.00,,No,,,100.00,USD,",
+            "2026-02-03,10:00,Egreso,Casa,Otros,Gas,Banco,,10.00,No,,,100.00,VES,",
             "",
         ].join("\r\n")}`;
         const result = readRialExport(csv);
@@ -153,6 +154,12 @@ describe(readRialExport, () => {
         expect(result.snapshot.entries.find((entry) => entry.note === "Bombillo")).toMatchObject({
             amount: 25,
             currency: "USD",
+            defaultAmount: 25,
+        });
+        expect(result.snapshot.entries.find((entry) => entry.note === "Gas")).toMatchObject({
+            amount: 1000,
+            currency: "VES",
+            defaultAmount: 10,
         });
         expect(result.snapshot.unreadRowCount).toBe(0);
     });

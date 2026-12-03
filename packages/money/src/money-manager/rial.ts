@@ -265,10 +265,10 @@ function usdAmount(movement: Movement): number | null {
     if (stated != null) {
         return Math.abs(stated);
     }
-    if (movement.currency === "USD" || movement.rate == null) {
-        return null;
+    if (movement.currency === "USD") {
+        return movement.amount;
     }
-    return movement.amount / movement.rate;
+    return movement.rate == null ? null : movement.amount / movement.rate;
 }
 
 function accountAmount(movement: Movement, accountCurrency: string | undefined): number | null {
