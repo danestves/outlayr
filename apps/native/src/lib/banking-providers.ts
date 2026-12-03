@@ -12,6 +12,17 @@ export const BANKING_PROVIDERS: readonly OpenableProvider[] = [
 
 export const BANKING_READY = BANKING_PROVIDERS.length > 0;
 
+/** A repair can only open a provider this binary loads, so searching another would offer a dead end. */
+export function repairProviders(
+    repairProvider: OpenableProvider | null,
+    providers: readonly OpenableProvider[] = BANKING_PROVIDERS
+): readonly OpenableProvider[] {
+    if (repairProvider === null) {
+        return providers;
+    }
+    return providers.includes(repairProvider) ? [repairProvider] : [];
+}
+
 /** Only the providers this binary can open, so search never offers a bank it cannot link. */
 export function institutionSearchArgs(
     q: string,

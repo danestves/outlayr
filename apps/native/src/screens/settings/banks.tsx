@@ -44,7 +44,7 @@ import type { Language } from "@/i18n/languages";
 import { activeProfileId } from "@/lib/active-profile";
 import { openInAppBrowser } from "@/lib/app-handoff";
 import { useAuthSession } from "@/lib/auth-session";
-import { BANKING_PROVIDERS, BANKING_READY, institutionSearchArgs } from "@/lib/banking-providers";
+import { BANKING_READY, institutionSearchArgs, repairProviders } from "@/lib/banking-providers";
 import { legalUrl } from "@/lib/legal-url";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
@@ -377,7 +377,7 @@ function BankEntry({
     const [query, setQuery] = useState(initialQuery ?? "");
     const [previous, setPrevious] = useState<readonly BankInstitution[]>([]);
     const [tapped, setTapped] = useState<BankInstitution["id"] | null>(null);
-    const providers = repairProvider === null ? BANKING_PROVIDERS : [repairProvider];
+    const providers = repairProviders(repairProvider);
     const found: readonly BankInstitution[] | Error | undefined = useQueries({
         institutions: {
             args: institutionSearchArgs(query, region?.toUpperCase() ?? null, providers),

@@ -288,7 +288,10 @@ function searchProviders(repair: string | null, accounts: readonly Shown[]): rea
         return BANKING_PROVIDERS;
     }
     const provider = accounts.find((account) => account.id === repair)?.provider;
-    return provider === undefined ? BANKING_PROVIDERS : [provider];
+    if (provider === undefined) {
+        return BANKING_PROVIDERS;
+    }
+    return BANKING_PROVIDERS.includes(provider) ? [provider] : [];
 }
 
 function Assurance({ icon, text }: { icon: IconSvgElement; text: ReactNode }) {

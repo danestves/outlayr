@@ -41,7 +41,7 @@ import spec from "./accountDeletion.spec";
 import { forgetBankUser } from "./banking";
 import { purgeUserBatch } from "./lib/account";
 import { requireUserId } from "./lib/auth";
-import { openGrant } from "./lib/bankGrant";
+import { tryOpenGrant } from "./lib/bankGrant";
 import { appleRevokeClients, decryptStoredToken } from "./lib/betterAuth";
 import { appleConfig } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
@@ -498,10 +498,19 @@ const eraseBilling = FunctionImpl.make(
             const stored = yield* runQuery(refs.internal.banking.accountsOf, { userId: appUserId });
             const accounts = [];
             for (const account of stored) {
-                accounts.push({
-                    ...account,
-                    grant: account.grant === null ? null : yield* openGrant(ctx, account.grant),
-                });
+                if (account.grant === null) {
+                    accounts.push(account);
+                    continue;
+                }
+                const grant = yield* tryOpenGrant(ctx, account.grant);
+                if (Option.isNone(grant)) {
+                    // One unreadable grant must not block deletion, or the same row fails every retry.
+                    yield* Console.warn(
+                        `[banking] cannot open ${account.provider} grant for ${account.accountId}; skipping its disconnect`
+                    );
+                    continue;
+                }
+                accounts.push({ ...account, grant: grant.value });
             }
             yield* eraseStripeCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* eraseUpstreamCustomer(appUserId).pipe(Effect.provide(outboundHttp));

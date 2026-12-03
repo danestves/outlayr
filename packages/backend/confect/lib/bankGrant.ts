@@ -22,3 +22,10 @@ export const sealGrant = Effect.fn("BankGrant.seal")(function* sealGrant(ctx: Ge
 export const openGrant = Effect.fn("BankGrant.open")(function* openGrant(ctx: GenericCtx<DataModel>, sealed: string) {
     return yield* Effect.promise(() => openWith(ctx, sealed));
 });
+
+export const tryOpenGrant = Effect.fn("BankGrant.tryOpen")(function* tryOpenGrant(
+    ctx: GenericCtx<DataModel>,
+    sealed: string
+) {
+    return yield* Effect.tryPromise(() => openWith(ctx, sealed)).pipe(Effect.option);
+});

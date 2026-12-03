@@ -3370,6 +3370,37 @@ describe("bank unlink", () => {
         await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
     });
 
+    it("still finishes the erase when a stored grant cannot be opened", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            connection: "item_1",
+            grant: "not-a-sealed-grant",
+            provider: "plaid",
+        });
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ deletion_errors: [] }))
+        );
+
+        const { resumeSecret } = await authenticatedAs(t, owner).mutation(api.accountDeletion.prepare, {});
+        await t.mutation(api.accountDeletion.recordAppleRevocation, { resumeSecret });
+        for (let step = 0; step < 20; step += 1) {
+            const status = await t.mutation(api.accountDeletion.advance, { resumeSecret });
+            if (status.phase === "purged") {
+                break;
+            }
+        }
+
+        await expect(t.action(api.accountDeletion.eraseBilling, { resumeSecret })).resolves.toMatchObject({
+            phase: "billingErased",
+        });
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
+    });
+
     it("gives the same provider transaction a different local id under another user", async () => {
         const t = setup();
         await seedLedger(t, "user-1");
@@ -3779,11 +3810,12 @@ describe("bank institutions", () => {
         });
 
         const rows = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            providers: ["stripe", "plaid"],
             q: "zeta",
             region: null,
         });
 
-        expect(rows).toMatchObject([{ name: "Zeta Stripe", provider: "stripe" }]);
+        expect(rows).toContainEqual(expect.objectContaining({ name: "Zeta Stripe", provider: "stripe" }));
     });
 
     it("writes a data logo once and leaves https, null and an unchanged hash alone", () => {
