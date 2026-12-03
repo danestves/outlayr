@@ -24,6 +24,7 @@ const balanceOf = (raw: StripeAccount): BankBalance | null => {
 export const toBankAccount = (raw: StripeAccount): BankAccount => ({
     balance: balanceOf(raw),
     balances: raw.permissions?.includes("balances") ?? false,
+    connection: raw.id,
     id: raw.id,
     institution: raw.institution_name,
     kind: raw.category,

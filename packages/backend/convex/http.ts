@@ -1,4 +1,4 @@
-import type { BankingProviderName } from "@outlayr/banking/provider";
+import { BankingProviderName } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
 import { OfferId } from "@outlayr/money/pro-catalog";
 import { RevenueCat } from "convex-revenuecat";
@@ -37,6 +37,47 @@ for (const name of Object.keys(bankingProviders) as BankingProviderName[]) {
         path: `/banking/${name}`,
     });
 }
+
+const LOGO_PREFIX = "/banking/logos/";
+const decodeProvider = Schema.decodeUnknownOption(BankingProviderName);
+
+// A provider's list can carry ten thousand base64 logos, so the sync stores them once and points here instead.
+http.route({
+    handler: httpAction(async (ctx, request) => {
+        const rest = new URL(request.url).pathname.slice(LOGO_PREFIX.length);
+        const separator = rest.indexOf("/");
+        if (separator < 1) {
+            return new Response(null, { status: 404 });
+        }
+        const provider = decodeProvider(rest.slice(0, separator));
+        let externalId = "";
+        try {
+            externalId = decodeURIComponent(rest.slice(separator + 1));
+        } catch {
+            // A malformed escape names no logo; answering 404 keeps it out of the error logs.
+        }
+        if (Option.isNone(provider) || externalId === "") {
+            return new Response(null, { status: 404 });
+        }
+        const logo = await ctx.runQuery(internal.banking.institutionLogo, {
+            externalId,
+            provider: provider.value,
+        });
+        if (logo === null) {
+            return new Response(null, { status: 404 });
+        }
+        const bytes = Uint8Array.from(atob(logo.data), (char) => char.codePointAt(0) ?? 0);
+        return new Response(bytes, {
+            headers: {
+                "Cache-Control": "public, max-age=31536000, immutable",
+                "Content-Type": logo.contentType,
+            },
+            status: 200,
+        });
+    }),
+    method: "GET",
+    pathPrefix: LOGO_PREFIX,
+});
 
 const decodeCheckoutBody = Schema.decodeUnknownOption(Schema.Struct({ offer: OfferId }));
 

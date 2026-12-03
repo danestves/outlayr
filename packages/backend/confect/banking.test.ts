@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import type { BankAccount, Institution, LinkRequest } from "@outlayr/banking/provider";
+import type { BankAccount, BankAccountRef, Institution, LinkRequest } from "@outlayr/banking/provider";
 import { BankingError } from "@outlayr/banking/provider";
 import { bankingProviders } from "@outlayr/banking/registry";
 import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
@@ -17,10 +17,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { api, components, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
-import { toBankEntry } from "./banking";
-import { nextBalance, openingFromBank, rankInstitutions } from "./banking.impl";
-import { DECEMBER_NOTICE_AT_MS } from "./legal";
+import { toBankEntry, forgetBankUser } from "./banking";
+import { changedLogos, logoHash, nextBalance, openingFromBank, planLogos, rankInstitutions } from "./banking.impl";
+import { DECEMBER_NOTICE_AT_MS, PLAID_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
+import { outboundHttp } from "./lib/http";
+import { runEdge } from "./lib/runEdge";
 import { incomingWins } from "./lib/syncTables";
 import { keyedLocalId } from "./mcpEntries";
 import { authenticatedAs, grantPro, seedAuthUser, seedProUser } from "./test.helpers";
@@ -2686,6 +2688,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2693,6 +2696,7 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });
@@ -2734,6 +2738,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2741,6 +2746,7 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });
@@ -2775,6 +2781,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: null,
@@ -2782,6 +2789,7 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });
@@ -2816,6 +2824,7 @@ describe("bank accounts", () => {
                     balance: null,
                     balances: false,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -2823,6 +2832,7 @@ describe("bank accounts", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });
@@ -2844,13 +2854,19 @@ describe("bank accounts", () => {
             balance: null,
             balances: false,
             id: "acct_1",
+            connection: "acct_1",
             institution: "Bank",
             kind: "cash",
             last4: "4242",
             name: "checking",
             status: "active",
         };
-        await t.mutation(internal.banking.saveAccounts, { accounts: [linked], provider: "stripe", userId: "user-1" });
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked],
+            grant: null,
+            provider: "stripe",
+            userId: "user-1",
+        });
 
         const row = await t.run((ctx) =>
             ctx.db
@@ -2862,7 +2878,12 @@ describe("bank accounts", () => {
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(1);
 
         await t.mutation(internal.banking.removeAccount, { id: row?._id ?? fail("expected a linked account") });
-        await t.mutation(internal.banking.saveAccounts, { accounts: [linked], provider: "stripe", userId: "user-1" });
+        await t.mutation(internal.banking.saveAccounts, {
+            accounts: [linked],
+            grant: null,
+            provider: "stripe",
+            userId: "user-1",
+        });
 
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(1);
         const relinked = await t.run((ctx) =>
@@ -2970,6 +2991,105 @@ describe("bank unlink", () => {
 
     afterEach(() => {
         vi.useRealTimers();
+    });
+
+    const stubDisconnect = () => {
+        const original = bankingProviders.stripe;
+        const calls: BankAccountRef[] = [];
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        return {
+            calls,
+            restore: () => {
+                bankingProviders.stripe = original;
+            },
+        };
+    };
+
+    it("keeps a shared connection open until its last row unlinks", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const first = await insertBank(t, owner.userId, {
+            accountId: "acct_1",
+            connection: "item_1",
+            grant: "access_1",
+        });
+        const second = await insertBank(t, owner.userId, {
+            accountId: "acct_2",
+            connection: "item_1",
+            grant: "access_1",
+            name: "Checking",
+        });
+        const { calls, restore } = stubDisconnect();
+        try {
+            await expect(authenticatedAs(t, owner).action(api.banking.unlink, { id: first })).resolves.toBeTruthy();
+            expect(calls).toStrictEqual([]);
+            await expect(t.run((ctx) => ctx.db.get(first))).resolves.toBeNull();
+            await expect(t.run((ctx) => ctx.db.get(second))).resolves.not.toBeNull();
+
+            await expect(authenticatedAs(t, owner).action(api.banking.unlink, { id: second })).resolves.toBeTruthy();
+            expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_2" }]);
+            await expect(t.run((ctx) => ctx.db.get(second))).resolves.toBeNull();
+        } finally {
+            restore();
+        }
+    });
+
+    it("disconnects a shared connection once when the account is deleted", async () => {
+        configureStripe();
+        const calls: BankAccountRef[] = [];
+        const forgotten: string[][] = [];
+        const original = bankingProviders.stripe;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                            forgetUser: (_userId: string, holders: readonly string[]) => {
+                                forgotten.push([...holders]);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await runEdge(
+                forgetBankUser(
+                    "user-1",
+                    [{ holder: "cus_1", provider: "stripe" }],
+                    [
+                        { accountId: "acct_1", connection: "item_1", grant: "access_1", provider: "stripe" },
+                        { accountId: "acct_2", connection: "item_1", grant: "access_1", provider: "stripe" },
+                    ]
+                ).pipe(Effect.provide(outboundHttp))
+            );
+        } finally {
+            bankingProviders.stripe = original;
+        }
+
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_1" }]);
+        expect(forgotten).toStrictEqual([["cus_1"]]);
     });
 
     it("deletes the records in batches and leaves the filed entries alone", async () => {
@@ -3173,6 +3293,10 @@ describe("lapsed bank sweep", () => {
 });
 
 describe("bank institutions", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     const failingStripe = () => {
         const original = bankingProviders.stripe;
         bankingProviders.stripe = {
@@ -3388,6 +3512,54 @@ describe("bank institutions", () => {
         expect(rows[0]).toMatchObject({ country: "US", name: "Zeta Local" });
     });
 
+    it("serves only the providers a build names, defaulting to Stripe, and Plaid only from its notice day", async () => {
+        vi.useFakeTimers({ now: PLAID_NOTICE_AT_MS - 86_400_000 });
+        const t = setup();
+        const identity = await seedAuthUser(t);
+        await t.run(async (ctx) => {
+            await ctx.db.insert(
+                "bankInstitutions",
+                institutionRow({ externalId: "ins_stripe", name: "Zeta Stripe", provider: "stripe" })
+            );
+            await ctx.db.insert(
+                "bankInstitutions",
+                institutionRow({ externalId: "ins_plaid", name: "Zeta Plaid", provider: "plaid" })
+            );
+        });
+
+        const shipped = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, {
+            q: "zeta",
+            region: null,
+        });
+        expect(shipped).toMatchObject([{ name: "Zeta Stripe", provider: "stripe" }]);
+
+        const search = { providers: ["stripe" as const, "plaid" as const], q: "zeta", region: null };
+        const early = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, search);
+        expect(early).toMatchObject([{ provider: "stripe" }]);
+
+        vi.setSystemTime(PLAID_NOTICE_AT_MS);
+        const both = await authenticatedAs(t, identity).query(api.banking.searchInstitutions, search);
+        expect(both).toHaveLength(2);
+    });
+
+    it("writes a data logo once and leaves https, null and an unchanged hash alone", () => {
+        const siteUrl = "https://example.convex.site";
+        const rows: Institution[] = [
+            { catchAll: false, country: "US", id: "ins_1", logo: "data:image/png;base64,AAAA", name: "Chase" },
+            { catchAll: false, country: "US", id: "ins_2", logo: "https://cdn.example/logo.png", name: "Wells" },
+            { catchAll: false, country: "US", id: "ins_3", logo: null, name: "None" },
+        ];
+
+        const planned = planLogos(rows, "plaid", siteUrl);
+
+        expect(planned.institutions[0]?.logo).toBe(`${siteUrl}/banking/logos/plaid/ins_1?v=${logoHash("AAAA")}`);
+        expect(planned.institutions[1]?.logo).toBe(rows[1]?.logo);
+        expect(planned.logos).toHaveLength(1);
+        expect(changedLogos(planned.logos, [])).toHaveLength(1);
+        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: logoHash("AAAA") }])).toStrictEqual([]);
+        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: "stale" }])).toHaveLength(1);
+    });
+
     it("refuses to start a link on a retired institution", async () => {
         vi.useFakeTimers({ now: Date.UTC(2026, 10, 29) });
         try {
@@ -3426,7 +3598,7 @@ describe("bank link", () => {
         vi.useRealTimers();
     });
 
-    const stubLink = (accounts: readonly BankAccount[], sessionId = "fcs_1") => {
+    const stubLink = (accounts: readonly BankAccount[], grant: string | null = null, sessionId = "fcs_1") => {
         const original = bankingProviders.stripe;
         bankingProviders.stripe = {
             connect: original.connect.pipe(
@@ -3434,7 +3606,7 @@ describe("bank link", () => {
                     client.pipe(
                         Option.map((value) => ({
                             ...value,
-                            finishLink: () => Effect.succeed(accounts),
+                            finishLink: () => Effect.succeed({ accounts, grant }),
                             startLink: () =>
                                 Effect.succeed({ clientSecret: "secret", id: sessionId, kind: "sdk" as const }),
                         }))
@@ -3508,6 +3680,7 @@ describe("bank link", () => {
             balance: null,
             balances: false,
             id: "acct_1",
+            connection: "acct_1",
             institution: "Chase",
             kind: "credit",
             last4: "9999",
@@ -3542,6 +3715,65 @@ describe("bank link", () => {
         }
     });
 
+    it("stores the connection and grant a link returns, and refreshes the grant on a repair", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const account: BankAccount = {
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id: "acct_1",
+            institution: "Chase",
+            kind: "credit",
+            last4: "9999",
+            name: "Sapphire",
+            status: "active",
+        };
+        const restoreFirst = stubLink([account], "access_1");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+        } finally {
+            restoreFirst();
+        }
+        const row = await t.run((ctx) =>
+            ctx.db
+                .query("bankAccounts")
+                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
+                .unique()
+        );
+        expect(row).toMatchObject({ connection: "item_1", grant: "access_1" });
+
+        const repair = row?._id ?? fail("expected the link to insert the account");
+        const restoreRepair = stubLink([account], "access_2", "fcs_2");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair });
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair,
+                sessionId: "fcs_2",
+            });
+        } finally {
+            restoreRepair();
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(repair))).resolves.toMatchObject({
+            connection: "item_1",
+            grant: "access_2",
+        });
+    });
+
     it("counts the link's prefetch as today's balance ask and rechecks it once", async () => {
         configureStripe();
         const t = setup();
@@ -3555,6 +3787,7 @@ describe("bank link", () => {
                 balance: { asOf: 1, currency: "USD", currentMinor: 500 },
                 balances: true,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "cash",
                 last4: "1111",
@@ -3607,6 +3840,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_2",
+                connection: "acct_2",
                 institution: "Chase",
                 kind: "cash",
                 last4: "1111",
@@ -3643,6 +3877,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3680,6 +3915,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3722,6 +3958,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: true,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3758,6 +3995,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3800,6 +4038,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_2",
+                connection: "acct_2",
                 institution: "Chase",
                 kind: "cash",
                 last4: "2222",
@@ -3836,6 +4075,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3872,6 +4112,7 @@ describe("bank link", () => {
                 balance: null,
                 balances: false,
                 id: "acct_1",
+                connection: "acct_1",
                 institution: "Chase",
                 kind: "credit",
                 last4: "9999",
@@ -3960,6 +4201,24 @@ describe("bank events", () => {
         ).resolves.toBeNull();
         await expect(t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).resolves.toStrictEqual([]);
     });
+
+    it("schedules the same work for every row of an event's connection", async () => {
+        const t = setup();
+        await insertBank(t, "user-1", { accountId: "acct_1", connection: "item_1" });
+        await insertBank(t, "user-1", { accountId: "acct_2", connection: "item_1" });
+        await insertBank(t, "user-1", { accountId: "acct_3", connection: "item_2" });
+
+        await expect(
+            t.mutation(internal.banking.onEvent, {
+                connection: "item_1",
+                kind: "transactions",
+                provider: "stripe",
+            })
+        ).resolves.toBeNull();
+        const scheduled = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+
+        expect(scheduled.filter(({ name }) => name === "banking:pull")).toHaveLength(2);
+    });
 });
 
 describe("nextBalance", () => {
@@ -4031,8 +4290,8 @@ describe("bank balances", () => {
                     client.pipe(
                         Option.map((value) => ({
                             ...value,
-                            refreshBalance: (accountId: string) => {
-                                refreshed.push(accountId);
+                            refreshBalance: (ref: BankAccountRef) => {
+                                refreshed.push(ref.id);
                                 return Effect.void;
                             },
                         }))
@@ -4155,6 +4414,7 @@ describe("bank opening anchor", () => {
                     balance: null,
                     balances: true,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -4162,9 +4422,11 @@ describe("bank opening anchor", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });
+
         const row = await t.run((ctx) =>
             ctx.db
                 .query("bankAccounts")
@@ -4496,6 +4758,7 @@ describe("bank opening anchor", () => {
                     balance: { asOf: NOW, currency: "USD", currentMinor: -12_345 },
                     balances: true,
                     id: "acct_old",
+                    connection: "acct_old",
                     institution: "Chase",
                     kind: "credit",
                     last4: "1111",
@@ -4506,6 +4769,7 @@ describe("bank opening anchor", () => {
                     balance: null,
                     balances: true,
                     id: "acct_1",
+                    connection: "acct_1",
                     institution: "Chase",
                     kind: "credit",
                     last4: "9999",
@@ -4513,6 +4777,7 @@ describe("bank opening anchor", () => {
                     status: "active",
                 },
             ],
+            grant: null,
             provider: "stripe",
             userId: "user-1",
         });

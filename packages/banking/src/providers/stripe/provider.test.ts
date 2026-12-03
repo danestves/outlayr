@@ -46,8 +46,17 @@ const failureReason = async (effect: Effect.Effect<unknown, BankingError>) => {
 
 const event = (type: string, object: unknown) => JSON.stringify({ data: { object }, type });
 
+const NO_HTTP = Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make(() => Effect.die(new Error("unexpected HTTP request")))
+);
+
 const read = async (body: string) =>
-    Effect.runPromise(client(ENV).readWebhook(body, new Headers({ "stripe-signature": await signedHeader(body) })));
+    Effect.runPromise(
+        client(ENV)
+            .readWebhook(body, new Headers({ "stripe-signature": await signedHeader(body) }))
+            .pipe(Effect.provide(NO_HTTP))
+    );
 
 const refreshed = (status: string) =>
     event("financial_connections.account.refreshed_transactions", { id: "fca_1", transaction_refresh: { status } });
@@ -116,7 +125,9 @@ describe("readWebhook", () => {
 
     it("rejects an unsigned body", async () => {
         const body = refreshed("succeeded");
-        await expect(failureReason(client(ENV).readWebhook(body, new Headers()))).resolves.toBe("unverified");
+        await expect(
+            failureReason(client(ENV).readWebhook(body, new Headers()).pipe(Effect.provide(NO_HTTP)))
+        ).resolves.toBe("unverified");
     });
 
     it("ignores an event type the provider does not map", async () => {
@@ -144,7 +155,11 @@ describe("finishLink", () => {
         });
 
         await expect(
-            failureReason(client(ENV).finishLink("cus_1", "fcs_1", null).pipe(Effect.provide(http.layer)))
+            failureReason(
+                client(ENV)
+                    .finishLink({ completion: null, holder: "cus_1", repair: null, sessionId: "fcs_1" })
+                    .pipe(Effect.provide(http.layer))
+            )
         ).resolves.toBe("transport");
         expect(http.requests.filter(({ url }) => url.endsWith("/disconnect"))).toHaveLength(2);
     });
@@ -171,7 +186,11 @@ describe("finishLink", () => {
         });
 
         await expect(
-            failureReason(client(ENV).finishLink("cus_1", "fcs_1", null).pipe(Effect.provide(http.layer)))
+            failureReason(
+                client(ENV)
+                    .finishLink({ completion: null, holder: "cus_1", repair: null, sessionId: "fcs_1" })
+                    .pipe(Effect.provide(http.layer))
+            )
         ).resolves.toBe("transport");
         expect(
             http.requests
@@ -195,6 +214,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "cus_1",
+                    platform: "web",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                     repair: null,
                 })
@@ -222,6 +242,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: false,
                     holder: "cus_1",
+                    platform: "web",
                     institution: { catchAll: true, country: "US", id: "US", logo: null, name: "US banks" },
                     repair: null,
                 })
@@ -246,8 +267,9 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "cus_1",
+                    platform: "web",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
-                    repair: "fca_1",
+                    repair: { grant: null, id: "fca_1" },
                 })
                 .pipe(Effect.provide(http.layer))
         );
@@ -267,8 +289,9 @@ describe("startLink", () => {
                     .startLink({
                         balances: true,
                         holder: "cus_1",
+                        platform: "web",
                         institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
-                        repair: "fca_1",
+                        repair: { grant: null, id: "fca_1" },
                     })
                     .pipe(Effect.provide(http.layer))
             )
@@ -284,6 +307,7 @@ describe("startLink", () => {
                     .startLink({
                         balances: true,
                         holder: "cus_1",
+                        platform: "web",
                         institution: { catchAll: true, country: "GB", id: "GB", logo: null, name: "UK banks" },
                         repair: null,
                     })
@@ -307,7 +331,7 @@ describe("transactions", () => {
         );
 
         const page = await Effect.runPromise(
-            client(ENV).transactions("fca_1", Option.none()).pipe(Effect.provide(http.layer))
+            client(ENV).transactions({ grant: null, id: "fca_1" }, Option.none()).pipe(Effect.provide(http.layer))
         );
 
         expect(Option.getOrNull(page.refreshedAt)).toBe(1_800_000_000_000);
@@ -318,7 +342,7 @@ describe("transactions", () => {
         const http = stubHttp(() => Response.json(account("pending")));
 
         const page = await Effect.runPromise(
-            client(ENV).transactions("fca_1", Option.none()).pipe(Effect.provide(http.layer))
+            client(ENV).transactions({ grant: null, id: "fca_1" }, Option.none()).pipe(Effect.provide(http.layer))
         );
 
         expect(page).toStrictEqual({ cursor: Option.none(), refreshedAt: Option.none(), transactions: [] });
@@ -330,7 +354,9 @@ describe("refreshBalance", () => {
     it("posts the balance feature to the account's refresh endpoint", async () => {
         const http = stubHttp(() => Response.json({}));
 
-        await Effect.runPromise(client(ENV).refreshBalance("fca_1").pipe(Effect.provide(http.layer)));
+        await Effect.runPromise(
+            client(ENV).refreshBalance({ grant: null, id: "fca_1" }).pipe(Effect.provide(http.layer))
+        );
 
         const [request] = http.requests;
         if (request === undefined) {
@@ -344,9 +370,9 @@ describe("refreshBalance", () => {
     it("surfaces a rejection as the client's failure, not a success", async () => {
         const http = stubHttp(() => Response.json({ error: "not yet" }, { status: 400 }));
 
-        await expect(failureReason(client(ENV).refreshBalance("fca_1").pipe(Effect.provide(http.layer)))).resolves.toBe(
-            "rejected"
-        );
+        await expect(
+            failureReason(client(ENV).refreshBalance({ grant: null, id: "fca_1" }).pipe(Effect.provide(http.layer)))
+        ).resolves.toBe("rejected");
     });
 });
 

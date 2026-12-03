@@ -7,12 +7,12 @@ import { accountTitle, BANK_LINK_ROUTE, needsSignIn } from "@/domain/linked-bank
 import type { LinkedBankAccount } from "@/domain/linked-banks";
 import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { STRIPE_READY } from "@/lib/stripe-link";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { BankMark } from "@/screens/settings/bank-parts";
 
 export function LogBankRelink() {
     const overview = useBankOverview();
-    const account = STRIPE_READY ? needsSignIn(overview) : null;
+    const account = BANKING_READY ? needsSignIn(overview) : null;
     if (overview.kind !== "ready" || account === null) {
         return null;
     }

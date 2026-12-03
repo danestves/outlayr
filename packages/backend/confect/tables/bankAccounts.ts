@@ -12,10 +12,14 @@ export default Table.make(() =>
         // Last time we asked the provider for a refresh, which caps the paid call at one a day.
         balanceRequestedAt: Schema.optional(Schema.Number),
         balances: Schema.optional(Schema.Boolean),
+        // Accounts from one bank sign-in share it; absent on rows linked before the provider had one.
+        connection: Schema.optional(Schema.String),
         cursor: Schema.optional(Schema.String),
         filesInto: Schema.optional(Schema.NullOr(Schema.String)),
         // The highest sync seq a pull wrote into the ledger for this bank account, so a client can wait for it.
         filedSeq: Schema.optional(Schema.Number),
+        // Provider credential for the connection (Plaid's access token), server-only: never returned or logged.
+        grant: Schema.optional(Schema.String),
         institution: Schema.String,
         kind: BankAccountKind,
         last4: Schema.NullOr(Schema.String),
@@ -33,4 +37,5 @@ export default Table.make(() =>
     })
 )
     .index("by_userId", ["userId"])
-    .index("by_provider_and_accountId", ["provider", "accountId"]);
+    .index("by_provider_and_accountId", ["provider", "accountId"])
+    .index("by_provider_and_connection", ["provider", "connection"]);

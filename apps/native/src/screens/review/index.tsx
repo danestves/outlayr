@@ -19,8 +19,8 @@ import { useValuation } from "@/data/use-valuation";
 import { groupByAccount, lastSyncInto, syncedWhen } from "@/domain/review-queue";
 import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { useWhen } from "@/lib/lifecycle";
-import { STRIPE_READY } from "@/lib/stripe-link";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
 import { SwipeableTransactionRow } from "@/screens/log/components/swipeable-transaction-row";
 import { useEntryAuthors } from "@/screens/log/use-entry-authors";
@@ -136,7 +136,7 @@ function GroupHeader({ accountId, name, nowMs }: GroupHeaderProps) {
     const { use24Hour } = useDisplaySettings().state;
     const overview = useBankOverview();
     const pulledAt =
-        STRIPE_READY && overview.kind === "ready" ? lastSyncInto(overview.overview.accounts, accountId) : null;
+        BANKING_READY && overview.kind === "ready" ? lastSyncInto(overview.overview.accounts, accountId) : null;
 
     return (
         <View className="gap-1.5 pb-1">

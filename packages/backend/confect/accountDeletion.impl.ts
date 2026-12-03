@@ -493,10 +493,11 @@ const eraseBilling = FunctionImpl.make(
         const appUserId = yield* runQuery(refs.internal.accountDeletion.billingTarget, args);
         if (appUserId !== null) {
             const holders = yield* runQuery(refs.internal.banking.holdersOf, { userId: appUserId });
+            const accounts = yield* runQuery(refs.internal.banking.accountsOf, { userId: appUserId });
             yield* eraseStripeCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* eraseUpstreamCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* erasePostHogPerson(appUserId).pipe(Effect.provide(outboundHttp));
-            yield* forgetBankUser(appUserId, holders).pipe(Effect.provide(outboundHttp));
+            yield* forgetBankUser(appUserId, holders, accounts).pipe(Effect.provide(outboundHttp));
             yield* runMutation(refs.internal.banking.dropHolders, { userId: appUserId });
         }
         return yield* runMutation(refs.internal.accountDeletion.recordBillingErased, args);

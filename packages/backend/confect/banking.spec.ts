@@ -8,12 +8,15 @@ import {
     BankLinkIntent,
     BankTransaction,
     Institution,
+    LinkPlatform,
 } from "@outlayr/banking/provider";
 import * as Schema from "effect/Schema";
 
 import { Id } from "./_generated/id";
 
 export const BankAccess = Schema.Literals(["allowed", "plan", "unavailable"]);
+
+export const BankEventKind = Schema.Literals(["account", "balance", "transactions"]);
 
 export const BankTransferLeg = Schema.Struct({
     // The ledger date the transfer was created with, so a leg is placed only while the row still carries it.
@@ -114,11 +117,32 @@ export const PullTarget = Schema.Struct({
     accountId: Schema.String,
     balances: Schema.Boolean,
     cursor: Schema.NullOr(Schema.String),
+    // Server-only credential for this row's provider connection; never returned by a public function.
+    grant: Schema.NullOr(Schema.String),
     institution: Schema.String,
     last4: Schema.NullOr(Schema.String),
     provider: BankingProviderName,
     status: BankAccountStatus,
     userId: Schema.String,
+});
+
+export const BankAccountConnection = Schema.Struct({
+    accountId: Schema.String,
+    connection: Schema.NullOr(Schema.String),
+    grant: Schema.NullOr(Schema.String),
+    provider: BankingProviderName,
+});
+
+export const BankInstitutionLogo = Schema.Struct({
+    contentType: Schema.String,
+    data: Schema.String,
+    externalId: Schema.String,
+    hash: Schema.String,
+});
+
+export const StoredLogoHash = Schema.Struct({
+    externalId: Schema.String,
+    hash: Schema.String,
 });
 
 export const PendingLink = Schema.Struct({
@@ -194,7 +218,11 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.publicAction({
-            args: () => ({ institution: Id("bankInstitutions"), repair: Schema.NullOr(Id("bankAccounts")) }),
+            args: () => ({
+                institution: Id("bankInstitutions"),
+                platform: Schema.optional(LinkPlatform),
+                repair: Schema.NullOr(Id("bankAccounts")),
+            }),
             name: "startLink",
             returns: () => StartedLink,
         })
@@ -213,8 +241,13 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.publicQuery({
+            // `providers` filters what a build can open; shipped builds omit it and only Stripe is served.
             // `region` only ranks the phone's country first; search never filters by country.
-            args: () => ({ q: Schema.String, region: Schema.NullOr(Schema.String) }),
+            args: () => ({
+                providers: Schema.optional(Schema.Array(BankingProviderName)),
+                q: Schema.String,
+                region: Schema.NullOr(Schema.String),
+            }),
             name: "searchInstitutions",
             returns: () => Schema.Array(InstitutionView),
         })
@@ -284,9 +317,21 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalMutation({
-            args: () => ({ accounts: Schema.Array(BankAccount), provider: BankingProviderName, userId: Schema.String }),
+            args: () => ({
+                accounts: Schema.Array(BankAccount),
+                grant: Schema.NullOr(Schema.String),
+                provider: BankingProviderName,
+                userId: Schema.String,
+            }),
             name: "saveAccounts",
             returns: () => Schema.Array(Id("bankAccounts")),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            args: () => ({ userId: Schema.String }),
+            name: "accountsOf",
+            returns: () => Schema.Array(BankAccountConnection),
         })
     )
     .addFunction(
@@ -346,13 +391,23 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalMutation({
+            // Exactly one of `accountId` or `connection` names the target. A flat struct keeps the validator an
+            // object, which Confect requires of every function's args.
             args: () => ({
-                accountId: Schema.String,
-                kind: Schema.Literals(["account", "balance", "transactions"]),
+                accountId: Schema.optional(Schema.String),
+                connection: Schema.optional(Schema.String),
+                kind: BankEventKind,
                 provider: BankingProviderName,
             }),
             name: "onEvent",
             returns: () => Schema.Null,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => AccountRef,
+            name: "detachAccount",
+            returns: () => Schema.Boolean,
         })
     )
     .addFunction(
@@ -436,6 +491,27 @@ export default GroupSpec.make()
             }),
             name: "retireInstitutions",
             returns: () => Schema.NullOr(Schema.String),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            args: () => ({ externalId: Schema.String, provider: BankingProviderName }),
+            name: "institutionLogo",
+            returns: () => Schema.NullOr(Schema.Struct({ contentType: Schema.String, data: Schema.String })),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            args: () => ({ externalIds: Schema.Array(Schema.String), provider: BankingProviderName }),
+            name: "institutionLogoHashes",
+            returns: () => Schema.Array(StoredLogoHash),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => ({ logos: Schema.Array(BankInstitutionLogo), provider: BankingProviderName }),
+            name: "saveInstitutionLogos",
+            returns: () => Schema.Null,
         })
     )
     .addFunction(

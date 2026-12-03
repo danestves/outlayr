@@ -374,6 +374,8 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
     },
     ios: {
         appleTeamId: "8ZB3YXDU7V",
+        // Plaid's OAuth banks return on this universal link, which only the SDK reads.
+        associatedDomains: ["applinks:tryoutlayr.com"],
         buildNumber,
         bundleIdentifier: "com.tryoutlayr.app",
         deploymentTarget: IOS_DEPLOYMENT_TARGET,

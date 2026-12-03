@@ -44,9 +44,9 @@ import type { Language } from "@/i18n/languages";
 import { activeProfileId } from "@/lib/active-profile";
 import { openInAppBrowser } from "@/lib/app-handoff";
 import { useAuthSession } from "@/lib/auth-session";
+import { BANKING_READY, institutionSearchArgs } from "@/lib/banking-providers";
 import { legalUrl } from "@/lib/legal-url";
 import { notifyFailure } from "@/lib/notify";
-import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
 import { unlinkBankCommand } from "@/state/banking-commands";
@@ -112,8 +112,8 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
         mode,
         overview,
         personal: activeProfileId() === undefined,
+        bankingReady: BANKING_READY,
         signedIn: accountId !== null,
-        stripeReady: STRIPE_READY,
         syncOn,
     });
 
@@ -376,7 +376,7 @@ function BankEntry({
     const [tapped, setTapped] = useState<BankInstitution["id"] | null>(null);
     const found: readonly BankInstitution[] | Error | undefined = useQueries({
         institutions: {
-            args: { q: query, region: region?.toUpperCase() ?? null },
+            args: institutionSearchArgs(query, region?.toUpperCase() ?? null),
             query: api.banking.searchInstitutions,
         },
     }).institutions;

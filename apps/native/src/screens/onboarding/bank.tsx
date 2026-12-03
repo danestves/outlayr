@@ -27,10 +27,10 @@ import { useTranslation } from "@/i18n/context";
 import { activeProfileId } from "@/lib/active-profile";
 import { authClient } from "@/lib/auth-client";
 import { useAuthSession } from "@/lib/auth-session";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { isGoogleSignInAvailable } from "@/lib/google-sign-in";
 import { useLedgerAdoption } from "@/lib/ledger-adoption";
 import { useWhen } from "@/lib/lifecycle";
-import { STRIPE_READY } from "@/lib/stripe-link";
 import { useHaptics } from "@/lib/use-haptics";
 import { useProviderSignIn } from "@/lib/use-provider-sign-in";
 import { SILENT } from "@/state/atom-command";
@@ -82,7 +82,7 @@ export function useOnboardingBankDue(): boolean {
     const region = useRegionCode();
     const { accountId } = useAuthSession();
     const canSignIn = Platform.OS === "ios" || isGoogleSignInAvailable;
-    return STRIPE_READY && authClient !== null && bankLinkRegion(region) && (accountId !== null || canSignIn);
+    return BANKING_READY && authClient !== null && bankLinkRegion(region) && (accountId !== null || canSignIn);
 }
 
 export function OnboardingBank() {
@@ -95,10 +95,10 @@ export function OnboardingBank() {
     const overview = useBankOverview();
     const screen = banksScreen({
         mode: "link",
+        bankingReady: BANKING_READY,
         overview,
         personal: activeProfileId() === undefined,
         signedIn: accountId !== null,
-        stripeReady: STRIPE_READY,
         syncOn,
     });
     const [signInOpen, setSignInOpen] = useState(false);

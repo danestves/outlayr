@@ -94,6 +94,7 @@
         "react-native-intlayer": "catalog:",
         "react-native-nitro-google-signin": "^2.3.1",
         "react-native-nitro-modules": "^0.37.2",
+        "react-native-plaid-link-sdk": "13.6.0",
         "react-native-purchases": "^11.0.2",
         "react-native-reanimated": "4.7.1",
         "react-native-safe-area-context": "~5.11.1",

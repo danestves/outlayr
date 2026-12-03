@@ -7,6 +7,7 @@ import appMeta from "./tables/appMeta";
 import bankAccounts from "./tables/bankAccounts";
 import bankEntries from "./tables/bankEntries";
 import bankHolders from "./tables/bankHolders";
+import bankInstitutionLogos from "./tables/bankInstitutionLogos";
 import bankInstitutionSyncs from "./tables/bankInstitutionSyncs";
 import bankInstitutions from "./tables/bankInstitutions";
 import budgetAlertChecks from "./tables/budgetAlertChecks";
@@ -68,6 +69,7 @@ export default $defineSchema({
   bankAccounts: $Table.tableDefinition(bankAccounts),
   bankEntries: $Table.tableDefinition(bankEntries),
   bankHolders: $Table.tableDefinition(bankHolders),
+  bankInstitutionLogos: $Table.tableDefinition(bankInstitutionLogos),
   bankInstitutionSyncs: $Table.tableDefinition(bankInstitutionSyncs),
   bankInstitutions: $Table.tableDefinition(bankInstitutions),
   budgetAlertChecks: $Table.tableDefinition(budgetAlertChecks),

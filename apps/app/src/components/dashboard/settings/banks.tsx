@@ -32,12 +32,12 @@ import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { bankOverviewQuery, bankSearchQuery } from "@/lib/account-state";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { BANK_PROVIDER_NAMES, byInstitution, linkBank, needsSignIn } from "@/lib/linked-banks";
 import type { BankInstitution, BankLinkOutcome, InstitutionGroup, LinkedBankAccount } from "@/lib/linked-banks";
-import { STRIPE_READY } from "@/lib/stripe-link";
 
 import { Row, SettingsCard } from "./parts";
 
@@ -519,7 +519,7 @@ export function Banks() {
     const accounts = (data?.accounts ?? []).filter(({ id }) => !gone.has(id));
     const link = useBankLink(accounts);
 
-    if (!STRIPE_READY || data === null || data?.access === "unavailable") {
+    if (!BANKING_READY || data === null || data?.access === "unavailable") {
         return null;
     }
     const canLink = data?.access === "allowed";

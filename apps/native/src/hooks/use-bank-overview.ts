@@ -3,8 +3,8 @@ import { useQueries } from "convex/react";
 
 import { bankEntryShown } from "@/domain/linked-banks";
 import type { BankOverviewResult, BankOverviewView } from "@/domain/linked-banks";
+import { BANKING_READY } from "@/lib/banking-providers";
 import { useCloudAccount } from "@/lib/convex";
-import { STRIPE_READY } from "@/lib/stripe-link";
 
 const OVERVIEW_REQUEST = { overview: { args: {}, query: api.banking.overviewV2 } };
 const NO_REQUEST = {};
@@ -30,6 +30,6 @@ export function useBankEntry() {
     return {
         access: overview.kind === "ready" ? overview.overview.access : null,
         accounts: overview.kind === "ready" ? overview.overview.accounts.length : 0,
-        shown: bankEntryShown(overview, STRIPE_READY),
+        shown: bankEntryShown(overview, BANKING_READY),
     };
 }
