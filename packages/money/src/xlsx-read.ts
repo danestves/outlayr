@@ -8,6 +8,8 @@ export interface XlsxSheet {
 export type XlsxReadResult = { ok: true; sheet: XlsxSheet } | { ok: false; reason: "notXlsx" | "damaged" | "tooLarge" };
 
 const MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024;
+// Excel stops at column XFD; a reference past it is not a real sheet and would pad a row with millions of cells.
+const MAX_COLUMNS = 16_384;
 const WORKBOOK_PATH = "xl/workbook.xml";
 const WORKBOOK_RELS_PATH = "xl/_rels/workbook.xml.rels";
 const SHARED_STRINGS_PATH = "xl/sharedStrings.xml";
@@ -147,6 +149,9 @@ function parseRows(xml: string, sharedStrings: string | null): string[][] | null
         for (const cellMatch of body.matchAll(CELL_ELEMENT)) {
             const attributes = readAttributes(cellMatch[1] ?? "");
             const column = columnIndex(attributes.get("r")) ?? nextColumn;
+            if (column >= MAX_COLUMNS) {
+                return null;
+            }
             while (cells.length < column) {
                 cells.push("");
             }

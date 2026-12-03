@@ -152,6 +152,16 @@ describe("readFirstXlsxSheet", () => {
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({ ok: false, reason: "damaged" });
     });
 
+    it("answers damaged for a cell past Excel's last column instead of padding the row to it", () => {
+        const bytes = xlsx({
+            "xl/_rels/workbook.xml.rels": relationships("worksheets/sheet1.xml"),
+            "xl/workbook.xml": workbook("Transacciones", "rId1"),
+            "xl/worksheets/sheet1.xml": sheet(`<row r="1">${inlineCell("ZZZZZZ1", "x")}</row>`),
+        });
+
+        expect(readFirstXlsxSheet(bytes)).toStrictEqual({ ok: false, reason: "damaged" });
+    });
+
     it("reads the Tu Caja header and a row with a numeric amount", () => {
         const bytes = xlsx({
             "xl/_rels/workbook.xml.rels": relationships("worksheets/sheet1.xml"),

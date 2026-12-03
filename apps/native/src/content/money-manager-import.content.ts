@@ -1524,6 +1524,15 @@ const moneyManagerImport = {
             fr: "Même jour, même montant et même devise comptent comme doublon. Trouvés : {shown}.",
             pt: "Mesmo dia, valor e moeda contam como duplicado. Encontrados: {shown}.",
         }),
+        "mmImport.start.skipMatchesPending": t({
+            en: "Same day, amount and currency count as a match. Counted once every account has a currency.",
+            de: "Gleicher Tag, Betrag und gleiche Währung gelten als Duplikat. Gezählt, sobald jedes Konto eine Währung hat.",
+            es: "Mismo día, monto y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+            "es-ES":
+                "Mismo día, importe y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+            fr: "Même jour, même montant et même devise comptent comme doublon. Comptés une fois que chaque compte a une devise.",
+            pt: "Mesmo dia, valor e moeda contam como duplicado. Contados quando cada conta tiver moeda.",
+        }),
         "mmImport.start.summary": t({
             en: "Entries from then: {mm} in {app}, {outlayr} in Outlayr.",
             de: "Einträge ab dann: {mm} in {app}, {outlayr} in Outlayr.",

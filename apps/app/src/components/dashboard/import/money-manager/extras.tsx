@@ -260,6 +260,8 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
     }
     const day = date.full(overlap.outlayrFirstDay);
     const { kind } = draft.choices.start;
+    // Matching compares currencies, so the count is only real once every account has one.
+    const counted = draft.unresolvedAccounts.length === 0;
     const app = IMPORT_APP_NAMES[draft.app];
     const choose = (start: StartChoice) => onChoices({ ...draft.choices, start });
     return (
@@ -286,10 +288,12 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                                         {fill(copy.entries.value, { n: overlap.outlayrEntries.toLocaleString() })}
                                     </b>
                                 </li>
-                                <li className="flex justify-between px-4 py-2.5">
-                                    <span>{copy.same}</span>
-                                    <b className="dash-figure font-medium">{overlap.matches.toLocaleString()}</b>
-                                </li>
+                                {counted ? (
+                                    <li className="flex justify-between px-4 py-2.5">
+                                        <span>{copy.same}</span>
+                                        <b className="dash-figure font-medium">{overlap.matches.toLocaleString()}</b>
+                                    </li>
+                                ) : null}
                             </ul>
                         </Card>
                         <Card title={copy.why}>
@@ -308,7 +312,11 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                     </RadioLine>
                     <RadioLine
                         checked={kind === "skipMatches"}
-                        hint={fill(copy.skipHint.value, { n: overlap.matches.toLocaleString() })}
+                        hint={
+                            counted
+                                ? fill(copy.skipHint.value, { n: overlap.matches.toLocaleString() })
+                                : copy.skipHintPending
+                        }
                         onSelect={() => choose({ kind: "skipMatches" })}
                     >
                         {copy.skip}

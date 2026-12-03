@@ -146,10 +146,11 @@ export function Categories({ draft, onBack, onChoices }: Props) {
                         copy.how,
                     ]}
                     numbers={0}
+                    phoneHidden={[2, 4]}
                 >
                     {rows.map((view) => (
                         <Table.Row key={view.uid}>
-                            <Cell>
+                            <Cell className="w-full max-w-0">
                                 <span className="flex items-center gap-2.5">
                                     <LookTile look={{ color: view.color, emoji: null, icon: view.icon }} />
                                     <span className="truncate">{view.title}</span>
