@@ -240,6 +240,12 @@ const configureStripe = () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_banking");
 };
 
+const configurePlaid = () => {
+    vi.stubEnv("CONVEX_SITE_URL", "https://example.convex.site");
+    vi.stubEnv("PLAID_CLIENT_ID", "plaid-client-id");
+    vi.stubEnv("PLAID_SECRET", "plaid-secret");
+};
+
 const stripeFetch = () =>
     vi.fn(async (input: RequestInfo | URL) => {
         let url: string;
@@ -2701,6 +2707,7 @@ describe("bank accounts", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -2751,6 +2758,7 @@ describe("bank accounts", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -2794,6 +2802,7 @@ describe("bank accounts", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -2837,6 +2846,7 @@ describe("bank accounts", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -2868,6 +2878,7 @@ describe("bank accounts", () => {
             accounts: [linked],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -2885,6 +2896,7 @@ describe("bank accounts", () => {
             accounts: [linked],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -3191,7 +3203,7 @@ describe("bank unlink", () => {
         await expect(t.run((ctx) => ctx.db.query("transactions").collect())).resolves.toHaveLength(1);
     });
 
-    it("purges the records when the account is deleted", async () => {
+    it("purges the records but keeps the bank rows until their provider disconnects", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);
         await seedLedger(t, owner.userId);
@@ -3209,6 +3221,60 @@ describe("bank unlink", () => {
         }
 
         await expect(t.run((ctx) => ctx.db.query("bankEntries").collect())).resolves.toHaveLength(0);
+        await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
+    });
+
+    it("hands the plaintext grant to the provider and drops the bank rows with the billing erase", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            connection: "item_1",
+            grant: await sealedGrant(t, "access_1"),
+            provider: "plaid",
+        });
+        const calls: BankAccountRef[] = [];
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            disconnect: (ref: BankAccountRef) => {
+                                calls.push(ref);
+                                return Effect.void;
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => Response.json({ deletion_errors: [] }))
+        );
+        try {
+            const { resumeSecret } = await authenticatedAs(t, owner).mutation(api.accountDeletion.prepare, {});
+            await t.mutation(api.accountDeletion.recordAppleRevocation, { resumeSecret });
+            for (let step = 0; step < 20; step += 1) {
+                const status = await t.mutation(api.accountDeletion.advance, { resumeSecret });
+                if (status.phase === "purged") {
+                    break;
+                }
+            }
+            await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(1);
+
+            await expect(t.action(api.accountDeletion.eraseBilling, { resumeSecret })).resolves.toMatchObject({
+                phase: "billingErased",
+            });
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        expect(calls).toStrictEqual([{ grant: "access_1", id: "acct_plaid" }]);
         await expect(t.run((ctx) => ctx.db.query("bankAccounts").collect())).resolves.toHaveLength(0);
     });
 
@@ -3939,6 +4005,70 @@ describe("bank link", () => {
         expect(repaired?.grant).toBeTypeOf("string");
     });
 
+    it("does not bring back a sibling the user unlinked when repairing the Item", async () => {
+        configureStripe();
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedLedger(t, owner.userId);
+        await t.run((ctx) =>
+            ctx.db.insert("bankHolders", { holder: "cus_1", provider: "stripe", userId: owner.userId })
+        );
+        const institution = await t.run((ctx) => ctx.db.insert("bankInstitutions", institutionRow()));
+        const onItem = (id: string): BankAccount => ({
+            balance: null,
+            balances: false,
+            connection: "item_1",
+            id,
+            institution: "Chase",
+            kind: "cash",
+            last4: null,
+            name: id,
+            status: "active",
+        });
+        const rowOf = (accountId: string) =>
+            t.run((ctx) =>
+                ctx.db
+                    .query("bankAccounts")
+                    .withIndex("by_provider_and_accountId", (q) =>
+                        q.eq("provider", "stripe").eq("accountId", accountId)
+                    )
+                    .unique()
+            );
+        const linked = stubLink([onItem("acct_1"), onItem("acct_2")]);
+        try {
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: null,
+                sessionId: "fcs_1",
+            });
+        } finally {
+            linked();
+        }
+        const keep = await rowOf("acct_1");
+        const unlinked = await rowOf("acct_2");
+        if (keep === null || unlinked === null) {
+            throw new Error("expected the link to insert both accounts");
+        }
+        await t.mutation(internal.banking.detachAccount, { id: unlinked._id });
+
+        const repair = stubLink([onItem("acct_1"), onItem("acct_2")], "access_2", "fcs_2");
+        try {
+            await authenticatedAs(t, owner).action(api.banking.startLink, { institution, repair: keep._id });
+            await authenticatedAs(t, owner).action(api.banking.finishLink, {
+                completion: null,
+                provider: "stripe",
+                repair: keep._id,
+                sessionId: "fcs_2",
+            });
+        } finally {
+            repair();
+        }
+
+        await expect(rowOf("acct_1")).resolves.toMatchObject({ status: "active" });
+        await expect(rowOf("acct_2")).resolves.toBeNull();
+    });
+
     it("counts the link's prefetch as today's balance ask and rechecks it once", async () => {
         configureStripe();
         const t = setup();
@@ -4457,7 +4587,7 @@ describe("bank balances", () => {
                             ...value,
                             refreshBalance: (ref: BankAccountRef) => {
                                 refreshed.push(ref.id);
-                                return Effect.void;
+                                return Effect.succeed(Option.none());
                             },
                         }))
                     )
@@ -4500,6 +4630,143 @@ describe("bank balances", () => {
         await insertBank(t, owner.userId, { balances: true });
 
         await expect(authenticatedAs(t, owner).mutation(api.banking.refreshBalances, {})).resolves.toBe(0);
+    });
+
+    it("saves the balance a Plaid refresh returns, since /accounts/get is the only refresh it has", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            balances: true,
+            provider: "plaid",
+        });
+        const balance = { asOf: NOW, currency: "USD", currentMinor: 25_000 };
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            refreshBalance: () =>
+                                Effect.succeed(
+                                    Option.some({
+                                        balance,
+                                        balances: true,
+                                        connection: "item_1",
+                                        id: "acct_plaid",
+                                        institution: "Bank",
+                                        kind: "cash" as const,
+                                        last4: null,
+                                        name: "Checking",
+                                        status: "active" as const,
+                                    })
+                                ),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.requestBalance, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ balance });
+    });
+
+    it("leaves a deleting user's rows alone until the billing erase clears them", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, {
+            accountId: "acct_plaid",
+            balances: true,
+            provider: "plaid",
+        });
+        await t.run((ctx) =>
+            ctx.db.insert("accountDeletionJobs", {
+                errorCode: null,
+                expiresAt: NOW + 60_000,
+                googleReceiptChallengeHash: null,
+                googleReceiptDigest: null,
+                phase: "purged",
+                provider: "appleServerRevoked",
+                secretHash: "hash",
+                userId: owner.userId,
+            })
+        );
+        const calls: string[] = [];
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            account: () => {
+                                calls.push("account");
+                                return Effect.succeed({
+                                    balance: null,
+                                    balances: true,
+                                    connection: "item_1",
+                                    id: "acct_plaid",
+                                    institution: "Bank",
+                                    kind: "cash" as const,
+                                    last4: null,
+                                    name: "Checking",
+                                    status: "active" as const,
+                                });
+                            },
+                            refreshBalance: () => {
+                                calls.push("refreshBalance");
+                                return Effect.succeed(Option.none());
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.requestBalance, { id })).resolves.toBeNull();
+            await expect(t.action(internal.banking.refreshAccount, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        expect(calls).toStrictEqual([]);
+    });
+
+    it("marks an account for relink when the provider says its sign-in expired", async () => {
+        configurePlaid();
+        const t = setup();
+        const owner = await seedProUser(t);
+        const id = await insertBank(t, owner.userId, { accountId: "acct_plaid", provider: "plaid" });
+        const original = bankingProviders.plaid;
+        bankingProviders.plaid = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            account: () =>
+                                Effect.fail(
+                                    new BankingError({ operation: "account", provider: "plaid", reason: "relink" })
+                                ),
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await expect(t.action(internal.banking.refreshAccount, { id })).resolves.toBeNull();
+        } finally {
+            bankingProviders.plaid = original;
+        }
+
+        await expect(t.run((ctx) => ctx.db.get(id))).resolves.toMatchObject({ status: "relink" });
     });
 
     it("stores the balance a balance event reports", async () => {
@@ -4589,6 +4856,7 @@ describe("bank opening anchor", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 
@@ -4944,6 +5212,7 @@ describe("bank opening anchor", () => {
             ],
             grant: null,
             provider: "stripe",
+            repair: false,
             userId: "user-1",
         });
 

@@ -190,7 +190,10 @@ export const PlaidExchange = Schema.Struct({
 
 export const PlaidLinkToken = Schema.Struct({ link_token: Schema.String });
 
-export const PlaidItemResponse = Schema.Struct({ item: PlaidItem, status: Schema.optional(PlaidItemStatus) });
+export const PlaidItemResponse = Schema.Struct({
+    item: PlaidItem,
+    status: Schema.optional(Schema.NullOr(PlaidItemStatus)),
+});
 
 export const PlaidWebhookKey = Schema.Struct({
     alg: Schema.String,

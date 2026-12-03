@@ -25,7 +25,6 @@ export const purgeUserBatch = Effect.fn("Account.purgeUserBatch")(function* purg
         "inboundWrites",
         "convertedPayments",
         "bankEntries",
-        "bankAccounts",
         "merchantRules",
         "mcpCreateRequests",
     ] as const) {

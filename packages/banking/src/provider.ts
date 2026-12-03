@@ -161,8 +161,9 @@ export interface BankingClient {
     readonly forgetUser: (userId: string, holders: readonly string[]) => Call<void>;
     // Every bank the provider can link today; a bank missing from a successful call is retired from search.
     readonly institutions: () => Call<readonly Institution[]>;
-    // Asks the provider for a fresh balance; providers may reject while one is not available yet.
-    readonly refreshBalance: (account: BankAccountRef) => Call<void>;
+    // Asks the provider for a fresh balance; providers may reject while one is not available yet. A provider that
+    // refreshes in the background returns none and reports the snapshot as a later event.
+    readonly refreshBalance: (account: BankAccountRef) => Call<Option.Option<BankAccount>>;
     readonly startLink: (request: LinkRequest) => Call<LinkSession>;
     // An account with no finished refresh yet returns no transactions and keeps the cursor.
     readonly transactions: (account: BankAccountRef, cursor: Option.Option<string>) => Call<TransactionPage>;

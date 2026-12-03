@@ -65,30 +65,41 @@ const platformBody = (
     return {};
 };
 
+const readAccount = Effect.fn("PlaidBanking.readAccount")(function* readAccount({
+    config,
+    operation,
+    ref,
+}: {
+    config: PlaidConfig;
+    operation: string;
+    ref: BankAccountRef;
+}) {
+    const { grant, id } = ref;
+    if (grant === null) {
+        return yield* failure(operation, "rejected");
+    }
+    const response = yield* plaidCall(config, PlaidAccounts, operation, "/accounts/get", {
+        access_token: grant,
+        options: { account_ids: [id] },
+    });
+    const raw = response.accounts.find((candidate) => candidate.account_id === id);
+    if (raw === undefined) {
+        return yield* failure(operation, "disconnected");
+    }
+    const institution = yield* institutionName(config, response.item, operation);
+    const nowMs = yield* Clock.currentTimeMillis;
+    return toBankAccount(raw, {
+        connection: response.item.item_id,
+        institution,
+        nowMs,
+        status: itemStatus(response.item.error),
+    });
+});
+
 const makeClient = (config: PlaidClientConfig): BankingClient => {
     const keys = new Map<string, PlaidWebhookKey>();
     return {
-        account: Effect.fn("PlaidBanking.account")(function* account({ grant, id }: BankAccountRef) {
-            if (grant === null) {
-                return yield* failure("account", "rejected");
-            }
-            const response = yield* plaidCall(config, PlaidAccounts, "account", "/accounts/get", {
-                access_token: grant,
-                options: { account_ids: [id] },
-            });
-            const raw = response.accounts.find((candidate) => candidate.account_id === id);
-            if (raw === undefined) {
-                return yield* failure("account", "disconnected");
-            }
-            const institution = yield* institutionName(config, response.item, "account");
-            const nowMs = yield* Clock.currentTimeMillis;
-            return toBankAccount(raw, {
-                connection: response.item.item_id,
-                institution,
-                nowMs,
-                status: itemStatus(response.item.error),
-            });
-        }),
+        account: (ref) => readAccount({ config, operation: "account", ref }),
         createHolder: ({ id }) => Effect.succeed(id),
         disconnect: Effect.fn("PlaidBanking.disconnect")(function* disconnect({ grant }: BankAccountRef) {
             if (grant === null) {
@@ -173,7 +184,8 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
             const nowMs = yield* Clock.currentTimeMillis;
             return yield* readPlaidWebhook(config, keys, body, headers, nowMs);
         }),
-        refreshBalance: () => Effect.void,
+        refreshBalance: (ref) =>
+            readAccount({ config, operation: "refreshBalance", ref }).pipe(Effect.map(Option.some)),
         startLink: Effect.fn("PlaidBanking.startLink")(function* startLink({
             holder,
             institution,
@@ -218,10 +230,14 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
                 return yield* failure("transactions", "rejected");
             }
             const nowMs = yield* Clock.currentTimeMillis;
-            const { status } = yield* plaidCall(config, PlaidItemResponse, "transactions", "/item/get", {
+            // Only the refresh timestamp comes from here: the first sync is what makes Plaid report updates, so a
+            // failed or empty item read must not skip it.
+            const refreshedAt = yield* plaidCall(config, PlaidItemResponse, "transactions", "/item/get", {
                 access_token: grant,
-            });
-            const refreshedAt = refreshedAtOf(status);
+            }).pipe(
+                Effect.map(({ status }) => refreshedAtOf(status)),
+                Effect.catchCause(() => Effect.succeed(Option.none<number>()))
+            );
             for (let attempt = 0; ; attempt += 1) {
                 const pages: PlaidSync[] = [];
                 let pageCursor = Option.getOrUndefined(cursor);
@@ -320,7 +336,7 @@ const linkedAccounts = Effect.fn("PlaidBanking.linkedAccounts")(function* linked
     );
 });
 
-const refreshedAtOf = (status: PlaidItemStatus | undefined) => {
+const refreshedAtOf = (status: PlaidItemStatus | null | undefined) => {
     const updated = status?.transactions?.last_successful_update;
     if (updated === null || updated === undefined) {
         return Option.none<number>();

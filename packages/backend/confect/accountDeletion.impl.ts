@@ -508,6 +508,11 @@ const eraseBilling = FunctionImpl.make(
             yield* erasePostHogPerson(appUserId).pipe(Effect.provide(outboundHttp));
             yield* forgetBankUser(appUserId, holders, accounts).pipe(Effect.provide(outboundHttp));
             yield* runMutation(refs.internal.banking.dropHolders, { userId: appUserId });
+            // The disconnect above reads each row's grant, so the rows can only go once it has run.
+            let drained = false;
+            while (!drained) {
+                drained = yield* runMutation(refs.internal.banking.dropAccounts, { userId: appUserId });
+            }
         }
         return yield* runMutation(refs.internal.accountDeletion.recordBillingErased, args);
     }, Effect.orDie)

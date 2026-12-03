@@ -428,6 +428,9 @@ const refreshBalances = FunctionImpl.make(
         function* refreshBalances() {
             const ctx = yield* MutationCtx;
             const userId = yield* requireUserId(ctx);
+            if (yield* deletingAccount(userId)) {
+                return 0;
+            }
             const configured = yield* configuredClients();
             if ((yield* accessForUser(ctx, userId, configured)) !== "allowed") {
                 return 0;
@@ -703,6 +706,7 @@ const finishLink = FunctionImpl.make(
                 accounts,
                 grant,
                 provider,
+                repair: repairRef !== null,
                 userId: user.id,
             }).pipe(
                 // A billed connection whose rows never saved has no owner left to unlink it from the app.
@@ -827,6 +831,15 @@ const holderFor = FunctionImpl.make(
     }, Effect.orDie)
 );
 
+const deleting = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "deleting",
+    Effect.fn("Banking.deleting")(function* deleting({ userId }) {
+        return yield* deletingAccount(userId);
+    }, Effect.orDie)
+);
+
 const holdersOf = FunctionImpl.make(
     databaseSchema,
     spec,
@@ -917,6 +930,24 @@ const dropHolders = FunctionImpl.make(
             yield* writer.table("bankHolders").delete(row._id);
         }
         return null;
+    }, Effect.orDie)
+);
+
+// Account deletion keeps these rows until `forgetBankUser` has read their grants, then clears them here.
+const dropAccounts = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "dropAccounts",
+    Effect.fn("Banking.dropAccounts")(function* dropAccounts({ userId }) {
+        const writer = yield* DatabaseWriter;
+        const rows = yield* (yield* DatabaseReader)
+            .table("bankAccounts")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .take(PURGE_BATCH);
+        for (const row of rows) {
+            yield* writer.table("bankAccounts").delete(row._id);
+        }
+        return rows.length < PURGE_BATCH;
     }, Effect.orDie)
 );
 
@@ -1075,7 +1106,7 @@ const saveAccounts = FunctionImpl.make(
     databaseSchema,
     spec,
     "saveAccounts",
-    Effect.fn("Banking.saveAccounts")(function* saveAccounts({ accounts, grant, provider, userId }) {
+    Effect.fn("Banking.saveAccounts")(function* saveAccounts({ accounts, grant, provider, repair, userId }) {
         if (yield* deletingAccount(userId)) {
             return { kind: "refused" as const };
         }
@@ -1100,6 +1131,10 @@ const saveAccounts = FunctionImpl.make(
                 reader.table("bankAccounts").get("by_provider_and_accountId", provider, account.id)
             );
             if (existing !== null && existing.userId !== userId) {
+                continue;
+            }
+            // A repair replays the whole Item, so an account the user unlinked must not be brought back.
+            if (repair && existing === null) {
                 continue;
             }
             const access = { balances: account.balances, status: account.status };
@@ -2843,7 +2878,7 @@ const onEvent = FunctionImpl.make(
         }
         const scheduler = yield* Scheduler;
         for (const row of rows) {
-            if (row === null) {
+            if (row === null || (yield* deletingAccount(row.userId))) {
                 continue;
             }
             yield* kind === "transactions"
@@ -2948,7 +2983,7 @@ const refreshAccount = FunctionImpl.make(
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
-            if (target === null) {
+            if (target === null || (yield* runQuery(refs.internal.banking.deleting, { userId: target.userId }))) {
                 return null;
             }
             const configured = yield* configuredClients();
@@ -2959,8 +2994,8 @@ const refreshAccount = FunctionImpl.make(
             const account = yield* match.client.account(yield* accountRef(target)).pipe(
                 Effect.catchTags({
                     BankingError: (error) => {
-                        if (error.reason === "disconnected") {
-                            return runMutation(refs.internal.banking.setStatus, { id, status: "disconnected" }).pipe(
+                        if (error.reason === "relink" || error.reason === "disconnected") {
+                            return runMutation(refs.internal.banking.setStatus, { id, status: error.reason }).pipe(
                                 Effect.as(null)
                             );
                         }
@@ -3017,7 +3052,11 @@ const requestBalance = FunctionImpl.make(
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const target = yield* runQuery(refs.internal.banking.pullTarget, { id });
-            if (target === null || target.status !== "active") {
+            if (
+                target === null ||
+                target.status !== "active" ||
+                (yield* runQuery(refs.internal.banking.deleting, { userId: target.userId }))
+            ) {
                 return null;
             }
             const configured = yield* configuredClients();
@@ -3025,21 +3064,33 @@ const requestBalance = FunctionImpl.make(
             if (match === undefined) {
                 return null;
             }
-            yield* match.client.refreshBalance(yield* accountRef(target)).pipe(
+            const refreshed = yield* match.client.refreshBalance(yield* accountRef(target)).pipe(
                 Effect.catchTags({
                     BankingError: (error) => {
                         if (error.reason === "relink" || error.reason === "disconnected") {
                             return runMutation(refs.internal.banking.setStatus, { id, status: error.reason }).pipe(
-                                Effect.asVoid
+                                Effect.as(Option.none<BankAccount>())
                             );
                         }
                         // `rejected` means the provider has no refresh to give yet, which is not a failure to report.
                         return error.reason === "rejected"
-                            ? Effect.void
-                            : Console.warn("[banking] balance refresh failed", error);
+                            ? Effect.succeed(Option.none<BankAccount>())
+                            : Console.warn("[banking] balance refresh failed", error).pipe(
+                                  Effect.as(Option.none<BankAccount>())
+                              );
                     },
                 })
             );
+            // A provider whose balance rides the account read returns the snapshot here, so it lands like an event.
+            if (Option.isSome(refreshed)) {
+                const account = refreshed.value;
+                yield* runMutation(refs.internal.banking.saveAccountState, {
+                    balance: account.balance,
+                    balances: account.balances,
+                    id,
+                    status: account.status,
+                });
+            }
             return null;
         },
         Effect.provide(outboundHttp),
@@ -3451,10 +3502,10 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(finishLink),
     Layer.provide(unlink),
     Layer.provide(setFilesInto),
-    Layer.provide(accessFor),
+    Layer.provide(Layer.mergeAll(accessFor, deleting)),
     Layer.provide(holderFor),
     Layer.provide(Layer.mergeAll(saveHolder, saveLinkIntent, linkIntentFor)),
-    Layer.provide(Layer.mergeAll(holdersOf, accountsOf, dropHolders)),
+    Layer.provide(Layer.mergeAll(holdersOf, accountsOf, dropHolders, dropAccounts)),
     Layer.provide(saveAccounts),
     Layer.provide(pullTarget),
     Layer.provide(Layer.mergeAll(claimPull, fileTransactions, releasePull)),

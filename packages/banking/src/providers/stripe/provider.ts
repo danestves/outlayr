@@ -7,6 +7,7 @@ import * as Schema from "effect/Schema";
 
 import { BankingError, secret } from "../../provider";
 import type {
+    BankAccount,
     BankAccountRef,
     BankingClient,
     BankingEvent,
@@ -172,7 +173,7 @@ const makeClient = (key: Redacted.Redacted, webhookSecret: string): BankingClien
     refreshBalance: ({ id }) =>
         stripeCall(key, Schema.Unknown, "refreshBalance", `${accountPath(id)}/refresh`, {
             form: [["features[]", "balance"]],
-        }).pipe(Effect.asVoid),
+        }).pipe(Effect.as(Option.none<BankAccount>())),
     startLink: Effect.fn("StripeBanking.startLink")(function* startLink({
         balances,
         holder,

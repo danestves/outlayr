@@ -400,6 +400,24 @@ describe("disconnect", () => {
     });
 });
 
+describe("refreshBalance", () => {
+    it("reads the balance from /accounts/get instead of the paid balance product", async () => {
+        const http = stubHttp(() => accountsResponse());
+
+        const refreshed = await Effect.runPromise(
+            client().refreshBalance({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer))
+        );
+
+        expect(refreshed.pipe(Option.getOrThrow).balance).toStrictEqual({
+            asOf: expect.any(Number),
+            currency: "USD",
+            currentMinor: 123_456,
+        });
+        expect(http.requests.map(({ url }) => url)).toStrictEqual(["https://sandbox.plaid.com/accounts/get"]);
+        expect(JSON.parse(http.requests[0]?.body ?? "{}").options).toStrictEqual({ account_ids: ["acc_1"] });
+    });
+});
+
 describe("transactions", () => {
     const pending = (overrides: Record<string, unknown> = {}) => ({
         account_id: "acc_1",
@@ -451,6 +469,36 @@ describe("transactions", () => {
             refreshedAt: Option.none(),
             transactions: [],
         });
+    });
+
+    it("still syncs when the item read fails", async () => {
+        const http = stubHttp(({ url }) =>
+            url.endsWith("/item/get")
+                ? plaidError("API_ERROR", "INTERNAL_SERVER_ERROR", 500)
+                : syncPage({ added: [pending({ pending: false })] })
+        );
+
+        const page = await Effect.runPromise(
+            client().transactions({ grant: GRANT, id: "acc_1" }, Option.none()).pipe(Effect.provide(http.layer))
+        );
+
+        expect(page.transactions).toHaveLength(1);
+        expect(Option.isNone(page.refreshedAt)).toBeTruthy();
+        expect(http.requests.some(({ url }) => url.endsWith("/transactions/sync"))).toBeTruthy();
+    });
+
+    it("still syncs when the item reports no status", async () => {
+        const http = stubHttp(({ url }) =>
+            url.endsWith("/item/get") ? Response.json({ item, status: null }) : syncPage()
+        );
+
+        const page = await Effect.runPromise(
+            client().transactions({ grant: GRANT, id: "acc_1" }, Option.none()).pipe(Effect.provide(http.layer))
+        );
+
+        expect(page.transactions).toStrictEqual([]);
+        expect(page.cursor).toStrictEqual(Option.some("cursor_2"));
+        expect(Option.isNone(page.refreshedAt)).toBeTruthy();
     });
 
     it("restarts the page run when Plaid mutates during pagination", async () => {

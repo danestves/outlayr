@@ -282,6 +282,14 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalQuery({
+            // Actions cannot read the job table, so the deletion guards in them ask this.
+            args: () => ({ userId: Schema.String }),
+            name: "deleting",
+            returns: () => Schema.Boolean,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
             args: () => ({ userId: Schema.String }),
             name: "holdersOf",
             returns: () => Schema.Array(BankHolderRow),
@@ -327,10 +335,18 @@ export default GroupSpec.make()
                 accounts: Schema.Array(BankAccount),
                 grant: Schema.NullOr(Schema.String),
                 provider: BankingProviderName,
+                repair: Schema.Boolean,
                 userId: Schema.String,
             }),
             name: "saveAccounts",
             returns: () => SavedAccounts,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            args: () => ({ userId: Schema.String }),
+            name: "dropAccounts",
+            returns: () => Schema.Boolean,
         })
     )
     .addFunction(
