@@ -102,9 +102,14 @@ function sample(): DatabaseSync {
         parentCategoryTableID: 6,
     });
     insert(db, "PARENTCATEGORYTABLE", {
-        categoryGroupID: 0,
+        categoryGroupID: 3,
         parentCategoryName: "(No category)",
-        parentCategoryTableID: 9,
+        parentCategoryTableID: 4,
+    });
+    insert(db, "PARENTCATEGORYTABLE", {
+        categoryGroupID: 3,
+        parentCategoryName: "(Travel)",
+        parentCategoryTableID: 7,
     });
     insert(db, "CHILDCATEGORYTABLE", {
         categoryTableID: 12,
@@ -122,9 +127,14 @@ function sample(): DatabaseSync {
         parentCategoryID: 6,
     });
     insert(db, "CHILDCATEGORYTABLE", {
-        categoryTableID: 20,
+        categoryTableID: 4,
         childCategoryName: "(No category)",
-        parentCategoryID: 9,
+        parentCategoryID: 4,
+    });
+    insert(db, "CHILDCATEGORYTABLE", {
+        categoryTableID: 15,
+        childCategoryName: "(Flights)",
+        parentCategoryID: 7,
     });
     insert(db, "ITEMTABLE", { itemName: "Market", itemTableID: 100 });
     insert(db, "ITEMTABLE", { itemName: "Moved", itemTableID: 101 });
@@ -276,7 +286,7 @@ function sample(): DatabaseSync {
         transactionRow({
             accountID: 1,
             amount: -1 * UNIT,
-            categoryID: 20,
+            categoryID: 4,
             transactionsTableID: 33,
         })
     );
@@ -374,16 +384,18 @@ describe("readBluecoinsSnapshot", () => {
         expect(snapshot.entries.some((entry) => entry.uid === "bluecoins:tx:4")).toBeFalsy();
     });
 
-    it("nests child categories and maps the system category to none", () => {
+    it("nests child categories, maps the system category to none and keeps a parenthesized user one", () => {
         const snapshot = readSample();
         expect(
             snapshot.categories.map((category) => [category.uid, category.parentUid, category.income])
         ).toStrictEqual([
             ["bluecoins:parent:5", null, false],
             ["bluecoins:parent:6", null, true],
+            ["bluecoins:parent:7", null, false],
             ["bluecoins:category:12", "bluecoins:parent:5", false],
             ["bluecoins:category:13", "bluecoins:parent:5", false],
             ["bluecoins:category:14", "bluecoins:parent:6", true],
+            ["bluecoins:category:15", "bluecoins:parent:7", false],
         ]);
         const uncategorized = snapshot.entries.find((entry) => entry.uid === "bluecoins:tx:33");
         expect(uncategorized?.categoryUid).toBeNull();

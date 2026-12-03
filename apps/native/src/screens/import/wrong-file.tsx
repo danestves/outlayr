@@ -32,7 +32,7 @@ const COPY = {
 } as const satisfies Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>;
 
 const BLUECOINS_COPY = {
-    damaged: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
+    damaged: ["appImport.wrongFile.damaged", "appImport.wrongFile.bluecoinsBody"],
     notExport: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
 } as const satisfies Partial<Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>>;
 

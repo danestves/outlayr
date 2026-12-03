@@ -181,8 +181,13 @@ function readAccounts(all: SqlAll, defaultCurrency: string) {
     return { byId, source };
 }
 
-// Bluecoins names its system categories in parentheses in every language, e.g. "(No category)".
+// Bluecoins seeds its system categories at ids 2-5, named in parentheses in every language, e.g. "(No category)".
 const SYSTEM_CATEGORY = /^\(.*\)$/u;
+const LAST_SYSTEM_CATEGORY_ID = 5;
+
+function isSystemCategory(id: number | null, title: string): boolean {
+    return id != null && id <= LAST_SYSTEM_CATEGORY_ID && SYSTEM_CATEGORY.test(title);
+}
 
 function readCategories(all: SqlAll) {
     const parents = new Map<number, SourceCategory>();
@@ -190,7 +195,10 @@ function readCategories(all: SqlAll) {
     for (const row of ids(readTable(all, SQL.categoryGroup), "parentCategoryTableID")) {
         const group = numberOrNull(row.categoryGroupID);
         const title = text(row.parentCategoryName).trim();
-        if ((group !== GROUP_INCOME && group !== GROUP_EXPENSE) || SYSTEM_CATEGORY.test(title)) {
+        if (
+            (group !== GROUP_INCOME && group !== GROUP_EXPENSE) ||
+            isSystemCategory(numberOrNull(row.parentCategoryTableID), title)
+        ) {
             continue;
         }
         const id = numberOrNull(row.parentCategoryTableID) ?? 0;
@@ -217,7 +225,7 @@ function readCategories(all: SqlAll) {
         }
         const id = numberOrNull(row.categoryTableID) ?? 0;
         const title = text(row.childCategoryName).trim();
-        if (SYSTEM_CATEGORY.test(title)) {
+        if (isSystemCategory(id, title)) {
             continue;
         }
         const uid = `bluecoins:category:${id}`;

@@ -177,7 +177,7 @@ export function WrongFile({
     }[error.kind];
     const bluecoinsCopy =
         error.kind === "damaged" || error.kind === "notExport"
-            ? { body: wrong.bluecoinsBody, title: wrong.bluecoinsTitle }
+            ? { body: wrong.bluecoinsBody, title: error.kind === "damaged" ? wrong.damagedTitle : wrong.bluecoinsTitle }
             : null;
     const shown = app === "bluecoins" && bluecoinsCopy != null ? bluecoinsCopy : copy;
     return (
