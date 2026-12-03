@@ -76,6 +76,7 @@
         "./transfer-reconcile": "./src/transfer-reconcile.ts",
         "./transfer-row": "./src/transfer-row.ts",
         "./uuid5": "./src/uuid5.ts",
+        "./xlsx-read": "./src/xlsx-read.ts",
         "./year-plan": "./src/year-plan.ts",
         "./valuation": "./src/valuation.ts",
         "./referrals": "./src/referrals.ts",
