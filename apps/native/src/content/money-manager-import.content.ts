@@ -544,12 +544,12 @@ const moneyManagerImport = {
             pt: "O arquivo começa com rial-movimientos e termina em .csv",
         }),
         "mmImport.intro.rial.step1": t({
-            en: "In Rial, open Export movements.",
-            de: "Öffne in Rial den Punkt Export der Bewegungen.",
-            es: "En Rial, abre Exportar movimientos.",
-            "es-ES": "En Rial, abre Exportar movimientos.",
-            fr: "Dans Rial, ouvrez Export des mouvements.",
-            pt: "No Rial, abra Exportar movimentos.",
+            en: "In Rial, open Menú › Exportar datos.",
+            de: "Öffne in Rial Menú › Exportar datos.",
+            es: "En Rial, abre Menú › Exportar datos.",
+            "es-ES": "En Rial, abre Menú › Exportar datos.",
+            fr: "Dans Rial, ouvrez Menú › Exportar datos.",
+            pt: "No Rial, abra Menú › Exportar datos.",
         }),
         "mmImport.intro.rial.step2": t({
             en: "Pick every date and export it as CSV.",
