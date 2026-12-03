@@ -266,10 +266,14 @@ describe("Rial transfers", () => {
     it("ignores a shorter account named inside the row's own account name", () => {
         const snapshot = snapshotOf(
             "2026-03-01,08:00,Ingreso,Salario,,Pago,Ahorros,,100.00,No,,100.00,365.00,USD,",
-            "2026-03-02,12:00,Transferencia,,,Desde Banco Ahorros para mamá,Banco Ahorros,,20.00,No,,20.00,365.00,USD,"
+            "2026-03-01,09:00,Ingreso,Salario,,Pago,Banco Ahorros USD,,100.00,No,,100.00,365.00,USD,",
+            "2026-03-02,12:00,Transferencia,,,Banco Ahorros Banco Ahorros,Banco Ahorros,,20.00,No,,20.00,365.00,USD,",
+            "2026-03-03,12:00,Transferencia,,,Desde Banco Ahorros a Banco Ahorros USD,Banco Ahorros,,30.00,No,,30.00,365.00,USD,"
         );
-        expect(snapshot.transfers).toStrictEqual([]);
-        expect(snapshot.entries.map((entry) => entry.note)).toContain("Desde Banco Ahorros para mamá");
+        expect(snapshot.transfers).toMatchObject([
+            { toAccountUid: accountUid(snapshot, "Banco Ahorros USD"), toAmount: 30 },
+        ]);
+        expect(snapshot.entries.map((entry) => entry.note)).toContain("Banco Ahorros Banco Ahorros");
     });
 
     it("reads a transfer row with no other side as a plain expense or income", () => {

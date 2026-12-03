@@ -490,21 +490,37 @@ function makeTransfer(out: TransferRow, incoming: TransferRow, byName: ReadonlyM
     };
 }
 
-/** The longest other account whose full name appears as whole words in the row's text fields. */
+function occurrences(words: readonly string[], target: readonly string[]): number[] {
+    const starts: number[] = [];
+    for (let start = 0; start + target.length <= words.length; start += 1) {
+        if (target.every((word, offset) => words[start + offset] === word)) {
+            starts.push(start);
+        }
+    }
+    return starts;
+}
+
+/** The longest other account named as whole words in the row's text, outside mentions of the row's own account. */
 function namedAccount(row: TransferRow, byName: ReadonlyMap<string, MmAccount>): MmAccount | null {
-    const source = ` ${normalizeLabel(row.account)} `;
-    // Drop mentions of the row's own account so "Desde Banco Ahorros" cannot name an account called Ahorros.
+    const own = normalizeLabel(row.account).split(" ");
     const fields = [row.note, row.category, row.subcategory]
         .map(normalizeLabel)
         .filter((field) => field !== "")
-        .map((field) => ` ${field} `.replaceAll(source, " "));
+        .map((field) => field.split(" "));
+    const named = (title: readonly string[]) =>
+        fields.some((field) => {
+            const ownStarts = occurrences(field, own);
+            return occurrences(field, title).some(
+                (start) => !ownStarts.some((at) => start >= at && start + title.length <= at + own.length)
+            );
+        });
     let best: { account: MmAccount; length: number } | null = null;
     for (const [name, account] of byName) {
         const title = normalizeLabel(name);
         if (name === row.account || title === "" || title.length <= (best?.length ?? 0)) {
             continue;
         }
-        if (fields.some((field) => field.includes(` ${title} `))) {
+        if (named(title.split(" "))) {
             best = { account, length: title.length };
         }
     }
