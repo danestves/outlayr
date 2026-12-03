@@ -41,6 +41,7 @@ import spec from "./accountDeletion.spec";
 import { forgetBankUser } from "./banking";
 import { purgeUserBatch } from "./lib/account";
 import { requireUserId } from "./lib/auth";
+import { openGrant } from "./lib/bankGrant";
 import { appleRevokeClients, decryptStoredToken } from "./lib/betterAuth";
 import { appleConfig } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
@@ -492,8 +493,16 @@ const eraseBilling = FunctionImpl.make(
         const { runMutation } = yield* MutationRunner;
         const appUserId = yield* runQuery(refs.internal.accountDeletion.billingTarget, args);
         if (appUserId !== null) {
+            const ctx = yield* ActionCtx;
             const holders = yield* runQuery(refs.internal.banking.holdersOf, { userId: appUserId });
-            const accounts = yield* runQuery(refs.internal.banking.accountsOf, { userId: appUserId });
+            const stored = yield* runQuery(refs.internal.banking.accountsOf, { userId: appUserId });
+            const accounts = [];
+            for (const account of stored) {
+                accounts.push({
+                    ...account,
+                    grant: account.grant === null ? null : yield* openGrant(ctx, account.grant),
+                });
+            }
             yield* eraseStripeCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* eraseUpstreamCustomer(appUserId).pipe(Effect.provide(outboundHttp));
             yield* erasePostHogPerson(appUserId).pipe(Effect.provide(outboundHttp));

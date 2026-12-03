@@ -3,6 +3,7 @@ import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 
 import { BankingError, secret } from "../../provider";
@@ -14,8 +15,9 @@ import type {
     Institution,
     LinkRequest,
 } from "../../provider";
-import type { PlaidConfig, PlaidItem, PlaidRequestBody, PlaidWebhookKey } from "./api";
+import type { PlaidConfig, PlaidItem, PlaidItemStatus, PlaidRequestBody, PlaidWebhookKey } from "./api";
 import {
+    itemStatus,
     PlaidAccounts,
     PlaidExchange,
     PlaidInstitutionResponse,
@@ -80,7 +82,12 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
             }
             const institution = yield* institutionName(config, response.item, "account");
             const nowMs = yield* Clock.currentTimeMillis;
-            return toBankAccount(raw, { connection: response.item.item_id, institution, nowMs });
+            return toBankAccount(raw, {
+                connection: response.item.item_id,
+                institution,
+                nowMs,
+                status: itemStatus(response.item.error),
+            });
         }),
         createHolder: ({ id }) => Effect.succeed(id),
         disconnect: Effect.fn("PlaidBanking.disconnect")(function* disconnect({ grant }: BankAccountRef) {
@@ -111,7 +118,15 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
                         // The exchange already billed an Item; removing it keeps a failed link from leaving one behind.
                         yield* plaidCall(config, Schema.Unknown, "finishLink", "/item/remove", {
                             access_token: exchange.access_token,
-                        }).pipe(Effect.catchCause(() => Effect.void));
+                        }).pipe(
+                            Effect.retry({
+                                schedule: Schedule.exponential(Duration.millis(200)),
+                                times: 3,
+                                while: (error: BankingError) =>
+                                    error.reason === "transport" || error.reason === "rateLimited",
+                            }),
+                            Effect.catchCause(() => Effect.void)
+                        );
                         return yield* Effect.failCause(cause);
                     })
                 )
@@ -203,10 +218,10 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
                 return yield* failure("transactions", "rejected");
             }
             const nowMs = yield* Clock.currentTimeMillis;
-            const { item } = yield* plaidCall(config, PlaidItemResponse, "transactions", "/item/get", {
+            const { status } = yield* plaidCall(config, PlaidItemResponse, "transactions", "/item/get", {
                 access_token: grant,
             });
-            const refreshedAt = refreshedAtOf(item);
+            const refreshedAt = refreshedAtOf(status);
             for (let attempt = 0; ; attempt += 1) {
                 const pages: PlaidSync[] = [];
                 let pageCursor = Option.getOrUndefined(cursor);
@@ -299,13 +314,14 @@ const linkedAccounts = Effect.fn("PlaidBanking.linkedAccounts")(function* linked
     });
     const institution = yield* institutionName(config, response.item, "finishLink");
     const nowMs = yield* Clock.currentTimeMillis;
+    const status = itemStatus(response.item.error);
     return response.accounts.map((raw) =>
-        toBankAccount(raw, { connection: response.item.item_id, institution, nowMs })
+        toBankAccount(raw, { connection: response.item.item_id, institution, nowMs, status })
     );
 });
 
-const refreshedAtOf = (item: PlaidItem) => {
-    const updated = item.status?.transactions?.last_successful_update;
+const refreshedAtOf = (status: PlaidItemStatus | undefined) => {
+    const updated = status?.transactions?.last_successful_update;
     if (updated === null || updated === undefined) {
         return Option.none<number>();
     }

@@ -5,7 +5,7 @@ import { toBankAccount, toBankTransaction, toBankTransactions } from "./transfor
 
 const NOW = 1_800_000_000_000;
 
-const context = { connection: "item_1", institution: "Test Bank", nowMs: NOW };
+const context = { connection: "item_1", institution: "Test Bank", nowMs: NOW, status: "active" as const };
 
 const account = (overrides: Partial<PlaidAccount> = {}): PlaidAccount => ({
     account_id: "acc_1",
@@ -110,6 +110,19 @@ describe("toBankTransaction", () => {
         );
 
         expect(mapped?.transactedAt).toBe(Date.parse("2026-11-30T18:00:00Z"));
+        expect(mapped?.postedAt).toBe(Date.parse("2026-12-01T09:00:00Z"));
+    });
+
+    it("files an authorized day even when the posted instant is later", () => {
+        const mapped = toBankTransaction(
+            transaction({
+                authorized_date: "2026-11-30",
+                authorized_datetime: null,
+                datetime: "2026-12-01T09:00:00Z",
+            })
+        );
+
+        expect(mapped?.transactedAt).toBe(Date.UTC(2026, 10, 30, 12));
         expect(mapped?.postedAt).toBe(Date.parse("2026-12-01T09:00:00Z"));
     });
 

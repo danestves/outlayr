@@ -141,7 +141,11 @@ export const readPlaidWebhook = Effect.fn("PlaidBanking.readWebhook")(function* 
         header === null
             ? false
             : yield* verifyWebhook(config, cache, body, header, nowMs).pipe(
-                  Effect.catchCause(() => Effect.succeed(false))
+                  // A key the provider could not hand over must stay retryable; only a refused signature is unverified.
+                  Effect.catchIf(
+                      (error: BankingError) => error.reason !== "transport" && error.reason !== "rateLimited",
+                      () => Effect.succeed(false)
+                  )
               );
     if (!verified) {
         return yield* new BankingError({ operation: "readWebhook", provider: "plaid", reason: "unverified" });

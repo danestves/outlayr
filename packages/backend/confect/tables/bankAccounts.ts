@@ -18,7 +18,7 @@ export default Table.make(() =>
         filesInto: Schema.optional(Schema.NullOr(Schema.String)),
         // The highest sync seq a pull wrote into the ledger for this bank account, so a client can wait for it.
         filedSeq: Schema.optional(Schema.Number),
-        // Provider credential for the connection (Plaid's access token), server-only: never returned or logged.
+        // Provider credential for the connection (Plaid's access token), sealed at rest: never returned or logged.
         grant: Schema.optional(Schema.String),
         institution: Schema.String,
         kind: BankAccountKind,

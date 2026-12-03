@@ -44,7 +44,7 @@ import type { Language } from "@/i18n/languages";
 import { activeProfileId } from "@/lib/active-profile";
 import { openInAppBrowser } from "@/lib/app-handoff";
 import { useAuthSession } from "@/lib/auth-session";
-import { BANKING_READY, institutionSearchArgs } from "@/lib/banking-providers";
+import { BANKING_PROVIDERS, BANKING_READY, institutionSearchArgs } from "@/lib/banking-providers";
 import { legalUrl } from "@/lib/legal-url";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
@@ -153,6 +153,7 @@ function BanksRoute({ mode, query, repair }: { mode: "link" | "list"; query?: st
                         bankLink={bankLink}
                         initialQuery={query}
                         repair={repairing.kind === "found" ? repairing.account.id : null}
+                        repairProvider={repairing.kind === "found" ? repairing.account.provider : null}
                         onLeave={
                             mode === "link"
                                 ? () => {
@@ -195,7 +196,7 @@ export function OnboardingLinkBank() {
 
     return (
         <>
-            <BankEntry bankLink={bankLink} manual={false} repair={null} />
+            <BankEntry bankLink={bankLink} manual={false} repair={null} repairProvider={null} />
             {bankLink.sheets}
         </>
     );
@@ -358,6 +359,7 @@ function BankEntry({
     manual = true,
     onLeave,
     repair,
+    repairProvider,
 }: {
     bankLink: BankLink;
     initialQuery?: string;
@@ -365,6 +367,7 @@ function BankEntry({
     manual?: boolean;
     onLeave?: () => void;
     repair: LinkedBankAccount["id"] | null;
+    repairProvider: BankInstitution["provider"] | null;
 }) {
     const t = useTranslation();
     const colors = useColors();
@@ -374,9 +377,10 @@ function BankEntry({
     const [query, setQuery] = useState(initialQuery ?? "");
     const [previous, setPrevious] = useState<readonly BankInstitution[]>([]);
     const [tapped, setTapped] = useState<BankInstitution["id"] | null>(null);
+    const providers = repairProvider === null ? BANKING_PROVIDERS : [repairProvider];
     const found: readonly BankInstitution[] | Error | undefined = useQueries({
         institutions: {
-            args: institutionSearchArgs(query, region?.toUpperCase() ?? null),
+            args: institutionSearchArgs(query, region?.toUpperCase() ?? null, providers),
             query: api.banking.searchInstitutions,
         },
     }).institutions;

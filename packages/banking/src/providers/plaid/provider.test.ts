@@ -75,6 +75,9 @@ const account = (overrides: Record<string, unknown> = {}) => ({
 
 const accountsResponse = (accounts = [account()]) => Response.json({ accounts, item });
 
+const itemResponse = (lastSuccessfulUpdate: string | null = null) =>
+    Response.json({ item, status: { transactions: { last_successful_update: lastSuccessfulUpdate } } });
+
 const plaidError = (error_type: string, error_code: string, status: number) =>
     Response.json({ error_code, error_message: "boom", error_type, request_id: "req_1" }, { status });
 
@@ -130,6 +133,24 @@ describe("errors", () => {
 
         expect(error.reason).toBe("transport");
         expect(`${JSON.stringify(error)}${String(error.cause)}`).not.toContain(GRANT);
+    });
+
+    it("maps the item's login error even though the accounts call succeeds", async () => {
+        const cases = [
+            { code: "ITEM_LOGIN_REQUIRED", status: "relink" },
+            { code: "INVALID_ACCESS_TOKEN", status: "disconnected" },
+        ] as const;
+        for (const { code, status } of cases) {
+            const http = stubHttp(() =>
+                Response.json({ accounts: [account()], item: { ...item, error: { error_code: code } } })
+            );
+
+            const mapped = await Effect.runPromise(
+                client().account({ grant: GRANT, id: "acc_1" }).pipe(Effect.provide(http.layer))
+            );
+
+            expect(mapped.status).toBe(status);
+        }
     });
 });
 
@@ -403,14 +424,7 @@ describe("transactions", () => {
 
     it("reports when the item last synced transactions", async () => {
         const http = stubHttp(({ url }) =>
-            url.endsWith("/item/get")
-                ? Response.json({
-                      item: {
-                          ...item,
-                          status: { transactions: { last_successful_update: "2026-12-02T10:00:00Z" } },
-                      },
-                  })
-                : syncPage()
+            url.endsWith("/item/get") ? itemResponse("2026-12-02T10:00:00Z") : syncPage()
         );
 
         const page = await Effect.runPromise(
@@ -423,7 +437,7 @@ describe("transactions", () => {
 
     it("keeps the cursor when Plaid has no data ready yet", async () => {
         const http = stubHttp(({ url }) =>
-            url.endsWith("/item/get") ? Response.json({ item }) : syncPage({ next_cursor: "" })
+            url.endsWith("/item/get") ? itemResponse() : syncPage({ next_cursor: "" })
         );
 
         const page = await Effect.runPromise(
@@ -443,7 +457,7 @@ describe("transactions", () => {
         let syncs = 0;
         const http = stubHttp(({ url }) => {
             if (url.endsWith("/item/get")) {
-                return Response.json({ item });
+                return itemResponse();
             }
             syncs += 1;
             return syncs === 1
@@ -477,7 +491,7 @@ describe("transactions", () => {
     it("files a removed pending id as posted and an unclaimed removal as void", async () => {
         const http = stubHttp(({ url }) =>
             url.endsWith("/item/get")
-                ? Response.json({ item })
+                ? itemResponse()
                 : syncPage({
                       added: [
                           pending({

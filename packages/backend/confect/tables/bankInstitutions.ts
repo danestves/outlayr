@@ -20,5 +20,7 @@ export default Table.make(() =>
     .index("by_provider_and_externalId_and_country", ["provider", "externalId", "country"])
     .index("by_provider_and_retired_and_seenAt", ["provider", "retired", "seenAt"])
     .index("by_retired_and_catchAll", ["retired", "catchAll"])
+    .index("by_retired_and_catchAll_and_provider", ["retired", "catchAll", "provider"])
     .index("by_retired_and_country_and_popularity", ["retired", "country", "popularity"])
-    .searchIndex("search_name", { filterFields: ["retired", "country", "catchAll"], searchField: "name" });
+    .index("by_retired_and_provider_and_country_and_popularity", ["retired", "provider", "country", "popularity"])
+    .searchIndex("search_name", { filterFields: ["retired", "country", "catchAll", "provider"], searchField: "name" });

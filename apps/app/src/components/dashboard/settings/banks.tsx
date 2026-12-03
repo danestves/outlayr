@@ -282,6 +282,15 @@ function useCatchAllLabel() {
     };
 }
 
+// A repair can only sign in to the bank it names, so searching another provider would offer a dead end.
+function searchProviders(repair: string | null, accounts: readonly Shown[]): readonly BankInstitution["provider"][] {
+    if (repair === null) {
+        return BANKING_PROVIDERS;
+    }
+    const provider = accounts.find((account) => account.id === repair)?.provider;
+    return provider === undefined ? BANKING_PROVIDERS : [provider];
+}
+
 function Assurance({ icon, text }: { icon: IconSvgElement; text: ReactNode }) {
     return (
         <li className="flex items-start gap-3">
@@ -294,10 +303,12 @@ function Assurance({ icon, text }: { icon: IconSvgElement; text: ReactNode }) {
 function LinkBody({
     onCancel,
     onContinue,
+    providers,
     request,
 }: {
     onCancel: () => void;
     onContinue: (institution: BankInstitution) => void;
+    providers: readonly BankInstitution["provider"][];
     request: LinkRequest;
 }) {
     const copy = useIntlayer("dashboard-banks");
@@ -306,7 +317,7 @@ function LinkBody({
     const [picked, setPicked] = useState<BankInstitution | null>(null);
     // The privacy policy sends only the phone's region with a bank search, so the web sends none.
     const found = useQuery({
-        ...bankSearchQuery(query.trim(), null, BANKING_PROVIDERS),
+        ...bankSearchQuery(query.trim(), null, providers),
         placeholderData: keepPreviousData,
     });
     const rows = found.data ?? [];
@@ -690,6 +701,7 @@ export function Banks() {
                         <LinkBody
                             onCancel={() => link.setStep(null)}
                             onContinue={(institution) => link.run(institution, step.request)}
+                            providers={searchProviders(step.request.repair, accounts)}
                             request={step.request}
                         />
                     ) : null}

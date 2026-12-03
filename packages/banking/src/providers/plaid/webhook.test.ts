@@ -197,6 +197,19 @@ describe("readWebhook", () => {
         await expect(failureReason(effect.pipe(Effect.provide(NO_HTTP)))).resolves.toBe("unverified");
     });
 
+    it("keeps a verification key outage retryable", async () => {
+        const { privateKey } = await makeKey();
+        const body = transactions("SYNC_UPDATES_AVAILABLE");
+        const { effect } = runRead(body, await sign(body, privateKey), () =>
+            Response.json(
+                { error_code: "INTERNAL_SERVER_ERROR", error_message: "boom", error_type: "API_ERROR" },
+                { status: 500 }
+            )
+        );
+
+        await expect(failureReason(effect)).resolves.toBe("transport");
+    });
+
     it("caches the verification key per client", async () => {
         const { jwk, privateKey } = await makeKey();
         const body = transactions("SYNC_UPDATES_AVAILABLE");

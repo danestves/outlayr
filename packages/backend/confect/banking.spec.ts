@@ -113,6 +113,12 @@ export const FinishedLink = Schema.Union([
     Schema.Struct({ kind: Schema.Literals(["plan", "unavailable", "failed"]) }),
 ]);
 
+export const SavedAccounts = Schema.Union([
+    Schema.Struct({ added: Schema.Array(Id("bankAccounts")), kind: Schema.Literal("saved") }),
+    // The user started deletion, so nothing was written and a just-billed connection must be released.
+    Schema.Struct({ kind: Schema.Literal("refused") }),
+]);
+
 export const PullTarget = Schema.Struct({
     accountId: Schema.String,
     balances: Schema.Boolean,
@@ -324,7 +330,7 @@ export default GroupSpec.make()
                 userId: Schema.String,
             }),
             name: "saveAccounts",
-            returns: () => Schema.Array(Id("bankAccounts")),
+            returns: () => SavedAccounts,
         })
     )
     .addFunction(
@@ -509,9 +515,13 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalMutation({
-            args: () => ({ logos: Schema.Array(BankInstitutionLogo), provider: BankingProviderName }),
+            args: () => ({
+                logos: Schema.Array(BankInstitutionLogo),
+                provider: BankingProviderName,
+                seenAt: Schema.Number,
+            }),
             name: "saveInstitutionLogos",
-            returns: () => Schema.Null,
+            returns: () => Schema.Boolean,
         })
     )
     .addFunction(

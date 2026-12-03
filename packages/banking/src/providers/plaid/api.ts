@@ -8,6 +8,7 @@ import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
 import { BankingError } from "../../provider";
+import type { BankAccountStatus } from "../../provider";
 
 const TIMEOUT = Duration.seconds(15);
 const PLAID_VERSION = "2020-09-14";
@@ -32,6 +33,15 @@ const DISCONNECTED_CODES = new Set([
     "USER_ACCOUNT_REVOKED",
     "USER_PERMISSION_REVOKED",
 ]);
+
+// /accounts/get can succeed while the Item still reports why its sign-in needs attention.
+export const itemStatus = (error: { readonly error_code: string } | null | undefined): BankAccountStatus => {
+    const code = error?.error_code;
+    if (code !== undefined && DISCONNECTED_CODES.has(code)) {
+        return "disconnected";
+    }
+    return code !== undefined && RELINK_CODES.has(code) ? "relink" : "active";
+};
 
 export type PlaidEnvironment = "sandbox" | "production";
 
@@ -97,25 +107,27 @@ export const PlaidAccount = Schema.Struct({
 });
 export type PlaidAccount = typeof PlaidAccount.Type;
 
+export const PlaidItemError = Schema.Struct({ error_code: Schema.String });
+export type PlaidItemError = typeof PlaidItemError.Type;
+
 export const PlaidItem = Schema.Struct({
+    error: Schema.optional(Schema.NullOr(PlaidItemError)),
     institution_id: Schema.optional(Schema.NullOr(Schema.String)),
     institution_name: Schema.optional(Schema.NullOr(Schema.String)),
     item_id: Schema.String,
-    status: Schema.optional(
+});
+export type PlaidItem = typeof PlaidItem.Type;
+
+export const PlaidItemStatus = Schema.Struct({
+    transactions: Schema.optional(
         Schema.NullOr(
             Schema.Struct({
-                transactions: Schema.optional(
-                    Schema.NullOr(
-                        Schema.Struct({
-                            last_successful_update: Schema.optional(Schema.NullOr(Schema.String)),
-                        })
-                    )
-                ),
+                last_successful_update: Schema.optional(Schema.NullOr(Schema.String)),
             })
         )
     ),
 });
-export type PlaidItem = typeof PlaidItem.Type;
+export type PlaidItemStatus = typeof PlaidItemStatus.Type;
 
 export const PlaidAccounts = Schema.Struct({
     accounts: Schema.Array(PlaidAccount),
@@ -178,7 +190,7 @@ export const PlaidExchange = Schema.Struct({
 
 export const PlaidLinkToken = Schema.Struct({ link_token: Schema.String });
 
-export const PlaidItemResponse = Schema.Struct({ item: PlaidItem });
+export const PlaidItemResponse = Schema.Struct({ item: PlaidItem, status: Schema.optional(PlaidItemStatus) });
 
 export const PlaidWebhookKey = Schema.Struct({
     alg: Schema.String,

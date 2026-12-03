@@ -1,4 +1,4 @@
-import type { BankAccount, BankAccountKind, BankBalance, BankTransaction } from "../../provider";
+import type { BankAccount, BankAccountKind, BankAccountStatus, BankBalance, BankTransaction } from "../../provider";
 import type { PlaidAccount, PlaidSync, PlaidTransaction } from "./api";
 
 const MINOR_DIGITS = new Map<string, number>();
@@ -63,9 +63,13 @@ export interface AccountContext {
     readonly connection: string;
     readonly institution: string;
     readonly nowMs: number;
+    readonly status: BankAccountStatus;
 }
 
-export const toBankAccount = (raw: PlaidAccount, { connection, institution, nowMs }: AccountContext): BankAccount => ({
+export const toBankAccount = (
+    raw: PlaidAccount,
+    { connection, institution, nowMs, status }: AccountContext
+): BankAccount => ({
     balance: balanceOf(raw, nowMs),
     balances: true,
     connection,
@@ -74,8 +78,8 @@ export const toBankAccount = (raw: PlaidAccount, { connection, institution, nowM
     kind: kindOf(raw.type),
     last4: raw.mask ?? null,
     name: raw.name || raw.official_name || raw.name,
-    // Plaid has no per-account status here: error codes decide when a refresh or sync needs a relink.
-    status: "active",
+    // Plaid carries the sign-in problem on the Item, not on each account, so every account shares it.
+    status,
 });
 
 export const toBankTransaction = (raw: PlaidTransaction): BankTransaction | null => {
@@ -85,10 +89,7 @@ export const toBankTransaction = (raw: PlaidTransaction): BankTransaction | null
     }
     const currency = code.toUpperCase();
     const occurredAt =
-        instantOf(raw.authorized_datetime) ??
-        instantOf(raw.datetime) ??
-        dayOf(raw.authorized_date ?? raw.date) ??
-        dayOf(raw.date);
+        instantOf(raw.authorized_datetime) ?? dayOf(raw.authorized_date) ?? instantOf(raw.datetime) ?? dayOf(raw.date);
     if (occurredAt === null) {
         return null;
     }

@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 import { Platform } from "react-native";
 
 import type { BankInstitution, LinkedBankAccount } from "@/domain/linked-banks";
+import { duringHandoff } from "@/lib/app-handoff";
 import { cloudAction, cloudMutation } from "@/lib/convex";
 import { openPlaidLink } from "@/lib/plaid-link";
 import { posthog } from "@/lib/posthog";
@@ -26,7 +27,7 @@ const linkBank = Effect.fn("Banking.linkBank")(function* linkBank(
     }
     switch (started.provider) {
         case "plaid": {
-            const link = yield* Effect.promise(() => openPlaidLink(started.clientSecret));
+            const link = yield* duringHandoff(Effect.promise(() => openPlaidLink(started.clientSecret)));
             if (link.kind !== "collected") {
                 return link;
             }
