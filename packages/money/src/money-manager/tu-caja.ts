@@ -2,7 +2,7 @@ import { detectDecimalSeparator, parseCsvAmount, parseCsvType } from "../csv-rea
 import type { DecimalSeparator } from "../csv-read";
 import { foldText } from "../merchant-key";
 import { readFirstXlsxSheet } from "../xlsx-read";
-import type { MmAccount, MmCategory, MmEntry, MmSnapshot } from "./types";
+import type { AccountTarget, MmAccount, MmAnalysis, MmCategory, MmChoices, MmEntry, MmSnapshot } from "./types";
 
 export interface TuCajaReading {
     snapshot: MmSnapshot;
@@ -332,6 +332,23 @@ export function readTuCajaExport(bytes: Uint8Array, fallbackCurrency: string): T
             },
         },
     };
+}
+
+/** Accounts merged into `uid` get their own back: its new destination may be in another currency, or left out. */
+export function withAccountTarget(
+    accounts: MmChoices["accounts"],
+    uid: string,
+    target: AccountTarget,
+    analysis: MmAnalysis
+): MmChoices["accounts"] {
+    const next = { ...accounts, [uid]: target };
+    for (const [other, current] of Object.entries(next)) {
+        if (current.kind === "merge" && current.intoUid === uid) {
+            const view = analysis.accounts.find((account) => account.uid === other);
+            next[other] = { accountKind: view?.suggestedKind ?? "asset", kind: "new" };
+        }
+    }
+    return next;
 }
 
 /** Rewrites one account and its entries to a currency the user picked. */

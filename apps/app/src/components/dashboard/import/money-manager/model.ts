@@ -2,7 +2,7 @@ import { capitalizeCategoryName } from "@outlayr/money/category-rules";
 import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import type { ImportApp } from "@outlayr/money/money-manager/import-app";
 import { buildImportPlan } from "@outlayr/money/money-manager/plan";
-import { withAccountCurrency } from "@outlayr/money/money-manager/tu-caja";
+import { withAccountCurrency, withAccountTarget } from "@outlayr/money/money-manager/tu-caja";
 import type {
     AccountTarget,
     CategoryTarget,
@@ -46,7 +46,7 @@ export function withAccountDestination(
     return {
         ...draft,
         analysis: analyzeSnapshot(snapshot, draft.ledger),
-        choices: { ...draft.choices, accounts: { ...draft.choices.accounts, [uid]: target } },
+        choices: { ...draft.choices, accounts: withAccountTarget(draft.choices.accounts, uid, target, draft.analysis) },
         snapshot,
         unresolvedAccounts:
             currency === null ? draft.unresolvedAccounts : draft.unresolvedAccounts.filter((other) => other !== uid),

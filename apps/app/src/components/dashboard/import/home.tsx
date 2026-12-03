@@ -24,9 +24,9 @@ import { useImportStore } from "./undo";
 type Tab = "history" | "new";
 
 const RECENT = 6;
-const READABLE = /\.(?:csv|tsv|txt|pdf|mmbackup)$/i;
+const READABLE = /\.(?:csv|tsv|txt|pdf|mmbackup|xlsx)$/i;
 const ZIP = /\.zip$/i;
-const ACCEPT = ".csv,.tsv,.txt,.pdf,.mmbackup,text/csv,application/pdf";
+const ACCEPT = ".csv,.tsv,.txt,.pdf,.mmbackup,.xlsx,text/csv,application/pdf";
 const NOTION_ACCEPT = `${ACCEPT},.zip,application/zip`;
 
 function useOpenFile() {

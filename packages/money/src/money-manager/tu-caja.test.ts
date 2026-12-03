@@ -1,7 +1,9 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vite-plus/test";
 
-import { guessTuCajaCurrency, readTuCajaExport, withAccountCurrency } from "./tu-caja";
+import { analyzeSnapshot } from "./analysis";
+import { guessTuCajaCurrency, readTuCajaExport, withAccountCurrency, withAccountTarget } from "./tu-caja";
+import type { OutlayrLedgerState } from "./types";
 
 const NAMESPACES =
     'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
@@ -213,5 +215,30 @@ describe("withAccountCurrency", () => {
             }
         }
         expect(snapshot.accounts.find((account) => account.uid === "tucaja:account:1")?.currency).toBe("USD");
+    });
+});
+
+describe("withAccountTarget", () => {
+    const ledger: OutlayrLedgerState = {
+        accounts: [],
+        budgetCategoryIds: [],
+        categories: [],
+        currency: "USD",
+        currencyChosen: true,
+        entries: [],
+        presetLabel: (preset) => preset,
+    };
+
+    it("gives accounts merged into a changed destination their own account back", () => {
+        const { snapshot } = readSample();
+        const analysis = analyzeSnapshot(snapshot, ledger);
+        const merged = {
+            "tucaja:account:0": { accountKind: "asset", kind: "new" },
+            "tucaja:account:1": { intoUid: "tucaja:account:0", kind: "merge" },
+        } as const;
+
+        const accounts = withAccountTarget(merged, "tucaja:account:0", { kind: "skip" }, analysis);
+
+        expect(accounts["tucaja:account:1"]?.kind).toBe("new");
     });
 });

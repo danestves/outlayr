@@ -1,6 +1,6 @@
 import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import type { ImportApp } from "@outlayr/money/money-manager/import-app";
-import { withAccountCurrency } from "@outlayr/money/money-manager/tu-caja";
+import { withAccountCurrency, withAccountTarget } from "@outlayr/money/money-manager/tu-caja";
 import type {
     AccountTarget,
     MmAnalysis,
@@ -99,7 +99,10 @@ function createSession() {
                 draft: {
                     ...draft,
                     analysis: analyzeSnapshot(snapshot, draft.ledger),
-                    choices: { ...draft.choices, accounts: { ...draft.choices.accounts, [uid]: target } },
+                    choices: {
+                        ...draft.choices,
+                        accounts: withAccountTarget(draft.choices.accounts, uid, target, draft.analysis),
+                    },
                     snapshot,
                     unresolvedAccounts:
                         currency === null
