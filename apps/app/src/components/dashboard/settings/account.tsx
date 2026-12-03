@@ -11,7 +11,6 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Alert } from "panelui-web/alert";
 import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -26,6 +25,7 @@ import { Skeleton } from "skullet/react";
 import { signOut } from "@/components/dashboard/shell/account-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { FormError } from "@/components/ui/form-error";
 import { TextField as LabeledInput } from "@/components/ui/text-field";
 import type { TextFieldProps } from "@/components/ui/text-field";
 import { convexDeletionSteps, deletionProvider, runDeletion, storedDeletion } from "@/lib/account-deletion";
@@ -80,6 +80,7 @@ function FormBody({
     title: ReactNode;
 }) {
     const { account } = useIntlayer("dashboard-settings");
+    const { form: formCopy } = useIntlayer("dashboard-shell").loadError;
     const formId = useId();
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -95,6 +96,12 @@ function FormBody({
             setBusy(false);
         }
     };
+    let submitLabel = submit;
+    if (busy) {
+        submitLabel = pending;
+    } else if (failed) {
+        submitLabel = formCopy.tryAgain;
+    }
     return (
         <>
             <Dialog.Header>
@@ -104,17 +111,16 @@ function FormBody({
             <Dialog.Body>
                 <form className="flex flex-col gap-3" id={formId} onSubmit={handle}>
                     {children}
-                    {failed ? (
-                        <Alert tone="destructive" variant="plain">
-                            <Alert.Description>{account.failed}</Alert.Description>
-                        </Alert>
-                    ) : null}
                 </form>
             </Dialog.Body>
             <Dialog.Footer>
-                <Dialog.Close render={<Button variant="secondary" />}>{account.cancel}</Dialog.Close>
+                {failed ? (
+                    <FormError>{formCopy.saveFailed}</FormError>
+                ) : (
+                    <Dialog.Close render={<Button variant="secondary" />}>{account.cancel}</Dialog.Close>
+                )}
                 <Button aria-busy={busy} disabled={busy} form={formId} type="submit">
-                    {busy ? pending : submit}
+                    {submitLabel}
                 </Button>
             </Dialog.Footer>
         </>

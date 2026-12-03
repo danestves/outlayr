@@ -18,6 +18,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { usePeriodKeys } from "@/components/dashboard/shell/period-keys";
 import { PeriodPicker } from "@/components/dashboard/shell/period-picker";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SheetContent } from "@/components/ui/sheet-content";
 import { rowsBetween, total } from "@/lib/dashboard-series-ledger";
 import { isCustomKey, periodOf, rangeKindOf } from "@/lib/dashboard-series-period";
 import type { RangeKind } from "@/lib/dashboard-series-period";
@@ -130,8 +131,7 @@ function PeriodSheet() {
                 {label}
                 <HugeiconsIcon className="text-muted-foreground" icon={ArrowDown01Icon} strokeWidth={2} />
             </Sheet.Trigger>
-            <Sheet.Content className="app-shell ph-no-capture max-h-3/5">
-                <Sheet.Header title={copy.period} />
+            <SheetContent bar={{ title: copy.period }}>
                 <Tabs className="mx-4 mb-2" onValueChange={(value) => isRangeTab(value) && pick(value)} value={tab}>
                     <Tabs.List className="w-full">
                         <Tabs.Trigger className="flex-1" value="month">
@@ -160,7 +160,7 @@ function PeriodSheet() {
                         }}
                     />
                 </Sheet.Body>
-            </Sheet.Content>
+            </SheetContent>
         </Sheet>
     );
 }

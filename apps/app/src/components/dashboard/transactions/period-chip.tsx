@@ -3,15 +3,18 @@ import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Chip } from "panelui-web/chip";
 import { Menu } from "panelui-web/menu";
+import { Sheet } from "panelui-web/sheet";
 import { useMemo, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useWide } from "@/components/dashboard/insights/use-wide";
 import { DashboardContext, useDashboard } from "@/components/dashboard/shell/dashboard";
 import type { Dashboard } from "@/components/dashboard/shell/dashboard";
 import type { FilterPatch } from "@/components/dashboard/shell/filters";
 import { PeriodPicker } from "@/components/dashboard/shell/period-picker";
 import { CHIP } from "@/components/dashboard/shell/top-bar";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SheetContent } from "@/components/ui/sheet-content";
 import { customKeyOf, isCustomKey, periodOf, presetKeyOf } from "@/lib/dashboard-series-period";
 import type { RangeChoice } from "@/lib/dashboard-series-period";
 
@@ -95,6 +98,8 @@ export function PeriodChip({ query, setSearch }: PeriodChipProps) {
     const dashboard = useDashboard();
     const { filters, ledger } = dashboard;
     const { choice, label, range } = usePeriodChoice(query);
+    const { filters: copy } = useIntlayer("dashboard");
+    const wide = useWide();
     const [open, setOpen] = useState(false);
     const scoped = useMemo<Dashboard>(() => {
         const days = range ?? { from: ledger.today, to: ledger.today };
@@ -108,13 +113,32 @@ export function PeriodChip({ query, setSearch }: PeriodChipProps) {
             setFilters: (patch) => setSearch(patchOf(patch, dashboard)),
         };
     }, [choice, dashboard, filters, ledger.firstDayOfMonth, ledger.today, range, setSearch]);
+    const trigger = <Chip className={`${CHIP} shrink-0`} data-pressed="" pressed size="lg" />;
+    const face = (
+        <>
+            <HugeiconsIcon icon={Calendar03Icon} strokeWidth={1.5} />
+            {label}
+            <HugeiconsIcon className="-me-1" icon={ArrowDown01Icon} strokeWidth={2} />
+        </>
+    );
+    // Below 1024px the popover runs past the viewport edge; the sheet keeps the whole picker reachable.
+    if (!wide) {
+        return (
+            <Sheet onOpenChange={setOpen} open={open}>
+                <Sheet.Trigger render={trigger}>{face}</Sheet.Trigger>
+                <SheetContent bar={{ title: copy.period }}>
+                    <Sheet.Body className="px-2 pb-2">
+                        <DashboardContext value={scoped}>
+                            <PeriodPicker onDone={() => setOpen(false)} variant="sheet" />
+                        </DashboardContext>
+                    </Sheet.Body>
+                </SheetContent>
+            </Sheet>
+        );
+    }
     return (
         <Menu onOpenChange={setOpen} open={open}>
-            <Menu.Trigger render={<Chip className={`${CHIP} shrink-0`} data-pressed="" pressed size="lg" />}>
-                <HugeiconsIcon icon={Calendar03Icon} strokeWidth={1.5} />
-                {label}
-                <HugeiconsIcon className="-me-1" icon={ArrowDown01Icon} strokeWidth={2} />
-            </Menu.Trigger>
+            <Menu.Trigger render={trigger}>{face}</Menu.Trigger>
             <MenuContent align="start" sideOffset={8}>
                 <DashboardContext value={scoped}>
                     <PeriodPicker onDone={() => setOpen(false)} />

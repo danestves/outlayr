@@ -14,7 +14,7 @@ import { FlowRoot } from "../accounts/flows";
 import { dockedNow, useDocked } from "../insights/use-wide";
 import { MobileBar } from "./mobile-bar";
 import { Sidebar as DashboardSidebar } from "./sidebar";
-import { OfflineBar } from "./status";
+import { StatusBars } from "./status";
 
 const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "End", "Home", "PageDown", "PageUp", " "]);
 
@@ -45,6 +45,7 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
             <LedgerSettingsContext value={settings}>
                 <style>{accentCss(settings.accent)}</style>
                 <div className="app-shell ph-no-capture min-h-dvh text-sm">
+                    <StatusBars placement="bare" />
                     <FlowRoot>{children}</FlowRoot>
                 </div>
             </LedgerSettingsContext>
@@ -78,14 +79,14 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
                 <FlowRoot>
                     <DashboardSidebar />
                     <div
-                        className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+                        className="group/main min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
                         data-scroll-restoration-id="dashboard-content"
                         id="main"
                         ref={forwardScrollKeys}
                         tabIndex={-1}
                     >
                         <MobileBar />
-                        <OfflineBar />
+                        <StatusBars placement="shell" />
                         {children}
                     </div>
                 </FlowRoot>

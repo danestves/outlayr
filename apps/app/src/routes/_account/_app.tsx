@@ -14,22 +14,25 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { ConvexError } from "convex/values";
-import { Button } from "panelui-web/button";
+import { Table } from "panelui-web/table";
 import { Toast, useToast } from "panelui-web/toast";
-import { Suspense, lazy, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, lazy, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { ArtCard, BrandPage, Centered, SessionEmail } from "@/components/brand-page";
+import { BrandPage, Centered, SessionEmail } from "@/components/brand-page";
 import { AccountFlowsProvider } from "@/components/dashboard/accounts/flows";
+import { usePageTitle } from "@/components/dashboard/home/format";
 import { DashboardPending } from "@/components/dashboard/pending";
 import { CommandPalette } from "@/components/dashboard/shell/command-palette";
 import { DashboardContext, useFilters } from "@/components/dashboard/shell/dashboard";
 import { dashboardSearch, searchPatch } from "@/components/dashboard/shell/filters";
 import type { FilterPatch } from "@/components/dashboard/shell/filters";
 import { NoticesProvider } from "@/components/dashboard/shell/notifications";
+import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { DashboardShell } from "@/components/dashboard/shell/shell";
-import { SessionExpired, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
+import { StatusBarsProvider, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
+import { LoadError, StaleLine } from "@/components/ui/load-error";
 import { offerProfile, joinedProfilesQuery, profileMembersQuery } from "@/lib/account-state";
 import { useBankBalanceRefresh } from "@/lib/bank-balance-refresh";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
@@ -238,11 +241,13 @@ function Pending() {
         return null;
     }
     return (
-        <Toast.Provider position="bottom-right">
-            <DashboardShell>
-                <DashboardPending />
-            </DashboardShell>
-        </Toast.Provider>
+        <StatusBarsProvider>
+            <Toast.Provider position="bottom-right">
+                <DashboardShell>
+                    <DashboardPending />
+                </DashboardShell>
+            </Toast.Provider>
+        </StatusBarsProvider>
     );
 }
 
@@ -277,15 +282,13 @@ function useTurnover(nextChangeAt: number, advance: (asOf: number) => void) {
 function useLiveLedger(userId: string | undefined, onLanded: (outcome: "landed" | Error) => void) {
     const { dbClient } = Route.useRouteContext();
     const router = useRouter();
-    useMirror([dbClient, onLanded, router, userId], () => {
-        dropOldCopy();
-        ledgerCommitter(dbClient, userId).resume();
+    const retry = useCallback(() => {
         const landing = preloadLedger(dbClient).then(async () => {
             await ledgerSync(dbClient).landed();
             markLanded(dbClient);
             onLanded("landed");
         });
-        landing.catch(async (error) => {
+        return landing.catch(async (error) => {
             // Only a refusal reloads: a server that stays busy past the retries leaves the rendered rows on screen.
             if (error instanceof ConvexError) {
                 if (profileLossCode(error) === null) {
@@ -295,6 +298,11 @@ function useLiveLedger(userId: string | undefined, onLanded: (outcome: "landed" 
             }
             onLanded(error instanceof Error ? error : new Error("The ledger did not land", { cause: error }));
         });
+    }, [dbClient, onLanded, router]);
+    useMirror([dbClient, onLanded, retry, router, userId], () => {
+        dropOldCopy();
+        ledgerCommitter(dbClient, userId).resume();
+        retry();
         const stops = [
             onSessionChange(() => {
                 leaveSession();
@@ -309,6 +317,7 @@ function useLiveLedger(userId: string | undefined, onLanded: (outcome: "landed" 
             }
         };
     });
+    return retry;
 }
 
 function LostProfile({ profileId }: { profileId: string | null }) {
@@ -366,7 +375,12 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const overview = useMemo(() => ledgerGlance(books, asOf, opening), [books, asOf, opening]);
     useTurnover(overview.nextChangeAt, setAsOf);
     const ledger = useMemo(() => prepareLedger(books, asOf, opening), [books, asOf, opening]);
-    useLiveLedger(loaded.userId, setLanding);
+    const retryLanding = useLiveLedger(loaded.userId, setLanding);
+    const [retrying, setRetrying] = useState(false);
+    const retryStale = () => {
+        setRetrying(true);
+        void retryLanding().finally(() => setRetrying(false));
+    };
     const filters = useFilters(search, ledger);
     const pathname = useLocation({ select: (location) => location.pathname });
     const pageSearch = useLocation({ select: (location) => location.search });
@@ -374,9 +388,14 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const waiting =
         opening !== null &&
         (stranded || !viewCovered(ledger, pathname === "/" ? filters.range : filters.period, pathname, pageSearch));
-    if (waiting && landing instanceof Error) {
-        throw landing;
+    let content: ReactNode = children;
+    if (waiting) {
+        content = <DashboardPending />;
+        if (landing instanceof Error) {
+            content = <FirstLoadFailed error={landing} />;
+        }
     }
+    const staleLanding = !waiting && landing instanceof Error ? landing : null;
     const dashboard = useMemo(
         () => ({
             filters,
@@ -395,21 +414,30 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     );
     return (
         <DashboardContext value={dashboard}>
-            <Toast.Provider position="bottom-right">
-                <NoticesProvider>
-                    <DashboardShell bare={bare}>
-                        <Unlocked />
-                        <AccountFlowsProvider>
-                            {waiting ? <DashboardPending /> : children}
-                            <CommandPalette />
-                            <SyncCard />
-                            <SessionExpired />
-                            <LostProfile profileId={loaded.lostProfileId} />
-                            <ProfileLostNotice />
-                        </AccountFlowsProvider>
-                    </DashboardShell>
-                </NoticesProvider>
-            </Toast.Provider>
+            <StatusBarsProvider>
+                <Toast.Provider position="bottom-right">
+                    <NoticesProvider>
+                        <DashboardShell bare={bare}>
+                            <Unlocked />
+                            <AccountFlowsProvider>
+                                {staleLanding ? (
+                                    <StaleLine
+                                        at={loaded.asOf}
+                                        error={staleLanding}
+                                        onRetry={retryStale}
+                                        retrying={retrying}
+                                    />
+                                ) : null}
+                                {content}
+                                <CommandPalette />
+                                <SyncCard />
+                                <LostProfile profileId={loaded.lostProfileId} />
+                                <ProfileLostNotice />
+                            </AccountFlowsProvider>
+                        </DashboardShell>
+                    </NoticesProvider>
+                </Toast.Provider>
+            </StatusBarsProvider>
         </DashboardContext>
     );
 }
@@ -419,9 +447,34 @@ const proRequired = (error: Error) =>
 
 const startOver = () => window.location.reload();
 
+/** The first load that could not cover the view: the real page bar, then the table's message row and Retry. */
+function FirstLoadFailed({ error }: { error: Error }) {
+    const title = usePageTitle();
+    const { ledgerFirst } = useIntlayer("dashboard-shell").loadError;
+    const { title: loadTitle } = useIntlayer("not-synced");
+    return (
+        <>
+            <PageBar title={title} />
+            <Table density="compact" framed>
+                <Table.Body>
+                    <LoadError
+                        error={error}
+                        kind="list"
+                        onRetry={startOver}
+                        retrying={false}
+                        title={loadTitle}
+                        works={ledgerFirst}
+                    />
+                </Table.Body>
+            </Table>
+        </>
+    );
+}
+
 function NotSynced({ error }: ErrorComponentProps) {
     const copy = useIntlayer("not-synced");
-    if (error instanceof Error && proRequired(error)) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    if (proRequired(failure)) {
         return (
             <Suspense fallback={null}>
                 <Paywall />
@@ -431,11 +484,16 @@ function NotSynced({ error }: ErrorComponentProps) {
     return (
         <BrandPage actions={<SessionEmail />}>
             <Centered>
-                <ArtCard
-                    action={<Button onClick={startOver}>{copy.retry}</Button>}
-                    body={copy.body}
-                    title={copy.title}
-                />
+                <div className="bg-card border-border rounded-app-xl overflow-hidden border shadow-xs">
+                    <LoadError
+                        error={failure}
+                        kind="panel"
+                        onRetry={startOver}
+                        retrying={false}
+                        title={copy.title}
+                        works={copy.body}
+                    />
+                </div>
             </Centered>
         </BrandPage>
     );

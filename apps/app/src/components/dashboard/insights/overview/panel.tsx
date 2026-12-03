@@ -9,7 +9,9 @@ import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useCategoryName } from "@/components/dashboard/home/format";
+import { useWide } from "@/components/dashboard/insights/use-wide";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { SheetContent } from "@/components/ui/sheet-content";
 import type { CategoryBudget } from "@/lib/dashboard-series";
 import { monthlyTotals } from "@/lib/dashboard-series-insights";
 import { NEUTRAL_COLOR, rowsBetween } from "@/lib/dashboard-series-ledger";
@@ -556,6 +558,7 @@ function Panel({
     step,
     usual,
 }: FindingPanelProps & { finding: Finding }) {
+    const wide = useWide();
     const title = useFindingWords().titleOf(finding);
     const at = findings.findIndex((each) => each.id === finding.id) + 1;
     const total = findings.length;
@@ -576,12 +579,12 @@ function Panel({
         );
     }
     return (
-        <Sheet onOpenChange={(open) => (open ? undefined : onClose())} open side="right">
-            <Sheet.Content className="app-shell ph-no-capture max-w-full p-0" showGrabber={false} size="auto">
+        <Sheet onOpenChange={(open) => (open ? undefined : onClose())} open side={wide ? "right" : "bottom"}>
+            <SheetContent className="max-w-full p-0" showGrabber={false}>
                 <Sheet.Header className="sr-only" title={title} />
                 <PanelBar at={at} onClose={onClose} onStep={onStep} total={total} />
                 <Sheet.Body className="min-h-0 flex-1 px-4 pt-0">{body}</Sheet.Body>
-            </Sheet.Content>
+            </SheetContent>
         </Sheet>
     );
 }

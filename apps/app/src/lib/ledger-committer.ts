@@ -64,6 +64,7 @@ export interface LedgerCommitter {
     commit: (rows: readonly PushRow[], policy?: { holdMs: number }) => LedgerCommit;
     flushAll: () => Promise<boolean>;
     getSnapshot: () => PendingCommits;
+    replayable: () => number;
     resume: () => void;
     subscribe: (listener: () => void) => () => void;
 }
@@ -128,6 +129,18 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
     let stopHeld: (() => void) | undefined;
     let watchingPageHide = false;
 
+    const notify = () => {
+        for (const listener of listeners) {
+            listener();
+        }
+    };
+
+    /** Reserving a key hides it from replayable(), so the bar re-reads the count. */
+    const reserve = (key: string) => {
+        sendingKeys.add(key);
+        notify();
+    };
+
     const move = (from: Phase | null, to: Phase | null) => {
         pending = { ...pending };
         if (from) {
@@ -136,9 +149,28 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
         if (to) {
             pending[to] += 1;
         }
-        for (const listener of listeners) {
-            listener();
+        notify();
+    };
+
+    const matchesReplay = (unsent: Unsent | null, profileId: string | null): unsent is Unsent =>
+        unsent !== null &&
+        unsent.userId === userId &&
+        (unsent.profileId ?? null) === profileId &&
+        Array.isArray(unsent.rows);
+
+    /** Counts the stored commits resume() would replay, so the bar offers Retry only when it can do something. */
+    const replayable = () => {
+        if (userId === undefined) {
+            return 0;
         }
+        const profileId = profileOf(db);
+        let count = 0;
+        for (const key of unsentKeys(profileId)) {
+            if (!sendingKeys.has(key) && matchesReplay(readUnsent(key), profileId)) {
+                count += 1;
+            }
+        }
+        return count;
     };
 
     const cancelHeld = () => {
@@ -216,8 +248,8 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
                 return failure(new Error("A failed commit on the same rows rolled this one back"));
             }
             if (userId !== undefined) {
-                sendingKeys.add(key);
                 keepUnsent(key, JSON.stringify({ profileId: profileOf(db), rows, userId } satisfies Unsent));
+                reserve(key);
             }
             sent = send();
             try {
@@ -247,7 +279,7 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
             if (!allowed) {
                 return push();
             }
-            sendingKeys.add(key);
+            reserve(key);
             try {
                 await allowed;
             } catch {
@@ -337,17 +369,13 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
             return outcomes.every((outcome) => outcome.status !== "failed");
         },
         getSnapshot: () => pending,
+        replayable,
         resume: () => {
             const profileId = profileOf(db);
             for (const key of userId === undefined ? [] : unsentKeys(profileId)) {
                 if (!sendingKeys.has(key)) {
                     const unsent = readUnsent(key);
-                    if (
-                        unsent &&
-                        unsent.userId === userId &&
-                        (unsent.profileId ?? null) === profileId &&
-                        Array.isArray(unsent.rows)
-                    ) {
+                    if (matchesReplay(unsent, profileId)) {
                         start(unsent.rows, undefined, key, ledgerSync(db).synced());
                     } else {
                         dropUnsent(key);
@@ -357,8 +385,17 @@ function createCommitter(db: DbClient, userId: string | undefined): LedgerCommit
         },
         subscribe: (listener) => {
             listeners.add(listener);
+            // Another tab can add or clear stored commits, legacy keys included.
+            // Snapshots are compared, so unrelated keys cost one re-read.
+            const onStorage = () => listener();
+            if (typeof window !== "undefined") {
+                window.addEventListener("storage", onStorage);
+            }
             return () => {
                 listeners.delete(listener);
+                if (typeof window !== "undefined") {
+                    window.removeEventListener("storage", onStorage);
+                }
             };
         },
     };

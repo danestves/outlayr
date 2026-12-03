@@ -20,6 +20,7 @@ import { PERSONAL_LOOK, ProfileTile } from "@/components/dashboard/profile/tile"
 import { Row, SettingsCard } from "@/components/dashboard/settings/parts";
 import { signOut } from "@/components/dashboard/shell/account-menu";
 import { SiteLink } from "@/components/site-link";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
 import { track } from "@/lib/launch-analytics";
@@ -139,7 +140,63 @@ function formatPrice(price: NonNullable<BillingPlan["price"]>, locale: string) {
     return new Intl.NumberFormat(locale, { currency: price.currency, style: "currency" }).format(price.amount);
 }
 
-function AlreadyPro({ plan, unconfirmedAtStart }: { plan: BillingPlan; unconfirmedAtStart: boolean }) {
+function PlanPending({
+    onRestore,
+    restoreMessage,
+    restoring,
+}: {
+    onRestore: () => void;
+    restoreMessage: ReactNode;
+    restoring: boolean;
+}) {
+    const copy = useIntlayer("paywall");
+    return (
+        <ProStateCard>
+            {restoreMessage ? <Notice text={restoreMessage} /> : null}
+            <output className="text-muted-foreground text-app-label block">{copy.loadingPlans}</output>
+            <Links onRestore={onRestore} restoring={restoring} />
+        </ProStateCard>
+    );
+}
+
+function PlanUnbilled({
+    onRestore,
+    restoreMessage,
+    restoring,
+}: {
+    onRestore: () => void;
+    restoreMessage: ReactNode;
+    restoring: boolean;
+}) {
+    const copy = useIntlayer("paywall");
+    const planCopy = useIntlayer("plan");
+    return (
+        <ProStateCard>
+            <Notice text={restoreMessage ?? planCopy.unbilled.footer} />
+            <Button className="h-12 w-full rounded-full" onClick={() => window.location.reload()}>
+                {copy.tryAgain}
+            </Button>
+            <Links onRestore={onRestore} restoring={restoring} />
+        </ProStateCard>
+    );
+}
+
+interface PlanStale {
+    at: number;
+    error: Error;
+    retry: () => void;
+    retrying: boolean;
+}
+
+function AlreadyPro({
+    plan,
+    stale,
+    unconfirmedAtStart,
+}: {
+    plan: BillingPlan;
+    stale: PlanStale | null;
+    unconfirmedAtStart: boolean;
+}) {
     const copy = useIntlayer("paywall");
     const { locale } = useLocale();
     const format = useDate();
@@ -192,7 +249,12 @@ function AlreadyPro({ plan, unconfirmedAtStart }: { plan: BillingPlan; unconfirm
     ].filter((row) => row !== null);
     return (
         <BrandPage actions={<SessionEmail />}>
-            <main className="flex flex-1 items-center justify-center px-6 py-10 max-sm:px-4">
+            <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 max-sm:px-4">
+                {stale ? (
+                    <div className="w-full max-w-140">
+                        <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+                    </div>
+                ) : null}
                 <div className="w-full max-w-140">
                     <SettingsCard
                         action={
@@ -345,9 +407,30 @@ function BuyOffer({
     );
 }
 
+function PaywallFrame({
+    card,
+    needsAccount,
+    stale,
+}: {
+    card: ReactNode;
+    needsAccount: boolean;
+    stale: PlanStale | null;
+}) {
+    return (
+        <BrandPage actions={needsAccount ? <GuestActions /> : <AccountActions />}>
+            <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-4 px-4 py-10 max-sm:py-6">
+                {stale ? (
+                    <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+                ) : null}
+                {card}
+                <JoinedProfiles />
+            </main>
+        </BrandPage>
+    );
+}
+
 export function Paywall() {
     const copy = useIntlayer("paywall");
-    const planCopy = useIntlayer("plan");
     const format = useDate();
     const { checkout, restore: restored } = useSearch({ from: "/_account/_app" });
     const plan = usePlan();
@@ -396,14 +479,31 @@ export function Paywall() {
         endedHeading = ended.expiresAtMs ? copy.endedOn({ date: format(ended.expiresAtMs) }) : copy.headline;
         endedNote = endedSub;
     }
-    const frame = (card: ReactNode) => (
-        <BrandPage actions={needsAccount ? <GuestActions /> : <AccountActions />}>
-            <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-4 px-4 py-10 max-sm:py-6">
-                {card}
-                <JoinedProfiles />
-            </main>
-        </BrandPage>
-    );
+    const planFailure = useKeptFailure(plan.error, plan.isFetching);
+    const stalePlan: PlanStale | null =
+        plan.data && planFailure.error
+            ? {
+                  at: plan.dataUpdatedAt,
+                  error: planFailure.error,
+                  retry: () => plan.refetch(),
+                  retrying: plan.isFetching,
+              }
+            : null;
+    const frame = (card: ReactNode) => <PaywallFrame card={card} needsAccount={needsAccount} stale={stalePlan} />;
+    const failureCard = (failure: Error, retrying: boolean) =>
+        frame(
+            <ProStateCard>
+                {restoreMessage ? <Notice text={restoreMessage} /> : null}
+                <LoadError
+                    error={failure}
+                    kind="panel"
+                    onRetry={() => plan.refetch()}
+                    retrying={retrying}
+                    title={copy.plansUnavailable}
+                />
+                <Links onRestore={onRestore} restoring={restoring} />
+            </ProStateCard>
+        );
 
     if (checkout === CHECKOUT_CONFIRMED) {
         return frame(
@@ -438,42 +538,20 @@ export function Paywall() {
             </ProStateCard>
         );
     }
-    if (plan.isPending) {
-        return frame(
-            <ProStateCard>
-                <output className="text-muted-foreground text-app-label block">{copy.loadingPlans}</output>
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
-        );
+    if (planFailure.error && plan.data === undefined) {
+        return failureCard(planFailure.error, planFailure.retrying);
     }
-    if (plan.isError || plan.data === null) {
-        return frame(
-            <ProStateCard>
-                <Notice text={restoreMessage ?? copy.plansUnavailable} />
-                <Button
-                    className="h-12 w-full rounded-full"
-                    disabled={plan.isFetching || restoring}
-                    onClick={() => plan.refetch()}
-                >
-                    {copy.tryAgain}
-                </Button>
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
-        );
+    if (plan.isPending) {
+        return frame(<PlanPending onRestore={onRestore} restoreMessage={restoreMessage} restoring={restoring} />);
+    }
+    if (!plan.data) {
+        return failureCard(new Error(copy.plansUnavailable.value), false);
     }
     if (plan.data.state === "unbilled") {
-        return frame(
-            <ProStateCard>
-                <Notice text={planCopy.unbilled.footer} />
-                <Button className="h-12 w-full rounded-full" onClick={() => window.location.reload()}>
-                    {copy.tryAgain}
-                </Button>
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
-        );
+        return frame(<PlanUnbilled onRestore={onRestore} restoreMessage={restoreMessage} restoring={restoring} />);
     }
     if (HELD_STATES.has(plan.data.state) && !confirming) {
-        return <AlreadyPro plan={plan.data} unconfirmedAtStart={restored !== undefined} />;
+        return <AlreadyPro plan={plan.data} stale={stalePlan} unconfirmedAtStart={restored !== undefined} />;
     }
     if (restored !== undefined) {
         return frame(

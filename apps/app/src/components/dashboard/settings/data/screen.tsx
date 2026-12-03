@@ -5,7 +5,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { transactionsToCsv } from "@outlayr/money/transaction-csv";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
-import { Alert } from "panelui-web/alert";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
@@ -28,6 +27,7 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { MerchantTile } from "@/components/ledger/tiles";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { pushRows } from "@/lib/ledger-write";
 
@@ -475,14 +475,20 @@ function DeletedTab() {
         await committer.commit(push, { failed: copy.failed.value });
         queryClient.invalidateQueries({ queryKey: DELETED_KEY });
     };
-    if (query.isError) {
+    const failure = query.error ?? new Error("The deleted entries did not load");
+    const firstLoad = useKeptFailure(query.error, query.isPending);
+    if (query.data === undefined && firstLoad.error) {
         return (
-            <Alert tone="destructive" variant="plain">
-                <Alert.Title>{copy.loadFailed}</Alert.Title>
-                <Button onClick={() => query.refetch()} size="sm" variant="outline">
-                    {copy.retry}
-                </Button>
-            </Alert>
+            <SettingsCard title={copy.title}>
+                <LoadError
+                    error={firstLoad.error}
+                    kind="dock"
+                    onRetry={() => query.refetch()}
+                    retrying={firstLoad.retrying}
+                    title={copy.loadFailed}
+                    works={copy.works}
+                />
+            </SettingsCard>
         );
     }
     const loading = query.isPending;
@@ -498,94 +504,105 @@ function DeletedTab() {
             }
             title={copy.title}
         >
-            {list.length === 0 && !loading ? (
-                <Empty
-                    body={copy.emptyBody}
-                    columns={[
-                        { bar: "w-32", lead: true },
-                        { bar: "w-24" },
-                        { bar: "w-20" },
-                        { bar: "w-16" },
-                        { bar: "w-16" },
-                        { align: "end", bar: "w-20" },
-                        { bar: "w-6" },
-                    ]}
-                    head={[copy.merchant, copy.category, copy.account, copy.date, copy.deletedOn, copy.amount, ""]}
-                    kind="list"
-                    title={copy.emptyTitle}
+            {query.isError ? (
+                <StaleLine
+                    at={query.dataUpdatedAt}
+                    error={failure}
+                    onRetry={() => query.refetch()}
+                    retrying={query.isFetching}
+                    works={copy.works}
                 />
-            ) : (
-                <Skeleton loading={loading}>
-                    <Table aria-label={copy.title.value} framed maxHeight="none">
-                        <Table.Header className="in-data-[sticky]:bg-card">
-                            <Table.Row>
-                                <Table.Head>{copy.merchant}</Table.Head>
-                                <Table.Head className={WIDE}>{copy.category}</Table.Head>
-                                <Table.Head className={WIDE}>{copy.account}</Table.Head>
-                                <Table.Head className={WIDE}>{copy.date}</Table.Head>
-                                <Table.Head className={WIDE}>{copy.deletedOn}</Table.Head>
-                                <Table.Head align="end">{copy.amount}</Table.Head>
-                                <Table.Head />
-                            </Table.Row>
-                        </Table.Header>
-                        <Table.Body>
-                            {(loading ? PLACEHOLDER_ROWS : list).map((row) => {
-                                const note = String(row.fields.note ?? "");
-                                const category = categoryNames.get(String(row.fields.categoryId));
-                                const amount = money(
-                                    Number(row.fields.amount),
-                                    String(row.fields.currency ?? ledger.currency)
-                                );
-                                return (
-                                    <Table.Row key={row.localId}>
-                                        <Table.Cell className={`${CELL} max-w-56 font-medium`}>
-                                            <span className="flex min-w-0 items-center gap-2.5">
-                                                <MerchantTile name={note} />
-                                                <span className="truncate">{note}</span>
-                                            </span>
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${WIDE} text-muted-foreground`}>
-                                            {category ? (
-                                                <Badge dot variant="outline">
-                                                    {category}
-                                                </Badge>
-                                            ) : null}
-                                        </Table.Cell>
-                                        <Table.Cell
-                                            className={`${CELL} ${WIDE} text-muted-foreground max-w-44 truncate`}
-                                        >
-                                            {ledger.accounts.get(String(row.fields.accountId))?.name}
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
-                                            {date.day(localDay(Number(row.fields.date)))}
-                                        </Table.Cell>
-                                        <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
-                                            {date.day(localDay(row.deletedAt ?? 0))}
-                                        </Table.Cell>
-                                        <Table.Cell align="end" className={`${CELL} dash-figure font-medium`}>
-                                            <span className="text-app-body">
-                                                {row.fields.income ? amount : `-${amount}`}
-                                            </span>
-                                        </Table.Cell>
-                                        <Table.Cell align="end" className={CELL}>
-                                            {loading ? null : (
-                                                <Button
-                                                    aria-label={`${copy.restore.value} ${note}`}
-                                                    onClick={() => restore(row.localId)}
-                                                    size="sm"
-                                                    variant="outline"
-                                                >
-                                                    {copy.restore}
-                                                </Button>
-                                            )}
-                                        </Table.Cell>
-                                    </Table.Row>
-                                );
-                            })}
-                        </Table.Body>
-                    </Table>
-                </Skeleton>
-            )}
+            ) : null}
+            <div>
+                {list.length === 0 && !loading ? (
+                    <Empty
+                        body={copy.emptyBody}
+                        columns={[
+                            { bar: "w-32", lead: true },
+                            { bar: "w-24" },
+                            { bar: "w-20" },
+                            { bar: "w-16" },
+                            { bar: "w-16" },
+                            { align: "end", bar: "w-20" },
+                            { bar: "w-6" },
+                        ]}
+                        head={[copy.merchant, copy.category, copy.account, copy.date, copy.deletedOn, copy.amount, ""]}
+                        kind="list"
+                        title={copy.emptyTitle}
+                    />
+                ) : (
+                    <Skeleton loading={loading}>
+                        <Table aria-label={copy.title.value} framed maxHeight="none">
+                            <Table.Header className="in-data-[sticky]:bg-card">
+                                <Table.Row>
+                                    <Table.Head>{copy.merchant}</Table.Head>
+                                    <Table.Head className={WIDE}>{copy.category}</Table.Head>
+                                    <Table.Head className={WIDE}>{copy.account}</Table.Head>
+                                    <Table.Head className={WIDE}>{copy.date}</Table.Head>
+                                    <Table.Head className={WIDE}>{copy.deletedOn}</Table.Head>
+                                    <Table.Head align="end">{copy.amount}</Table.Head>
+                                    <Table.Head />
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {(loading ? PLACEHOLDER_ROWS : list).map((row) => {
+                                    const note = String(row.fields.note ?? "");
+                                    const category = categoryNames.get(String(row.fields.categoryId));
+                                    const amount = money(
+                                        Number(row.fields.amount),
+                                        String(row.fields.currency ?? ledger.currency)
+                                    );
+                                    return (
+                                        <Table.Row key={row.localId}>
+                                            <Table.Cell className={`${CELL} max-w-56 font-medium`}>
+                                                <span className="flex min-w-0 items-center gap-2.5">
+                                                    <MerchantTile name={note} />
+                                                    <span className="truncate">{note}</span>
+                                                </span>
+                                            </Table.Cell>
+                                            <Table.Cell className={`${CELL} ${WIDE} text-muted-foreground`}>
+                                                {category ? (
+                                                    <Badge dot variant="outline">
+                                                        {category}
+                                                    </Badge>
+                                                ) : null}
+                                            </Table.Cell>
+                                            <Table.Cell
+                                                className={`${CELL} ${WIDE} text-muted-foreground max-w-44 truncate`}
+                                            >
+                                                {ledger.accounts.get(String(row.fields.accountId))?.name}
+                                            </Table.Cell>
+                                            <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
+                                                {date.day(localDay(Number(row.fields.date)))}
+                                            </Table.Cell>
+                                            <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
+                                                {date.day(localDay(row.deletedAt ?? 0))}
+                                            </Table.Cell>
+                                            <Table.Cell align="end" className={`${CELL} dash-figure font-medium`}>
+                                                <span className="text-app-body">
+                                                    {row.fields.income ? amount : `-${amount}`}
+                                                </span>
+                                            </Table.Cell>
+                                            <Table.Cell align="end" className={CELL}>
+                                                {loading ? null : (
+                                                    <Button
+                                                        aria-label={`${copy.restore.value} ${note}`}
+                                                        onClick={() => restore(row.localId)}
+                                                        size="sm"
+                                                        variant="outline"
+                                                    >
+                                                        {copy.restore}
+                                                    </Button>
+                                                )}
+                                            </Table.Cell>
+                                        </Table.Row>
+                                    );
+                                })}
+                            </Table.Body>
+                        </Table>
+                    </Skeleton>
+                )}
+            </div>
         </SettingsCard>
     );
 }

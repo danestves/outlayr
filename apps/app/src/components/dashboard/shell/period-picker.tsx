@@ -17,6 +17,10 @@ import { addDays, daysBetween } from "@/lib/ledger";
 
 const WEEK = 7;
 const ITEM = "data-checked:bg-app-fill";
+const GROUP =
+    "flex w-36 min-w-0 shrink-0 flex-col gap-0.5 border-e pe-1 max-lg:w-full max-lg:flex-row max-lg:flex-wrap max-lg:border-e-0 max-lg:border-b max-lg:pe-0 max-lg:pb-1";
+const SHEET_ITEM =
+    "text-app-label flex min-h-8 cursor-default items-center whitespace-nowrap rounded-lg px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-app-hover focus-within:ring-2 focus-within:ring-ring/40";
 
 type Preset = "today" | "week" | "current" | "previous" | "30d" | "year" | "all" | "custom";
 
@@ -135,7 +139,7 @@ function Calendar({ draft, onPick }: { draft: Draft; onPick: (day: string) => vo
     const [shown, setShown] = useState(() => draft.to.slice(0, 7));
     const months = [shiftPeriodKey(shown, -1), shown];
     return (
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1 max-lg:gap-4">
             {months.map((month, index) => (
                 <div key={month}>
                     <div className="relative flex h-8 items-center justify-center">
@@ -170,7 +174,7 @@ function Calendar({ draft, onPick }: { draft: Draft; onPick: (day: string) => vo
     );
 }
 
-export function PeriodPicker({ onDone }: { onDone: () => void }) {
+export function PeriodPicker({ onDone, variant = "menu" }: { onDone: () => void; variant?: "menu" | "sheet" }) {
     const { filters, ledger, setFilters } = useDashboard();
     const copy = useIntlayer("dashboard").filters;
     const date = useDateFormat();
@@ -219,26 +223,87 @@ export function PeriodPicker({ onDone }: { onDone: () => void }) {
             className={`dash-figure w-32 ${draft.end === end ? "border-ring ring-ring/30 ring-3" : ""}`}
             data-active={draft.end === end || undefined}
             onFocus={() => setDraft((last) => ({ ...last, end }))}
+            // A printable key must not reach the menu's typeahead and move focus away from the field.
+            onKeyDown={(event) => {
+                if (event.key.length === 1) {
+                    event.stopPropagation();
+                }
+            }}
             readOnly
             size="sm"
             value={date.full(draft[end])}
         />
     );
+    const selected = editing ? "custom" : presetOf(filters.choice, filters.period.key, filters.currentKey);
+    const choose = (value: string) => {
+        const preset = presets.find((each) => each.value === value);
+        if (preset) {
+            apply(preset.patch);
+        } else if (value === "custom") {
+            setEditing(true);
+            setDraft((last) => ({ ...last, end: "from" }));
+        }
+    };
+    const panels = (
+        <div className="flex flex-col p-2">
+            <div className="px-1 pb-2">
+                <Calendar draft={draft} onPick={pick} />
+            </div>
+            <div className="flex items-center gap-2 border-t px-1 pt-3 max-lg:flex-wrap">
+                {field("from")}
+                <span className="text-muted-foreground text-app-label">{copy.range.to}</span>
+                {field("to")}
+                <span className="dash-figure text-muted-foreground text-app-label px-1 whitespace-nowrap">
+                    {count === 1 ? copy.range.oneDay : copy.range.manyDays({ count: String(count) })}
+                </span>
+                <Button
+                    className="ms-auto"
+                    onClick={() => apply({ period: null, range: null })}
+                    size="sm"
+                    variant="ghost"
+                >
+                    {copy.clear}
+                </Button>
+                <Button onClick={() => apply({ period: null, range: customKeyOf(draft.from, draft.to) })} size="sm">
+                    {copy.range.apply}
+                </Button>
+            </div>
+        </div>
+    );
+    if (variant === "sheet") {
+        return (
+            <div className="flex max-lg:flex-col">
+                <fieldset aria-label={copy.period.value} className={GROUP}>
+                    {presets.map((preset) => {
+                        const on = selected === preset.value;
+                        return (
+                            <button
+                                aria-pressed={on}
+                                className={`${SHEET_ITEM} ${on ? "bg-app-fill" : ""}`}
+                                key={preset.value}
+                                onClick={() => choose(preset.value)}
+                                type="button"
+                            >
+                                {preset.label}
+                            </button>
+                        );
+                    })}
+                    <button
+                        aria-pressed={selected === "custom"}
+                        className={`${SHEET_ITEM} ${selected === "custom" ? "bg-app-fill" : ""}`}
+                        onClick={() => choose("custom")}
+                        type="button"
+                    >
+                        {copy.range.custom}
+                    </button>
+                </fieldset>
+                {panels}
+            </div>
+        );
+    }
     return (
-        <div className="flex">
-            <Menu.RadioGroup
-                className="w-36 shrink-0 gap-0.5 border-e pe-1"
-                onValueChange={(value: string) => {
-                    const preset = presets.find((each) => each.value === value);
-                    if (preset) {
-                        apply(preset.patch);
-                    } else if (value === "custom") {
-                        setEditing(true);
-                        setDraft((last) => ({ ...last, end: "from" }));
-                    }
-                }}
-                value={editing ? "custom" : presetOf(filters.choice, filters.period.key, filters.currentKey)}
-            >
+        <div className="flex max-lg:flex-col">
+            <Menu.RadioGroup className={GROUP} onValueChange={choose} value={selected}>
                 {presets.map((preset) => (
                     <Menu.RadioItem className={ITEM} closeOnClick key={preset.value} value={preset.value}>
                         {preset.label}
@@ -248,30 +313,7 @@ export function PeriodPicker({ onDone }: { onDone: () => void }) {
                     {copy.range.custom}
                 </Menu.RadioItem>
             </Menu.RadioGroup>
-            <div className="flex flex-col p-2">
-                <div className="px-1 pb-2">
-                    <Calendar draft={draft} onPick={pick} />
-                </div>
-                <div className="flex items-center gap-2 border-t px-1 pt-3">
-                    {field("from")}
-                    <span className="text-muted-foreground text-app-label">{copy.range.to}</span>
-                    {field("to")}
-                    <span className="dash-figure text-muted-foreground text-app-label px-1 whitespace-nowrap">
-                        {count === 1 ? copy.range.oneDay : copy.range.manyDays({ count: String(count) })}
-                    </span>
-                    <Button
-                        className="ms-auto"
-                        onClick={() => apply({ period: null, range: null })}
-                        size="sm"
-                        variant="ghost"
-                    >
-                        {copy.clear}
-                    </Button>
-                    <Button onClick={() => apply({ period: null, range: customKeyOf(draft.from, draft.to) })} size="sm">
-                        {copy.range.apply}
-                    </Button>
-                </div>
-            </div>
+            {panels}
         </div>
     );
 }

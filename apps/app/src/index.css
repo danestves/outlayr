@@ -872,3 +872,11 @@ div:has(> * > .app-palette) > * {
     transform-origin: 100% 50%;
     animation: app-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
 }
+
+/* The phone sheet fills the screen above the keyboard, and has no safe-area pad while it is up. */
+:root[data-keyboard] .app-sheet-phone {
+    height: calc(100dvh - env(safe-area-inset-top) - var(--keyboard-inset));
+    margin-bottom: var(--keyboard-inset);
+    padding-bottom: 0;
+    transition: none;
+}

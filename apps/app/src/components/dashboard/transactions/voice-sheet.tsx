@@ -13,6 +13,8 @@ import { AiConsentActions, AiConsentPrompt } from "@/components/dashboard/ai-con
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile, MerchantTile } from "@/components/ledger/tiles";
+import { SheetContent } from "@/components/ui/sheet-content";
+import { SheetRow } from "@/components/ui/sheet-row";
 import { parseAmount } from "@/lib/account-writes";
 import { allowAi, useAiConsent } from "@/lib/ai-consent";
 import { NEUTRAL_COLOR } from "@/lib/dashboard-series-ledger";
@@ -30,10 +32,9 @@ import { useWeekday } from "./use-day-title";
 
 function Line({ children, label }: { children: ReactNode; label: ReactNode }) {
     return (
-        <div className="border-border text-app-body flex min-h-11 w-full items-center gap-3 border-b py-2">
-            <span className="text-muted-foreground w-24 shrink-0 text-left">{label}</span>
-            <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">{children}</span>
-        </div>
+        <SheetRow label={label} valueClassName="flex items-center justify-end gap-2 text-right">
+            {children}
+        </SheetRow>
     );
 }
 
@@ -326,20 +327,27 @@ export function VoiceSheet({ onClose, open }: { onClose: () => void; open: boole
     const voice = useIntlayer("dashboard-voice");
     return (
         <Sheet onOpenChange={(next) => (next ? undefined : onClose())} open={open} side={wide ? "right" : "bottom"}>
-            <Sheet.Content className="app-shell ph-no-capture" showGrabber={false} size={wide ? "auto" : "full"}>
-                {wide ? (
-                    <>
-                        <Sheet.Close aria-label={voice.close.value} className="absolute end-4 top-4 z-10" />
-                        <Sheet.Header className="pe-14" title={voice.title} />
-                    </>
-                ) : (
-                    <Sheet.Header>
-                        <Sheet.Close aria-label={voice.close.value} />
-                        <Sheet.Title>{voice.title}</Sheet.Title>
-                    </Sheet.Header>
-                )}
+            <SheetContent
+                bar={{
+                    start: (
+                        <Sheet.Close
+                            render={
+                                <button
+                                    aria-label={voice.close.value}
+                                    className="text-app-body text-muted-foreground"
+                                    type="button"
+                                />
+                            }
+                        >
+                            {voice.close}
+                        </Sheet.Close>
+                    ),
+                    title: voice.title,
+                }}
+                size={wide ? "auto" : "full"}
+            >
                 {open ? <VoiceBody onClose={onClose} /> : null}
-            </Sheet.Content>
+            </SheetContent>
         </Sheet>
     );
 }

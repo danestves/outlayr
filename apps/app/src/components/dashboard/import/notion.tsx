@@ -19,6 +19,8 @@ import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { FormError } from "@/components/ui/form-error";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { authClient } from "@/lib/auth-client";
 import { convexClient } from "@/lib/convex";
 import { csvFromArchive, csvFromNotionTables, isZip } from "@/lib/import-archive";
@@ -32,6 +34,11 @@ const SOURCES_FRESH_MS = 60_000;
 export const NOTION_RETURN = "/import?kind=notion";
 
 type NotionTrouble = "rateLimited" | "revoked" | "unavailable";
+
+interface NotionFailure {
+    action: "disconnect" | "import" | "upload";
+    message: string;
+}
 
 const decodeRefusal = Schema.decodeUnknownOption(Schema.Struct({ code: Schema.String }));
 
@@ -101,14 +108,6 @@ export function useExportUpload(onError: (message: string) => void) {
     };
 }
 
-function Failure({ children }: { children: ReactNode }) {
-    return (
-        <p className="text-destructive text-app-label pt-3 leading-5" role="alert">
-            {children}
-        </p>
-    );
-}
-
 function ConnectBody({ onClose }: { onClose: () => void }) {
     const { cancel, notion } = useIntlayer("dashboard-import");
     const [way, setWay] = useState<"connect" | "upload">("connect");
@@ -140,7 +139,7 @@ function ConnectBody({ onClose }: { onClose: () => void }) {
                         </RadioGroup.CardBody>
                     </RadioGroup.Card>
                 </RadioGroup>
-                {failed ? <Failure>{failed}</Failure> : null}
+                {failed ? <FormError className="pt-3">{failed}</FormError> : null}
             </Dialog.Body>
             <Dialog.Footer className="flex gap-3 *:flex-1">
                 <Button onClick={onClose} variant="secondary">
@@ -199,13 +198,15 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
     const start = useStartFile();
     const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
     const [busy, setBusy] = useState(false);
-    const [failed, setFailed] = useState<string | null>(null);
-    const upload = useExportUpload(setFailed);
-    const { data, error, isPending, refetch } = state.sources;
+    const [failed, setFailed] = useState<NotionFailure | null>(null);
+    const upload = useExportUpload((message) => setFailed({ action: "upload", message }));
+    const { data, error, isFetching, isPending, refetch } = state.sources;
+    const cached = data !== undefined;
     const sources = data?.sources ?? [];
     const ledgers = sources.filter((source) => source.ledger);
     const chosen = picked ?? new Set(ledgers.map((source) => source.id));
-    const trouble = error ? troubleOf(error) : null;
+    const load = useKeptFailure(error, isPending);
+    const trouble = load.error ? troubleOf(load.error) : null;
     const flip = (id: string) =>
         setPicked(() => {
             const next = new Set(chosen);
@@ -224,30 +225,39 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
             const tables = await convexClient().action(api.notion.tables, { ids: [...chosen] });
             const csv = csvFromNotionTables(tables);
             if (csv === null) {
-                setFailed(notion.error.noLedger.value);
+                setFailed({ action: "import", message: notion.error.noLedger.value });
                 return;
             }
             start(csv, tables.map((table) => table.title).join(", "));
         } catch (caught) {
-            setFailed(notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value);
+            setFailed({
+                action: "import",
+                message: notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value,
+            });
         } finally {
             setBusy(false);
         }
     };
 
     const disconnect = async () => {
+        setFailed(null);
         try {
             await convexClient().action(api.notion.disconnect, {});
             await client.invalidateQueries();
             onClose();
         } catch (caught) {
-            setFailed(notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value);
+            setFailed({
+                action: "disconnect",
+                message: notion.error[caught instanceof Error ? troubleOf(caught) : "unavailable"].value,
+            });
         }
     };
 
     let importLabel: ReactNode = chosen.size === 1 ? notion.importOne : notion.importDatabases({ count: chosen.size });
     if (busy) {
         importLabel = notion.reading;
+    } else if (failed?.action === "import") {
+        importLabel = tryAgain;
     }
     return (
         <>
@@ -264,18 +274,38 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
                     ) : null}
                 </div>
                 {isPending ? <p className="text-muted-foreground text-app-label py-4">{notion.loading}</p> : null}
-                {trouble ? (
-                    <div className="flex items-center gap-3 py-3">
-                        <Failure>{notion.error[trouble]}</Failure>
-                        <Button
-                            className="ms-auto"
-                            onClick={() => (trouble === "revoked" ? connect() : refetch())}
-                            size="sm"
-                            variant="outline"
-                        >
-                            {trouble === "revoked" ? notion.connectNotion : tryAgain}
-                        </Button>
+                {trouble && !cached ? (
+                    <div className="app-rise-in py-3">
+                        <LoadError
+                            action={
+                                trouble === "revoked" ? (
+                                    <Button onClick={() => connect()} size="sm" variant="outline">
+                                        {notion.connectNotion}
+                                    </Button>
+                                ) : undefined
+                            }
+                            error={load.error ?? error ?? new Error(notion.error[trouble].value)}
+                            kind="dock"
+                            onRetry={() => refetch()}
+                            retrying={load.retrying}
+                            title={notion.error[trouble]}
+                        />
                     </div>
+                ) : null}
+                {trouble && cached ? (
+                    <StaleLine
+                        action={
+                            trouble === "revoked" ? (
+                                <Button onClick={() => connect()} size="sm" variant="outline">
+                                    {notion.connectNotion}
+                                </Button>
+                            ) : undefined
+                        }
+                        at={state.sources.dataUpdatedAt}
+                        error={load.error ?? error ?? new Error(notion.error[trouble].value)}
+                        onRetry={() => refetch()}
+                        retrying={isFetching}
+                    />
                 ) : null}
                 {data && sources.length === 0 ? (
                     <p className="text-muted-foreground text-app-label py-4">{notion.noDatabases}</p>
@@ -317,7 +347,7 @@ function DatabasesBody({ notion: state, onClose }: { notion: ReturnType<typeof u
                 <MoreRow icon={Unlink01Icon} onClick={() => disconnect()} tone="text-destructive">
                     {notion.disconnect}
                 </MoreRow>
-                {failed ? <Failure>{failed}</Failure> : null}
+                {failed ? <FormError className="pt-3">{failed.message}</FormError> : null}
             </Dialog.Body>
             <Dialog.Footer className="flex gap-3 *:flex-1">
                 <Button onClick={onClose} variant="secondary">

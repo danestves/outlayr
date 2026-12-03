@@ -1,7 +1,6 @@
 import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import { Alert } from "panelui-web/alert";
 import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -59,7 +58,6 @@ export function Sync() {
     const { transactions } = useLedgerBooks();
     const { lastSyncedAt, peak, status, waiting } = useSyncExternalStore(subscribeSync, readSync, serverSync);
     const now = useSyncExternalStore(subscribeMinute, currentMinute, serverMinute);
-    const syncedAt = status === "upToDate" ? Math.max(now, lastSyncedAt ?? 0) : lastSyncedAt;
 
     const sendNow = () => {
         committer.resume();
@@ -69,10 +67,10 @@ export function Sync() {
     };
 
     const syncedStat = () => {
-        if (syncedAt === null) {
+        if (lastSyncedAt === null) {
             return { note: copy.thisSession, value: copy.notYet };
         }
-        const at = new Date(syncedAt);
+        const at = new Date(lastSyncedAt);
         const time = clockTime(`${pad(at.getHours())}:${pad(at.getMinutes())}`);
         const sameDay = at.toDateString() === new Date(now).toDateString();
         const date = at.toLocaleDateString(locale, { day: "numeric", month: "short" });
@@ -123,19 +121,6 @@ export function Sync() {
                 </Kpi.Group>
                 <div className="grid items-start gap-4 @4xl:grid-cols-2">
                     <div className="flex min-w-0 flex-col gap-4">
-                        {status === "failed" ? (
-                            <Alert tone="destructive">
-                                <Alert.Icon />
-                                <Alert.Title>{copy.unreachable}</Alert.Title>
-                                <Alert.Description>{copy.completeHere}</Alert.Description>
-                                <Alert.Actions>
-                                    <Button onClick={sendNow} size="sm" variant="outline">
-                                        <HugeiconsIcon icon={ReloadIcon} size={16} />
-                                        {copy.retry}
-                                    </Button>
-                                </Alert.Actions>
-                            </Alert>
-                        ) : null}
                         <SettingsCard
                             action={
                                 showProgress ? (

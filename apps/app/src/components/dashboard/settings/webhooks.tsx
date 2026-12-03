@@ -5,7 +5,6 @@ import { MAX_ENDPOINTS, MAX_FAILURES } from "@outlayr/backend/confect/webhooks.s
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Alert } from "panelui-web/alert";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -21,6 +20,7 @@ import { Skeleton } from "skullet/react";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { limitsQuery, webhooksQuery } from "@/lib/account-state";
 import { convexClient, convexUrls } from "@/lib/convex";
 import { endpointAddress, endpointState, inboundEndpoint, newInboundToken, newSigningSecret } from "@/lib/webhooks";
@@ -58,17 +58,28 @@ export function Webhooks() {
         void limits.refetch();
         void status.refetch();
     };
-    if (limits.isError || status.isError) {
+    const limitsFailure = useKeptFailure(limits.error, limits.isPending);
+    const statusFailure = useKeptFailure(status.error, status.isPending);
+    let failure: ReturnType<typeof useKeptFailure> | null = null;
+    if (limits.data === undefined && limitsFailure.error) {
+        failure = limitsFailure;
+    } else if (status.data === undefined && statusFailure.error) {
+        failure = statusFailure;
+    }
+    if (failure?.error) {
         return (
             <>
                 <SectionHead backTo="/settings/connections" title={title} />
                 <div className="@container flex flex-col gap-4 pb-8">
-                    <Alert tone="destructive" variant="plain">
-                        <Alert.Title>{copy.loadFailed}</Alert.Title>
-                        <Button onClick={retry} size="sm" variant="outline">
-                            {copy.retry}
-                        </Button>
-                    </Alert>
+                    <SettingsCard title={copy.receive}>
+                        <LoadError
+                            error={failure.error}
+                            kind="dock"
+                            onRetry={retry}
+                            retrying={failure.retrying}
+                            title={copy.loadFailed}
+                        />
+                    </SettingsCard>
                 </div>
             </>
         );
@@ -79,10 +90,22 @@ export function Webhooks() {
     const canManage = limits.data?.pro === true;
     const view = status.data;
     const configured = view.inbound !== null || view.endpoints.length > 0;
+    // Reassurance needs cached proof: a first-load failure or an empty list proves nothing.
+    const works = view.endpoints.some((endpoint) => endpointState(endpoint) === "active") ? copy.works : undefined;
+    const stale =
+        limits.isError || status.isError
+            ? {
+                  at: status.dataUpdatedAt,
+                  error: limits.error ?? status.error ?? new Error("The webhooks did not refresh"),
+                  retrying: limits.isFetching || status.isFetching,
+                  retry,
+                  works,
+              }
+            : undefined;
     if (!(canManage || configured)) {
-        return <FreePlan title={title} />;
+        return <FreePlan stale={stale} title={title} />;
     }
-    return <WebhookSections canManage={canManage} status={view} title={title} />;
+    return <WebhookSections canManage={canManage} stale={stale} status={view} title={title} />;
 }
 
 function Pending({ title }: { title: ReactNode }) {
@@ -106,10 +129,19 @@ function Pending({ title }: { title: ReactNode }) {
     );
 }
 
-function FreePlan({ title }: { title: ReactNode }) {
+function FreePlan({
+    stale,
+    title,
+}: {
+    stale?: { at: number; error: Error; retry: () => void; retrying: boolean };
+    title: ReactNode;
+}) {
     return (
         <>
             <SectionHead backTo="/settings/connections" title={title} />
+            {stale ? (
+                <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+            ) : null}
             <div className="@container flex flex-col gap-4 pb-8">
                 <FreePlanCard />
             </div>
@@ -133,10 +165,12 @@ function FreePlanCard() {
 
 function WebhookSections({
     canManage,
+    stale,
     status,
     title,
 }: {
     canManage: boolean;
+    stale?: { at: number; error: Error; retry: () => void; retrying: boolean; works?: ReactNode };
     status: WebhookStatusView;
     title: ReactNode;
 }) {
@@ -273,6 +307,15 @@ function WebhookSections({
                 backTo="/settings/connections"
                 title={title}
             />
+            {stale ? (
+                <StaleLine
+                    at={stale.at}
+                    error={stale.error}
+                    onRetry={stale.retry}
+                    retrying={stale.retrying}
+                    works={stale.works}
+                />
+            ) : null}
             <div className="@container flex flex-col gap-4 pb-8">
                 {canManage ? null : <FreePlanCard />}
                 {status.inbound !== null || canManage ? (

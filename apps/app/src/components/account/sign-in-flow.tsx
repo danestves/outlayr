@@ -6,13 +6,13 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { FormError } from "@/components/ui/form-error";
 import { AuthFailure, authRequest, failureKey } from "@/lib/account";
 import type { FailureKey } from "@/lib/account";
 import { authClient } from "@/lib/auth-client";
 import { rememberSignIn } from "@/lib/launch-analytics";
 import type { SignInMethod } from "@/lib/launch-analytics";
 
-import { ErrorBand } from "../error-band";
 import { SiteLink } from "../site-link";
 import { TextField } from "../ui/text-field";
 import { AuthHead, AuthSplit, CODE_LENGTH, CodeField, Divider, PasswordField } from "./auth";
@@ -172,7 +172,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     const failure = error === null ? null : copy.failures[error].value;
     const band =
         error !== null && !FIELD_FAILURES.has(error) ? (
-            <ErrorBand className="rounded-app-md mb-4 border px-3 py-2.5">{failure}</ErrorBand>
+            <FormError className="rounded-app-md mb-4 border px-3 py-2.5">{failure}</FormError>
         ) : null;
     const fieldFailure = (key: FailureKey) => (error === key ? failure : undefined);
     const label = (action: Action, idle: ReactNode, working: ReactNode) => (pending === action ? working : idle);

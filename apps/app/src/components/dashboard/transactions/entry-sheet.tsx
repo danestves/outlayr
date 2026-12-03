@@ -1,5 +1,4 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
@@ -23,6 +22,8 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile, FeeTile, MerchantTile } from "@/components/ledger/tiles";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SheetContent } from "@/components/ui/sheet-content";
+import { SheetRow } from "@/components/ui/sheet-row";
 import { editableDoc } from "@/lib/bulk-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -45,22 +46,10 @@ const ISO_CURRENCY = /^[A-Z]{3}$/u;
 const HUSHED_TARGETS = "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], .dash-po";
 
 function Line({ children, label, onPress }: { children: ReactNode; label: ReactNode; onPress?: () => void }) {
-    const body = (
-        <>
-            <span className="text-muted-foreground w-24 shrink-0 text-left">{label}</span>
-            <span className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">{children}</span>
-            {onPress ? (
-                <HugeiconsIcon icon={ArrowRight01Icon} className="text-muted-foreground shrink-0" size={18} />
-            ) : null}
-        </>
-    );
-    const line = "border-border text-app-body flex min-h-11 w-full items-center gap-3 border-b py-2";
-    return onPress ? (
-        <button className={line} onClick={onPress} type="button">
-            {body}
-        </button>
-    ) : (
-        <div className={line}>{body}</div>
+    return (
+        <SheetRow label={label} onPress={onPress} valueClassName="flex items-center justify-end gap-2 text-right">
+            {children}
+        </SheetRow>
     );
 }
 
@@ -120,7 +109,6 @@ function Chrome({
     more,
     onStep,
     step,
-    title,
 }: {
     body: ReactNode;
     categoryHint: boolean;
@@ -129,7 +117,6 @@ function Chrome({
     more: ReactNode;
     onStep: (by: 1 | -1) => void;
     step?: "next" | "prev";
-    title: ReactNode;
 }) {
     const wide = useWide();
     const { detail } = useIntlayer("dashboard-transactions");
@@ -175,20 +162,11 @@ function Chrome({
     return (
         <>
             {wide ? (
-                <>
-                    <Sheet.Close aria-label={detail.hints.close.value} className="absolute end-4 top-4 z-10" />
-                    <Sheet.Header className="pe-14" title={title} />
-                </>
-            ) : (
-                <Sheet.Header>
-                    <Sheet.Close aria-label={detail.hints.close.value} />
-                    <Sheet.Title>{title}</Sheet.Title>
-                </Sheet.Header>
-            )}
-            <div className={`absolute top-4 z-10 flex items-center gap-1 ${wide ? "end-14" : "end-4"}`}>
-                {wide ? <StepButtons onStep={onStep} /> : null}
-                {more}
-            </div>
+                <div className="absolute end-14 top-4 z-10 flex items-center gap-1">
+                    <StepButtons onStep={onStep} />
+                    {more}
+                </div>
+            ) : null}
             <Sheet.Body className="pt-2">{body}</Sheet.Body>
             {foot ? <Sheet.Footer>{foot}</Sheet.Footer> : null}
             {wide ? (
@@ -279,6 +257,8 @@ export function EntrySheet({
     const wide = useWide();
     const { ledger } = useDashboard();
     const { open } = useAccountFlows();
+    const { detail, form } = useIntlayer("dashboard-transactions");
+    const { transactions } = useIntlayer("dashboard-home");
     const surface = useRef<HTMLDivElement | null>(null);
     // The sheet slides out after row clears, and it should carry the entry with it.
     const [shown, setShown] = useState(row);
@@ -355,14 +335,29 @@ export function EntrySheet({
                 open={row !== null}
                 side={wide ? "right" : "bottom"}
             >
-                <Sheet.Content
-                    className="app-shell ph-no-capture"
+                <SheetContent
+                    bar={{
+                        end: more,
+                        start: (
+                            <Sheet.Close
+                                render={
+                                    <button
+                                        aria-label={detail.hints.close.value}
+                                        className="text-app-body text-muted-foreground"
+                                        type="button"
+                                    />
+                                }
+                            >
+                                {detail.hints.close}
+                            </Sheet.Close>
+                        ),
+                        title: shown && "fromId" in shown ? transactions.transfer : form.title,
+                    }}
                     ref={surface}
-                    showGrabber={false}
                     size={wide ? "auto" : "full"}
                 >
                     {body}
-                </Sheet.Content>
+                </SheetContent>
             </Sheet>
         );
     }
@@ -754,8 +749,7 @@ function EntryBody({
 }) {
     const { ledger } = useDashboard();
     const { open } = useAccountFlows();
-    const { transactions: copy } = useIntlayer("dashboard-home");
-    const { detail, form } = useIntlayer("dashboard-transactions");
+    const { detail } = useIntlayer("dashboard-transactions");
     const wide = useWide();
     const weekday = useWeekday();
     const { clockTime, money } = useDisplayFormat();
@@ -781,7 +775,6 @@ function EntryBody({
                 more={<MoreMenu id={row.id} onDelete={remove} />}
                 onStep={onStep}
                 step={step}
-                title={copy.transfer}
             />
         );
     }
@@ -835,7 +828,6 @@ function EntryBody({
                 more={more}
                 onStep={onStep}
                 step={step}
-                title={form.title}
             />
         );
     }
@@ -858,7 +850,6 @@ function EntryBody({
             more={more}
             onStep={onStep}
             step={step}
-            title={form.title}
         />
     );
 }

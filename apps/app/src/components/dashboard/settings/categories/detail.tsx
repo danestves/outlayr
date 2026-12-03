@@ -15,6 +15,7 @@ import { useIntlayer } from "react-intlayer";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { StatusBars } from "@/components/dashboard/shell/status";
 import { LookTile } from "@/components/ledger/tiles";
 import { liveCategories } from "@/lib/category-writes";
 import { categoryBudget } from "@/lib/dashboard-series";
@@ -95,7 +96,10 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
     if (!category || !figures) {
         return (
             <>
-                <div className="flex min-h-16 items-center">{back}</div>
+                <div>
+                    <div className="flex min-h-16 items-center">{back}</div>
+                    <StatusBars />
+                </div>
                 <p className="text-muted-foreground text-app-body py-8 text-center">{copy.notFound}</p>
             </>
         );
@@ -125,36 +129,39 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
 
     return (
         <>
-            <div className="flex min-h-16 flex-wrap items-center gap-2 py-2">
-                {back}
-                <LookTile look={category} size="lg" />
-                <h1 className="text-app-heading mr-auto min-w-0 truncate font-semibold">{category.name}</h1>
-                <div className="flex items-center gap-1">
-                    <Button
-                        aria-label={copy.previousMonth.value}
-                        onClick={() => setKey(shiftPeriodKey(key, -1))}
-                        size="icon-sm"
-                        variant="ghost"
-                    >
-                        <HugeiconsIcon icon={ArrowLeft01Icon} size={18} />
-                    </Button>
-                    <span className="dash-figure text-app-label font-medium whitespace-nowrap">
-                        {periodTitle(period)}
-                    </span>
-                    <Button
-                        aria-label={copy.nextMonth.value}
-                        disabled={key >= filters.currentKey}
-                        onClick={() => setKey(shiftPeriodKey(key, 1))}
-                        size="icon-sm"
-                        variant="ghost"
-                    >
-                        <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
+            <div>
+                <div className="flex min-h-16 flex-wrap items-center gap-2 py-2">
+                    {back}
+                    <LookTile look={category} size="lg" />
+                    <h1 className="text-app-heading mr-auto min-w-0 truncate font-semibold">{category.name}</h1>
+                    <div className="flex items-center gap-1">
+                        <Button
+                            aria-label={copy.previousMonth.value}
+                            onClick={() => setKey(shiftPeriodKey(key, -1))}
+                            size="icon-sm"
+                            variant="ghost"
+                        >
+                            <HugeiconsIcon icon={ArrowLeft01Icon} size={18} />
+                        </Button>
+                        <span className="dash-figure text-app-label font-medium whitespace-nowrap">
+                            {periodTitle(period)}
+                        </span>
+                        <Button
+                            aria-label={copy.nextMonth.value}
+                            disabled={key >= filters.currentKey}
+                            onClick={() => setKey(shiftPeriodKey(key, 1))}
+                            size="icon-sm"
+                            variant="ghost"
+                        >
+                            <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
+                        </Button>
+                    </div>
+                    <Button onClick={() => edit({ doc: category })} size="sm" variant="outline">
+                        <HugeiconsIcon icon={PencilEdit02Icon} size={16} />
+                        {copy.edit}
                     </Button>
                 </div>
-                <Button onClick={() => edit({ doc: category })} size="sm" variant="outline">
-                    <HugeiconsIcon icon={PencilEdit02Icon} size={16} />
-                    {copy.edit}
-                </Button>
+                <StatusBars />
             </div>
             <div className="flex flex-col gap-4">
                 <Kpi.Group className={`rounded-app-2xl ${TWO_BY_TWO}`} surface>

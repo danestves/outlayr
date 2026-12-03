@@ -13,7 +13,6 @@ import {
 import { earnedThisYear, monthsEarned, rewardsToAnnounce } from "@outlayr/money/referrals";
 import { useWhen } from "@outlayr/shared/lifecycle";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Alert } from "panelui-web/alert";
 import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -30,6 +29,7 @@ import { Skeleton } from "skullet/react";
 
 import { Empty } from "@/components/dashboard/home/empty";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { referralsQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { redeemInvite } from "@/lib/referrals";
@@ -439,17 +439,23 @@ export function Invite() {
     const share = useShareInvite(code);
     const friends = overview?.friends ?? [];
     const loading = overview === null;
+    const failure = query.error ?? new Error("The invite did not load");
+    const firstLoad = useKeptFailure(query.error, query.isPending);
 
-    if (query.isError) {
+    if (query.data === undefined && firstLoad.error) {
         return (
             <>
                 <SectionHead title={sections.invite} />
-                <Alert tone="destructive" variant="plain">
-                    <Alert.Title>{copy.loadFailed}</Alert.Title>
-                    <Button onClick={() => query.refetch()} size="sm" variant="outline">
-                        {copy.retry}
-                    </Button>
-                </Alert>
+                <SettingsCard title={copy.friends}>
+                    <LoadError
+                        error={firstLoad.error}
+                        kind="dock"
+                        onRetry={() => query.refetch()}
+                        retrying={firstLoad.retrying}
+                        title={copy.loadFailed}
+                        works={copy.works}
+                    />
+                </SettingsCard>
             </>
         );
     }
@@ -468,6 +474,15 @@ export function Invite() {
                 }
                 title={sections.invite}
             />
+            {query.isError ? (
+                <StaleLine
+                    at={query.dataUpdatedAt}
+                    error={failure}
+                    onRetry={() => query.refetch()}
+                    retrying={query.isFetching}
+                    works={copy.works}
+                />
+            ) : null}
             <div className="flex flex-col gap-4">
                 <Skeleton loading={loading}>
                     <Kpi.Group

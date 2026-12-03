@@ -434,6 +434,18 @@ const dashboardWebhooks = {
             ja: "Webhookを読み込めませんでした。もう一度お試しください。",
             ko: "웹훅을 불러오지 못했어요. 다시 시도해 주세요.",
         }),
+        works: t({
+            en: "Your endpoints keep receiving events.",
+            de: "Deine Endpunkte empfangen weiterhin Ereignisse.",
+            es: "Tus endpoints siguen recibiendo eventos.",
+            fr: "Vos endpoints continuent de recevoir des événements.",
+            pt: "Seus endpoints continuam recebendo eventos.",
+            "pt-PT": "Os seus endpoints continuam a receber eventos.",
+            it: "I tuoi endpoint continuano a ricevere eventi.",
+            nl: "Je endpoints blijven gebeurtenissen ontvangen.",
+            ja: "エンドポイントは引き続きイベントを受信します。",
+            ko: "엔드포인트는 계속 이벤트를 받아요.",
+        }),
         retry: t({
             en: "Retry",
             de: "Erneut versuchen",
