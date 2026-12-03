@@ -201,6 +201,7 @@ function readCategories(categoryRows: SqliteRows): MmCategory[] {
                 limit: limitMinor == null || limitMinor === 0 ? null : major(limitMinor),
                 mmColor: argbToHex(row.color),
                 mmIcon: iconName(row.icon),
+                parentUid: null,
                 position: numberOrNull(row.position) ?? 0,
                 removed: removed(row.isRemoved),
                 title: text(row.title),
@@ -336,6 +337,7 @@ export function readMoneyManagerSnapshot(all: SqlAll, version = 1): MmSnapshot {
         reminderCount: readReminderCount(all),
         removedEntryCount,
         transfers: readTransfers(transferRows, links, defaultCurrency),
+        unreadRowCount: 0,
         version,
     };
 }

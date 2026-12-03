@@ -1,6 +1,7 @@
 import { accountBalance } from "@outlayr/money/account-balance";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
 import type {
     MmBalanceCheck,
     MmImportPlan,
@@ -178,6 +179,7 @@ const renameMatchedCategories = Effect.fn("MoneyManagerImport.renameMatchedCateg
 
 export const applyMoneyManagerImport = Effect.fn("MoneyManagerImport.apply")(function* applyMoneyManagerImport(
     db: Database,
+    app: ImportApp,
     plan: MmImportPlan,
     onProgress?: (done: number, total: number) => void
 ) {
@@ -359,6 +361,7 @@ export const applyMoneyManagerImport = Effect.fn("MoneyManagerImport.apply")(fun
                 accountIds,
                 accountKeys,
                 adjustedAccountIds,
+                app,
                 budgetIds,
                 categoryIds,
                 expectedBalances,

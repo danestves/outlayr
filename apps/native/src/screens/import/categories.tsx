@@ -13,6 +13,7 @@ import {
     presetLabel,
     SUGGESTED_CATEGORY_PRESETS,
 } from "@/data/categories-core";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import { useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
@@ -35,6 +36,7 @@ export function MoneyManagerCategories() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     const edited = draft.analysis.categories.find((category) => category.uid === editing) ?? null;
+    const appName = IMPORT_APP_NAMES[draft.source.app];
 
     const setMode = (index: number) => {
         const mode = MODES[index] ?? "match";
@@ -77,7 +79,7 @@ export function MoneyManagerCategories() {
     };
 
     return (
-        <SettingsScreen footer={t("mmImport.categories.footer")}>
+        <SettingsScreen footer={t("mmImport.categories.footer", { app: appName })}>
             <View className="pt-4">
                 <SegmentedRow
                     icon="SwatchBook"

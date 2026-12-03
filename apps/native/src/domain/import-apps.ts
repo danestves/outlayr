@@ -1,0 +1,13 @@
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+
+// Brand names, so every language reads them the way the apps spell them.
+export const IMPORT_APP_NAMES = {
+    moneyManager: "Money Manager",
+    rial: "Rial",
+} as const satisfies Record<ImportApp, string>;
+
+/** Whether the export carries a balance per account; Rial exports movements only. */
+export const IMPORT_APP_EXPORTS_BALANCES = {
+    moneyManager: true,
+    rial: false,
+} as const satisfies Record<ImportApp, boolean>;

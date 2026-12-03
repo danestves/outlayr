@@ -1,6 +1,7 @@
 import { CategoryIconTile } from "@/components/category-icon-tile";
 import { SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { useTranslation } from "@/i18n/context";
 import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 
@@ -14,10 +15,14 @@ export function MoneyManagerBudgets() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     const limited = draft.analysis.categories.filter((category) => category.limit !== null);
+    const appName = IMPORT_APP_NAMES[draft.source.app];
 
     return (
         <SettingsScreen>
-            <SettingsSection footer={t("mmImport.budgets.footer")} title={t("mmImport.budgets.section")}>
+            <SettingsSection
+                footer={t("mmImport.budgets.footer")}
+                title={t("mmImport.budgets.section", { app: appName })}
+            >
                 {limited.map((category) => {
                     const target = draft.choices.categories[category.uid];
                     const skipped = target === undefined || target.kind === "skip";

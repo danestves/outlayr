@@ -2,7 +2,6 @@ import { countBucket } from "@outlayr/money/count-bucket";
 import { analyzeSnapshot } from "@outlayr/money/money-manager/analysis";
 import { defaultChoices } from "@outlayr/money/money-manager/defaults";
 import { buildImportPlan } from "@outlayr/money/money-manager/plan";
-import type { MmArchiveError } from "@outlayr/money/money-manager/types";
 import * as Effect from "effect/Effect";
 
 import {
@@ -13,7 +12,7 @@ import {
 } from "@/data/money-manager-import-core";
 import type { Database } from "@/db/client";
 import { pickBackupFile, readBackupFile } from "@/lib/money-manager-file";
-import type { BackupSource } from "@/lib/money-manager-file";
+import type { BackupSource, MoneyManagerReadError } from "@/lib/money-manager-file";
 import { moneyManagerSession } from "@/lib/money-manager-session";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
 import { posthog } from "@/lib/posthog";
@@ -22,7 +21,7 @@ import { createCommand } from "./atom-command";
 
 export type BackupLoad =
     | { kind: "cancelled" }
-    | { kind: "failed"; error: MmArchiveError; fileName: string }
+    | { kind: "failed"; error: MoneyManagerReadError; fileName: string }
     | { kind: "ready" };
 
 /** Without a `source` it asks for a file first; "Open in" and the share sheet hand one over. */
@@ -31,7 +30,7 @@ export const loadMoneyManagerBackupCommand = createCommand({
         db: Database;
         source: BackupSource | null;
     }) {
-        const source = input.source ?? (yield* pickBackupFile());
+        const source = input.source ?? (yield* pickBackupFile(moneyManagerSession.getSnapshot().app));
         if (source === null) {
             return { kind: "cancelled" } satisfies BackupLoad;
         }
@@ -60,7 +59,7 @@ export const applyMoneyManagerImportCommand = createCommand({
         const { analysis, choices, ledger, snapshot } = input.draft;
         const plan = buildImportPlan(snapshot, analysis, choices, ledger);
         moneyManagerSession.setProgress({ done: 0, total: plan.entries.length + plan.transfers.length });
-        const record = yield* applyMoneyManagerImport(input.db, plan, (done, total) =>
+        const record = yield* applyMoneyManagerImport(input.db, input.draft.source.app, plan, (done, total) =>
             moneyManagerSession.setProgress({ done, total })
         );
         // The rows are committed by now; a failed check only hides the balances, a retry would import twice.
@@ -68,7 +67,7 @@ export const applyMoneyManagerImportCommand = createCommand({
         moneyManagerSession.finish({ checks, record });
         posthog?.capture("import_finished", {
             rows: countBucket(plan.entries.length + plan.transfers.length),
-            source: "money_manager",
+            source: input.draft.source.app === "rial" ? "rial" : "money_manager",
         });
         return record;
     }),

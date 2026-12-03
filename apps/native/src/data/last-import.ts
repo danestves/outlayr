@@ -1,8 +1,12 @@
+import type { ImportApp } from "@outlayr/money/money-manager/import-app";
+
 import { useMeta } from "@/data/app-meta";
 import type { Database } from "@/db/client";
 import type { FileImportRecord, MoneyManagerImportRecord } from "@/domain/meta-values";
 
 export interface LastImport {
+    /** Set on the money-manager kind; missing on records written before other apps could be imported. */
+    app?: ImportApp;
     entries: number;
     importedAt: number;
     kind: "csv" | "moneyManager" | "pdf";
@@ -18,6 +22,7 @@ export function newestImport({ csv, moneyManager, pdf }: ImportRecords): LastImp
     const candidates: LastImport[] = [];
     if (moneyManager != null) {
         candidates.push({
+            app: moneyManager.app ?? "moneyManager",
             entries: moneyManager.transactionIds.length + moneyManager.transferIds.length,
             importedAt: moneyManager.importedAt,
             kind: "moneyManager",

@@ -56,7 +56,7 @@ describe("applyMoneyManagerImport", () => {
         const db = transactionalDatabase();
         const progress: [number, number][] = [];
         const record = await Effect.runPromise(
-            applyMoneyManagerImport(db, planFromFixture(), (done, total) => {
+            applyMoneyManagerImport(db, "moneyManager", planFromFixture(), (done, total) => {
                 progress.push([done, total]);
             })
         );
@@ -159,7 +159,7 @@ describe("applyMoneyManagerImport", () => {
                 .where(eq(categories.id, "seed-groceries"));
 
         const ledger = await Effect.runPromise(readLedgerState(db));
-        const record = await Effect.runPromise(applyMoneyManagerImport(db, planFromFixture(ledger)));
+        const record = await Effect.runPromise(applyMoneyManagerImport(db, "moneyManager", planFromFixture(ledger)));
         expect(record.categoryIds).not.toContain("seed-groceries");
         await expect(seeded()).resolves.toStrictEqual([{ customName: true, name: "Mercado" }]);
 
@@ -169,7 +169,7 @@ describe("applyMoneyManagerImport", () => {
 
     it("keeps an imported category on undo once the user has budgeted it", async () => {
         const db = transactionalDatabase();
-        const record = await Effect.runPromise(applyMoneyManagerImport(db, planFromFixture()));
+        const record = await Effect.runPromise(applyMoneyManagerImport(db, "moneyManager", planFromFixture()));
         const imported = await db.select({ categoryId: budgets.categoryId }).from(budgets);
         const budgeted = new Set(imported.map((row) => row.categoryId));
         const free = record.categoryIds.find((id) => !budgeted.has(id));
@@ -202,7 +202,7 @@ describe("applyMoneyManagerImport", () => {
             name: " ",
             parent: null,
         });
-        await expect(Effect.runPromise(applyMoneyManagerImport(db, plan))).rejects.toBeInstanceOf(
+        await expect(Effect.runPromise(applyMoneyManagerImport(db, "moneyManager", plan))).rejects.toBeInstanceOf(
             MoneyManagerImportError
         );
         await expect(db.select({ id: accounts.id }).from(accounts)).resolves.toHaveLength(0);

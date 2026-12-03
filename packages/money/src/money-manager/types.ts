@@ -1,5 +1,6 @@
 import type { AccountKind } from "../account-kind";
 import type { CanonicalCategoryName } from "../contract";
+import type { ImportApp } from "./import-app";
 
 export type CategoryPreset = CanonicalCategoryName<"expense" | "income">;
 
@@ -33,6 +34,8 @@ export interface MmCategory {
     /** Monthly limit in the backup's default currency; null when unset. */
     limit: number | null;
     position: number;
+    /** The category it sits under in the source app; Money Manager backups have none. */
+    parentUid: string | null;
 }
 
 export interface MmEntry {
@@ -77,6 +80,8 @@ export interface MmSnapshot {
     transfers: MmTransfer[];
     removedEntryCount: number;
     reminderCount: number;
+    /** Rows of a source export that could not be read, such as an unknown movement type. */
+    unreadRowCount: number;
 }
 
 export type MmArchiveError =
@@ -178,6 +183,7 @@ export interface MmAnalysis {
     removedEntryCount: number;
     removedAccountCount: number;
     reminderCount: number;
+    unreadRowCount: number;
     /** Null when the Outlayr ledger has no entry inside the backup's range. */
     overlap: MmOverlap | null;
 }
@@ -290,6 +296,8 @@ export interface MmImportPlan {
 
 /** Everything one import created, kept so "Undo import" removes exactly that. */
 export interface MmImportRecord {
+    /** Missing on records written before other apps could be imported, which were all Money Manager. */
+    app?: ImportApp;
     importedAt: number;
     accountIds: string[];
     categoryIds: string[];

@@ -1,7 +1,6 @@
 import File01Icon from "@hugeicons-pro/core-stroke-rounded/File01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import type { MmArchiveError } from "@outlayr/money/money-manager/types";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -10,8 +9,10 @@ import { SettingsAction } from "@/components/settings/settings-action";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
+import type { MoneyManagerReadError } from "@/lib/money-manager-file";
 import { useMoneyManagerSession } from "@/lib/money-manager-session";
 import { notifyFailure } from "@/lib/notify";
 import { emailSupport } from "@/lib/support-link";
@@ -26,8 +27,9 @@ const COPY = {
     damaged: ["mmImport.wrongFile.damaged", "mmImport.wrongFile.damagedBody"],
     newer: ["mmImport.wrongFile.newer", "mmImport.wrongFile.newerBody"],
     notBackup: ["mmImport.wrongFile.notBackup", "mmImport.wrongFile.notBackupBody"],
+    notExport: ["mmImport.wrongFile.notExport", "mmImport.wrongFile.notExportBody"],
     realbyte: ["mmImport.wrongFile.realbyte", "mmImport.wrongFile.realbyteBody"],
-} as const satisfies Record<MmArchiveError["kind"], readonly [TranslationKey, TranslationKey]>;
+} as const satisfies Record<MoneyManagerReadError["kind"], readonly [TranslationKey, TranslationKey]>;
 
 export function MoneyManagerWrongFile() {
     const db = useDatabase();
@@ -35,7 +37,7 @@ export function MoneyManagerWrongFile() {
     const t = useTranslation();
     const colors = useColors();
     const { paths } = useImportPaths();
-    const { failure } = useMoneyManagerSession();
+    const { app, failure } = useMoneyManagerSession();
     const [busy, setBusy] = useState(false);
     const load = useAtomAction(
         loadMoneyManagerBackupCommand,
@@ -53,15 +55,17 @@ export function MoneyManagerWrongFile() {
     );
     const kind = failure?.error.kind ?? "notBackup";
     const [titleKey, bodyKey] = COPY[kind];
+    const appName = IMPORT_APP_NAMES[app];
 
     return (
         <SettingsScreen>
+            <Stack.Screen options={{ title: appName }} />
             <View className="gap-2 pt-8">
                 <MonoLabel className="text-tint">{t("mmImport.wrongFile.eyebrow")}</MonoLabel>
                 <Text className="font-sans-bold text-foreground text-title leading-tight tracking-tight">
-                    {t(titleKey)}
+                    {t(titleKey, { app: appName })}
                 </Text>
-                <Text className="text-muted text-body pt-1 leading-snug">{t(bodyKey)}</Text>
+                <Text className="text-muted text-body pt-1 leading-snug">{t(bodyKey, { app: appName })}</Text>
             </View>
             {failure ? (
                 <View className="border-border mt-6 flex-row items-center gap-2.5 border-y py-3.5">

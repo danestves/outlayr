@@ -1,7 +1,7 @@
 import Tick02Icon from "@hugeicons-pro/core-stroke-rounded/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { MmBalanceCheck } from "@outlayr/money/money-manager/types";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
@@ -12,6 +12,7 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
 import { useDatabase } from "@/contexts/local-data-context";
 import { flyleafDate } from "@/domain/flyleaf";
+import { IMPORT_APP_EXPORTS_BALANCES, IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
@@ -67,6 +68,9 @@ export function MoneyManagerDone() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     const { checks, record } = result;
+    const app = record.app ?? "moneyManager";
+    const appName = IMPORT_APP_NAMES[app];
+    const exportsBalances = IMPORT_APP_EXPORTS_BALANCES[app];
     const off = checks.filter((check) => !check.matches).length;
     const shown = ordered(checks).slice(0, CHECKS_SHOWN);
     const entries = record.transactionIds.length + record.transferIds.length;
@@ -87,6 +91,7 @@ export function MoneyManagerDone() {
 
     return (
         <SettingsScreen>
+            <Stack.Screen options={{ title: appName }} />
             <ImportHero
                 caption={[
                     tc(t, "mmImport.count.accounts", Object.keys(record.accountKeys).length),
@@ -107,7 +112,7 @@ export function MoneyManagerDone() {
                 >
                     {shown.map((check) => (
                         <ImportRow
-                            detail={checkDetail(check, t)}
+                            detail={checkDetail(check, t, appName, exportsBalances)}
                             key={check.accountId}
                             leading={
                                 <CategoryIconTile
@@ -152,9 +157,20 @@ export function MoneyManagerDone() {
     );
 }
 
-function checkDetail(check: MmBalanceCheck, t: ReturnType<typeof useTranslation>): string {
+function checkDetail(
+    check: MmBalanceCheck,
+    t: ReturnType<typeof useTranslation>,
+    app: string,
+    exportsBalances: boolean
+): string {
     if (!check.matches) {
-        return t("mmImport.done.shows", { amount: money(check.expected, check.currency) });
+        return t(exportsBalances ? "mmImport.done.shows" : "mmImport.done.statedShows", {
+            amount: money(check.expected, check.currency),
+            app,
+        });
     }
-    return t(check.adjusted ? "mmImport.done.adjusted" : "mmImport.done.matches");
+    if (check.adjusted) {
+        return t("mmImport.done.adjusted");
+    }
+    return exportsBalances ? t("mmImport.done.matches", { app }) : t("mmImport.done.statedMatches");
 }

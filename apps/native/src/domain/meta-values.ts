@@ -1,5 +1,6 @@
 import { DebtInstallment, DebtVerb } from "@outlayr/backend/confect/notificationRead.spec";
 import { parseFavourites, serialiseFavourites } from "@outlayr/money/favourite-currencies";
+import { ImportApp } from "@outlayr/money/money-manager/import-app";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
@@ -172,6 +173,7 @@ export const MoneyManagerImportRecord = Schema.Struct({
     accountIds: IdList,
     accountKeys: Schema.Record(Schema.String, Schema.String),
     adjustedAccountIds: IdList,
+    app: Schema.optionalKey(ImportApp),
     budgetIds: IdList,
     categoryIds: IdList,
     expectedBalances: Schema.Record(Schema.String, Schema.Number),

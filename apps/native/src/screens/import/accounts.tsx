@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { CategoryIconTile } from "@/components/category-icon-tile";
 import { ChoiceRow, SettingsSection } from "@/components/list/list-row";
 import { SettingsScreen } from "@/components/settings/settings-screen";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useTranslation } from "@/i18n/context";
@@ -48,6 +49,7 @@ export function MoneyManagerAccounts() {
         return <SettingsScreen>{null}</SettingsScreen>;
     }
     const { analysis } = draft;
+    const appName = IMPORT_APP_NAMES[draft.source.app];
     const edited = analysis.accounts.find((account) => account.uid === editing) ?? null;
 
     const edit = (uid: string) => {
@@ -63,7 +65,7 @@ export function MoneyManagerAccounts() {
                     return null;
                 }
                 return (
-                    <SettingsSection key={group} title={`${t(titleKey)} · ${rows.length}`}>
+                    <SettingsSection key={group} title={`${t(titleKey, { app: appName })} · ${rows.length}`}>
                         {rows.map((account) => (
                             <ImportRow
                                 detail={accountDetail(account, t)}
@@ -79,7 +81,10 @@ export function MoneyManagerAccounts() {
                 );
             })}
             {analysis.orphanedEntryCount > 0 ? (
-                <SettingsSection footer={t("mmImport.accounts.footer")} title={t("mmImport.accounts.deleted")}>
+                <SettingsSection
+                    footer={t("mmImport.accounts.footer", { app: appName })}
+                    title={t("mmImport.accounts.deleted", { app: appName })}
+                >
                     <ImportRow
                         detail={t("mmImport.accounts.orphanedDetail")}
                         leading={<CategoryIconTile color={ORPHAN_COLOR} icon="Delete02" size={32} />}
@@ -127,6 +132,7 @@ function AccountChoices({
     onPicked: (target: AccountTarget) => void;
 }) {
     const t = useTranslation();
+    const appName = IMPORT_APP_NAMES[draft.source.app];
     const current = draft.choices.accounts[account.uid];
     const mergeable = draft.analysis.accounts.filter(
         (other) =>
@@ -163,7 +169,7 @@ function AccountChoices({
                 <SettingsSection title={t("mmImport.accountSheet.join")}>
                     {mergeable.map((other) => (
                         <ChoiceRow
-                            detail={t("mmImport.accountSheet.fromMoneyManager")}
+                            detail={t("mmImport.accountSheet.fromMoneyManager", { app: appName })}
                             key={other.uid}
                             label={other.title}
                             leading={<CategoryIconTile color={other.color} icon={other.icon} size={28} />}

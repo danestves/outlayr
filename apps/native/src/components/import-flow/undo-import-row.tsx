@@ -4,6 +4,7 @@ import { LinkRow } from "@/components/list/list-row";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useLastImport } from "@/data/last-import";
 import { formatTargetDate } from "@/domain/dates";
+import { IMPORT_APP_NAMES } from "@/domain/import-apps";
 import { tc } from "@/domain/money-manager/count-labels";
 import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
@@ -24,6 +25,10 @@ export function UndoImportRow() {
     if (last === null) {
         return null;
     }
+    const title =
+        last.kind === "moneyManager"
+            ? t("mmImport.undo.row", { app: IMPORT_APP_NAMES[last.app ?? "moneyManager"] })
+            : t("settings.import.undoRow");
 
     return (
         <LinkRow
@@ -44,7 +49,7 @@ export function UndoImportRow() {
                     },
                 ])
             }
-            title={t(last.kind === "moneyManager" ? "mmImport.undo.row" : "settings.import.undoRow")}
+            title={title}
         />
     );
 }
