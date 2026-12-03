@@ -528,6 +528,13 @@ const moneyManagerImport = {
             fr: "Trois étapes dans Rial",
             pt: "Três passos no Rial",
         }),
+        "mmImport.intro.rial.choose": t({
+            en: "Choose the file",
+            de: "Datei auswählen",
+            es: "Elegir el archivo",
+            fr: "Choisir le fichier",
+            pt: "Escolher o arquivo",
+        }),
         "mmImport.intro.rial.fileHint": t({
             en: "The file starts with rial-movimientos and ends in .csv",
             de: "Die Datei beginnt mit rial-movimientos und endet auf .csv",

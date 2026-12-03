@@ -32,13 +32,18 @@ const STEPS: Record<ImportApp, readonly (readonly [string, TranslationKey])[]> =
     ],
 };
 
-const HEADING: Record<ImportApp, { detail: TranslationKey; fileHint: TranslationKey; title: TranslationKey }> = {
+const HEADING: Record<
+    ImportApp,
+    { choose: TranslationKey; detail: TranslationKey; fileHint: TranslationKey; title: TranslationKey }
+> = {
     moneyManager: {
+        choose: "mmImport.intro.choose",
         detail: "mmImport.intro.detail",
         fileHint: "mmImport.intro.fileHint",
         title: "mmImport.intro.title",
     },
     rial: {
+        choose: "mmImport.intro.rial.choose",
         detail: "mmImport.intro.rial.detail",
         fileHint: "mmImport.intro.rial.fileHint",
         title: "mmImport.intro.rial.title",
@@ -99,7 +104,7 @@ export function MoneyManagerIntro() {
                     busy={busy}
                     busyLabel={t("mmImport.intro.reading")}
                     disabled={busy}
-                    label={t("mmImport.intro.choose")}
+                    label={t(heading.choose)}
                     onPress={choose}
                 />
             </View>
