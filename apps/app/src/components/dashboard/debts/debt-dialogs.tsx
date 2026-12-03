@@ -7,8 +7,8 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { CurrencyField, Fact, FlowDialog } from "@/components/dashboard/accounts/fields";
@@ -109,19 +109,27 @@ interface MoveState {
     accountId: string | null | undefined;
     /** Undefined while the other leg follows the day's rate. */
     cross: number | null | undefined;
+    dateInvalid: boolean;
     day: string;
     usd: number | null;
 }
 
 function useMoveState() {
     const { ledger } = useDashboard();
+    const dateInvalid = useRef(false);
     const [state, setState] = useState<MoveState>({
         accountId: undefined,
         cross: undefined,
+        dateInvalid: false,
         day: ledger.today,
         usd: null,
     });
-    return [state, (patch: Partial<MoveState>) => setState((last) => ({ ...last, ...patch }))] as const;
+    const set = (patch: Partial<MoveState>) => setState((last) => ({ ...last, ...patch }));
+    const setDateInvalid = (invalid: boolean) => {
+        dateInvalid.current = invalid;
+        setState((last) => (last.dateInvalid === invalid ? last : { ...last, dateInvalid: invalid }));
+    };
+    return [state, set, setDateInvalid, dateInvalid] as const;
 }
 
 const pickedId = (state: MoveState, fallback: string | null) =>
@@ -159,17 +167,22 @@ function moveOf(ledger: Ledger, { amount, fallback, personCurrency, rows, state 
     };
 }
 
-type Move = ReturnType<typeof moveOf> & { set: (patch: Partial<MoveState>) => void };
+type Move = ReturnType<typeof moveOf> & {
+    dateInvalid: RefObject<boolean>;
+    set: (patch: Partial<MoveState>) => void;
+    setDateInvalid: (invalid: boolean) => void;
+};
 
 function useMove(rows: readonly AccountRow[], personCurrency: string, amount: number) {
     const { ledger } = useDashboard();
-    const [state, set] = useMoveState();
+    const [state, set, setDateInvalid, dateInvalid] = useMoveState();
     const fallback = defaultAccount(rows, personCurrency);
-    return { ...moveOf(ledger, { amount, fallback, personCurrency, rows, state }), set };
+    return { ...moveOf(ledger, { amount, fallback, personCurrency, rows, state }), dateInvalid, set, setDateInvalid };
 }
 
-const moveProblems = (move: Move) => ({
+const moveProblems = (move: Move, withDate = true) => ({
     cross: move.crossed && !(move.cross > 0),
+    date: withDate && move.dateInvalid.current,
     usd: move.needsUsd && !((move.usd ?? 0) > 0),
 });
 
@@ -199,14 +212,17 @@ function MoveFields({
                         value={move.account?.id ?? null}
                     />
                 </Field>
-                <Field>
+                <Field invalid={move.state.dateInvalid}>
                     <Field.Label className={LABEL}>{form.date}</Field.Label>
                     <DayField
                         day={state.day}
+                        invalid={move.state.dateInvalid}
                         label={form.date.value}
                         max={ledger.today}
                         onDay={(day) => move.set({ day })}
+                        onInvalid={move.setDateInvalid}
                     />
+                    {move.state.dateInvalid ? <Field.Error match>{form.dateRequired}</Field.Error> : null}
                 </Field>
             </div>
             {move.crossed && account ? (
@@ -443,11 +459,7 @@ function CategoryField({
                 onValueChange={(next) => next !== null && onPick(next)}
                 value={value}
             >
-                <Select.Trigger
-                    aria-invalid={error === null ? undefined : true}
-                    aria-label={form.category.value}
-                    className="aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:ring-3"
-                >
+                <Select.Trigger aria-invalid={error === null ? undefined : true} aria-label={form.category.value}>
                     {picked?.icon}
                     <Select.Value placeholder={placeholder ?? form.categoryPlaceholder.value} />
                 </Select.Trigger>
@@ -688,7 +700,7 @@ function useNewDebtDraft(personId: string | null, startVerb: NewVerb) {
     const [currencyPick, setCurrencyPick] = useState(ledger.currency);
     const [categoryId, setCategoryId] = useState<string | null>(null);
     const [note, setNote] = useState("");
-    const [state, setMove] = useMoveState();
+    const [state, setMove, setDateInvalid, dateInvalid] = useMoveState();
     const matched = matchPerson(people.choices, name);
     const person = people.people.find((row) => row.account.id === matched?.id) ?? null;
     const onCredit = isOnCredit(verb);
@@ -704,7 +716,7 @@ function useNewDebtDraft(personId: string | null, startVerb: NewVerb) {
         rows: onCredit ? [] : accounts,
         state,
     });
-    const move: Move = { ...moved, set: setMove };
+    const move: Move = { ...moved, dateInvalid, set: setMove, setDateInvalid };
     const draft: NewDebtDraft = {
         amount,
         categoryId,
@@ -759,7 +771,7 @@ function NewDebt({
     const before = person?.account.balance ?? 0;
     const after = amount > 0 ? roundMoney(before + signedBy(verb, amount), decimalsFor(currency)) : before;
     const problems = {
-        ...moveProblems(move),
+        ...moveProblems(move, !onCredit),
         amount: !(amount > 0),
         category: onCredit && draft.categoryId === null,
         name: draft.name === "",
@@ -769,7 +781,7 @@ function NewDebt({
     const submit = (at: number) => {
         setTried(true);
         setProblem(null);
-        if (Object.values(problems).some(Boolean)) {
+        if ((!onCredit && move.dateInvalid.current) || Object.values(problems).some(Boolean)) {
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
@@ -939,7 +951,7 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const [note, setNote] = useState("");
     const [categoryId, setCategoryId] = useState<string | null>(null);
     const [payDay, setPayDay] = useState<PayDay | null>(null);
-    const [moveState, setMove] = useMoveState();
+    const [moveState, setMove, setDateInvalid, dateInvalid] = useMoveState();
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
     const matched = matchPerson(choices, name);
@@ -949,7 +961,9 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const days = payDays(ledger.today);
     const move: Move = {
         ...moveOf(ledger, { amount, fallback: null, personCurrency: currency, rows: [], state: moveState }),
+        dateInvalid,
         set: setMove,
+        setDateInvalid,
     };
     const problems = {
         amount: !(amount > 0),
@@ -1118,7 +1132,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const submit = (at: number) => {
         setTried(true);
         setProblem(null);
-        if (Object.values(problems).some(Boolean)) {
+        if (move.dateInvalid.current || Object.values(problems).some(Boolean)) {
             return;
         }
         const moved = movedRows(
@@ -1204,7 +1218,7 @@ function Settle({ onClose, onSwitch, row }: { onClose: () => void; onSwitch: (fl
     const submit = (at: number) => {
         setTried(true);
         setProblem(null);
-        if (Object.values(problems).some(Boolean)) {
+        if (move.dateInvalid.current || Object.values(problems).some(Boolean)) {
             return;
         }
         const moved = movedRows(

@@ -3,6 +3,8 @@ import type { SyncedTable } from "@outlayr/backend/confect/lib/syncTables";
 import { PushRow } from "@outlayr/backend/confect/sync";
 import { ARCHIVE_FORMAT, ARCHIVE_VERSION } from "@outlayr/money/archive";
 import { ERASED_TRANSACTION, ERASED_TRANSFER, TOMBSTONED_BUDGET, TOMBSTONED_MAIN_BUDGET } from "@outlayr/money/erase";
+import { isoDay } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import * as Schema from "effect/Schema";
 
 type WireValue = boolean | number | string | null;
@@ -401,22 +403,25 @@ const dayStamp = (date: Date) =>
 
 export const localDay = (at: number) => dayStamp(new Date(at));
 
-export function inRange(at: number, range: Range, now: Date) {
-    const day = localDay(at);
-    const year = now.getFullYear();
-    const month = now.getMonth();
+const previousMonth = (month: string) => {
+    const [year = 0, number = 1] = month.split("-").map(Number);
+    return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, "0")}`;
+};
+
+export function inRange(at: number, range: Range, today: string, offsetAt: OffsetAt) {
+    const day = isoDay(at, offsetAt(at));
     switch (range.key) {
         case "all": {
             return true;
         }
         case "year": {
-            return day.startsWith(`${year}-`);
+            return day.slice(0, 4) === today.slice(0, 4);
         }
         case "month": {
-            return day.startsWith(dayStamp(new Date(year, month, 1)).slice(0, 8));
+            return day.slice(0, 7) === today.slice(0, 7);
         }
         case "lastMonth": {
-            return day.startsWith(dayStamp(new Date(year, month - 1, 1)).slice(0, 8));
+            return day.slice(0, 7) === previousMonth(today.slice(0, 7));
         }
         default: {
             return (range.from === "" || day >= range.from) && (range.to === "" || day <= range.to);

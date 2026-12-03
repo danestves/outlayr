@@ -2,13 +2,13 @@ import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import { useTimers } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Switch } from "panelui-web/switch";
 import { Tabs } from "panelui-web/tabs";
 import { useId, useState } from "react";
 import { useLocale } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { Switch } from "@/components/ui/switch";
 
 import { lifetimeOf, sharedUrl } from "./links";
 import type { Lifetime, SharedLink } from "./links";

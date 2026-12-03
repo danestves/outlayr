@@ -1,6 +1,7 @@
+import { zoneOffsets } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
-import { clockTime, money, moneyGroups } from "./ledger";
+import { clockTime, money, moneyGroups, missingWallTime, wallTimeExists } from "./ledger";
 
 describe("clockTime", () => {
     it("reads the 12-hour clock by default and the 24-hour one when the phone does", () => {
@@ -21,6 +22,41 @@ describe("showCents off", () => {
 
     it("keeps the cents of an amount that would round to nothing", () => {
         expect(money(0.3, "USD", "auto", false)).toBe("$0.30");
+    });
+});
+
+describe("wallTimeExists", () => {
+    it("refuses a wall time inside the New York spring-forward gap", () => {
+        const offsetAt = zoneOffsets("America/New_York");
+        expect(offsetAt).not.toBeNull();
+        if (offsetAt === null) {
+            return;
+        }
+        expect(wallTimeExists("2026-03-08T02:30", offsetAt)).toBe(false);
+        expect(wallTimeExists("2026-03-08T03:30", offsetAt)).toBe(true);
+        expect(wallTimeExists("2026-03-09T02:30", offsetAt)).toBe(true);
+    });
+});
+
+describe("missingWallTime", () => {
+    it("judges the gap from the minute it is given, not the one it replaced", () => {
+        const offsetAt = zoneOffsets("America/New_York");
+        expect(offsetAt).not.toBeNull();
+        if (offsetAt === null) {
+            return;
+        }
+        expect(missingWallTime("2026-03-08", 150, offsetAt)).toBe(true);
+        expect(missingWallTime("2026-03-08", 210, offsetAt)).toBe(false);
+    });
+
+    it("lets a field without a day or a minute stay quiet", () => {
+        const offsetAt = zoneOffsets("America/New_York");
+        expect(offsetAt).not.toBeNull();
+        if (offsetAt === null) {
+            return;
+        }
+        expect(missingWallTime("", 150, offsetAt)).toBe(false);
+        expect(missingWallTime("2026-03-08", null, offsetAt)).toBe(false);
     });
 });
 

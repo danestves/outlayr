@@ -4,7 +4,6 @@ import Share08Icon from "@hugeicons/core-free-icons/Share08Icon";
 import { useMirror, useTimers } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Switch } from "panelui-web/switch";
 import { Tabs } from "panelui-web/tabs";
 import { useMemo, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,6 +12,7 @@ import { useIntlayer } from "react-intlayer";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { LogoMark } from "@/components/logo-mark";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { Switch } from "@/components/ui/switch";
 
 import { CARD_SIZES, SIZE_NAMES, renderCard } from "./card";
 import type { CardInput, CardSize } from "./card";

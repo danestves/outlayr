@@ -13,6 +13,7 @@ import { KpiBand } from "@/components/dashboard/accounts/parts";
 import { StatusBars } from "@/components/dashboard/shell/status";
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
+import { Radio, RadioGroup } from "@/components/ui/radio";
 
 export function AppImportBar({
     children,
@@ -140,28 +141,28 @@ export function Pick({ groups, label }: { groups: readonly PickGroup[]; label: R
     );
 }
 
-export function RadioLine({
-    checked,
+export function RadioQuestion({
     children,
-    hint,
-    name = "mm-radio",
-    onSelect,
+    name,
+    onValue,
+    value,
 }: {
-    checked: boolean;
     children: ReactNode;
-    hint?: ReactNode;
-    name?: string;
-    onSelect: () => void;
+    name: string;
+    onValue: (value: string) => void;
+    value: string;
 }) {
     return (
+        <RadioGroup className="block" name={name} onValueChange={onValue} value={value}>
+            {children}
+        </RadioGroup>
+    );
+}
+
+export function RadioLine({ children, hint, value }: { children: ReactNode; hint?: ReactNode; value: string }) {
+    return (
         <label className="hover:bg-app-fill/60 flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors">
-            <input
-                checked={checked}
-                className="accent-primary mt-1 size-4"
-                name={name}
-                onChange={onSelect}
-                type="radio"
-            />
+            <Radio className="mt-1" value={value} />
             <span className="min-w-0 flex-1">
                 <b className="text-app-body block leading-5 font-medium">{children}</b>
                 {hint ? <small className="text-muted-foreground text-app-caption block leading-4">{hint}</small> : null}

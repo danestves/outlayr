@@ -12,7 +12,7 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
 import { useId, useMemo, useRef, useState } from "react";
-import type { InputEvent, ReactNode } from "react";
+import type { FormEvent, InputEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { DayField, FlowDialog, plainAmount } from "@/components/dashboard/accounts/fields";
@@ -26,6 +26,7 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
 import { AlertDialogContent } from "@/components/ui/alert-dialog-content";
+import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
 import { parseAmount } from "@/lib/account-writes";
@@ -190,51 +191,75 @@ function NoAccounts({ onClose }: { onClose: () => void }) {
 
 function TargetDayField({
     day,
+    footer,
     invalid,
     label,
     min,
     onDay,
+    onInvalid,
 }: {
     day: string | null;
+    footer?: ReactNode;
     invalid: boolean;
     label: string;
     min?: string;
-    onDay: (day: string) => void;
+    onDay: (day: string | null) => void;
+    onInvalid?: (invalid: boolean) => void;
 }) {
-    const { dialog } = useIntlayer("dashboard-goals");
-    const date = useDateFormat();
-    const input = useRef<HTMLInputElement>(null);
-    const shown = day === null ? dialog.noDate.value : date.full(day);
     return (
-        <div className="relative flex min-w-0 items-center">
-            <Button
-                aria-invalid={invalid || undefined}
-                aria-label={`${label}, ${shown}`}
-                className="dash-figure aria-invalid:border-destructive aria-invalid:ring-destructive/20 w-full justify-start gap-2 px-3 font-normal aria-invalid:ring-3"
-                onClick={() => input.current?.showPicker()}
-                type="button"
-                variant="outline"
-            >
-                <Glyph icon={Calendar03Icon} className="text-muted-foreground" size={15} />
-                {day === null ? <span className="text-muted-foreground">{dialog.noDate}</span> : date.full(day)}
-            </Button>
-            <input
-                aria-hidden
-                className="pointer-events-none absolute inset-0 appearance-none opacity-0 pointer-coarse:pointer-events-auto"
+        <DateField
+            ariaLabel={label}
+            footer={footer}
+            invalid={invalid}
+            min={min}
+            onInvalid={onInvalid}
+            onValue={onDay}
+            optional
+            value={day}
+        />
+    );
+}
+
+function GoalDateField({
+    bad,
+    day,
+    footer,
+    label,
+    labelText,
+    min,
+    onDay,
+    onInvalid,
+}: {
+    bad: boolean;
+    day: string | null;
+    footer?: ReactNode;
+    label: ReactNode;
+    labelText: string;
+    min?: string;
+    onDay: (day: string | null) => void;
+    onInvalid: (invalid: boolean) => void;
+}) {
+    const { dateRequired } = useIntlayer("dashboard-goals");
+    return (
+        <Field invalid={bad}>
+            <Field.Label className={LABEL}>{label}</Field.Label>
+            <TargetDayField
+                day={day}
+                footer={footer}
+                invalid={bad}
+                label={labelText}
                 min={min}
-                onChange={(event) => event.target.value && onDay(event.target.value)}
-                ref={input}
-                tabIndex={-1}
-                type="date"
-                value={day ?? ""}
+                onDay={onDay}
+                onInvalid={onInvalid}
             />
-        </div>
+            {bad ? <Field.Error match>{dateRequired}</Field.Error> : null}
+        </Field>
     );
 }
 
 interface SaveDraft {
     account: AccountRow;
-    day: string;
+    day: string | null;
     name: string;
     target: number;
 }
@@ -257,8 +282,8 @@ function useSaveGoal({
     };
     return ({ account, day, name, target }: SaveDraft, at: number) => {
         const { books } = committer.current();
-        const kept = view && day === view.targetDay ? view.goal.targetDate : null;
-        const targetDate = kept ?? targetInstant(ledger, day);
+        const kept = view && day !== null && day === view.targetDay ? view.goal.targetDate : null;
+        const targetDate = day === null ? null : (kept ?? targetInstant(ledger, day));
         const named = name.trim() === "" ? account.name : name.trim();
         if (view) {
             const row = editedGoal(books, view.goal, { name: named, targetAmount: target, targetDate }, at);
@@ -422,6 +447,38 @@ function FormPreview({
     );
 }
 
+const nowMs = () => Date.now();
+
+function paceOf({
+    date,
+    day,
+    format,
+    ledger,
+    saved,
+    target,
+    view,
+}: {
+    date: ReturnType<typeof useDateFormat>;
+    day: string | null;
+    format: (amount: number, currency: string) => string;
+    ledger: ReturnType<typeof useDashboard>["ledger"];
+    saved: number;
+    target: number;
+    view: GoalView | null;
+}) {
+    if (day === null) {
+        return null;
+    }
+    const goalTarget = view ? editedTarget(ledger, view, target) : target;
+    if (goalTarget <= saved) {
+        return null;
+    }
+    const need = monthlyNeed(ledger, goalTarget - saved, day);
+    return need.monthly > 0
+        ? { amount: format(need.monthly, ledger.currency), date: date.monthYear(day.slice(0, 7)) }
+        : null;
+}
+
 function GoalForm({
     onClose,
     onSwitch,
@@ -438,12 +495,19 @@ function GoalForm({
     const formId = useId();
     const save = useSaveGoal({ onClose, onSwitch, view });
     const once = useSubmitOnce();
+    const date = useDateFormat();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const [accountId, setAccountId] = useState(view?.account.id ?? rows[0]?.id ?? null);
     const [name, setName] = useState(view?.name ?? "");
     const [day, setDay] = useState<string | null>(view ? view.targetDay : addDays(ledger.today, DEFAULT_SPAN_DAYS));
     const [tried, setTried] = useState(false);
     const [failed, setFailed] = useState(false);
+    const dateInvalid = useRef(false);
+    const [dateShownInvalid, setDateShownInvalid] = useState(false);
+    const onDateInvalid = (invalid: boolean) => {
+        dateInvalid.current = invalid;
+        setDateShownInvalid((last) => (last === invalid ? last : invalid));
+    };
     const account = rows.find((row) => row.id === accountId) ?? view?.account ?? null;
     const currency = view?.goal.currency ?? ledger.currency;
     const [amountText, setAmountText] = useState(view ? plainAmount(view.goal.targetAmount, currency) : "");
@@ -455,9 +519,10 @@ function GoalForm({
     const shown = tried ? problems : [];
     const zero = format(0, currency);
     const saved = view ? view.saved : Math.max(0, account?.value ?? 0);
+    const pace = paceOf({ date, day, format, ledger, saved, target, view });
     const submit = (at: number) => {
         setTried(true);
-        if (problems.length === 0 && account && day !== null) {
+        if (problems.length === 0 && !dateInvalid.current && account) {
             if (!once.claim()) {
                 return;
             }
@@ -469,18 +534,14 @@ function GoalForm({
         }
     };
     const dim = shown.length > 0 || amountText.trim() === "";
+    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        submit(nowMs());
+    };
     return (
         <FlowDialog label={view ? dialog.editTitle : dialog.newTitle}>
             <Dialog.Body>
-                <form
-                    className="flex flex-col gap-3.5"
-                    id={formId}
-                    noValidate
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        submit(Date.now());
-                    }}
-                >
+                <form className="flex flex-col gap-3.5" id={formId} noValidate onSubmit={onSubmit}>
                     <AccountField
                         invalid={shown.includes("account")}
                         onPick={setAccountId}
@@ -515,17 +576,16 @@ function GoalForm({
                                 <Field.Error match>{copy.amountRequired({ zero })}</Field.Error>
                             ) : null}
                         </Field>
-                        <Field invalid={shown.includes("date")}>
-                            <Field.Label className={LABEL}>{dialog.by}</Field.Label>
-                            <TargetDayField
-                                day={day}
-                                invalid={shown.includes("date")}
-                                label={dialog.by.value}
-                                min={addDays(ledger.today, 1)}
-                                onDay={setDay}
-                            />
-                            {shown.includes("date") ? <Field.Error match>{copy.dateRequired}</Field.Error> : null}
-                        </Field>
+                        <GoalDateField
+                            bad={dateShownInvalid || shown.includes("date")}
+                            day={day}
+                            footer={pace === null ? undefined : dialog.pace(pace)}
+                            label={dialog.by}
+                            labelText={dialog.by.value}
+                            min={addDays(ledger.today, 1)}
+                            onDay={setDay}
+                            onInvalid={onDateInvalid}
+                        />
                     </div>
                     {account && target > 0 ? (
                         <FormPreview
@@ -587,7 +647,7 @@ function DeleteGoal({
             return;
         }
         onClose();
-        committer.commitWithUndo([deletedGoal(view.goal, Date.now())], {
+        committer.commitWithUndo([deletedGoal(view.goal, nowMs())], {
             after: onDetail
                 ? navigate({ to: "/goals", viewTransition: viewTransition("push-left", { back: true }) })
                 : undefined,
@@ -698,7 +758,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const once = useSubmitOnce();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const [values, setValues] = useState<NewTransferValues>(() =>
-        newTransferValues(ledger, view.account.id, 0, Date.now())
+        newTransferValues(ledger, view.account.id, 0, nowMs())
     );
     const [problem, setProblem] = useState<NewTransferProblem | "overdrawn" | null>(null);
     const change = (next: NewTransferValues) => {
@@ -721,7 +781,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const { added, after } = afterDeposit(ledger, view, arriving);
     const [dayText = ledger.today, time = "00:00"] = values.dateText.split("T");
     const submit = () => {
-        const at = Date.now();
+        const at = nowMs();
         const current = committer.current();
         const found = newTransferProblem(current, values);
         if (found !== null || overdrawn) {

@@ -1,21 +1,17 @@
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { wallNoon } from "@outlayr/money/ledger-zone";
 import { Button } from "panelui-web/button";
 import { Input } from "panelui-web/input";
 import { Menu } from "panelui-web/menu";
 import { useState } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useIntlayer } from "react-intlayer";
 
-import { titled, useDateFormat, usePeriodTitle, useWeekLetters } from "@/components/dashboard/home/format";
+import { useDateFormat, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import type { FilterPatch } from "@/components/dashboard/shell/filters";
+import { Calendar } from "@/components/ui/calendar";
 import { customKeyOf, isCustomKey, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
 import type { RangeChoice } from "@/lib/dashboard-series-period";
-import { addDays, daysBetween } from "@/lib/ledger";
+import { daysBetween } from "@/lib/ledger";
 
-const WEEK = 7;
 const ITEM = "data-checked:bg-app-fill";
 const GROUP =
     "flex w-36 min-w-0 shrink-0 flex-col gap-0.5 border-e pe-1 max-lg:w-full max-lg:flex-row max-lg:flex-wrap max-lg:border-e-0 max-lg:border-b max-lg:pe-0 max-lg:pb-1";
@@ -46,132 +42,6 @@ function presetOf(choice: RangeChoice | null, periodKey: string, currentKey: str
         return periodKey === currentKey ? "year" : "";
     }
     return isCustomKey(choice) ? "custom" : choice;
-}
-
-function monthGrid(month: string, firstWeekday: number) {
-    const first = `${month}-01`;
-    const count = daysBetween(first, `${shiftPeriodKey(month, 1)}-01`);
-    const lead = (new Date(wallNoon(first)).getUTCDay() - firstWeekday + WEEK + 1) % WEEK;
-    return {
-        days: Array.from({ length: count }, (_, index) => addDays(first, index)),
-        lead: Array.from({ length: lead }, (_, index) => addDays(first, index - lead)),
-    };
-}
-
-const isWeekend = (column: number, firstWeekday: number) => {
-    const weekday = (firstWeekday - 1 + column) % WEEK;
-    return weekday === 0 || weekday === WEEK - 1;
-};
-
-function bandOf(day: string, { from, to }: Draft) {
-    if (from === to || day < from || day > to) {
-        return "";
-    }
-    if (day === from) {
-        return "bg-linear-to-r from-transparent from-50% to-app-count to-50%";
-    }
-    return day === to ? "bg-linear-to-l from-transparent from-50% to-app-count to-50%" : "bg-app-count";
-}
-
-interface MonthProps {
-    draft: Draft;
-    month: string;
-    onPick: (day: string) => void;
-}
-
-function Month({ draft, month, onPick }: MonthProps) {
-    const { ledger } = useDashboard();
-    const date = useDateFormat();
-    const letters = useWeekLetters(ledger.firstWeekday);
-    const { days, lead } = monthGrid(month, ledger.firstWeekday);
-    const weekend = (index: number) => (isWeekend(index % WEEK, ledger.firstWeekday) ? "bg-app-hover" : "");
-    return (
-        <div className="dash-figure text-app-label grid grid-cols-7">
-            {letters.map((letter, index) => (
-                <span
-                    aria-hidden
-                    className={`text-muted-foreground text-app-micro flex h-8 items-center justify-center ${weekend(index)}`}
-                    key={`${letter}-${index}`}
-                >
-                    {letter}
-                </span>
-            ))}
-            {lead.map((day, index) => (
-                <span
-                    aria-hidden
-                    className={`text-muted-foreground/50 flex h-8 items-center justify-center ${weekend(index)}`}
-                    key={day}
-                >
-                    {Number(day.slice(8))}
-                </span>
-            ))}
-            {days.map((day, index) => {
-                const edge = day === draft.from || day === draft.to;
-                const band = bandOf(day, draft);
-                return (
-                    <span
-                        className={`flex h-8 items-center justify-center ${band || weekend(lead.length + index)}`}
-                        key={day}
-                    >
-                        <button
-                            aria-label={date.full(day)}
-                            aria-pressed={edge}
-                            className={`disabled:text-muted-foreground/40 size-8 rounded-full ${edge ? "bg-app-tint text-app-on-tint" : "enabled:hover:bg-app-hover"}`}
-                            disabled={day > ledger.today}
-                            onClick={() => onPick(day)}
-                            type="button"
-                        >
-                            {Number(day.slice(8))}
-                        </button>
-                    </span>
-                );
-            })}
-        </div>
-    );
-}
-
-function Calendar({ draft, onPick }: { draft: Draft; onPick: (day: string) => void }) {
-    const { ledger } = useDashboard();
-    const { locale } = useLocale();
-    const date = useDateFormat();
-    const copy = useIntlayer("dashboard").filters.range;
-    const thisMonth = ledger.today.slice(0, 7);
-    const [shown, setShown] = useState(() => draft.to.slice(0, 7));
-    const months = [shiftPeriodKey(shown, -1), shown];
-    return (
-        <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1 max-lg:gap-4">
-            {months.map((month, index) => (
-                <div key={month}>
-                    <div className="relative flex h-8 items-center justify-center">
-                        {index === 0 ? (
-                            <Button
-                                aria-label={copy.previousMonth.value}
-                                className="absolute start-0"
-                                onClick={() => setShown(shiftPeriodKey(shown, -1))}
-                                size="icon-sm"
-                                variant="ghost"
-                            >
-                                <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} />
-                            </Button>
-                        ) : (
-                            <Button
-                                aria-label={copy.nextMonth.value}
-                                className="absolute end-0"
-                                disabled={shown >= thisMonth}
-                                onClick={() => setShown(shiftPeriodKey(shown, 1))}
-                                size="icon-sm"
-                                variant="ghost"
-                            >
-                                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} />
-                            </Button>
-                        )}
-                        <span className="text-app-label font-medium">{titled(date.monthYear(month), locale)}</span>
-                    </div>
-                    <Month draft={draft} month={month} onPick={onPick} />
-                </div>
-            ))}
-        </div>
-    );
 }
 
 export function PeriodPicker({ onDone, variant = "menu" }: { onDone: () => void; variant?: "menu" | "sheet" }) {

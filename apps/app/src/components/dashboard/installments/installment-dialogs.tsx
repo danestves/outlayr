@@ -10,7 +10,7 @@ import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Select } from "panelui-web/select";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -327,6 +327,24 @@ function PayTitle({ all, target, view }: { all: boolean; target: InstallmentView
     );
 }
 
+function PayDateError({
+    dateCopy,
+    problem,
+    rateCopy,
+}: {
+    dateCopy: ReactNode;
+    problem: PayProblem;
+    rateCopy: ReactNode;
+}) {
+    if (problem === "rateMissing") {
+        return <Field.Error match>{rateCopy}</Field.Error>;
+    }
+    if (problem === "date") {
+        return <Field.Error match>{dateCopy}</Field.Error>;
+    }
+    return null;
+}
+
 function useAmountError(problem: PayProblem, currency: string, owed: number): ReactNode {
     const { pay } = useIntlayer("dashboard-installments");
     const format = useGoalMoney();
@@ -359,6 +377,7 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
     const [typedLeaves, setTypedLeaves] = useState<number | null | undefined>(undefined);
     const [day, setDay] = useState(ledger.today);
     const [problem, setProblem] = useState<PayProblem>(null);
+    const dateInvalid = useRef(false);
     const { currency } = view;
     const decimals = decimalsFor(currency);
     const fee = feeAmount ?? 0;
@@ -385,6 +404,10 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
             setProblem(null);
         };
     const submit = (at: number) => {
+        if (dateInvalid.current) {
+            setProblem("date");
+            return;
+        }
         const outcome = payRows(
             { ...ledger, books: ledgerBooks(db) },
             {
@@ -417,8 +440,24 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
     const dateField = (
         <Field invalid={problem === "rateMissing" || problem === "date"}>
             <Field.Label className={LABEL}>{pay.date}</Field.Label>
-            <DayField day={day} label={pay.date.value} max={ledger.today} onDay={change(setDay)} trailing />
-            {problem === "rateMissing" ? <Field.Error match>{pay.noRate}</Field.Error> : null}
+            <DayField
+                day={day}
+                invalid={problem === "date"}
+                label={pay.date.value}
+                max={ledger.today}
+                onDay={change(setDay)}
+                onInvalid={(invalid) => {
+                    dateInvalid.current = invalid;
+                    setProblem((last) => {
+                        if (invalid) {
+                            return "date";
+                        }
+                        return last === "date" ? null : last;
+                    });
+                }}
+                trailing
+            />
+            <PayDateError dateCopy={pay.dateRequired} problem={problem} rateCopy={pay.noRate} />
         </Field>
     );
     const fromField = (

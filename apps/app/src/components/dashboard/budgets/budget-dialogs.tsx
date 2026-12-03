@@ -13,9 +13,8 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Select } from "panelui-web/select";
-import { Switch } from "panelui-web/switch";
 import { Tabs } from "panelui-web/tabs";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -28,6 +27,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { MoneyField } from "@/components/ui/money-field";
+import { Switch } from "@/components/ui/switch";
 import { createdBudget, deletedBudget, editedBudget } from "@/lib/budget-writes";
 import type { Budget, BudgetDraft, MainBudget } from "@/lib/budget-writes";
 import { standingAt } from "@/lib/dashboard-series";
@@ -251,11 +251,7 @@ function CategoryPick({
             onValueChange={(next) => next !== null && onPick(next)}
             value={value}
         >
-            <Select.Trigger
-                aria-invalid={invalid || undefined}
-                aria-label={form.category.value}
-                className="aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-invalid:ring-3"
-            >
+            <Select.Trigger aria-invalid={invalid || undefined} aria-label={form.category.value}>
                 {picked ? <Dot color={picked.color} /> : null}
                 <Select.Value placeholder={(invalid ? form.pick : form.choose).value} />
             </Select.Trigger>
@@ -421,16 +417,20 @@ function EditNotes({
 
 function StoredFields({
     day,
+    invalid,
     name,
     onDay,
+    onInvalid,
     onName,
     onRollover,
     placeholder,
     rollover,
 }: {
     day: string;
+    invalid: boolean;
     name: string;
     onDay: (day: string) => void;
+    onInvalid: (invalid: boolean) => void;
     onName: (name: string) => void;
     onRollover: (rollover: boolean) => void;
     placeholder: string;
@@ -441,9 +441,17 @@ function StoredFields({
     return (
         <>
             <div className="grid grid-cols-2 gap-3">
-                <Field>
+                <Field invalid={invalid}>
                     <Field.Label>{form.from}</Field.Label>
-                    <DayField day={day} label={form.from.value} max={ledger.today} onDay={onDay} />
+                    <DayField
+                        day={day}
+                        invalid={invalid}
+                        label={form.from.value}
+                        max={ledger.today}
+                        onDay={onDay}
+                        onInvalid={onInvalid}
+                    />
+                    {invalid ? <Field.Error match>{form.dateRequired}</Field.Error> : null}
                 </Field>
                 <Field>
                     <Field.Label>{form.name}</Field.Label>
@@ -610,6 +618,12 @@ function useLimitForm(mode: LimitMode) {
     const [name, setName] = useState(stored?.row.name ?? "");
     const [rollover, setRollover] = useState(stored?.row.rollover ?? false);
     const [tried, setTried] = useState(false);
+    const startInvalid = useRef(false);
+    const [startShownInvalid, setStartShownInvalid] = useState(false);
+    const setStartInvalid = (invalid: boolean) => {
+        startInvalid.current = invalid;
+        setStartShownInvalid((last) => (last === invalid ? last : invalid));
+    };
     const amount = typed ?? 0;
     const type = BUDGET_TYPE[cadence];
     const overall = mode.kind === "overall" || stored?.table === "mainBudget";
@@ -642,8 +656,11 @@ function useLimitForm(mode: LimitMode) {
         setAmount,
         setRollover,
         setStartDay,
+        setStartInvalid,
         setTried,
         startDay,
+        startInvalid,
+        startShownInvalid,
         stored,
         storedDay,
         subject,
@@ -688,8 +705,11 @@ function LimitDialog({
         setAmount,
         setRollover,
         setStartDay,
+        setStartInvalid,
         setTried,
         startDay,
+        startInvalid,
+        startShownInvalid,
         stored,
         storedDay,
         subject,
@@ -701,7 +721,7 @@ function LimitDialog({
     const missingAmount = tried && amount <= 0;
     const ready = chosen && amount > 0;
     const submit = (at: number) => {
-        if (!ready) {
+        if (!ready || startInvalid.current) {
             setTried(true);
             return;
         }
@@ -751,13 +771,16 @@ function LimitDialog({
                         onCadence={(next) => {
                             setCadence(next);
                             setStartDay(stored && next === cadenceOf(stored.row.type) ? storedDay : null);
+                            setStartInvalid(false);
                         }}
                     />
                     {stored ? (
                         <StoredFields
                             day={startDay ?? preview?.current.from ?? ledger.today}
+                            invalid={startShownInvalid}
                             name={name}
                             onDay={setStartDay}
+                            onInvalid={setStartInvalid}
                             onName={setName}
                             onRollover={setRollover}
                             placeholder={overall ? copy.allSpending.value : categoryLabel}
@@ -789,7 +812,7 @@ function LimitDialog({
                 formId={formId}
                 onClose={onClose}
                 onDelete={stored ? () => onSwitch({ budgetId: stored.row.localId, kind: "delete" }) : null}
-                ready={ready}
+                ready={ready && !startShownInvalid}
                 submitLabel={submitLabel}
             />
         </FlowDialog>

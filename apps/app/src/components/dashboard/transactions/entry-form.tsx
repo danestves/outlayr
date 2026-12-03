@@ -1,6 +1,5 @@
 import { Combobox } from "@base-ui/react/combobox";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
@@ -19,7 +18,6 @@ import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
-import { Textarea } from "panelui-web/textarea";
 import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -30,9 +28,11 @@ import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
+import { DateTimeField } from "@/components/ui/date-time-field";
 import { ExchangeField } from "@/components/ui/exchange-field";
 import { Pick, SUB_OPTION } from "@/components/ui/pick";
 import type { PickOption } from "@/components/ui/pick";
+import { Textarea } from "@/components/ui/textarea";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -54,9 +54,8 @@ import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writ
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { quoteDirection, RATE_DECIMALS } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
-import { money } from "@/lib/ledger";
+import { money, wallTimeExists } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
-import { useDisplayFormat } from "@/lib/ledger-settings";
 import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
 import { currencyPerUsd, newTransferValues, transferAccounts } from "@/lib/transfer-create";
@@ -65,7 +64,6 @@ import { cn } from "@/lib/utils";
 import { useCategoryName } from "../home/format";
 import { useIncomingRules } from "../rules/incoming";
 import { DraftReceipt, FilesLabel, ScanCard } from "./receipt-card";
-import { useWeekday } from "./use-day-title";
 
 const REPEATS = [
     RECURRING_TYPE.none,
@@ -154,7 +152,7 @@ function SearchPick({
                         className={
                             quiet
                                 ? "text-muted-foreground data-popup-open:bg-accent data-popup-open:text-accent-foreground -me-2 ml-auto min-w-0 px-3 font-normal active:not-disabled:scale-100"
-                                : "aria-invalid:border-destructive data-popup-open:border-ring w-full min-w-0 justify-start font-normal"
+                                : "data-popup-open:border-ring w-full min-w-0 justify-start font-normal"
                         }
                         variant={quiet ? "ghost" : "outline"}
                     />
@@ -214,39 +212,28 @@ function SearchPick({
     );
 }
 
-/** No PanelUI part picks a date and time, so the browser's picker opens under this text. */
-export function DateRow({ onChange, quiet, text }: { onChange: (text: string) => void; quiet: boolean; text: string }) {
-    const { form } = useIntlayer("dashboard-transactions");
-    const weekday = useWeekday();
-    const { clockTime } = useDisplayFormat();
-    const input = useRef<HTMLInputElement>(null);
-    const [day, time] = text.split("T");
+/** The day and time of an entry, through the shared date and time fields. */
+export function DateRow({
+    onChange,
+    onDayInvalid,
+    onInvalid,
+    quiet,
+    text,
+}: {
+    onChange: (text: string) => void;
+    onDayInvalid?: (invalid: boolean) => void;
+    onInvalid?: (invalid: boolean) => void;
+    quiet: boolean;
+    text: string;
+}) {
     return (
-        <div className={`relative flex items-center ${quiet ? "-me-2 ml-auto w-fit" : "w-full"}`}>
-            <Button
-                aria-label={form.pickDate.value}
-                className={
-                    quiet ? "font-mono tabular-nums" : "w-full justify-between font-mono font-normal tabular-nums"
-                }
-                onClick={() => input.current?.showPicker()}
-                size={quiet ? "sm" : "md"}
-                type="button"
-                variant={quiet ? "ghost" : "outline"}
-            >
-                {day && time ? `${weekday(day)}, ${clockTime(time)}` : form.pickDate}
-                <HugeiconsIcon icon={Calendar03Icon} className="text-muted-foreground" size={15} />
-            </Button>
-            {/* iOS keeps its own wider width on a date input until its appearance is off. */}
-            <input
-                aria-label={form.date.value}
-                className="pointer-events-none absolute inset-0 appearance-none opacity-0 pointer-coarse:pointer-events-auto"
-                onChange={(event) => onChange(event.target.value)}
-                ref={input}
-                tabIndex={-1}
-                type="datetime-local"
-                value={text}
-            />
-        </div>
+        <DateTimeField
+            onDayInvalid={onDayInvalid}
+            onInvalid={onInvalid}
+            onValue={onChange}
+            quiet={quiet}
+            value={text}
+        />
     );
 }
 
@@ -585,6 +572,8 @@ function EntryFields({
     layout,
     onChange,
     onCreateAccount,
+    onDateInvalid,
+    onTimeInvalid,
     onEditMerchant,
     onPick,
     onTransfer,
@@ -601,6 +590,8 @@ function EntryFields({
     layout: "dialog" | "drawer";
     onChange: (patch: Partial<EntryValues>) => void;
     onCreateAccount?: () => void;
+    onDateInvalid?: (invalid: boolean) => void;
+    onTimeInvalid?: (invalid: boolean) => void;
     onEditMerchant?: () => void;
     onPick: (patch: Partial<EntryValues>) => void;
     onTransfer?: () => void;
@@ -671,6 +662,13 @@ function EntryFields({
     const feeShown =
         feeRate == null ? null : money(feeOfRate(values, feeRate), values.currency, "auto", true, numberLocale);
     const name = <Input onChange={(event) => onChange({ note: event.target.value })} value={values.note} />;
+    let dateError: ReactNode = null;
+    if (problem === "date") {
+        dateError = form.dateRequired;
+    }
+    if (problem === "time") {
+        dateError = form.timeRequired;
+    }
     return (
         <>
             {quiet ? (
@@ -725,9 +723,11 @@ function EntryFields({
                         </Button>
                     </p>
                 ) : null}
-                <Slot error={problem === "date" ? form.dateRequired : null} label={form.date} quiet={quiet}>
+                <Slot error={dateError} label={form.date} quiet={quiet}>
                     <DateRow
                         onChange={(dateText) => (quiet ? onPick({ dateText }) : onChange({ dateText }))}
+                        onDayInvalid={onDateInvalid}
+                        onInvalid={onTimeInvalid}
                         quiet={quiet}
                         text={values.dateText}
                     />
@@ -796,6 +796,9 @@ export function useAddEntry(source: "form" | "voice" = "form") {
     const rules = useIncomingRules();
     const { form } = useIntlayer("dashboard-transactions");
     return (values: EntryValues, receipt?: string): EntryProblem | null => {
+        if (values.dateText !== "" && !wallTimeExists(values.dateText, ledger.offsetAt)) {
+            return "time";
+        }
         const at = Date.now();
         const current = committer.current();
         const ruled = rules(ruleInput(values));
@@ -864,6 +867,8 @@ export function EntryDialog({
     });
     const [scan, setScan] = useState(flow.scanned ?? null);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
+    const dateInvalid = useRef(false);
+    const timeInvalid = useRef(false);
     const [round, setRound] = useState(0);
     const formId = useId();
     const addEntry = useAddEntry(flow.seed ? "voice" : "form");
@@ -875,6 +880,14 @@ export function EntryDialog({
         setProblem(null);
     };
     const submit = (another: boolean) => {
+        if (dateInvalid.current) {
+            setProblem("date");
+            return;
+        }
+        if (timeInvalid.current) {
+            setProblem("time");
+            return;
+        }
         const found = addEntry(values, scan?.receipt ? JSON.stringify(scan.receipt) : undefined);
         setProblem(found);
         if (found !== null) {
@@ -896,7 +909,8 @@ export function EntryDialog({
                     noValidate
                     onSubmit={(event) => {
                         event.preventDefault();
-                        submit(false);
+                        const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
+                        submit(submitter instanceof HTMLButtonElement && submitter.name === "addAnother");
                     }}
                 >
                     <EntryFields
@@ -904,6 +918,12 @@ export function EntryDialog({
                         layout="dialog"
                         onChange={change}
                         onCreateAccount={() => onSwitch({ kind: "create", type: "bank" })}
+                        onDateInvalid={(invalid) => {
+                            dateInvalid.current = invalid;
+                        }}
+                        onTimeInvalid={(invalid) => {
+                            timeInvalid.current = invalid;
+                        }}
                         onPick={change}
                         onTransfer={() => {
                             const from = values.accountId ?? transferAccounts(ledger.books)[0]?.localId;
@@ -938,14 +958,15 @@ export function EntryDialog({
                 </form>
             </Dialog.Body>
             <Dialog.Footer>
-                <Button onClick={() => submit(true)} variant="secondary">
-                    {form.addAnother}
-                </Button>
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
                 <Button form={formId} type="submit">
                     {add.entry}
+                </Button>
+                {/* Enter must keep saving, so this stays after Save in the DOM and moves left in the flex row. */}
+                <Button className="order-first" form={formId} name="addAnother" type="submit" variant="secondary">
+                    {form.addAnother}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>
@@ -982,7 +1003,10 @@ export function EntryEditor({
     const { bulk, form } = useIntlayer("dashboard-transactions");
     const [base] = useState<EntryBase>(() => baseOf(ledger, doc));
     const [values, setValues] = useState(base.start);
+    const latest = useRef(values);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
+    const dateInvalid = useRef(false);
+    const timeInvalid = useRef(false);
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "")));
     // A sync can move the draft key while nothing was typed, so closing checks the typed values before writing.
     const typed = useRef(JSON.stringify(base.start));
@@ -999,7 +1023,10 @@ export function EntryEditor({
         const at = Date.now();
         const draft = draftOf(current, next, base, "");
         const key = JSON.stringify(draft);
+        const missingTime = next.dateText !== "" && !wallTimeExists(next.dateText, current.offsetAt);
         const found =
+            (dateInvalid.current ? "date" : null) ??
+            (timeInvalid.current || missingTime ? "time" : null) ??
             entryProblem(current, draft, live, at) ??
             splitProblem(
                 recordBooks(db),
@@ -1016,6 +1043,7 @@ export function EntryEditor({
                 rate: form.rateRequired,
                 rateMissing: form.rateMissing,
                 split: form.splitOff,
+                time: form.timeRequired,
             };
             committer.notify({ failed: true, text: messages[found].value });
         }
@@ -1038,10 +1066,10 @@ export function EntryEditor({
         });
     };
     // Esc and J K unmount this with no blur to save on.
-    useOnUnmount(() => save(values, true));
+    useOnUnmount(() => save(latest.current, true));
     return (
         <>
-            <div onBlur={() => save(values)}>
+            <div onBlur={() => save(latest.current)}>
                 <EntryFields
                     accountTrigger={accountTrigger}
                     autoAmountFocus={autoAmountFocus}
@@ -1049,13 +1077,24 @@ export function EntryEditor({
                     categoryTrigger={categoryTrigger}
                     imageUrl={imageUrl}
                     layout="drawer"
+                    onDateInvalid={(invalid) => {
+                        dateInvalid.current = invalid;
+                    }}
+                    onTimeInvalid={(invalid) => {
+                        timeInvalid.current = invalid;
+                    }}
                     onEditMerchant={onEditMerchant}
                     onChange={(patch) => {
-                        setValues((current) => ({ ...current, ...patch }));
+                        setValues((current) => {
+                            const next = { ...current, ...patch };
+                            latest.current = next;
+                            return next;
+                        });
                         setProblem(null);
                     }}
                     onPick={(patch) => {
-                        const next = { ...values, ...patch };
+                        const next = { ...latest.current, ...patch };
+                        latest.current = next;
                         setValues(next);
                         save(next);
                     }}

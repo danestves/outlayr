@@ -649,6 +649,19 @@ const dashboardOnboarding = {
                     ko: "{{time}}에 알림",
                 })
             ),
+            remindPlain: t({
+                en: "Remind me",
+                de: "Erinnere mich",
+                es: "Recuérdame",
+                "es-ES": "Recuérdame",
+                fr: "Me le rappeler",
+                pt: "Me lembre",
+                "pt-PT": "Lembre-me",
+                it: "Ricordamelo",
+                nl: "Herinner me",
+                ja: "通知する",
+                ko: "알림 받기",
+            }),
             notifications: t({
                 en: "Notifications",
                 de: "Benachrichtigungen",

@@ -175,7 +175,9 @@ export function shiftPeriodKey(key: string, steps: number): string {
         return String(Number(key) + steps);
     }
     const [year = 0, month = 1] = key.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1 + steps, 1)).toISOString().slice(0, 7);
+    const shifted = new Date(0);
+    shifted.setUTCFullYear(year, month - 1 + steps, 1);
+    return shifted.toISOString().slice(0, 7);
 }
 
 export function daysFrom(from: string, to: string) {

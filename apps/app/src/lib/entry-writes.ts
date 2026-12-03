@@ -225,7 +225,7 @@ export function draftOf(ledger: Ledger, values: EntryValues, base: EntryBase | n
 }
 
 /** `split` comes from `splitProblem`, which reads the synced split rows this ledger does not carry. */
-export type EntryProblem = "amount" | "category" | "date" | "rate" | "rateMissing" | "split";
+export type EntryProblem = "amount" | "category" | "date" | "rate" | "rateMissing" | "split" | "time";
 
 /** Why this draft cannot be saved. An entry that never had a category may stay without one. */
 export function entryProblem(ledger: Ledger, draft: EntryDraft, doc: Doc | null, at: number): EntryProblem | null {

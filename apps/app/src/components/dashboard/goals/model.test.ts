@@ -687,10 +687,10 @@ describe("chart", () => {
 });
 
 describe("goal draft", () => {
-    it("requires a target date and still rejects one in the past", () => {
+    it("allows no target date and still rejects one in the past", () => {
         const { ledger } = views([]);
         const base = { accountId: "savings", amountText: "5000", currency: "USD", name: "Trip" };
-        expect(draftProblems(ledger, { ...base, day: null })).toStrictEqual(["date"]);
+        expect(draftProblems(ledger, { ...base, day: null })).toStrictEqual([]);
         expect(draftProblems(ledger, { ...base, day: "2027-01-01" })).toStrictEqual([]);
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" })).toContain("date");
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" }, "2020-01-01")).toStrictEqual([]);

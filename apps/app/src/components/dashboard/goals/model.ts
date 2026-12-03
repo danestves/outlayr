@@ -695,7 +695,7 @@ export function draftProblems(ledger: Ledger, draft: GoalDraft, keptDay: string 
     if (!(parseAmount(draft.amountText, decimalsFor(draft.currency)) > 0)) {
         problems.push("amount");
     }
-    if (draft.day === null || (draft.day !== keptDay && !(draft.day > ledger.today))) {
+    if (draft.day !== null && draft.day !== keptDay && !(draft.day > ledger.today)) {
         problems.push("date");
     }
     return problems;

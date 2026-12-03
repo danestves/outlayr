@@ -49,7 +49,7 @@ export interface TransferBase {
     start: TransferValues;
 }
 
-export type TransferProblem = "date" | "empty-leg" | "rateMissing" | "same-account";
+export type TransferProblem = "date" | "empty-leg" | "rateMissing" | "same-account" | "time";
 
 // The shared fee rules take a null account, and a row can store it as absent.
 const liveFeesOf = (books: Books, id: string) =>

@@ -1,5 +1,6 @@
 import { SYNCED_TABLES } from "@outlayr/backend/confect/lib/syncTables";
 import { ARCHIVE_FORMAT, ARCHIVE_VERSION } from "@outlayr/money/archive";
+import { fixedOffset, isoDay } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -269,19 +270,31 @@ describe("archivePushes", () => {
 });
 
 describe("inRange", () => {
-    const today = new Date(2026, 9, 15, 12);
+    const utc = fixedOffset(0);
+    const ledger = fixedOffset(-4 * 3_600_000);
     const at = (year: number, month: number, day: number) => new Date(year, month, day, 12).getTime();
 
-    it("matches local calendar months across a year boundary", () => {
-        const january = new Date(2026, 0, 5, 12);
-        expect(inRange(at(2025, 11, 31), { from: "", key: "lastMonth", to: "" }, january)).toBe(true);
-        expect(inRange(at(2025, 11, 31), { from: "", key: "year", to: "" }, january)).toBe(false);
+    it("matches ledger calendar months across a year boundary", () => {
+        expect(inRange(at(2025, 11, 31), { from: "", key: "lastMonth", to: "" }, "2026-01-05", utc)).toBe(true);
+        expect(inRange(at(2025, 11, 31), { from: "", key: "year", to: "" }, "2026-01-05", utc)).toBe(false);
     });
 
     it("includes both custom ends and leaves an empty end open", () => {
         const range = { from: "2026-10-01", key: "custom" as const, to: "2026-10-15" };
-        expect(inRange(at(2026, 9, 15), range, today)).toBe(true);
-        expect(inRange(at(2026, 9, 16), range, today)).toBe(false);
-        expect(inRange(at(2026, 9, 16), { ...range, to: "" }, today)).toBe(true);
+        expect(inRange(at(2026, 9, 15), range, "2026-10-15", utc)).toBe(true);
+        expect(inRange(at(2026, 9, 16), range, "2026-10-15", utc)).toBe(false);
+        expect(inRange(at(2026, 9, 16), { ...range, to: "" }, "2026-10-15", utc)).toBe(true);
+    });
+
+    it("filters on the ledger day near midnight, not the browser day", () => {
+        // 03:30 UTC is 23:30 on Oct 15 in a UTC-4 ledger, but Oct 16 in the browser under the test's UTC TZ.
+        const instant = Date.UTC(2026, 9, 16, 3, 30);
+        expect(isoDay(instant, ledger(instant))).toBe("2026-10-15");
+        expect(inRange(instant, { from: "2026-10-15", key: "custom", to: "2026-10-15" }, "2026-10-15", ledger)).toBe(
+            true
+        );
+        expect(inRange(instant, { from: "2026-10-16", key: "custom", to: "2026-10-16" }, "2026-10-16", ledger)).toBe(
+            false
+        );
     });
 });

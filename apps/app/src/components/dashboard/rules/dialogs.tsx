@@ -1,11 +1,11 @@
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Switch } from "panelui-web/switch";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { DialogContent } from "@/components/ui/dialog-content";
+import { Switch } from "@/components/ui/switch";
 import { categoryOf, runOf } from "@/lib/rules";
 import type { Change, Rule } from "@/lib/rules";
 

@@ -1,9 +1,9 @@
 import { Badge } from "panelui-web/badge";
-import { Radio, RadioGroup } from "panelui-web/radio-group";
 import { Table } from "panelui-web/table";
 import { useId } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { Radio, RadioGroup } from "@/components/ui/radio";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { categoryOf, skipConditionOf, tagsOf } from "@/lib/rules";
 import type { Conflict, ConflictChoice } from "@/lib/rules";

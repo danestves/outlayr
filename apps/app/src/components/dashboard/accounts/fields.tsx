@@ -1,7 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
@@ -10,11 +9,11 @@ import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { useDateFormat } from "@/components/dashboard/home/format";
+import { DateField } from "@/components/ui/date-field";
 import { parseAmount } from "@/lib/account-writes";
 import { money } from "@/lib/ledger";
 
@@ -218,6 +217,7 @@ export function DayField({
     max,
     min,
     onDay,
+    onInvalid,
     day,
     trailing = false,
 }: {
@@ -227,35 +227,19 @@ export function DayField({
     max?: string;
     min?: string;
     onDay: (day: string) => void;
+    onInvalid?: (invalid: boolean) => void;
     trailing?: boolean;
 }) {
-    const date = useDateFormat();
-    const input = useRef<HTMLInputElement>(null);
     return (
-        <div className="relative flex w-full items-center">
-            <Button
-                aria-invalid={invalid || undefined}
-                aria-label={label}
-                className="dash-figure aria-invalid:border-destructive aria-invalid:ring-destructive/20 w-full justify-start gap-2 px-3 font-normal aria-invalid:ring-3"
-                onClick={() => input.current?.showPicker()}
-                type="button"
-                variant="outline"
-            >
-                {trailing ? null : <Glyph icon={Calendar03Icon} className="text-muted-foreground" size={15} />}
-                {date.full(day)}
-                {trailing ? <Glyph icon={Calendar03Icon} className="text-muted-foreground ms-auto" size={15} /> : null}
-            </Button>
-            <input
-                aria-hidden
-                className="pointer-events-none absolute inset-0 appearance-none opacity-0 pointer-coarse:pointer-events-auto"
-                max={max}
-                min={min}
-                onChange={(event) => event.target.value && onDay(event.target.value)}
-                ref={input}
-                tabIndex={-1}
-                type="date"
-                value={day}
-            />
-        </div>
+        <DateField
+            ariaLabel={label}
+            invalid={invalid}
+            max={max}
+            min={min}
+            onInvalid={onInvalid}
+            onValue={onDay}
+            trailing={trailing}
+            value={day}
+        />
     );
 }

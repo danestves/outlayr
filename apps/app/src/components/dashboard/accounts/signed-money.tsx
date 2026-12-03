@@ -1,9 +1,9 @@
-import { Switch } from "panelui-web/switch";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { MoneyField } from "@/components/ui/money-field";
+import { Switch } from "@/components/ui/switch";
 
 export function SignedMoney({
     amount,

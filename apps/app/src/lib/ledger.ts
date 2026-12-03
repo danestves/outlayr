@@ -1,6 +1,22 @@
-import { DAY_MS, wallNoon } from "@outlayr/money/ledger-zone";
+import { DAY_MS, fromWall, wallNoon } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 
 export const daysBetween = (from: string, to: string) => Math.round((wallNoon(to) - wallNoon(from)) / DAY_MS);
+
+/** Whether a wall clock reads back unchanged after its zone maps it to an instant. */
+export function wallTimeExists(text: string, offsetAt: OffsetAt) {
+    const wall = Date.parse(`${text}:00Z`);
+    if (Number.isNaN(wall)) {
+        return false;
+    }
+    const instant = fromWall(wall, offsetAt);
+    return new Date(instant + offsetAt(instant)).toISOString().slice(0, 16) === text;
+}
+
+/** A day and a minute that the zone skips, such as 02:30 on a spring-forward day. */
+export function missingWallTime(day: string, minute: number | null, offsetAt: OffsetAt) {
+    return day !== "" && minute !== null && !wallTimeExists(`${day}T${clockOf(minute)}`, offsetAt);
+}
 
 export function addDays(day: string, days: number) {
     return new Date(wallNoon(day) + days * DAY_MS).toISOString().slice(0, 10);

@@ -2,12 +2,12 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
-import { Switch } from "panelui-web/switch";
 import { useId, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
+import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/text-field";
 
 import { nameTaken, viewName } from "./saved-views";

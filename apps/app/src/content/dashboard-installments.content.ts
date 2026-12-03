@@ -1098,6 +1098,17 @@ const dashboardInstallments = {
                 ja: "日付",
                 ko: "날짜",
             }),
+            dateRequired: t({
+                en: "Pick a date first",
+                de: "Wähle zuerst ein Datum",
+                es: "Primero elige una fecha",
+                fr: "Choisissez d'abord une date",
+                pt: "Primeiro escolha uma data",
+                it: "Scegli prima una data",
+                nl: "Kies eerst een datum",
+                ja: "先に日付を選んでください",
+                ko: "먼저 날짜를 선택해 주세요",
+            }),
             failed: t({
                 en: "Couldn't save the payment",
                 de: "Die Zahlung konnte nicht gespeichert werden",
