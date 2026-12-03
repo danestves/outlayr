@@ -25,12 +25,20 @@ import { buyableTiers, entryModeOf, paywallModeOf, saleStateOf, tiersOf } from "
 
 function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Type) {
     return {
+        offering_id: plan?.offer.presentedOfferingContext?.offeringIdentifier ?? null,
         period: plan?.period ?? null,
         product_id: plan?.offer.product.identifier ?? null,
         tier: plan?.tier ?? null,
+        trial_days: plan?.trial?.days ?? null,
         trigger,
     };
 }
+
+// All plans come from one offering, so any loaded plan names it.
+const offeringIdOf = (plans: Plans | null) => {
+    const first = plans?.pro[0] ?? plans?.pro_banking[0];
+    return first?.offer.presentedOfferingContext?.offeringIdentifier ?? null;
+};
 
 // By tier and period, not list position: a guest made at checkout reloads the plans,
 // and a cancelled sheet keeps the pick.
@@ -102,7 +110,9 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<SoldTier | null>(null);
     const tier = pickTier(tierPick, buyable, trigger);
-    const choices = tier === null || plans === null ? [] : plans[tier];
+    const choices = (tier === null || plans === null ? [] : plans[tier]).map((choice) =>
+        mode === "buy" ? choice : { ...choice, trial: null }
+    );
     const [periodPick, setPeriodPick] = useState<Period | null>(null);
     // A switch keeps the billing period the subscriber chose; a new buyer starts on yearly.
     const period = pickPeriod(periodPick, choices, mode === "upgrade" ? (term.plan?.period ?? "annual") : "annual");
@@ -203,7 +213,13 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
         sale.current = purchaseProperties(plan, trigger);
         posthog?.capture("purchase_started", sale.current);
         const replaces = mode === "upgrade" ? subscriptionOf(term.productId) : null;
-        buyPlan({ accountId, billingId, offer: plan.offer, replaces });
+        buyPlan({
+            accountId,
+            billingId,
+            offer: plan.offer,
+            option: plan.trial?.option ?? null,
+            replaces,
+        });
     };
 
     const restore = () => {
@@ -219,7 +235,12 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
 
     useOnUnmount(() => {
         if (saleState !== "pro") {
-            posthog?.capture("paywall_dismissed", { mode, sale_state: saleState, trigger });
+            posthog?.capture("paywall_dismissed", {
+                mode,
+                offering_id: offeringIdOf(plans),
+                sale_state: saleState,
+                trigger,
+            });
         }
     });
 

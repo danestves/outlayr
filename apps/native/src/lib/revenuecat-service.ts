@@ -13,7 +13,7 @@ import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import type { PurchasesPackage } from "react-native-purchases";
+import type { PurchasesPackage, SubscriptionOption } from "react-native-purchases";
 
 import { WatchAppState } from "@/lib/app-events";
 import { isCloudAuthenticated, subscribeCloudAuthenticated } from "@/lib/convex";
@@ -33,7 +33,7 @@ import {
     setCustomerProfile,
     syncAndCheckPro,
 } from "@/lib/revenuecat";
-import type { PurchasesError } from "@/lib/revenuecat";
+import type { OfferingPackages, PurchasesError } from "@/lib/revenuecat";
 
 const Operation = Schema.Literals([
     "claim",
@@ -185,12 +185,13 @@ export class RevenueCat extends Context.Service<
         readonly getPackages: (
             account: string | null,
             offering?: string
-        ) => Effect.Effect<PurchasesPackage[], SessionError>;
+        ) => Effect.Effect<OfferingPackages, SessionError>;
         readonly mirror: (account: string | null) => Effect.Effect<boolean, RevenueCatError>;
         readonly purchase: (
             account: string | null,
             pack: PurchasesPackage,
-            replaces?: string | null
+            replaces?: string | null,
+            trialOption?: SubscriptionOption | null
         ) => Effect.Effect<typeof PurchaseOutcome.Type, SessionError>;
         readonly refresh: (account: string | null) => Effect.Effect<boolean, SessionError>;
         readonly restore: (account: string | null) => Effect.Effect<boolean, SessionError>;
@@ -310,6 +311,7 @@ const listen = <A>(watch: Watch<A>): Stream.Stream<A> =>
 
 const UNCONFIGURED: Entitlement = { kind: "unconfigured" };
 const GRANTED: Entitlement = { kind: "pro", mirrored: true, pending: false };
+const NO_OFFERING: OfferingPackages = { metadata: null, offeringId: null, packages: [] };
 
 interface Grant {
     readonly account: string | null;
@@ -345,7 +347,7 @@ const unconfigured = Effect.fn("RevenueCat.unconfigured")(function* unconfigured
             Stream.changes
         ),
         follow: ({ accountId }) => lookUp(() => ({ account: accountId, pro: false, ticket: 0 })),
-        getPackages: () => Effect.succeed([]),
+        getPackages: () => Effect.succeed(NO_OFFERING),
         mirror: () => sdk.mirrorEntitlement(),
         purchase: () => Effect.succeed("cancelled"),
         refresh: () => Effect.succeed(false),
@@ -600,8 +602,8 @@ export const make = Effect.gen(function* make() {
         Effect.catchTags({ RevenueCatSessionChanged: (error) => Effect.logWarning(error.message) })
     );
 
-    const purchaseOutcome = (pack: PurchasesPackage, replaces: string | null) =>
-        call("purchase", () => sdk.purchaseAndCheck(pack, replaces)).pipe(
+    const purchaseOutcome = (pack: PurchasesPackage, replaces: string | null, trialOption: SubscriptionOption | null) =>
+        call("purchase", () => sdk.purchaseAndCheck(pack, replaces, trialOption)).pipe(
             Effect.map(({ confirmed, pro }) => ({
                 outcome: confirmed ? ("pro" as const) : ("unentitled" as const),
                 pro,
@@ -692,9 +694,16 @@ export const make = Effect.gen(function* make() {
             );
         }),
         mirror,
-        purchase: Effect.fn("RevenueCat.purchase")(function* purchase(account, pack, replaces = null) {
-            const { outcome } = yield* forSession(account, purchaseOutcome(pack, replaces), (state, result) =>
-                withPro(state, result.pro)
+        purchase: Effect.fn("RevenueCat.purchase")(function* purchase(
+            account,
+            pack,
+            replaces = null,
+            trialOption = null
+        ) {
+            const { outcome } = yield* forSession(
+                account,
+                purchaseOutcome(pack, replaces, trialOption),
+                (state, result) => withPro(state, result.pro)
             );
             return outcome;
         }),

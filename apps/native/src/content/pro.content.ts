@@ -263,6 +263,14 @@ const pro = {
             pt: "Economize {percent}%",
             "pt-PT": "Poupe {percent}%",
         }),
+        "pro.plan.trialThen": t({
+            en: "{days} days free, then {price}/year",
+            de: "{days} Tage gratis, dann {price}/Jahr",
+            es: "{days} días gratis y luego {price}/año",
+            fr: "{days} jours gratuits, puis {price}/an",
+            pt: "{days} dias grátis e depois {price}/ano",
+            "pt-PT": "{days} dias grátis e depois {price}/ano",
+        }),
         "pro.play.manage": t({
             en: "Manage subscription",
             de: "Abo verwalten",
@@ -519,6 +527,14 @@ const pro = {
             fr: "Avec la synchro bancaire.",
             pt: "Com sincronização bancária.",
         }),
+        "pro.v2.cta.startTrial": t({
+            en: "Start {days}-day free trial",
+            de: "{days} Tage gratis testen",
+            es: "Prueba {days} días gratis",
+            fr: "Essayer {days} jours gratuits",
+            pt: "Testar {days} dias grátis",
+            "pt-PT": "Experimentar {days} dias grátis",
+        }),
         "pro.v2.cta.subscribeMonth": t({
             en: "Subscribe for {price}/month",
             de: "Für {price}/Monat abonnieren",
@@ -709,6 +725,15 @@ const pro = {
             es: "Elige tu Pro.",
             fr: "Choisissez votre Pro.",
             pt: "Escolha o seu Pro.",
+        }),
+        "pro.v2.trialTerms": t({
+            en: "Renews yearly at {price} until you cancel. Cancel at least 24 hours before the trial ends and you won't be charged.",
+            de: "Verlängert sich jährlich für {price}, bis du kündigst. Kündige mindestens 24 Stunden vor Ablauf der Testphase, dann wird nichts berechnet.",
+            es: "Se renueva cada año por {price} hasta que la canceles. Cancela al menos 24 horas antes de que termine la prueba y no se te cobrará.",
+            fr: "Renouvellement annuel à {price} jusqu'à résiliation. Résiliez au moins 24 heures avant la fin de l'essai pour ne pas être débité.",
+            pt: "Renova anualmente por {price} até você cancelar. Cancele pelo menos 24 horas antes do fim do teste e você não será cobrado.",
+            "pt-PT":
+                "Renova anualmente por {price} até cancelar. Cancele pelo menos 24 horas antes do fim do período experimental e não lhe será cobrado nada.",
         }),
         "pro.value.unlimited": t({
             en: "unlimited",

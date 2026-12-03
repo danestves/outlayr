@@ -249,6 +249,18 @@ function KeepLine() {
     );
 }
 
+function TrialTerms({ plan }: { plan: Plan | null }) {
+    const t = useTranslation();
+    if (plan?.trial == null) {
+        return null;
+    }
+    return (
+        <Text className="pt-2 text-center text-[12.5px] leading-[17px]" style={{ color: PAYWALL.muted }}>
+            {t("pro.v2.trialTerms", { price: plan.priceString })}
+        </Text>
+    );
+}
+
 function Cta({
     busy = false,
     busyLabel,
@@ -317,6 +329,9 @@ function Dock({ children }: { children: ReactNode }) {
 function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): string {
     if (plan === null) {
         return t("common.continue");
+    }
+    if (mode !== "upgrade" && plan.trial !== null) {
+        return t("pro.v2.cta.startTrial", { days: plan.trial.days });
     }
     const price = plan.priceString;
     if (mode === "upgrade") {
@@ -479,7 +494,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                             selected={flow.period}
                         />
                         <StoreTerms plan={flow.plan} />
-                        <KeepLine />
+                        {flow.plan?.trial == null ? <KeepLine /> : null}
                         {flow.failure === null ? null : <PurchaseFailure message={t(flow.failure)} />}
                         <Cta
                             busy={flow.busy === "buy"}
@@ -489,6 +504,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                             onPress={flow.buy}
                             testID="paywall-cta"
                         />
+                        <TrialTerms plan={flow.plan} />
                     </>
                 ) : null}
                 {/* Onboarding locks Back, so without this a free user has no way past the offer. */}

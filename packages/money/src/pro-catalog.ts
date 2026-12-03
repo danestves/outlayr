@@ -60,6 +60,19 @@ export const OFFERS = {
     },
 } as const satisfies Record<OfferId, Offer>;
 
+// A free-trial experiment sells the same yearly plan again under a duplicate iOS product carrying the intro offer.
+const TRIAL_STORE_PRODUCTS = {
+    [`${APP}.pro.annual.trial3d`]: "pro_banking_annual",
+    [`${APP}.pro.annual.trial7d`]: "pro_banking_annual",
+    [`${APP}.pro.v2.annual.trial3d`]: "pro_annual",
+    [`${APP}.pro.v2.annual.trial7d`]: "pro_annual",
+} as const satisfies Record<string, OfferId>;
+
+export const SOLD_STORE_PRODUCTS: readonly string[] = [
+    ...Object.values(OFFERS).flatMap(({ playProduct, storeProduct }) => [playProduct, storeProduct]),
+    ...Object.keys(TRIAL_STORE_PRODUCTS),
+];
+
 export interface HeldPlan {
     readonly period: Period;
     readonly tier: Tier;
@@ -96,6 +109,9 @@ const BY_PRODUCT = new Map<string, HeldPlan>([
         [storeProduct, { period, tier }] as const,
         [playProduct, { period, tier }] as const,
     ]),
+    ...Object.entries(TRIAL_STORE_PRODUCTS).map(
+        ([productId, offer]) => [productId, { period: OFFERS[offer].period, tier: OFFERS[offer].tier }] as const
+    ),
     ...OfferId.literals.map((offer) => [stripeProductId(offer), OFFERS[offer]] as const),
 ]);
 

@@ -1696,6 +1696,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "A bank sync add-on you already have keeps working as before.",
                     label: "The bank sync add-on is no longer sold.",
                 },
+                {
+                    detail: "We are testing free trials of different lengths, so some people see one and others don't. The Outlayr Pro screen shows whether you get one, how long it lasts, and the yearly price after it. Cancel at least 24 hours before it ends and you aren't charged.",
+                    label: "Yearly plans in the app can start with a free trial.",
+                },
             ],
             de: [
                 {
@@ -1709,6 +1713,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Ein Bank-Sync-Zusatz, den du schon hast, funktioniert weiter wie bisher.",
                     label: "Der Bank-Sync-Zusatz wird nicht mehr verkauft.",
+                },
+                {
+                    detail: "Wir testen kostenlose Testphasen unterschiedlicher Länge, daher sehen manche Personen eine und andere nicht. Der Outlayr-Pro-Bildschirm zeigt, ob du eine bekommst, wie lange sie dauert und den Jahrespreis danach. Kündigst du mindestens 24 Stunden vor ihrem Ende, wird dir nichts berechnet.",
+                    label: "Jahrespläne in der App können mit einer kostenlosen Testphase beginnen.",
                 },
             ],
             es: [
@@ -1724,6 +1732,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Si ya tienes el complemento de sincronización bancaria, sigue funcionando igual.",
                     label: "El complemento de sincronización bancaria ya no se vende.",
                 },
+                {
+                    detail: "Estamos probando pruebas gratis de distinta duración, así que algunas personas ven una y otras no. La pantalla de Outlayr Pro muestra si tienes una, cuánto dura y el precio anual después. Si cancelas al menos 24 horas antes de que termine, no se te cobra.",
+                    label: "Los planes anuales en la app pueden empezar con una prueba gratis.",
+                },
             ],
             fr: [
                 {
@@ -1737,6 +1749,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Si vous avez déjà le module complémentaire de synchronisation bancaire, il continue de fonctionner comme avant.",
                     label: "Le module complémentaire de synchronisation bancaire n'est plus vendu.",
+                },
+                {
+                    detail: "Nous testons des essais gratuits de durées différentes, donc certaines personnes en voient un et d'autres non. L'écran Outlayr Pro indique si vous y avez droit, sa durée et le prix annuel ensuite. Si vous résiliez au moins 24 heures avant la fin, rien ne vous est facturé.",
+                    label: "Les formules annuelles dans l'app peuvent commencer par un essai gratuit.",
                 },
             ],
             pt: [
@@ -1752,11 +1768,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Se você já tem o complemento de sincronização bancária, ele continua funcionando como antes.",
                     label: "O complemento de sincronização bancária não é mais vendido.",
                 },
+                {
+                    detail: "Estamos testando testes grátis de durações diferentes, então algumas pessoas veem um e outras não. A tela do Outlayr Pro mostra se você tem um, quanto tempo dura e o preço anual depois. Se você cancelar pelo menos 24 horas antes do fim, nada é cobrado.",
+                    label: "Os planos anuais no app podem começar com um teste grátis.",
+                },
             ],
         },
         document: "terms",
         effectiveAtMs: GLOBAL_BANK_PLANS_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 2),
+        postedAtMs: Date.UTC(2026, 11, 4),
     },
     {
         changes: {

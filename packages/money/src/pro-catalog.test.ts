@@ -10,10 +10,12 @@ import {
     planOfProduct,
     portalSlot,
     productGrantsBanking,
+    SOLD_STORE_PRODUCTS,
     webPriceKey,
 } from "./pro-catalog";
 
 const LEGACY_KEY = /^pro_(monthly|annual|lifetime)_/u;
+const APP = "com.tryoutlayr.app";
 const pairs = CATALOG_COUNTRIES.flatMap((country) => OfferId.literals.map((offer) => [country, offer] as const));
 
 describe("web prices", () => {
@@ -125,6 +127,20 @@ describe("planOfProduct", () => {
         expect(planOfProduct("outlayr_banking:yearly")).toStrictEqual(addOn("annual"));
         expect(planOfProduct("outlayr_v2_banking_monthly")).toStrictEqual(addOn("monthly"));
         expect(productGrantsBanking("outlayr_banking:monthly")).toBeTruthy();
+    });
+
+    it("reads a trial experiment's duplicate iOS product as the yearly plan it sells twice", () => {
+        const sales = [
+            [`${APP}.pro.v2.annual.trial3d`, "pro"],
+            [`${APP}.pro.v2.annual.trial7d`, "pro"],
+            [`${APP}.pro.annual.trial3d`, "pro_banking"],
+            [`${APP}.pro.annual.trial7d`, "pro_banking"],
+        ] as const;
+        for (const [productId, tier] of sales) {
+            expect(planOfProduct(productId)).toStrictEqual({ period: "annual", tier });
+            expect(productGrantsBanking(productId)).toBe(tier === "pro_banking");
+            expect(SOLD_STORE_PRODUCTS).toContain(productId);
+        }
     });
 });
 

@@ -2,10 +2,11 @@ import { PRO_ENTITLEMENT_ID } from "@outlayr/money/contract";
 import { planOfProduct, productGrantsBanking } from "@outlayr/money/pro-catalog";
 import type { Entitlement } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { Platform } from "react-native";
-import Purchases, { LOG_LEVEL } from "react-native-purchases";
-import type { CustomerInfo, PurchasesPackage } from "react-native-purchases";
+import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL } from "react-native-purchases";
+import type { CustomerInfo, IntroEligibility, PurchasesPackage, SubscriptionOption } from "react-native-purchases";
 
 import { heldProducts, productIdOf } from "@/domain/held-products";
 import { dateOf, proStatusOf } from "@/domain/pro-status";
@@ -19,6 +20,36 @@ const API_KEY = Platform.select({
 });
 
 const BANKING_ENTITLEMENT_ID = "banking" satisfies Entitlement;
+
+export interface OfferingPackages {
+    readonly metadata: unknown;
+    readonly offeringId: string | null;
+    readonly packages: PurchasesPackage[];
+}
+
+export interface TrialMetadata {
+    readonly annualTrialDays: number | null;
+    readonly playOfferTag: string | null;
+}
+
+const TrialMetadataJson = Schema.Struct({
+    annual_trial_days: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))),
+    play_offer_tag: Schema.optional(Schema.String),
+});
+
+const decodeTrialMetadata = Schema.decodeUnknownOption(TrialMetadataJson);
+const NO_TRIAL: TrialMetadata = { annualTrialDays: null, playOfferTag: null };
+
+// Unreadable metadata degrades to control: the store will not honor a trial the app guessed at.
+export function trialMetadataOf({ metadata }: OfferingPackages): TrialMetadata {
+    const decoded = decodeTrialMetadata(metadata);
+    return Option.isSome(decoded)
+        ? {
+              annualTrialDays: decoded.value.annual_trial_days ?? null,
+              playOfferTag: decoded.value.play_offer_tag ?? null,
+          }
+        : NO_TRIAL;
+}
 
 let configured = false;
 
@@ -145,14 +176,45 @@ export const logOutUser = Effect.fn("RevenueCat.logOutUser")(function* logOutUse
 
 export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPackages(offering?: string) {
     const { all, current } = yield* sdkCall(() => Purchases.getOfferings());
-    return (offering === undefined ? current : all[offering])?.availablePackages ?? [];
+    const found = offering === undefined ? current : all[offering];
+    const packages: OfferingPackages = {
+        metadata: found?.metadata ?? null,
+        offeringId: found?.identifier ?? null,
+        packages: found?.availablePackages ?? [],
+    };
+    return packages;
 });
 
-// Play keeps both subscriptions unless told which one the new one replaces; the App Store swaps within a group itself.
+const INTRO_RULED_OUT = new Set([
+    INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE,
+    INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS,
+]);
+
+// A store that cannot answer rules nobody out; StoreKit's own sheet and Play's sheet name the real charge,
+// so an unknown status leans to showing the trial rather than hiding one the store may grant.
+export const trialIneligible = Effect.fn("RevenueCat.trialIneligible")(function* trialIneligible(
+    productIds: readonly string[]
+) {
+    const answers = yield* sdkCall(() => Purchases.checkTrialOrIntroductoryPriceEligibility([...productIds])).pipe(
+        Effect.orElseSucceed((): Record<string, IntroEligibility> => ({}))
+    );
+    return new Set(
+        Object.entries(answers)
+            .filter(([, eligibility]) => INTRO_RULED_OUT.has(eligibility.status))
+            .map(([productId]) => productId)
+    );
+});
+
+const basePlanOf = (pack: PurchasesPackage) =>
+    pack.product.subscriptionOptions?.find((option) => option.isBasePlan) ?? null;
+
+// Play keeps both subscriptions unless told which one replaces which; the App Store swaps within a group itself.
 // Time proration, because CHARGE_PRORATED_PRICE fails when the new plan costs less per month (yearly in Canada).
+// Play also offers a free phase by itself, so Android names its option: the trial on a buy, the base plan otherwise.
 export const purchaseAndCheck = Effect.fn("RevenueCat.purchaseAndCheck")(function* purchaseAndCheck(
     pack: PurchasesPackage,
-    replaces: string | null = null
+    replaces: string | null = null,
+    trialOption: SubscriptionOption | null = null
 ) {
     const change =
         replaces === null || Platform.OS !== "android"
@@ -161,7 +223,12 @@ export const purchaseAndCheck = Effect.fn("RevenueCat.purchaseAndCheck")(functio
                   oldProductIdentifier: replaces,
                   replacementMode: Purchases.STORE_REPLACEMENT_MODE.WITH_TIME_PRORATION,
               };
-    const { customerInfo } = yield* duringHandoff(sdkCall(() => Purchases.purchasePackage(pack, null, change)));
+    const option = Platform.OS === "android" ? (trialOption ?? basePlanOf(pack)) : null;
+    const purchase =
+        option === null
+            ? sdkCall(() => Purchases.purchasePackage(pack, null, change))
+            : sdkCall(() => Purchases.purchaseSubscriptionOption(option, change));
+    const { customerInfo } = yield* duringHandoff(purchase);
     return checkPurchase(customerInfo, pack);
 });
 

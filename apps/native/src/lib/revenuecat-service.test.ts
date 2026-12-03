@@ -14,7 +14,7 @@ import { WatchAppState } from "@/lib/app-events";
 import { appRuntime } from "@/lib/runtime";
 
 import { PurchasesError } from "./revenuecat";
-import type { PurchaseCheck } from "./revenuecat";
+import type { OfferingPackages, PurchaseCheck } from "./revenuecat";
 import * as RevenueCat from "./revenuecat-service";
 
 function watchable<A>() {
@@ -44,7 +44,7 @@ let disk: { destination: string | null } | null = null;
 const sdk = {
     cloudAuthenticated: vi.fn<() => boolean>(),
     configureRevenueCat: () => true,
-    getPackages: vi.fn<() => Effect.Effect<PurchasesPackage[], PurchasesError>>(),
+    getPackages: vi.fn<() => Effect.Effect<OfferingPackages, PurchasesError>>(),
     identifyUser: vi.fn<(accountId: string) => Effect.Effect<boolean, PurchasesError>>(),
     logOutUser: vi.fn<() => Effect.Effect<boolean, PurchasesError>>(),
     mirrorEntitlement: vi.fn<() => Effect.Effect<boolean>>(),
@@ -136,7 +136,7 @@ describe("revenueCat", () => {
         sdk.cloudAuthenticated.mockReturnValue(true);
         leaveSession = undefined;
         disk = null;
-        sdk.getPackages.mockReturnValue(Effect.succeed([]));
+        sdk.getPackages.mockReturnValue(Effect.succeed({ metadata: null, offeringId: null, packages: [] }));
         sdk.identifyUser.mockReturnValue(Effect.succeed(false));
         sdk.logOutUser.mockReturnValue(Effect.succeed(false));
         sdk.mirrorEntitlement.mockReturnValue(Effect.succeed(true));
@@ -502,7 +502,7 @@ describe("revenueCat", () => {
         expect(entitlement()).toStrictEqual({ kind: "free", pending: false });
         const packages = call((revenueCat) => revenueCat.getPackages("user-9"));
         await flush();
-        await expect(packages).resolves.toStrictEqual([]);
+        await expect(packages).resolves.toStrictEqual({ metadata: null, offeringId: null, packages: [] });
     });
 
     it("counts a cancelled checkout as Pro when the store already grants it", async () => {
