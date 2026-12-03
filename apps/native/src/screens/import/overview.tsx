@@ -107,6 +107,9 @@ function Overview({ draft }: { draft: MoneyManagerDraft }) {
             });
         }
         if (choices.start.kind === "skipMatches") {
+            if (draft.unresolvedAccounts.length > 0) {
+                return t("mmImport.start.skipMatchesPending");
+            }
             return tc(t, "mmImport.overview.startSkipMatches", analysis.overlap.matches);
         }
         return t("mmImport.overview.startAll");
