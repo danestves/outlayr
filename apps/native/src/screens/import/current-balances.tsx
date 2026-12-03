@@ -8,8 +8,8 @@ import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text, TextInput } from "@/components/text";
 import { cn } from "@/components/tw";
 import { minorUnitsFor } from "@/domain/money";
-import { balanceAccounts } from "@/domain/money-manager/stated-balance";
-import { decimalPadEntry, numpadToNumber } from "@/domain/numpad";
+import { balanceAccounts, typedBalance } from "@/domain/money-manager/stated-balance";
+import { numpadToNumber } from "@/domain/numpad";
 import { useTranslation } from "@/i18n/context";
 import { moneyManagerSession, useMoneyManagerSession } from "@/lib/money-manager-session";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
@@ -54,10 +54,7 @@ function CurrentBalances({ draft }: { draft: MoneyManagerDraft }) {
     );
 
     const typeBalance = (account: MmAccount, text: string) => {
-        // A pasted amount can carry both thousands and decimal separators; only the last one is decimal.
-        const separators = text.split(/[.,]/).length - 1;
-        const entry = separators > 1 ? text.replaceAll(/[.,](?=.*[.,])/g, "") : text;
-        const next = decimalPadEntry(entry, minorUnitsFor(account.currency), "explicitSeparator");
+        const next = typedBalance(typed[account.uid] ?? "", text, minorUnitsFor(account.currency));
         const negativePasted = /^[-−]/.test(text.trim());
         setTyped((current) => ({ ...current, [account.uid]: next }));
         if (negativePasted) {

@@ -12,7 +12,7 @@ import { presetLabel } from "@/data/categories-core";
 import type { MoneyManagerDraft } from "@/lib/money-manager-session";
 
 import { buildMoneyManagerFixture } from "./fixture";
-import { withStatedBalance } from "./stated-balance";
+import { typedBalance, withStatedBalance } from "./stated-balance";
 
 const EMPTY: OutlayrLedgerState = {
     accounts: [],
@@ -74,5 +74,16 @@ describe("withStatedBalance", () => {
 
         const plan = buildImportPlan(cleared.snapshot, cleared.analysis, cleared.choices, cleared.ledger);
         expect(plan.accounts.find((account) => account.key === "cash")?.initialBalance).toBe(0);
+    });
+});
+
+describe(typedBalance, () => {
+    it("reads a pasted amount's last separator as the decimal one", () => {
+        expect(typedBalance("", "1,234.56", 2)).toBe("1234.56");
+        expect(typedBalance("", "1.234,56", 2)).toBe("1234.56");
+    });
+
+    it("keeps a typed decimal when a second separator is tapped", () => {
+        expect(typedBalance("12.34", "12.34.", 2)).toBe("12.34");
     });
 });
