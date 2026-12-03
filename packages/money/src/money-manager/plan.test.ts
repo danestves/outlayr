@@ -39,6 +39,7 @@ function snapshot(accounts: MmAccount[], entries: MmEntry[], defaultCurrency: st
         reminderCount: 0,
         removedEntryCount: 0,
         transfers: [],
+        unreadRowCount: 0,
         version: 1,
     };
 }
