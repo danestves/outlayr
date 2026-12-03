@@ -188,12 +188,15 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
                     const rows = draft.analysis.accounts.filter((account) => account.group === group);
                     return rows.length === 0 ? null : (
                         <Card key={group} title={fill(groupTitle[group].value, { app })}>
-                            <DataTable head={[copy.title, copy.entries, fill(copy.inMm.value, { app }), copy.goesTo]}>
+                            <DataTable
+                                head={[copy.title, copy.entries, fill(copy.inMm.value, { app }), copy.goesTo]}
+                                phoneHidden={[2, 3]}
+                            >
                                 {rows.map((view) => {
                                     const unresolved = draft.unresolvedAccounts.includes(view.uid);
                                     return (
                                         <Table.Row key={view.uid}>
-                                            <Cell>
+                                            <Cell className="w-full max-w-0">
                                                 <span className="flex items-center gap-2.5">
                                                     <LookTile
                                                         look={{ color: view.color, emoji: null, icon: view.icon }}
@@ -209,7 +212,7 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
                                                     ? ""
                                                     : money(view.balance, view.currency)}
                                             </Cell>
-                                            <Cell className="w-56">
+                                            <Cell className="sm:w-56">
                                                 <Pick
                                                     groups={
                                                         draft.app === "tuCaja"

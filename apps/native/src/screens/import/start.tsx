@@ -80,7 +80,11 @@ export function MoneyManagerStart() {
             value: "cutoff",
         },
         {
-            detail: t("mmImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) }),
+            // Matching compares currencies, so the count is only real once every account has one.
+            detail:
+                draft.unresolvedAccounts.length === 0
+                    ? t("mmImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) })
+                    : t("mmImport.start.skipMatchesPending"),
             label: t("mmImport.start.skipMatches"),
             value: "skipMatches",
         },

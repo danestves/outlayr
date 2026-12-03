@@ -1846,6 +1846,21 @@ const dashboardImportMm = {
                     ko: "날짜, 금액, 통화가 같으면 일치로 봐요. 찾은 수: {n}.",
                 }
             ),
+            skipHintPending: text(
+                "Same day, amount and currency count as a match. Counted once every account has a currency.",
+                "Gleicher Tag, Betrag und gleiche Währung zählen als Übereinstimmung. Gezählt, sobald jedes Konto eine Währung hat.",
+                "Mismo día, monto y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+                "Même jour, montant et devise comptent comme un doublon. Comptés une fois que chaque compte a une devise.",
+                "Mesmo dia, valor e moeda contam como coincidência. Contadas quando cada conta tiver moeda.",
+                {
+                    "es-ES":
+                        "Mismo día, importe y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+                    it: "Stesso giorno, importo e valuta contano come corrispondenza. Contati quando ogni conto ha una valuta.",
+                    nl: "Dezelfde dag, hetzelfde bedrag en dezelfde valuta tellen als overeenkomst. Geteld zodra elke rekening een valuta heeft.",
+                    ja: "日付、金額、通貨が同じものは一致とみなします。すべての口座の通貨が決まると数えます。",
+                    ko: "날짜, 금액, 통화가 같으면 일치로 봐요. 모든 계좌의 통화를 정하면 세어요.",
+                }
+            ),
             title: text("Starting from", "Ab", "Empezando desde", "À partir de", "Começando de", {
                 "pt-PT": "A começar de",
                 it: "Si parte da",

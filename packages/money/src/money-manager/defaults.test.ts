@@ -76,6 +76,34 @@ describe(defaultChoices, () => {
         const choices = defaultChoices(SNAPSHOT, analyzeSnapshot(SNAPSHOT, LEDGER), LEDGER);
         expect(choices.categories["c-transport"]).toStrictEqual({ kind: "existing", categoryId: "transport" });
     });
+
+    it("keeps two accounts whose titles differ only in case apart", () => {
+        const account = (uid: string, title: string, position: number) => ({
+            currency: "USD",
+            hidden: false,
+            mmColor: null,
+            mmIcon: null,
+            position,
+            removed: false,
+            storedBalance: 10,
+            title,
+            uid,
+        });
+        const snapshot: MmSnapshot = {
+            ...SNAPSHOT,
+            accounts: [
+                account("a-upper", "Efectivo", 0),
+                account("a-lower", "efectivo", 1),
+                account("a-same", "Efectivo", 2),
+            ],
+            defaultCurrency: "USD",
+        };
+        const ledger = { ...LEDGER, currency: "USD" };
+        const { accounts } = defaultChoices(snapshot, analyzeSnapshot(snapshot, ledger), ledger);
+        expect(accounts["a-upper"]?.kind).toBe("new");
+        expect(accounts["a-lower"]?.kind).toBe("new");
+        expect(accounts["a-same"]).toStrictEqual({ intoUid: "a-upper", kind: "merge" });
+    });
 });
 
 const TREE_LEDGER: OutlayrLedgerState = {

@@ -163,7 +163,8 @@ function accountChoices(analysis: MmAnalysis, ledger: OutlayrLedgerState, transf
         if (view.group === "deleted") {
             continue;
         }
-        const key = `${normalizeLabel(view.title)}|${view.currency}`;
+        // Exact titles only: the source app kept "Efectivo" and "efectivo" apart, so they are two accounts.
+        const key = `${view.title.trim()}|${view.currency}`;
         const list = groups.get(key);
         if (list == null) {
             groups.set(key, [view]);
