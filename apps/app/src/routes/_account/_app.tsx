@@ -241,11 +241,13 @@ function Pending() {
         return null;
     }
     return (
-        <Toast.Provider position="bottom-right">
-            <DashboardShell>
-                <DashboardPending />
-            </DashboardShell>
-        </Toast.Provider>
+        <StatusBarsProvider>
+            <Toast.Provider position="bottom-right">
+                <DashboardShell>
+                    <DashboardPending />
+                </DashboardShell>
+            </Toast.Provider>
+        </StatusBarsProvider>
     );
 }
 

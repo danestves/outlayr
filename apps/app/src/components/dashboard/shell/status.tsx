@@ -2,18 +2,18 @@ import DatabaseSync01Icon from "@hugeicons/core-free-icons/DatabaseSync01Icon";
 import LockKeyIcon from "@hugeicons/core-free-icons/LockKeyIcon";
 import WifiOff01Icon from "@hugeicons/core-free-icons/WifiOff01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useMatch, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { Button } from "panelui-web/button";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
+import { ledgerCommitter } from "@/lib/ledger-committer";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { INITIAL_SYNC, readSync, subscribeSync } from "@/lib/sync-status";
 import { cn } from "@/lib/utils";
-
-import { useLedgerCommitter } from "./ledger-committer";
 
 const subscribeOnline = (listener: () => void) => {
     window.addEventListener("online", listener);
@@ -126,7 +126,11 @@ export function StatusBarsProvider({ children }: { children: ReactNode }) {
     const { isAuthenticated, isLoading } = useConvexAuth();
     const href = useLocation({ select: (location) => location.href });
     const navigate = useNavigate();
-    const committer = useLedgerCommitter();
+    // The raw committer, not useLedgerCommitter: the route's pending screen has no dashboard or flows context yet.
+    const committer = ledgerCommitter(
+        useLedgerDb(),
+        useMatch({ from: "/_account/_app", select: (match) => match.loaderData?.userId })
+    );
     const replayable = useSyncExternalStore(committer.subscribe, committer.replayable, committer.replayable);
     const hydrated = useHydrated();
     const { loadError, offline, session, sync } = useIntlayer("dashboard-shell");
