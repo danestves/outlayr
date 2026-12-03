@@ -69,7 +69,7 @@ export function ImportBar({ children, step }: { children?: ReactNode; step?: Ste
                 {step ? <Stepper step={step} /> : null}
                 <div className="ml-auto flex items-center gap-2">{children}</div>
             </div>
-            <StatusBars className="max-lg:hidden" />
+            <StatusBars />
         </div>
     );
 }

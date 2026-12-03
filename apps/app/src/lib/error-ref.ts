@@ -25,3 +25,12 @@ export function failureOf(error: Error): Failure {
     }
     return "server";
 }
+
+const seenAt = new WeakMap<Error, number>();
+
+/** When this failure was first shown, so reopening Details keeps the same time. */
+export function failedAt(error: Error) {
+    const at = seenAt.get(error) ?? Date.now();
+    seenAt.set(error, at);
+    return at;
+}

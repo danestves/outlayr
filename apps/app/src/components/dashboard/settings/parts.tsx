@@ -37,7 +37,7 @@ export function SectionHead({
                 <h1 className="text-app-heading mr-auto shrink-0 font-semibold">{title}</h1>
                 {action}
             </div>
-            <StatusBars className="max-lg:hidden" />
+            <StatusBars />
         </div>
     );
 }

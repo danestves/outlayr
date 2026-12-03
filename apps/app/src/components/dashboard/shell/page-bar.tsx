@@ -26,7 +26,7 @@ export function PageBar({
                 </div>
                 {children}
             </div>
-            <StatusBars className="max-lg:hidden" />
+            <StatusBars />
         </div>
     );
 }

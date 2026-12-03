@@ -778,7 +778,7 @@ export function Plan() {
                 />
                 <h1 className="text-app-heading font-semibold">{copy.title}</h1>
             </div>
-            <StatusBars className="max-lg:hidden" />
+            <StatusBars />
             {reason === "profiles" ? (
                 <p className="bg-app-fill text-app-body rounded-app-md mb-4 px-3 py-2">{profiles.proReason}</p>
             ) : null}

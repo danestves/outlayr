@@ -45,7 +45,7 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
             <LedgerSettingsContext value={settings}>
                 <style>{accentCss(settings.accent)}</style>
                 <div className="app-shell ph-no-capture min-h-dvh text-sm">
-                    <StatusBars />
+                    <StatusBars placement="bare" />
                     <FlowRoot>{children}</FlowRoot>
                 </div>
             </LedgerSettingsContext>
@@ -79,14 +79,14 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
                 <FlowRoot>
                     <DashboardSidebar />
                     <div
-                        className="min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+                        className="group/main min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
                         data-scroll-restoration-id="dashboard-content"
                         id="main"
                         ref={forwardScrollKeys}
                         tabIndex={-1}
                     >
                         <MobileBar />
-                        <StatusBars className="lg:hidden" />
+                        <StatusBars placement="shell" />
                         {children}
                     </div>
                 </FlowRoot>

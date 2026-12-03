@@ -98,7 +98,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
             <>
                 <div>
                     <div className="flex min-h-16 items-center">{back}</div>
-                    <StatusBars className="max-lg:hidden" />
+                    <StatusBars />
                 </div>
                 <p className="text-muted-foreground text-app-body py-8 text-center">{copy.notFound}</p>
             </>
@@ -161,7 +161,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                         {copy.edit}
                     </Button>
                 </div>
-                <StatusBars className="max-lg:hidden" />
+                <StatusBars />
             </div>
             <div className="flex flex-col gap-4">
                 <Kpi.Group className={`rounded-app-2xl ${TWO_BY_TWO}`} surface>

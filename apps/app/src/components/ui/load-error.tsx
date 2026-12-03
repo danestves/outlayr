@@ -7,7 +7,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { errorRef, failureOf } from "@/lib/error-ref";
+import { errorRef, failedAt, failureOf } from "@/lib/error-ref";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { cn } from "@/lib/utils";
 
@@ -60,22 +60,24 @@ export function ErrorDetails({
 }) {
     const copy = useIntlayer("dashboard-shell").loadError;
     const when = useWhen();
-    const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-    const [at] = useState(() => Date.now());
+    // Tagged with its error, so a retry that fails differently starts back at Copy.
+    const [copied, setCopied] = useState<{ error: Error; state: "copied" | "failed" } | null>(null);
+    const copyState = copied?.error === error ? copied.state : "idle";
+    const at = failedAt(error);
     const reference = errorRef(error);
     const failure = copy.failure[failureOf(error)];
     const payload = `Ref ${reference}\n${failure.value}\n${new Date(at).toISOString()}\n${error.message}`;
     const write = async () => {
         const { clipboard } = navigator;
         if (!clipboard?.writeText) {
-            setCopyState("failed");
+            setCopied({ error, state: "failed" });
             return;
         }
         try {
             await clipboard.writeText(payload);
-            setCopyState("copied");
+            setCopied({ error, state: "copied" });
         } catch {
-            setCopyState("failed");
+            setCopied({ error, state: "failed" });
         }
     };
     let copyLabel: ReactNode = copy.copy;
@@ -189,6 +191,8 @@ export function LoadError({
 }) {
     const id = useId();
     const [open, setOpen] = useState(false);
+    // Starts the failure clock when the failure shows, not when Details opens.
+    failedAt(error);
     const count = Math.max(columns?.length ?? 0, head?.length ?? 0, 4);
     const details = open ? <ErrorDetails error={error} id={id} inset={kind === "list"} works={works} /> : null;
     const controls = (
@@ -245,6 +249,7 @@ export function StaleLine({
     const { clockTime } = useDisplayFormat();
     const id = useId();
     const [open, setOpen] = useState(false);
+    failedAt(error);
     const date = new Date(at);
     const time = clockTime(`${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`);
     const timeNode = <span className="text-foreground font-mono font-medium">{time}</span>;

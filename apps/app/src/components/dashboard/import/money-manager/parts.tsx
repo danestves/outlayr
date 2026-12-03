@@ -23,7 +23,7 @@ export function MmBar({ children, onBack, title }: { children?: ReactNode; onBac
                 <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
                 <div className="ml-auto flex items-center gap-2">{children}</div>
             </div>
-            <StatusBars className="max-lg:hidden" />
+            <StatusBars />
         </div>
     );
 }
