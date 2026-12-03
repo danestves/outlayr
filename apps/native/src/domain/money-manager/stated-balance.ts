@@ -26,16 +26,5 @@ export function withStatedBalance(
             account.uid === accountUid ? { ...account, storedBalance: balance } : account
         ),
     };
-    const matchBalances = Object.fromEntries(
-        Object.entries(draft.choices.matchBalances).filter(([uid]) => uid !== accountUid)
-    );
-    if (balance !== null) {
-        matchBalances[accountUid] = true;
-    }
-    return {
-        ...draft,
-        analysis: analyzeSnapshot(snapshot, draft.ledger),
-        choices: { ...draft.choices, matchBalances },
-        snapshot,
-    };
+    return { ...draft, analysis: analyzeSnapshot(snapshot, draft.ledger), snapshot };
 }

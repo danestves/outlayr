@@ -717,7 +717,13 @@ export function buildImportPlan(
     choices: MmChoices,
     ledger: OutlayrLedgerState
 ): MmImportPlan {
-    const accounts = planAccounts(snapshot, analysis, choices, ledger, writtenSnapshot(snapshot, analysis, choices, ledger));
+    const accounts = planAccounts(
+        snapshot,
+        analysis,
+        choices,
+        ledger,
+        writtenSnapshot(snapshot, analysis, choices, ledger)
+    );
     const planned = planCategories(snapshot, analysis, choices, ledger);
     const matched = overlapMatches(snapshot, analysis, ledger);
     const pairs = planPairTransfers(snapshot, analysis, choices, matched);

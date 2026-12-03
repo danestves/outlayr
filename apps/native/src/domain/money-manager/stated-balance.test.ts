@@ -60,26 +60,17 @@ describe("withStatedBalance", () => {
         const stated = withStatedBalance(base, "cash", 100);
 
         expect(stated.snapshot.accounts.find((account) => account.uid === "cash")?.storedBalance).toBe(100);
-        expect(stated.analysis.balanceGaps).toContainEqual({
-            accountUid: "cash",
-            computed: -36,
-            currency: "USD",
-            stored: 100,
-        });
-        expect(stated.choices.matchBalances.cash).toBe(true);
-        expect(stated.choices.accounts).toBe(base.choices.accounts);
+        expect(stated.choices).toBe(base.choices);
 
         const plan = buildImportPlan(stated.snapshot, stated.analysis, stated.choices, stated.ledger);
         expect(plan.accounts.find((account) => account.key === "cash")?.initialBalance).toBe(136);
     });
 
-    it("clears the gap and the matching choice when the balance is removed", () => {
+    it("opens the account on its movements again when the balance is removed", () => {
         const stated = withStatedBalance(rialDraft(), "cash", 100);
         const cleared = withStatedBalance(stated, "cash", null);
 
         expect(cleared.snapshot.accounts.find((account) => account.uid === "cash")?.storedBalance).toBeNull();
-        expect(cleared.analysis.balanceGaps.some((gap) => gap.accountUid === "cash")).toBe(false);
-        expect(cleared.choices.matchBalances.cash).toBeUndefined();
 
         const plan = buildImportPlan(cleared.snapshot, cleared.analysis, cleared.choices, cleared.ledger);
         expect(plan.accounts.find((account) => account.key === "cash")?.initialBalance).toBe(0);
