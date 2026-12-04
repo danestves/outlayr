@@ -62,19 +62,38 @@ function useSectionTitle(path: string) {
     return nav[key];
 }
 
-function useReference(error: Error) {
+export function useCanGoBack(): boolean {
+    const router = useRouter();
+    return useSyncExternalStore(
+        (onChange) => router.history.subscribe(onChange),
+        () => router.history.canGoBack(),
+        () => false
+    );
+}
+
+export function useReference(error: Error) {
     const copy = useIntlayer("dashboard-shell");
-    const [copied, setCopied] = useState(false);
+    const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
     const ref = errorRef(error);
+    const text = error.message === `Ref ${ref}` ? `Ref ${ref}` : `Ref ${ref}\n${error.message}\n${error.stack ?? ""}`;
     const write = async () => {
-        await navigator.clipboard.writeText(`Ref ${ref}\n${error.message}\n${error.stack ?? ""}`);
-        setCopied(true);
+        try {
+            await navigator.clipboard.writeText(text);
+            setStatus("copied");
+        } catch {
+            setStatus("failed");
+        }
     };
+    const labels = {
+        copied: copy.crash.copied,
+        failed: copy.crash.copyFailed,
+        idle: copy.crash.copyRef,
+    } as const;
     return {
         button: (
             <Button className={ACTION_BUTTON} onClick={write} size="sm" variant="ghost">
-                <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} strokeWidth={2} />
-                {copied ? copy.crash.copied : copy.crash.copyRef}
+                <HugeiconsIcon icon={status === "copied" ? Tick02Icon : Copy01Icon} size={14} strokeWidth={2} />
+                {labels[status]}
             </Button>
         ),
         label: copy.crash.ref({ id: ref }),
@@ -86,7 +105,7 @@ function CrashActions({ error }: { error: Error }) {
     const reference = useReference(error);
     return (
         <>
-            <span className="text-muted-foreground text-app-caption font-mono">{reference.label}</span>
+            <span className="text-muted-foreground text-app-caption font-mono select-all">{reference.label}</span>
             {reference.button}
             <Button className={ACTION_BUTTON} onClick={reload} size="sm" variant="outline">
                 <HugeiconsIcon icon={ReloadIcon} size={14} strokeWidth={2} />
@@ -96,16 +115,10 @@ function CrashActions({ error }: { error: Error }) {
     );
 }
 
-const subscribeHistory = () => () => undefined;
-
 function LostActions() {
     const copy = useIntlayer("dashboard-shell");
     const router = useRouter();
-    const canGoBack = useSyncExternalStore(
-        subscribeHistory,
-        () => window.history.length > 1,
-        () => false
-    );
+    const canGoBack = useCanGoBack();
     return (
         <>
             <Button className={ACTION_BUTTON} render={<Link to="/" />} size="sm" variant="ghost">
