@@ -2,12 +2,31 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { createNativeDeviceDataStores, DEVICE_STORES } from "./device-data-stores";
-import type { DeviceDataStores, DeviceStore, NativeDeviceDataStoreDependencies } from "./device-data-stores";
+import { posthog } from "@/lib/posthog";
+
+import { createNativeDeviceDataStores, DEVICE_STORES, KEYCHAIN_STORES } from "./device-data-stores";
+import type {
+    DeviceDataStores,
+    DeviceStore,
+    DeviceStoreError,
+    NativeDeviceDataStoreDependencies,
+} from "./device-data-stores";
 import { SecureStorage } from "./secure-storage";
 import type { SecureStorageError } from "./secure-storage";
 
 const RESET_MARKER_KEY = "outlayr.device-reset";
+
+// Report once here, where every phase passes, so a store failure keeps its OS cause for the next diagnosis.
+const reported =
+    <R>(clear: () => Effect.Effect<void, DeviceStoreError, R>) =>
+    () =>
+        clear().pipe(
+            Effect.tapError((error) =>
+                Effect.sync(() => {
+                    posthog?.captureException(error.cause, { device_store: error.store });
+                })
+            )
+        );
 
 const DeviceResetMarker = Schema.Struct({
     phase: Schema.Literals(["cloud", "device"]),
@@ -57,7 +76,9 @@ export interface DeviceResetGateDependencies<E = never> extends NativeDeviceData
 
 export interface DeviceResetGate<E = never> {
     begin: () => Effect.Effect<DeviceResetResult, DeviceResetMarkerError | SecureStorageError | E, SecureStorage>;
-    recover: () => Effect.Effect<DeviceResetResult, DeviceResetMarkerError | SecureStorageError | E, SecureStorage>;
+    recover: (options?: {
+        freshInstall?: boolean;
+    }) => Effect.Effect<DeviceResetResult, DeviceResetMarkerError | SecureStorageError | E, SecureStorage>;
     retry: (
         failures: readonly DeviceStore[]
     ) => Effect.Effect<DeviceResetResult, DeviceResetMarkerError | SecureStorageError | E, SecureStorage>;
@@ -72,20 +93,20 @@ export interface DeviceResetRecoveryDependencies<E = never, R = never> {
 }
 
 export interface DeviceResetResult {
-    failures: DeviceStore[];
+    failures: DeviceStoreError[];
 }
 
 export const resetAllDeviceData = Effect.fn("DeviceReset.resetAll")(function* resetAll<R>(
     stores: DeviceDataStores<R>,
     only: readonly DeviceStore[] = DEVICE_STORES
 ) {
-    const failures: DeviceStore[] = [];
+    const failures: DeviceStoreError[] = [];
     for (const store of only) {
         yield* stores[store]().pipe(
             Effect.catchTags({
-                DeviceStoreError: () =>
+                DeviceStoreError: (error) =>
                     Effect.sync(() => {
-                        failures.push(store);
+                        failures.push(error);
                     }),
             })
         );
@@ -94,7 +115,8 @@ export const resetAllDeviceData = Effect.fn("DeviceReset.resetAll")(function* re
 });
 
 export const recoverDeviceReset = Effect.fn("DeviceReset.recover")(function* recover<E, R>(
-    deps: DeviceResetRecoveryDependencies<E, R>
+    deps: DeviceResetRecoveryDependencies<E, R>,
+    blocking: readonly DeviceStore[] = DEVICE_STORES
 ) {
     const marker = yield* deps.readMarker();
     if (marker === null) {
@@ -104,11 +126,12 @@ export const recoverDeviceReset = Effect.fn("DeviceReset.recover")(function* rec
         yield* deps.completeCloudDeletion;
         yield* deps.writeMarker({ phase: "device", v: 1 });
     }
-    const result = yield* resetAllDeviceData(deps.stores);
-    if (result.failures.length === 0) {
+    const { failures } = yield* resetAllDeviceData(deps.stores);
+    const blocked = failures.filter(({ store }) => blocking.includes(store));
+    if (blocked.length === 0) {
         yield* deps.clearMarker();
     }
-    return result;
+    return { failures: blocked } satisfies DeviceResetResult;
 });
 
 export const beginDeviceReset = Effect.fn("DeviceReset.begin")(function* begin<E, R>(
@@ -133,16 +156,27 @@ export function createDeviceResetGate<E>({
     closeDatabase,
     completeCloudDeletion,
 }: DeviceResetGateDependencies<E>): DeviceResetGate<E> {
+    const native = createNativeDeviceDataStores({ closeDatabase });
     const deps: DeviceResetRecoveryDependencies<DeviceResetMarkerError | SecureStorageError | E, SecureStorage> = {
         clearMarker: clearDeviceResetMarker,
         completeCloudDeletion,
         readMarker: readDeviceResetMarker,
-        stores: createNativeDeviceDataStores({ closeDatabase }),
+        stores: {
+            alternateIcon: reported(native.alternateIcon),
+            asyncStorage: reported(native.asyncStorage),
+            cache: reported(native.cache),
+            credentials: reported(native.credentials),
+            notifications: reported(native.notifications),
+            photos: reported(native.photos),
+            spotlight: reported(native.spotlight),
+            sqlite: reported(native.sqlite),
+            widget: reported(native.widget),
+        },
         writeMarker: writeDeviceResetMarker,
     };
     return {
         begin: () => beginDeviceReset(deps),
-        recover: () => recoverDeviceReset(deps),
+        recover: (options) => recoverDeviceReset(deps, options?.freshInstall ? KEYCHAIN_STORES : DEVICE_STORES),
         retry: (failures) => retryDeviceReset(deps, failures),
     };
 }

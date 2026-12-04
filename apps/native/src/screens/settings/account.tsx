@@ -20,7 +20,7 @@ import { authClient, useAuthClientSession } from "@/lib/auth-client";
 import { useAuthSession } from "@/lib/auth-session";
 import { CloudError } from "@/lib/cloud-error";
 import { resumePersistedCloudDeletion } from "@/lib/deletion-resume";
-import { posthog } from "@/lib/posthog";
+import { resetAnalyticsIdentity } from "@/lib/posthog";
 import { appRuntime } from "@/lib/runtime";
 import { useProviderSignIn } from "@/lib/use-provider-sign-in";
 import { SILENT } from "@/state/atom-command";
@@ -104,7 +104,7 @@ function AccountContent({ client, db }: { client: AuthClient; db: Database }) {
         }
         clearError();
         setBusy(action);
-        posthog?.reset();
+        resetAnalyticsIdentity();
         deleteAccountRun({
             action,
             allowLocal: openLedger,

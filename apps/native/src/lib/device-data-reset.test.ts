@@ -24,7 +24,12 @@ vi.mock<typeof import("expo-secure-store")>(import("expo-secure-store"), async (
     setItemAsync: vi.fn<typeof import("expo-secure-store").setItemAsync>(),
 }));
 vi.mock("expo-sqlite", () => ({ deleteDatabaseAsync: vi.fn() }));
-const mockFiles = vi.hoisted(() => ({ present: new Set<string>() }));
+const mockFiles = vi.hoisted(() => ({
+    cache: new Set<string>(),
+    cacheRootDeleted: false,
+    present: new Set<string>(),
+    refusingCacheEntries: new Set<string>(),
+}));
 vi.mock<typeof import("expo-file-system")>(import("expo-file-system"), async (importOriginal) => {
     class Entry {
         readonly name: string;
@@ -36,6 +41,28 @@ vi.mock<typeof import("expo-file-system")>(import("expo-file-system"), async (im
         }
         delete() {
             mockFiles.present.delete(this.name);
+        }
+    }
+    class CacheEntry extends Entry {
+        override get exists() {
+            return mockFiles.cache.has(this.name);
+        }
+        override delete() {
+            if (mockFiles.refusingCacheEntries.has(this.name)) {
+                throw new Error("system-owned cache entry");
+            }
+            mockFiles.cache.delete(this.name);
+        }
+    }
+    class CacheDirectory extends Entry {
+        override get exists() {
+            return true;
+        }
+        override delete() {
+            mockFiles.cacheRootDeleted = true;
+        }
+        list() {
+            return [...mockFiles.cache].map((name) => new CacheEntry(this, name));
         }
     }
     class SqliteDirectory extends Entry {
@@ -50,7 +77,7 @@ vi.mock<typeof import("expo-file-system")>(import("expo-file-system"), async (im
         ...(await importOriginal()),
         Directory: SqliteDirectory,
         File: Entry,
-        Paths: { document: {} },
+        Paths: { cache: new CacheDirectory(undefined, "cache"), document: {} },
     } as typeof import("expo-file-system");
 });
 vi.mock<Partial<typeof import("./photo-storage")>>(import("./photo-storage"), () => ({ clearStoredPhotos: vi.fn() }));
@@ -80,8 +107,9 @@ import {
     retryDeviceReset,
     writeDeviceResetMarker,
 } from "./device-data-reset";
-import { createNativeDeviceDataStores, DEVICE_STORES, DeviceStoreError } from "./device-data-stores";
+import { createNativeDeviceDataStores, DEVICE_STORES, DeviceStoreError, KEYCHAIN_STORES } from "./device-data-stores";
 import type { DeviceDataStores, DeviceStore } from "./device-data-stores";
+import { isFreshInstall } from "./install-sentinel";
 import { layer } from "./secure-storage";
 
 class CloudUnavailable extends Schema.TaggedError<CloudUnavailable>()("CloudUnavailable", {
@@ -136,7 +164,8 @@ describe("resetAllDeviceData", () => {
         const calls: string[] = [];
         const first = await Effect.runPromise(resetAllDeviceData(storesWith(calls, ["credentials"])));
 
-        expect(first.failures).toStrictEqual(["credentials"]);
+        expect(first.failures.map(({ store: failed }) => failed)).toStrictEqual(["credentials"]);
+        expect(first.failures[0]?.cause).toMatchObject({ message: "credentials unavailable" });
         expect(calls).toStrictEqual(DEVICE_STORES);
 
         const second = await Effect.runPromise(
@@ -148,7 +177,7 @@ describe("resetAllDeviceData", () => {
                         }),
                     stores: storesWith(calls),
                 },
-                first.failures
+                first.failures.map(({ store: failed }) => failed)
             )
         );
         expect(second.failures).toStrictEqual([]);
@@ -188,7 +217,7 @@ test("persists the marker before cloud cleanup and never clears it when a store 
         })
     );
 
-    expect(result.failures).toStrictEqual(["credentials"]);
+    expect(result.failures.map(({ store: failed }) => failed)).toStrictEqual(["credentials"]);
     expect(calls).toStrictEqual(["marker-cloud", "cloud", "marker-device", ...DEVICE_STORES]);
     expect(store.state.marker).toStrictEqual({ phase: "device", v: 1 });
 });
@@ -270,4 +299,57 @@ test("deletes each ledger it finds, and the sidecars of one whose database is al
 
     expect(vi.mocked(deleteDatabaseAsync).mock.calls).toStrictEqual([["outlayr.db"]]);
     expect([...mockFiles.present]).toStrictEqual(["outlayr.db"]);
+});
+
+test("a fresh install sweeps every store but only a Keychain failure keeps the marker", async () => {
+    const calls: string[] = [];
+    const store = markerWith(calls, { phase: "device", v: 1 });
+
+    const result = await Effect.runPromise(
+        recoverDeviceReset(
+            {
+                ...store,
+                completeCloudDeletion: Effect.sync(() => {
+                    calls.push("cloud");
+                }),
+                stores: storesWith(calls, ["cache", "photos"]),
+            },
+            KEYCHAIN_STORES
+        )
+    );
+
+    expect(result.failures).toStrictEqual([]);
+    expect(calls).toStrictEqual([...DEVICE_STORES, "clear-marker"]);
+    expect(store.state.marker).toBeNull();
+
+    const keychainFailure = markerWith([], { phase: "device", v: 1 });
+    const blocked = await Effect.runPromise(
+        recoverDeviceReset(
+            { ...keychainFailure, completeCloudDeletion: Effect.void, stores: storesWith([], ["credentials"]) },
+            KEYCHAIN_STORES
+        )
+    );
+    expect(blocked.failures.map(({ store: failed }) => failed)).toStrictEqual(["credentials"]);
+    expect(keychainFailure.state.marker).toStrictEqual({ phase: "device", v: 1 });
+});
+
+test("an install without the sentinel is not fresh when SQLite already holds a ledger", () => {
+    mockFiles.present = new Set(["outlayr.db"]);
+    expect(isFreshInstall()).toBe(false);
+
+    mockFiles.present = new Set();
+    expect(isFreshInstall()).toBe(true);
+});
+
+test("one cache entry that refuses deletion neither fails the reset nor deletes the cache root", async () => {
+    mockFiles.cache = new Set(["download", "system", "upload"]);
+    mockFiles.refusingCacheEntries = new Set(["system"]);
+    mockFiles.cacheRootDeleted = false;
+
+    await Effect.runPromise(
+        createNativeDeviceDataStores({ closeDatabase: Effect.void }).cache().pipe(Effect.provide(layer))
+    );
+
+    expect([...mockFiles.cache]).toStrictEqual(["system"]);
+    expect(mockFiles.cacheRootDeleted).toBe(false);
 });

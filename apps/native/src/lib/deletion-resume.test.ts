@@ -25,7 +25,7 @@ vi.mock("@/lib/convex", async (importOriginal) => ({
     cloudQuery: vi.fn<typeof import("@/lib/convex").cloudQuery>(),
     convex: {},
 }));
-vi.mock("@/lib/posthog", () => ({ posthog: null }));
+vi.mock("@/lib/posthog", () => ({ posthog: null, resetAnalyticsIdentity: vi.fn() }));
 vi.mock("@/lib/provider-revocation", () => ({
     revokeGoogleProviderSubject: (subject: string) => mockRevokeGoogleProviderSubject(subject),
 }));

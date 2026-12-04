@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import type { DeviceStoreError } from "./device-data-stores";
 import type { ProviderBinding } from "./provider-revocation";
 
 export type AccountLifecycleAction = "deleteAll" | "deleteCloud" | "signOut";
@@ -26,7 +27,7 @@ export interface AccountLifecycleDependencies<E = never, R = never> {
     persistDeletionSecret?: (preparation: DeletionPreparation) => Effect.Effect<void, E, R>;
     prepareDeletion?: () => Effect.Effect<DeletionPreparation, E, R>;
     quiesce: () => Effect.Effect<void, E, R>;
-    resetDevice?: () => Effect.Effect<{ failures: readonly string[] }, E, R>;
+    resetDevice?: () => Effect.Effect<{ failures: readonly DeviceStoreError[] }, E, R>;
     revokeProvider?: (preparation: DeletionPreparation) => Effect.Effect<void, E, R>;
     signOut?: () => Effect.Effect<void, E, R>;
 }
@@ -134,7 +135,7 @@ export const runAccountLifecycle = Effect.fn("AccountLifecycle.run")(function* r
             const result = deps.resetDevice ? yield* deps.resetDevice() : undefined;
             if (result && result.failures.length > 0) {
                 return yield* new AccountLifecycleFailure({
-                    message: `Device cleanup incomplete: ${result.failures.join(", ")}`,
+                    message: `Device cleanup incomplete: ${result.failures.map(({ store }) => store).join(", ")}`,
                 });
             }
         }).pipe(inStage("resetDevice"));

@@ -19,6 +19,7 @@ import { closeProfileRegistry } from "@/data/profile-registry";
 import { PERSONAL_DATABASE } from "@/domain/profiles";
 
 import { resetActiveProfile } from "./active-profile";
+import { SQLITE_DIRECTORY } from "./install-sentinel";
 import { resetJoinedProfiles } from "./joined-profiles";
 import { cancelLogoBackfill } from "./logo-backfill";
 import { clearStoredPhotos } from "./photo-storage";
@@ -60,6 +61,9 @@ export const DEVICE_STORES = [
 
 export type DeviceStore = (typeof DEVICE_STORES)[number];
 
+// Only Keychain items survive an uninstall, so on a fresh install only they can keep a stale marker from clearing.
+export const KEYCHAIN_STORES = ["credentials"] as const satisfies readonly DeviceStore[];
+
 export class DeviceStoreError extends Schema.TaggedError<DeviceStoreError>()("DeviceStoreError", {
     cause: Schema.Defect(),
     store: Schema.Literals(DEVICE_STORES),
@@ -95,12 +99,6 @@ const clearSync = <A>(store: DeviceStore, run: () => A) => Effect.try({ catch: f
 
 const clearAsync = <A>(store: DeviceStore, run: () => Promise<A>) =>
     Effect.tryPromise({ catch: failedStore(store), try: run });
-
-function deleteDirectoryIfPresent(directory: Directory): void {
-    if (directory.exists) {
-        directory.delete();
-    }
-}
 
 // The lock and the counter outlive an erase: deleting the lock lets a second writer lock a new inode, and resetting
 // the counter makes a new capture compare as older than a surviving cutoff.
@@ -179,7 +177,7 @@ const clearSpotlight = Effect.fn("DeviceStores.clearSpotlight")(function* clearS
 });
 
 const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* clearSqliteFiles() {
-    const sqliteDirectory = new Directory(Paths.document, "SQLite");
+    const sqliteDirectory = new Directory(Paths.document, SQLITE_DIRECTORY);
     const names = yield* Effect.try({
         catch: failedStore("sqlite"),
         try: () =>
@@ -209,9 +207,21 @@ const clearSqliteFiles = Effect.fn("DeviceStores.clearSqliteFiles")(function* cl
     }
 });
 
+// The Caches container and system-owned entries inside it can refuse deletion, and cache holds no ledger data.
 function clearCache(): void {
-    deleteDirectoryIfPresent(Paths.cache);
-    Paths.cache.create({ idempotent: true, intermediates: true });
+    let entries: (Directory | File)[];
+    try {
+        entries = Paths.cache.exists ? Paths.cache.list() : [];
+    } catch {
+        return;
+    }
+    for (const entry of entries) {
+        try {
+            entry.delete();
+        } catch {
+            // One entry refusing does not block the rest.
+        }
+    }
 }
 
 const clearNotifications = Effect.fn("DeviceStores.clearNotifications")(function* clearNotifications() {
@@ -229,7 +239,7 @@ export function createNativeDeviceDataStores<E>({
         alternateIcon: () =>
             supportsAlternateIcons ? clearAsync("alternateIcon", () => setAlternateAppIcon(null)) : Effect.void,
         asyncStorage: () => clearAsync("asyncStorage", () => AsyncStorage.clear()),
-        cache: () => clearSync("cache", clearCache),
+        cache: () => Effect.sync(clearCache),
         credentials: () =>
             clearBetterAuthCredentials().pipe(
                 Effect.mapError((cause) => new DeviceStoreError({ cause, store: "credentials" }))

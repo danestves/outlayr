@@ -1,5 +1,5 @@
 import { useSegments } from "expo-router";
-import PostHog from "posthog-react-native";
+import PostHog, { PostHogPersistedProperty } from "posthog-react-native";
 import { Platform } from "react-native";
 
 import { META } from "@/data/app-meta-registry";
@@ -25,6 +25,16 @@ export const posthog =
 
 if (purchaseListener) {
     posthog?.setPersonProperties({ autolog_enabled: purchaseListener.apps().length > 0 });
+}
+
+// A bare reset() also clears the stored opt-out, so analytics would restart for someone who turned them off.
+export function resetAnalyticsIdentity(): void {
+    posthog?.reset([
+        PostHogPersistedProperty.InstalledAppBuild,
+        PostHogPersistedProperty.InstalledAppVersion,
+        PostHogPersistedProperty.DeviceId,
+        PostHogPersistedProperty.OptedOut,
+    ]);
 }
 
 export function useScreenTracking() {

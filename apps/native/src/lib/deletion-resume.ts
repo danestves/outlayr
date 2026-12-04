@@ -8,7 +8,7 @@ import { resumeCloudDeletion } from "./account-lifecycle";
 import type { DeletionPreparation } from "./account-lifecycle";
 import { authClient } from "./auth-client";
 import { cloudAction, cloudMutation, cloudQuery, convex } from "./convex";
-import { posthog } from "./posthog";
+import { resetAnalyticsIdentity } from "./posthog";
 import { revokeGoogleProviderSubject } from "./provider-revocation";
 import type { ProviderBinding } from "./provider-revocation";
 import { SecureStorage } from "./secure-storage";
@@ -116,7 +116,7 @@ export const resumePersistedCloudDeletion = Effect.fn("DeletionResume.resumePers
             }
             return false;
         }
-        posthog?.reset();
+        resetAnalyticsIdentity();
         const poll = Effect.fn("DeletionResume.poll")(function* poll() {
             const at = yield* Clock.currentTimeMillis;
             return yield* cloudQuery(api.accountDeletion.poll, { at, resumeSecret: preparation.resumeSecret });
