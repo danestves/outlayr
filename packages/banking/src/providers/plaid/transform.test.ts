@@ -1,10 +1,13 @@
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 
+import { BankTransaction } from "../../provider";
 import type { PlaidAccount, PlaidSync, PlaidTransaction } from "./api";
 import { toBankAccount, toBankTransaction, toBankTransactions } from "./transform";
 
 const NOW = 1_800_000_000_000;
+const decodeBankTransaction = Schema.decodeUnknownOption(BankTransaction);
 
 const context = {
     balanceAsOf: Option.some(NOW),
@@ -156,6 +159,16 @@ describe("toBankTransaction", () => {
 
     it("skips a row without an ISO currency", () => {
         expect(toBankTransaction(transaction({ iso_currency_code: null }))).toBeNull();
+    });
+
+    it("keeps a transaction in a historical currency the ledger cannot pick", () => {
+        const mapped = toBankTransaction(transaction({ iso_currency_code: "BGN" }));
+        if (mapped === null) {
+            throw new TypeError("expected a mapped transaction");
+        }
+
+        expect(mapped.currency).toBe("BGN");
+        expect(Option.isSome(decodeBankTransaction(mapped))).toBeTruthy();
     });
 
     it("prefers the merchant name for the description", () => {

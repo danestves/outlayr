@@ -949,14 +949,23 @@ const dropAccounts = FunctionImpl.make(
     "dropAccounts",
     Effect.fn("Banking.dropAccounts")(function* dropAccounts({ userId }) {
         const writer = yield* DatabaseWriter;
-        const rows = yield* (yield* DatabaseReader)
+        const reader = yield* DatabaseReader;
+        const rows = yield* reader
             .table("bankAccounts")
             .index("by_userId", (q) => q.eq("userId", userId))
             .take(PURGE_BATCH);
         for (const row of rows) {
             yield* writer.table("bankAccounts").delete(row._id);
         }
-        return rows.length < PURGE_BATCH;
+        // Binance holds its own sealed key for the link; nothing upstream reads it, so it goes with the accounts.
+        const links = yield* reader
+            .table("binanceLinks")
+            .index("by_userId", (q) => q.eq("userId", userId))
+            .take(PURGE_BATCH);
+        for (const link of links) {
+            yield* writer.table("binanceLinks").delete(link._id);
+        }
+        return rows.length < PURGE_BATCH && links.length < PURGE_BATCH;
     }, Effect.orDie)
 );
 
@@ -986,6 +995,10 @@ const matchLedgerAccount = (
     for (const row of ledger) {
         // Archived accounts are not part of the wallet the phone matches against either.
         if (isPerson(row) || (row.archivedAt ?? null) !== null || fed.has(row.localId)) {
+            continue;
+        }
+        // A currency the feed names is part of the account's identity: USDT never files into a USD account.
+        if (account.currency !== undefined && row.currency !== account.currency) {
             continue;
         }
         const key = merchantKey(row.name);
@@ -1021,7 +1034,7 @@ const filesIntoFor = Effect.fn("Banking.filesIntoFor")(function* filesIntoFor(
         return { created: false, filesInto: known.deletedAt === null ? localId : null };
     }
     yield* (yield* DatabaseWriter).table("accounts").insert({
-        currency,
+        currency: account.currency ?? currency,
         customColor: null,
         dateCreated: now,
         deletedAt: null,
@@ -1152,7 +1165,7 @@ const saveAccounts = FunctionImpl.make(
                 fed.add(row.filesInto);
             }
         }
-        // No bank account carries a currency, so a created account takes the ledger's, which its entries convert from.
+        // A bank account follows the ledger's currency; one that names its own, such as a Binance asset, keeps it.
         const currency = (yield* setting(userId, "currency")) ?? "USD";
         const nextSortOrder = ledgerAccounts.reduce((highest, row) => Math.max(highest, row.sortOrder), -1) + 1;
         let created = 0;
@@ -1198,6 +1211,7 @@ const saveAccounts = FunctionImpl.make(
                     balance: nextBalance(null, account.balance, access),
                     balances: account.balances,
                     connection: account.connection,
+                    currency: account.currency,
                     filesInto,
                     institution: account.institution,
                     kind: account.kind,
@@ -1221,6 +1235,7 @@ const saveAccounts = FunctionImpl.make(
                     balance: nextBalance(existing.balance ?? null, account.balance, access),
                     balances: account.balances,
                     connection: account.connection,
+                    currency: account.currency,
                     institution: account.institution,
                     kind: account.kind,
                     last4: account.last4,

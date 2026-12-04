@@ -10,6 +10,7 @@ export type BankHoldersDoc = Document.Document<typeof schemaDefinition, "bankHol
 export type BankInstitutionLogosDoc = Document.Document<typeof schemaDefinition, "bankInstitutionLogos">;
 export type BankInstitutionSyncsDoc = Document.Document<typeof schemaDefinition, "bankInstitutionSyncs">;
 export type BankInstitutionsDoc = Document.Document<typeof schemaDefinition, "bankInstitutions">;
+export type BinanceLinksDoc = Document.Document<typeof schemaDefinition, "binanceLinks">;
 export type BudgetAlertChecksDoc = Document.Document<typeof schemaDefinition, "budgetAlertChecks">;
 export type BudgetAlertMarksDoc = Document.Document<typeof schemaDefinition, "budgetAlertMarks">;
 export type BudgetAlertTargetsDoc = Document.Document<typeof schemaDefinition, "budgetAlertTargets">;
@@ -73,6 +74,7 @@ export interface Docs {
   bankInstitutionLogos: BankInstitutionLogosDoc;
   bankInstitutionSyncs: BankInstitutionSyncsDoc;
   bankInstitutions: BankInstitutionsDoc;
+  binanceLinks: BinanceLinksDoc;
   budgetAlertChecks: BudgetAlertChecksDoc;
   budgetAlertMarks: BudgetAlertMarksDoc;
   budgetAlertTargets: BudgetAlertTargetsDoc;

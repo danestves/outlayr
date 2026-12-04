@@ -14,6 +14,8 @@ export default Table.make(() =>
         balances: Schema.optional(Schema.Boolean),
         // Accounts from one bank sign-in share it; absent on rows linked before the provider had one.
         connection: Schema.optional(Schema.String),
+        // The account's own currency when it differs from the ledger's; absent on bank rows.
+        currency: Schema.optional(Schema.String),
         cursor: Schema.optional(Schema.String),
         filesInto: Schema.optional(Schema.NullOr(Schema.String)),
         // The highest sync seq a pull wrote into the ledger for this bank account, so a client can wait for it.
