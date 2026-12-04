@@ -153,7 +153,14 @@ function CurrencyRowFace({
     return (
         <>
             <View className="w-9 items-center">
-                <Text className="text-body text-muted tabular-nums">{meta.symbol}</Text>
+                <Text
+                    adjustsFontSizeToFit
+                    className="text-body text-muted tabular-nums"
+                    minimumFontScale={0.7}
+                    numberOfLines={1}
+                >
+                    {meta.symbol}
+                </Text>
             </View>
             <View className="flex-1">
                 <Text className="text-body text-foreground">{code}</Text>

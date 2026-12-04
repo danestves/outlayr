@@ -40,7 +40,9 @@ export function AmountEntrySheet({ value, minorUnits, code, toneClass, onChange,
             <BottomSheetView style={{ paddingBottom: 8 }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     <View className="flex-row items-center justify-between px-4 pt-2 pb-1">
-                        <Text className="font-sans-semibold text-body text-muted px-[15px]">{`${code} (${symbol})`}</Text>
+                        <Text className="font-sans-semibold text-body text-muted px-[15px]">
+                            {symbol === code ? code : `${code} (${symbol})`}
+                        </Text>
 
                         <GlassButton
                             accessibilityLabel={t("common.close")}
