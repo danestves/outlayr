@@ -804,6 +804,7 @@ export function freePaymentTransfersQuery(db: Database, accountId: string) {
     return db
         .select(transferColumns)
         .from(transfers)
+        .innerJoin(accounts, and(eq(accounts.id, transfers.toAccountId), eq(accounts.currency, transfers.toCurrency)))
         .where(
             and(isNull(transfers.deletedAt), isNull(transfers.installmentPlanId), eq(transfers.toAccountId, accountId))
         )

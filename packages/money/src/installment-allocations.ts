@@ -2,6 +2,8 @@ import { decimalsFor } from "./currency";
 
 export interface AllocationPlan {
     accountId: string;
+    /** The account's currency; an allocation from a transfer in another currency never counts. */
+    currency?: string;
     deletedAt?: Date | null;
     id: string;
 }
@@ -87,7 +89,7 @@ export function installmentAllocations(
         );
         for (const row of rows) {
             const plan = planById.get(row.planId);
-            if (!plan || plan.accountId !== transfer.toAccountId) {
+            if (!plan || plan.accountId !== transfer.toAccountId || (plan.currency ?? toCurrency) !== toCurrency) {
                 continue;
             }
             const take = Math.min(Math.max(toMinor(row.amount, toCurrency), 0), Math.max(left, 0));

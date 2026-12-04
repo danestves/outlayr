@@ -606,6 +606,7 @@ export function planRows(ledger: Ledger): PlanRow[] {
     } = ledger.books;
     const dayOf = (at: number) => isoDay(at, ledger.offsetAt(at));
     const allocated = effectiveAllocations({
+        accounts,
         installmentAllocations,
         installmentPlans,
         transfers,
