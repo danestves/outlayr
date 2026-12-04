@@ -1,9 +1,7 @@
-import ArrowRight02Icon from "@hugeicons/core-free-icons/ArrowRight02Icon";
+import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Frame } from "panelui-web/frame";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
 import { useMemo, useState } from "react";
@@ -12,31 +10,35 @@ import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { heldBalance } from "@/components/dashboard/accounts/model";
-import { useCategoryLook } from "@/components/dashboard/rules/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { MerchantTile } from "@/components/ledger/tiles";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormError } from "@/components/ui/form-error";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
-import { net } from "@/lib/import-file";
-import type { StatementCheck, Target } from "@/lib/import-file";
+import { balanceCheckable, net, tidyLabel } from "@/lib/import-file";
+import type { StatementCheck } from "@/lib/import-file";
 import type { CategoryChoice } from "@/lib/import-plan";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
+import { changeIntoAccount } from "./draft";
 import type { Draft, DraftStore } from "./draft";
-import { AccountPick, AccountShown, CategoryChip, NONE, Pager, useEntryDay } from "./file-parts";
+import { AccountPick, CategoryPick, NONE, Pager, useEntryDay } from "./file-parts";
 import { HEAD, useRecordDay } from "./history";
 import type { FileModel, ModelRow } from "./model";
-import { Banner, Card, Columns, FileHead, ImportBar, ImportPage, Line, WorksWith } from "./parts";
-import { useImportHistory } from "./store";
-import { useImportStore } from "./undo";
+import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 
 const PAGE = 16;
-const ROW = "h-[45px] px-3 py-0 align-middle first:ps-4 last:pe-4";
+const ROW = "h-[52px] px-3 py-0 align-middle text-app-label! first:ps-4 last:pe-4";
 const MATCHED = 0.005;
 
 type Filter = "all" | "duplicates" | "new" | "pick";
 
 const EXTENSION = { csv: ".csv", notion: "", pdf: ".pdf" } as const;
-export const fileLabel = (draft: Pick<Draft, "name" | "source">) => `${draft.name}${EXTENSION[draft.source]}`;
+const HAS_EXTENSION = /\.[^./\\]+$/;
+export const fileLabel = (draft: Pick<Draft, "name" | "source">) => {
+    const extension = EXTENSION[draft.source];
+    return extension !== "" && !HAS_EXTENSION.test(draft.name) ? `${draft.name}${extension}` : draft.name;
+};
 
 /** Rows bound for an account the user chose to leave out never get written. */
 export function importable(model: FileModel) {
@@ -44,7 +46,32 @@ export function importable(model: FileModel) {
     return model.rows.filter((row) => row.ticked && (row.fileAccount === null || !skipped.has(row.fileAccount)));
 }
 
-const signed = (amount: number, income: boolean) => (income ? amount : -amount);
+/** A lost plan cannot be replayed with the same ids, so a fresh Import stays off until the person starts over. */
+function importState({
+    failed,
+    importing,
+    lost,
+    retryCount,
+}: {
+    failed: boolean;
+    importing: number;
+    lost: boolean;
+    retryCount: number | null;
+}) {
+    if (lost) {
+        return { disabled: true, empty: false, retry: false };
+    }
+    if (failed) {
+        return { disabled: retryCount === 0, empty: retryCount === 0, retry: true };
+    }
+    return { disabled: importing === 0, empty: importing === 0, retry: false };
+}
+
+export function useAccountCurrency() {
+    const { ledger } = useDashboard();
+    return (id: string | null) =>
+        openAccounts(ledger.books).find((row) => row.localId === id)?.currency ?? ledger.currency;
+}
 
 const filterOf = (row: ModelRow): Exclude<Filter, "all"> => {
     if (row.duplicate) {
@@ -53,51 +80,12 @@ const filterOf = (row: ModelRow): Exclude<Filter, "all"> => {
     return row.category.kind === "none" ? "pick" : "new";
 };
 
-export function useAccountCurrency() {
-    const { ledger } = useDashboard();
-    return (id: string | null) =>
-        openAccounts(ledger.books).find((row) => row.localId === id)?.currency ?? ledger.currency;
-}
+/** A filter whose tab has gone reads as All, so the list never waits on a row type that is gone. */
+const filterShown = (filter: Filter, duplicates: number): Filter =>
+    filter === "duplicates" && duplicates === 0 ? "all" : filter;
 
-export function FileSummary({
-    draft,
-    note,
-    store,
-}: {
-    draft: Draft;
-    note?: ReactNode;
-    /** Without a store the account reads as the import's, no longer a choice. */
-    store: DraftStore | null;
-}) {
-    const { match, upload } = useIntlayer("dashboard-import");
-    const seconds = Math.max(1, Math.round((draft.readMs ?? 0) / 1000));
-    const accountColumn = draft.targets.includes("account");
-    return (
-        <Card title={upload.file}>
-            <FileHead
-                name={fileLabel(draft)}
-                note={note ?? (draft.source === "pdf" ? upload.readByAi({ seconds }) : upload.readOnDevice)}
-                source={draft.source}
-            />
-            {accountColumn ? null : (
-                <div className="flex flex-col gap-2 px-4 pt-1 pb-4">
-                    <span className="text-muted-foreground text-app-label">{match.intoAccount}</span>
-                    {store ? (
-                        <AccountPick
-                            extra={[{ label: match.none.value, value: NONE }]}
-                            onPick={(value) => store.change({ intoAccountId: value === NONE ? null : value })}
-                            value={draft.intoAccountId ?? NONE}
-                        />
-                    ) : (
-                        <AccountShown id={draft.intoAccountId} />
-                    )}
-                </div>
-            )}
-        </Card>
-    );
-}
-
-export function BalanceCheck({
+/** The balance check as one line in the context strip, or as the warn line on Done. */
+export function BalanceLine({
     accountId,
     added,
     count,
@@ -113,8 +101,8 @@ export function BalanceCheck({
     statement: StatementCheck;
 }) {
     const { done, review } = useIntlayer("dashboard-import");
-    const { ledger } = useDashboard();
     const { money } = useDisplayFormat();
+    const { ledger } = useDashboard();
     const currency = useAccountCurrency()(accountId);
     const account = openAccounts(ledger.books).find((row) => row.localId === accountId);
     const balance = useMemo(() => heldBalance(ledger, accountId), [accountId, ledger]);
@@ -123,299 +111,238 @@ export function BalanceCheck({
     const matches = Math.abs(off) < MATCHED;
     const name = account?.name ?? "";
     let notice: ReactNode = review.matchesBalance({ account: name });
-    if (!matches) {
-        notice =
-            missing > 0
-                ? done.offByRows({ amount: money(Math.abs(off), currency) })
-                : review.offBalance({ account: name, amount: money(Math.abs(off), currency) });
+    if (matches) {
+        notice = `${money(after, currency)} · ${review.matchesBalance({ account: name })}`;
+    } else if (missing > 0) {
+        notice = done.offByRows({ amount: money(Math.abs(off), currency) });
+    } else {
+        notice = review.offBalance({ account: name, amount: money(Math.abs(off), currency) });
     }
     return (
-        <Card title={review.balanceCheck}>
-            <div className="mx-4 border-t [&>div]:px-0">
-                <Line label={review.statementStart}>{money(statement.start, currency)}</Line>
-                <Line label={review.newEntries({ count })}>{money(added.net, currency, "always")}</Line>
-                {added.written && !matches ? <Line label={review.nowIn}>{money(after, currency)}</Line> : null}
-                <Line label={review.statementEnd}>{money(statement.end, currency)}</Line>
-            </div>
-            <div className="[&>output]:mx-4 [&>output]:mt-5">
-                <Banner title={notice} tone={matches ? "ok" : "warn"} />
-            </div>
-        </Card>
-    );
-}
-
-export function ReviewRail({ draft, model, store }: { draft: Draft; model: FileModel; store: DraftStore | null }) {
-    const rows = importable(model);
-    const accountId = draft.targets.includes("account") ? null : draft.intoAccountId;
-    return (
-        <>
-            <FileSummary draft={draft} store={store} />
-            {model.statement && accountId ? (
-                <BalanceCheck
-                    accountId={accountId}
-                    added={{ net: net(rows), written: false }}
-                    count={rows.length}
-                    missing={0}
-                    statement={model.statement}
-                />
-            ) : null}
-            <WorksWith />
-        </>
-    );
-}
-
-export function useChoiceName() {
-    const { resolve } = useIntlayer("dashboard-import");
-    const look = useCategoryLook();
-    return (choice: CategoryChoice) => {
-        if (choice.kind === "existing") {
-            return look(choice.id)?.name ?? resolve.noCategory.value;
-        }
-        return choice.kind === "new" ? choice.name : resolve.noCategory.value;
-    };
-}
-
-/** The file's own column under each heading, so a mismatch shows before anything is written. */
-function Mapped({ draft, fields }: { draft: Draft; fields: readonly Target[] }) {
-    const column = fields.map((field) => draft.targets.indexOf(field)).find((at) => at !== -1);
-    const name = column === undefined ? null : draft.header[column];
-    if (!name) {
-        return null;
-    }
-    return (
-        <small className="dash-figure text-muted-foreground text-app-micro flex items-center gap-1 leading-3 font-normal">
-            <Glyph icon={ArrowRight02Icon} size={10} />
-            {name}
-        </small>
-    );
-}
-
-function Segment({ forced, onForce }: { forced: boolean; onForce: (forced: boolean) => void }) {
-    const { review } = useIntlayer("dashboard-import");
-    const option = (on: boolean, label: ReactNode) => (
-        <button
-            aria-pressed={forced === on}
-            className={`rounded-app-xs text-app-caption h-6 px-2 font-medium transition-colors ${forced === on ? "bg-app-fill text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
-            onClick={(event) => {
-                event.stopPropagation();
-                onForce(on);
-            }}
-            type="button"
-        >
-            {label}
-        </button>
-    );
-    return (
-        <span className="bg-background/60 rounded-app-sm inline-flex gap-0.5 border p-0.5">
-            {option(false, review.skip)}
-            {option(true, review.importAnyway)}
+        <span className="flex min-w-0 items-center gap-1.5">
+            <Glyph
+                className={`flex-none ${matches ? "text-app-income" : "text-app-warn"}`}
+                icon={matches ? Tick02Icon : AlertCircleIcon}
+                size={15}
+            />
+            <span className={`min-w-0 truncate ${matches ? "text-muted-foreground" : "text-app-warn"}`}>{notice}</span>
+            <span className="sr-only">{count}</span>
         </span>
     );
 }
 
-function SideBySide({ row }: { row: ModelRow & { duplicate: NonNullable<ModelRow["duplicate"]> } }) {
-    const { columns, review } = useIntlayer("dashboard-import");
-    const { ledger } = useDashboard();
+function FoundLabel({ found, duplicate }: { found: ModelRow["found"]; duplicate: boolean }) {
+    const { flow, resolve } = useIntlayer("dashboard-import");
+    if (duplicate) {
+        return <span className="text-muted-foreground whitespace-nowrap">{flow.foundDuplicate}</span>;
+    }
+    if (found === "none") {
+        return <span className="text-app-warn whitespace-nowrap">{flow.foundNone}</span>;
+    }
+    const label: Record<Exclude<ModelRow["found"], "none">, ReactNode> = {
+        ai: resolve.fromAi,
+        entries: flow.foundDevice,
+        file: flow.foundFile,
+        rule: resolve.found.rule,
+        you: resolve.found.you,
+    };
+    return <span className="text-muted-foreground whitespace-nowrap">{label[found]}</span>;
+}
+
+function StatusCell({
+    locked,
+    onInclude,
+    onLeave,
+    row,
+}: {
+    locked: boolean;
+    onInclude: () => void;
+    onLeave: () => void;
+    row: ModelRow;
+}) {
+    const { resolve, review } = useIntlayer("dashboard-import");
+    if (row.duplicate) {
+        let action = null;
+        if (!locked) {
+            action = row.ticked ? (
+                <button
+                    className="text-muted-foreground hover:text-foreground text-app-caption cursor-pointer font-medium hover:underline"
+                    onClick={onLeave}
+                    type="button"
+                >
+                    {resolve.leaveOut}
+                </button>
+            ) : (
+                <button
+                    className="text-primary text-app-caption cursor-pointer font-medium hover:underline"
+                    onClick={onInclude}
+                    type="button"
+                >
+                    {review.importAnyway}
+                </button>
+            );
+        }
+        return (
+            <span className="flex items-center gap-2 whitespace-nowrap">
+                <span className="text-app-warn">{review.duplicate}</span>
+                {action}
+            </span>
+        );
+    }
+    if (row.ticked) {
+        return <span className="whitespace-nowrap">{review.new}</span>;
+    }
+    return (
+        <span className="flex items-center gap-2 whitespace-nowrap">
+            <span className="text-muted-foreground">{review.leftOut}</span>
+            {locked ? null : (
+                <button
+                    className="text-primary text-app-caption cursor-pointer font-medium hover:underline"
+                    onClick={onInclude}
+                    type="button"
+                >
+                    {review.include}
+                </button>
+            )}
+        </span>
+    );
+}
+
+function failedImportCopy({
+    blocked,
+    didntFinish,
+    lost,
+    partlySaved,
+    storageBlocked,
+}: {
+    blocked: boolean;
+    didntFinish: ReactNode;
+    lost: boolean;
+    partlySaved: ReactNode;
+    storageBlocked: ReactNode;
+}): ReactNode {
+    if (blocked) {
+        return storageBlocked;
+    }
+    return lost ? partlySaved : didntFinish;
+}
+
+function SelectAllBox({
+    all,
+    disabled,
+    onSelect,
+    some,
+}: {
+    all: boolean;
+    disabled: boolean;
+    onSelect: (checked: boolean) => void;
+    some: boolean;
+}) {
+    const { review } = useIntlayer("dashboard-import");
+    return (
+        <Checkbox
+            aria-label={review.selectAll.value}
+            checked={all}
+            disabled={disabled}
+            indeterminate={some && !all}
+            onCheckedChange={onSelect}
+        />
+    );
+}
+
+export function ReviewStep({
+    blocked,
+    draft,
+    failed,
+    lost,
+    model,
+    onBack,
+    onImport,
+    onStartOver,
+    restored,
+    retryCount,
+    startOverDisabled,
+    store,
+}: {
+    blocked: boolean;
+    draft: Draft;
+    /** The last write didn't finish, so some of its rows may already be in the ledger. */
+    failed: boolean;
+    /** The attempt's plan never reached storage, so its ids cannot be replayed. */
+    lost: boolean;
+    model: FileModel;
+    onBack: () => void;
+    onImport: () => void;
+    onStartOver: () => void;
+    restored: boolean;
+    /** The frozen plan's rows, when a failed write waits to be replayed. */
+    retryCount: number | null;
+    /** A resumed send or a ledger still loading would leave the recovered record incomplete. */
+    startOverDisabled: boolean;
+    store: DraftStore;
+}) {
+    const copy = useIntlayer("dashboard-import");
+    const { columns, done, flow, review, upload } = copy;
     const { money } = useDisplayFormat();
     const day = useEntryDay();
     const recordDay = useRecordDay();
-    const look = useCategoryLook();
-    const choiceName = useChoiceName();
-    const records = useImportHistory(useImportStore());
-    const existing = ledger.books.transactions.find((entry) => entry.localId === row.duplicate.id);
-    const accountName = (id: string | null) => ledger.books.accounts.find((account) => account.localId === id)?.name;
-    const from = records.find((record) => record.entryIds.includes(row.duplicate.id));
-    const lines: { label: ReactNode; mine: ReactNode; theirs: ReactNode; same: boolean }[] = [
-        {
-            label: columns.date,
-            mine: day(row.at),
-            same: day(row.at) === day(row.duplicate.at),
-            theirs: day(row.duplicate.at),
-        },
-        {
-            label: columns.amount,
-            mine: money(signed(row.amount, row.income), row.currency, "always"),
-            same: true,
-            theirs: money(signed(row.duplicate.amount, row.duplicate.income), row.duplicate.currency, "always"),
-        },
-        { label: review.currency, mine: row.currency, same: true, theirs: row.duplicate.currency },
-        {
-            label: review.account,
-            mine: accountName(row.accountId) ?? "–",
-            same: row.accountId === row.duplicate.accountId,
-            theirs: accountName(row.duplicate.accountId) ?? "–",
-        },
-        {
-            label: columns.merchant,
-            mine: row.label,
-            same: row.label.toLowerCase() === (existing?.note ?? "").toLowerCase(),
-            theirs: existing?.note || "–",
-        },
-        {
-            label: columns.category,
-            mine: choiceName(row.category),
-            same: row.category.kind === "existing" && row.category.id === existing?.categoryId,
-            theirs: (existing?.categoryId ? look(existing.categoryId)?.name : null) ?? "–",
-        },
-        {
-            label: review.added,
-            mine: review.thisImport,
-            same: false,
-            theirs: from ? `${recordDay.short(from.at)}, ${from.name}` : review.byHand,
-        },
-    ];
-    return (
-        <div className="border-t">
-            <div className="text-app-label flex h-11 items-center gap-3 px-4">
-                <b className="font-medium">
-                    {row.name}, {day(row.at)}
-                </b>
-                <span className="text-muted-foreground">{review.sideBySide}</span>
-            </div>
-            <Table className="bg-card" containerClassName="overflow-x-auto">
-                <Table.Header>
-                    <Table.Row className="border-b-0">
-                        <Table.Head className={`${HEAD} w-[143px]`} />
-                        <Table.Head className={`${HEAD} w-[239px]`}>{review.inThisFile}</Table.Head>
-                        <Table.Head className={HEAD}>{review.inOutlayr}</Table.Head>
-                        <Table.Head className={`${HEAD} w-12`} />
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {lines.map((line, index) => (
-                        <Table.Row key={index}>
-                            <Table.Cell className={`${ROW} text-muted-foreground text-app-label!`}>
-                                {line.label}
-                            </Table.Cell>
-                            <Table.Cell className={`${ROW} dash-figure text-app-body!`}>{line.mine}</Table.Cell>
-                            <Table.Cell className={`${ROW} dash-figure text-app-body!`}>{line.theirs}</Table.Cell>
-                            <Table.Cell align="end" className={ROW}>
-                                {line.same ? (
-                                    <Glyph className="text-app-income ms-auto" icon={Tick02Icon} size={16} />
-                                ) : null}
-                            </Table.Cell>
-                        </Table.Row>
-                    ))}
-                </Table.Body>
-            </Table>
-        </div>
-    );
-}
-
-function Duplicates({ draft, model, store }: { draft: Draft; model: FileModel; store: DraftStore }) {
-    const { columns, review } = useIntlayer("dashboard-import");
-    const { ledger } = useDashboard();
-    const { money } = useDisplayFormat();
-    const day = useEntryDay();
-    const rows = model.rows.flatMap((row) => (row.duplicate ? [{ ...row, duplicate: row.duplicate }] : []));
-    const [focus, setFocus] = useState(rows[0]?.index ?? null);
-    const focused = rows.find((row) => row.index === focus) ?? rows[0];
-    const accountName = (id: string | null) => ledger.books.accounts.find((account) => account.localId === id)?.name;
-    const force = (index: number, forced: boolean) =>
-        store.change({
-            forced: forced ? [...new Set([...draft.forced, index])] : draft.forced.filter((each) => each !== index),
-        });
-    const skipped = rows.filter((row) => !row.ticked);
-    return (
-        <>
-            <Frame.Panel className="flex flex-1 flex-col">
-                <Table containerClassName="overflow-x-auto">
-                    <Table.Header>
-                        <Table.Row className="border-b-0">
-                            <Table.Head className={`${HEAD} w-10`} />
-                            <Table.Head className={`${HEAD} md:w-[85px]`}>{columns.date}</Table.Head>
-                            <Table.Head className={`${HEAD} md:w-[166px]`}>{columns.merchant}</Table.Head>
-                            <Table.Head className={`${HEAD} max-lg:hidden`}>{columns.alreadyIn}</Table.Head>
-                            <Table.Head className={HEAD} />
-                            <Table.Head align="end" className={HEAD}>
-                                {columns.amount}
-                            </Table.Head>
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {rows.map((row) => (
-                            <Table.Row
-                                className={`cursor-pointer ${row.index === focused?.index ? "bg-app-tint/8" : ""}`}
-                                key={row.index}
-                                onClick={() => setFocus(row.index)}
-                            >
-                                <Table.Cell className={`${ROW} h-[57px]`}>
-                                    <Checkbox
-                                        aria-label={row.name}
-                                        checked={row.ticked}
-                                        onCheckedChange={(checked) => force(row.index, checked)}
-                                    />
-                                </Table.Cell>
-                                <Table.Cell className={`${ROW} dash-figure text-app-body! whitespace-nowrap`}>
-                                    {day(row.at)}
-                                </Table.Cell>
-                                <Table.Cell className={`${ROW} max-w-0`}>
-                                    <b className="text-app-body block truncate leading-4 font-medium">{row.name}</b>
-                                    <small className="dash-figure text-muted-foreground text-app-caption block truncate leading-4">
-                                        {row.label}
-                                    </small>
-                                </Table.Cell>
-                                <Table.Cell className={`${ROW} text-muted-foreground text-app-body! max-lg:hidden`}>
-                                    {[
-                                        ledger.books.transactions.find((entry) => entry.localId === row.duplicate.id)
-                                            ?.note || row.name,
-                                        day(row.duplicate.at),
-                                        accountName(row.duplicate.accountId),
-                                    ]
-                                        .filter(Boolean)
-                                        .join(", ")}
-                                </Table.Cell>
-                                <Table.Cell className={ROW}>
-                                    <Segment forced={row.ticked} onForce={(forced) => force(row.index, forced)} />
-                                </Table.Cell>
-                                <Table.Cell
-                                    align="end"
-                                    className={`${ROW} dash-figure text-app-body! whitespace-nowrap ${row.income ? "text-app-income" : ""}`}
-                                >
-                                    {money(row.income ? row.amount : -row.amount, row.currency, "always")}
-                                </Table.Cell>
-                            </Table.Row>
-                        ))}
-                    </Table.Body>
-                </Table>
-                {focused ? <SideBySide row={focused} /> : null}
-            </Frame.Panel>
-            <Frame.Footer className="text-app-label! flex flex-wrap items-center justify-between gap-2">
-                <span className="text-muted-foreground">{review.matchRule}</span>
-                <span className="text-muted-foreground">
-                    {review.skippedTotal({ amount: money(net(skipped), ledger.currency, "always") })}
-                </span>
-            </Frame.Footer>
-        </>
-    );
-}
-
-function Rows({
-    draft,
-    filter,
-    model,
-    store,
-}: {
-    draft: Draft;
-    filter: Exclude<Filter, "duplicates">;
-    model: FileModel;
-    store: DraftStore;
-}) {
-    const { columns, review } = useIntlayer("dashboard-import");
-    const { money } = useDisplayFormat();
-    const day = useEntryDay();
+    const [filter, setFilter] = useState<Filter>("all");
+    const [selected, setSelected] = useState<readonly number[]>([]);
     const [page, setPage] = useState(0);
-    const visible = filter === "all" ? model.rows : model.rows.filter((row) => filterOf(row) === filter);
+    const hasAccountColumn = draft.targets.includes("account");
+    const accountId = hasAccountColumn ? null : draft.intoAccountId;
+    const currency = useAccountCurrency()(accountId);
+    const count = (which: Exclude<Filter, "all">) => model.rows.filter((row) => filterOf(row) === which).length;
+    const effective = filterShown(filter, count("duplicates"));
+    const visible = effective === "all" ? model.rows : model.rows.filter((row) => filterOf(row) === effective);
+    const rows = importable(model);
+    const statementRows = model.rows.filter((row) => row.balance !== null);
+    const balanced = balanceCheckable([...rows, ...statementRows], currency);
+    const newCount = rows.filter((row) => row.duplicate === null).length;
+    const duplicateCount = rows.filter((row) => row.duplicate !== null).length;
+    const importing = rows.length;
+    const label = importing === 1 ? review.importOne : review.importCount({ count: importing.toLocaleString() });
+    let retryLabel: ReactNode = copy.tryAgain;
+    if (retryCount === 1) {
+        retryLabel = done.retryOne;
+    } else if (retryCount !== null) {
+        retryLabel = done.retryRows({ count: retryCount.toLocaleString() });
+    }
+    const state = importState({ failed, importing, lost, retryCount });
+    let buttonLabel: ReactNode = label;
+    if (state.retry) {
+        buttonLabel = retryLabel;
+    } else if (state.empty) {
+        buttonLabel = review.nothingSelected;
+    }
+    const tabs: { count: number; label: ReactNode; value: Filter }[] = [
+        { count: model.rows.length, label: review.all, value: "all" },
+        { count: count("new"), label: review.new, value: "new" },
+        { count: count("pick"), label: review.pickCategory, value: "pick" },
+        ...(count("duplicates") > 0
+            ? [{ count: count("duplicates"), label: review.duplicates, value: "duplicates" as const }]
+            : []),
+    ];
     const pages = Math.max(1, Math.ceil(visible.length / PAGE));
     const current = Math.min(page, pages - 1);
     const shown = visible.slice(current * PAGE, current * PAGE + PAGE);
-    const choosable = visible.filter((row) => !row.duplicate);
-    const ticked = choosable.filter((row) => row.ticked).length;
+    const chosen = new Set(selected);
+    const picked = model.rows.filter((row) => chosen.has(row.index));
+    const allChosen = visible.length > 0 && visible.every((row) => chosen.has(row.index));
+    const someChosen = visible.some((row) => chosen.has(row.index));
+    const willImport = new Set(rows.map((row) => row.index));
+    const entering = picked.filter((row) => willImport.has(row.index));
+    const mixed = new Set(entering.map((row) => row.income)).size > 1;
+    const first = entering[0]?.category;
+    const shared =
+        first && entering.every((row) => JSON.stringify(row.category) === JSON.stringify(first)) ? first : null;
 
     const tick = (row: ModelRow, on: boolean) => {
         if (row.duplicate) {
             store.change({
-                forced: on ? [...draft.forced, row.index] : draft.forced.filter((index) => index !== row.index),
+                forced: on
+                    ? [...new Set([...draft.forced, row.index])]
+                    : draft.forced.filter((index) => index !== row.index),
             });
             return;
         }
@@ -423,221 +350,408 @@ function Rows({
             unticked: on ? draft.unticked.filter((index) => index !== row.index) : [...draft.unticked, row.index],
         });
     };
-    const tickAll = (on: boolean) => {
-        const unticked = new Set(draft.unticked);
-        for (const row of choosable) {
-            if (on) {
-                unticked.delete(row.index);
-            } else {
-                unticked.add(row.index);
-            }
-        }
-        store.change({ unticked: [...unticked] });
+
+    const select = (row: ModelRow, on: boolean) => {
+        setSelected((indexes) => (on ? [...indexes, row.index] : indexes.filter((index) => index !== row.index)));
+    };
+    const selectAll = (on: boolean) => setSelected(on ? visible.map((row) => row.index) : []);
+
+    const failedCopy = failedImportCopy({
+        blocked,
+        didntFinish: copy.didntFinish,
+        lost,
+        partlySaved: review.partlySaved,
+        storageBlocked: review.storageBlocked,
+    });
+
+    const applyCategory = (choice: CategoryChoice) => {
+        store.change({
+            rowCategories: {
+                ...draft.rowCategories,
+                ...Object.fromEntries(entering.map((row) => [String(row.index), choice])),
+            },
+        });
+        setSelected([]);
     };
 
-    return (
-        <>
-            <Frame.Panel className="flex flex-1 flex-col">
-                <Table containerClassName="overflow-x-auto">
-                    <Table.Header>
-                        <Table.Row className="border-b-0">
-                            <Table.Head className={`${HEAD} w-10`}>
-                                <Checkbox
-                                    aria-label={review.selectAll.value}
-                                    checked={choosable.length > 0 && ticked === choosable.length}
-                                    disabled={choosable.length === 0}
-                                    indeterminate={ticked > 0 && ticked < choosable.length}
-                                    onCheckedChange={(checked) => tickAll(checked)}
-                                />
-                            </Table.Head>
-                            <Table.Head className={`${HEAD} py-1 md:w-[145px]`}>
-                                {columns.date}
-                                <Mapped draft={draft} fields={["date"]} />
-                            </Table.Head>
-                            <Table.Head className={`${HEAD} py-1 md:w-[201px]`}>
-                                {columns.merchant}
-                                <Mapped draft={draft} fields={["merchant"]} />
-                            </Table.Head>
-                            <Table.Head className={`${HEAD} md:w-[164px]`}>{columns.category}</Table.Head>
-                            <Table.Head className={`${HEAD} max-lg:hidden`}>{columns.status}</Table.Head>
-                            <Table.Head align="end" className={`${HEAD} py-1`}>
-                                {columns.amount}
-                                <span className="flex justify-end">
-                                    <Mapped draft={draft} fields={["amount", "amountOut", "amountIn"]} />
-                                </span>
-                            </Table.Head>
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {shown.map((row) => {
-                            const duplicate = row.duplicate !== null;
-                            const dim = duplicate && !row.ticked;
-                            const tone = dim ? "text-muted-foreground/70" : "";
-                            return (
-                                <Table.Row key={row.index}>
-                                    <Table.Cell className={ROW}>
-                                        <Checkbox
-                                            aria-label={row.name}
-                                            checked={row.ticked}
-                                            onCheckedChange={(checked) => tick(row, checked)}
-                                        />
-                                    </Table.Cell>
-                                    <Table.Cell
-                                        className={`${ROW} dash-figure text-app-body! whitespace-nowrap ${tone}`}
-                                    >
-                                        {day(row.at)}
-                                    </Table.Cell>
-                                    <Table.Cell className={`${ROW} max-w-0 ${tone}`}>
-                                        <b className="text-app-body block truncate leading-4 font-medium">{row.name}</b>
-                                        <small className="dash-figure text-muted-foreground text-app-caption block truncate leading-4">
-                                            {row.label}
-                                        </small>
-                                    </Table.Cell>
-                                    <Table.Cell className={`${ROW} ${dim ? "opacity-50" : ""}`}>
-                                        <CategoryChip
-                                            choice={row.category}
-                                            disabled={dim}
-                                            income={row.income}
-                                            newName={null}
-                                            onPick={(choice) =>
-                                                store.change({
-                                                    rowCategories: {
-                                                        ...draft.rowCategories,
-                                                        [String(row.index)]: choice,
-                                                    },
-                                                })
-                                            }
-                                        />
-                                    </Table.Cell>
-                                    <Table.Cell className={`${ROW} max-lg:hidden ${dim ? "opacity-60" : ""}`}>
-                                        <Badge
-                                            className="rounded-app-xs text-app-caption! h-6 gap-1.5 px-2 font-medium"
-                                            variant={duplicate ? "warning" : "success"}
-                                        >
-                                            <i className="size-1.5 rounded-full bg-current" />
-                                            {duplicate ? review.duplicates : review.new}
-                                        </Badge>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                        align="end"
-                                        className={`${ROW} dash-figure text-app-body! whitespace-nowrap ${dim ? "text-muted-foreground/70 line-through" : ""} ${row.income && !dim ? "text-app-income" : ""}`}
-                                    >
-                                        {money(row.income ? row.amount : -row.amount, row.currency, "always")}
-                                    </Table.Cell>
-                                </Table.Row>
-                            );
-                        })}
-                    </Table.Body>
-                </Table>
-            </Frame.Panel>
-            <Frame.Footer className="text-app-label! flex flex-wrap items-center justify-between gap-2">
-                <Pager
-                    label={review.showing({ shown: shown.length, total: visible.length })}
-                    onNext={() => setPage(current + 1)}
-                    onPrevious={() => setPage(current - 1)}
-                    page={current}
-                    pages={pages}
-                />
-            </Frame.Footer>
-        </>
-    );
-}
+    const pickInto = (value: string) => {
+        changeIntoAccount(store, draft, value === NONE ? null : value);
+    };
 
-export function ReviewStep({
-    draft,
-    failed,
-    model,
-    onCancel,
-    onImport,
-    onStartOver,
-    restored,
-    store,
-}: {
-    draft: Draft;
-    /** The last write didn't land: nothing is in the ledger and the picks are still here. */
-    failed: boolean;
-    model: FileModel;
-    onCancel: () => void;
-    onImport: () => void;
-    onStartOver: () => void;
-    restored: boolean;
-    store: DraftStore;
-}) {
-    const copy = useIntlayer("dashboard-import");
-    const { review } = copy;
-    const [filter, setFilter] = useState<Filter>("all");
-    const count = (which: Exclude<Filter, "all">) => model.rows.filter((row) => filterOf(row) === which).length;
-    const duplicates = count("duplicates");
-    const total = importable(model).length;
-    const tabs: { count: number; label: ReactNode; value: Filter }[] = [
-        { count: model.rows.length, label: review.all, value: "all" },
-        { count: count("new"), label: review.new, value: "new" },
-        { count: count("pick"), label: review.pickCategory, value: "pick" },
-        ...(duplicates > 0 ? [{ count: duplicates, label: review.duplicates, value: "duplicates" as const }] : []),
-    ];
-    const label = total === 1 ? review.importOne : review.importCount({ count: total.toLocaleString() });
+    const leaveOut = () => {
+        const next = new Set(draft.unticked);
+        for (const row of picked) {
+            if (row.duplicate) {
+                continue;
+            }
+            next.add(row.index);
+        }
+        store.change({
+            forced: draft.forced.filter((index) => !picked.some((row) => row.index === index)),
+            unticked: [...next],
+        });
+        setSelected([]);
+    };
+
+    const switchFilter = (next: Filter) => {
+        setFilter(next);
+        setPage(0);
+        setSelected([]);
+    };
+
+    const sum = picked.reduce((totals, row) => {
+        const code = row.currency;
+        totals.set(code, (totals.get(code) ?? 0) + (row.income ? row.amount : -row.amount));
+        return totals;
+    }, new Map<string, number>());
+
+    const head =
+        picked.length > 0 ? (
+            <div className="app-bulk-in flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
+                <span className="text-app-label flex items-baseline gap-2">
+                    <b className="font-medium">{flow.selectedCount({ count: String(picked.length) })}</b>
+                    <span className="dash-figure text-muted-foreground flex flex-col">
+                        {[...sum].map(([code, total]) => (
+                            <span key={code}>{money(total, code, "always")}</span>
+                        ))}
+                    </span>
+                </span>
+                <span className="ms-auto flex flex-wrap items-center gap-2">
+                    <span className="w-48">
+                        <CategoryPick
+                            choice={shared ?? { kind: "none" }}
+                            disabled={failed || mixed || entering.length === 0}
+                            income={entering[0]?.income ?? true}
+                            newName={shared?.kind === "new" ? shared.name : null}
+                            onPick={applyCategory}
+                        />
+                    </span>
+                    {mixed ? <span className="text-muted-foreground text-app-caption">{review.bulkMixed}</span> : null}
+                    <Button disabled={failed} onClick={leaveOut} size="sm" variant="outline">
+                        {copy.resolve.leaveOut}
+                    </Button>
+                    <Button onClick={() => setSelected([])} size="sm" variant="ghost">
+                        {flow.clear}
+                    </Button>
+                </span>
+            </div>
+        ) : (
+            <Tabs
+                className="min-w-0"
+                onValueChange={(value) => switchFilter(tabs.find((tab) => tab.value === value)?.value ?? "all")}
+                value={effective}
+                variant="underline"
+            >
+                <Tabs.List aria-label={review.all.value}>
+                    {tabs.map((tab) => (
+                        <Tabs.Trigger key={tab.value} value={tab.value}>
+                            {tab.label}
+                            <Tabs.Badge className="dash-figure text-muted-foreground bg-transparent! px-0">
+                                {tab.count}
+                            </Tabs.Badge>
+                        </Tabs.Trigger>
+                    ))}
+                </Tabs.List>
+            </Tabs>
+        );
 
     return (
         <ImportPage>
             <ImportBar step="review">
-                <Button onClick={onCancel} variant="outline">
-                    {copy.cancel}
+                <Button disabled={failed} onClick={onBack} variant="outline">
+                    {copy.back}
                 </Button>
-                <Button
-                    disabled={total === 0}
-                    onClick={onImport}
-                    title={total === 0 ? review.nothingSelected.value : undefined}
-                >
-                    {failed ? copy.tryAgain : label}
+                {failed ? <FormError>{failedCopy}</FormError> : null}
+                <Button disabled={state.disabled} onClick={onImport}>
+                    {buttonLabel}
                 </Button>
             </ImportBar>
-            <Columns rail={<ReviewRail draft={draft} model={model} store={store} />}>
-                <Frame className="min-w-0">
-                    {restored ? (
-                        <div className="text-app-label flex min-h-13 flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2">
-                            <Glyph className="flex-none" icon={RefreshIcon} size={16} />
-                            <b className="font-medium">{review.pickingUp}</b>
-                            <span className="text-muted-foreground">{review.keptNote}</span>
-                            <Button className="ml-auto" onClick={onStartOver} size="sm" variant="outline">
-                                {review.startOver}
-                            </Button>
+            <ContextStrip
+                leading={
+                    <Glyph className="text-muted-foreground flex-none" icon={SOURCE_ICON[draft.source]} size={16} />
+                }
+                trailing={
+                    accountId !== null && model.statement && balanced ? (
+                        <BalanceLine
+                            accountId={accountId}
+                            added={{ net: net(rows), written: false }}
+                            count={rows.length}
+                            missing={0}
+                            statement={model.statement}
+                        />
+                    ) : null
+                }
+            >
+                <span className="text-app-label flex flex-wrap items-baseline gap-x-2">
+                    {hasAccountColumn ? null : (
+                        <span className="flex items-center gap-1.5">
+                            <span className="text-muted-foreground">{columns.into}</span>
+                            <span className="w-52 min-w-0">
+                                <AccountPick
+                                    disabled={failed}
+                                    extra={[{ label: copy.match.none.value, value: NONE }]}
+                                    onPick={pickInto}
+                                    placeholder={copy.resolve.pickAccount.value}
+                                    value={draft.intoAccountId}
+                                    withCode
+                                />
+                            </span>
+                        </span>
+                    )}
+                    <b className="min-w-0 truncate font-medium">{fileLabel(draft)}</b>
+                    <span className="text-muted-foreground dash-figure">
+                        {review.newEntries({ count: newCount })}
+                        {duplicateCount > 0 ? (
+                            <>
+                                <span aria-hidden>, </span>
+                                {review.duplicateEntries({ count: duplicateCount })}
+                            </>
+                        ) : null}
+                    </span>
+                </span>
+                <StepLine className="block pt-0.5" step="review" />
+            </ContextStrip>
+            {restored ? (
+                <div className="text-app-label app-rise-in flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b py-2">
+                    <Glyph className="flex-none" icon={RefreshIcon} size={16} />
+                    <b className="font-medium">{review.pickingUp}</b>
+                    <span className="text-muted-foreground">{review.keptNote}</span>
+                    <Button
+                        className="ms-auto"
+                        disabled={startOverDisabled}
+                        onClick={onStartOver}
+                        size="sm"
+                        variant="outline"
+                    >
+                        {review.startOver}
+                    </Button>
+                </div>
+            ) : null}
+            <div className="mt-4 flex flex-col gap-4">
+                <Card
+                    className="min-w-0 flex-1"
+                    footer={
+                        <>
+                            <Pager
+                                label={review.showing({ shown: shown.length, total: visible.length })}
+                                onNext={() => setPage(current + 1)}
+                                onPrevious={() => setPage(current - 1)}
+                                page={current}
+                                pages={pages}
+                            />
+                            {draft.source === "pdf" ? (
+                                <span className="text-muted-foreground max-sm:hidden">{upload.privacyPdf}</span>
+                            ) : null}
+                            {draft.source !== "pdf" && draft.suggestions !== null ? (
+                                <span className="text-muted-foreground max-sm:hidden">{copy.resolve.privacyLine}</span>
+                            ) : null}
+                        </>
+                    }
+                    head={<div className="flex min-h-10 w-full items-center ps-4">{head}</div>}
+                >
+                    <div data-rows-enter>
+                        <Table containerClassName="overflow-x-auto max-sm:hidden">
+                            <Table.Header>
+                                <Table.Row className="border-b-0">
+                                    <Table.Head className={`${HEAD} w-10`}>
+                                        <SelectAllBox
+                                            all={allChosen}
+                                            disabled={failed || visible.length === 0}
+                                            onSelect={selectAll}
+                                            some={someChosen}
+                                        />
+                                    </Table.Head>
+                                    <Table.Head className={`${HEAD} w-full`}>{columns.merchant}</Table.Head>
+                                    <Table.Head className={HEAD}>{columns.category}</Table.Head>
+                                    <Table.Head className={`${HEAD} max-lg:hidden`}>{columns.foundBy}</Table.Head>
+                                    <Table.Head className={HEAD}>{columns.date}</Table.Head>
+                                    <Table.Head align="end" className={HEAD}>
+                                        {columns.amount}
+                                    </Table.Head>
+                                    <Table.Head className={`${HEAD} w-0`}>{columns.status}</Table.Head>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {shown.map((row) => {
+                                    const duplicate = row.duplicate !== null;
+                                    const dim = duplicate && !row.ticked;
+                                    return (
+                                        <Table.Row
+                                            aria-selected={chosen.has(row.index)}
+                                            className={chosen.has(row.index) ? "bg-app-tint/10" : undefined}
+                                            key={row.index}
+                                        >
+                                            <Table.Cell className={ROW}>
+                                                <Checkbox
+                                                    aria-label={row.name}
+                                                    checked={chosen.has(row.index)}
+                                                    disabled={failed}
+                                                    onCheckedChange={(checked) => select(row, checked)}
+                                                />
+                                            </Table.Cell>
+                                            <Table.Cell className={`${ROW} w-full max-w-0`}>
+                                                <span
+                                                    className={`flex min-w-0 items-center gap-2 ${dim ? "text-muted-foreground" : ""}`}
+                                                >
+                                                    <MerchantTile name={row.name} />
+                                                    <span className="min-w-0">
+                                                        <b className="text-app-body block truncate leading-4 font-medium">
+                                                            {row.name}
+                                                        </b>
+                                                        <small
+                                                            aria-hidden={row.label === row.name}
+                                                            className="dash-figure text-muted-foreground text-app-caption block truncate leading-4"
+                                                        >
+                                                            {row.label}
+                                                        </small>
+                                                        {duplicate ? (
+                                                            <small className="text-muted-foreground text-app-caption block truncate leading-4">
+                                                                {flow.alreadyInNote({
+                                                                    when: row.duplicate
+                                                                        ? recordDay.short(row.duplicate.at)
+                                                                        : "",
+                                                                })}
+                                                            </small>
+                                                        ) : null}
+                                                    </span>
+                                                </span>
+                                            </Table.Cell>
+                                            <Table.Cell className={`${ROW} w-52 ${dim ? "opacity-50" : ""}`}>
+                                                <CategoryPick
+                                                    choice={row.category}
+                                                    disabled={dim || failed}
+                                                    income={row.income}
+                                                    newName={
+                                                        row.fileCategory === null ? null : tidyLabel(row.fileCategory)
+                                                    }
+                                                    onPick={(choice) =>
+                                                        store.change({
+                                                            rowCategories: {
+                                                                ...draft.rowCategories,
+                                                                [String(row.index)]: choice,
+                                                            },
+                                                        })
+                                                    }
+                                                />
+                                            </Table.Cell>
+                                            <Table.Cell className={`${ROW} max-lg:hidden`}>
+                                                <FoundLabel duplicate={duplicate} found={row.found} />
+                                            </Table.Cell>
+                                            <Table.Cell className={`${ROW} text-muted-foreground whitespace-nowrap`}>
+                                                {day(row.at)}
+                                            </Table.Cell>
+                                            <Table.Cell
+                                                align="end"
+                                                className={`${ROW} dash-figure text-app-body! whitespace-nowrap ${dim ? "text-muted-foreground/70" : ""} ${row.income && !dim ? "text-app-income" : ""}`}
+                                            >
+                                                {money(row.income ? row.amount : -row.amount, row.currency, "always")}
+                                            </Table.Cell>
+                                            <Table.Cell className={`${ROW} w-0`}>
+                                                <StatusCell
+                                                    locked={failed}
+                                                    onInclude={() => tick(row, true)}
+                                                    onLeave={() => tick(row, false)}
+                                                    row={row}
+                                                />
+                                            </Table.Cell>
+                                        </Table.Row>
+                                    );
+                                })}
+                            </Table.Body>
+                        </Table>
+                        <div className="flex min-h-10 items-center gap-2 border-b px-4 sm:hidden">
+                            <SelectAllBox
+                                all={allChosen}
+                                disabled={failed || visible.length === 0}
+                                onSelect={selectAll}
+                                some={someChosen}
+                            />
+                            <span className="text-app-label text-muted-foreground">{review.selectAll}</span>
                         </div>
-                    ) : null}
-                    {failed ? (
-                        <Banner title={review.nothingImported} tone="bad">
-                            {review.nothingImportedHint}
-                        </Banner>
-                    ) : null}
-                    <Frame.Header className="min-h-10 py-0 ps-0">
-                        <Tabs
-                            className="min-w-0"
-                            onValueChange={(value) =>
-                                setFilter(tabs.find((tab) => tab.value === value)?.value ?? "all")
-                            }
-                            value={filter}
-                            variant="underline"
-                        >
-                            <Tabs.List aria-label={review.all.value}>
-                                {tabs.map((tab) => (
-                                    <Tabs.Trigger key={tab.value} value={tab.value}>
-                                        {tab.label}
-                                        <Tabs.Badge className="dash-figure text-muted-foreground bg-transparent! px-0">
-                                            {tab.count}
-                                        </Tabs.Badge>
-                                    </Tabs.Trigger>
-                                ))}
-                            </Tabs.List>
-                        </Tabs>
-                    </Frame.Header>
-                    <div className="flex flex-1 flex-col" data-motion="dissolve" key={filter}>
-                        {filter === "duplicates" ? (
-                            <Duplicates draft={draft} model={model} store={store} />
-                        ) : (
-                            <Rows draft={draft} filter={filter} model={model} store={store} />
-                        )}
+                        <ul className="divide-border divide-y sm:hidden">
+                            {shown.map((row) => {
+                                const duplicate = row.duplicate !== null;
+                                const dim = duplicate && !row.ticked;
+                                return (
+                                    <li
+                                        className={`flex items-start gap-3 px-4 py-3 ${chosen.has(row.index) ? "bg-app-tint/10" : ""}`}
+                                        key={row.index}
+                                    >
+                                        <Checkbox
+                                            aria-label={row.name}
+                                            checked={chosen.has(row.index)}
+                                            className="mt-0.5"
+                                            disabled={failed}
+                                            onCheckedChange={(checked) => select(row, checked)}
+                                        />
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex min-w-0 items-baseline gap-2">
+                                                <b
+                                                    className={`text-app-body min-w-0 flex-1 truncate font-medium ${dim ? "text-muted-foreground" : ""}`}
+                                                >
+                                                    {row.name}
+                                                </b>
+                                                <span
+                                                    className={`dash-figure flex-none ${dim ? "text-muted-foreground/70" : ""} ${row.income && !dim ? "text-app-income" : ""}`}
+                                                >
+                                                    {money(
+                                                        row.income ? row.amount : -row.amount,
+                                                        row.currency,
+                                                        "always"
+                                                    )}
+                                                </span>
+                                            </div>
+                                            <div className="text-app-label text-muted-foreground flex min-w-0 items-center gap-1.5">
+                                                <span className="max-w-40 min-w-0">
+                                                    <CategoryPick
+                                                        choice={row.category}
+                                                        disabled={dim || failed}
+                                                        income={row.income}
+                                                        newName={
+                                                            row.fileCategory === null
+                                                                ? null
+                                                                : tidyLabel(row.fileCategory)
+                                                        }
+                                                        onPick={(choice) =>
+                                                            store.change({
+                                                                rowCategories: {
+                                                                    ...draft.rowCategories,
+                                                                    [String(row.index)]: choice,
+                                                                },
+                                                            })
+                                                        }
+                                                    />
+                                                </span>
+                                                <span aria-hidden>·</span>
+                                                <span className="dash-figure flex-none">{day(row.at)}</span>
+                                                <span className="ms-auto">
+                                                    <StatusCell
+                                                        locked={failed}
+                                                        onInclude={() => tick(row, true)}
+                                                        onLeave={() => tick(row, false)}
+                                                        row={row}
+                                                    />
+                                                </span>
+                                            </div>
+                                            {duplicate ? (
+                                                <div className="text-app-caption text-muted-foreground flex items-center gap-2">
+                                                    <span className="truncate">
+                                                        {flow.alreadyInNote({
+                                                            when: row.duplicate
+                                                                ? recordDay.short(row.duplicate.at)
+                                                                : "",
+                                                        })}
+                                                    </span>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
-                </Frame>
-            </Columns>
+                </Card>
+            </div>
         </ImportPage>
     );
 }

@@ -6,6 +6,9 @@ import { useCallback, useSyncExternalStore } from "react";
 import { FIELDS } from "@/lib/import-file";
 import { scopedStorageKey } from "@/lib/profile";
 
+import { decodePending } from "./pending";
+import type { Pending } from "./pending";
+
 export const DraftSource = Schema.Literals(["csv", "pdf", "notion"]);
 export type DraftSource = typeof DraftSource.Type;
 
@@ -59,20 +62,41 @@ const Draft = Schema.Struct({
 export type Draft = typeof Draft.Type;
 
 const KEY = "outlayr.importDraft.v1";
+const PENDING_KEY = "outlayr.importPending.v1";
+const STARTED_KEY = "outlayr.importCommitStarted.v1";
 const decodeDraft = Schema.decodeUnknownOption(Schema.fromJsonString(Draft));
 
 interface Held {
     draft: Draft | null;
+    /** Whether the draft reached storage, so after a reload its plan can still be found by the draft id. */
+    durable: boolean;
     /** Read back from storage rather than started in this tab: the review shows it picked up where it left off. */
     restored: boolean;
 }
 
-const EMPTY: Held = { draft: null, restored: false };
+interface HeldChange {
+    draft: Draft | null;
+    restored: boolean;
+}
+
+const EMPTY: Held = { draft: null, durable: false, restored: false };
 
 function storeFor(userId: string) {
     const key = scopedStorageKey(`${KEY}:${userId}`);
+    const pendingKey = scopedStorageKey(`${PENDING_KEY}:${userId}`);
+    const startedKey = scopedStorageKey(`${STARTED_KEY}:${userId}`);
     const listeners = new Set<() => void>();
     let held: Held | null = null;
+    let heldPending: Pending | null = null;
+    const forgetPending = () => {
+        heldPending = null;
+        try {
+            globalThis.localStorage?.removeItem(pendingKey);
+            globalThis.localStorage?.removeItem(startedKey);
+        } catch {
+            // Nothing stored is the same as cleared.
+        }
+    };
     const snapshot = (): Held => {
         if (held === null) {
             let raw: string | null = null;
@@ -82,21 +106,26 @@ function storeFor(userId: string) {
                 raw = null;
             }
             const draft = raw === null ? null : Option.getOrNull(decodeDraft(raw));
-            held = { draft, restored: draft !== null };
+            // A draft read back from storage is durable by definition.
+            held = { draft, durable: draft !== null, restored: draft !== null };
         }
         return held;
     };
-    const set = (next: Held) => {
-        held = next;
+    const set = (next: HeldChange) => {
+        let durable = false;
         try {
+            const storage: Storage | undefined = globalThis.localStorage;
             if (next.draft === null) {
-                globalThis.localStorage?.removeItem(key);
+                storage?.removeItem(key);
+                forgetPending();
             } else {
-                globalThis.localStorage?.setItem(key, JSON.stringify(next.draft));
+                storage?.setItem(key, JSON.stringify(next.draft));
             }
+            durable = storage !== undefined;
         } catch {
-            // A file too big for storage still imports; it just can't be resumed after a reload.
+            // The draft stays in this tab; holdPending refuses a commit it could not recover after a reload.
         }
+        held = { ...next, durable };
         for (const listener of listeners) {
             listener();
         }
@@ -110,7 +139,10 @@ function storeFor(userId: string) {
         },
         clear: () => set(EMPTY),
         snapshot,
-        start: (draft: Draft) => set({ draft, restored: false }),
+        start: (draft: Draft) => {
+            forgetPending();
+            set({ draft, restored: false });
+        },
         subscribe: (listener: () => void) => {
             listeners.add(listener);
             return () => {
@@ -127,6 +159,58 @@ function storeFor(userId: string) {
                 }
             }
         },
+        /** The write a commit started but never settled, so a reload can replay its exact ids. */
+        pending: (draftId: string): Pending | null => {
+            if (heldPending?.draftId === draftId) {
+                return heldPending;
+            }
+            try {
+                const raw = globalThis.localStorage?.getItem(pendingKey) ?? null;
+                const pending = raw === null ? null : decodePending(raw);
+                return pending?.draftId === draftId ? pending : null;
+            } catch {
+                return null;
+            }
+        },
+        holdPending: (pending: Pending) => {
+            // Recovery finds the plan through the draft id, so a draft that never reached storage cannot replay it.
+            if (!snapshot().durable) {
+                return false;
+            }
+            try {
+                // A few bytes, so a blocked store fails here rather than on the plan alone.
+                globalThis.localStorage?.setItem(startedKey, "1");
+            } catch {
+                // A reload then knows a commit began only if the plan survives below.
+            }
+            try {
+                globalThis.localStorage?.setItem(pendingKey, JSON.stringify(pending));
+            } catch {
+                // A marker alone cannot replay the commit, so Retry must go back through this write.
+                if (heldPending?.draftId === pending.draftId) {
+                    heldPending = null;
+                }
+                return false;
+            }
+            heldPending = pending;
+            return true;
+        },
+        /** A commit began for this draft but its plan never reached storage, so a reload cannot replay it. */
+        pendingLost: (draftId: string): boolean => {
+            if (heldPending?.draftId === draftId) {
+                return false;
+            }
+            try {
+                if (globalThis.localStorage?.getItem(startedKey) === null) {
+                    return false;
+                }
+                const raw = globalThis.localStorage?.getItem(pendingKey) ?? null;
+                return (raw === null ? null : decodePending(raw))?.draftId !== draftId;
+            } catch {
+                return false;
+            }
+        },
+        forgetPending,
     };
 }
 
@@ -145,6 +229,14 @@ const serverSnapshot = () => EMPTY;
 export function useDraft(store: DraftStore | null) {
     const subscribe = useCallback((listener: () => void) => store?.subscribe(listener) ?? (() => undefined), [store]);
     return useSyncExternalStore(subscribe, store?.snapshot ?? serverSnapshot, serverSnapshot);
+}
+
+/** A new destination makes the duplicate approvals for the old one meaningless. */
+export function changeIntoAccount(store: DraftStore, draft: Draft, value: string | null) {
+    if (value === draft.intoAccountId) {
+        return;
+    }
+    store.change({ forced: [], intoAccountId: value });
 }
 
 export function newDraft(

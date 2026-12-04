@@ -19,7 +19,7 @@ import type { AppImportResult } from "@/lib/app-import/writes";
 import { viewTransition } from "@/lib/motion";
 
 import { takeHandOff } from "../hand-off";
-import { importStore } from "../store";
+import { importStore, undoable } from "../store";
 import { Accounts } from "./accounts";
 import { Categories } from "./categories";
 import { Balances, Budgets, Start, Uncategorized } from "./extras";
@@ -36,7 +36,15 @@ type Phase =
     | { kind: "review"; draft: Draft; screen: Screen }
     | { kind: "importing"; draft: Draft }
     | { kind: "failed"; draft: Draft; retry: () => void }
-    | { kind: "done"; at: number; entryCount: number; imported: AppImportResult; undone: boolean };
+    | {
+          draft: Draft;
+          kind: "done";
+          at: number;
+          entryCount: number;
+          imported: AppImportResult;
+          recordId: string;
+          undone: boolean;
+      };
 
 const nowMs = () => Date.now();
 
@@ -82,7 +90,7 @@ export function AppImport({ app }: { app: WebImportApp }) {
                 ),
             },
             kind: "review",
-            screen: analysis.overlap === null ? "overview" : "start",
+            screen: "overview",
         });
     };
 
@@ -143,8 +151,10 @@ export function AppImport({ app }: { app: WebImportApp }) {
                 name: draft.name,
                 out: sum(false),
                 outCount: counted.filter((entry) => !entry.income).length,
+                repairPending: false,
                 source: draft.app,
                 statement: null,
+                undoPending: false,
                 undoneAt: null,
             });
         }
@@ -152,14 +162,22 @@ export function AppImport({ app }: { app: WebImportApp }) {
         capture("import_finished", { rows: countBucket(entryCount), source: IMPORT_SOURCE[draft.app] });
         setPhase({
             at,
+            draft,
             entryCount,
             imported,
             kind: "done",
+            recordId: id,
             undone: false,
         });
     };
 
     const undo = async (imported: AppImportResult) => {
+        if (
+            userId !== undefined &&
+            (record.current === null || undoable(importStore(userId).snapshot())?.id !== record.current)
+        ) {
+            return false;
+        }
         const { rows } = undoAppImportRows(dashboard.ledger, imported, Date.now());
         if (!(await committer.commit(rows))) {
             return false;
@@ -201,21 +219,18 @@ export function AppImport({ app }: { app: WebImportApp }) {
             return <Importing draft={phase.draft} />;
         }
         case "failed": {
-            return (
-                <Failed
-                    onBack={() => setPhase({ draft: phase.draft, kind: "review", screen: "overview" })}
-                    onRetry={phase.retry}
-                />
-            );
+            return <Failed onRetry={phase.retry} />;
         }
         case "done": {
             return (
                 <Done
                     app={app}
                     at={phase.at}
+                    draft={phase.draft}
                     entryCount={phase.entryCount}
                     imported={phase.imported}
                     onUndo={() => undo(phase.imported)}
+                    recordId={phase.recordId}
                     undone={phase.undone}
                 />
             );
@@ -255,6 +270,13 @@ export function AppImport({ app }: { app: WebImportApp }) {
                             onCancel={() => setPhase({ kind: "intro" })}
                             onImport={() => run(draft)}
                             onOpen={(next) => setPhase({ draft, kind: "review", screen: next })}
+                            onStart={(start) =>
+                                setPhase({
+                                    draft: { ...draft, choices: { ...draft.choices, start } },
+                                    kind: "review",
+                                    screen: "overview",
+                                })
+                            }
                         />
                     );
                 }

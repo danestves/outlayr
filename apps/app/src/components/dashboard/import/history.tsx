@@ -5,11 +5,9 @@ import Note01Icon from "@hugeicons/core-free-icons/Note01Icon";
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import type { IconSvgElement } from "@hugeicons/react";
 import { accountLook } from "@outlayr/money/ledger-log";
-import { isoDay } from "@outlayr/money/ledger-zone";
+import { fromWall, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { useNavigate } from "@tanstack/react-router";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Kpi } from "panelui-web/kpi";
 import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { useMemo, useState } from "react";
@@ -17,36 +15,56 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { KpiBand } from "@/components/dashboard/accounts/parts";
+import { Empty } from "@/components/dashboard/home/empty";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
-import { Card, Line, NOTE, SourceTile } from "./parts";
+import { totalsByCurrency } from "./done-totals";
+import { Card, SourceTile } from "./parts";
 import { undoable } from "./store";
 import type { ImportRecord, ImportSource, ImportStore } from "./store";
-import { UndoDialog, useImportAccount } from "./undo";
+import { UndoDialog } from "./undo";
 
 export const HEAD = "h-10 px-3 text-app-caption! leading-4 font-medium first:ps-4 last:pe-4";
-export const CELL = "h-[51px] px-3 py-0 align-middle text-app-label! first:ps-4 last:pe-4";
+export const CELL = "h-[52px] px-3 py-0 align-middle text-app-label! first:ps-4 last:pe-4";
 const FIGURE = "dash-figure text-app-body! whitespace-nowrap";
 const MS_PER_DAY = 86_400_000;
 const RECENT_DAYS = 30;
 
+/** Confirmed entries only: an attempted repair keeps its ids for Undo, whether or not they landed. */
+const entryCount = (record: Pick<ImportRecord, "inCount" | "outCount">) => record.inCount + record.outCount;
+
 export function useRecordDay() {
     const { locale } = useLocale();
+    const { ledger } = useDashboard();
+    const { offsetAt } = ledger;
     return useMemo(() => {
-        const short = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, { day: "numeric", month: "short" });
-        const long = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+        const options = {
             day: "numeric",
+            month: "short",
+            timeZone: "UTC",
+        } as const;
+        const short = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, options);
+        const long = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+            ...options,
             hour: "numeric",
             minute: "2-digit",
-            month: "short",
         });
-        return { long: (at: number) => long.format(at), short: (at: number) => short.format(at) };
-    }, [locale]);
+        const time = new Intl.DateTimeFormat(locale === "en" ? "en-US" : locale, {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "UTC",
+        });
+        const at = (instant: number) => wall(instant, offsetAt(instant));
+        return {
+            long: (instant: number) => long.format(at(instant)),
+            short: (instant: number) => short.format(at(instant)),
+            time: (instant: number) => time.format(at(instant)),
+        };
+    }, [locale, offsetAt]);
 }
 
 function useAccountNamed() {
@@ -64,6 +82,7 @@ export function IntoCell({ record }: { record: Pick<ImportRecord, "accountIds"> 
             <span className="text-muted-foreground flex min-w-0 items-center gap-2">
                 <AccountTile account={accountLook(account)} size="sm" />
                 <span className="truncate">{account.name}</span>
+                <span className="dash-figure text-app-caption flex-none">{account.currency}</span>
             </span>
         );
     }
@@ -76,24 +95,47 @@ export function IntoCell({ record }: { record: Pick<ImportRecord, "accountIds"> 
 
 export function NetFigure({ record }: { record: ImportRecord }) {
     const { money } = useDisplayFormat();
-    const net = record.in - record.out;
-    let tone = net > 0 ? "text-app-income" : "";
-    if (record.undoneAt !== null) {
-        tone = "text-muted-foreground line-through";
+    const { ledger } = useDashboard();
+    const ids = new Set(record.entryIds);
+    const totals = totalsByCurrency(
+        ledger.books.transactions
+            .filter((row) => row.deletedAt === null && ids.has(row.localId))
+            .map((row) => ({
+                amount: row.amount,
+                categoryId: row.categoryId ?? null,
+                currency: row.currency ?? record.currency,
+                income: row.income,
+            }))
+    );
+    const undone = record.undoneAt !== null;
+    if (totals.length > 1) {
+        return (
+            <span className={`${FIGURE} flex flex-col ${undone ? "text-muted-foreground line-through" : ""}`}>
+                {totals.map((currency) => (
+                    <span className={!undone && currency.net > 0 ? "text-app-income" : ""} key={currency.currency}>
+                        {money(currency.net, currency.currency, "always")}
+                    </span>
+                ))}
+            </span>
+        );
     }
-    return <span className={`${FIGURE} ${tone}`}>{money(net, record.currency, "always")}</span>;
+    const [only] = totals;
+    const net = only?.net ?? record.in - record.out;
+    let tone = "";
+    if (undone) {
+        tone = "text-muted-foreground line-through";
+    } else if (net > 0) {
+        tone = "text-app-income";
+    }
+    return <span className={`${FIGURE} ${tone}`}>{money(net, only?.currency ?? record.currency, "always")}</span>;
 }
 
-export function StatusBadge({ undone }: { undone: boolean }) {
+export function StatusText({ undone }: { undone: boolean }) {
     const { status } = useIntlayer("dashboard-import");
     return (
-        <Badge
-            className="rounded-app-xs text-app-caption! h-6 gap-1.5 px-2 font-medium"
-            variant={undone ? "outline" : "success"}
-        >
-            <i className="size-1.5 rounded-full bg-current" />
+        <span className={undone ? "text-muted-foreground whitespace-nowrap" : "whitespace-nowrap"}>
             {undone ? status.undone : status.imported}
-        </Badge>
+        </span>
     );
 }
 
@@ -127,7 +169,12 @@ function RowMenu({ record, store }: { record: ImportRecord; store: ImportStore }
         <Menu>
             <Menu.Trigger
                 render={
-                    <IconButton className="ms-auto" icon={MoreVerticalIcon} label={home.seeEntries.value} size="sm" />
+                    <IconButton
+                        className="ms-auto"
+                        icon={MoreVerticalIcon}
+                        label={home.importActions.value}
+                        size="sm"
+                    />
                 }
             />
             <MenuContent align="end" className="w-60">
@@ -140,213 +187,158 @@ function RowMenu({ record, store }: { record: ImportRecord; store: ImportStore }
     );
 }
 
-export function ImportTable({
-    footer,
-    records,
-    store,
-}: {
-    footer?: ReactNode;
-    records: readonly ImportRecord[];
-    store: ImportStore;
-}) {
-    const { columns, undo } = useIntlayer("dashboard-import");
-    const day = useRecordDay();
-    const latest = undoable(store.snapshot());
-    return (
-        <>
-            <Table
-                className="max-sm:[&_tr>*:nth-child(3)]:hidden max-sm:[&_tr>*:nth-child(6)]:hidden"
-                containerClassName="overflow-x-auto"
-            >
-                <Table.Header>
-                    <Table.Row className="border-b-0">
-                        <Table.Head className={HEAD}>{columns.date}</Table.Head>
-                        <Table.Head className={HEAD}>{columns.source}</Table.Head>
-                        <Table.Head className={HEAD}>{columns.into}</Table.Head>
-                        <Table.Head align="end" className={HEAD}>
-                            {columns.entries}
-                        </Table.Head>
-                        <Table.Head align="end" className={HEAD}>
-                            {columns.net}
-                        </Table.Head>
-                        <Table.Head className={HEAD}>{columns.status}</Table.Head>
-                        <Table.Head className={HEAD} />
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {records.map((record) => (
-                        <Table.Row key={record.id}>
-                            <Table.Cell className={`${CELL} dash-figure text-muted-foreground whitespace-nowrap`}>
-                                {day.short(record.at)}
-                            </Table.Cell>
-                            <Table.Cell className={CELL}>
-                                <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                                    <SourceTile size="sm" source={record.source} />
-                                    <span className="max-w-56 truncate">{record.name}</span>
-                                </span>
-                            </Table.Cell>
-                            <Table.Cell className={CELL}>
-                                <IntoCell record={record} />
-                            </Table.Cell>
-                            <Table.Cell align="end" className={`${CELL} ${FIGURE}`}>
-                                {record.entryIds.length.toLocaleString()}
-                            </Table.Cell>
-                            <Table.Cell align="end" className={CELL}>
-                                <NetFigure record={record} />
-                            </Table.Cell>
-                            <Table.Cell className={CELL}>
-                                <StatusBadge undone={record.undoneAt !== null} />
-                            </Table.Cell>
-                            <Table.Cell align="end" className={`${CELL} w-0`}>
-                                {latest?.id === record.id ? (
-                                    <UndoDialog
-                                        record={record}
-                                        trigger={
-                                            <Button className="gap-1.5" size="sm" variant="outline">
-                                                <Glyph icon={Undo02Icon} size={14} />
-                                                {undo}
-                                            </Button>
-                                        }
-                                    />
-                                ) : (
-                                    <RowMenu record={record} store={store} />
-                                )}
-                            </Table.Cell>
-                        </Table.Row>
-                    ))}
-                </Table.Body>
-            </Table>
-            {footer}
-        </>
-    );
-}
-
 const READ_BY: Record<ImportSource, "readByAi" | "readByDevice" | "readByNotion"> = {
+    bluecoins: "readByDevice",
     csv: "readByDevice",
     moneyManager: "readByDevice",
     notion: "readByNotion",
     pdf: "readByAi",
     tuCaja: "readByDevice",
-    bluecoins: "readByDevice",
 };
 
-export function LastImportCard({ record, rich }: { record: ImportRecord; rich: boolean }) {
-    const { history, home } = useIntlayer("dashboard-import");
-    const day = useRecordDay();
-    const { money } = useDisplayFormat();
-    const account = useImportAccount(record);
-    const see = useSeeEntries();
-    const standing = record.undoneAt === null;
-    const offBy =
-        record.statement === null ? null : record.statement.end - record.statement.start - (record.in - record.out);
-    return (
-        <Card
-            action={
-                rich ? null : (
-                    <span className="dash-figure text-muted-foreground text-app-label">{day.short(record.at)}</span>
-                )
-            }
-            title={home.lastImport}
-        >
-            <div className="flex min-w-0 items-center gap-3 px-4 py-3">
-                <SourceTile source={record.source} />
-                <div className="min-w-0">
-                    <b className="text-app-body block truncate leading-5 font-medium">{record.name}</b>
-                    <small className="text-muted-foreground text-app-caption block truncate leading-4">
-                        {rich
-                            ? day.long(record.at)
-                            : home.entriesInto({
-                                  account: account?.name ?? home.accounts({ count: record.accountIds.length }).value,
-                                  count: record.entryIds.length,
-                              })}
-                    </small>
-                </div>
-            </div>
-            <div>
-                {rich ? (
-                    <>
-                        <Line label={history.readBy}>{history[READ_BY[record.source]]}</Line>
-                        <Line label={history.entries}>{record.entryIds.length.toLocaleString()}</Line>
-                    </>
-                ) : (
-                    <Line label={home.net} tone={record.in - record.out > 0 ? "text-app-income" : ""}>
-                        {money(record.in - record.out, record.currency, "always")}
-                    </Line>
-                )}
-                <Line label={home.duplicatesSkipped}>{record.duplicates.toLocaleString()}</Line>
-                {rich ? (
-                    <>
-                        <Line label={history.in} tone="text-app-income">
-                            {money(record.in, record.currency, "always")}
-                        </Line>
-                        <Line label={history.out}>{money(-record.out, record.currency, "always")}</Line>
-                        {offBy === null ? null : (
-                            <Line label={history.balanceCheck}>
-                                <Badge
-                                    className="rounded-app-xs text-app-caption! h-6 gap-1.5 px-2 font-medium"
-                                    variant={Math.abs(offBy) < 0.005 ? "success" : "warning"}
-                                >
-                                    <i className="size-1.5 rounded-full bg-current" />
-                                    {Math.abs(offBy) < 0.005
-                                        ? history.matches
-                                        : history.offBy({ amount: money(Math.abs(offBy), record.currency) })}
-                                </Badge>
-                            </Line>
-                        )}
-                    </>
-                ) : null}
-            </div>
-            <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
-                {rich && standing ? (
-                    <Button className="w-full" onClick={() => see(record)} size="sm" variant="outline">
-                        {history.seeEntries({ count: record.entryIds.length.toLocaleString() })}
+function UndoButton({ record, store }: { record: ImportRecord; store: ImportStore }) {
+    const { history, undo } = useIntlayer("dashboard-import");
+    const standing = store.snapshot().find((row) => row.undoneAt === null) ?? null;
+    const latest = undoable(store.snapshot());
+    let action: ReactNode = null;
+    if (latest?.id === record.id) {
+        action = (
+            <UndoDialog
+                record={record}
+                trigger={
+                    <Button className="gap-1.5" size="sm" variant="outline">
+                        <Glyph icon={Undo02Icon} size={14} />
+                        {undo}
                     </Button>
-                ) : null}
-                {standing ? (
-                    <UndoDialog
-                        record={record}
-                        trigger={
-                            <Button className="w-full gap-1.5" size="sm" variant="outline">
-                                <Glyph icon={Undo02Icon} size={14} />
-                                {home.undoImport}
-                            </Button>
-                        }
-                    />
-                ) : null}
-                {rich ? (
-                    <p className="text-muted-foreground text-app-label mt-1 leading-5">{history.onlyLast}</p>
-                ) : null}
-            </div>
-        </Card>
-    );
-}
-
-function ImportKpi({ label, value }: { label: ReactNode; value: string }) {
-    return (
-        <Kpi className="gap-0">
-            <Kpi.Header>
-                <Kpi.Title>{label}</Kpi.Title>
-            </Kpi.Header>
-            <Kpi.Value className="dash-figure mt-2 mb-0.5 truncate leading-7 font-semibold">{value}</Kpi.Value>
-        </Kpi>
-    );
-}
-
-export function HistoryKpis({ records }: { records: readonly ImportRecord[] }) {
-    const { history } = useIntlayer("dashboard-import");
-    const day = useRecordDay();
-    const standing = records.filter((record) => record.undoneAt === null);
-    const [last] = records;
-    return (
-        <KpiBand>
-            <ImportKpi label={history.imports} value={records.length.toLocaleString()} />
-            <ImportKpi
-                label={history.entriesAdded}
-                value={standing.reduce((sum, record) => sum + record.entryIds.length, 0).toLocaleString()}
+                }
             />
-            <ImportKpi label={history.undone} value={(records.length - standing.length).toLocaleString()} />
-            <ImportKpi label={history.lastImport} value={last ? day.short(last.at) : history.never.value} />
-        </KpiBand>
+        );
+    } else if (standing?.id === record.id) {
+        action = (
+            <span
+                className="text-muted-foreground text-app-caption max-w-[32ch] truncate"
+                title={history.undoRepairPending.value}
+            >
+                {history.undoRepairPending}
+            </span>
+        );
+    }
+    return (
+        <span className="ms-auto flex items-center gap-1.5">
+            {action}
+            <RowMenu record={record} store={store} />
+        </span>
+    );
+}
+
+function TimeCell({ record }: { record: ImportRecord }) {
+    const day = useRecordDay();
+    return (
+        <span className="flex flex-col">
+            <span className="text-muted-foreground dash-figure leading-4">{day.short(record.at)}</span>
+            <span className="text-app-caption text-muted-foreground dash-figure leading-4">{day.time(record.at)}</span>
+        </span>
+    );
+}
+
+export function ImportTable({
+    footer,
+    records,
+    showReadBy = false,
+    store,
+}: {
+    footer?: ReactNode;
+    records: readonly ImportRecord[];
+    showReadBy?: boolean;
+    store: ImportStore;
+}) {
+    const { columns, history } = useIntlayer("dashboard-import");
+    const day = useRecordDay();
+    return (
+        <>
+            <ul className="divide-border divide-y sm:hidden">
+                {records.map((record) => (
+                    <li className="flex min-w-0 items-start gap-3 px-4 py-3" key={record.id}>
+                        <SourceTile size="sm" source={record.source} />
+                        <div className="min-w-0 flex-1">
+                            <div className="flex min-w-0 items-baseline gap-2">
+                                <b className="text-app-body min-w-0 flex-1 truncate leading-5 font-medium">
+                                    {record.name}
+                                </b>
+                                <span className="dash-figure flex-none">{entryCount(record).toLocaleString()}</span>
+                            </div>
+                            <div className="text-app-label text-muted-foreground flex flex-wrap items-center gap-x-2">
+                                <span className="dash-figure">{day.short(record.at)}</span>
+                                <span aria-hidden>·</span>
+                                <IntoCell record={record} />
+                                <span aria-hidden>·</span>
+                                <StatusText undone={record.undoneAt !== null} />
+                            </div>
+                            <div className="mt-2 flex items-center justify-between gap-2">
+                                <NetFigure record={record} />
+                                <UndoButton record={record} store={store} />
+                            </div>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+            <div className="max-sm:hidden">
+                <Table containerClassName="overflow-x-auto" density="compact">
+                    <Table.Header>
+                        <Table.Row className="border-b-0">
+                            <Table.Head className={HEAD}>{columns.date}</Table.Head>
+                            <Table.Head className={HEAD}>{columns.source}</Table.Head>
+                            <Table.Head className={HEAD}>{columns.into}</Table.Head>
+                            {showReadBy ? <Table.Head className={HEAD}>{history.readBy}</Table.Head> : null}
+                            <Table.Head align="end" className={HEAD}>
+                                {columns.entries}
+                            </Table.Head>
+                            <Table.Head align="end" className={HEAD}>
+                                {columns.net}
+                            </Table.Head>
+                            <Table.Head className={HEAD}>{columns.status}</Table.Head>
+                            <Table.Head className={HEAD} />
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        {records.map((record) => (
+                            <Table.Row key={record.id}>
+                                <Table.Cell className={CELL}>
+                                    <TimeCell record={record} />
+                                </Table.Cell>
+                                <Table.Cell className={CELL}>
+                                    <span className="flex min-w-0 items-center gap-2.5 font-medium">
+                                        <SourceTile size="sm" source={record.source} />
+                                        <span className="max-w-56 truncate">{record.name}</span>
+                                    </span>
+                                </Table.Cell>
+                                <Table.Cell className={CELL}>
+                                    <IntoCell record={record} />
+                                </Table.Cell>
+                                {showReadBy ? (
+                                    <Table.Cell className={`${CELL} text-muted-foreground`}>
+                                        {history[READ_BY[record.source]]}
+                                    </Table.Cell>
+                                ) : null}
+                                <Table.Cell align="end" className={`${CELL} ${FIGURE}`}>
+                                    {entryCount(record).toLocaleString()}
+                                </Table.Cell>
+                                <Table.Cell align="end" className={CELL}>
+                                    <NetFigure record={record} />
+                                </Table.Cell>
+                                <Table.Cell className={`${CELL} text-muted-foreground`}>
+                                    <StatusText undone={record.undoneAt !== null} />
+                                </Table.Cell>
+                                <Table.Cell align="end" className={`${CELL} w-0`}>
+                                    <UndoButton record={record} store={store} />
+                                </Table.Cell>
+                            </Table.Row>
+                        ))}
+                    </Table.Body>
+                </Table>
+            </div>
+            {footer}
+        </>
     );
 }
 
@@ -376,7 +368,7 @@ function FilterChip({
             <Menu.Trigger
                 render={
                     <Button
-                        className={`h-8 gap-1.5 rounded-full px-3 ${active ? "border-primary/40 bg-primary/8" : ""}`}
+                        className={`rounded-app-sm h-8 gap-1.5 px-3 ${active ? "border-primary/40 bg-primary/8" : ""}`}
                         size="sm"
                         variant="outline"
                     />
@@ -396,26 +388,28 @@ function FilterChip({
     );
 }
 
-export function HistoryTable({ records, store }: { records: readonly ImportRecord[]; store: ImportStore }) {
-    const { history, sources } = useIntlayer("dashboard-import");
+/** History keeps its filters in the tab's own state; only `tab` lives in the URL. */
+export function HistoryView({ records, store }: { records: readonly ImportRecord[]; store: ImportStore }) {
+    const { flow, history, sources } = useIntlayer("dashboard-import");
     const named = useAccountNamed();
     const [filters, setFilters] = useState<Filters>({ account: null, source: null, span: "all" });
-    const { now } = useDashboard().ledger;
-    const yearStart = new Date(new Date(now).getFullYear(), 0, 1).getTime();
+    const { ledger } = useDashboard();
+    const nowDay = isoDay(ledger.now, ledger.offsetAt(ledger.now));
+    const yearStart = fromWall(wallMidnight(`${nowDay.slice(0, 4)}-01-01`), ledger.offsetAt);
     const shown = records.filter(
         (record) =>
             (filters.source === null || record.source === filters.source) &&
             (filters.account === null || record.accountIds.includes(filters.account)) &&
             (filters.span === "all" ||
-                record.at >= (filters.span === "year" ? yearStart : now - RECENT_DAYS * MS_PER_DAY))
+                record.at >= (filters.span === "year" ? yearStart : ledger.now - RECENT_DAYS * MS_PER_DAY))
     );
     const sourceName: Record<ImportSource, ReactNode> = {
+        bluecoins: sources.bluecoins,
         csv: sources.csv,
         moneyManager: sources.moneyManager,
         notion: sources.notion,
         pdf: sources.pdf,
         tuCaja: sources.tuCaja,
-        bluecoins: sources.bluecoins,
     };
     const accountIds = [...new Set(records.flatMap((record) => record.accountIds))];
     const set = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
@@ -424,9 +418,11 @@ export function HistoryTable({ records, store }: { records: readonly ImportRecor
         ["30", history.last30],
         ["year", history.thisYear],
     ];
+    const entries = shown.reduce((sum, record) => sum + (record.undoneAt === null ? entryCount(record) : 0), 0);
+    const clear = () => setFilters({ account: null, source: null, span: "all" });
     return (
-        <>
-            <div className="flex flex-wrap gap-2 px-4 pt-3 pb-2">
+        <div className="mt-4 flex flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
                 <FilterChip
                     active={filters.source !== null}
                     icon={Note01Icon}
@@ -481,20 +477,39 @@ export function HistoryTable({ records, store }: { records: readonly ImportRecor
                 >
                     {filters.span === "all" ? history.date : spans.find(([span]) => span === filters.span)?.[1]}
                 </FilterChip>
+                <span className="text-muted-foreground text-app-label dash-figure ms-auto px-1">
+                    {flow.historyImports({ count: shown.length })}, {flow.historyEntries({ count: entries })}
+                </span>
             </div>
-            {shown.length === 0 ? (
-                <p className={`${NOTE} py-10 text-center`}>{history.noMatch}</p>
-            ) : (
-                <ImportTable
-                    footer={
-                        <p className="text-muted-foreground text-app-label px-4 py-3">
-                            {shown.length === 1 ? history.one : history.count({ count: shown.length.toLocaleString() })}
-                        </p>
-                    }
-                    records={shown}
-                    store={store}
-                />
-            )}
-        </>
+            <Card
+                className="flex-1"
+                footer={
+                    <>
+                        <span className="text-muted-foreground">{history.onlyLast}</span>
+                        <span className="text-muted-foreground">{flow.filesStay}</span>
+                    </>
+                }
+            >
+                {shown.length === 0 ? (
+                    <Empty
+                        action={
+                            <Button onClick={clear} size="sm" variant="outline">
+                                {flow.clear}
+                            </Button>
+                        }
+                        body={history.noMatch}
+                        kind="panel"
+                        title={history.noMatch}
+                    />
+                ) : (
+                    <ImportTable
+                        key={`${filters.source}-${filters.account}-${filters.span}`}
+                        records={shown}
+                        showReadBy
+                        store={store}
+                    />
+                )}
+            </Card>
+        </div>
     );
 }

@@ -1,3 +1,4 @@
+import { isPerson } from "@outlayr/money/account-kind";
 import { foldText } from "@outlayr/money/merchant-key";
 import { MERCHANT_NAMES_KEY, merchantNamesOf } from "@outlayr/money/merchant-names";
 import { useMemo } from "react";
@@ -80,18 +81,16 @@ export function knownCategories(books: Ledger["books"]): KnownCategory[] {
     );
 }
 
-/** An account-column value finds the open account whose name it contains or that contains it. */
-export function accountFor(value: string, accounts: readonly { localId: string; name: string }[]) {
+/** An account-column value finds an open account only by its exact, folded name, and never a person. */
+export function accountFor(
+    value: string,
+    accounts: readonly { kind?: string | null; localId: string; name: string }[]
+) {
     const wanted = foldText(value);
     if (wanted === "") {
         return null;
     }
-    const exact = accounts.find((row) => foldText(row.name) === wanted);
-    const loose = accounts.find((row) => {
-        const name = foldText(row.name);
-        return name !== "" && (wanted.includes(name) || name.includes(wanted));
-    });
-    return (exact ?? loose)?.localId ?? null;
+    return accounts.find((row) => !isPerson(row) && foldText(row.name) === wanted)?.localId ?? null;
 }
 
 export function useFileModel(draft: Draft, asked: readonly Suggestion[]): FileModel {
@@ -161,6 +160,8 @@ export function useFileModel(draft: Draft, asked: readonly Suggestion[]): FileMo
                 found: rowPick ? ("you" as const) : (view?.found ?? "none"),
                 key,
                 name: view && !view.fromCategory ? view.name : tidyLabel(row.label),
+                /** A brand new account holds no entry, so its rows can never duplicate one. */
+                newAccount: choice?.kind === "new",
             };
         });
         const existing = live
@@ -173,7 +174,11 @@ export function useFileModel(draft: Draft, asked: readonly Suggestion[]): FileMo
                 id: row.localId,
                 income: row.income,
             }));
-        const duplicates = matchDuplicates(planned, existing, ledger.offsetAt);
+        const duplicates = matchDuplicates(
+            planned.filter((row) => !row.newAccount),
+            existing,
+            ledger.offsetAt
+        );
         const forced = new Set(draft.forced);
         const unticked = new Set(draft.unticked);
         const rows = planned.map((row): ModelRow => {

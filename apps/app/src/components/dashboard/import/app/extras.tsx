@@ -11,10 +11,10 @@ import { LookTile } from "@/components/ledger/tiles";
 import { Switch } from "@/components/ui/switch";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
-import { Card, Columns, ImportPage } from "../parts";
+import { Card, ImportPage } from "../parts";
 import { accountOf, fill, IMPORT_APP_NAMES, planOf, spentThisMonth, targetName } from "./model";
 import type { Draft } from "./model";
-import { AppImportBar, RadioLine, RadioQuestion } from "./parts";
+import { AppContextStrip, AppImportBar, RadioLine, RadioQuestion } from "./parts";
 
 const PAIR_ROWS = 8;
 
@@ -46,7 +46,8 @@ export function Uncategorized({ draft, onBack, onChoices }: Props) {
                 </span>
                 <Button onClick={onBack}>{bar.done}</Button>
             </AppImportBar>
-            <div className="grid items-start gap-4 @5xl:grid-cols-2">
+            <AppContextStrip name={draft.name} source={draft.app} />
+            <div className="mt-4 grid items-start gap-4 @5xl:grid-cols-2">
                 {pairs.length > 0 ? (
                     <Card title={fill(copy.pairs.value, { n: pairs.length })}>
                         <RadioQuestion
@@ -117,71 +118,76 @@ export function Budgets({ draft, onBack, onChoices }: Props) {
             <AppImportBar onBack={onBack} title={copy.title}>
                 <Button onClick={onBack}>{bar.done}</Button>
             </AppImportBar>
-            <Card
-                action={<span className="text-muted-foreground text-app-caption">{copy.hint}</span>}
-                footer={
-                    <span className="text-muted-foreground">
-                        {fill(copy.total.value, { amount: whole(broughtTotal), n: brought.length })}
-                    </span>
-                }
-                title={fill(copy.fromLimits.value, { app: IMPORT_APP_NAMES[draft.app] })}
-            >
-                <DataTable
-                    head={[
-                        copy.category,
-                        copy.from,
-                        fill(copy.spent.value, { month: date.month(monthKey) }),
-                        copy.used,
-                        copy.limit,
-                        copy.bring,
-                    ]}
-                    numbers={2}
+            <AppContextStrip name={draft.name} source={draft.app} />
+            <div className="mt-4">
+                <Card
+                    action={<span className="text-muted-foreground text-app-caption">{copy.hint}</span>}
+                    footer={
+                        <span className="text-muted-foreground">
+                            {fill(copy.total.value, { amount: whole(broughtTotal), n: brought.length })}
+                        </span>
+                    }
+                    title={fill(copy.fromLimits.value, { app: IMPORT_APP_NAMES[draft.app] })}
                 >
-                    {rows.map((view) => {
-                        const used = spent.get(view.uid) ?? 0;
-                        const limit = view.limit ?? 0;
-                        return (
-                            <Table.Row key={view.uid}>
-                                <Cell>
-                                    <span className="flex items-center gap-2.5">
-                                        <LookTile look={{ color: view.color, emoji: null, icon: view.icon }} />
-                                        <span className="truncate">
-                                            {targetName(draft, view, choices.categories[view.uid]) ?? view.title}
+                    <DataTable
+                        head={[
+                            copy.category,
+                            copy.from,
+                            fill(copy.spent.value, { month: date.month(monthKey) }),
+                            copy.used,
+                            copy.limit,
+                            copy.bring,
+                        ]}
+                        numbers={2}
+                    >
+                        {rows.map((view) => {
+                            const used = spent.get(view.uid) ?? 0;
+                            const limit = view.limit ?? 0;
+                            return (
+                                <Table.Row key={view.uid}>
+                                    <Cell>
+                                        <span className="flex items-center gap-2.5">
+                                            <LookTile look={{ color: view.color, emoji: null, icon: view.icon }} />
+                                            <span className="truncate">
+                                                {targetName(draft, view, choices.categories[view.uid]) ?? view.title}
+                                            </span>
                                         </span>
-                                    </span>
-                                </Cell>
-                                <Cell>
-                                    <span className="text-muted-foreground">
-                                        {fill(copy.fromName.value, { name: view.title })}
-                                    </span>
-                                </Cell>
-                                <Cell>
-                                    <span aria-hidden className="bg-app-fill block h-1.5 w-40 rounded-full">
-                                        <span
-                                            className={`block h-full rounded-full ${used > limit ? "bg-app-warn" : "bg-primary"}`}
-                                            style={{ width: `${limit > 0 ? Math.min(100, (used / limit) * 100) : 0}%` }}
+                                    </Cell>
+                                    <Cell>
+                                        <span className="text-muted-foreground">
+                                            {fill(copy.fromName.value, { name: view.title })}
+                                        </span>
+                                    </Cell>
+                                    <Cell>
+                                        <span aria-hidden className="bg-app-fill block h-1.5 w-40 rounded-full">
+                                            <span
+                                                className={`block h-full rounded-full ${used > limit ? "bg-app-warn" : "bg-primary"}`}
+                                                style={{
+                                                    width: `${limit > 0 ? Math.min(100, (used / limit) * 100) : 0}%`,
+                                                }}
+                                            />
+                                        </span>
+                                    </Cell>
+                                    <Cell figure>{whole(used)}</Cell>
+                                    <Cell figure>{whole(limit)}</Cell>
+                                    <Cell>
+                                        <Switch
+                                            aria-label={copy.bring.value}
+                                            checked={choices.budgets[view.uid] === true}
+                                            onCheckedChange={(next) =>
+                                                onChoices({
+                                                    ...choices,
+                                                    budgets: { ...choices.budgets, [view.uid]: next === true },
+                                                })
+                                            }
                                         />
-                                    </span>
-                                </Cell>
-                                <Cell figure>{whole(used)}</Cell>
-                                <Cell figure>{whole(limit)}</Cell>
-                                <Cell>
-                                    <Switch
-                                        aria-label={copy.bring.value}
-                                        checked={choices.budgets[view.uid] === true}
-                                        onCheckedChange={(next) =>
-                                            onChoices({
-                                                ...choices,
-                                                budgets: { ...choices.budgets, [view.uid]: next === true },
-                                            })
-                                        }
-                                    />
-                                </Cell>
-                            </Table.Row>
-                        );
-                    })}
-                </DataTable>
-            </Card>
+                                    </Cell>
+                                </Table.Row>
+                            );
+                        })}
+                    </DataTable>
+                </Card>
+            </div>
         </ImportPage>
     );
 }
@@ -196,55 +202,58 @@ export function Balances({ draft, onBack, onChoices }: Props) {
             <AppImportBar onBack={onBack} title={copy.title}>
                 <Button onClick={onBack}>{bar.done}</Button>
             </AppImportBar>
-            <Card
-                footer={<span className="text-muted-foreground">{copy.note}</span>}
-                title={fill(copy.summaryOff.value, { n: gaps.length })}
-            >
-                <DataTable
-                    head={[
-                        copy.account,
-                        fill(copy.shows.value, { app: IMPORT_APP_NAMES[draft.app] }),
-                        copy.adds,
-                        copy.off,
-                        copy.match,
-                    ]}
-                    numbers={3}
+            <AppContextStrip name={draft.name} source={draft.app} />
+            <div className="mt-4">
+                <Card
+                    footer={<span className="text-muted-foreground">{copy.note}</span>}
+                    title={fill(copy.summaryOff.value, { n: gaps.length })}
                 >
-                    {gaps.map((gap) => {
-                        const view = accountOf(draft, gap.accountUid);
-                        return (
-                            <Table.Row key={gap.accountUid}>
-                                <Cell>
-                                    <span className="flex items-center gap-2.5">
-                                        {view ? (
-                                            <LookTile look={{ color: view.color, emoji: null, icon: view.icon }} />
-                                        ) : null}
-                                        <span className="truncate">{view?.title}</span>
-                                    </span>
-                                </Cell>
-                                <Cell figure>{money(gap.stored, gap.currency)}</Cell>
-                                <Cell figure>{money(gap.computed, gap.currency)}</Cell>
-                                <Cell figure>{money(gap.stored - gap.computed, gap.currency, "always")}</Cell>
-                                <Cell>
-                                    <Switch
-                                        aria-label={copy.match.value}
-                                        checked={choices.matchBalances[gap.accountUid] !== false}
-                                        onCheckedChange={(next) =>
-                                            onChoices({
-                                                ...choices,
-                                                matchBalances: {
-                                                    ...choices.matchBalances,
-                                                    [gap.accountUid]: next === true,
-                                                },
-                                            })
-                                        }
-                                    />
-                                </Cell>
-                            </Table.Row>
-                        );
-                    })}
-                </DataTable>
-            </Card>
+                    <DataTable
+                        head={[
+                            copy.account,
+                            fill(copy.shows.value, { app: IMPORT_APP_NAMES[draft.app] }),
+                            copy.adds,
+                            copy.off,
+                            copy.match,
+                        ]}
+                        numbers={3}
+                    >
+                        {gaps.map((gap) => {
+                            const view = accountOf(draft, gap.accountUid);
+                            return (
+                                <Table.Row key={gap.accountUid}>
+                                    <Cell>
+                                        <span className="flex items-center gap-2.5">
+                                            {view ? (
+                                                <LookTile look={{ color: view.color, emoji: null, icon: view.icon }} />
+                                            ) : null}
+                                            <span className="truncate">{view?.title}</span>
+                                        </span>
+                                    </Cell>
+                                    <Cell figure>{money(gap.stored, gap.currency)}</Cell>
+                                    <Cell figure>{money(gap.computed, gap.currency)}</Cell>
+                                    <Cell figure>{money(gap.stored - gap.computed, gap.currency, "always")}</Cell>
+                                    <Cell>
+                                        <Switch
+                                            aria-label={copy.match.value}
+                                            checked={choices.matchBalances[gap.accountUid] !== false}
+                                            onCheckedChange={(next) =>
+                                                onChoices({
+                                                    ...choices,
+                                                    matchBalances: {
+                                                        ...choices.matchBalances,
+                                                        [gap.accountUid]: next === true,
+                                                    },
+                                                })
+                                            }
+                                        />
+                                    </Cell>
+                                </Table.Row>
+                            );
+                        })}
+                    </DataTable>
+                </Card>
+            </div>
         </ImportPage>
     );
 }
@@ -269,37 +278,8 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                     {bar.done}
                 </Button>
             </AppImportBar>
-            <Columns
-                rail={
-                    <>
-                        <Card title={copy.both.value.replace("{day}", day)}>
-                            <ul className="divide-border text-app-body divide-y">
-                                <li className="flex justify-between px-4 py-2.5">
-                                    <span>{fill(copy.inMm.value, { app })}</span>
-                                    <b className="dash-figure font-medium">
-                                        {fill(copy.entries.value, { n: overlap.mmEntries.toLocaleString() })}
-                                    </b>
-                                </li>
-                                <li className="flex justify-between px-4 py-2.5">
-                                    <span>{copy.inOutlayr}</span>
-                                    <b className="dash-figure font-medium">
-                                        {fill(copy.entries.value, { n: overlap.outlayrEntries.toLocaleString() })}
-                                    </b>
-                                </li>
-                                {counted ? (
-                                    <li className="flex justify-between px-4 py-2.5">
-                                        <span>{copy.same}</span>
-                                        <b className="dash-figure font-medium">{overlap.matches.toLocaleString()}</b>
-                                    </li>
-                                ) : null}
-                            </ul>
-                        </Card>
-                        <Card title={copy.why}>
-                            <p className="text-muted-foreground text-app-label px-4 py-3 leading-5">{copy.whyBody}</p>
-                        </Card>
-                    </>
-                }
-            >
+            <AppContextStrip name={draft.name} source={draft.app} />
+            <div className="mt-4 flex flex-col gap-4">
                 <Card title={copy.question}>
                     <RadioQuestion
                         name="app-overlap"
@@ -324,7 +304,32 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                         </RadioLine>
                     </RadioQuestion>
                 </Card>
-            </Columns>
+                <Card title={copy.both.value.replace("{day}", day)}>
+                    <ul className="divide-border text-app-body divide-y">
+                        <li className="flex justify-between px-4 py-2.5">
+                            <span>{fill(copy.inMm.value, { app })}</span>
+                            <b className="dash-figure font-medium">
+                                {fill(copy.entries.value, { n: overlap.mmEntries.toLocaleString() })}
+                            </b>
+                        </li>
+                        <li className="flex justify-between px-4 py-2.5">
+                            <span>{copy.inOutlayr}</span>
+                            <b className="dash-figure font-medium">
+                                {fill(copy.entries.value, { n: overlap.outlayrEntries.toLocaleString() })}
+                            </b>
+                        </li>
+                        {counted ? (
+                            <li className="flex justify-between px-4 py-2.5">
+                                <span>{copy.same}</span>
+                                <b className="dash-figure font-medium">{overlap.matches.toLocaleString()}</b>
+                            </li>
+                        ) : null}
+                    </ul>
+                </Card>
+                <Card title={copy.why}>
+                    <p className="text-muted-foreground text-app-label px-4 py-3 leading-5">{copy.whyBody}</p>
+                </Card>
+            </div>
         </ImportPage>
     );
 }

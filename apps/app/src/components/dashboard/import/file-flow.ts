@@ -1,7 +1,7 @@
-import { openAccounts } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { columnValues, guessTargets, MAX_FILE_BYTES, readCsvText, readDates } from "@/lib/import-file";
 import type { CsvFile, DateRead, FileProblem, Target } from "@/lib/import-file";
+import { transferAccounts } from "@/lib/transfer-create";
 
 import type { PdfRefusal } from "./ai";
 import { readStatement } from "./ai";
@@ -20,8 +20,6 @@ export type ReadOutcome = { draft: Draft; ok: true } | { ok: false; problem: Upl
 const PDF_MAGIC = "%PDF-";
 const CSV_NAME = /\.(?:csv|tsv|txt)$/i;
 
-export const baseName = (name: string) => name.replace(/\.[a-z0-9]+$/i, "");
-
 /** The date column read across every row, since a day past 12 may only show up near the end. */
 export function datesOf(file: Pick<CsvFile, "rows">, targets: readonly Target[]): DateRead | null {
     const column = targets.indexOf("date");
@@ -37,7 +35,7 @@ export function datesOf(file: Pick<CsvFile, "rows">, targets: readonly Target[])
 export const knownFormat = (read: DateRead | null) => (read?.kind === "known" ? read.format : null);
 
 const defaultAccount = (ledger: Ledger, targets: readonly Target[]) =>
-    targets.includes("account") ? null : (openAccounts(ledger.books)[0]?.localId ?? null);
+    targets.includes("account") ? null : (transferAccounts(ledger.books)[0]?.localId ?? null);
 
 async function readCsv(file: File, source: DraftSource, ledger: Ledger): Promise<ReadOutcome> {
     let text: string;
@@ -57,7 +55,7 @@ async function readCsv(file: File, source: DraftSource, ledger: Ledger): Promise
             dateFormat: knownFormat(datesOf(read, targets)),
             header: read.header,
             intoAccountId: defaultAccount(ledger, targets),
-            name: baseName(file.name),
+            name: file.name,
             rows: read.rows,
             size: file.size,
             source,
@@ -98,7 +96,7 @@ async function readPdf(
             dateFormat: knownFormat(datesOf({ rows }, STATEMENT_TARGETS)),
             header: STATEMENT_HEADER,
             intoAccountId: defaultAccount(ledger, STATEMENT_TARGETS),
-            name: baseName(file.name),
+            name: file.name,
             readMs: Math.round(performance.now() - started),
             rows,
             size: file.size,
