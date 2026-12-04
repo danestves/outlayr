@@ -147,15 +147,15 @@ function JoinSheet({ code, invite }: { code: string; invite: NonNullable<Profile
     };
 
     return (
-        <AuthSplit actions={<TopActions />} wide>
+        <AuthSplit actions={<TopActions />}>
             <div className="flex flex-col">
                 <div className="flex items-center gap-3">
                     <Avatar name={inviter} size="sm" />
-                    <p className="text-muted-foreground">{copy.join.invited({ name: inviter })}</p>
+                    <p className="text-muted-foreground text-app-label">{copy.join.invited({ name: inviter })}</p>
                 </div>
                 <div className="mt-6 flex items-center gap-4">
-                    <ProfileTile look={look} size="xl" />
-                    <h1 className="text-app-title min-w-0 font-semibold">{name}</h1>
+                    <ProfileTile look={look} size="2xl" />
+                    <h1 className="text-app-hero sm:text-app-hero-lg min-w-0 font-semibold tracking-tight">{name}</h1>
                 </div>
                 <div className="mt-6">
                     <Perk icon={<HugeiconsIcon icon={PencilEdit02Icon} size={20} strokeWidth={1.8} />}>
@@ -168,11 +168,17 @@ function JoinSheet({ code, invite }: { code: string; invite: NonNullable<Profile
                         {copy.join.leave}
                     </Perk>
                 </div>
-                <div className="mt-5 flex gap-2.5">
-                    <Button className="flex-1" onClick={() => window.location.assign("/")} variant="outline">
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                    <Button className="w-full" onClick={() => window.location.assign("/")} size="lg" variant="outline">
                         {copy.join.notNow}
                     </Button>
-                    <Button className="flex-1" disabled={busy} onClick={() => join().catch(() => undefined)}>
+                    <Button
+                        aria-busy={busy}
+                        className="w-full"
+                        disabled={busy}
+                        onClick={() => join().catch(() => undefined)}
+                        size="lg"
+                    >
                         {busy ? copy.join.joining : copy.join.action}
                     </Button>
                 </div>
@@ -187,18 +193,22 @@ function MemberSheet({ invite }: { invite: NonNullable<ProfileInvite> }) {
     const name = invite.look?.name ?? "";
     const { profileId } = invite;
     return (
-        <AuthSplit actions={<TopActions />} wide>
+        <AuthSplit actions={<TopActions />}>
             <div className="flex flex-col items-start">
-                <ProfileTile look={look} size="xl" />
+                <span className="opacity-55">
+                    <ProfileTile look={look} size="2xl" />
+                </span>
                 <p className="text-muted-foreground text-app-body pt-5">{copy.join.alreadyMember({ name })}</p>
                 <Button
-                    className="mt-6"
+                    className="mt-6 w-full"
                     disabled={profileId === null}
                     onClick={() => {
                         if (profileId !== null) {
                             switchToProfile(profileId, "/").catch(() => undefined);
                         }
                     }}
+                    size="lg"
+                    variant="outline"
                 >
                     {copy.join.openProfile}
                 </Button>
@@ -261,14 +271,14 @@ function JoinError({
     const copy = useIntlayer("profile-sharing");
     const text = errorCopy(copy, kind, name, ownerName);
     return (
-        <AuthSplit actions={<TopActions />} wide>
+        <AuthSplit actions={<TopActions />}>
             <div className="flex flex-col items-start">
                 <span className="opacity-55">
-                    <ProfileTile look={look ?? PERSONAL_LOOK} size="xl" />
+                    <ProfileTile look={look ?? PERSONAL_LOOK} size="2xl" />
                 </span>
-                <h1 className="text-app-title pt-5 font-semibold">{text.title}</h1>
+                <h1 className="text-app-hero sm:text-app-hero-lg pt-5 font-semibold tracking-tight">{text.title}</h1>
                 <p className="text-muted-foreground text-app-body pt-2">{text.body}</p>
-                <Button className="mt-6" onClick={() => window.location.assign("/")} variant="outline">
+                <Button className="mt-6 w-full" onClick={() => window.location.assign("/")} size="lg" variant="outline">
                     {copy.error.close}
                 </Button>
             </div>

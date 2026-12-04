@@ -28,27 +28,3 @@ export function Centered({ children }: { children: ReactNode }) {
         </main>
     );
 }
-
-export function ArtCard({ action, body, title }: { action: ReactNode; body: ReactNode; title: ReactNode }) {
-    return (
-        <section className="bg-card border-border rounded-app-xl overflow-hidden border pb-5 text-center shadow-xs">
-            <img
-                alt=""
-                className="h-28 w-full object-cover object-[50%_45%] dark:hidden"
-                height={352}
-                src="/paywall-terrain-light.svg"
-                width={438}
-            />
-            <img
-                alt=""
-                className="hidden h-28 w-full object-cover object-[50%_45%] dark:block"
-                height={352}
-                src="/paywall-terrain.svg"
-                width={438}
-            />
-            <h1 className="text-app-title mt-3 font-semibold">{title}</h1>
-            <p className="text-muted-foreground text-app-label mt-1 px-5">{body}</p>
-            <div className="mt-4 flex justify-center">{action}</div>
-        </section>
-    );
-}
