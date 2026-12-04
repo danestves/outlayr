@@ -175,10 +175,15 @@ export function valuesOf(ledger: Ledger, doc: Doc, locale = "en-US"): EntryValue
     };
 }
 
+/** The account a new entry lands on: the one asked for, or the first open one. */
+export const blankAccount = (ledger: Pick<Ledger, "books">, accountId: string | null) => {
+    const accounts = openAccounts(ledger.books);
+    return accounts.find((row) => row.localId === accountId) ?? accounts[0];
+};
+
 /** A new entry on this account, or the first open one, in that account's currency. */
 export function blankValues(ledger: Ledger, accountId: string | null, at: number): EntryValues {
-    const accounts = openAccounts(ledger.books);
-    const account = accounts.find((row) => row.localId === accountId) ?? accounts[0];
+    const account = blankAccount(ledger, accountId);
     return {
         accountId: account?.localId ?? null,
         amountText: "",

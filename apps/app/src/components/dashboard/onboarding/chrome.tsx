@@ -1,81 +1,55 @@
-import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02Icon";
-import CircleIcon from "@hugeicons/core-free-icons/CircleIcon";
-import RecordIcon from "@hugeicons/core-free-icons/RecordIcon";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Brand } from "@/components/logo-mark";
 import { ONBOARDING_STEPS, stepIndex } from "@/lib/onboarding";
-import type { OnboardingScreen, OnboardingStep } from "@/lib/onboarding";
+import type { OnboardingScreen } from "@/lib/onboarding";
 
-export const HEADLINE = "text-app-figure font-semibold tracking-tight";
+export const HEADLINE = "text-app-heading lg:text-app-figure font-semibold tracking-tight";
 export const QUIET = "text-muted-foreground text-app-label";
-export const FIELD =
-    "border-input bg-background dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 h-app-control rounded-app-sm text-app-body flex w-full items-center gap-2 border px-3 shadow-xs outline-none transition duration-150 focus-visible:ring-3";
-export const FIELD_OPEN = "data-popup-open:border-ring data-popup-open:ring-ring/30 data-popup-open:ring-3";
 
-const RAIL_KEY = {
-    "auto-log": "autoLog",
-    currency: "currency",
-    "first-entry": "firstEntry",
-    rhythm: "rhythm",
-} as const satisfies Record<OnboardingStep, string>;
+export type StepMotion = "next" | "prev";
 
-function TopBar({ step }: { step: number | null }) {
+/** The direction the last step change took, read by the body wrapper so it can animate on every remount. */
+export const StepMotionContext = createContext<StepMotion>("next");
+
+const STEP_COUNT = ONBOARDING_STEPS.length;
+const SEGMENTS = Array.from({ length: STEP_COUNT }, (_step, index) => index);
+
+const stepNumber = (current: OnboardingScreen | undefined) => {
+    if (current === undefined || current === "done") {
+        return null;
+    }
+    return Math.min(stepIndex(current) + 1, STEP_COUNT);
+};
+
+function TopBar({ current }: { current?: OnboardingScreen }) {
     const { stepOf } = useIntlayer("dashboard-onboarding");
+    const step = stepNumber(current);
     return (
-        <header className="border-border flex h-16 shrink-0 items-center gap-3 border-b px-6 max-sm:px-4">
+        <header className="flex h-14 shrink-0 items-center gap-3 px-5 lg:h-16 lg:px-10">
             <Brand className="mr-auto" />
             {step === null ? null : (
-                <span className={`dash-figure ${QUIET}`}>{stepOf({ step, total: ONBOARDING_STEPS.length })}</span>
+                <span className="dash-figure text-app-label text-muted-foreground">
+                    {stepOf({ step, total: STEP_COUNT })}
+                </span>
             )}
         </header>
     );
 }
 
-const RAIL_ITEM = "h-app-control rounded-app-md mb-0.5 flex w-full items-center gap-2.5 px-2.5 text-left font-medium";
-
-function StepRail({ current, onPick }: { current: OnboardingScreen; onPick: (step: OnboardingStep) => void }) {
-    const { rail, railLabel } = useIntlayer("dashboard-onboarding");
-    const at = stepIndex(current);
+function Progress({ current }: { current: OnboardingScreen }) {
+    const filled = stepNumber(current) ?? 0;
     return (
-        <nav aria-label={railLabel.value} className="border-border w-60 shrink-0 border-r px-3 py-5 max-lg:hidden">
-            <ol>
-                {ONBOARDING_STEPS.map((step, index) => {
-                    const label = rail[RAIL_KEY[step]];
-                    if (index < at) {
-                        return (
-                            <li key={step}>
-                                <button
-                                    className={`${RAIL_ITEM} text-muted-foreground hover:bg-app-fill/60 hover:text-foreground focus-visible:ring-ring/30 outline-none focus-visible:ring-3`}
-                                    onClick={() => onPick(step)}
-                                    type="button"
-                                >
-                                    <HugeiconsIcon className="text-app-income" icon={CheckmarkCircle02Icon} size={17} />
-                                    {label}
-                                </button>
-                            </li>
-                        );
-                    }
-                    const on = index === at;
-                    return (
-                        <li
-                            aria-current={on ? "step" : undefined}
-                            className={`${RAIL_ITEM} ${on ? "bg-app-fill text-foreground" : "text-muted-foreground"}`}
-                            key={step}
-                        >
-                            <HugeiconsIcon
-                                className={on ? "text-app-tint" : undefined}
-                                icon={on ? RecordIcon : CircleIcon}
-                                size={17}
-                            />
-                            {label}
-                        </li>
-                    );
-                })}
-            </ol>
-        </nav>
+        <div aria-hidden className="mb-5 flex gap-1.5">
+            {SEGMENTS.map((segment) => (
+                <span
+                    className={`h-[3px] flex-1 rounded-full ${segment < filled ? "bg-app-tint" : "bg-app-fill"}`}
+                    key={segment}
+                />
+            ))}
+        </div>
     );
 }
 
@@ -83,38 +57,58 @@ function StepRail({ current, onPick }: { current: OnboardingScreen; onPick: (ste
 export function Solo({ children, width }: { children: ReactNode; width: string }) {
     return (
         <div className="flex min-h-dvh flex-col">
-            <TopBar step={null} />
-            <main className="flex flex-1 items-center justify-center px-6 pt-8 pb-24 max-sm:px-4">
+            <TopBar />
+            <main className="flex flex-1 items-center justify-center px-5 pt-8 pb-24 lg:px-6">
                 <div className={`w-full ${width}`}>{children}</div>
             </main>
         </div>
     );
 }
 
-/** One of the steps, or the summary that closes them: the bar, the rail and a vertically centred stage. */
-export function Staged({
+/**
+ * The step shell: a 600px column for the question and one live ledger panel beside it.
+ * The band is the same panel's phone shape, drawn under the bar instead of beside the body.
+ */
+export function Frame({
+    band,
     children,
     current,
-    layout,
-    onPick,
+    footer,
+    panel,
+    width = "max-w-90",
 }: {
+    band?: ReactNode;
     children: ReactNode;
-    current: OnboardingScreen;
-    layout: string;
-    onPick: (step: OnboardingStep) => void;
+    current?: OnboardingScreen;
+    footer?: ReactNode;
+    panel?: ReactNode;
+    width?: string;
 }) {
-    const index = stepIndex(current);
+    const motion = useContext(StepMotionContext);
     return (
-        <div className="flex min-h-dvh flex-col">
-            <TopBar step={Math.min(index + 1, ONBOARDING_STEPS.length)} />
-            <div className="flex min-h-0 flex-1">
-                <StepRail current={current} onPick={onPick} />
-                <main
-                    className={`grid min-w-0 flex-1 content-center items-start gap-4 px-12 py-8 max-lg:px-6 max-sm:px-4 ${layout}`}
-                >
-                    {children}
+        <div className="bg-app-bg max-lg:[&_input]:text-app-field! flex min-h-dvh flex-col lg:grid lg:grid-cols-[600px_minmax(0,1fr)]">
+            <div className="flex min-h-dvh flex-col lg:min-h-0">
+                <TopBar current={current} />
+                {band ? <div className="lg:hidden">{band}</div> : null}
+                <main className="flex flex-1 items-start px-5 pt-7 pb-8 lg:items-center lg:px-10 lg:py-8">
+                    <div className={`mx-auto w-full ${width}`} key={current ?? "plain"}>
+                        <div className={current === undefined ? undefined : "app-step-in"} data-step={motion}>
+                            {current === undefined ? null : <Progress current={current} />}
+                            {children}
+                        </div>
+                    </div>
                 </main>
+                {footer ? (
+                    <div className="shrink-0 px-5 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] lg:min-h-16 lg:px-10 lg:pt-0 lg:pb-4">
+                        {footer}
+                    </div>
+                ) : null}
             </div>
+            {panel ? (
+                <aside className="border-app-rule bg-app-group hidden min-h-0 border-l px-14 py-10 lg:flex lg:flex-col lg:justify-center lg:overflow-hidden">
+                    <div className="mx-auto w-full max-w-150">{panel}</div>
+                </aside>
+            ) : null}
         </div>
     );
 }
@@ -128,19 +122,6 @@ export function Plate({ children, className = "" }: { children: ReactNode; class
             {children}
         </section>
     );
-}
-
-export function PlateHead({ body, title }: { body?: ReactNode; title: ReactNode }) {
-    return (
-        <div className="px-5 pt-5 pb-4">
-            <h1 className={HEADLINE}>{title}</h1>
-            {body ? <p className={`mt-1.5 ${QUIET}`}>{body}</p> : null}
-        </div>
-    );
-}
-
-export function PlateFoot({ children }: { children: ReactNode }) {
-    return <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-3.5">{children}</div>;
 }
 
 export function Tile({ children }: { children: ReactNode }) {

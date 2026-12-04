@@ -1,11 +1,13 @@
 import { settingsOf } from "@outlayr/money/ledger-view";
 import type { LedgerSettings } from "@outlayr/money/ledger-view";
+import { createTransaction } from "@tanstack/react-db";
 import type { DbClient } from "@tanstack/react-db";
 import { createContext, useContext, useMemo } from "react";
 
 import { useNumberLocale } from "./exchange-locale";
 import { clockTime, money, moneyFormat, moneyGroups } from "./ledger";
-import { ledgerCollections, useRows } from "./ledger-db";
+import { ledgerCollections, saveMeta, useRows } from "./ledger-db";
+import type { MetaRow } from "./ledger-db";
 
 export const LedgerSettingsContext = createContext<LedgerSettings>(settingsOf([]));
 
@@ -29,16 +31,25 @@ export const metaFlag = (meta: ReadonlyMap<string, string | null>, key: string, 
 export function writeSettings(db: DbClient, changes: Readonly<Record<string, string>>) {
     const meta = db.collection(ledgerCollections.appMeta);
     const updatedAt = Date.now();
-    const writes = Object.entries(changes).map(([key, value]) => {
-        const transaction = meta.has(key)
-            ? meta.update(key, (draft) => {
-                  draft.value = value;
-                  draft.updatedAt = updatedAt;
-              })
-            : meta.insert({ key, updatedAt, value });
-        return transaction.when("settled");
+    // One transaction, so every setting reaches the server in one push and a refusal rolls back together.
+    const transaction = createTransaction<MetaRow>({
+        mutationFn: async ({ transaction: pending }) => {
+            await saveMeta(db, pending.mutations);
+        },
     });
-    return Promise.all(writes);
+    transaction.mutate(() => {
+        for (const [key, value] of Object.entries(changes)) {
+            if (meta.has(key)) {
+                meta.update(key, (draft) => {
+                    draft.value = value;
+                    draft.updatedAt = updatedAt;
+                });
+            } else {
+                meta.insert({ key, updatedAt, value });
+            }
+        }
+    });
+    return transaction.when("settled");
 }
 
 export function useDisplayFormat() {

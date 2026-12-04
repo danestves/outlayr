@@ -83,3 +83,13 @@ export function moneyGroups(
 }
 
 export const money = (...args: Parameters<typeof moneyGroups>) => moneyGroups(...args).join("");
+
+/** The mark `money` opens a figure with: the locale's symbol, or the code where it has none. */
+export function currencyMark(currency: string, numberLocale = "en-US"): string {
+    // Intl spells the bolivar's code out; moneyGroups prints Bs instead.
+    if (currency === "VES") {
+        return "Bs";
+    }
+    const parts = new Intl.NumberFormat(numberLocale, moneyFormat(0, currency)).formatToParts(0);
+    return parts.find((part) => part.type === "currency")?.value ?? currency;
+}

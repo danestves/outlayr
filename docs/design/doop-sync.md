@@ -323,11 +323,11 @@ From the canvas page `Web · Auth`, under `components/account`:
 
 From the canvas page `Web · Onboarding`, under `components/dashboard/onboarding`, in the shell's `bare` mode:
 
-- **Chrome:** `chrome.tsx` keeps the step rail, headline and plate on contract tokens. Welcome's right panel is `DashboardShot`, shared with sign in.
+- **Chrome:** `chrome.tsx`'s `Frame` is the two-column shell: the question left, the live `LedgerPanel` right and a 4-segment progress strip. Welcome's panel is the same `LedgerPanel` in its empty state.
 - **Menus:** the currency picker is a searchable `Pick` on the shared float surface, and the Selects use `SelectContent`. Both open instant.
 - **Errors:** a failed currency load is an `ErrorBand`.
 - **First entry:** the amount stays the inline slot inside the sentence the frame draws, not `MoneyField`.
-- **Raw controls:** the rail buttons, the rhythm time input and the first entry amount input.
+- **Raw controls:** the rhythm time input and the first entry amount input.
 - **Motion:** steps swap in place, as before.
 
 ## Primitives

@@ -1,10 +1,11 @@
+import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import type { LedgerBooks } from "./ledger-books";
 import { browserProfileId, scopedStorageKey } from "./profile";
 
-export const ONBOARDING_STEPS = ["currency", "auto-log", "rhythm", "first-entry"] as const;
+export const ONBOARDING_STEPS = ["currency", "rhythm", "auto-log", "first-entry"] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 const Screen = Schema.Literals(["welcome", "import", "money-manager", ...ONBOARDING_STEPS, "done"]);
@@ -13,8 +14,10 @@ export type OnboardingScreen = typeof Screen.Type;
 const Progress = Schema.Struct({
     begunAt: Schema.Number,
     finished: Schema.Boolean,
-    /** The reminder is asked for after the first entry is saved, so the choice waits here. Null is no reminder. */
+    /** Rhythm collects the reminder before the first entry; only the push subscription waits for the exit click. */
     reminderMinute: Schema.NullOr(Schema.Number),
+    /** Missing from records written before rhythm moved ahead of auto-log. */
+    rhythmAnswered: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
     screen: Screen,
 });
 export type OnboardingProgress = typeof Progress.Type;
@@ -40,6 +43,7 @@ export const freshProgress = (begunAt: number): OnboardingProgress => ({
     begunAt,
     finished: false,
     reminderMinute: DEFAULT_REMINDER_MINUTE,
+    rhythmAnswered: false,
     screen: "welcome",
 });
 
@@ -59,19 +63,64 @@ export const isFreshLedger = (books: GateBooks) =>
 export const onboardingDue = (progress: OnboardingProgress | null, books: GateBooks) =>
     progress === null ? isFreshLedger(books) : !progress.finished;
 
+/** Where a load belongs; only a load the unread device record could send elsewhere waits for it. */
+export function onboardingGate(
+    progress: OnboardingProgress | null | undefined,
+    books: GateBooks,
+    profileId: string | null,
+    onOnboarding: boolean
+): "pending" | "onboarding" | "dashboard" {
+    if (profileId !== null) {
+        return "dashboard";
+    }
+    if (progress === undefined) {
+        // A used ledger paints its dashboard from the server; an unfinished flow on it redirects after the read.
+        return onOnboarding || isFreshLedger(books) ? "pending" : "dashboard";
+    }
+    return onboardingDue(progress, books) ? "onboarding" : "dashboard";
+}
+
 const keyOf = (userId: string | undefined) =>
     scopedStorageKey(`outlayr.onboarding.${userId ?? "signed-out"}`, browserProfileId());
 const CHANGED = "outlayr:onboarding";
 
 // Private mode refuses the write, and the flow must still reach its end from memory.
 const memory = new Map<string, string>();
+// A refused write leaves an older record in storage that the next read would otherwise prefer.
+const refusedWrites = new Set<string>();
+
+function store(key: string, raw: string) {
+    memory.set(key, raw);
+    try {
+        localStorage.setItem(key, raw);
+        refusedWrites.delete(key);
+    } catch {
+        // Kept in memory above.
+        refusedWrites.add(key);
+    }
+}
 
 function storedRaw(key: string) {
+    if (refusedWrites.has(key)) {
+        return memory.get(key) ?? null;
+    }
     try {
         return localStorage.getItem(key) ?? memory.get(key) ?? null;
     } catch {
         return memory.get(key) ?? null;
     }
+}
+
+/** Records written before rhythm moved ahead of auto-log park there mid-flow; resume at rhythm. */
+export function parseProgress(raw: string): OnboardingProgress | null {
+    const progress = Option.getOrNull(decodeProgress(raw));
+    if (progress === null) {
+        return null;
+    }
+    if (progress.screen !== "auto-log" || progress.rhythmAnswered) {
+        return progress;
+    }
+    return { ...progress, screen: "rhythm" };
 }
 
 // useSyncExternalStore needs the same object back until the stored text changes.
@@ -85,19 +134,13 @@ export function readProgress(userId: string | undefined): OnboardingProgress | n
     if (raw !== cachedRaw || key !== cachedKey) {
         cachedKey = key;
         cachedRaw = raw;
-        cachedProgress = raw === null ? null : Option.getOrNull(decodeProgress(raw));
+        cachedProgress = raw === null ? null : parseProgress(raw);
     }
     return cachedProgress;
 }
 
 export function writeProgress(userId: string | undefined, progress: OnboardingProgress) {
-    const raw = JSON.stringify(progress);
-    memory.set(keyOf(userId), raw);
-    try {
-        localStorage.setItem(keyOf(userId), raw);
-    } catch {
-        // Kept in memory above.
-    }
+    store(keyOf(userId), JSON.stringify(progress));
     window.dispatchEvent(new Event(CHANGED));
 }
 
