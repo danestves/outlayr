@@ -689,16 +689,16 @@ describe("chart", () => {
 describe("goal draft", () => {
     it("allows no target date and still rejects one in the past", () => {
         const { ledger } = views([]);
-        const base = { accountId: "savings", amountText: "5000", currency: "USD", name: "Trip" };
+        const base = { accountId: "savings", amount: 5000, currency: "USD", name: "Trip" };
         expect(draftProblems(ledger, { ...base, day: null })).toStrictEqual([]);
         expect(draftProblems(ledger, { ...base, day: "2027-01-01" })).toStrictEqual([]);
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" })).toContain("date");
         expect(draftProblems(ledger, { ...base, day: "2020-01-01" }, "2020-01-01")).toStrictEqual([]);
     });
 
-    it("parses the amount in the goal's currency rather than the ledger's", () => {
+    it("rounds the amount at the goal's currency rather than the ledger's", () => {
         const { ledger } = views([], [], { currency: "USD", initialBalance: 0 }, NOW, { currency: "JPY" });
-        const draft = { accountId: "savings", amountText: "0.01", currency: "USD", day: "2027-01-01", name: "Trip" };
+        const draft = { accountId: "savings", amount: 0.01, currency: "USD", day: "2027-01-01", name: "Trip" };
         expect(draftProblems(ledger, draft)).toStrictEqual([]);
         expect(draftProblems(ledger, { ...draft, currency: "JPY" })).toContain("amount");
     });

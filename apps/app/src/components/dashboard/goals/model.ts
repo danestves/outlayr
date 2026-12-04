@@ -10,7 +10,7 @@ import * as Effect from "effect/Effect";
 
 import type { LedgerBooks } from "@/lib/ledger-books";
 
-import { nextRow, parseAmount, ratesLookup } from "../../../lib/account-writes";
+import { nextRow, ratesLookup } from "../../../lib/account-writes";
 import { cashFlow } from "../../../lib/dashboard-series-insights";
 import { endOfDay, startOfDay } from "../../../lib/dashboard-series-ledger";
 import type { Ledger } from "../../../lib/dashboard-series-ledger";
@@ -679,7 +679,7 @@ export function goalChart(ledger: Ledger, view: GoalView, projection: string | n
 
 export interface GoalDraft {
     accountId: string | null;
-    amountText: string;
+    amount: number | null;
     currency: string;
     day: string | null;
     name: string;
@@ -692,7 +692,7 @@ export function draftProblems(ledger: Ledger, draft: GoalDraft, keptDay: string 
     if (draft.accountId === null) {
         problems.push("account");
     }
-    if (!(parseAmount(draft.amountText, decimalsFor(draft.currency)) > 0)) {
+    if (!(draft.amount !== null && roundMoney(draft.amount, decimalsFor(draft.currency)) > 0)) {
         problems.push("amount");
     }
     if (draft.day !== null && draft.day !== keptDay && !(draft.day > ledger.today)) {

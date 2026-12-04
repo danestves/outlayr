@@ -11,6 +11,7 @@ import type { ChangeEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { CATEGORY_ICONS } from "@/components/ledger/category-icons";
+import { PopoverContent } from "@/components/ui/popover";
 import { UnreadablePhotoError, useUploadPhoto } from "@/lib/photo-upload";
 
 import { Glyph } from "./glyph";
@@ -219,142 +220,138 @@ export function IdentityPicker({
                     <Glyph icon={PencilEdit01Icon} className="size-3" />
                 </span>
             </Popover.Trigger>
-            <Popover.Portal>
-                <Popover.Positioner
-                    align="start"
-                    anchor={() => trigger.current?.closest("[role=dialog]") ?? null}
-                    className="z-60"
-                    side="left"
-                    sideOffset={16}
+            <PopoverContent
+                align="start"
+                anchor={() => trigger.current?.closest("[role=dialog]") ?? null}
+                className="w-64 p-3.5"
+                side="left"
+                sideOffset={16}
+            >
+                <Tabs
+                    className="gap-0"
+                    onValueChange={(next) => {
+                        const picked = TABS.find((each) => each === next);
+                        if (picked) {
+                            setTab(picked);
+                        }
+                    }}
+                    value={tab}
                 >
-                    <Popover.Popup className="app-shell dash-po ph-no-capture w-58">
-                        <Tabs
-                            className="gap-0"
-                            onValueChange={(next) => {
-                                const picked = TABS.find((each) => each === next);
-                                if (picked) {
-                                    setTab(picked);
-                                }
-                            }}
-                            value={tab}
-                        >
-                            <Tabs.List className="w-full">
-                                {TABS.map((each) => (
-                                    <Tabs.Trigger className="flex-1 px-1" key={each} value={each}>
-                                        {titles[each]}
-                                    </Tabs.Trigger>
-                                ))}
-                            </Tabs.List>
-                            <Tabs.Content value="logo">
-                                <Input.Group className="mt-2.5">
-                                    <Input.Addon>
-                                        <Glyph icon={Search01Icon} size={16} />
-                                    </Input.Addon>
-                                    <Input
-                                        aria-label={flows.logoSearch.value}
-                                        onChange={(event) => setQuery(event.target.value)}
-                                        placeholder={flows.logoSearch.value}
-                                        value={query}
-                                    />
-                                </Input.Group>
-                                <div className="mt-1.5 empty:hidden">
-                                    {found.map(({ domain, label: name }) => {
-                                        const chosen = identity.imageKey === `merchants/${domain}`;
-                                        return (
-                                            <Button
-                                                aria-pressed={chosen}
-                                                className="dash-pr justify-start font-normal"
-                                                key={domain}
-                                                onClick={() => onChange(logoIdentity(domain))}
-                                                variant="ghost"
-                                            >
-                                                <img
-                                                    alt=""
-                                                    className="rounded-app-sm size-6.5 flex-none border bg-white"
-                                                    src={logoUrl(domain)}
-                                                />
-                                                <span className="truncate">{name}</span>
-                                                {chosen ? (
-                                                    <Glyph
-                                                        icon={Tick02Icon}
-                                                        className="text-app-tint ml-auto flex-none"
-                                                        size={16}
-                                                    />
-                                                ) : null}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            </Tabs.Content>
-                            <Tabs.Content value="icon">
-                                <div className="mt-2.5 grid grid-cols-5 gap-1">
-                                    {ICONS.map((key) => {
-                                        const glyph = CATEGORY_ICONS.get(key);
-                                        return glyph ? (
-                                            <Button
-                                                aria-label={key}
-                                                aria-pressed={identity.icon === key}
-                                                key={key}
-                                                onClick={() =>
-                                                    onChange({
-                                                        ...identity,
-                                                        emoji: null,
-                                                        icon: key,
-                                                        imageKey: null,
-                                                        preview: null,
-                                                    })
-                                                }
-                                                className={PICK}
-                                                size="icon"
-                                                variant="ghost"
-                                            >
-                                                <Glyph icon={glyph} size={16} />
-                                            </Button>
-                                        ) : null;
-                                    })}
-                                </div>
-                                <Swatches identity={identity} onChange={onChange} />
-                            </Tabs.Content>
-                            <Tabs.Content value="emoji">
-                                <div className="mt-2.5 grid grid-cols-7 gap-1">
-                                    {EMOJI.map((emoji) => (
-                                        <Button
-                                            aria-pressed={identity.emoji === emoji}
-                                            key={emoji}
-                                            onClick={() =>
-                                                onChange({
-                                                    ...identity,
-                                                    emoji,
-                                                    icon: null,
-                                                    imageKey: null,
-                                                    preview: null,
-                                                })
-                                            }
-                                            className={PICK}
-                                            size="icon"
-                                            variant="ghost"
-                                        >
-                                            {emoji}
-                                        </Button>
-                                    ))}
-                                </div>
-                                <Swatches identity={identity} onChange={onChange} />
-                            </Tabs.Content>
-                            <Tabs.Content className="mt-2.5" value="photo">
-                                <Button className="w-full" onClick={() => fileInput.current?.click()} variant="outline">
-                                    {flows.choosePhoto}
+                    <Tabs.List className="w-full">
+                        {TABS.map((each) => (
+                            <Tabs.Trigger className="flex-1 px-1" key={each} value={each}>
+                                {titles[each]}
+                            </Tabs.Trigger>
+                        ))}
+                    </Tabs.List>
+                    <Tabs.Content value="logo">
+                        <Input.Group className="mt-2.5">
+                            <Input.Addon>
+                                <Glyph icon={Search01Icon} size={16} />
+                            </Input.Addon>
+                            <Input
+                                aria-label={flows.logoSearch.value}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder={flows.logoSearch.value}
+                                value={query}
+                            />
+                        </Input.Group>
+                        <div className="mt-1.5 empty:hidden">
+                            {found.map(({ domain, label: name }) => {
+                                const chosen = identity.imageKey === `merchants/${domain}`;
+                                return (
+                                    <Button
+                                        aria-pressed={chosen}
+                                        className="dash-pr justify-start font-normal"
+                                        key={domain}
+                                        onClick={() => onChange(logoIdentity(domain))}
+                                        variant="ghost"
+                                    >
+                                        <img
+                                            alt=""
+                                            className="rounded-app-sm size-6.5 flex-none border bg-white"
+                                            src={logoUrl(domain)}
+                                        />
+                                        <span className="truncate">{name}</span>
+                                        {chosen ? (
+                                            <Glyph
+                                                icon={Tick02Icon}
+                                                className="text-app-tint ml-auto flex-none"
+                                                size={16}
+                                            />
+                                        ) : null}
+                                    </Button>
+                                );
+                            })}
+                        </div>
+                    </Tabs.Content>
+                    <Tabs.Content value="icon">
+                        <div className="mt-2.5 grid grid-cols-5 gap-1">
+                            {ICONS.map((key) => {
+                                const glyph = CATEGORY_ICONS.get(key);
+                                return glyph ? (
+                                    <Button
+                                        aria-label={key}
+                                        aria-pressed={identity.icon === key}
+                                        key={key}
+                                        onClick={() =>
+                                            onChange({
+                                                ...identity,
+                                                emoji: null,
+                                                icon: key,
+                                                imageKey: null,
+                                                preview: null,
+                                            })
+                                        }
+                                        className={PICK}
+                                        size="icon"
+                                        variant="ghost"
+                                    >
+                                        <Glyph icon={glyph} size={16} />
+                                    </Button>
+                                ) : null;
+                            })}
+                        </div>
+                        <Swatches identity={identity} onChange={onChange} />
+                    </Tabs.Content>
+                    <Tabs.Content value="emoji">
+                        <div className="mt-2.5 grid grid-cols-7 gap-1">
+                            {EMOJI.map((emoji) => (
+                                <Button
+                                    aria-pressed={identity.emoji === emoji}
+                                    key={emoji}
+                                    onClick={() =>
+                                        onChange({
+                                            ...identity,
+                                            emoji,
+                                            icon: null,
+                                            imageKey: null,
+                                            preview: null,
+                                        })
+                                    }
+                                    className={PICK}
+                                    size="icon"
+                                    variant="ghost"
+                                >
+                                    {emoji}
                                 </Button>
-                                <Input accept="image/*" hidden onChange={onFile} ref={fileInput} type="file" />
-                                {failed ? (
-                                    <p className="text-destructive mt-1.5 text-xs" role="alert">
-                                        {photoError}
-                                    </p>
-                                ) : null}
-                            </Tabs.Content>
-                        </Tabs>
-                    </Popover.Popup>
-                </Popover.Positioner>
-            </Popover.Portal>
+                            ))}
+                        </div>
+                        <Swatches identity={identity} onChange={onChange} />
+                    </Tabs.Content>
+                    <Tabs.Content className="mt-2.5" value="photo">
+                        <Button className="w-full" onClick={() => fileInput.current?.click()} variant="outline">
+                            {flows.choosePhoto}
+                        </Button>
+                        <Input accept="image/*" hidden onChange={onFile} ref={fileInput} type="file" />
+                        {failed ? (
+                            <p className="text-destructive mt-1.5 text-xs" role="alert">
+                                {photoError}
+                            </p>
+                        ) : null}
+                    </Tabs.Content>
+                </Tabs>
+            </PopoverContent>
         </Popover.Root>
     );
 }

@@ -2,26 +2,31 @@ import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDat
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { decimalsFor } from "@outlayr/money/currency";
+import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { decimalMarkOf } from "panelui-web/exchange";
 import { useId, useRef, useState } from "react";
-import type { ClipboardEvent, ReactNode, Ref, RefObject } from "react";
+import type { ClipboardEvent, ReactNode, RefObject } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { formatRate } from "@/components/dashboard/settings/currency-rates";
+import { useSubmitGuard } from "@/components/ui/amount-draft";
 import { Pick } from "@/components/ui/pick";
 import type { PickOption } from "@/components/ui/pick";
 import { parseAmount } from "@/lib/account-writes";
-import { useExchangeLocale, useNumberLocale } from "@/lib/exchange-locale";
+import { readPastedAmount } from "@/lib/currency-amount";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { figureText, pairOfDraft, quoteRate, RATE_DECIMALS, rateDraft, rateFigure } from "@/lib/exchange-quote";
 import type { ExchangeOperator, QuotedRate } from "@/lib/exchange-quote";
-import { carriesLabel, labelledAmount } from "@/lib/labelled-amount";
+import { carriesLabel } from "@/lib/labelled-amount";
 import { readTyped } from "@/lib/typed-amount";
 import { typedFigure } from "@/lib/typed-figure";
 import { cn } from "@/lib/utils";
 
+const RATE_ECHO = 1e-4;
 const FOCUS = "focus-visible:ring-ring/30 rounded-app-sm outline-none focus-visible:ring-3";
 
 export interface ExchangeLeg {
+    countUnit?: "currency";
     detail?: ReactNode;
     disabled?: boolean;
     error?: ReactNode;
@@ -37,12 +42,19 @@ export interface ExchangeAmountInput {
     autoFocus?: boolean;
     code: string;
     describedBy?: string;
-    inputRef?: Ref<HTMLInputElement> | null;
     invalid?: boolean;
     /** The leg the figure belongs to, such as "Price" or "You send". */
     label: string;
     onChange: (text: string) => void;
+    onDraft?: (pending: boolean) => void;
+    /** Called for every keystroke or paste the field accepts, so a stale warn can clear. */
+    onEdit?: () => void;
+    /** Set by ExchangeField when a refused submit must paint the field. */
+    onWarn?: () => void;
+    /** A changed key replaces whatever draft the field holds, as a preset amount choice does. */
+    replaceKey?: number;
     text: string;
+    warned?: boolean;
 }
 
 export interface ExchangeRateInput {
@@ -54,11 +66,16 @@ export interface ExchangeRateInput {
     officialPair?: number | null;
     /** The short name shown in the reset button, such as "BCV". */
     officialSource?: string;
+    onDraft?: (pending: boolean) => void;
+    /** Called when the rate field starts being edited, so the result can hold the value it had before. */
+    onEdit?: () => void;
     onPickSource: (value: string) => void;
     onRate: (pair: number) => void;
     onReset: () => void;
     /** The pair rate the form holds, target per source, or null when none is published. */
     pair: number | null;
+    /** A changed key replaces whatever draft the field holds, as a rate preset does. */
+    replaceKey?: number;
     readOnly?: boolean;
     sourceCode: string;
     sourceLabel: string;
@@ -74,6 +91,9 @@ export interface ExchangeResultInput {
     muted?: boolean;
     /** Set to let the figure be pinned, as a transfer's received amount can be. */
     onChange?: (text: string) => void;
+    onDraft?: (pending: boolean) => void;
+    onEdit?: () => void;
+    replaceKey?: number;
     text?: string;
     value: number | null;
 }
@@ -88,89 +108,177 @@ function figureOfText(text: string, code: string, locale: string) {
     return trimmed === "" ? "" : figureText(parseAmount(trimmed, decimalsFor(code)), code, locale);
 }
 
+/** A field's draft report, plus the field's own warn paint when the draft clears. */
+const watchDraft = (onDraft: ((pending: boolean) => void) | undefined, clear: () => void) => (pending: boolean) => {
+    onDraft?.(pending);
+    if (!pending) {
+        clear();
+    }
+};
+
 // Ungrouped, so deleting a digit mid-figure never leaves a broken thousands group the keystroke gate refuses.
 function draftOfText(text: string, code: string, locale: string) {
     const trimmed = text.trim();
     return trimmed === "" ? "" : String(parseAmount(trimmed, decimalsFor(code))).replace(".", decimalMarkOf(locale));
 }
 
+/** A form error wins over the field's own refused-submit copy. */
+const requiredMessage = (error: ReactNode, warned: boolean, copy: ReactNode) => {
+    if (error) {
+        return error;
+    }
+    return warned ? copy : null;
+};
+
+type ResultSnapshot = Pick<ExchangeResultInput, "text" | "value">;
+
+/** A pending rate keeps the result it had when the edit began, so a published prefix never reprices the other side. */
+const shownResultOf = (rateHeld: boolean, frozen: ResultSnapshot | null, live: ResultSnapshot): ResultSnapshot =>
+    rateHeld && frozen !== null ? frozen : live;
+
+const quoteOfPair = (pair: number | null | undefined): QuotedRate | null =>
+    pair === null || pair === undefined ? null : quoteRate(pair);
+
 function AmountInput({
     autoFocus = false,
     code,
     describedBy,
-    inputRef,
     invalid,
     label,
     onChange,
+    onDraft,
+    onEdit,
+    onWarn,
+    replaceKey = 0,
     text,
+    warned = false,
 }: ExchangeAmountInput) {
-    const { locale } = useExchangeLocale();
+    const locale = useNumberLocale();
     const text$ = useIntlayer("exchange");
     const labelled = useRef(false);
+    const held = useRef(false);
+    const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<string | null>(null);
     const shown = draft ?? figureOfText(text, code, locale);
+    const committed = useRef<{ amount: number | null; code: string; text: string }>({ amount: null, code, text });
+    const replace = useRef(replaceKey);
+    const report = (pending: boolean) => {
+        if (held.current === pending) {
+            return;
+        }
+        held.current = pending;
+        onDraft?.(pending);
+    };
+    useOnUnmount(() => report(false));
+    useSubmitGuard(input, held, () => {
+        onWarn?.();
+        input.current?.focus();
+    });
+    useOnChange([text, code, replaceKey], ([nextText, nextCode, nextKey]) => {
+        const amount = nextText.trim() === "" ? null : parseAmount(nextText, decimalsFor(nextCode));
+        const replaced = replace.current !== nextKey;
+        replace.current = nextKey;
+        const last = committed.current;
+        if (!replaced && last.amount === amount && last.code === nextCode && last.text === nextText) {
+            return;
+        }
+        const currencyChanged = last.code !== nextCode;
+        committed.current = { amount, code: nextCode, text: nextText };
+        labelled.current = false;
+        // A repriced figure can move under a pending draft, as the sent side does; a preset replaces it.
+        if (!replaced && !currencyChanged && held.current) {
+            return;
+        }
+        setDraft(null);
+        report(false);
+    });
     const typed = (event: { target: EventTarget }) => {
         if (!(event.target instanceof HTMLInputElement)) {
             return;
         }
         const figure = typedFigure(event.target.value, labelled.current);
-        const read = readTyped(figure.figure, decimalsFor(code), locale, shown);
+        const read = readTyped(figure.figure, decimalsFor(code), locale);
         if (read === null) {
             // The state did not change, so React would not repaint the refused key away.
             event.target.value = shown;
             return;
         }
         labelled.current = figure.labelled;
+        onEdit?.();
         setDraft(figure.figure);
-        // Fixed decimals, as the old field sent, so the writer never reads a fraction as thousands.
-        onChange(read.amount === null ? "" : read.amount.toFixed(decimalsFor(code)));
+        report(!read.publish);
+        if (read.publish) {
+            const emitted = read.amount === null ? "" : read.amount.toFixed(decimalsFor(code));
+            committed.current = { amount: read.amount, code, text: emitted };
+            // Fixed decimals, as the old field sent, so the writer never reads a fraction as thousands.
+            onChange(emitted);
+        }
     };
     const paste = (event: ClipboardEvent<HTMLInputElement>) => {
         const pasted = event.clipboardData.getData("text");
-        // An apostrophe groups thousands in some locales, so only a figure with other non-digits counts as labelled.
-        if (carriesLabel(pasted.replaceAll("'", ""))) {
-            event.preventDefault();
-            const amount = labelledAmount(pasted, decimalsFor(code));
-            if (amount === null) {
-                return;
-            }
-            setDraft(String(amount).replace(".", decimalMarkOf(locale)));
-            onChange(amount.toFixed(decimalsFor(code)));
+        // An apostrophe groups thousands, so its paste takes the reader's last-mark rule too.
+        if (!carriesLabel(pasted)) {
+            return;
+        }
+        event.preventDefault();
+        const pastedAmount = readPastedAmount(pasted, code, locale);
+        if (pastedAmount === null) {
+            onWarn?.();
+            return;
+        }
+        onEdit?.();
+        setDraft(pastedAmount.text);
+        report(!pastedAmount.publish);
+        if (pastedAmount.publish) {
+            const emitted = pastedAmount.amount === null ? "" : pastedAmount.amount.toFixed(decimalsFor(code));
+            committed.current = { amount: pastedAmount.amount, code, text: emitted };
+            onChange(emitted);
         }
     };
     const blur = () => {
         labelled.current = false;
+        if (held.current) {
+            onWarn?.();
+            return;
+        }
         setDraft(null);
+        report(false);
         const figure = figureOfText(text, code, locale);
         if (figure === "") {
             return;
         }
         // Formatting stays in the input: a figure nobody changed must not reach the writer as a new amount.
         const decimals = decimalsFor(code);
-        const held = text.trim() === "" ? null : parseAmount(text, decimals);
-        if (held === null || parseAmount(figure, decimals) !== held) {
+        const heldAmount = text.trim() === "" ? null : parseAmount(text, decimals);
+        if (heldAmount === null || parseAmount(figure, decimals) !== heldAmount) {
             onChange(figure);
         }
     };
     return (
-        <div className="flex min-w-0 flex-[1.5] items-baseline justify-end gap-1.5">
+        <div className="flex min-w-32 flex-1 items-baseline justify-end gap-1.5">
             <input
                 aria-describedby={describedBy}
-                aria-invalid={invalid || undefined}
+                aria-invalid={invalid || warned || undefined}
                 aria-label={text$.legAmount({ leg: label, name: code }).value}
                 autoComplete="off"
                 autoFocus={autoFocus}
                 className={cn(
                     "dash-figure text-app-figure w-full min-w-0 bg-transparent text-right font-semibold outline-none max-sm:text-[20px]",
                     FOCUS,
-                    invalid && "text-destructive"
+                    (invalid || warned) && "text-destructive"
                 )}
                 inputMode="decimal"
                 onBlur={blur}
                 onChange={typed}
-                onFocus={() => setDraft(draftOfText(text, code, locale))}
+                onFocus={() => {
+                    if (held.current) {
+                        return;
+                    }
+                    setDraft(draftOfText(text, code, locale));
+                }}
                 onPaste={paste}
-                ref={inputRef}
+                ref={input}
+                size={1}
                 spellCheck={false}
                 value={shown}
             />
@@ -180,28 +288,76 @@ function AmountInput({
 }
 
 function RateInput({
+    describedBy,
     direction,
     edited,
     onChange,
+    onDraft,
+    onEdit,
+    onWarn,
     pair,
+    replaceKey = 0,
     sourceCode,
     targetCode,
+    warned = false,
 }: {
+    describedBy?: string;
     direction: ExchangeOperator;
     edited: boolean;
     onChange: (pair: number) => void;
+    onDraft?: (pending: boolean) => void;
+    onEdit?: () => void;
+    onWarn?: () => void;
     pair: number | null;
+    replaceKey?: number;
     sourceCode: string;
     targetCode: string;
+    warned?: boolean;
 }) {
-    const { locale } = useExchangeLocale();
+    const locale = useNumberLocale();
     const text$ = useIntlayer("exchange");
+    const held = useRef(false);
+    const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<{ direction: ExchangeOperator; text: string; touched: boolean } | null>(null);
+    const committed = useRef({ edited, pair });
+    const replace = useRef(replaceKey);
     const normalized = pair === null || !(pair > 0) ? null : quoteRate(pair);
-    const held = normalized?.operator ?? direction;
+    const heldDirection = normalized?.operator ?? direction;
     const shown = draft?.text ?? (normalized === null ? "" : rateFigure(normalized.value, locale));
-    const operator = draft?.direction ?? held;
+    const operator = draft?.direction ?? heldDirection;
     const invalid = draft?.touched === true && pairOfDraft(draft.direction, draft.text, locale) === null;
+    const report = (pending: boolean) => {
+        if (held.current === pending) {
+            return;
+        }
+        held.current = pending;
+        onDraft?.(pending);
+    };
+    useOnUnmount(() => report(false));
+    useSubmitGuard(input, held, () => {
+        onWarn?.();
+        input.current?.focus();
+    });
+    useOnChange([pair, edited, replaceKey], ([nextPair, nextEdited, nextKey]) => {
+        const replaced = replace.current !== nextKey;
+        replace.current = nextKey;
+        if (!replaced && committed.current.pair === nextPair && committed.current.edited === nextEdited) {
+            return;
+        }
+        const typed = draft === null ? null : pairOfDraft(draft.direction, draft.text, locale);
+        // The form stores a per-USD rate rounded to 6 places, so a typed "3" comes back as 3.000003.
+        const kept = typed !== null && nextPair !== null && Math.abs(nextPair - typed) <= typed * RATE_ECHO;
+        committed.current = { pair: nextPair, edited: nextEdited };
+        if (kept) {
+            return;
+        }
+        // A repriced pair can move under a pending draft, as a changed sent amount does; a preset replaces it.
+        if (!replaced && held.current) {
+            return;
+        }
+        setDraft(null);
+        report(false);
+    });
     const label = text$.ratePer({
         from: operator === "×" ? targetCode : sourceCode,
         to: operator === "×" ? sourceCode : targetCode,
@@ -210,35 +366,51 @@ function RateInput({
         <span className="flex items-baseline gap-1.5">
             <span className="text-app-body text-app-muted font-mono">{operator}</span>
             <input
+                aria-describedby={describedBy}
+                aria-invalid={invalid || warned || undefined}
                 aria-label={label.value}
-                aria-invalid={invalid || undefined}
                 className={cn(
                     "text-app-body w-24 min-w-0 bg-transparent text-right font-mono tabular-nums outline-none",
                     FOCUS,
                     edited ? "border-app-ink border-b" : "border-app-rule border-b border-dotted",
-                    invalid && "text-destructive"
+                    (invalid || warned) && "text-destructive"
                 )}
                 inputMode="decimal"
-                onBlur={() => setDraft(null)}
+                onBlur={() => {
+                    if (held.current) {
+                        onWarn?.();
+                        return;
+                    }
+                    setDraft(null);
+                    report(false);
+                }}
                 onChange={(event) => {
                     const text = event.target.value;
-                    if (readTyped(text, RATE_DECIMALS, locale, shown) === null) {
+                    const read = readTyped(text, RATE_DECIMALS, locale);
+                    if (read === null) {
                         event.target.value = shown;
                         return;
                     }
                     const next = pairOfDraft(operator, text, locale);
+                    report(!read.publish || next === null);
                     setDraft({ direction: operator, text, touched: true });
-                    if (next !== null) {
+                    if (read.publish && next !== null) {
+                        committed.current = { edited: true, pair: next };
                         onChange(next);
                     }
                 }}
-                onFocus={() =>
+                onFocus={() => {
+                    if (held.current) {
+                        return;
+                    }
+                    onEdit?.();
                     setDraft({
-                        direction: held,
+                        direction: heldDirection,
                         text: normalized === null ? "" : rateDraft(normalized.value, locale),
                         touched: false,
-                    })
-                }
+                    });
+                }}
+                ref={input}
                 spellCheck={false}
                 value={shown}
             />
@@ -246,16 +418,18 @@ function RateInput({
     );
 }
 
-function Leg({ leg }: { leg: ExchangeLeg }) {
+function Leg({ className, leg }: { className?: string; leg: ExchangeLeg }) {
     const text = useIntlayer("exchange");
     const labelId = useId();
     return (
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-app-label text-app-muted" id={labelId}>
+        <div className={cn("flex min-w-0 flex-col gap-0.5", className)}>
+            <span className="text-app-label text-app-muted truncate" id={labelId}>
                 {leg.label}
             </span>
             <Pick
                 align="start"
+                className="w-full min-w-0"
+                countUnit={leg.countUnit}
                 disabled={leg.disabled}
                 invalid={Boolean(leg.error)}
                 labelledBy={labelId}
@@ -294,18 +468,42 @@ export function ExchangeField({
     to: ExchangeLeg;
 }) {
     const text = useIntlayer("exchange");
+    const { form } = useIntlayer("dashboard-transactions");
     const locale = useNumberLocale();
     const errorId = useId();
-    const quoted: QuotedRate | null =
-        rate === null || rate === undefined || rate.pair === null ? null : quoteRate(rate.pair);
-    const official: QuotedRate | null =
-        rate?.officialPair === null || rate?.officialPair === undefined ? null : quoteRate(rate.officialPair);
+    const amountWarnId = useId();
+    const rateWarnId = useId();
+    const [amountWarned, setAmountWarned] = useState(false);
+    const [resultWarned, setResultWarned] = useState(false);
+    const [rateWarned, setRateWarned] = useState(false);
+    const [rateHeld, setRateHeld] = useState(false);
+    const [editResult, setEditResult] = useState<ResultSnapshot | null>(null);
+    const amountDraft = watchDraft(amount.onDraft, () => setAmountWarned(false));
+    const resultDraft = watchDraft(result.onDraft, () => setResultWarned(false));
+    const rateReport = watchDraft(rate?.onDraft, () => setRateWarned(false));
+    const ratePending = (pending: boolean) => {
+        setRateHeld(pending);
+        rateReport(pending);
+    };
+    const shownResult = shownResultOf(rateHeld, editResult, result);
+    const quoted = quoteOfPair(rate?.pair);
+    const official = quoteOfPair(rate?.officialPair);
     const edited = rate?.edited === true;
+    const rateMessage = requiredMessage(rate?.error, rateWarned, form.rateRequired);
+    const amountMessage = requiredMessage(error, amountWarned || resultWarned, form.amountRequired);
+    const amountMessageId = error ? errorId : amountWarnId;
     return (
         <div className="flex w-full flex-col">
             <div className="flex items-end justify-between gap-3">
                 <Leg leg={from} />
-                <AmountInput {...amount} describedBy={error ? errorId : amount.describedBy} />
+                <AmountInput
+                    {...amount}
+                    describedBy={amountMessage ? amountMessageId : amount.describedBy}
+                    onDraft={amountDraft}
+                    onEdit={() => setAmountWarned(false)}
+                    onWarn={() => setAmountWarned(true)}
+                    warned={amountWarned}
+                />
             </div>
             {rate ? (
                 <div className="app-rate-in flex flex-col">
@@ -321,7 +519,11 @@ export function ExchangeField({
                                                 "bg-app-fill text-app-caption text-app-muted hover:text-app-ink inline-flex items-center gap-1 px-1.5 py-0.5 font-mono tabular-nums",
                                                 FOCUS
                                             )}
-                                            onClick={rate.onReset}
+                                            onClick={() => {
+                                                // The click replaces the draft, so Save must not stay refused.
+                                                ratePending(false);
+                                                rate.onReset();
+                                            }}
                                             type="button"
                                         >
                                             <HugeiconsIcon icon={RefreshIcon} size={12} />
@@ -352,26 +554,32 @@ export function ExchangeField({
                             </span>
                         ) : (
                             <RateInput
+                                describedBy={rateMessage ? rateWarnId : undefined}
                                 direction={rate.direction}
                                 edited={edited}
                                 onChange={rate.onRate}
+                                onDraft={ratePending}
+                                onEdit={() => setEditResult({ text: result.text, value: result.value })}
+                                onWarn={() => setRateWarned(true)}
                                 pair={rate.pair}
+                                replaceKey={rate.replaceKey}
                                 sourceCode={rate.sourceCode}
                                 targetCode={rate.targetCode}
+                                warned={rateWarned}
                             />
                         )}
                     </div>
-                    {rate.error ? (
-                        <span className="text-destructive text-app-label text-right" role="alert">
-                            {rate.error}
+                    {rateMessage ? (
+                        <span className="text-destructive text-app-label text-right" id={rateWarnId} role="alert">
+                            {rateMessage}
                         </span>
                     ) : null}
                     <div className="app-rule-in border-app-rule ms-auto mt-1.5 w-1/2 border-t" />
                 </div>
             ) : null}
-            <div className="flex items-end justify-between gap-3 pt-1">
-                <Leg leg={to} />
-                <div className="flex min-w-0 flex-[2] flex-col items-end gap-0.5">
+            <div className="flex flex-wrap items-end gap-3 pt-1">
+                <Leg className="w-full sm:w-auto" leg={to} />
+                <div className="flex min-w-0 flex-1 flex-col items-end gap-0.5">
                     <div className="flex w-full min-w-0 items-baseline justify-end gap-1.5">
                         {swap ? (
                             <button
@@ -390,9 +598,15 @@ export function ExchangeField({
                         {result.onChange && result.text !== undefined ? (
                             <AmountInput
                                 code={result.code}
+                                describedBy={amountMessage ? amountMessageId : undefined}
                                 label={result.label}
                                 onChange={result.onChange}
-                                text={result.text}
+                                onDraft={resultDraft}
+                                onEdit={() => setResultWarned(false)}
+                                onWarn={() => setResultWarned(true)}
+                                replaceKey={result.replaceKey}
+                                text={shownResult.text ?? ""}
+                                warned={resultWarned}
                             />
                         ) : (
                             <>
@@ -402,7 +616,9 @@ export function ExchangeField({
                                         result.muted && "text-app-muted"
                                     )}
                                 >
-                                    {result.value === null ? "" : figureText(result.value, result.code, locale)}
+                                    {shownResult.value === null
+                                        ? ""
+                                        : figureText(shownResult.value, result.code, locale)}
                                 </span>
                                 <span className="text-app-label text-app-muted font-mono">{result.code}</span>
                             </>
@@ -417,9 +633,9 @@ export function ExchangeField({
                     ) : null}
                 </div>
             </div>
-            {error ? (
-                <span className="text-destructive text-app-label mt-1" id={errorId} role="alert">
-                    {error}
+            {amountMessage ? (
+                <span className="text-destructive text-app-label mt-1" id={amountMessageId} role="alert">
+                    {amountMessage}
                 </span>
             ) : null}
         </div>

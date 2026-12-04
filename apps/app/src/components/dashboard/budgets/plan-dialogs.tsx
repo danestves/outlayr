@@ -25,13 +25,17 @@ import { useIntlayer } from "react-intlayer";
 
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
-import { FOOTER_PILL, LABEL, POPUP } from "@/components/dashboard/debts/fields";
+import { FOOTER_PILL, LABEL } from "@/components/dashboard/debts/fields";
 import { useBox } from "@/components/dashboard/insights/use-box";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { plannedMonths } from "@/lib/budget-writes";
+import { readCurrencyAmount } from "@/lib/currency-amount";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { ledgerBooks } from "@/lib/ledger-db";
 
 import type { BudgetFlow } from "./flow-context";
@@ -223,13 +227,13 @@ function PlanCategoryPick({ choices, onPick }: { choices: readonly Choice[]; onP
                 <Select.Trigger aria-label={dialog.category.value}>
                     <Select.Value placeholder={dialog.choose.value} />
                 </Select.Trigger>
-                <Select.Content className={POPUP}>
+                <SelectContent>
                     {choices.map((choice) => (
                         <Select.Item icon={<Dot color={choice.color} />} key={choice.id} value={choice.id}>
                             {choice.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -261,6 +265,7 @@ function PlanEditor({
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { dialog } = useIntlayer("dashboard-budgets-plan");
+    const locale = useNumberLocale();
     const money = useMoney();
     const months = usePlanMonths();
     const planName = usePlanName();
@@ -277,7 +282,12 @@ function PlanEditor({
         () => (editable.find((month) => month.key >= flow.month) ?? editable[0])?.key ?? null
     );
     const [typed, setTyped] = useState<number | null>(() => (selected === null ? null : (values.get(selected) ?? 0)));
+    const [drafts, setDrafts] = useState(() => new Map<MonthKey, string | null>());
+    const [replaced, setReplaced] = useState(0);
     const [same, setSame] = useState(false);
+    const [amountTried, setAmountTried] = useState(false);
+    const amountDraft = useAmountDraft();
+    const amountId = useId();
     const [axisTop] = useState(() =>
         Math.max(
             10,
@@ -324,8 +334,30 @@ function PlanEditor({
             }
             return next;
         });
+        // The copied months take this value, so a half-typed figure saved on one must not come back over it.
+        setDrafts((last) => {
+            const next = new Map(last);
+            for (const month of editable.slice(selectedIndex + 1)) {
+                next.set(month.key, null);
+            }
+            return next;
+        });
     };
     const save = () => {
+        // A month keeps its half-typed text while another is selected, so any pending month blocks the save.
+        const pending = editable.find((month) => {
+            const text = drafts.get(month.key) ?? null;
+            return text !== null && readCurrencyAmount(text, ledger.currency, locale)?.publish === false;
+        });
+        if (pending !== undefined) {
+            setAmountTried(true);
+            pick(pending.key);
+            return;
+        }
+        if (amountDraft.held.current) {
+            setAmountTried(true);
+            return;
+        }
         onClose();
         if (changed.size === 0) {
             return;
@@ -360,22 +392,42 @@ function PlanEditor({
                         onValue={(key, value) => {
                             write(key, value);
                             setTyped(value);
+                            setDrafts((last) => new Map(last).set(key, null));
+                            setReplaced((count) => count + 1);
                         }}
                         selected={selected}
                         step={step}
                     />
                     {selected === null ? null : (
                         <div className="mt-4 grid grid-cols-2 gap-3">
-                            <MoneyField
-                                className="max-w-none"
-                                codes={[ledger.currency]}
-                                label={months.month(selected)}
-                                onValueChange={(next) => {
-                                    setTyped(next.amount);
-                                    write(selected, next.amount ?? 0);
-                                }}
-                                value={{ amount: typed, code: ledger.currency }}
-                            />
+                            <Field invalid={amountTried && amountDraft.pending}>
+                                <MoneyField
+                                    key={selected}
+                                    className={
+                                        amountTried && amountDraft.pending
+                                            ? "border-destructive max-w-none"
+                                            : "max-w-none"
+                                    }
+                                    codes={[ledger.currency]}
+                                    describedBy={amountTried && amountDraft.pending ? amountId : undefined}
+                                    initialDraft={drafts.get(selected) ?? null}
+                                    invalid={amountTried && amountDraft.pending}
+                                    label={months.month(selected)}
+                                    onDraft={amountDraft.report}
+                                    onDraftText={(text) => setDrafts((last) => new Map(last).set(selected, text))}
+                                    onValueChange={(next) => {
+                                        setTyped(next.amount);
+                                        write(selected, next.amount ?? 0);
+                                    }}
+                                    replaceKey={replaced}
+                                    value={{ amount: typed, code: ledger.currency }}
+                                />
+                                {amountTried && amountDraft.pending ? (
+                                    <Field.Error id={amountId} match role="alert">
+                                        {dialog.amountRequired}
+                                    </Field.Error>
+                                ) : null}
+                            </Field>
                             <Field>
                                 <Field.Label>{dialog.fill}</Field.Label>
                                 <Button disabled={!canCopy} onClick={copyForward} type="button" variant="outline">
@@ -410,6 +462,13 @@ function PlanEditor({
                             const value = values.get(selected) ?? 0;
                             setValues(
                                 (last) => new Map([...last, ...editable.map((month) => [month.key, value] as const)])
+                            );
+                            // Every other month takes this value, so its half-typed figure must not come back over it.
+                            setDrafts(
+                                (last) =>
+                                    new Map(
+                                        [...last].map(([key, text]) => [key, key === selected ? text : null] as const)
+                                    )
                             );
                         }
                     }}
@@ -489,6 +548,9 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
         return { amount: Math.max(floor, Math.floor((was - deficit) / step) * step), through };
     });
     const [typed, setTyped] = useState<number | null>(opening.amount);
+    const amountDraft = useAmountDraft();
+    const amountId = useId();
+    const [amountTried, setAmountTried] = useState(false);
     const amount = typed ?? 0;
     const { through } = opening;
     const effect = useMemo(
@@ -500,6 +562,10 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
     const month = months.month(through);
     const name = planName(meta);
     const save = () => {
+        if (amountDraft.held.current) {
+            setAmountTried(true);
+            return;
+        }
         if (!ready) {
             return;
         }
@@ -525,14 +591,26 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
                         save();
                     }}
                 >
-                    <MoneyField
-                        className="max-w-none"
-                        codes={[ledger.currency]}
-                        label={dialog.trimTo}
-                        onValueChange={(next) => setTyped(next.amount)}
-                        ref={focusAmount}
-                        value={{ amount: typed, code: ledger.currency }}
-                    />
+                    <Field invalid={amountTried && amountDraft.pending}>
+                        <MoneyField
+                            className={
+                                amountTried && amountDraft.pending ? "border-destructive max-w-none" : "max-w-none"
+                            }
+                            codes={[ledger.currency]}
+                            describedBy={amountTried && amountDraft.pending ? amountId : undefined}
+                            invalid={amountTried && amountDraft.pending}
+                            label={dialog.trimTo}
+                            onDraft={amountDraft.report}
+                            onValueChange={(next) => setTyped(next.amount)}
+                            ref={focusAmount}
+                            value={{ amount: typed, code: ledger.currency }}
+                        />
+                        {amountTried && amountDraft.pending ? (
+                            <Field.Error id={amountId} match role="alert">
+                                {dialog.amountRequired}
+                            </Field.Error>
+                        ) : null}
+                    </Field>
                 </form>
                 <div className="rounded-app-lg mb-3.5 grid grid-cols-2 overflow-hidden border">
                     <div className="px-3.5 py-3">
@@ -575,7 +653,7 @@ function TrimDialog({ flow, onClose }: { flow: TrimFlow; onClose: () => void }) 
                     form={formId}
                     type="submit"
                 >
-                    {dialog.trimConfirm({ amount: money(amount), month })}
+                    {amountDraft.pending ? dialog.trim : dialog.trimConfirm({ amount: money(amount), month })}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>

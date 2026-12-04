@@ -13,9 +13,9 @@ import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { AccountTile } from "@/components/ledger/tiles";
 import { DateField } from "@/components/ui/date-field";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SelectContent } from "@/components/ui/select-content";
 
 export const FOOTER_PILL = "min-w-max! px-3.5";
-export const POPUP = "app-shell z-60";
 export const LABEL = "data-invalid:text-foreground has-[[aria-invalid=true]]:text-foreground";
 const NONE = "none";
 
@@ -83,14 +83,14 @@ export function AccountPick({
                 {picked ? <AccountTile account={picked.look} size="sm" /> : null}
                 <Select.Value />
             </Select.Trigger>
-            <Select.Content className={POPUP}>
+            <SelectContent>
                 <Select.Item value={NONE}>{form.none}</Select.Item>
                 {rows.map((row) => (
                     <Select.Item icon={<AccountTile account={row.look} size="sm" />} key={row.id} value={row.id}>
                         {row.name}
                     </Select.Item>
                 ))}
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }

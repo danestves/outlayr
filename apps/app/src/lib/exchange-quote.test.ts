@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    figureText,
     pairOfDraft,
     quoteDirection,
     quoteRate,
@@ -36,7 +37,15 @@ describe("quoting a pair", () => {
         expect(shown).toBe("1234");
         expect(pairOfDraft("×", "1235", "en-US")).toBe(1235);
         expect(pairOfDraft("×", "1,5", "es-VE")).toBe(1.5);
-        expect(pairOfDraft("×", "36.5", "es-VE")).toBe(36.5);
+        expect(pairOfDraft("×", "36,5", "es-VE")).toBe(36.5);
+    });
+
+    it("reads grouping in a rate and keeps an open group unpublished", () => {
+        expect(pairOfDraft("×", "1,234", "en-US")).toBe(1234);
+        expect(pairOfDraft("×", "1,234", "es-419")).toBe(1234);
+        expect(pairOfDraft("×", "1.234", "de-DE")).toBe(1234);
+        expect(pairOfDraft("×", "1,23", "en-US")).toBeNull();
+        expect(pairOfDraft("×", "1,234.5", "en-US")).toBe(1234.5);
     });
 
     it("rejects a draft that is not a rate, so the last valid one stays applied", () => {
@@ -50,5 +59,10 @@ describe("quoting a pair", () => {
         expect(RATE_DECIMALS).toBe(6);
         expect(rateFigure(50.123456, "en-US")).toBe("50.123456");
         expect(rateFigure(1 / 500, "en-US")).toBe("0.002");
+    });
+
+    it("groups a four-digit amount in every locale", () => {
+        expect(figureText(1234.56, "USD", "en")).toBe("1,234.56");
+        expect(figureText(1234.56, "USD", "es")).toBe("1.234,56");
     });
 });

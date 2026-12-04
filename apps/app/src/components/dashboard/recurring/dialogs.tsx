@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
@@ -22,7 +23,7 @@ import { resumeCharge } from "@/lib/recurring-writes";
 import type { PauseMode, ScheduleDraft } from "@/lib/recurring-writes";
 
 import { amountText, FlowDialog } from "../accounts/fields";
-import { Pick, useCategoryOptions } from "../transactions/entry-form";
+import { Pick, useCategoryNoun, useCategoryOptions } from "../transactions/entry-form";
 import { StateBadge } from "./all";
 import { CandidateTile, ScheduleTile, useChargeMoney, useDay, useRepeatText } from "./parts";
 import { AccountPick, DayField } from "./schedule-form";
@@ -171,7 +172,9 @@ export function LogDialog({
     const [dayInvalid, setDayInvalid] = useState(false);
     const [accountId, setAccountId] = useState(schedule.seed.accountId);
     const [amount, setAmount] = useState<number | null>(() => roundedAmount(schedule.seed.amount, currency));
-    const valid = amount !== null && amount > 0;
+    const amountDraft = useAmountDraft();
+    const amountErrorId = useId();
+    const valid = amount !== null && amount > 0 && !amountDraft.pending;
     const line =
         charge.day === ledger.today ? copy.log.dueToday : copy.log.dueOn({ date: days.day(charge.day, ledger.today) });
     return (
@@ -192,10 +195,18 @@ export function LogDialog({
                             <MoneyField
                                 className={valid ? "max-w-none" : "border-destructive max-w-none"}
                                 codes={[currency]}
+                                describedBy={amountDraft.pending ? amountErrorId : undefined}
+                                invalid={!valid}
                                 label={copy.fields.amount}
+                                onDraft={amountDraft.report}
                                 onValueChange={(next) => setAmount(next.amount)}
                                 value={{ amount, code: currency }}
                             />
+                            {amountDraft.pending ? (
+                                <Field.Error id={amountErrorId} match role="alert">
+                                    {copy.form.amountRequired}
+                                </Field.Error>
+                            ) : null}
                         </Field>
                         <Field invalid={dayInvalid}>
                             <Field.Label>{copy.fields.paidOn}</Field.Label>
@@ -311,6 +322,7 @@ export function ConfirmDialog({
     const days = useDay();
     const repeat = useRepeatText();
     const categoryOptions = useCategoryOptions(ledger, candidate.income);
+    const categoryNoun = useCategoryNoun();
     const original = roundedAmount(candidate.amount, candidate.currency);
     const cadenceAtFirst = repeatKey(candidate.type, candidate.every);
     const [amount, setAmount] = useState<number | null>(original);
@@ -321,7 +333,9 @@ export function ConfirmDialog({
     const [categoryId, setCategoryId] = useState(candidate.categoryId);
     const [link, setLink] = useState(true);
     const switchId = useId();
-    const valid = amount !== null && amount > 0 && categoryId !== null && !dayInvalid;
+    const amountDraft = useAmountDraft();
+    const amountErrorId = useId();
+    const valid = amount !== null && amount > 0 && categoryId !== null && !dayInvalid && !amountDraft.pending;
     const past = candidate.entries.toSorted((a, b) => a.at - b.at);
     const first = past.at(0);
     const last = past.at(-1);
@@ -367,16 +381,29 @@ export function ConfirmDialog({
             <FlowDialog head={<CandidateTile candidate={candidate} />} label={candidate.name}>
                 <Dialog.Body className="gap-3.5">
                     <div className="grid gap-3 gap-y-3.5 sm:grid-cols-2">
-                        <Field className="sm:col-span-2" invalid={amount === null || amount <= 0}>
+                        <Field
+                            className="sm:col-span-2"
+                            invalid={amount === null || amount <= 0 || amountDraft.pending}
+                        >
                             <MoneyField
                                 className={
-                                    amount !== null && amount > 0 ? "max-w-none" : "border-destructive max-w-none"
+                                    amount !== null && amount > 0 && !amountDraft.pending
+                                        ? "max-w-none"
+                                        : "border-destructive max-w-none"
                                 }
                                 codes={[candidate.currency]}
+                                describedBy={amountDraft.pending ? amountErrorId : undefined}
+                                invalid={amount === null || amount <= 0 || amountDraft.pending}
                                 label={copy.fields.amount}
+                                onDraft={amountDraft.report}
                                 onValueChange={(next) => setAmount(next.amount)}
                                 value={{ amount, code: candidate.currency }}
                             />
+                            {amountDraft.pending ? (
+                                <Field.Error id={amountErrorId} match role="alert">
+                                    {copy.form.amountRequired}
+                                </Field.Error>
+                            ) : null}
                         </Field>
                         <Field>
                             <Field.Label>{copy.fields.repeats}</Field.Label>
@@ -409,6 +436,7 @@ export function ConfirmDialog({
                             <Field.Label>{copy.fields.category}</Field.Label>
                             <Pick
                                 invalid={categoryId === null}
+                                noun={categoryNoun}
                                 onPick={setCategoryId}
                                 options={categoryOptions}
                                 placeholder={copy.form.pickCategory.value}

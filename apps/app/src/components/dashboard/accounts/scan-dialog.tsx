@@ -19,6 +19,7 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { AiConsentActions, AiConsentPrompt } from "@/components/dashboard/ai-consent-prompt";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { AccountTile } from "@/components/ledger/tiles";
+import { SelectContent } from "@/components/ui/select-content";
 import { allowPlanScan, hasPlanScanConsent } from "@/lib/ai-consent";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
@@ -126,13 +127,13 @@ function AccountPick({
                     {chosen ? <AccountTile account={accountLook(chosen)} size="sm" /> : null}
                     <Select.Value />
                 </Select.Trigger>
-                <Select.Content className="app-shell z-60">
+                <SelectContent>
                     {cards.map((row) => (
                         <Select.Item key={row.localId} value={row.localId}>
                             {row.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );

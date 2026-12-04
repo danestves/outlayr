@@ -16,6 +16,7 @@ import { AccountTile, MerchantTile } from "@/components/ledger/tiles";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SelectContent } from "@/components/ui/select-content";
 import { TextField } from "@/components/ui/text-field";
 import { recordBooks, tagBooks as tagBooksOf } from "@/lib/ledger-db";
 import { photoSrc } from "@/lib/photo-src";
@@ -100,13 +101,13 @@ function TextRow({
                 <Select.Trigger aria-label={label} className="w-auto" size="sm">
                     <Select.Value />
                 </Select.Trigger>
-                <Select.Content>
+                <SelectContent>
                     {options.map((option) => (
                         <Select.Item key={option.value} value={option.value}>
                             {option.label}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
             <span className={`${CHIP} min-w-0`}>
                 {pick.op === "is" && pick.field === "merchant" ? (
@@ -318,7 +319,7 @@ function RuleForm({ onCreated, onDone, picked }: RuleFormProps) {
                                 {categories.find((option) => option.value === categoryId)?.icon}
                                 <Select.Value placeholder={copy.category.value} />
                             </Select.Trigger>
-                            <Select.Content className="max-h-80">
+                            <SelectContent className="max-h-80">
                                 {categories.map((option) => (
                                     <Select.Item
                                         className={option.parent ? SUB_OPTION : undefined}
@@ -329,7 +330,7 @@ function RuleForm({ onCreated, onDone, picked }: RuleFormProps) {
                                         {option.label}
                                     </Select.Item>
                                 ))}
-                            </Select.Content>
+                            </SelectContent>
                         </Select>
                     </Row>
                     {tags.map((tag) => (

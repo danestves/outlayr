@@ -21,12 +21,14 @@ import { useIntlayer } from "react-intlayer";
 import { FlowDialog } from "@/components/dashboard/accounts/fields";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { DayField, FOOTER_PILL, LABEL, POPUP } from "@/components/dashboard/debts/fields";
+import { DayField, FOOTER_PILL, LABEL } from "@/components/dashboard/debts/fields";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { Switch } from "@/components/ui/switch";
 import { createdBudget, deletedBudget, editedBudget } from "@/lib/budget-writes";
 import type { Budget, BudgetDraft, MainBudget } from "@/lib/budget-writes";
@@ -255,7 +257,7 @@ function CategoryPick({
                 {picked ? <Dot color={picked.color} /> : null}
                 <Select.Value placeholder={(invalid ? form.pick : form.choose).value} />
             </Select.Trigger>
-            <Select.Content className={POPUP}>
+            <SelectContent>
                 {free.map((choice) => (
                     <Select.Item icon={<Dot color={choice.color} />} key={choice.id} value={choice.id}>
                         <span className="flex w-full min-w-0 items-center gap-2">
@@ -275,7 +277,7 @@ function CategoryPick({
                         </span>
                     </Select.Item>
                 ))}
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }
@@ -575,6 +577,7 @@ function AmountFields({
     invalid,
     onAmount,
     onCadence,
+    onDraft,
 }: {
     amount: number | null;
     autoFocus: boolean;
@@ -582,22 +585,31 @@ function AmountFields({
     invalid: boolean;
     onAmount: (amount: number | null) => void;
     onCadence: (cadence: Cadence) => void;
+    onDraft?: (pending: boolean) => void;
 }) {
     const { ledger } = useDashboard();
     const { form } = useIntlayer("dashboard-budgets");
     const { whole } = useWholeMoney(ledger.currency);
+    const errorId = useId();
     return (
         <div className="grid grid-cols-2 gap-3">
             <Field invalid={invalid}>
                 <MoneyField
                     className={invalid ? "border-destructive max-w-none" : "max-w-none"}
                     codes={[ledger.currency]}
+                    describedBy={invalid ? errorId : undefined}
+                    invalid={invalid}
                     label={form.limit}
+                    onDraft={onDraft}
                     onValueChange={(next) => onAmount(next.amount)}
                     ref={autoFocus ? focusAmount : undefined}
                     value={{ amount, code: ledger.currency }}
                 />
-                {invalid ? <Field.Error match>{form.limitHint({ zero: whole(0) })}</Field.Error> : null}
+                {invalid ? (
+                    <Field.Error id={errorId} match role="alert">
+                        {form.limitHint({ zero: whole(0) })}
+                    </Field.Error>
+                ) : null}
             </Field>
             <Field>
                 <Field.Label>{form.every}</Field.Label>
@@ -717,10 +729,15 @@ function LimitDialog({
         tried,
         typed,
     } = useLimitForm(mode);
+    const amountDraft = useAmountDraft();
     const missingCategory = tried && !chosen;
-    const missingAmount = tried && amount <= 0;
+    const missingAmount = tried && (amount <= 0 || amountDraft.pending);
     const ready = chosen && amount > 0;
     const submit = (at: number) => {
+        if (amountDraft.held.current) {
+            setTried(true);
+            return;
+        }
         if (!ready || startInvalid.current) {
             setTried(true);
             return;
@@ -738,7 +755,7 @@ function LimitDialog({
         title = form.overallTitle;
     }
     let submitLabel: ReactNode = stored ? form.save : form.set;
-    if (amount > 0 && (!stored || dirty)) {
+    if (amount > 0 && !amountDraft.pending && (!stored || dirty)) {
         submitLabel = form.keepUnder({ amount: whole(amount) });
     }
     const categoryLabel = target ? categoryName(target) : "";
@@ -773,6 +790,7 @@ function LimitDialog({
                             setStartDay(stored && next === cadenceOf(stored.row.type) ? storedDay : null);
                             setStartInvalid(false);
                         }}
+                        onDraft={amountDraft.report}
                     />
                     {stored ? (
                         <StoredFields

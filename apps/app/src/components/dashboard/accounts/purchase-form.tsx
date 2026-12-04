@@ -1,10 +1,13 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
+import { decimalsFor } from "@outlayr/money/currency";
 import { EVERY_ORDER, MAX_INSTALLMENT_COUNT, newInstallmentDraft } from "@outlayr/money/installment-draft";
 import type { EveryOption } from "@outlayr/money/installment-draft";
 import { installmentAppsIn, installmentRegion } from "@outlayr/money/institution-map";
 import type { InstallmentApp } from "@outlayr/money/institution-map";
 import { accountLook } from "@outlayr/money/ledger-log";
+import { roundMoney } from "@outlayr/money/round";
+import { useOnChange } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
@@ -18,7 +21,9 @@ import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
+import { anyPendingDraft, useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
+import { SelectContent } from "@/components/ui/select-content";
 import { createdAccount } from "@/lib/account-writes";
 import { openAccounts, startOfDay } from "@/lib/dashboard-series-ledger";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
@@ -37,7 +42,6 @@ import { logoIdentity } from "./identity-picker";
 
 const COUNTS = Array.from({ length: MAX_INSTALLMENT_COUNT }, (_, index) => String(index + 1));
 const OTHER_APP = "other";
-const CONTENT = "app-shell z-60";
 const CHEVRON = <Glyph icon={ArrowDown01Icon} size={16} />;
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -75,13 +79,13 @@ function ChoiceField<Value extends string>({
                 <Select.Trigger icon={CHEVRON}>
                     <Select.Value className={figure ? "font-mono tabular-nums" : undefined} />
                 </Select.Trigger>
-                <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                <SelectContent>
                     {options.map((option) => (
                         <Select.Item key={option.value} value={option.value}>
                             {option.label}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -109,7 +113,7 @@ function NoCardsSelect({ onAdd, onOther }: { onAdd: (app: InstallmentApp) => voi
             <Select.Trigger icon={CHEVRON}>
                 <Select.Value placeholder={purchase.pick.value} />
             </Select.Trigger>
-            <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+            <SelectContent>
                 {apps.length > 0 ? (
                     <Select.Group>
                         <Select.GroupLabel>{purchase.appsIn({ region: regionName ?? "" })}</Select.GroupLabel>
@@ -125,7 +129,7 @@ function NoCardsSelect({ onAdd, onOther }: { onAdd: (app: InstallmentApp) => voi
                 ) : null}
                 {apps.length > 0 ? <Select.Separator /> : null}
                 <Select.Item value={OTHER_APP}>{purchase.other}</Select.Item>
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }
@@ -153,13 +157,13 @@ function CategoryField({ onPick, value }: { onPick: (id: string | null) => void;
                     {chosen ? <CategoryDot color={chosen.color} /> : null}
                     <Select.Value placeholder={purchase.pick.value} />
                 </Select.Trigger>
-                <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                <SelectContent>
                     {categories.map((row) => (
                         <Select.Item icon={<CategoryDot color={row.color} />} key={row.localId} value={row.localId}>
                             {row.name}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -197,13 +201,13 @@ function AccountField({
                         {chosen ? <AccountTile account={accountLook(chosen)} size="sm" /> : null}
                         <Select.Value placeholder={purchase.pick.value} />
                     </Select.Trigger>
-                    <Select.Content alignItemWithTrigger={false} className={CONTENT}>
+                    <SelectContent>
                         {cards.map((row) => (
                             <Select.Item key={row.localId} value={row.localId}>
                                 {row.name}
                             </Select.Item>
                         ))}
-                    </Select.Content>
+                    </SelectContent>
                 </Select>
             )}
             {error ? <Field.Error match>{purchase.accountRequired}</Field.Error> : null}
@@ -393,6 +397,7 @@ export function PurchaseForm({
     const committer = useLedgerCommitter();
     const { reopen } = useAccountFlows();
     const id = useId();
+    const priceId = useId();
     const cards = openAccounts(ledger.books).filter((row) => row.kind === "liability");
     const [start] = useState(
         () => draft ?? startFields(seed, seed?.accountId ?? accountId ?? cards[0]?.localId ?? null)
@@ -407,6 +412,10 @@ export function PurchaseForm({
     const [every, setEvery] = useState(start.every);
     const [firstDueKey, setFirstDueKey] = useState(start.firstDueKey);
     const [attempted, setAttempted] = useState(false);
+    const priceDraft = useAmountDraft();
+    const upfrontDraft = useAmountDraft();
+    const eachDraft = useAmountDraft();
+    const pending = anyPendingDraft(priceDraft, upfrontDraft, eachDraft);
 
     const everyLabels: Record<EveryOption, string> = {
         days14: purchase.everyDays14.value,
@@ -418,6 +427,14 @@ export function PurchaseForm({
     };
     const account = cards.find((row) => row.localId === picked) ?? null;
     const currency = account?.currency ?? ledger.currency;
+    // Every figure follows the card's currency, so a new card restates all three at its precision.
+    useOnChange([currency], () => {
+        const restated = (value: number | null) => (value === null ? null : roundMoney(value, decimalsFor(currency)));
+        const restatedEach = (value: number | null | undefined) => (value === undefined ? undefined : restated(value));
+        setTotalAmount((last) => restated(last));
+        setUpfrontAmount((last) => restated(last));
+        setEachAmount((last) => restatedEach(last));
+    });
     const price = totalAmount ?? 0;
     const upfront = upfrontAmount ?? 0;
     const each = eachAmount ?? null;
@@ -558,17 +575,25 @@ export function PurchaseForm({
                         <MoneyField
                             className={attempted && price <= 0 ? "border-destructive max-w-none" : "max-w-none"}
                             codes={[currency]}
+                            describedBy={attempted && price <= 0 ? priceId : undefined}
+                            invalid={attempted && price <= 0}
                             label={purchase.total}
+                            onDraft={priceDraft.report}
                             onValueChange={(next) => setTotalAmount(next.amount)}
                             value={{ amount: totalAmount, code: currency }}
                         />
-                        {attempted && price <= 0 ? <Field.Error match>{purchase.totalRequired}</Field.Error> : null}
+                        {attempted && price <= 0 ? (
+                            <Field.Error id={priceId} match role="alert">
+                                {purchase.totalRequired}
+                            </Field.Error>
+                        ) : null}
                     </Field>
                     <div className="grid grid-cols-2 gap-3">
                         <MoneyField
                             className="max-w-none"
                             codes={[currency]}
                             label={purchase.upfront}
+                            onDraft={upfrontDraft.report}
                             onValueChange={(next) => setUpfrontAmount(next.amount)}
                             value={{ amount: upfrontAmount, code: currency }}
                         />
@@ -577,6 +602,7 @@ export function PurchaseForm({
                                 className={plan.over > 0 ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
                                 label={purchase.each}
+                                onDraft={eachDraft.report}
                                 onValueChange={(next) =>
                                     setEachAmount(next.amount === plan.split ? undefined : next.amount)
                                 }
@@ -601,7 +627,7 @@ export function PurchaseForm({
                             />
                         </Field>
                     </div>
-                    <Summary currency={currency} plan={plan} scanned={scanned !== null} />
+                    {pending ? null : <Summary currency={currency} plan={plan} scanned={scanned !== null} />}
                 </form>
             </Dialog.Body>
             <Dialog.Footer>
@@ -618,7 +644,7 @@ export function PurchaseForm({
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
-                <Button disabled={blocked} form={id} type="submit">
+                <Button className={pending ? "opacity-50" : undefined} disabled={blocked} form={id} type="submit">
                     {purchase.save}
                 </Button>
             </Dialog.Footer>

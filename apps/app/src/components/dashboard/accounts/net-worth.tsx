@@ -220,6 +220,7 @@ function HaveOweCard({ model, range }: { model: NetWorthModel; range: WorthRange
                     <Plot.YAxis className={Y_LABEL} format={axis} ticks={rows} />
                     <Plot.Cursor showLine={false} />
                     <Plot.Tooltip
+                        className="app-tip"
                         formatValue={(value, key) => money(key === "owe" ? -value : value, ledger.currency)}
                         formatX={(datum) => date.day(String(datum.day))}
                     />

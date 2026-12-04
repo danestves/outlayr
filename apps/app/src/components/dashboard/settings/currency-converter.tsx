@@ -1,9 +1,11 @@
-import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor } from "@outlayr/money/currency";
 import { useState } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 
+import { useAmountDraft } from "@/components/ui/amount-draft";
 import { ExchangeField } from "@/components/ui/exchange-field";
 import { parseAmount } from "@/lib/account-writes";
+import { currencyOptionsFor } from "@/lib/currency-pick";
 import { quoteDirection } from "@/lib/exchange-quote";
 
 import { SettingsCard } from "./parts";
@@ -27,6 +29,7 @@ export function CurrencyConverter({
     rate: (code: string) => number | null;
 }) {
     const { currency: text } = useIntlayer("dashboard-settings");
+    const { locale } = useLocale();
     const priced = codes.flatMap((code) => {
         const perUsd = rate(code);
         return perUsd === null ? [] : [{ code, perUsd }];
@@ -36,6 +39,7 @@ export function CurrencyConverter({
     const [fromCode, setFromCode] = useState(first?.code ?? "");
     const [toCode, setToCode] = useState(second?.code ?? "");
     const [amountText, setAmountText] = useState(START_AMOUNT);
+    const amountDraft = useAmountDraft();
     const [hand, setHand] = useState<{ from: string; pair: number; to: string } | null>(null);
     // The exact figure a swap moved to the result side, so swapping back never reprices from a rounded amount.
     const [held, setHeld] = useState<{ code: string; value: number } | null>(null);
@@ -49,7 +53,10 @@ export function CurrencyConverter({
     const officialPair = from.perUsd > 0 ? to.perUsd / from.perUsd : null;
     const pair = same ? 1 : (handPair ?? officialPair);
     const amount = amountText.trim() === "" ? null : parseAmount(amountText, decimalsFor(from.code));
-    const options = priced.map(({ code }) => ({ label: currencyDisplayFor(code).name, value: code }));
+    const options = currencyOptionsFor(
+        priced.map(({ code }) => code),
+        locale
+    );
     const converted = amount === null || pair === null ? null : amount * pair;
     const result = held?.code === to.code ? held.value : converted;
     const pick = (set: (code: string) => void) => (code: string) => {
@@ -72,6 +79,7 @@ export function CurrencyConverter({
                             setHeld(null);
                             setAmountText(next);
                         },
+                        onDraft: amountDraft.report,
                         text: amountText,
                     }}
                     from={{
@@ -87,7 +95,9 @@ export function CurrencyConverter({
                                   direction: quoteDirection(from.perUsd, to.perUsd),
                                   edited: handPair !== null,
                                   officialAmount:
-                                      amount !== null && officialPair !== null ? amount * officialPair : null,
+                                      !amountDraft.pending && amount !== null && officialPair !== null
+                                          ? amount * officialPair
+                                          : null,
                                   officialPair,
                                   officialSource: "BCV",
                                   onPickSource: () => undefined,
@@ -105,7 +115,7 @@ export function CurrencyConverter({
                         code: to.code,
                         label: text.convertTo.value,
                         muted: same,
-                        value: result,
+                        value: amountDraft.pending ? null : result,
                     }}
                     swap={{
                         label: text.convertSwap.value,

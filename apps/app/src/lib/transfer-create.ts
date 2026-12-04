@@ -13,7 +13,7 @@ import { nextRow, parseAmount, ratesLookup } from "./account-writes";
 import { openAccounts } from "./dashboard-series-ledger";
 import type { Ledger } from "./dashboard-series-ledger";
 import { entryPush } from "./delete-writes";
-import { wallInstant, wallText } from "./entry-writes";
+import { feeAmountIn, wallInstant, wallText } from "./entry-writes";
 import { money } from "./ledger";
 import type { CommitRow } from "./ledger-committer";
 
@@ -32,7 +32,7 @@ export interface NewTransferValues {
     toId: string | null;
 }
 
-export type NewTransferProblem = "accounts" | "amount" | "date" | "rateMissing" | "same-account";
+export type NewTransferProblem = "accounts" | "amount" | "date" | "fee" | "rateMissing" | "same-account";
 
 export const transferAccounts = (books: Pick<Books, "accounts">) => openAccounts(books).filter((row) => !isPerson(row));
 
@@ -68,24 +68,34 @@ export const marketRate = (ledger: Ledger, from: string, to: string, dateText: s
 const amountText = (amount: number, currency: string) => money(roundMoney(amount, decimalsFor(currency)), currency);
 
 /** The amount the destination receives at `rate`, after the source fee. */
-export function arrivalAmount(ledger: Ledger, values: NewTransferValues, rate: number | null): number | null {
+export function arrivalAmount(
+    ledger: Ledger,
+    values: NewTransferValues,
+    rate: number | null,
+    locale = "en-US"
+): number | null {
     const [from, to] = [currencyOf(ledger, values.fromId), currencyOf(ledger, values.toId)];
     const sent = parseAmount(values.sentText, decimalsFor(from));
-    const fee = parseAmount(values.feeText, decimalsFor(from));
+    const fee = feeAmountIn(values.feeText, from, sent, locale) ?? 0;
     return rate === null || !(sent > 0) ? null : roundMoney((sent - fee) * rate, decimalsFor(to));
 }
 
-function arrivalOf(ledger: Ledger, values: NewTransferValues, rate: number | null) {
-    const amount = arrivalAmount(ledger, values, rate);
+function arrivalOf(ledger: Ledger, values: NewTransferValues, rate: number | null, locale: string) {
+    const amount = arrivalAmount(ledger, values, rate, locale);
     return amount === null ? "" : amountText(amount, currencyOf(ledger, values.toId));
 }
 
-export function withSent(ledger: Ledger, values: NewTransferValues, sentText: string): NewTransferValues {
+export function withSent(
+    ledger: Ledger,
+    values: NewTransferValues,
+    sentText: string,
+    locale = "en-US"
+): NewTransferValues {
     const [from, to] = [currencyOf(ledger, values.fromId), currencyOf(ledger, values.toId)];
     const decimals = decimalsFor(from);
     const next = { ...values, sentText };
     if (from !== to && values.arrivedByHand && values.handRate !== null) {
-        return { ...next, arrivedText: arrivalOf(ledger, next, values.handRate) };
+        return { ...next, arrivedText: arrivalOf(ledger, next, values.handRate, locale) };
     }
     if (
         from === to ||
@@ -94,21 +104,26 @@ export function withSent(ledger: Ledger, values: NewTransferValues, sentText: st
     ) {
         return next;
     }
-    return { ...next, arrivedText: arrivalOf(ledger, next, marketRate(ledger, from, to, values.dateText)) };
+    return { ...next, arrivedText: arrivalOf(ledger, next, marketRate(ledger, from, to, values.dateText), locale) };
 }
 
 /** A hand rate, as units of the destination per one of the source. */
-export function withRate(ledger: Ledger, values: NewTransferValues, handRate: number): NewTransferValues {
+export function withRate(
+    ledger: Ledger,
+    values: NewTransferValues,
+    handRate: number,
+    locale = "en-US"
+): NewTransferValues {
     const priced = { ...values, arrivedByHand: true, handRate };
-    return { ...priced, arrivedText: arrivalOf(ledger, priced, handRate) };
+    return { ...priced, arrivedText: arrivalOf(ledger, priced, handRate, locale) };
 }
 
-export function resetRate(ledger: Ledger, values: NewTransferValues): NewTransferValues {
+export function resetRate(ledger: Ledger, values: NewTransferValues, locale = "en-US"): NewTransferValues {
     const [from, to] = [currencyOf(ledger, values.fromId), currencyOf(ledger, values.toId)];
     const reset = { ...values, arrivedByHand: false, handRate: null };
     return from === to
         ? reset
-        : { ...reset, arrivedText: arrivalOf(ledger, reset, marketRate(ledger, from, to, values.dateText)) };
+        : { ...reset, arrivedText: arrivalOf(ledger, reset, marketRate(ledger, from, to, values.dateText), locale) };
 }
 
 export function withArrived(ledger: Ledger, values: NewTransferValues, arrivedText: string): NewTransferValues {
@@ -123,14 +138,14 @@ export function withArrived(ledger: Ledger, values: NewTransferValues, arrivedTe
     };
 }
 
-export function repriced(ledger: Ledger, values: NewTransferValues): NewTransferValues {
+export function repriced(ledger: Ledger, values: NewTransferValues, locale = "en-US"): NewTransferValues {
     const [from, to] = [currencyOf(ledger, values.fromId), currencyOf(ledger, values.toId)];
     if (from === to || values.arrivedByHand) {
         return values;
     }
     return {
         ...values,
-        arrivedText: arrivalOf(ledger, values, marketRate(ledger, from, to, values.dateText)),
+        arrivedText: arrivalOf(ledger, values, marketRate(ledger, from, to, values.dateText), locale),
         handRate: null,
     };
 }
@@ -228,7 +243,12 @@ export function newTransferValues(
     return cardDue > 0 ? pinnedArrival(ledger, payment, cardDue) : payment;
 }
 
-export function newTransferInput(ledger: Ledger, values: NewTransferValues, feeNote = ""): TransferInput | null {
+export function newTransferInput(
+    ledger: Ledger,
+    values: NewTransferValues,
+    feeNote = "",
+    locale = "en-US"
+): TransferInput | null {
     if (values.fromId === null || values.toId === null) {
         return null;
     }
@@ -236,7 +256,7 @@ export function newTransferInput(ledger: Ledger, values: NewTransferValues, feeN
     const [fromDecimals, toDecimals] = [decimalsFor(fromCurrency), decimalsFor(toCurrency)];
     const crossed = fromCurrency !== toCurrency;
     const sent = parseAmount(values.sentText, fromDecimals);
-    const fee = parseAmount(values.feeText, fromDecimals);
+    const fee = feeAmountIn(values.feeText, fromCurrency, sent, locale) ?? 0;
     const arrived = crossed ? parseAmount(values.arrivedText, toDecimals) : roundMoney(sent - fee, toDecimals);
     const legs = transferLegs(
         { arrived, fees: { destination: 0, source: fee }, rate: 1, sent },
@@ -267,8 +287,12 @@ export function newTransferInput(ledger: Ledger, values: NewTransferValues, feeN
     };
 }
 
-export function newTransferProblem(ledger: Ledger, values: NewTransferValues): NewTransferProblem | null {
-    const input = newTransferInput(ledger, values);
+export function newTransferProblem(
+    ledger: Ledger,
+    values: NewTransferValues,
+    locale = "en-US"
+): NewTransferProblem | null {
+    const input = newTransferInput(ledger, values, "", locale);
     if (input === null) {
         return "accounts";
     }

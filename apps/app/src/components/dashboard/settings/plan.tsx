@@ -17,7 +17,6 @@ import { Dialog } from "panelui-web/dialog";
 import { Frame } from "panelui-web/frame";
 import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
-import { Tooltip } from "panelui-web/tooltip";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
@@ -28,6 +27,7 @@ import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
 import { StatusBars } from "@/components/dashboard/shell/status";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
+import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { limitsQuery, notionQuery, planQuery } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
@@ -424,9 +424,9 @@ function Usage({ endsSoon }: { endsSoon: boolean }) {
                                 >
                                     <HugeiconsIcon icon={InformationCircleIcon} size={14} />
                                 </Tooltip.Trigger>
-                                <Tooltip.Content className="max-w-60" variant="outline">
+                                <TooltipContent className="max-w-60 whitespace-normal">
                                     {use.autoLogOnPhone}
-                                </Tooltip.Content>
+                                </TooltipContent>
                             </Tooltip>
                         </Table.Cell>
                         <Table.Cell align="end">

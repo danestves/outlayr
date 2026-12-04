@@ -375,6 +375,19 @@ const dashboardBudgetsPlan = {
             }),
         },
         dialog: {
+            amountRequired: t({
+                en: "Finish the amount first.",
+                de: "Schließe den Betrag zuerst ab.",
+                es: "Termina el monto primero.",
+                "es-ES": "Termina el importe primero.",
+                fr: "Terminez d'abord le montant.",
+                pt: "Termine o valor primeiro.",
+                "pt-PT": "Termine primeiro o valor.",
+                it: "Completa prima l'importo.",
+                nl: "Maak het bedrag eerst af.",
+                ja: "先に金額の入力を終えてください。",
+                ko: "먼저 금액 입력을 마쳐 주세요.",
+            }),
             aboveTypical: insert(
                 t({
                     en: "{{month}} is {{amount}} above typical.",
@@ -646,6 +659,17 @@ const dashboardBudgetsPlan = {
                     ko: "아직 {{amount}} 부족해요. 그보다 많이 이미 썼어요.",
                 })
             ),
+            trim: t({
+                en: "Trim budget",
+                de: "Budget kürzen",
+                es: "Recortar presupuesto",
+                fr: "Réduire le budget",
+                pt: "Cortar orçamento",
+                it: "Riduci budget",
+                nl: "Budget verlagen",
+                ja: "予算を減らす",
+                ko: "예산 줄이기",
+            }),
             trimConfirm: insert(
                 t({
                     en: "Trim to {{amount}} through {{month}}",
