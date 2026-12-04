@@ -101,7 +101,8 @@ export function ImportSources({ onMoneyManager, onSkip }: { onMoneyManager: () =
                     </div>
                 </Plate>
             </div>
-            <SuggestDialog onClose={() => setSuggesting(false)} open={suggesting} />
+            {/* Onboarding guards the app routes, so "Yes, show me" would land back here. */}
+            <SuggestDialog answerKnown={false} onClose={() => setSuggesting(false)} open={suggesting} />
         </Solo>
     );
 }

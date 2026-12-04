@@ -5,6 +5,8 @@ import * as Option from "effect/Option";
 import type * as Schema from "effect/Schema";
 
 import { components } from "../convex/_generated/api";
+import type { KnownFeature } from "./featureFinder";
+import { findKnownFeature } from "./featureFinder";
 import type { SubmitStatus, submitArgs } from "./featureRequests.spec";
 import { capturePostHogEvent } from "./lib/posthog";
 
@@ -16,7 +18,7 @@ export const QUESTIONS = {
 } as const;
 
 export const MAX_TEXT = 1000;
-const MAX_CONTEXT = 64;
+export const MAX_CONTEXT = 64;
 const CAPTURE_TIMEOUT = Duration.seconds(5);
 
 type SubmitArgs = Schema.Struct<typeof submitArgs>["Type"];
@@ -31,7 +33,21 @@ interface SurveyProperties {
     $survey_id: string;
     $survey_questions: readonly { id: string; question: string }[];
     $survey_submission_id: string;
+    matched_feature?: KnownFeature;
     [response: `$survey_response_${string}`]: string;
+}
+
+interface RejectProperties {
+    $process_person_profile: false;
+    $survey_id: string;
+    $survey_submission_id: string;
+    matched_feature: KnownFeature;
+}
+
+interface PostHogEvent {
+    distinct_id: string;
+    event: string;
+    properties: object;
 }
 
 export interface Account {
@@ -43,6 +59,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     featureRequestsAnonymous: { kind: "fixed window", period: HOUR, rate: 50 },
     featureRequestsGlobal: { kind: "fixed window", period: HOUR, rate: 100, shards: 10 },
     featureRequestsPerUser: { capacity: 5, kind: "token bucket", period: HOUR, rate: 10 },
+    // Apart from requests, so a send that takes the last slot never drops the "No" right after it.
+    featureMatchRejections: { kind: "fixed window", period: HOUR, rate: 100, shards: 10 },
 });
 
 export function surveyEvent(args: SubmitArgs, account: Account | null) {
@@ -59,6 +77,7 @@ export function surveyEvent(args: SubmitArgs, account: Account | null) {
         return null;
     }
     const linked = account !== null && (args.linkAccount || args.notify);
+    const feature = findKnownFeature(`${wish} ${reason}`);
     const answers = [
         [QUESTIONS.wish.id, wish],
         [QUESTIONS.reason.id, reason],
@@ -79,14 +98,30 @@ export function surveyEvent(args: SubmitArgs, account: Account | null) {
             properties[`$survey_response_${id}`] = answer;
         }
     }
+    if (feature !== null) {
+        properties.matched_feature = feature;
+    }
     if (!linked) {
         properties.$process_person_profile = false;
     }
-    return { distinct_id: linked ? account.userId : crypto.randomUUID(), event: "survey sent", properties };
+    return {
+        event: { distinct_id: linked ? account.userId : crypto.randomUUID(), event: "survey sent", properties },
+        feature,
+    };
+}
+
+export function rejectMatchEvent(submissionId: string, feature: KnownFeature): PostHogEvent {
+    const properties: RejectProperties = {
+        $process_person_profile: false,
+        $survey_id: SURVEY_ID,
+        $survey_submission_id: submissionId,
+        matched_feature: feature,
+    };
+    return { distinct_id: crypto.randomUUID(), event: "feature match rejected", properties };
 }
 
 export const captureSurveyEvent = Effect.fn("FeatureRequests.capture")(
-    function* captureSurveyEvent(event: NonNullable<ReturnType<typeof surveyEvent>>) {
+    function* captureSurveyEvent(event: PostHogEvent) {
         const response = yield* capturePostHogEvent(event, CAPTURE_TIMEOUT);
         if (Option.isNone(response)) {
             return "notConfigured" satisfies SubmitStatus;
