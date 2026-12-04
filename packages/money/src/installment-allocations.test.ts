@@ -42,6 +42,17 @@ describe("installmentAllocations", () => {
         ]);
     });
 
+    it("counts nothing from a transfer in another currency than the plan's account", () => {
+        const standing = installmentAllocations(
+            [{ accountId: "card", currency: "JPY", id: "yen plan" }],
+            [transfer({ toAmount: 100, toCurrency: "USD" })],
+            [allocation("a", "yen plan", 50)]
+        );
+
+        expect(standing.paidByPlan.get("yen plan")).toBeUndefined();
+        expect(standing.freeByTransfer.get("transfer")).toBe(100);
+    });
+
     it("breaks a dateCreated tie by id", () => {
         const standing = installmentAllocations(
             [plan("first"), plan("second")],

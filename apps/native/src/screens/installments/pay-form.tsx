@@ -64,8 +64,7 @@ export function usePayEntry(planId: string, all: boolean, fromPush: string | und
     const purchaseDate = entry.purchase?.date.getTime();
     const alreadyPaid = freePayments
         .filter((payment) => purchaseDate === undefined || payment.date.getTime() >= purchaseDate)
-        .sort((a, b) => b.date.getTime() - a.date.getTime())
-        .slice(0, 5);
+        .sort((a, b) => b.date.getTime() - a.date.getTime());
     return {
         account: accounts.find((account) => account.id === entry.plan.accountId) ?? null,
         accounts,
@@ -101,6 +100,8 @@ export function usePayForm({ account, alreadyPaid, amount: owed, entry, forNext,
     });
     const [applyFromId, setApplyFromId] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    // A second tap lands before `busy` re-renders; this stops it from recording or applying twice.
+    const submitting = useRef(false);
     const [failure, setFailure] = useState<string | null>(null);
 
     const from = sources.find((source) => source.id === fromId) ?? null;
@@ -146,6 +147,7 @@ export function usePayForm({ account, alreadyPaid, amount: owed, entry, forNext,
         console.error("Failed to settle the installment payment", Cause.squash(cause));
         haptics("error");
         setFailure(t("installments.failedBody"));
+        submitting.current = false;
         setBusy(false);
     };
 
@@ -198,9 +200,10 @@ export function usePayForm({ account, alreadyPaid, amount: owed, entry, forNext,
     );
 
     const confirm = () => {
-        if (busy || !canPay) {
+        if (submitting.current || !canPay) {
             return;
         }
+        submitting.current = true;
         setBusy(true);
         setFailure(null);
         if (applyFrom !== null) {

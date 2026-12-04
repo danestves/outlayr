@@ -5,11 +5,13 @@ import type { LedgerBooks } from "./ledger-books";
 const at = (value: number | null) => (value === null ? null : new Date(value));
 
 export function effectiveAllocations(
-    books: Pick<LedgerBooks, "installmentAllocations" | "installmentPlans" | "transfers">
+    books: Pick<LedgerBooks, "accounts" | "installmentAllocations" | "installmentPlans" | "transfers">
 ) {
+    const currencyOf = new Map(books.accounts.map((account) => [account.localId, account.currency]));
     return installmentAllocations(
         books.installmentPlans.map((plan) => ({
             accountId: plan.accountId,
+            currency: currencyOf.get(plan.accountId),
             deletedAt: at(plan.deletedAt),
             id: plan.localId,
         })),

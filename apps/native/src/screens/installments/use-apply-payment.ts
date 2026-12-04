@@ -83,6 +83,8 @@ export function useApplyPayment(account: Account): ApplyPaymentForm | null {
         entry === null ? new Set() : pickDefaults(entry.cuotas, freeMinor, account.currency)
     );
     const [busy, setBusy] = useState(false);
+    // A second tap lands before `busy` re-renders, and the repo would accept it while the payment has room.
+    const submitting = useRef(false);
     const [failure, setFailure] = useState<string | null>(null);
 
     const apply = useAtomAction(
@@ -92,6 +94,7 @@ export function useApplyPayment(account: Account): ApplyPaymentForm | null {
                 console.error("Failed to apply the installment payment", Cause.squash(cause));
                 haptics("error");
                 setFailure(t("installments.failedBody"));
+                submitting.current = false;
                 setBusy(false);
             },
             onSuccess: () => {
@@ -111,23 +114,23 @@ export function useApplyPayment(account: Account): ApplyPaymentForm | null {
     const amount = fromMinor(Math.min(checkedMinor, freeMinor), account.currency);
     const money = (value: number) => formatAmount(value, account.currency, showCents, language);
 
-    // Allocations are per plan and a plan pays its oldest cuotas first, so picks stay an oldest-first run per plan.
+    // Allocations are per plan and a plan pays its earliest due cuotas first, the order `cuotas` is sorted in, so
+    // picks stay an earliest-first run per plan.
     const toggle = (installmentId: string) => {
         const target = entry.cuotas.find((cuota) => cuota.installmentId === installmentId);
         if (target === undefined) {
             return;
         }
+        const run = entry.cuotas.filter((cuota) => cuota.planId === target.planId);
+        const at = run.indexOf(target);
         setChecked((current) => {
             const next = new Set(current);
             const adding = !next.has(installmentId);
-            for (const cuota of entry.cuotas) {
-                if (cuota.planId !== target.planId) {
-                    continue;
-                }
-                if (adding && cuota.sequence <= target.sequence) {
+            for (const [index, cuota] of run.entries()) {
+                if (adding && index <= at) {
                     next.add(cuota.installmentId);
                 }
-                if (!adding && cuota.sequence >= target.sequence) {
+                if (!adding && index >= at) {
                     next.delete(cuota.installmentId);
                 }
             }
@@ -136,9 +139,10 @@ export function useApplyPayment(account: Account): ApplyPaymentForm | null {
     };
 
     const confirm = () => {
-        if (busy || amount <= 0) {
+        if (submitting.current || amount <= 0) {
             return;
         }
+        submitting.current = true;
         setBusy(true);
         setFailure(null);
         apply({
