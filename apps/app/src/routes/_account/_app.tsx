@@ -61,6 +61,10 @@ const Paywall = lazy(async () => {
     const { Paywall: page } = await import("@/components/dashboard/paywall/paywall");
     return { default: page };
 });
+const RoutePending = lazy(async () => {
+    const { RoutePending: pending } = await import("@/components/dashboard/route-pending");
+    return { default: pending };
+});
 
 export const Route = createFileRoute("/_account/_app")({
     component: App,
@@ -240,14 +244,11 @@ function Pending() {
     if (onboarding) {
         return null;
     }
+    // Suspending without a boundary of its own makes Redact re-render the outgoing page against a dropped match.
     return (
-        <StatusBarsProvider>
-            <Toast.Provider position="bottom-right">
-                <DashboardShell>
-                    <DashboardPending />
-                </DashboardShell>
-            </Toast.Provider>
-        </StatusBarsProvider>
+        <Suspense fallback={null}>
+            <RoutePending />
+        </Suspense>
     );
 }
 

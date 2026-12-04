@@ -52,15 +52,10 @@ export default defineConfig({
         tanstackStart({
             router: {
                 codeSplittingOptions: {
+                    // pendingComponent stays in the route chunk so the Suspense inside it catches its first load.
                     splitBehavior: ({ routeId }) =>
                         routeId === "/_account/_app"
-                            ? [
-                                  ["component"],
-                                  ["loader"],
-                                  ["pendingComponent"],
-                                  ["errorComponent"],
-                                  ["notFoundComponent"],
-                              ]
+                            ? [["component"], ["loader"], ["errorComponent"], ["notFoundComponent"]]
                             : undefined,
                 },
             },
