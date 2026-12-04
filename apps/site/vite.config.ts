@@ -19,6 +19,8 @@ const SECURITY_HEADERS = {
 const LOADER_SPLIT_ROUTES = new Set([
     "/{-$locale}/compare/",
     "/{-$locale}/compare/$slug",
+    "/{-$locale}/countries/",
+    "/{-$locale}/countries/$slug",
     "/{-$locale}/delete-account",
     "/{-$locale}/guides/",
     "/{-$locale}/guides/$slug",

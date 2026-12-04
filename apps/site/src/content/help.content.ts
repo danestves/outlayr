@@ -298,7 +298,7 @@ const help = {
                 ],
                 related: [
                     "/guides/multi-currency-expense-tracker",
-                    "/guides/expense-tracker-venezuela",
+                    "/countries/venezuela",
                     "/guides/track-money-sent-home",
                 ] satisfies PageRef[],
                 steps: [
@@ -839,7 +839,7 @@ const help = {
                 related: [
                     "/guides/how-to-pay-cashea",
                     "/tools/installment-calculator",
-                    "/guides/expense-tracker-venezuela",
+                    "/countries/venezuela",
                 ] satisfies PageRef[],
                 steps: [
                     {

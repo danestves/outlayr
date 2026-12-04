@@ -1215,7 +1215,7 @@ const tools = {
                 related: [
                     "/guides/how-to-pay-cashea",
                     "/guides/best-expense-tracker-apps-latin-america",
-                    "/guides/expense-tracker-venezuela",
+                    "/countries/venezuela",
                 ] satisfies PageRef[],
                 title: t({
                     en: "BCV dollar and euro today: the official rates in Venezuela",
@@ -1313,6 +1313,7 @@ const tools = {
                     "/guides/track-money-sent-home",
                     "/guides/best-expense-tracker-apps-latin-america",
                     "/tools/dolar-hoy-bolivia",
+                    "/countries/argentina",
                 ] satisfies PageRef[],
                 title: t({
                     en: "Dollar today in Argentina: blue, official, MEP and card",
