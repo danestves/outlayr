@@ -1,5 +1,4 @@
-import { cellIsExact } from "@outlayr/money/account-balance";
-import { valueCell } from "@outlayr/money/currency-totals";
+import { balanceCellValue, cellIsExact } from "@outlayr/money/account-balance";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
 import { utcDateString } from "@outlayr/money/dates";
 import type { RateTable } from "@outlayr/money/valuation";
@@ -34,7 +33,7 @@ function applyCell(
     currency: string,
     rates: RateTable
 ): void {
-    state.value += (cell.income ? 1 : -1) * valueCell(cell, currency, rates);
+    state.value += (cell.income ? 1 : -1) * balanceCellValue(cell, currency, rates);
     state.exact &&= cellIsExact(cell, currency, rates);
 }
 
