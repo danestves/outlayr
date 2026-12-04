@@ -545,7 +545,11 @@ function StateBadge({ state }: { state: EndpointState }) {
     if (state === "failing") {
         return <span className="text-app-warn">{copy.state.failing}</span>;
     }
-    return <span className="text-app-muted">{copy.state.disabled}</span>;
+    return (
+        <span className="text-app-muted" title={copy.state.offDetail.value}>
+            {copy.state.disabled}
+        </span>
+    );
 }
 
 function DeliveryCell({ endpoint }: { endpoint: WebhookEndpoint }) {

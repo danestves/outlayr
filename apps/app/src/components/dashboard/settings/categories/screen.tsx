@@ -223,10 +223,8 @@ export function Categories() {
     const lineCells = (row: Category, index: number, child = false) => {
         const line = lines.get(row.localId);
         const budget = budgets.get(row.localId);
-        let budgetText: ReactNode = copy.noBudget;
-        if (child) {
-            budgetText = null;
-        } else if (budget) {
+        let budgetText: ReactNode = child ? null : copy.noBudget;
+        if (budget) {
             budgetText = money(budget.limit, ledger.currency);
         }
         return (
@@ -243,15 +241,15 @@ export function Categories() {
                     {budgetText}
                 </Table.Cell>
                 <Table.Cell align="end" className={CELL}>
-                    {child || !budget ? null : (
+                    {budget ? (
                         <Left
                             currency={ledger.currency}
                             index={index}
-                            limit={budget.limit}
+                            limit={budget.effectiveLimit}
                             over={budget.overBudget}
                             remaining={budget.remaining}
                         />
-                    )}
+                    ) : null}
                 </Table.Cell>
             </>
         );

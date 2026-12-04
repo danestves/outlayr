@@ -317,10 +317,10 @@ function FriendsCard({
                     <Table.Body>
                         {ordered.map((friend, index) => {
                             const name = friend.name ?? copy.unnamed.value;
-                            const filled =
-                                friend.rewardedAt === null
-                                    ? Math.min(100, (friend.daysLogged / REFERRAL_DAYS_TO_EARN) * 100)
-                                    : 100;
+                            let filled = 100;
+                            if (friend.rewardedAt === null) {
+                                filled = paid ? 0 : Math.min(100, (friend.daysLogged / REFERRAL_DAYS_TO_EARN) * 100);
+                            }
                             return (
                                 <Table.Row key={friend.id}>
                                     <Table.Cell>
