@@ -1153,8 +1153,8 @@ const tools = {
                     },
                     {
                         answer: t({
-                            en: "The price of the dollar outside the banks, in what people pay each other, mostly through USDT. This page shows the average DolarApi publishes. It is not an official rate, it moves during the day, and it is usually above the BCV one.",
-                            es: "Es el precio del dólar fuera de los bancos, en lo que la gente se paga entre sí, sobre todo con USDT. Esta página muestra el promedio que publica DolarApi. No es una tasa oficial, se mueve durante el día y suele estar por encima de la del BCV.",
+                            en: "The price of the dollar outside the banks, in what people pay each other. This page shows the average DolarApi publishes. It is not an official rate, it moves during the day, and it is usually above the BCV one.",
+                            es: "Es el precio del dólar fuera de los bancos, en lo que la gente se paga entre sí. Esta página muestra el promedio que publica DolarApi. No es una tasa oficial, se mueve durante el día y suele estar por encima de la del BCV.",
                         }),
                         question: t({ en: "What is the parallel dollar?", es: "¿Qué es el dólar paralelo?" }),
                     },
@@ -1178,7 +1178,7 @@ const tools = {
                     description: insert(
                         t({
                             en: "The official BCV dollar rate is {{rate}} for {{when}}. Also the BCV euro, the parallel dollar and a calculator for bolívares, dollars and euros.",
-                            es: "El dólar oficial del BCV está en {{rate}} para el {{when}}. También el euro BCV, el paralelo y una calculadora de bolívares a dólares o euros.",
+                            es: "La tasa BCV del dólar está en {{rate}} para el {{when}}. También el euro BCV, el paralelo y una calculadora de bolívares a dólares o euros.",
                         })
                     ),
                     title: insert(
@@ -1191,7 +1191,7 @@ const tools = {
                 meta: {
                     description: t({
                         en: "Today's official BCV dollar and euro rates in Venezuela, the parallel dollar, and a calculator to turn dollars or euros into bolívares and back.",
-                        es: "La tasa oficial del BCV para el dólar y el euro hoy en Venezuela, el paralelo y una calculadora de bolívares a dólares o euros y al revés.",
+                        es: "La tasa BCV oficial del dólar y el euro hoy en Venezuela, el paralelo y una calculadora de bolívares a dólares o euros y al revés.",
                     }),
                     title: t({
                         en: "BCV Dollar and Euro Rate Today, Bolívar Calculator",
@@ -1219,7 +1219,7 @@ const tools = {
                 ] satisfies PageRef[],
                 title: t({
                     en: "BCV dollar and euro today: the official rates in Venezuela",
-                    es: "Dólar BCV hoy: la tasa oficial y una calculadora",
+                    es: "Dólar BCV hoy: tasa BCV oficial y calculadora",
                 }),
             },
             "dolar-hoy-argentina": {
