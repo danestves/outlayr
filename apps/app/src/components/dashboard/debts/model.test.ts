@@ -638,6 +638,14 @@ describe("payoff end day", () => {
         expect(payoffEndedOn(0, "2026-09-01", [{ amount: 600, day: "2026-09-02" }], "USD")).toBeNull();
     });
 
+    it("ends an unknown-start plan that opens on a loan from before its start", () => {
+        const paid = [
+            { amount: 600, day: "2026-09-01" },
+            { amount: -600, day: "2026-10-01" },
+        ];
+        expect(payoffEndedOn(0, "2026-09-02", paid, "USD")).toBe("2026-10-01");
+    });
+
     it("keeps an unknown-start plan open after a partial repayment", () => {
         const partial = [
             { amount: 600, day: "2026-09-01" },

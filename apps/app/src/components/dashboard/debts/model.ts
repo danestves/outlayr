@@ -242,6 +242,10 @@ export function payoffEndedOn(
         // `negative` and `positive` are the day's moves in each direction, so either can be the one that pays.
         const paid = direction > 0 ? negative : positive;
         const lowest = running + paid;
+        // The first day after the start carries the balance the plan opened on, even from a loan before it.
+        if (day > startDay && leftZeroAt(running)) {
+            leftZero = true;
+        }
         const wasLeft = leftZero;
         running += net;
         if (day >= startDay && leftZeroAt(running)) {
