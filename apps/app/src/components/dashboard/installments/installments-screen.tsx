@@ -10,7 +10,6 @@ import PencilEdit02Icon from "@hugeicons/core-free-icons/PencilEdit02Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
-import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Frame } from "panelui-web/frame";
 import { Menu } from "panelui-web/menu";
@@ -40,7 +39,16 @@ import { useInstallmentFlows } from "./flow-context";
 import { InstallmentDock } from "./installment-detail";
 import { useDeleteInstallment } from "./installment-dialogs";
 import { InstallmentFlowsProvider } from "./installment-flows";
-import { comingRows, debtFree, installmentsSummary, monthTotals, planById, planViews, visibleRows } from "./model";
+import {
+    comingRows,
+    debtFree,
+    installmentsSummary,
+    liveOrder,
+    monthTotals,
+    planById,
+    planViews,
+    visibleRows,
+} from "./model";
 import type { ComingRow, InstallmentsSummary, InstallmentView, MonthTotal, PlanView } from "./model";
 import { BADGE, OrderTile, OverdueBadge, PlanMenu, usePlanTerms } from "./parts";
 import type { InstallmentsSearch, SetInstallmentsSearch } from "./search";
@@ -50,6 +58,7 @@ type Tab = "coming" | "orders" | "paidOff";
 const TABS: readonly Tab[] = ["coming", "orders", "paidOff"];
 const ALL = "all";
 const MONTHS_SHOWN = 8;
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
 const NOOP: SetInstallmentsSearch = () => undefined;
 const EMPTY_SEARCH: InstallmentsSearch = {};
 // Base UI measures the underline's right edge against `scrollWidth`, which shrinks it once
@@ -148,6 +157,9 @@ function MonthStrip({
     const { ledger } = useDashboard();
     const { v2 } = useIntlayer("dashboard-installments");
     const max = Math.max(...totals.map((month) => month.total), 1);
+    // A strip crossing a year boundary names the year, so "January" never means two different months.
+    const spanning = new Set(totals.map((month) => month.key.slice(0, 4))).size > 1;
+    const label = spanning ? date.monthYear : date.month;
     return (
         <div className="border-border flex gap-0 overflow-x-auto border-b px-2">
             {totals.map((month, index) => {
@@ -166,7 +178,7 @@ function MonthStrip({
                         style={{ ...rowStyle(index) }}
                         type="button"
                     >
-                        <span className="text-app-caption w-full truncate">{date.month(month.key)}</span>
+                        <span className="text-app-caption w-full truncate">{label(month.key)}</span>
                         <span className="dash-figure text-app-label font-medium">
                             {format(month.total, ledger.currency)}
                         </span>
@@ -285,22 +297,22 @@ function EmptyOrders() {
     );
 }
 
-function OrderLink({ view }: { view: PlanView }) {
+function OrderLink({ onOpen, view }: { onOpen: () => void; view: PlanView }) {
     return (
-        <Link
-            className="text-app-label flex max-w-34 min-w-0 items-center gap-2.5 font-medium hover:underline sm:max-w-none"
-            params={{ planId: view.id }}
-            to="/installments/$planId"
+        <button
+            className="text-app-label flex max-w-34 min-w-0 items-center gap-2.5 text-start font-medium hover:underline sm:max-w-none"
+            onClick={onOpen}
+            type="button"
         >
             <OrderTile look={view.look} />
             <span className="truncate">{view.name}</span>
-        </Link>
+        </button>
     );
 }
 
 const SOFT = "dash-figure text-muted-foreground text-app-label";
 
-function OrdersTable({ views }: { views: readonly PlanView[] }) {
+function OrdersTable({ onOpen, views }: { onOpen: (planId: string) => void; views: readonly PlanView[] }) {
     const { columns, progress } = useIntlayer("dashboard-installments");
     const { money: format } = useDisplayFormat();
     const terms = usePlanTerms();
@@ -315,7 +327,7 @@ function OrdersTable({ views }: { views: readonly PlanView[] }) {
             {views.map((view) => (
                 <Table.Row className="h-13.5" key={view.id}>
                     <Cell>
-                        <OrderLink view={view} />
+                        <OrderLink onOpen={() => onOpen(view.id)} view={view} />
                     </Cell>
                     <Cell className={SOFT}>{terms(view)}</Cell>
                     <Cell className="w-50">
@@ -344,7 +356,7 @@ function OrdersTable({ views }: { views: readonly PlanView[] }) {
     );
 }
 
-function PaidOffTable({ views }: { views: readonly PlanView[] }) {
+function PaidOffTable({ onOpen, views }: { onOpen: (planId: string) => void; views: readonly PlanView[] }) {
     const { columns } = useIntlayer("dashboard-installments");
     const { money: format } = useDisplayFormat();
     const terms = usePlanTerms();
@@ -359,7 +371,7 @@ function PaidOffTable({ views }: { views: readonly PlanView[] }) {
             {views.map((view) => (
                 <Table.Row className="h-13.5" key={view.id}>
                     <Cell>
-                        <OrderLink view={view} />
+                        <OrderLink onOpen={() => onOpen(view.id)} view={view} />
                     </Cell>
                     <Cell className={SOFT}>{terms(view)}</Cell>
                     <Cell>
@@ -396,7 +408,7 @@ function StatusCell({ item, view }: { item: InstallmentView; view: PlanView }) {
             </span>
         );
     }
-    if (item.sequence === view.count) {
+    if (liveOrder(view).get(item.id)?.last) {
         return <span className="text-muted-foreground text-app-label">{v2.lastOne}</span>;
     }
     const days = daysBetween(today, item.day);
@@ -478,6 +490,7 @@ function ComingRowView({
     const { today } = useDashboard().ledger;
     const date = useDateFormat();
     const { plan, row } = item;
+    const order = liveOrder(plan).get(row.id);
     const days = daysBetween(today, row.day);
     const when = row.day >= today && days <= 7 ? date.weekdayShort(row.day) : date.monthShort(row.day.slice(0, 7));
     return (
@@ -508,8 +521,8 @@ function ComingRowView({
                         <span className="text-muted-foreground text-app-micro block min-w-0 truncate">
                             {v2.installmentsOf({
                                 account: plan.account.name,
-                                count: plan.count,
-                                index: row.sequence,
+                                count: order?.total ?? plan.count,
+                                index: order?.index ?? row.sequence,
                             })}
                         </span>
                     </span>
@@ -526,7 +539,7 @@ function ComingRowView({
             </Cell>
             <Cell>
                 <span
-                    className={`relative z-10 flex justify-end group-focus-within:opacity-100 group-hover:opacity-100 ${selected ? "opacity-100" : "opacity-0"}`}
+                    className={`relative z-10 flex justify-end group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${selected ? "opacity-100" : "opacity-0"}`}
                 >
                     <ComingMenu item={row} onOpen={() => onOpen(plan.id)} view={plan} />
                 </span>
@@ -751,7 +764,7 @@ function Section({
                     />
                 );
             }
-            return <OrdersTable views={active} />;
+            return <OrdersTable onOpen={onOpen} views={active} />;
         }
         if (shownOff.length === 0) {
             return (
@@ -779,7 +792,7 @@ function Section({
         }
         return (
             <>
-                <PaidOffTable views={shownOff} />
+                <PaidOffTable onOpen={onOpen} views={shownOff} />
                 <div className="text-app-label flex h-12 items-center justify-between px-4">
                     <span className="text-muted-foreground dash-figure">{shownOff.length}</span>
                     <span className="dash-figure">{format(priced, ledger.currency)}</span>
@@ -832,12 +845,12 @@ function InstallmentsList({ search, setSearch }: { search: InstallmentsSearch; s
     const { ledger } = useDashboard();
     const { summary, views } = useModel();
     const date = useDateFormat();
-    const [accountId, setAccountId] = useState(ALL);
     const [tab, setTab] = useState<Tab>(
         summary.active.length === 0 && summary.paidOff.length > 0 ? "paidOff" : "coming"
     );
-    const [month, setMonth] = useState(ledger.today.slice(0, 7));
     const [enter, setEnter] = useState(true);
+    const accountId = search.account ?? ALL;
+    const month = search.month !== undefined && MONTH_KEY.test(search.month) ? search.month : ledger.today.slice(0, 7);
     const empty = views.length === 0;
     const rows = comingRows(views);
     // Only the rows painted on first load animate in; sync can add more while the screen is open.
@@ -891,7 +904,13 @@ function InstallmentsList({ search, setSearch }: { search: InstallmentsSearch; s
     };
     useOnMount(clearStale);
     useOnChange([dock, search.plan], clearStale);
-    const subline = free ? v2.debtFree({ date: date.day(free) }) : undefined;
+    let subline: string | undefined;
+    if (free) {
+        subline =
+            free < ledger.today
+                ? v2.overdueSince({ date: date.day(shownSummary.overdue?.since ?? free) }).value
+                : v2.debtFree({ date: date.day(free) }).value;
+    }
     return (
         <main className="@container flex min-h-dvh min-w-0 items-start gap-4 px-4 pb-5 sm:px-6">
             <div className="flex min-w-0 flex-1 flex-col">
@@ -917,11 +936,11 @@ function InstallmentsList({ search, setSearch }: { search: InstallmentsSearch; s
                         months={totals}
                         onAccount={(id) => {
                             setEnter(false);
-                            setAccountId(id);
+                            setSearch({ account: id === ALL ? null : id }, { replace: true });
                         }}
                         onMonth={(key) => {
                             setEnter(false);
-                            setMonth(key);
+                            setSearch({ month: key === ledger.today.slice(0, 7) ? null : key }, { replace: true });
                         }}
                         onOpen={(planId) => setSearch({ plan: planId })}
                         onTab={(next) => {

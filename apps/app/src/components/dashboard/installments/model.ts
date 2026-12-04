@@ -453,6 +453,22 @@ export const leftAfterPaying = (view: Pick<PlanView, "currency" | "left">, amoun
 
 export const openRows = (view: Pick<PlanView, "rows">) => view.rows.filter((row) => row.status !== "paid");
 
+export interface LiveOrder {
+    /** The row's 1-based place among the rows still on the plan, by due date. */
+    index: number;
+    last: boolean;
+    total: number;
+}
+
+/** The rows still on the plan, numbered by due date so a deleted row never leaves "3 of 2" behind. */
+export function liveOrder(view: Pick<PlanView, "rows">): Map<string, LiveOrder> {
+    const ordered = view.rows.toSorted(
+        (a, b) => a.day.localeCompare(b.day, "en") || a.dueAt - b.dueAt || a.id.localeCompare(b.id, "en")
+    );
+    const total = ordered.length;
+    return new Map(ordered.map((row, index) => [row.id, { index: index + 1, last: index === total - 1, total }]));
+}
+
 /** Pours the plan's total paid, plus this payment, through the same oldest-first allocator the save path uses,
  * with the fee as edited, and names the first row still owing. */
 export function owingAfter(

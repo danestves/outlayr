@@ -8,6 +8,7 @@ const Param = Schema.UndefinedOr(Schema.String).pipe(
 
 const Search = Schema.Struct({
     debt: Schema.optional(Param),
+    tab: Schema.optional(Param),
 });
 
 export const debtsSearch = Schema.toStandardSchemaV1(Search);
@@ -16,6 +17,7 @@ export type DebtsSearch = typeof Search.Type;
 
 export interface DebtsPatch {
     debt?: string | null;
+    tab?: string | null;
 }
 
 export type SetDebtsSearch = (patch: DebtsPatch, options?: { replace?: boolean }) => void;

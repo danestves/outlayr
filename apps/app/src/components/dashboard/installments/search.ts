@@ -7,6 +7,8 @@ const Param = Schema.UndefinedOr(Schema.String).pipe(
 );
 
 const Search = Schema.Struct({
+    account: Schema.optional(Param),
+    month: Schema.optional(Param),
     plan: Schema.optional(Param),
 });
 
@@ -15,6 +17,8 @@ export const installmentsSearch = Schema.toStandardSchemaV1(Search);
 export type InstallmentsSearch = typeof Search.Type;
 
 export interface InstallmentsPatch {
+    account?: string | null;
+    month?: string | null;
     plan?: string | null;
 }
 

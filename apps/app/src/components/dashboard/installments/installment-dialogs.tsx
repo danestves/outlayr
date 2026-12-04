@@ -11,6 +11,7 @@ import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Select } from "panelui-web/select";
+import { useToast } from "panelui-web/toast";
 import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
@@ -52,7 +53,7 @@ import {
 import type { NewTransferValues } from "@/lib/transfer-create";
 
 import type { InstallmentFlow } from "./flow-context";
-import { freshTarget, leftAfterPaying, owingAfter, openRows, planById, planViews } from "./model";
+import { freshTarget, leftAfterPaying, liveOrder, owingAfter, openRows, planById, planViews } from "./model";
 import type { InstallmentView, PlanView } from "./model";
 import { useRowLabel } from "./parts";
 
@@ -300,12 +301,12 @@ function PaySummary({
 }: {
     amount: number;
     currency: string;
-    next: { amount: number; date: string } | null;
+    next: { amount: number; date: string; overdue: boolean } | null;
     owed: number;
     sent: number;
     source: Source | null;
 }) {
-    const { pay, v2 } = useIntlayer("dashboard-installments");
+    const { pay, status, v2 } = useIntlayer("dashboard-installments");
     const { money: format } = useDisplayFormat();
     return (
         <div className={SUMMARY}>
@@ -318,7 +319,9 @@ function PaySummary({
                 {format(leftAfterPaying({ currency, left: owed }, amount), currency)}
             </SummaryRow>
             {next ? (
-                <SummaryRow label={v2.nextPaymentOn({ date: next.date })}>{format(next.amount, currency)}</SummaryRow>
+                <SummaryRow label={next.overdue ? status.overdue : v2.nextPaymentOn({ date: next.date })}>
+                    {format(next.amount, currency)}
+                </SummaryRow>
             ) : null}
         </div>
     );
@@ -428,6 +431,10 @@ function PayIntro({
     if (target === null) {
         return null;
     }
+    const order = liveOrder(view);
+    const targetOrder = order.get(target.id);
+    const nextOrder = nextAfter === null ? undefined : order.get(nextAfter.id);
+    const total = targetOrder?.total ?? view.count;
     let text: ReactNode;
     if (target.sequence === 0) {
         text = pay.subtitleUpfront({ name: view.name });
@@ -435,9 +442,13 @@ function PayIntro({
         nextAfter !== null &&
         amount >= roundMoney(target.remaining + nextAfter.remaining + feeDelta, decimalsFor(view.currency))
     ) {
-        text = rowCopy.installmentsTwo({ count: view.count, first: target.sequence, second: nextAfter.sequence });
+        text = rowCopy.installmentsTwo({
+            count: total,
+            first: targetOrder?.index ?? target.sequence,
+            second: nextOrder?.index ?? nextAfter.sequence,
+        });
     } else {
-        text = rowCopy.installment({ count: view.count, index: target.sequence });
+        text = rowCopy.installment({ count: total, index: targetOrder?.index ?? target.sequence });
     }
     return <Dialog.Description className="text-app-body -mt-1 mb-3">{text}</Dialog.Description>;
 }
@@ -458,6 +469,7 @@ function PayDialog({
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
+    const toast = useToast();
     const { cancel, failed, fee: feeCopy, pay } = useIntlayer("dashboard-installments");
     const { money: format } = useDisplayFormat();
     const dateFormat = useDateFormat();
@@ -482,6 +494,7 @@ function PayDialog({
     const feeDraft = useAmountDraft();
     const [day, setDay] = useState(ledger.today);
     const [problem, setProblem] = useState<PayProblem>(null);
+    const [serverOwed, setServerOwed] = useState<number | null>(null);
     const dateInvalid = useRef(false);
     const { currency } = view;
     const decimals = decimalsFor(currency);
@@ -501,11 +514,12 @@ function PayDialog({
         view,
     });
     const sent = source ? parseAmount(values.sentText, decimalsFor(source.currency)) : 0;
-    const amountError = useAmountError(problem, currency, owed);
+    const amountError = useAmountError(problem, currency, serverOwed ?? owed);
     const change =
         <Value,>(set: (value: Value) => void) =>
         (value: Value) => {
             set(value);
+            setServerOwed(null);
             setProblem(null);
         };
     const submit = (at: number) => {
@@ -514,9 +528,24 @@ function PayDialog({
             return;
         }
         const current = { ...ledger, books: ledgerBooks(db) };
+        const freshViews = planViews(current);
         // Another device can pay the pinned row between render and submit; never retarget a typed fee.
-        if (target !== null && freshTarget(planViews(current), view.id, target.id) === null) {
+        if (target !== null && freshTarget(freshViews, view.id, target.id) === null) {
+            toast.add({ title: pay.changed.value });
             onClose();
+            return;
+        }
+        const freshView = planById(freshViews, view.id);
+        if (freshView === null) {
+            toast.add({ title: pay.changed.value });
+            onClose();
+            return;
+        }
+        // The plan's left shrinks with a sync too, so the draft is checked against the books, not the render.
+        const freshOwed = roundMoney(freshView.left + feeDelta, decimals);
+        if (amount > freshOwed) {
+            setServerOwed(freshOwed);
+            setProblem("over");
             return;
         }
         const outcome = payRows(
@@ -529,7 +558,7 @@ function PayDialog({
                     changed: target !== null && feeDelta !== 0,
                     note: feeCopy.note({ order: view.name }).value,
                 },
-                owed,
+                owed: freshOwed,
                 source,
                 target,
                 values,
@@ -668,7 +697,11 @@ function PayDialog({
                             next={
                                 projected === null
                                     ? null
-                                    : { amount: projected.remaining, date: dateFormat.day(projected.day) }
+                                    : {
+                                          amount: projected.remaining,
+                                          date: dateFormat.day(projected.day),
+                                          overdue: projected.day < ledger.today,
+                                      }
                             }
                             owed={owed}
                             sent={sent}
@@ -877,18 +910,23 @@ export function InstallmentDialogs({
     onSwitch: (flow: InstallmentFlow) => void;
 }) {
     const { ledger } = useDashboard();
+    const toast = useToast();
+    const { pay } = useIntlayer("dashboard-installments");
     const view = planById(planViews(ledger), flow.planId);
     const stale =
         flow.kind === "pay" && flow.installmentId !== undefined && flow.installmentId !== (view?.next?.id ?? null);
+    const changed = () => toast.add({ title: pay.changed.value });
     // Another device can pay or delete the row; a dialog for that id must close rather than retarget and keep its fee.
     useOnMount(() => {
         if (stale) {
+            changed();
             onClose();
         }
         return undefined;
     });
     useOnChange([stale], ([isStale]) => {
         if (isStale) {
+            changed();
             onClose();
         }
         return undefined;

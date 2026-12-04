@@ -710,6 +710,21 @@ const dashboardDebts = {
                 ja: "金額",
                 ko: "금액",
             }),
+            amountOver: insert(
+                t({
+                    en: "Enter no more than {{amount}}.",
+                    de: "Gib höchstens {{amount}} ein.",
+                    es: "Ingresa como máximo {{amount}}.",
+                    "es-ES": "Ingresa como máximo {{amount}}.",
+                    fr: "Saisissez au plus {{amount}}.",
+                    pt: "Digite no máximo {{amount}}.",
+                    "pt-PT": "Introduza no máximo {{amount}}.",
+                    it: "Inserisci al massimo {{amount}}.",
+                    nl: "Vul hoogstens {{amount}} in.",
+                    ja: "{{amount}}以下で入力してください。",
+                    ko: "{{amount}} 이하로 입력해 주세요.",
+                })
+            ),
             amountRequired: t({
                 en: "Enter an amount above zero.",
                 de: "Gib einen Betrag über null ein.",
@@ -2428,6 +2443,18 @@ const dashboardDebts = {
                 nl: "Open",
                 ja: "未払い",
                 ko: "미결제",
+            }),
+            overdue: t({
+                en: "Overdue",
+                de: "Überfällig",
+                es: "Vencido",
+                "es-ES": "Vencido",
+                fr: "En retard",
+                pt: "Vencido",
+                it: "In ritardo",
+                nl: "Achterstallig",
+                ja: "延滞中",
+                ko: "연체",
             }),
             paidBackTimes: plural({
                 one: insert(

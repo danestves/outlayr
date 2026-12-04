@@ -10,6 +10,7 @@ import {
     debtFree,
     freshTarget,
     installmentsSummary,
+    liveOrder,
     monthTotals,
     owingAfter,
     planViews,
@@ -32,12 +33,14 @@ const account = (localId: string, kind: "asset" | "liability") => ({
 
 function ledgerWith({
     allocations = [],
+    deleted = [],
     fees = [],
     funding = [],
     outside = [],
     transfers = [],
 }: {
     allocations?: [number, string][];
+    deleted?: string[];
     fees?: [number, string][];
     funding?: [number, string, string][];
     outside?: [number, string][];
@@ -62,6 +65,7 @@ function ledgerWith({
             installments: DUE.map((day, index) => ({
                 ...envelope(`i${index + 1}`),
                 amount: 100,
+                deletedAt: deleted.includes(`i${index + 1}`) ? NOW : null,
                 dueDate: Date.parse(`${day}T00:00:00Z`),
                 planId: "plan",
                 sequence: index + 1,
@@ -281,13 +285,24 @@ describe("month strip", () => {
 
     it("adds what several currencies convert to before rounding the cell", () => {
         const totals = monthTotals(
-            [coming("2026-11-05", 0.306), coming("2026-11-07", 0.002)],
+            [coming("2026-11-05", 0.0006), coming("2026-11-07", 0.0006)],
             "2026-11-30",
             1,
             ({ row }) => row.remaining,
             3
         );
-        expect(totals[0]).toMatchObject({ total: 0.308 });
+        // Summed first, 0.0012 rounds to 0.001; rounding each at three decimals would read 0.002.
+        expect(totals[0]).toMatchObject({ total: 0.001 });
+    });
+});
+
+describe("live row order", () => {
+    it("numbers the rows left on the plan and calls only the last one last", () => {
+        const view = onlyPlan(ledgerWith({ deleted: ["i1"] }));
+        const order = liveOrder(view);
+        expect(view.rows.map((row) => row.id)).toStrictEqual(["i2", "i3"]);
+        expect(order.get("i2")).toStrictEqual({ index: 1, last: false, total: 2 });
+        expect(order.get("i3")).toStrictEqual({ index: 2, last: true, total: 2 });
     });
 });
 

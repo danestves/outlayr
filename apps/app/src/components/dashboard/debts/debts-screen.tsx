@@ -75,9 +75,12 @@ function Kpis({ model }: { model: DebtsModel }) {
     if (window.pay.late > 0) {
         payNote = quiet(v2.paymentsLate({ amount: money(window.pay.late, ledger.currency), count: window.pay.count }));
     }
-    const getNote = window.get.next
-        ? quiet(`${window.get.next.name}, ${date.day(window.get.next.day)}`)
-        : quiet(v2.nothingDue);
+    let getNote: ReactNode = quiet(v2.nothingDue);
+    if (window.get.next) {
+        getNote = quiet(`${window.get.next.name}, ${date.day(window.get.next.day)}`);
+    } else if (window.get.late > 0) {
+        getNote = quiet(v2.paymentsLate({ amount: money(window.get.late, ledger.currency), count: window.get.count }));
+    }
     return (
         <KpiBand stacked={false}>
             <KpiCell
@@ -320,7 +323,8 @@ const rowsIn = (which: Tab, due: readonly DueRow[], settled: readonly DueRow[]):
     if (which === "youOwe") {
         return due.filter((item) => item.account.standing === "youOwe");
     }
-    return [...due];
+    // An overpaid card is money coming back, so it belongs under Owes you, never under Open.
+    return due.filter((item) => !(item.account.card && item.account.standing === "owesYou"));
 };
 
 function TableBody({
@@ -578,9 +582,13 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
         if (settled.some((item) => item.account.account.id === id)) {
             return "settled";
         }
-        return due.some((item) => item.account.account.id === id) ? "open" : null;
+        const item = due.find((each) => each.account.account.id === id);
+        if (!item) {
+            return null;
+        }
+        return item.account.card && item.account.standing === "owesYou" ? "owesYou" : "open";
     };
-    const [preferredTab, setPreferredTab] = useState<Tab>("open");
+    const preferredTab: Tab = TABS.find((each) => each === search.tab) ?? "open";
     // A debt resolves its own tab in the same render, so Back to a settled row never flashes Open first.
     const resolvedTab = tabOf(search.debt);
     const tab =
@@ -674,13 +682,14 @@ function DebtsList({ search, setSearch }: { search: DebtsSearch; setSearch: SetD
                         onTab={(next) => {
                             setEnter(false);
                             setStep(undefined);
-                            if (
-                                openRow &&
-                                !rowsInTab(next).some((item) => item.account.account.id === openRow.account.account.id)
-                            ) {
-                                setSearch({ debt: null }, { replace: true });
-                            }
-                            setPreferredTab(next);
+                            const keepsDock =
+                                openRow !== null &&
+                                rowsInTab(next).some((item) => item.account.account.id === openRow.account.account.id);
+                            // The tab and the cleared dock are one navigation, so no frame draws them out of step.
+                            setSearch(
+                                { debt: keepsDock ? openRow.account.account.id : null, tab: next },
+                                { replace: true }
+                            );
                         }}
                         rows={dockRows}
                         selected={openRow?.account.account.id ?? null}

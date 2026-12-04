@@ -213,7 +213,13 @@ describe("due dates", () => {
         );
         const window = payWindow(ledger, rows, today, 30);
         expect(window.pay).toEqual({ count: 2, exact: true, late: 0, total: 170 });
-        expect(window.get).toEqual({ exact: true, next: { day: "2026-12-30", name: "Ana" }, total: 120 });
+        expect(window.get).toEqual({
+            count: 1,
+            exact: true,
+            late: 0,
+            next: { day: "2026-12-30", name: "Ana" },
+            total: 120,
+        });
     });
 
     it("reads the window from the schedule, not from the payoff target", () => {
@@ -372,6 +378,33 @@ describe("debt schedule", () => {
         expect(schedule.progress).toStrictEqual({ paid: 500, start: 2000 });
     });
 
+    it("asks an expired plan's whole remainder as one late payment", () => {
+        const day = "2026-12-04";
+        const [due] = dueRows(
+            ledger,
+            [row(600, { behind: 0, perMonth: 100, start: "2026-10-15", target: "2026-11-15" })],
+            day
+        );
+        if (!due) {
+            throw new Error("no due row");
+        }
+        expect(debtSchedule(due, day)?.rows).toStrictEqual([{ amount: 600, balance: 0, catchUp: false, day: null }]);
+        expect(payWindow(ledger, [due], day).pay).toMatchObject({ late: 600, total: 600 });
+    });
+
+    it("splits a late catch-up from the target month's due day", () => {
+        const schedule = scheduleOf(
+            500,
+            { behind: 30, perMonth: 100, start: "2026-11-15", target: "2027-01-15" },
+            "2026-12-20"
+        );
+        expect(schedule.rows).toStrictEqual([
+            { amount: 130, balance: 370, catchUp: true, day: null },
+            { amount: 370, balance: 0, catchUp: false, day: "2027-01-15" },
+        ]);
+        expect(schedule.rows.reduce((total, payment) => total + payment.amount, 0)).toBe(500);
+    });
+
     it("folds the pace's rounding remainder into the last payment", () => {
         const schedule = scheduleOf(
             700,
@@ -506,6 +539,23 @@ describe("debt schedule", () => {
         expect(schedule.rows.reduce((total, payment) => total + payment.amount, 0)).toBe(30_000);
         expect(schedule.rows.at(-1)).toMatchObject({ balance: 0 });
     });
+
+    it("closes a plan past the row cap on its real target day", () => {
+        const schedule = scheduleOf(
+            121_200,
+            { behind: 0, perMonth: 100, start: "2026-01-05", target: "2127-01-10" },
+            "2026-01-05"
+        );
+        expect(schedule.rows.length).toBe(1201);
+        expect(schedule.rows.at(-1)).toStrictEqual({
+            amount: 1200,
+            balance: 0,
+            catchUp: false,
+            day: "2127-01-10",
+        });
+        expect(schedule.rows.at(-2)?.balance).toBe(1200);
+        expect(schedule.rows.reduce((total, payment) => total + payment.amount, 0)).toBe(121_200);
+    });
 });
 
 describe("plan pace", () => {
@@ -582,6 +632,10 @@ describe("payoff end day", () => {
             { amount: -600, day: "2026-10-01" },
         ];
         expect(payoffEndedOn(0, "2026-09-01", paid, "USD")).toBe("2026-10-01");
+    });
+
+    it("ignores the zero it starts on when the direction is inferred", () => {
+        expect(payoffEndedOn(0, "2026-09-01", [{ amount: 600, day: "2026-09-02" }], "USD")).toBeNull();
     });
 
     it("keeps an unknown-start plan open after a partial repayment", () => {

@@ -1170,6 +1170,19 @@ const dashboardInstallments = {
                     ko: "{{zero}}보다 큰 금액을 입력해 주세요.",
                 })
             ),
+            changed: t({
+                en: "This installment changed. No payment was saved.",
+                de: "Diese Rate hat sich geändert. Es wurde nichts gespeichert.",
+                es: "Esta cuota cambió. No se guardó ningún pago.",
+                "es-ES": "Este plazo cambió. No se guardó ningún pago.",
+                fr: "Cette échéance a changé. Aucun paiement n'a été enregistré.",
+                pt: "Esta parcela mudou. Nenhum pagamento foi salvo.",
+                "pt-PT": "Esta prestação mudou. Nenhum pagamento foi guardado.",
+                it: "Questa rata è cambiata. Nessun pagamento è stato salvato.",
+                nl: "Deze termijn is gewijzigd. Er is niets opgeslagen.",
+                ja: "この回は変更されました。支払いは保存されていません。",
+                ko: "이 회차가 변경됐어요. 결제는 저장되지 않았어요.",
+            }),
             date: t({
                 en: "Date",
                 de: "Datum",
@@ -2079,6 +2092,20 @@ const dashboardInstallments = {
                     nl: "Volgende {{amount}} op {{date}}",
                     ja: "次回 {{amount}}、{{date}}",
                     ko: "다음 {{amount}}, {{date}}",
+                })
+            ),
+            overdueSince: insert(
+                t({
+                    en: "Overdue since {{date}}",
+                    de: "Überfällig seit {{date}}",
+                    es: "Vencido desde el {{date}}",
+                    "es-ES": "Vencido desde el {{date}}",
+                    fr: "En retard depuis le {{date}}",
+                    pt: "Vencido desde {{date}}",
+                    it: "In ritardo dal {{date}}",
+                    nl: "Achterstallig sinds {{date}}",
+                    ja: "{{date}}から延滞中",
+                    ko: "{{date}}부터 연체",
                 })
             ),
             noPayments: t({

@@ -6,7 +6,7 @@ import type { GoalProgress } from "@outlayr/money/savings-goal";
 
 import type { Ledger } from "../../../lib/dashboard-series-ledger";
 import { addDays } from "../../../lib/ledger";
-import { accountEntries, inMain } from "../accounts/model";
+import { accountEntries, inMain, plansOn } from "../accounts/model";
 import type { AccountRow } from "../accounts/model";
 import type { Goal } from "../goals/model";
 
@@ -89,7 +89,7 @@ export interface DueRow {
 }
 
 export interface PayWindow {
-    get: { exact: boolean; next: { day: string; name: string } | null; total: number };
+    get: { count: number; exact: boolean; late: number; next: { day: string; name: string } | null; total: number };
     pay: { count: number; exact: boolean; late: number; total: number };
 }
 
@@ -235,13 +235,24 @@ export function payoffEndedOn(
         return null;
     }
     const reached = (balance: number) => direction * settle(balance, currency) <= 0;
+    const leftZeroAt = (balance: number) => direction * settle(balance, currency) > 0;
     let running = 0;
+    let leftZero = leftZeroAt(start);
     for (const [day, { net, negative, positive }] of days) {
         // `negative` and `positive` are the day's moves in each direction, so either can be the one that pays.
         const paid = direction > 0 ? negative : positive;
         const lowest = running + paid;
+        const wasLeft = leftZero;
         running += net;
-        if (day > startDay ? reached(lowest) || reached(running) : day === startDay && reached(running)) {
+        if (day >= startDay && leftZeroAt(running)) {
+            leftZero = true;
+        }
+        // An inferred side starts on zero, so a plan that never leaves it has nothing to end yet.
+        if (!leftZero) {
+            continue;
+        }
+        // The zero before the first move into the direction is the start line, not a payoff.
+        if (day > startDay ? (wasLeft && reached(lowest)) || reached(running) : day === startDay && reached(running)) {
             return day;
         }
     }
@@ -292,7 +303,7 @@ export function planLine(ledger: Ledger, row: AccountRow, movements: readonly Mo
             const targetDay = dayOf(ledger, goal.targetDate);
             const start = goal.startAmount ?? 0;
             // A start of zero is unknown, not a settled balance: it cannot say how far behind the plan is.
-            const knownStart = goal.startAmount !== undefined && goal.startAmount !== null;
+            const knownStart = (goal.startAmount ?? 0) !== 0;
             const progress = goalProgress(
                 row.balance,
                 0,
@@ -368,11 +379,14 @@ export function dueBucket(day: string | null, today: string): DueBucket {
     return day.slice(0, 7) === today.slice(0, 7) ? "laterThisMonth" : "later";
 }
 
-/** The plan's next ask: the whole balance inside the window, else the pace plus what is behind. */
-function nextAsk(line: PlanLine, left: number, today: string, currency: string): number {
+/**
+ * The plan's next ask: the whole balance inside the window, else the pace plus what is behind. A late catch-up
+ * only reads the pace, so the month still ahead keeps its own row.
+ */
+function nextAsk(line: PlanLine, left: number, today: string, currency: string, paceOnly = false): number {
     const behind = line.behind ?? 0;
     const whole =
-        line.targetDay >= today && line.targetDay <= addDays(today, PAY_WINDOW_DAYS)
+        !paceOnly && line.targetDay >= today && line.targetDay <= addDays(today, PAY_WINDOW_DAYS)
             ? left
             : (line.pace?.perMonth ?? left);
     const next = settle(Math.min(left, whole + behind), currency);
@@ -430,11 +444,30 @@ interface WindowAsk {
 function windowAsks(ledger: Ledger, rows: readonly DueRow[], today: string, through: string): WindowAsk[] {
     const asks: WindowAsk[] = [];
     for (const row of rows) {
+        const { currency } = row.account.account;
         const schedule = debtSchedule(row, today);
         if (schedule === null) {
+            // A card without a payoff plan still bills its installments; one with a plan already counts them.
+            if (row.account.card) {
+                for (const plan of plansOn(ledger, row.account.account.id)) {
+                    for (const payment of plan.rows) {
+                        if (payment.remaining <= 0 || payment.day > through) {
+                            continue;
+                        }
+                        const main = inMain(ledger, payment.remaining, plan.currency);
+                        asks.push({
+                            day: payment.day,
+                            exact: main.exact,
+                            late: payment.day < today,
+                            name: row.account.account.name,
+                            owesYou: false,
+                            value: main.value,
+                        });
+                    }
+                }
+            }
             continue;
         }
-        const { currency } = row.account.account;
         for (const payment of schedule.rows) {
             const late = payment.day === null;
             if (!late && payment.day !== null && payment.day > through) {
@@ -469,7 +502,12 @@ export function payWindow(
         .toSorted((a, b) => (a.day ?? "").localeCompare(b.day ?? "", "en") || a.name.localeCompare(b.name, "en"));
     return {
         get: {
+            count: get.length,
             exact: get.every((ask) => ask.exact),
+            late: sumMain(
+                get.filter((ask) => ask.late).map((ask) => ask.value),
+                ledger.currency
+            ),
             next: next === undefined || next.day === null ? null : { day: next.day, name: next.name },
             total: sumMain(
                 get.map((ask) => ask.value),
@@ -627,6 +665,23 @@ function progressOf(line: PlanLine, left: number, currency: string): DebtSchedul
     return { paid: Math.max(0, settle(start - settle(left, currency), currency)), start };
 }
 
+/** One step's payment: the whole remainder in the target month, else the ask, with a rounding residue folded. */
+function stepPayment(step: number, left: number, ask: number, finalMonth: boolean, late: boolean, currency: string) {
+    if (step === 0 && late) {
+        return settle(Math.min(left, ask), currency);
+    }
+    let amount = settle(finalMonth ? left : Math.min(left, ask), currency);
+    // A monthly ask that rounds to nothing would otherwise repeat forever; the rest falls due in one payment.
+    if (amount <= 0) {
+        amount = left;
+    }
+    const residue = roundMoney(left - amount, decimalsFor(currency)) || 0;
+    if (residue > 0 && residue < ask && residue <= (step + 1) * 10 ** -decimalsFor(currency)) {
+        amount = left;
+    }
+    return amount;
+}
+
 /**
  * The dock's payments, built once so its rows, its "left" count, the header's monthly ask and the Pay button
  * all read the same figures. Rows follow consecutive due months: a zero ask never becomes a row, and the last
@@ -641,34 +696,33 @@ export function debtSchedule(row: DueRow, today: string): DebtSchedule | null {
     const decimals = decimalsFor(currency);
     const planMonthly = settle(line.pace?.perMonth ?? 0, currency);
     const monthly = planMonthly > 0 ? planMonthly : settle(row.left, currency);
+    const progress = progressOf(line, row.left, currency);
     const targetMonth = line.targetDay.slice(0, 7);
+    const remaining = settle(row.left, currency);
+    // An expired target asks its whole remainder late, with no due day to walk forward.
+    if (line.targetDay < today && remaining > 0) {
+        return { monthly, progress, rows: [{ amount: remaining, balance: 0, catchUp: false, day: null }] };
+    }
     // A catch-up due on a day this month that has already passed is late now: it shows its label, not a new date.
     const thisMonthDay = dueDayIn(today.slice(0, 7), line.targetDay);
     const catchUpLate = (line.behind ?? 0) > 0 && thisMonthDay < today;
     let day = firstDueDay(line.targetDay, today);
-    let remaining = settle(row.left, currency);
+    let left = remaining;
     const rows: ScheduleRow[] = [];
-    // A plan cannot run past its target month; the hard cap only guards a target the pace cannot describe.
+    // A plan cannot run past its target month; the hard cap only guards a target the pace cannot describe. A late
+    // catch-up keeps the same due day, so it needs one more row than the month count gives it.
     const monthsToTarget = Math.max(1, monthIndex(targetMonth) - monthIndex(today) + 1);
-    const limit = Math.min(monthsToTarget, MAX_SCHEDULE_ROWS);
-    for (let step = 0; remaining > 0 && step < limit; step += 1) {
+    const limit = Math.min(catchUpLate ? monthsToTarget + 1 : monthsToTarget, MAX_SCHEDULE_ROWS);
+    for (let step = 0; left > 0 && step < limit; step += 1) {
         const finalMonth = day.slice(0, 7) >= targetMonth;
         let ask = monthly;
         if (step === 0) {
-            ask = nextAsk(line, remaining, today, currency);
-        }
-        let amount = settle(finalMonth ? remaining : Math.min(remaining, ask), currency);
-        // A monthly ask that rounds to nothing would otherwise repeat forever; the rest falls due in one payment.
-        if (amount <= 0) {
-            amount = remaining;
+            ask = nextAsk(line, left, today, currency, catchUpLate);
         }
         // Each rounded payment can drift by half a cent, so a leftover that small is residue, not another payment.
-        const leftover = roundMoney(remaining - amount, decimals) || 0;
-        if (leftover > 0 && leftover < ask && leftover <= (step + 1) * 10 ** -decimals) {
-            amount = remaining;
-        }
-        remaining = roundMoney(remaining - amount, decimals) || 0;
-        const last = remaining === 0;
+        const amount = stepPayment(step, left, ask, finalMonth, step === 0 && catchUpLate, currency);
+        left = roundMoney(left - amount, decimals) || 0;
+        const last = left === 0;
         let shownDay: string | null = day;
         if (step === 0 && catchUpLate) {
             shownDay = null;
@@ -676,7 +730,7 @@ export function debtSchedule(row: DueRow, today: string): DebtSchedule | null {
         if (last && day.slice(0, 7) === targetMonth && !(step === 0 && catchUpLate)) {
             shownDay = line.targetDay;
         }
-        rows.push({ amount, balance: remaining, catchUp: step === 0 && (line.behind ?? 0) > 0, day: shownDay });
+        rows.push({ amount, balance: left, catchUp: step === 0 && (line.behind ?? 0) > 0, day: shownDay });
         if (last) {
             break;
         }
@@ -685,17 +739,11 @@ export function debtSchedule(row: DueRow, today: string): DebtSchedule | null {
             day = dueDayIn(monthKeyAt(monthIndex(day) + 1), line.targetDay);
         }
     }
-    if (remaining > 0) {
-        // The bound ran out before the pace cleared the plan: the last row carries what is still owed.
-        const lastRow = rows.at(-1);
-        if (lastRow === undefined) {
-            rows.push({ amount: remaining, balance: 0, catchUp: false, day });
-        } else {
-            lastRow.amount = settle(lastRow.amount + remaining, currency);
-            lastRow.balance = 0;
-        }
+    if (left > 0) {
+        // The row cap ran out before the pace cleared the plan: one last row lands on the real target day.
+        rows.push({ amount: left, balance: 0, catchUp: false, day: line.targetDay });
     }
-    return { monthly, progress: progressOf(line, row.left, currency), rows };
+    return { monthly, progress, rows };
 }
 
 function debtRow(ledger: Ledger, account: AccountRow): DebtRow {

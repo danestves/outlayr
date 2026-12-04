@@ -34,7 +34,7 @@ import { PanelAside, PanelBar, useDockOpening, useDockedKeys } from "../recurrin
 import { DebtFlowsProvider } from "./debt-flows";
 import { useDebtFlows } from "./flow-context";
 import { askOf, debtSchedule } from "./model";
-import type { DebtRow, DueRow, Movement } from "./model";
+import type { DebtRow, DebtSchedule, DueRow, Movement, PlanLine } from "./model";
 import {
     BehindBadge,
     DetailMenu,
@@ -379,6 +379,35 @@ function DockSection({ children, right, title }: { children: ReactNode; right?: 
     );
 }
 
+function DockCaption({
+    currency,
+    left,
+    line,
+    schedule,
+}: {
+    currency: string;
+    left: number;
+    line: PlanLine | null;
+    schedule: DebtSchedule | null;
+}) {
+    const { plan, v2 } = useIntlayer("dashboard-debts");
+    const { money } = useDisplayFormat();
+    const date = useDateFormat();
+    if (line === null) {
+        return null;
+    }
+    const amount = money(schedule?.monthly ?? left, currency);
+    const day = date.day(line.targetDay);
+    // One payment left reads like the list's "{{amount}} by {{date}}", not a monthly plan.
+    const single = (line.pace?.monthsLeft ?? 0) <= 1 || (schedule?.rows.length ?? 0) <= 1;
+    if (single) {
+        return plan.by({ amount, date: day });
+    }
+    return schedule?.progress
+        ? v2.leftOf({ amount, date: day, total: money(schedule.progress.start, currency) })
+        : v2.leftUntil({ amount, date: day });
+}
+
 function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }) {
     const { ledger } = useDashboard();
     const { actions, detail, kpi, pay, v2 } = useIntlayer("dashboard-debts");
@@ -394,22 +423,16 @@ function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }
     const schedule = debtSchedule(item, ledger.today);
     const next = schedule?.rows[0]?.amount ?? askOf(item);
     const progress = schedule?.progress ?? null;
-    const caption = line
-        ? (progress
-              ? v2.leftOf({
-                    amount: money(schedule?.monthly ?? left, currency),
-                    date: date.day(line.targetDay),
-                    total: money(progress.start, currency),
-                })
-              : v2.leftUntil({
-                    amount: money(schedule?.monthly ?? left, currency),
-                    date: date.day(line.targetDay),
-                })
-          ).value
-        : "";
     const addedMovement = row.facts.movements.find(
         (movement) => movement.kind === "borrowed" || movement.kind === "lent"
     );
+    // The count covers every repayment, so "since" is the first of that set, not the day the balance settled.
+    const repaidSince =
+        row.facts.movements.findLast((movement) =>
+            row.facts.side === "owesYou" ? movement.amount > 0 : movement.amount < 0
+        )?.day ??
+        row.facts.since ??
+        row.lastDay;
     const lent = addedMovement?.kind === "lent";
     const accountName = (id: string | null) =>
         id === null
@@ -424,7 +447,7 @@ function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }
                             {money(left, currency)}
                         </span>
                         <span className="text-app-caption text-muted-foreground line-clamp-2 min-w-0 tabular-nums">
-                            {caption}
+                            <DockCaption currency={currency} left={left} line={line} schedule={schedule} />
                         </span>
                     </div>
                     {progress ? <MoneyBar className="mt-4 w-full" progress={progress} /> : null}
@@ -447,26 +470,27 @@ function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }
                     </div>
                     {line && schedule ? (
                         <DockSection right={v2.leftCount({ count: schedule.rows.length })} title={v2.columns.schedule}>
-                            {schedule.rows.map((payment, index) => (
-                                <DockRow
-                                    key={`${payment.day ?? ""}-${index}`}
-                                    label={
-                                        payment.day === null ? null : (
-                                            <span className="dash-figure">{date.day(payment.day)}</span>
-                                        )
-                                    }
-                                >
-                                    {payment.catchUp ? <span>{v2.catchUp}</span> : null}
-                                    <span
-                                        className={`dash-figure ms-auto font-medium ${payment.catchUp ? "text-app-warn" : ""}`}
-                                    >
-                                        {money(payment.amount, currency)}
-                                    </span>
-                                    <span className="dash-figure text-muted-foreground">
-                                        {money(Math.max(0, payment.balance), currency)}
-                                    </span>
-                                </DockRow>
-                            ))}
+                            {schedule.rows.map((payment, index) => {
+                                let label: ReactNode = null;
+                                if (payment.day !== null) {
+                                    label = <span className="dash-figure">{date.day(payment.day)}</span>;
+                                } else if (!payment.catchUp) {
+                                    label = <span className="text-app-warn font-medium">{v2.overdue}</span>;
+                                }
+                                return (
+                                    <DockRow key={`${payment.day ?? ""}-${index}`} label={label}>
+                                        {payment.catchUp ? <span>{v2.catchUp}</span> : null}
+                                        <span
+                                            className={`dash-figure ms-auto font-medium ${payment.catchUp ? "text-app-warn" : ""}`}
+                                        >
+                                            {money(payment.amount, currency)}
+                                        </span>
+                                        <span className="dash-figure text-muted-foreground">
+                                            {money(Math.max(0, payment.balance), currency)}
+                                        </span>
+                                    </DockRow>
+                                );
+                            })}
                         </DockSection>
                     ) : null}
                 </>
@@ -483,7 +507,7 @@ function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }
                             <span className="text-muted-foreground min-w-0 truncate">
                                 {v2.paidBackTimes({
                                     count: row.facts.repaid.count,
-                                    date: date.day(row.facts.since ?? row.lastDay),
+                                    date: date.day(repaidSince),
                                 })}
                             </span>
                             <span className="dash-figure ms-auto">{money(row.facts.repaid.total, currency)}</span>
