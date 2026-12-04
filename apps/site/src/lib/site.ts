@@ -1,3 +1,4 @@
+import type { LocalGuidePath, Locale } from "@outlayr/shared/i18n";
 import type { getIntlayer } from "intlayer";
 
 import { hasKey } from "./has-key";
@@ -8,6 +9,7 @@ type ToolPages = ReturnType<typeof getIntlayer<"tools">>["pages"];
 export type PageRef =
     | `/compare/${Extract<keyof Answers["compare"], string>}`
     | `/guides/${Extract<keyof Answers["guides"], string>}`
+    | LocalGuidePath
     | `/tools/${Extract<keyof ToolPages, string>}`;
 
 /** The app speaks more languages than this site, which stays English and Spanish. */
@@ -47,6 +49,21 @@ const RIVALS_RECHECKED = {
 
 export function rivalChecked(slug: string): Date {
     return hasKey(RIVALS_RECHECKED, slug) ? RIVALS_RECHECKED[slug] : RIVALS_CHECKED;
+}
+
+// A refresh that rewrote one language of a page; the page's other languages keep the shared date.
+const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
+    ["/compare/fintonic", { es: new Date(Date.UTC(2026, 11, 3)) }],
+    ["/guides/expense-tracker-template", { es: new Date(Date.UTC(2026, 11, 3)) }],
+]);
+
+export function revised(path: string, locale: Locale, shared: Date): Date {
+    return REVISED.get(path)?.[locale] ?? shared;
+}
+
+export function lastRevised(path: string, shared: Date): Date {
+    const days = Object.values(REVISED.get(path) ?? {});
+    return new Date(Math.max(shared.getTime(), ...days.map((day) => day.getTime())));
 }
 
 export const EXPORTS_CHECKED = new Date(Date.UTC(2026, 9, 23));

@@ -6,6 +6,7 @@ import * as Schema from "effect/Schema";
 import { getIntlayer, getLocalizedUrl } from "intlayer";
 
 import { fold } from "./fold";
+import { docOnlyCards, guideCard } from "./guide-docs";
 import { usPrices } from "./pro-prices";
 
 export interface SitePage {
@@ -43,10 +44,18 @@ function sitePages(locale: Locale): SitePage[] {
         { description: hubs.guides.lead, path: "/guides", title: hubs.guides.meta.title },
         { description: hubs.compare.lead, path: "/compare", title: hubs.compare.meta.title },
         { description: tools.hub.lead, path: "/tools", title: tools.hub.meta.title },
-        ...Object.entries(guides).map(([slug, guide]) => ({
-            description: guide.lead,
-            path: `/guides/${slug}`,
-            title: guide.meta.title,
+        ...Object.entries(guides).map(([slug, guide]) => {
+            const card = guideCard(slug, locale);
+            return {
+                description: card?.lead ?? guide.lead,
+                path: `/guides/${slug}`,
+                title: card?.title ?? guide.meta.title,
+            };
+        }),
+        ...docOnlyCards(locale, Object.keys(guides)).map((card) => ({
+            description: card.lead,
+            path: `/guides/${card.slug}`,
+            title: card.title,
         })),
         ...Object.entries(compare).map(([slug, page]) => ({
             description: page.summary,

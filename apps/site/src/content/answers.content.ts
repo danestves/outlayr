@@ -900,6 +900,387 @@ const BEST_OF = {
     yearly: t({ en: "Yearly", es: "Al año" }),
 };
 
+const FINTONIC_FAQ = [
+    {
+        answer: t({
+            en: "It is if you live outside Spain, pay in cash as well as by card, or want to log a purchase by saying it or scanning the receipt. Fintonic fits better if you bank in Spain and want your accounts to sync on their own, a financial score, or help getting a loan.",
+            de: "Ja, wenn du außerhalb von Spanien lebst, bar und mit Karte zahlst oder einen Einkauf per Sprache oder Belegscan erfassen willst. Fintonic passt besser, wenn du bei einer spanischen Bank bist und willst, dass deine Konten sich von selbst synchronisieren, oder einen Finanz-Score oder Hilfe bei einem Kredit suchst.",
+            es: "Sí, si vives en España, pagas con Bizum, efectivo y tarjeta, y prefieres apuntar tú los gastos sin conectar el banco. Fintonic te conviene más si quieres que los movimientos lleguen solos, un FinScore o un préstamo. Outlayr no hace esas tres cosas.",
+            pt: "Sim, se você mora fora da Espanha, paga em dinheiro além do cartão ou quer registrar uma compra falando ou escaneando o recibo. O Fintonic combina mais se você tem banco na Espanha e quer contas sincronizando sozinhas, uma pontuação financeira ou ajuda para conseguir um empréstimo.",
+            fr: "Oui, si vous vivez hors d'Espagne, si vous payez en espèces autant que par carte ou si vous voulez enregistrer un achat en le dictant ou en scannant le reçu. Fintonic convient mieux si vous avez votre banque en Espagne et voulez que vos comptes se synchronisent tout seuls, un score financier ou de l'aide pour obtenir un prêt.",
+        }),
+        question: t({
+            en: "Is Outlayr a good Fintonic alternative?",
+            de: "Ist Outlayr eine gute Alternative zu Fintonic?",
+            es: "¿Outlayr es una buena alternativa a Fintonic?",
+            pt: "O Outlayr é uma boa alternativa ao Fintonic?",
+            fr: "Outlayr est-il une bonne alternative à Fintonic ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "Yes. Outlayr is offered in 175 countries and regions, Chile and Mexico included, with 165 currencies, in English, Spanish, Portuguese, French, and German. Fintonic's App Store listing is only in Spain, and the banks it lists operate there.",
+            de: "Ja. Outlayr gibt es in 175 Ländern und Regionen, auch in Chile und Mexiko, mit 165 Währungen, auf Englisch, Spanisch, Portugiesisch, Französisch und Deutsch. Der App-Store-Eintrag von Fintonic gilt nur für Spanien, und die aufgelisteten Banken sind dort tätig.",
+            es: "Sí. Outlayr se ofrece en 175 países y regiones, España incluida, con la app en español de España y 165 monedas. Fintonic aparece en la App Store de España y los bancos de su lista operan allí. Su web muestra también México y Chile.",
+            pt: "Sim. O Outlayr está disponível em 175 países e regiões, inclusive Chile e México, com 165 moedas, em inglês, espanhol, português, francês e alemão. A página do Fintonic na App Store existe só na Espanha, e os bancos que ele lista operam lá.",
+            fr: "Oui. Outlayr est proposé dans 175 pays et régions, Chili et Mexique compris, avec 165 devises, en anglais, espagnol, portugais, français et allemand. La fiche App Store de Fintonic n'existe qu'en Espagne, et les banques qu'elle liste y exercent.",
+        }),
+        question: t({
+            en: "Does Outlayr work in Chile and Mexico?",
+            de: "Funktioniert Outlayr in Chile und Mexiko?",
+            es: "¿Outlayr funciona en España?",
+            pt: "O Outlayr funciona no Chile e no México?",
+            fr: "Outlayr fonctionne-t-il au Chili et au Mexique ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "Yes. Type one sentence, say it, or scan the receipt, and file it under a cash account. Fintonic's help center says it shows only movements that went through a bank account.",
+            de: "Ja. Tippe einen Satz, sag ihn oder scanne den Beleg und ordne ihn einem Bargeldkonto zu. Laut Hilfecenter von Fintonic zeigt die App nur Bewegungen, die über ein Bankkonto liefen.",
+            es: "Sí. Escribe una frase, díctala o escanea el ticket y guárdala en una cuenta de efectivo o en la de tu banco. La ayuda de Fintonic dice que solo muestra los movimientos que pasaron por una cuenta bancaria conectada.",
+            pt: "Sim. Digite uma frase, fale ou escaneie o recibo e registre em uma conta de dinheiro. A central de ajuda do Fintonic diz que ele mostra só movimentações que passaram por uma conta bancária.",
+            fr: "Oui. Tapez une phrase, dictez-la ou scannez le reçu, et classez-la dans un compte espèces. Le centre d'aide de Fintonic indique qu'il n'affiche que les mouvements passés par un compte bancaire.",
+        }),
+        question: t({
+            en: "Can I log cash expenses in Outlayr?",
+            de: "Kann ich in Outlayr Bargeldausgaben erfassen?",
+            es: "¿Puedo registrar gastos en efectivo y Bizum en Outlayr?",
+            pt: "Posso registrar gastos em dinheiro no Outlayr?",
+            fr: "Puis-je enregistrer des dépenses en espèces dans Outlayr ?",
+        }),
+    },
+    COST_FAQ,
+];
+
+const FINTONIC_LOST = {
+    label: MOVING.lost,
+    text: t({
+        en: "Your FinScore, alerts, and loan offers stay in Fintonic.",
+        de: "Dein FinScore, Hinweise und Kreditangebote bleiben bei Fintonic.",
+        es: "Tu FinScore, las alertas y las ofertas de préstamos se quedan en Fintonic. Outlayr no calcula una nota financiera ni ofrece préstamos.",
+        pt: "Seu FinScore, alertas e ofertas de empréstimo ficam no Fintonic.",
+        fr: "Votre FinScore, vos alertes et vos offres de prêt restent dans Fintonic.",
+    }),
+};
+
+const FINTONIC_MOVING = [
+    {
+        label: MOVING.export,
+        source: "https://www.fintonic.com/blog/descubre-el-nuevo-fintonic/",
+        text: t({
+            en: "Fintonic's site doesn't describe an export today. Its blog said in 2018 that you could download your movements as an Excel file, but not where to find it.",
+            de: "Auf der Website von Fintonic steht heute nichts zu einem Export. Im Blog hieß es 2018, du könntest deine Bewegungen als Excel-Datei herunterladen, aber nicht, wo du sie findest.",
+            es: "No hemos encontrado cómo exportar en la web de Fintonic ni en los 103 artículos de su centro de ayuda. Su blog decía en 2018 que podías descargar tu histórico en un Excel, pero no dónde encontrarlo.",
+            pt: "O site do Fintonic não descreve uma exportação hoje. O blog dele disse em 2018 que você podia baixar suas movimentações em um arquivo do Excel, mas não onde encontrar essa opção.",
+            fr: "Le site de Fintonic ne décrit aucun export aujourd'hui. Son blog indiquait en 2018 que vous pouviez télécharger vos mouvements en fichier Excel, mais sans dire où le trouver.",
+        }),
+    },
+    {
+        label: MOVING.file,
+        text: t({
+            en: "If you get an Excel file, save it as a comma-separated CSV first, since Outlayr can't open Excel files. Fintonic doesn't publish that file's columns. With Pro, Outlayr can also read a bank statement PDF with AI, if you allow it.",
+            de: "Wenn du eine Excel-Datei bekommst, speichere sie zuerst als kommagetrennte CSV-Datei, denn Outlayr kann keine Excel-Dateien öffnen. Fintonic veröffentlicht die Spalten dieser Datei nicht. Mit Pro kann Outlayr auch einen Kontoauszug als PDF mit KI lesen, wenn du es erlaubst.",
+            es: "Si consigues un Excel, guárdalo primero como CSV separado por comas, porque Outlayr no abre archivos de Excel. Fintonic no publica qué columnas trae. Si no lo encuentras, descarga los movimientos en CSV desde tu banco, si te lo permite. Con Pro, Outlayr también lee con IA un extracto o estado de cuenta en PDF, si lo autorizas.",
+            pt: "Se você receber um arquivo do Excel, salve-o antes como CSV separado por vírgulas, pois o Outlayr não abre arquivos do Excel. O Fintonic não publica as colunas desse arquivo. Com o Pro, o Outlayr também pode ler com IA o PDF de um extrato bancário, se você permitir.",
+            fr: "Si vous obtenez un fichier Excel, enregistrez-le d'abord en CSV séparé par des virgules, car Outlayr ne peut pas ouvrir les fichiers Excel. Fintonic ne publie pas les colonnes de ce fichier. Avec Pro, Outlayr peut aussi lire un relevé bancaire en PDF avec l'IA, si vous l'autorisez.",
+        }),
+    },
+    {
+        label: MOVING.into,
+        text: t({
+            en: "Import it in Settings, under Import data, as a CSV file, and check the columns Outlayr picked before you import. Or start fresh: type a purchase as one sentence, say it, or scan the receipt.",
+            de: "Importiere sie in den Einstellungen unter „Daten importieren“ als CSV-Datei und prüfe vor dem Import die Spalten, die Outlayr zugeordnet hat. Oder fang neu an: Tippe einen Einkauf als einen Satz, sag ihn oder scanne den Beleg.",
+            es: "En la sección Datos de la configuración de Outlayr, toca Importar y elige el CSV. Revisa las columnas que eligió Outlayr: necesita la fecha, el monto y una categoría o descripción. Pasan tus movimientos pasados, no la conexión con el banco. O empieza de cero: escribe una compra en una frase, díctala o escanea el ticket.",
+            pt: "Importe em Ajustes, em Importar dados, como arquivo CSV, e confira as colunas que o Outlayr escolheu antes de importar. Ou comece do zero: digite uma compra em uma frase, fale ou escaneie o recibo.",
+            fr: "Importez-le dans Réglages, sous Importer des données, en fichier CSV, et vérifiez les colonnes choisies par Outlayr avant d'importer. Ou repartez de zéro : tapez un achat en une phrase, dictez-le ou scannez le reçu.",
+        }),
+    },
+    { ...FINTONIC_LOST, source: "https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic" },
+];
+
+const FINTONIC_RELATED = [
+    "/guides/best-expense-tracker-apps",
+    "/guides/budget-app-without-bank-account",
+    "/compare/wallet",
+] satisfies PageRef[];
+
+const FINTONIC_ROWS = [
+    {
+        label: LABELS.price,
+        outlayr: OUTLAYR.price,
+        rival: t({
+            en: "Free. Lenders pay it when you take a loan through it",
+            de: "Gratis. Kreditgeber zahlen, wenn du darüber einen Kredit aufnimmst",
+            es: "Gratis. Según Fintonic, le pagan las entidades cuando eliges contratar un préstamo con ella",
+            pt: "Grátis. As instituições de crédito pagam quando você contrata um empréstimo por ele",
+            fr: "Gratuit. Ce sont les prêteurs qui le paient quand vous prenez un prêt par son intermédiaire",
+        }),
+    },
+    {
+        label: LABELS.entries,
+        outlayr: OUTLAYR.entries,
+        rival: t({
+            en: "Movements from connected Spanish bank accounts only",
+            de: "Nur Bewegungen von verbundenen spanischen Bankkonten",
+            es: "Solo movimientos de los bancos que conectas, sin efectivo",
+            pt: "Só movimentações de contas bancárias espanholas conectadas",
+            fr: "Mouvements des comptes bancaires espagnols connectés uniquement",
+        }),
+    },
+    {
+        label: LABELS.focus,
+        outlayr: OUTLAYR.focus,
+        rival: t({
+            en: "Spending by category, its FinScore, and loans from over 40 lenders",
+            de: "Ausgaben nach Kategorie, der FinScore und Kredite von über 40 Kreditgebern",
+            es: "Gastos por categoría, su FinScore y préstamos de más de 40 entidades",
+            pt: "Gastos por categoria, o FinScore e empréstimos de mais de 40 instituições",
+            fr: "Dépenses par catégorie, son FinScore et des prêts de plus de 40 prêteurs",
+        }),
+    },
+    {
+        label: LABELS.availability,
+        outlayr: t({
+            en: "175 countries and regions",
+            de: "175 Länder und Regionen",
+            es: "175 países y regiones, con la app en español de España",
+            pt: "175 países e regiões",
+            fr: "175 pays et régions",
+        }),
+        rival: t({
+            en: "Spain, with banks that operate there",
+            de: "Spanien, mit Banken, die dort tätig sind",
+            es: "España, con bancos que operan allí",
+            pt: "Espanha, com bancos que operam lá",
+            fr: "Espagne, avec les banques qui y exercent",
+        }),
+    },
+    {
+        label: LABELS.platforms,
+        outlayr: OUTLAYR.platforms,
+        rival: t({
+            en: "iPhone, Android, web",
+            de: "iPhone, Android, Web",
+            es: "iPhone, Android, web",
+            pt: "iPhone, Android, web",
+            fr: "iPhone, Android, Web",
+        }),
+    },
+    LICENSE_ROW,
+];
+
+const TEMPLATE_FACTS = [
+    {
+        label: t({ en: "Sheets", de: "Tabellenblätter", es: "Hojas", pt: "Abas", fr: "Feuilles" }),
+        text: t({
+            en: "Transactions, Summary, and How to import, in an Excel workbook. The CSV is the Transactions sheet on its own",
+            de: "Buchungen, Übersicht und So importierst du, in einer Excel-Arbeitsmappe. Die CSV-Datei ist nur das Blatt Buchungen",
+            es: "Movimientos, Resumen y Cómo importar, en un libro de Excel. El CSV es solo la hoja Movimientos",
+            pt: "Lançamentos, Resumo e Como importar, em uma planilha de Excel. O CSV é só a aba Lançamentos",
+            fr: "Opérations, Résumé et Comment importer, dans un classeur Excel. Le CSV reprend la seule feuille Opérations",
+        }),
+    },
+    {
+        label: t({ en: "Summary", de: "Übersicht", es: "Resumen", pt: "Resumo", fr: "Résumé" }),
+        text: t({
+            en: "Income, spending, and net for the month and currency you pick, spending against a budget per category, and a chart",
+            de: "Einnahmen, Ausgaben und Saldo für den Monat und die Währung, die du wählst, die Ausgaben gegen ein Budget pro Kategorie und ein Diagramm",
+            es: "Ingresos, gastos y neto del mes y la moneda que elijas, lo gastado contra un presupuesto por categoría y un gráfico",
+            pt: "Receitas, despesas e saldo do mês e da moeda que você escolher, o gasto de cada categoria contra um orçamento e um gráfico",
+            fr: "Revenus, dépenses et solde du mois et de la devise de votre choix, les dépenses face au budget de chaque catégorie et un graphique",
+        }),
+    },
+    {
+        label: t({ en: "Columns", de: "Spalten", es: "Columnas", pt: "Colunas", fr: "Colonnes" }),
+        text: t({
+            en: "Date, Note, Amount, Currency, Category, Type",
+            de: "Datum, Notiz, Betrag, Währung, Kategorie und Typ, mit dem englischen Namen in Klammern, wenn er abweicht",
+            es: "Fecha, Nota, Monto, Moneda, Categoría y Tipo, con el nombre en inglés entre paréntesis",
+            pt: "Data, Nota, Valor, Moeda, Categoria e Tipo, com o nome em inglês entre parênteses",
+            fr: "Date, Libellé, Montant, Devise, Catégorie et Type, avec le nom anglais entre parenthèses quand il diffère",
+        }),
+    },
+    {
+        label: t({
+            en: "Opens in",
+            de: "Öffnet sich in",
+            es: "Abre en",
+            pt: "Abre no",
+            fr: "S'ouvre dans",
+        }),
+        text: t({
+            en: "Excel, Numbers, and Google Sheets",
+            de: "Excel, Numbers und Google Sheets",
+            es: "Excel, Numbers y Google Sheets",
+            pt: "Excel, Numbers e Planilhas Google",
+            fr: "Excel, Numbers et Google Sheets",
+        }),
+    },
+    {
+        label: t({ en: "Dates", de: "Daten", es: "Fechas", pt: "Datas", fr: "Dates" }),
+        text: t({
+            en: "Year first, like 2026-10-09. Dates like 10/09/2026 work too",
+            de: "Zuerst das Jahr, wie 2026-10-09. Daten wie 09.10.2026 funktionieren auch",
+            es: "Primero el año, como 2026-10-09. También sirven fechas como 09/10/2026",
+            pt: "Primeiro o ano, como 2026-10-09. Datas como 09/10/2026 também funcionam",
+            fr: "L'année d'abord, comme 2026-10-09. Les dates comme 09/10/2026 fonctionnent aussi",
+        }),
+    },
+    {
+        label: t({ en: "Amounts", de: "Beträge", es: "Montos", pt: "Valores", fr: "Montants" }),
+        text: t({
+            en: "A number, with a dot or a comma for decimals",
+            de: "Eine Zahl, mit Punkt oder Komma als Dezimaltrennzeichen",
+            es: "Un número, con punto o coma para los decimales",
+            pt: "Um número, com ponto ou vírgula nos decimais",
+            fr: "Un nombre, avec un point ou une virgule pour les décimales",
+        }),
+    },
+    {
+        label: t({ en: "Type", de: "Typ", es: "Tipo", pt: "Tipo", fr: "Type" }),
+        text: t({
+            en: "Expense or Income",
+            de: "Expense für eine Ausgabe, Income für eine Einnahme",
+            es: "Expense para un gasto, Income para un ingreso",
+            pt: "Expense para uma despesa, Income para uma receita",
+            fr: "Expense pour une dépense, Income pour un revenu",
+        }),
+    },
+    {
+        label: t({ en: "Import", de: "Import", es: "Importa", pt: "Importação", fr: "Import" }),
+        text: t({
+            en: "In Settings, under Import data, as a CSV file. From the workbook, save the Transactions sheet as CSV first",
+            de: "In den Einstellungen unter Daten importieren, als CSV-Datei. Speichere aus der Arbeitsmappe zuerst das Blatt Buchungen als CSV",
+            es: "En Configuración, en Importar datos, como archivo CSV. Desde el libro, guardá antes la hoja Movimientos como CSV",
+            pt: "Em Ajustes, em Importar dados, como arquivo CSV. Na planilha de Excel, salve antes a aba Lançamentos como CSV",
+            fr: "Dans Réglages, sous Importer des données, en fichier CSV. Depuis le classeur, enregistrez d'abord la feuille Opérations en CSV",
+        }),
+    },
+    {
+        label: t({ en: "Plans", de: "Pläne", es: "Planes", pt: "Planos", fr: "Formules" }),
+        text: t({
+            en: "Rows whose category matches one of yours by name import on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file, and creates a category for any still unmatched",
+            de: "Zeilen, deren Kategorie namentlich einer deiner Kategorien entspricht, werden in jedem Plan importiert. Outlayr Pro ordnet den Rest mit KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei, und legt für jede weiterhin nicht zugeordnete eine Kategorie an",
+            es: "Las filas cuya categoría coincide por nombre con una de las tuyas se importan en cualquier plan. Outlayr Pro asigna el resto con IA, hasta 5,000 filas y 2 MB por archivo, y crea una categoría para cualquiera que siga sin coincidir",
+            pt: "As linhas cuja categoria tem o mesmo nome de uma das suas entram em qualquer plano. O Outlayr Pro associa o resto com IA, até 5.000 linhas e 2 MB por arquivo, e cria uma categoria para as que continuarem sem correspondência",
+            fr: "Les lignes dont la catégorie porte le même nom qu'une des vôtres s'importent avec toutes les formules. Outlayr Pro associe le reste avec l'IA, jusqu'à 5 000 lignes et 2 Mo par fichier, et crée une catégorie pour celles qui restent sans correspondance",
+        }),
+    },
+];
+
+const TEMPLATE_FAQ = [
+    {
+        answer: t({
+            en: "Yes, the Excel workbook and the CSV. Use them in any spreadsheet app for as long as you like. Importing into Outlayr is free too for every row whose category matches one of yours by name; the English file uses the categories a new Outlayr ledger starts with. Outlayr Pro matches other category names to yours with AI and creates a category for any still unmatched.",
+            de: "Ja, die Excel-Arbeitsmappe und die CSV-Datei. Nutze sie in jeder Tabellen-App, so lange du willst. Auch der Import in Outlayr ist kostenlos, für jede Zeile, deren Kategorie namentlich einer deiner Kategorien entspricht. Outlayr Pro ordnet andere Kategorienamen mit KI deinen zu und legt für jeden weiterhin nicht zugeordneten eine Kategorie an.",
+            es: "Sí, tanto el libro de Excel como el CSV. Usalos en cualquier hoja de cálculo el tiempo que quieras. Importarlos a Outlayr también es gratis para cada fila cuya categoría coincide por nombre con una de las tuyas.",
+            pt: "Sim, tanto a planilha de Excel quanto o CSV. Use os dois em qualquer app de planilhas pelo tempo que quiser. Importar para o Outlayr também é grátis para cada linha cuja categoria tem o mesmo nome de uma das suas. O Outlayr Pro associa os outros nomes de categoria aos seus com IA e cria uma categoria para os que continuarem sem correspondência.",
+            fr: "Oui, le classeur Excel comme le CSV. Utilisez-les dans n'importe quel tableur, aussi longtemps que vous voulez. L'import dans Outlayr est gratuit lui aussi pour chaque ligne dont la catégorie porte le même nom qu'une des vôtres. Outlayr Pro associe les autres noms de catégorie aux vôtres avec l'IA et crée une catégorie pour ceux qui restent sans correspondance.",
+        }),
+        question: t({
+            en: "Is the template free?",
+            de: "Ist die Vorlage kostenlos?",
+            es: "¿La planilla de gastos es gratis?",
+            pt: "A planilha é grátis?",
+            fr: "Le modèle est-il gratuit ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "Yes, and with Numbers. Outlayr reads a CSV with commas between columns. Some spreadsheet apps save CSV files with semicolons where decimals are written with a comma. If yours does, download the CSV from Google Sheets, which uses commas.",
+            de: "Ja, und auch mit Numbers. Outlayr liest eine CSV-Datei mit Kommas zwischen den Spalten. Manche Tabellen-Apps speichern CSV-Dateien mit Semikolons, wo Dezimalstellen mit Komma geschrieben werden, wie in Deutschland. Wenn deine das tut, lade die CSV-Datei aus Google Sheets herunter, das Kommas verwendet.",
+            es: "Sí, y también con Numbers. Outlayr lee un CSV con comas entre columnas. Si tu hoja de cálculo guarda con punto y coma, como pasa donde los decimales llevan coma, descargá el CSV desde Google Sheets, que usa comas.",
+            pt: "Sim, e também com o Numbers. O Outlayr lê um CSV com vírgulas entre as colunas. Alguns apps de planilha salvam o CSV com ponto e vírgula nos países onde os decimais levam vírgula, como o Brasil. Se o seu fizer isso, baixe o CSV pelo Planilhas Google, que usa vírgulas.",
+            fr: "Oui, et avec Numbers. Outlayr lit un CSV avec des virgules entre les colonnes. Certains tableurs enregistrent les CSV avec des points-virgules dans les pays où les décimales s'écrivent avec une virgule, comme la France. Si c'est le cas du vôtre, téléchargez le CSV depuis Google Sheets, qui utilise des virgules.",
+        }),
+        question: t({
+            en: "Does it work with Excel and Google Sheets?",
+            de: "Funktioniert sie mit Excel und Google Sheets?",
+            es: "¿Funciona con Excel y Google Sheets?",
+            pt: "Funciona com Excel e Planilhas Google?",
+            fr: "Fonctionne-t-il avec Excel et Google Sheets ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "No. Outlayr imports CSV files only. Open the Transactions sheet and save it as CSV UTF-8, which Excel writes for that sheet alone, then import that file.",
+            de: "Nein. Outlayr importiert nur CSV-Dateien. Öffne das Blatt Buchungen und speichere es als CSV UTF-8, was Excel nur für dieses eine Blatt schreibt, und importiere dann diese Datei.",
+            es: "No. Outlayr solo importa archivos CSV. Abrí la hoja Movimientos, guardala como CSV UTF-8, que Excel escribe solo para esa hoja, y después importá ese archivo.",
+            pt: "Não. O Outlayr só importa arquivos CSV. Abra a aba Lançamentos e salve como CSV UTF-8, que o Excel grava só para essa aba, e depois importe esse arquivo.",
+            fr: "Non. Outlayr n'importe que des fichiers CSV. Ouvrez la feuille Opérations et enregistrez-la en CSV UTF-8, qu'Excel écrit pour cette seule feuille, puis importez ce fichier.",
+        }),
+        question: t({
+            en: "Can I import the Excel file directly?",
+            de: "Kann ich die Excel-Datei direkt importieren?",
+            es: "¿Puedo importar el archivo de Excel directamente?",
+            pt: "Posso importar o arquivo do Excel direto?",
+            fr: "Puis-je importer directement le fichier Excel ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "No. Only the rows on Transactions come in. Set your budgets again in Outlayr in Balances, under Categories, where it also shows where your pace ends.",
+            de: "Nein. Nur die Zeilen auf Buchungen kommen herein. Lege deine Budgets in Outlayr neu an, unter Kontostände, bei Kategorien, wo die App auch zeigt, wo dein Tempo endet.",
+            es: "No. Solo entran las filas de Movimientos. Volvé a poner tus presupuestos en Outlayr, en Saldos, en Categorías, donde además te muestra a dónde te lleva tu ritmo.",
+            pt: "Não. Só entram as linhas de Lançamentos. Defina seus orçamentos de novo no Outlayr, em Saldos, em Categorias, onde ele também mostra aonde seu ritmo leva.",
+            fr: "Non. Seules les lignes d'Opérations sont importées. Recréez vos budgets dans Outlayr, dans Solde, sous Catégories, où l'app montre aussi où mène votre rythme.",
+        }),
+        question: t({
+            en: "Do my budgets import too?",
+            de: "Werden meine Budgets auch importiert?",
+            es: "¿Mis presupuestos también se importan?",
+            pt: "Meus orçamentos também são importados?",
+            fr: "Mes budgets sont-ils importés aussi ?",
+        }),
+    },
+    {
+        answer: t({
+            en: "It is listed as skipped before anything is saved, with the reason: an unreadable date or amount, or no matching category. With Pro, a category Outlayr does not have yet is created instead. Rows that look already imported are flagged too, so you can leave them out.",
+            de: "Sie wird vor dem Speichern als übersprungen aufgeführt, mit dem Grund: ein nicht lesbares Datum oder ein nicht lesbarer Betrag oder keine passende Kategorie. Mit Pro wird stattdessen eine Kategorie angelegt, die Outlayr noch nicht hat. Zeilen, die schon importiert aussehen, werden ebenfalls markiert, damit du sie weglassen kannst.",
+            es: "Aparece como omitida antes de guardar, con el motivo: una fecha o un monto ilegible, o sin categoría coincidente. Con Pro, una categoría que Outlayr aún no tiene se crea en su lugar. Las filas que parecen ya importadas también se marcan.",
+            pt: "Ela aparece como ignorada antes de qualquer coisa ser salva, com o motivo: uma data ou um valor ilegível, ou nenhuma categoria correspondente. Com o Pro, uma categoria que o Outlayr ainda não tem é criada no lugar. Linhas que parecem já importadas também são marcadas, para você deixá-las de fora.",
+            fr: "Elle apparaît comme ignorée avant tout enregistrement, avec la raison : une date ou un montant illisible, ou aucune catégorie correspondante. Avec Pro, une catégorie qu'Outlayr n'a pas encore est créée à la place. Les lignes qui semblent déjà importées sont signalées aussi, pour que vous puissiez les écarter.",
+        }),
+        question: t({
+            en: "What if a row cannot be read?",
+            de: "Was, wenn eine Zeile nicht lesbar ist?",
+            es: "¿Y si una fila no se puede leer?",
+            pt: "E se uma linha não puder ser lida?",
+            fr: "Et si une ligne est illisible ?",
+        }),
+    },
+];
+
+const TEMPLATE_RELATED = [
+    "/guides/mint-alternative",
+    "/guides/how-to-track-expenses",
+    "/guides/best-expense-tracker-apps-brazil",
+] satisfies PageRef[];
+
+const TEMPLATE_TAKEAWAYS = [
+    t({
+        en: "An expense tracker template is a spreadsheet where you log each expense and it adds them up for you.",
+        de: "Eine Ausgaben-Vorlage ist eine Tabelle, in die du jede Ausgabe einträgst und die sie für dich zusammenrechnet.",
+        es: "Una planilla de gastos es una hoja de cálculo donde anotás cada gasto y ella hace las sumas por vos. Plantilla y planilla son lo mismo.",
+        pt: "Um modelo de controle de gastos é uma planilha em que você anota cada gasto e ela faz as contas por você.",
+        fr: "Un modèle de suivi des dépenses est un tableur où vous notez chaque dépense et qui fait les totaux pour vous.",
+    }),
+    t({
+        en: "This one is a free Excel workbook with 3 sheets, Transactions, Summary, and How to import, that opens in Excel, Numbers, and Google Sheets.",
+        de: "Diese hier ist eine kostenlose Excel-Arbeitsmappe mit 3 Blättern, Transactions, Summary und How to import, die sich in Excel, Numbers und Google Sheets öffnen lässt.",
+        es: "Es un libro de Excel gratis con 3 hojas, Movimientos, Resumen y Cómo importar, que abre en Excel, Numbers y Google Sheets.",
+        pt: "Este é uma pasta de trabalho do Excel grátis com 3 abas, Transactions, Summary e How to import, que abre no Excel, no Numbers e no Google Sheets.",
+        fr: "Celui-ci est un classeur Excel gratuit de 3 feuilles, Transactions, Summary et How to import, qui s'ouvre dans Excel, Numbers et Google Sheets.",
+    }),
+    t({
+        en: "Rows whose category matches one of yours import into Outlayr on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file.",
+        de: "Zeilen, deren Kategorie einer deiner Kategorien entspricht, kommen in jedem Plan in Outlayr an. Outlayr Pro ordnet den Rest per KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei.",
+        es: "Las filas cuya categoría coincide con una de las tuyas se importan a Outlayr en cualquier plan. Outlayr Pro empareja el resto con IA, hasta 5,000 filas y 2 MB por archivo.",
+        pt: "As linhas cuja categoria bate com uma das suas entram no Outlayr em qualquer plano. O Outlayr Pro combina o resto com IA, até 5.000 linhas e 2 MB por arquivo.",
+        fr: "Les lignes dont la catégorie correspond à l'une des vôtres s'importent dans Outlayr avec toutes les offres. Outlayr Pro associe le reste par IA, jusqu'à 5 000 lignes et 2 Mo par fichier.",
+    }),
+];
+
 const answers = {
     content: {
         compare: {
@@ -1325,95 +1706,70 @@ const answers = {
                     outlayr: t({
                         en: "Living outside Spain, or paying in cash as well as by card",
                         de: "Ein Leben außerhalb Spaniens oder Zahlungen in bar wie mit Karte",
-                        es: "Vivir fuera de España o pagar en efectivo además de con tarjeta",
+                        es: "Apuntar tú los gastos sin conectar el banco: efectivo, Bizum y tarjeta",
                         pt: "Morar fora da Espanha ou pagar em dinheiro além do cartão",
                         fr: "Vivre hors d'Espagne ou payer en espèces autant que par carte",
                     }),
                     rival: t({
                         en: "Spanish bank accounts, a FinScore, and loan offers",
                         de: "Spanische Bankkonten, ein FinScore und Kreditangebote",
-                        es: "Bancos de España, el FinScore y ofertas de préstamos",
+                        es: "Que tus bancos españoles se sincronicen solos, el FinScore y ofertas de préstamos",
                         pt: "Contas bancárias espanholas, um FinScore e ofertas de empréstimo",
                         fr: "Des comptes bancaires espagnols, un FinScore et des offres de prêt",
                     }),
                 },
-                faq: [
-                    {
-                        answer: t({
-                            en: "It is if you live outside Spain, pay in cash as well as by card, or want to log a purchase by saying it or scanning the receipt. Fintonic fits better if you bank in Spain and want your accounts to sync on their own, a financial score, or help getting a loan.",
-                            de: "Ja, wenn du außerhalb von Spanien lebst, bar und mit Karte zahlst oder einen Einkauf per Sprache oder Belegscan erfassen willst. Fintonic passt besser, wenn du bei einer spanischen Bank bist und willst, dass deine Konten sich von selbst synchronisieren, oder einen Finanz-Score oder Hilfe bei einem Kredit suchst.",
-                            es: "Sí, si vives fuera de España, también pagas en efectivo o prefieres registrar tus gastos sin conectar tu banco, con una frase, tu voz o un recibo. Fintonic te conviene más si tu banco está en su lista y quieres que los movimientos lleguen solos, o si buscas una nota financiera y ayuda para conseguir un préstamo. Outlayr no se conecta a tu banco, no calcula una nota financiera ni ofrece préstamos. Lo más cercano es registrar compras desde Apple Pay en iPhone o desde las notificaciones de tus apps en Android.",
-                            pt: "Sim, se você mora fora da Espanha, paga em dinheiro além do cartão ou quer registrar uma compra falando ou escaneando o recibo. O Fintonic combina mais se você tem banco na Espanha e quer contas sincronizando sozinhas, uma pontuação financeira ou ajuda para conseguir um empréstimo.",
-                            fr: "Oui, si vous vivez hors d'Espagne, si vous payez en espèces autant que par carte ou si vous voulez enregistrer un achat en le dictant ou en scannant le reçu. Fintonic convient mieux si vous avez votre banque en Espagne et voulez que vos comptes se synchronisent tout seuls, un score financier ou de l'aide pour obtenir un prêt.",
-                        }),
-                        question: t({
-                            en: "Is Outlayr a good Fintonic alternative?",
-                            de: "Ist Outlayr eine gute Alternative zu Fintonic?",
-                            es: "¿Outlayr es una buena alternativa a Fintonic?",
-                            pt: "O Outlayr é uma boa alternativa ao Fintonic?",
-                            fr: "Outlayr est-il une bonne alternative à Fintonic ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "Yes. Outlayr is offered in 175 countries and regions, Chile and Mexico included, with 165 currencies, in English, Spanish, Portuguese, French, and German. Fintonic's App Store listing is only in Spain, and the banks it lists operate there.",
-                            de: "Ja. Outlayr gibt es in 175 Ländern und Regionen, auch in Chile und Mexiko, mit 165 Währungen, auf Englisch, Spanisch, Portugiesisch, Französisch und Deutsch. Der App-Store-Eintrag von Fintonic gilt nur für Spanien, und die aufgelisteten Banken sind dort tätig.",
-                            es: "Sí. Outlayr se ofrece en 175 países y regiones, entre ellos España, Chile y México, con 165 monedas, en inglés, alemán, francés, portugués y español de España y de Latinoamérica. Fintonic solo aparece en la App Store de España y los bancos de su lista operan allí. Su web todavía muestra México y Chile en el selector de país, pero al elegirlos sigues en la web de España.",
-                            pt: "Sim. O Outlayr está disponível em 175 países e regiões, inclusive Chile e México, com 165 moedas, em inglês, espanhol, português, francês e alemão. A página do Fintonic na App Store existe só na Espanha, e os bancos que ele lista operam lá.",
-                            fr: "Oui. Outlayr est proposé dans 175 pays et régions, Chili et Mexique compris, avec 165 devises, en anglais, espagnol, portugais, français et allemand. La fiche App Store de Fintonic n'existe qu'en Espagne, et les banques qu'elle liste y exercent.",
-                        }),
-                        question: t({
-                            en: "Does Outlayr work in Chile and Mexico?",
-                            de: "Funktioniert Outlayr in Chile und Mexiko?",
-                            es: "¿Outlayr funciona en España, Chile y México?",
-                            pt: "O Outlayr funciona no Chile e no México?",
-                            fr: "Outlayr fonctionne-t-il au Chili et au Mexique ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "Yes. Type one sentence, say it, or scan the receipt, and file it under a cash account. Fintonic's help center says it shows only movements that went through a bank account.",
-                            de: "Ja. Tippe einen Satz, sag ihn oder scanne den Beleg und ordne ihn einem Bargeldkonto zu. Laut Hilfecenter von Fintonic zeigt die App nur Bewegungen, die über ein Bankkonto liefen.",
-                            es: "Sí. Escribe una frase, díctala o escanea el recibo, y regístrala en una cuenta de efectivo. El centro de ayuda de Fintonic dice que no puedes añadir gastos en efectivo que no pasaron por el banco.",
-                            pt: "Sim. Digite uma frase, fale ou escaneie o recibo e registre em uma conta de dinheiro. A central de ajuda do Fintonic diz que ele mostra só movimentações que passaram por uma conta bancária.",
-                            fr: "Oui. Tapez une phrase, dictez-la ou scannez le reçu, et classez-la dans un compte espèces. Le centre d'aide de Fintonic indique qu'il n'affiche que les mouvements passés par un compte bancaire.",
-                        }),
-                        question: t({
-                            en: "Can I log cash expenses in Outlayr?",
-                            de: "Kann ich in Outlayr Bargeldausgaben erfassen?",
-                            es: "¿Puedo registrar gastos en efectivo en Outlayr?",
-                            pt: "Posso registrar gastos em dinheiro no Outlayr?",
-                            fr: "Puis-je enregistrer des dépenses en espèces dans Outlayr ?",
-                        }),
-                    },
-                    COST_FAQ,
-                ],
+                faq: t({
+                    en: FINTONIC_FAQ,
+                    de: FINTONIC_FAQ,
+                    es: [
+                        FINTONIC_FAQ[0],
+                        {
+                            answer: "No. Vincular el banco solo existe en EE. UU. y Canadá, con Pro + Banking. En España registras tú cada movimiento con una frase, un ticket o, en Android, una notificación si la activas. Outlayr no envía Bizums ni mueve dinero.",
+                            question: "¿Outlayr se conecta a Santander, BBVA, CaixaBank, ING o Bizum?",
+                        },
+                        FINTONIC_FAQ[2],
+                        FINTONIC_FAQ[1],
+                        {
+                            answer: "Es gratis para empezar, sin anuncios. Pro cuesta US$4,99 al mes o US$29,99 al año en EE. UU.; tu tienda de apps muestra el precio de España. El plan gratis incluye 4 cuentas, 2 presupuestos por categoría y 30 usos de voz, tickets y notificaciones al mes.",
+                            question: "¿Cuánto cuesta Outlayr?",
+                        },
+                    ],
+                    pt: FINTONIC_FAQ,
+                    fr: FINTONIC_FAQ,
+                    it: FINTONIC_FAQ,
+                    nl: FINTONIC_FAQ,
+                    ja: FINTONIC_FAQ,
+                    ko: FINTONIC_FAQ,
+                }),
                 fit: {
                     outlayr: [
                         t({
                             en: "Live outside Spain",
                             de: "außerhalb von Spanien lebst",
-                            es: "Vives fuera de España",
+                            es: "Vives en España y pagas con Bizum, efectivo y tarjeta",
                             pt: "Mora fora da Espanha",
                             fr: "vivez hors d'Espagne",
                         }),
                         t({
                             en: "Pay in cash as well as by card",
                             de: "bar und mit Karte zahlst",
-                            es: "También pagas en efectivo",
+                            es: "No quieres conectar Santander, BBVA, CaixaBank, ING ni otro banco",
                             pt: "Paga em dinheiro além do cartão",
                             fr: "payez en espèces autant que par carte",
                         }),
                         t({
                             en: "Want to log a purchase by saying it or scanning the receipt",
                             de: "einen Einkauf per Sprache oder Belegscan erfassen willst",
-                            es: "Quieres registrar tus gastos sin conectar tu banco",
+                            es: "Quieres apuntar con una frase, con tu voz o con un ticket",
                             pt: "Quer registrar uma compra falando ou escaneando o recibo",
                             fr: "voulez enregistrer un achat en le dictant ou en scannant le reçu",
                         }),
                     ],
                     rival: [
-                        SYNC_ACCOUNTS,
+                        t({
+                            ...SYNC_ACCOUNTS.translation,
+                            es: "Quieres que las cuentas de tus bancos españoles se sincronicen solas",
+                        }),
                         t({
                             en: "Want a financial score and help getting a loan",
                             de: "einen Finanz-Score und Hilfe bei einem Kredit willst",
@@ -1424,7 +1780,7 @@ const answers = {
                         t({
                             en: "Bank in Spain",
                             de: "bei einer Bank in Spanien bist",
-                            es: "Tienes tus cuentas en un banco de su lista, en España",
+                            es: "Tu banco está en su lista",
                             pt: "Tem banco na Espanha",
                             fr: "avez votre banque en Espagne",
                         }),
@@ -1433,7 +1789,7 @@ const answers = {
                 lead: t({
                     en: `${OUTLAYR_LEAD.en} ${RIVALS.fintonic.en}`,
                     de: `${OUTLAYR_LEAD.de} ${RIVALS.fintonic.de}`,
-                    es: `¿Buscas una alternativa a Fintonic? Outlayr es una app de código abierto para controlar tus gastos sin conectar tu banco: los registras con una frase, con tu voz o con un recibo, también en efectivo y fuera de España, gratis para empezar. ${RIVALS.fintonic.es} Si quieres que tus movimientos lleguen solos, te conviene más Fintonic.`,
+                    es: "¿Buscas una alternativa a Fintonic que no te pida conectar tu banco? Outlayr es una app de código abierto para controlar tus gastos en España: apuntas cada compra, un Bizum o un pago en efectivo con una frase, con tu voz o con un ticket, y es gratis para empezar. Fintonic es una app gratuita que lee las cuentas de tus bancos españoles, te da un FinScore y te busca préstamos entre más de 40 entidades. Si quieres que tus movimientos lleguen solos, te conviene más Fintonic.",
                     pt: `${OUTLAYR_LEAD.pt} ${RIVALS.fintonic.pt}`,
                     fr: `${OUTLAYR_LEAD.fr} ${RIVALS.fintonic.fr}`,
                 }),
@@ -1441,7 +1797,7 @@ const answers = {
                     description: t({
                         en: "Fintonic is a free Spanish app that reads bank accounts and arranges loans. Outlayr is an open source alternative in 165 currencies.",
                         de: "Fintonic ist eine kostenlose App in Spanien, die Bankkonten liest und Kredite vermittelt. Outlayr ist eine Open-Source-App.",
-                        es: "¿Buscas una alternativa a Fintonic sin conectar tu banco? Outlayr registra gastos y efectivo con tu voz o un recibo.",
+                        es: "¿Buscas una alternativa a Fintonic en España sin conectar tu banco? Outlayr registra gastos, Bizum y efectivo con una frase. Revisado el 3 dic 2026.",
                         pt: "O Fintonic é um app grátis na Espanha que lê contas bancárias e arranja empréstimos. O Outlayr é uma alternativa de código aberto.",
                         fr: "Fintonic est une app gratuite en Espagne qui lit vos comptes et propose des prêts. Outlayr est une alternative open source.",
                     }),
@@ -1453,134 +1809,92 @@ const answers = {
                         fr: "Alternative à Fintonic : Outlayr vs Fintonic",
                     }),
                 },
-                moving: [
-                    {
-                        label: MOVING.export,
-                        source: "https://www.fintonic.com/blog/descubre-el-nuevo-fintonic/",
-                        text: t({
-                            en: "Fintonic's site doesn't describe an export today. Its blog said in 2018 that you could download your movements as an Excel file, but not where to find it.",
-                            de: "Auf der Website von Fintonic steht heute nichts zu einem Export. Im Blog hieß es 2018, du könntest deine Bewegungen als Excel-Datei herunterladen, aber nicht, wo du sie findest.",
-                            es: "Ni la web ni el centro de ayuda de Fintonic explican hoy cómo exportar. Su blog decía en 2018 que podías descargar todo tu histórico de movimientos en un Excel, pero no dónde encontrarlo.",
-                            pt: "O site do Fintonic não descreve uma exportação hoje. O blog dele disse em 2018 que você podia baixar suas movimentações em um arquivo do Excel, mas não onde encontrar essa opção.",
-                            fr: "Le site de Fintonic ne décrit aucun export aujourd'hui. Son blog indiquait en 2018 que vous pouviez télécharger vos mouvements en fichier Excel, mais sans dire où le trouver.",
-                        }),
-                    },
-                    {
-                        label: MOVING.file,
-                        text: t({
-                            en: "If you get an Excel file, save it as a comma-separated CSV first, since Outlayr can't open Excel files. Fintonic doesn't publish that file's columns. With Pro, Outlayr can also read a bank statement PDF with AI, if you allow it.",
-                            de: "Wenn du eine Excel-Datei bekommst, speichere sie zuerst als kommagetrennte CSV-Datei, denn Outlayr kann keine Excel-Dateien öffnen. Fintonic veröffentlicht die Spalten dieser Datei nicht. Mit Pro kann Outlayr auch einen Kontoauszug als PDF mit KI lesen, wenn du es erlaubst.",
-                            es: "Si consigues un Excel, guárdalo primero como CSV separado por comas, porque Outlayr no abre archivos de Excel. Fintonic no publica qué columnas trae. Si no lo encuentras, descarga los movimientos en CSV desde tu banco, si te lo permite. Con Pro, Outlayr también lee con IA un extracto o estado de cuenta en PDF, si lo autorizas.",
-                            pt: "Se você receber um arquivo do Excel, salve-o antes como CSV separado por vírgulas, pois o Outlayr não abre arquivos do Excel. O Fintonic não publica as colunas desse arquivo. Com o Pro, o Outlayr também pode ler com IA o PDF de um extrato bancário, se você permitir.",
-                            fr: "Si vous obtenez un fichier Excel, enregistrez-le d'abord en CSV séparé par des virgules, car Outlayr ne peut pas ouvrir les fichiers Excel. Fintonic ne publie pas les colonnes de ce fichier. Avec Pro, Outlayr peut aussi lire un relevé bancaire en PDF avec l'IA, si vous l'autorisez.",
-                        }),
-                    },
-                    {
-                        label: MOVING.into,
-                        text: t({
-                            en: "Import it in Settings, under Import data, as a CSV file, and check the columns Outlayr picked before you import. Or start fresh: type a purchase as one sentence, say it, or scan the receipt.",
-                            de: "Importiere sie in den Einstellungen unter „Daten importieren“ als CSV-Datei und prüfe vor dem Import die Spalten, die Outlayr zugeordnet hat. Oder fang neu an: Tippe einen Einkauf als einen Satz, sag ihn oder scanne den Beleg.",
-                            es: "En la sección Datos de la configuración de Outlayr, toca Importar y elige el CSV. Revisa las columnas que eligió Outlayr: necesita la fecha, el monto y una categoría o descripción. Pasan tus movimientos pasados, no la conexión con el banco. O empieza de cero: escribe una compra en una frase, díctala o escanea el recibo.",
-                            pt: "Importe em Ajustes, em Importar dados, como arquivo CSV, e confira as colunas que o Outlayr escolheu antes de importar. Ou comece do zero: digite uma compra em uma frase, fale ou escaneie o recibo.",
-                            fr: "Importez-le dans Réglages, sous Importer des données, en fichier CSV, et vérifiez les colonnes choisies par Outlayr avant d'importer. Ou repartez de zéro : tapez un achat en une phrase, dictez-le ou scannez le reçu.",
-                        }),
-                    },
-                    {
-                        label: MOVING.lost,
-                        source: "https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic",
-                        text: t({
-                            en: "Your FinScore, alerts, and loan offers stay in Fintonic.",
-                            de: "Dein FinScore, Hinweise und Kreditangebote bleiben bei Fintonic.",
-                            es: "Tu FinScore, las alertas y las ofertas de préstamos se quedan en Fintonic. Guarda lo que quieras conservar antes de darte de baja: Fintonic avisa que pierdes el histórico de movimientos, las categorizaciones y las notas.",
-                            pt: "Seu FinScore, alertas e ofertas de empréstimo ficam no Fintonic.",
-                            fr: "Votre FinScore, vos alertes et vos offres de prêt restent dans Fintonic.",
-                        }),
-                    },
-                ],
-                related: [
-                    "/guides/best-expense-tracker-apps",
-                    "/guides/budget-app-without-bank-account",
-                    "/compare/wallet",
-                ] satisfies PageRef[],
+                moving: t({
+                    en: FINTONIC_MOVING,
+                    de: FINTONIC_MOVING,
+                    es: [
+                        FINTONIC_MOVING[0],
+                        {
+                            label: "Antes de borrar nada",
+                            source: "https://fintonic.ladesk.com/992441-C%C3%B3mo-puedo-darme-de-baja-en-Fintonic",
+                            text: "Si eliminas una entidad, su ayuda dice que pierdes todo su historial; ocúltala en vez de eliminarla si quieres conservarlo. Si te das de baja (en la app: Ajustes, Perfil, Eliminar mi cuenta), pierdes el histórico, las categorizaciones y las notas. Guarda lo que quieras conservar antes.",
+                        },
+                        FINTONIC_MOVING[1],
+                        FINTONIC_MOVING[2],
+                        {
+                            label: "Un Bizum o un pago en efectivo",
+                            text: "Escribe una frase como «cena con Marta 15» y elige la cuenta de tu banco, o crea una cuenta de efectivo. Outlayr no se conecta a Bizum ni lo envía: solo guarda el registro.",
+                        },
+                        FINTONIC_LOST,
+                    ],
+                    pt: FINTONIC_MOVING,
+                    fr: FINTONIC_MOVING,
+                    it: FINTONIC_MOVING,
+                    nl: FINTONIC_MOVING,
+                    ja: FINTONIC_MOVING,
+                    ko: FINTONIC_MOVING,
+                }),
+                related: t({
+                    en: FINTONIC_RELATED,
+                    de: FINTONIC_RELATED,
+                    es: [
+                        "/guides/budget-app-without-bank-account",
+                        "/guides/best-expense-tracker-apps",
+                        "/guides/fintonic-alternatives",
+                    ] satisfies PageRef[],
+                    pt: FINTONIC_RELATED,
+                    fr: FINTONIC_RELATED,
+                    it: FINTONIC_RELATED,
+                    nl: FINTONIC_RELATED,
+                    ja: FINTONIC_RELATED,
+                    ko: FINTONIC_RELATED,
+                }),
                 rival: "Fintonic",
-                rows: [
-                    {
-                        label: LABELS.price,
-                        outlayr: OUTLAYR.price,
-                        rival: t({
-                            en: "Free. Lenders pay it when you take a loan through it",
-                            de: "Gratis. Kreditgeber zahlen, wenn du darüber einen Kredit aufnimmst",
-                            es: "Gratis. Le pagan las entidades cuando contratas un préstamo con ella",
-                            pt: "Grátis. As instituições de crédito pagam quando você contrata um empréstimo por ele",
-                            fr: "Gratuit. Ce sont les prêteurs qui le paient quand vous prenez un prêt par son intermédiaire",
-                        }),
-                    },
-                    {
-                        label: LABELS.entries,
-                        outlayr: OUTLAYR.entries,
-                        rival: t({
-                            en: "Movements from connected Spanish bank accounts only",
-                            de: "Nur Bewegungen von verbundenen spanischen Bankkonten",
-                            es: "Solo movimientos de los bancos que conectas, sin efectivo",
-                            pt: "Só movimentações de contas bancárias espanholas conectadas",
-                            fr: "Mouvements des comptes bancaires espagnols connectés uniquement",
-                        }),
-                    },
-                    {
-                        label: LABELS.focus,
-                        outlayr: OUTLAYR.focus,
-                        rival: t({
-                            en: "Spending by category, its FinScore, and loans from over 40 lenders",
-                            de: "Ausgaben nach Kategorie, der FinScore und Kredite von über 40 Kreditgebern",
-                            es: "Gastos por categoría, su FinScore y préstamos de más de 40 entidades",
-                            pt: "Gastos por categoria, o FinScore e empréstimos de mais de 40 instituições",
-                            fr: "Dépenses par catégorie, son FinScore et des prêts de plus de 40 prêteurs",
-                        }),
-                    },
-                    {
-                        label: LABELS.availability,
-                        outlayr: t({
-                            en: "175 countries and regions",
-                            de: "175 Länder und Regionen",
-                            es: "175 países y regiones",
-                            pt: "175 países e regiões",
-                            fr: "175 pays et régions",
-                        }),
-                        rival: t({
-                            en: "Spain, with banks that operate there",
-                            de: "Spanien, mit Banken, die dort tätig sind",
-                            es: "España, con bancos que operan allí",
-                            pt: "Espanha, com bancos que operam lá",
-                            fr: "Espagne, avec les banques qui y exercent",
-                        }),
-                    },
-                    {
-                        label: LABELS.platforms,
-                        outlayr: OUTLAYR.platforms,
-                        rival: t({
-                            en: "iPhone, Android, web",
-                            de: "iPhone, Android, Web",
-                            es: "iPhone, Android, web",
-                            pt: "iPhone, Android, web",
-                            fr: "iPhone, Android, Web",
-                        }),
-                    },
-                    LICENSE_ROW,
-                ],
+                rows: t({
+                    en: FINTONIC_ROWS,
+                    de: FINTONIC_ROWS,
+                    es: [
+                        {
+                            ...FINTONIC_ROWS[0],
+                            outlayr:
+                                "Gratis. Pro cuesta US$4,99 al mes o US$29,99 al año en EE. UU. (precios de EE. UU.; tu tienda de apps muestra el de tu país). Pro + Banking, US$9,99 al mes o US$59,99 al año en EE. UU., solo para bancos de EE. UU. y Canadá",
+                        },
+                        { ...FINTONIC_ROWS[1], outlayr: "Una frase, voz, escaneo de tickets, importación de CSV" },
+                        {
+                            label: "Bancos en España",
+                            outlayr:
+                                "No se conecta a ningún banco español ni a Bizum. El vínculo bancario solo existe en EE. UU. y Canadá",
+                            rival: "Una lista de 23 entidades, entre ellas Santander, BBVA, CaixaBank, ING y Sabadell. Si tu banco no sale, no puedes vincularlo",
+                        },
+                        {
+                            label: "Cómo se conecta",
+                            outlayr:
+                                "No se conecta. Tu registro está en tu móvil; con Pro puedes sincronizarlo entre dispositivos",
+                            rival: "Su ayuda dice que las claves que pide son las mismas que usas en la web de tu banco (artículo de 2023). Su ficha habla de open banking y del registro 6935 en el Banco de España",
+                        },
+                        ...FINTONIC_ROWS.slice(2),
+                    ],
+                    pt: FINTONIC_ROWS,
+                    fr: FINTONIC_ROWS,
+                    it: FINTONIC_ROWS,
+                    nl: FINTONIC_ROWS,
+                    ja: FINTONIC_ROWS,
+                    ko: FINTONIC_ROWS,
+                }),
                 site: "fintonic.com",
                 source: "https://www.fintonic.com/es-ES/inicio/",
                 summary: t(RIVALS.fintonic),
                 title: t({
                     en: "Outlayr as a Fintonic alternative",
                     de: "Outlayr als Alternative zu Fintonic",
-                    es: "Outlayr, una alternativa a Fintonic sin conectar tu banco",
+                    es: "Outlayr frente a Fintonic: controlar gastos sin conectar tu banco",
                     pt: "O Outlayr como alternativa ao Fintonic",
                     fr: "Outlayr comme alternative à Fintonic",
                 }),
                 verdict: t({
                     en: "Fintonic if you bank in Spain and want your accounts read for you, a FinScore, and help getting a loan; Outlayr if you live outside Spain, pay in cash as well as by card, or want to log by voice or receipt.",
                     de: "Fintonic, wenn du in Spanien Bankkunde bist und deine Konten auslesen lassen, einen FinScore und Hilfe bei einem Kredit willst; Outlayr, wenn du außerhalb Spaniens lebst, bar wie mit Karte zahlst oder per Sprache oder Beleg erfassen willst.",
-                    es: "Fintonic si tu banco está en España y quieres que lea tus cuentas, te dé un FinScore y te ayude a conseguir un préstamo; Outlayr si vives fuera de España, pagas en efectivo además de con tarjeta o quieres registrar con tu voz o un recibo.",
+                    es: "Fintonic si quieres que las cuentas de tus bancos españoles se sincronicen solas, un FinScore y ayuda para conseguir un préstamo; Outlayr si prefieres apuntar tú, también el efectivo y los Bizum, sin conectar tu banco.",
                     pt: "Fintonic se seu banco é na Espanha e você quer suas contas lidas, um FinScore e ajuda para conseguir um empréstimo; Outlayr se mora fora da Espanha, paga em dinheiro além do cartão ou quer registrar por voz ou recibo.",
                     fr: "Fintonic si votre banque est en Espagne et que vous voulez vos comptes lus pour vous, un FinScore et de l'aide pour obtenir un prêt ; Outlayr si vous vivez hors d'Espagne, payez en espèces autant que par carte ou voulez saisir à la voix ou par reçu.",
                 }),
@@ -13665,190 +13979,54 @@ const answers = {
                         }),
                     },
                 ],
-                facts: [
-                    {
-                        label: t({ en: "Sheets", de: "Tabellenblätter", es: "Hojas", pt: "Abas", fr: "Feuilles" }),
-                        text: t({
-                            en: "Transactions, Summary, and How to import, in an Excel workbook. The CSV is the Transactions sheet on its own",
-                            de: "Buchungen, Übersicht und So importierst du, in einer Excel-Arbeitsmappe. Die CSV-Datei ist nur das Blatt Buchungen",
-                            es: "Movimientos, Resumen y Cómo importar, en un libro de Excel. El CSV es solo la hoja Movimientos",
-                            pt: "Lançamentos, Resumo e Como importar, em uma planilha de Excel. O CSV é só a aba Lançamentos",
-                            fr: "Opérations, Résumé et Comment importer, dans un classeur Excel. Le CSV reprend la seule feuille Opérations",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Summary", de: "Übersicht", es: "Resumen", pt: "Resumo", fr: "Résumé" }),
-                        text: t({
-                            en: "Income, spending, and net for the month and currency you pick, spending against a budget per category, and a chart",
-                            de: "Einnahmen, Ausgaben und Saldo für den Monat und die Währung, die du wählst, die Ausgaben gegen ein Budget pro Kategorie und ein Diagramm",
-                            es: "Ingresos, gastos y neto del mes y la moneda que elijas, lo gastado contra un presupuesto por categoría y un gráfico",
-                            pt: "Receitas, despesas e saldo do mês e da moeda que você escolher, o gasto de cada categoria contra um orçamento e um gráfico",
-                            fr: "Revenus, dépenses et solde du mois et de la devise de votre choix, les dépenses face au budget de chaque catégorie et un graphique",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Columns", de: "Spalten", es: "Columnas", pt: "Colunas", fr: "Colonnes" }),
-                        text: t({
-                            en: "Date, Note, Amount, Currency, Category, Type",
-                            de: "Datum, Notiz, Betrag, Währung, Kategorie und Typ, mit dem englischen Namen in Klammern, wenn er abweicht",
-                            es: "Fecha, Nota, Monto, Moneda, Categoría y Tipo, con el nombre en inglés entre paréntesis",
-                            pt: "Data, Nota, Valor, Moeda, Categoria e Tipo, com o nome em inglês entre parênteses",
-                            fr: "Date, Libellé, Montant, Devise, Catégorie et Type, avec le nom anglais entre parenthèses quand il diffère",
-                        }),
-                    },
-                    {
-                        label: t({
-                            en: "Opens in",
-                            de: "Öffnet sich in",
-                            es: "Abre en",
-                            pt: "Abre no",
-                            fr: "S'ouvre dans",
-                        }),
-                        text: t({
-                            en: "Excel, Numbers, and Google Sheets",
-                            de: "Excel, Numbers und Google Sheets",
-                            es: "Excel, Numbers y Google Sheets",
-                            pt: "Excel, Numbers e Planilhas Google",
-                            fr: "Excel, Numbers et Google Sheets",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Dates", de: "Daten", es: "Fechas", pt: "Datas", fr: "Dates" }),
-                        text: t({
-                            en: "Year first, like 2026-10-09. Dates like 10/09/2026 work too",
-                            de: "Zuerst das Jahr, wie 2026-10-09. Daten wie 09.10.2026 funktionieren auch",
-                            es: "Primero el año, como 2026-10-09. También sirven fechas como 09/10/2026",
-                            pt: "Primeiro o ano, como 2026-10-09. Datas como 09/10/2026 também funcionam",
-                            fr: "L'année d'abord, comme 2026-10-09. Les dates comme 09/10/2026 fonctionnent aussi",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Amounts", de: "Beträge", es: "Montos", pt: "Valores", fr: "Montants" }),
-                        text: t({
-                            en: "A number, with a dot or a comma for decimals",
-                            de: "Eine Zahl, mit Punkt oder Komma als Dezimaltrennzeichen",
-                            es: "Un número, con punto o coma para los decimales",
-                            pt: "Um número, com ponto ou vírgula nos decimais",
-                            fr: "Un nombre, avec un point ou une virgule pour les décimales",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Type", de: "Typ", es: "Tipo", pt: "Tipo", fr: "Type" }),
-                        text: t({
-                            en: "Expense or Income",
-                            de: "Expense für eine Ausgabe, Income für eine Einnahme",
-                            es: "Expense para un gasto, Income para un ingreso",
-                            pt: "Expense para uma despesa, Income para uma receita",
-                            fr: "Expense pour une dépense, Income pour un revenu",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Import", de: "Import", es: "Importa", pt: "Importação", fr: "Import" }),
-                        text: t({
-                            en: "In Settings, under Import data, as a CSV file. From the workbook, save the Transactions sheet as CSV first",
-                            de: "In den Einstellungen unter Daten importieren, als CSV-Datei. Speichere aus der Arbeitsmappe zuerst das Blatt Buchungen als CSV",
-                            es: "En Configuración, en Importar datos, como archivo CSV. Desde el libro, guarda antes la hoja Movimientos como CSV",
-                            pt: "Em Ajustes, em Importar dados, como arquivo CSV. Na planilha de Excel, salve antes a aba Lançamentos como CSV",
-                            fr: "Dans Réglages, sous Importer des données, en fichier CSV. Depuis le classeur, enregistrez d'abord la feuille Opérations en CSV",
-                        }),
-                    },
-                    {
-                        label: t({ en: "Plans", de: "Pläne", es: "Planes", pt: "Planos", fr: "Formules" }),
-                        text: t({
-                            en: "Rows whose category matches one of yours by name import on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file, and creates a category for any still unmatched",
-                            de: "Zeilen, deren Kategorie namentlich einer deiner Kategorien entspricht, werden in jedem Plan importiert. Outlayr Pro ordnet den Rest mit KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei, und legt für jede weiterhin nicht zugeordnete eine Kategorie an",
-                            es: "Las filas cuya categoría coincide por nombre con una de las tuyas se importan en cualquier plan. Outlayr Pro asigna el resto con IA, hasta 5,000 filas y 2 MB por archivo, y crea una categoría para cualquiera que siga sin coincidir",
-                            pt: "As linhas cuja categoria tem o mesmo nome de uma das suas entram em qualquer plano. O Outlayr Pro associa o resto com IA, até 5.000 linhas e 2 MB por arquivo, e cria uma categoria para as que continuarem sem correspondência",
-                            fr: "Les lignes dont la catégorie porte le même nom qu'une des vôtres s'importent avec toutes les formules. Outlayr Pro associe le reste avec l'IA, jusqu'à 5 000 lignes et 2 Mo par fichier, et crée une catégorie pour celles qui restent sans correspondance",
-                        }),
-                    },
-                ],
-                faq: [
-                    {
-                        answer: t({
-                            en: "Yes, the Excel workbook and the CSV. Use them in any spreadsheet app for as long as you like. Importing into Outlayr is free too for every row whose category matches one of yours by name; the English file uses the categories a new Outlayr ledger starts with. Outlayr Pro matches other category names to yours with AI and creates a category for any still unmatched.",
-                            de: "Ja, die Excel-Arbeitsmappe und die CSV-Datei. Nutze sie in jeder Tabellen-App, so lange du willst. Auch der Import in Outlayr ist kostenlos, für jede Zeile, deren Kategorie namentlich einer deiner Kategorien entspricht. Outlayr Pro ordnet andere Kategorienamen mit KI deinen zu und legt für jeden weiterhin nicht zugeordneten eine Kategorie an.",
-                            es: "Sí, tanto el libro de Excel como el CSV. Úsalos en cualquier hoja de cálculo el tiempo que quieras. Importarlos a Outlayr también es gratis para cada fila cuya categoría coincide por nombre con una de las tuyas. Outlayr Pro asigna los demás nombres de categoría a los tuyos con IA y crea una categoría para los que sigan sin coincidir.",
-                            pt: "Sim, tanto a planilha de Excel quanto o CSV. Use os dois em qualquer app de planilhas pelo tempo que quiser. Importar para o Outlayr também é grátis para cada linha cuja categoria tem o mesmo nome de uma das suas. O Outlayr Pro associa os outros nomes de categoria aos seus com IA e cria uma categoria para os que continuarem sem correspondência.",
-                            fr: "Oui, le classeur Excel comme le CSV. Utilisez-les dans n'importe quel tableur, aussi longtemps que vous voulez. L'import dans Outlayr est gratuit lui aussi pour chaque ligne dont la catégorie porte le même nom qu'une des vôtres. Outlayr Pro associe les autres noms de catégorie aux vôtres avec l'IA et crée une catégorie pour ceux qui restent sans correspondance.",
-                        }),
-                        question: t({
-                            en: "Is the template free?",
-                            de: "Ist die Vorlage kostenlos?",
-                            es: "¿La plantilla es gratis?",
-                            pt: "A planilha é grátis?",
-                            fr: "Le modèle est-il gratuit ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "Yes, and with Numbers. Outlayr reads a CSV with commas between columns. Some spreadsheet apps save CSV files with semicolons where decimals are written with a comma. If yours does, download the CSV from Google Sheets, which uses commas.",
-                            de: "Ja, und auch mit Numbers. Outlayr liest eine CSV-Datei mit Kommas zwischen den Spalten. Manche Tabellen-Apps speichern CSV-Dateien mit Semikolons, wo Dezimalstellen mit Komma geschrieben werden, wie in Deutschland. Wenn deine das tut, lade die CSV-Datei aus Google Sheets herunter, das Kommas verwendet.",
-                            es: "Sí, y también con Numbers. Outlayr lee un CSV con comas entre columnas. Algunas hojas de cálculo guardan los CSV con punto y coma en los países donde los decimales se escriben con coma. Si la tuya lo hace, descarga el CSV desde Google Sheets, que usa comas.",
-                            pt: "Sim, e também com o Numbers. O Outlayr lê um CSV com vírgulas entre as colunas. Alguns apps de planilha salvam o CSV com ponto e vírgula nos países onde os decimais levam vírgula, como o Brasil. Se o seu fizer isso, baixe o CSV pelo Planilhas Google, que usa vírgulas.",
-                            fr: "Oui, et avec Numbers. Outlayr lit un CSV avec des virgules entre les colonnes. Certains tableurs enregistrent les CSV avec des points-virgules dans les pays où les décimales s'écrivent avec une virgule, comme la France. Si c'est le cas du vôtre, téléchargez le CSV depuis Google Sheets, qui utilise des virgules.",
-                        }),
-                        question: t({
-                            en: "Does it work with Excel and Google Sheets?",
-                            de: "Funktioniert sie mit Excel und Google Sheets?",
-                            es: "¿Funciona con Excel y Google Sheets?",
-                            pt: "Funciona com Excel e Planilhas Google?",
-                            fr: "Fonctionne-t-il avec Excel et Google Sheets ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "No. Outlayr imports CSV files only. Open the Transactions sheet and save it as CSV UTF-8, which Excel writes for that sheet alone, then import that file.",
-                            de: "Nein. Outlayr importiert nur CSV-Dateien. Öffne das Blatt Buchungen und speichere es als CSV UTF-8, was Excel nur für dieses eine Blatt schreibt, und importiere dann diese Datei.",
-                            es: "No. Outlayr solo importa archivos CSV. Abre la hoja Movimientos y guárdala como CSV UTF-8, que Excel escribe solo para esa hoja, y luego importa ese archivo.",
-                            pt: "Não. O Outlayr só importa arquivos CSV. Abra a aba Lançamentos e salve como CSV UTF-8, que o Excel grava só para essa aba, e depois importe esse arquivo.",
-                            fr: "Non. Outlayr n'importe que des fichiers CSV. Ouvrez la feuille Opérations et enregistrez-la en CSV UTF-8, qu'Excel écrit pour cette seule feuille, puis importez ce fichier.",
-                        }),
-                        question: t({
-                            en: "Can I import the Excel file directly?",
-                            de: "Kann ich die Excel-Datei direkt importieren?",
-                            es: "¿Puedo importar el archivo de Excel directamente?",
-                            pt: "Posso importar o arquivo do Excel direto?",
-                            fr: "Puis-je importer directement le fichier Excel ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "No. Only the rows on Transactions come in. Set your budgets again in Outlayr in Balances, under Categories, where it also shows where your pace ends.",
-                            de: "Nein. Nur die Zeilen auf Buchungen kommen herein. Lege deine Budgets in Outlayr neu an, unter Kontostände, bei Kategorien, wo die App auch zeigt, wo dein Tempo endet.",
-                            es: "No. Solo entran las filas de Movimientos. Vuelve a poner tus presupuestos en Outlayr, en Saldos, en Categorías, donde además te muestra a dónde te lleva tu ritmo.",
-                            pt: "Não. Só entram as linhas de Lançamentos. Defina seus orçamentos de novo no Outlayr, em Saldos, em Categorias, onde ele também mostra aonde seu ritmo leva.",
-                            fr: "Non. Seules les lignes d'Opérations sont importées. Recréez vos budgets dans Outlayr, dans Solde, sous Catégories, où l'app montre aussi où mène votre rythme.",
-                        }),
-                        question: t({
-                            en: "Do my budgets import too?",
-                            de: "Werden meine Budgets auch importiert?",
-                            es: "¿Mis presupuestos también se importan?",
-                            pt: "Meus orçamentos também são importados?",
-                            fr: "Mes budgets sont-ils importés aussi ?",
-                        }),
-                    },
-                    {
-                        answer: t({
-                            en: "It is listed as skipped before anything is saved, with the reason: an unreadable date or amount, or no matching category. With Pro, a category Outlayr does not have yet is created instead. Rows that look already imported are flagged too, so you can leave them out.",
-                            de: "Sie wird vor dem Speichern als übersprungen aufgeführt, mit dem Grund: ein nicht lesbares Datum oder ein nicht lesbarer Betrag oder keine passende Kategorie. Mit Pro wird stattdessen eine Kategorie angelegt, die Outlayr noch nicht hat. Zeilen, die schon importiert aussehen, werden ebenfalls markiert, damit du sie weglassen kannst.",
-                            es: "Aparece como omitida antes de guardar, con el motivo: una fecha o un monto ilegible, o sin categoría coincidente. Con Pro, una categoría que Outlayr aún no tiene se crea en su lugar. Las filas que parecen ya importadas también se marcan, para que las dejes fuera.",
-                            pt: "Ela aparece como ignorada antes de qualquer coisa ser salva, com o motivo: uma data ou um valor ilegível, ou nenhuma categoria correspondente. Com o Pro, uma categoria que o Outlayr ainda não tem é criada no lugar. Linhas que parecem já importadas também são marcadas, para você deixá-las de fora.",
-                            fr: "Elle apparaît comme ignorée avant tout enregistrement, avec la raison : une date ou un montant illisible, ou aucune catégorie correspondante. Avec Pro, une catégorie qu'Outlayr n'a pas encore est créée à la place. Les lignes qui semblent déjà importées sont signalées aussi, pour que vous puissiez les écarter.",
-                        }),
-                        question: t({
-                            en: "What if a row cannot be read?",
-                            de: "Was, wenn eine Zeile nicht lesbar ist?",
-                            es: "¿Y si una fila no se puede leer?",
-                            pt: "E se uma linha não puder ser lida?",
-                            fr: "Et si une ligne est illisible ?",
-                        }),
-                    },
-                ],
+                facts: t({
+                    en: TEMPLATE_FACTS,
+                    de: TEMPLATE_FACTS,
+                    es: [
+                        ...TEMPLATE_FACTS.slice(0, 3),
+                        {
+                            label: "Moneda",
+                            text: "El código de tres letras, como ARS, MXN o USD. Va igual en la celda Moneda de Resumen y en cada fila. Los totales de una moneda no se mezclan con los de otra",
+                        },
+                        ...TEMPLATE_FACTS.slice(3),
+                        {
+                            label: "Lo que no hace",
+                            text: "No avisa vencimientos, no lee recibos y no se conecta a tu banco ni a Mercado Pago. Outlayr tampoco se conecta a Mercado Pago ni a bancos argentinos, pero anota con una frase, y dictar o escanear un recibo necesita cuenta o Pro y conexión",
+                        },
+                    ],
+                    pt: TEMPLATE_FACTS,
+                    fr: TEMPLATE_FACTS,
+                    it: TEMPLATE_FACTS,
+                    nl: TEMPLATE_FACTS,
+                    ja: TEMPLATE_FACTS,
+                    ko: TEMPLATE_FACTS,
+                }),
+                faq: t({
+                    en: TEMPLATE_FAQ,
+                    de: TEMPLATE_FAQ,
+                    es: [
+                        TEMPLATE_FAQ[0],
+                        {
+                            answer: "Sí. En Argentina se dice planilla; en otros países, plantilla u hoja de control de gastos. Este archivo es lo mismo para todos: un libro de Excel y un CSV donde anotás gastos e ingresos y la hoja hace las sumas.",
+                            question: "¿Es lo mismo una planilla de gastos que una plantilla?",
+                        },
+                        {
+                            answer: "Sí. Escribí ARS en la celda Moneda de la hoja Resumen y en la columna Moneda de cada fila. Los totales solo suman las filas de esa moneda, así que pesos y dólares no se mezclan. Borrá antes las filas de ejemplo.",
+                            question: "¿Puedo usar la planilla de gastos en pesos argentinos?",
+                        },
+                        ...TEMPLATE_FAQ.slice(1),
+                    ],
+                    pt: TEMPLATE_FAQ,
+                    fr: TEMPLATE_FAQ,
+                    it: TEMPLATE_FAQ,
+                    nl: TEMPLATE_FAQ,
+                    ja: TEMPLATE_FAQ,
+                    ko: TEMPLATE_FAQ,
+                }),
                 lead: t({
                     en: "An expense tracker template is a spreadsheet where you log each expense and it adds them up for you. This one is a free Excel workbook with a monthly summary, spending against a budget per category, and a chart, and also a plain CSV. Both have the columns Outlayr's CSV import reads, for when you move to the app.",
                     de: "Eine Haushaltsbuch-Vorlage ist eine Tabelle, in der du jede Ausgabe erfasst und die sie für dich zusammenrechnet. Diese hier ist eine kostenlose Excel-Arbeitsmappe mit einer Monatsübersicht, den Ausgaben gegen ein Budget pro Kategorie und einem Diagramm, und es gibt sie auch als einfache CSV-Datei. Beide haben die Spalten, die der CSV-Import von Outlayr liest, für den Tag, an dem du in die App wechselst.",
-                    es: "Una plantilla de control de gastos es una hoja de cálculo donde anotas cada gasto y ella hace las sumas por ti. Esta es un libro de Excel gratis con un resumen del mes, lo gastado contra un presupuesto por categoría y un gráfico, y también un CSV simple. Los dos tienen las columnas que lee la importación de CSV de Outlayr, para cuando te cambies a la app.",
+                    es: "Una planilla de gastos (o plantilla de control de gastos, es lo mismo) es una hoja de cálculo donde anotás cada gasto y ella hace las sumas por vos. Esta es un libro de Excel gratis, con un resumen del mes, lo gastado contra un presupuesto por categoría y un gráfico, y también un CSV simple. La moneda la elegís vos, por ejemplo pesos argentinos (ARS). Los dos tienen las columnas que lee la importación de CSV de Outlayr, para cuando te cambies a la app.",
                     pt: "Uma planilha de controle de gastos é onde você anota cada despesa e ela faz as contas por você. Esta planilha de controle financeiro é grátis, feita no Excel para organizar o orçamento familiar, com resumo do mês, o gasto de cada categoria contra um orçamento e um gráfico, e vem também como um CSV simples. Os dois arquivos têm as colunas que a importação de CSV do Outlayr lê, para quando você passar para o app.",
                     fr: "Un modèle de budget est un tableau où vous notez chaque dépense et qui fait les totaux à votre place. Celui-ci est un tableau de budget Excel gratuit, avec un résumé mensuel, les dépenses face au budget de chaque catégorie et un graphique, et existe aussi en simple CSV. Les deux fichiers ont les colonnes que lit l'import CSV d'Outlayr, pour le jour où vous passerez à l'app.",
                 }),
@@ -13856,36 +14034,49 @@ const answers = {
                     description: t({
                         en: "A free Excel expense tracker template with a monthly summary in your currency, spending against a budget by category, and a chart.",
                         de: "Kostenlose Haushaltsbuch-Vorlage für Excel: Monatsübersicht in deiner Währung, Budget pro Kategorie und Diagramm. Auch als CSV.",
-                        es: "Plantilla de control de gastos en Excel gratis: resumen del mes, lo gastado contra un presupuesto por categoría y un gráfico.",
+                        es: "Planilla de gastos en Excel gratis, y también en CSV: resumen del mes, gastado contra un presupuesto por categoría y un gráfico. Usala en pesos u otra moneda.",
                         pt: "Planilha de gastos grátis no Excel: resumo do mês por moeda, o gasto de cada categoria contra o orçamento e um gráfico. Também em CSV.",
                         fr: "Modèle Excel gratuit de budget mensuel : résumé par devise, dépenses face au budget par catégorie, graphique. Aussi en CSV.",
                     }),
                     title: t({
                         en: "Free Expense Tracker Template for Excel (2026) · Outlayr",
                         de: "Kostenlose Haushaltsbuch-Vorlage für Excel (2026) · Outlayr",
-                        es: "Plantilla de control de gastos en Excel gratis · Outlayr",
+                        es: "Planilla de gastos en Excel gratis (plantilla para descargar) · Outlayr",
                         pt: "Planilha de controle financeiro grátis no Excel · Outlayr",
                         fr: "Tableau de budget Excel gratuit, modèle mensuel · Outlayr",
                     }),
                 },
-                related: [
-                    "/guides/mint-alternative",
-                    "/guides/how-to-track-expenses",
-                    "/guides/best-expense-tracker-apps-brazil",
-                ] satisfies PageRef[],
+                related: t({
+                    en: TEMPLATE_RELATED,
+                    de: TEMPLATE_RELATED,
+                    es: [
+                        "/guides/how-to-track-expenses",
+                        "/guides/budget-categories",
+                        "/guides/best-expense-tracker-apps-latin-america",
+                        "/tools/installment-calculator",
+                        "/guides/cuotas-o-contado",
+                        "/guides/app-para-controlar-gastos-argentina",
+                    ] satisfies PageRef[],
+                    pt: TEMPLATE_RELATED,
+                    fr: TEMPLATE_RELATED,
+                    it: TEMPLATE_RELATED,
+                    nl: TEMPLATE_RELATED,
+                    ja: TEMPLATE_RELATED,
+                    ko: TEMPLATE_RELATED,
+                }),
                 steps: [
                     {
                         text: t({
                             en: "Delete the sample rows and add one row per expense or income. Keep the header row as it is so Outlayr finds each column.",
                             de: "Lösche die Beispielzeilen und füge pro Ausgabe oder Einnahme eine Zeile hinzu. Lass die Kopfzeile unverändert, damit Outlayr jede Spalte findet.",
-                            es: "Borra las filas de ejemplo y agrega una fila por cada gasto o ingreso. Deja la fila de encabezados como está para que Outlayr encuentre cada columna.",
+                            es: "Borrá las filas de ejemplo y agregá una fila por cada gasto o ingreso. Dejá la fila de encabezados como está para que Outlayr encuentre cada columna. Para pesos argentinos, escribí ARS en la columna Moneda de cada fila y en la celda Moneda de la hoja Resumen. Ejemplo con cifras inventadas, en ARS, para un mes: ingresos de $1.200.000; gastos de Renta $450.000, Supermercado $210.000, Servicios $85.000, Transporte $60.000 y Restaurantes $70.000. Resumen mostraría $875.000 gastados y $325.000 de neto. Si pagás con efectivo, transferencia o Mercado Pago, anotá una fila por pago y escribí el medio en la columna Nota: la planilla no tiene una columna de cuenta.",
                             pt: "Apague as linhas de exemplo e adicione uma linha para cada despesa ou receita. Deixe a linha de cabeçalhos como está para o Outlayr encontrar cada coluna.",
                             fr: "Supprimez les lignes d'exemple et ajoutez une ligne par dépense ou revenu. Gardez la ligne d'en-têtes telle quelle pour qu'Outlayr trouve chaque colonne.",
                         }),
                         title: t({
                             en: "Fill it in",
                             de: "Fülle sie aus",
-                            es: "Llénala",
+                            es: "Llenala",
                             pt: "Preencha",
                             fr: "Remplissez-le",
                         }),
@@ -13894,14 +14085,14 @@ const answers = {
                         text: t({
                             en: "From the Excel workbook, save only the Transactions sheet as CSV UTF-8. Keep commas between columns, and save the file to Files or iCloud Drive on your iPhone. On Android, save it to Downloads or Google Drive.",
                             de: "Speichere aus der Excel-Arbeitsmappe nur das Blatt Buchungen als CSV UTF-8. Behalte die Kommas zwischen den Spalten und speichere die Datei in Dateien oder iCloud Drive auf deinem iPhone. Auf Android speicherst du sie in Downloads oder Google Drive.",
-                            es: "Desde el libro de Excel, guarda solo la hoja Movimientos como CSV UTF-8. Deja las comas entre columnas y guarda el archivo en Archivos o iCloud Drive en tu iPhone. En Android, guárdalo en Descargas o en Google Drive.",
+                            es: "Desde el libro de Excel, guardá solo la hoja Movimientos como CSV UTF-8. Dejá las comas entre columnas y guardá el archivo en Archivos o iCloud Drive en tu iPhone. En Android, guardalo en Descargas o en Google Drive. Si tu Excel usa punto y coma, descargá el CSV desde Google Sheets.",
                             pt: "Na planilha de Excel, salve só a aba Lançamentos como CSV UTF-8. Mantenha as vírgulas entre as colunas e salve o arquivo em Arquivos ou no iCloud Drive do seu iPhone. No Android, salve em Downloads ou no Google Drive.",
                             fr: "Depuis le classeur Excel, enregistrez seulement la feuille Opérations en CSV UTF-8. Gardez les virgules entre les colonnes et enregistrez le fichier dans Fichiers ou iCloud Drive sur votre iPhone. Sur Android, enregistrez-le dans Téléchargements ou Google Drive.",
                         }),
                         title: t({
                             en: "Save it as a CSV",
                             de: "Als CSV speichern",
-                            es: "Guárdala como CSV",
+                            es: "Guardala como CSV",
                             pt: "Salve como CSV",
                             fr: "Enregistrez-le en CSV",
                         }),
@@ -13910,14 +14101,14 @@ const answers = {
                         text: t({
                             en: "In Settings, tap Import data, then CSV file, and pick the file. Check the rows and tap Import.",
                             de: "Tippe in den Einstellungen auf Daten importieren, dann auf CSV-Datei, und wähle die Datei. Prüfe die Zeilen und tippe auf Importieren.",
-                            es: "En Configuración, toca Importar datos, luego Archivo CSV, y elige el archivo. Revisa las filas y toca Importar.",
+                            es: "En Configuración, tocá Importar datos, luego Archivo CSV, y elegí el archivo. Revisá las filas y tocá Importar. Si pagás en cuotas, anotá la cuota de cada mes en su fecha, no la compra entera, y usá la [calculadora de cuotas](/tools/installment-calculator) para decidir antes de comprar.",
                             pt: "Em Ajustes, toque em Importar dados, depois em Arquivo CSV, e escolha o arquivo. Revise as linhas e toque em Importar.",
                             fr: "Dans Réglages, touchez Importer des données, puis Fichier CSV, et choisissez le fichier. Vérifiez les lignes et touchez Importer.",
                         }),
                         title: t({
                             en: "Import it in Outlayr",
                             de: "In Outlayr importieren",
-                            es: "Impórtala en Outlayr",
+                            es: "Importala en Outlayr",
                             pt: "Importe no Outlayr",
                             fr: "Importez-le dans Outlayr",
                         }),
@@ -13927,7 +14118,7 @@ const answers = {
                     caption: t({
                         en: "The Summary sheet with the sample rows, for October 2026 in US dollars: 3,200.00 income, 1,776.67 spent, 1,423.33 net. Type a budget next to each category and Left fills in. Change the month or the currency at the top of the sheet.",
                         de: "Das Blatt Übersicht mit den Beispielzeilen, für Oktober 2026 in Euro: 2.400,00 Einnahmen, 1.087,99 Ausgaben, 1.312,01 netto. Essengehen bleibt bei 0,00, weil das Abendessen in kanadischen Dollar bezahlt wurde. Gib neben jeder Kategorie ein Budget ein, und Übrig füllt sich. Ändere den Monat oder die Währung oben im Blatt.",
-                        es: "La hoja Resumen con las filas de ejemplo, para octubre de 2026 en dólares: 1,500.00 de ingresos, 580.59 gastado y 919.41 neto. Salud y Restaurantes quedan en 0.00 porque se pagaron en bolívares y en pesos. Escribe un presupuesto junto a cada categoría y Disponible se llena solo. Cambia el mes o la moneda arriba de la hoja.",
+                        es: "La hoja Resumen con las filas de ejemplo, para octubre de 2026 en dólares: 1,500.00 de ingresos, 580.59 gastado y 919.41 neto. Salud, Restaurantes y Transporte quedan en 0.00 porque esas filas de ejemplo se pagaron en bolívares, pesos mexicanos y pesos colombianos. Escribí un presupuesto junto a cada categoría y Disponible se llena solo. Cambiá el mes o la moneda arriba de la hoja.",
                         pt: "A aba Resumo com as linhas de exemplo, para outubro de 2026 em reais: 6.500,00 de receitas, 3.108,25 de despesas e 3.391,75 de saldo. O Uber em Buenos Aires fica de fora porque foi pago em pesos argentinos. Escreva um orçamento ao lado de cada categoria e Disponível se preenche sozinho. Mude o mês ou a moeda no alto da aba.",
                         fr: "La feuille Résumé avec les lignes d'exemple, pour octobre 2026 en euros : 2 400,00 de revenus, 1 087,99 de dépenses et 1 312,01 de solde. Restaurants reste à 0,00, car le dîner a été payé en dollars canadiens. Saisissez un budget à côté de chaque catégorie et Reste se remplit tout seul. Changez le mois ou la devise en haut de la feuille.",
                     }),
@@ -13994,33 +14185,26 @@ const answers = {
                         },
                     ],
                 },
-                takeaways: [
-                    t({
-                        en: "An expense tracker template is a spreadsheet where you log each expense and it adds them up for you.",
-                        de: "Eine Ausgaben-Vorlage ist eine Tabelle, in die du jede Ausgabe einträgst und die sie für dich zusammenrechnet.",
-                        es: "Una plantilla de control de gastos es una hoja de cálculo donde anotas cada gasto y ella hace las sumas por ti.",
-                        pt: "Um modelo de controle de gastos é uma planilha em que você anota cada gasto e ela faz as contas por você.",
-                        fr: "Un modèle de suivi des dépenses est un tableur où vous notez chaque dépense et qui fait les totaux pour vous.",
-                    }),
-                    t({
-                        en: "This one is a free Excel workbook with 3 sheets, Transactions, Summary, and How to import, that opens in Excel, Numbers, and Google Sheets.",
-                        de: "Diese hier ist eine kostenlose Excel-Arbeitsmappe mit 3 Blättern, Transactions, Summary und How to import, die sich in Excel, Numbers und Google Sheets öffnen lässt.",
-                        es: "Esta es un libro de Excel gratis con 3 hojas, Transactions, Summary y How to import, que abre en Excel, Numbers y Google Sheets.",
-                        pt: "Este é uma pasta de trabalho do Excel grátis com 3 abas, Transactions, Summary e How to import, que abre no Excel, no Numbers e no Google Sheets.",
-                        fr: "Celui-ci est un classeur Excel gratuit de 3 feuilles, Transactions, Summary et How to import, qui s'ouvre dans Excel, Numbers et Google Sheets.",
-                    }),
-                    t({
-                        en: "Rows whose category matches one of yours import into Outlayr on any plan. Outlayr Pro matches the rest with AI, up to 5,000 rows and 2 MB a file.",
-                        de: "Zeilen, deren Kategorie einer deiner Kategorien entspricht, kommen in jedem Plan in Outlayr an. Outlayr Pro ordnet den Rest per KI zu, bis zu 5.000 Zeilen und 2 MB pro Datei.",
-                        es: "Las filas cuya categoría coincide con una de las tuyas se importan a Outlayr en cualquier plan. Outlayr Pro empareja el resto con IA, hasta 5,000 filas y 2 MB por archivo.",
-                        pt: "As linhas cuja categoria bate com uma das suas entram no Outlayr em qualquer plano. O Outlayr Pro combina o resto com IA, até 5.000 linhas e 2 MB por arquivo.",
-                        fr: "Les lignes dont la catégorie correspond à l'une des vôtres s'importent dans Outlayr avec toutes les offres. Outlayr Pro associe le reste par IA, jusqu'à 5 000 lignes et 2 Mo par fichier.",
-                    }),
-                ],
+                takeaways: t({
+                    en: TEMPLATE_TAKEAWAYS,
+                    de: TEMPLATE_TAKEAWAYS,
+                    es: [
+                        TEMPLATE_TAKEAWAYS[0],
+                        TEMPLATE_TAKEAWAYS[1],
+                        "La moneda la cambiás arriba de la hoja Resumen: para pesos argentinos, escribí ARS en esa celda y en la columna Moneda de cada fila.",
+                        TEMPLATE_TAKEAWAYS[2],
+                    ],
+                    pt: TEMPLATE_TAKEAWAYS,
+                    fr: TEMPLATE_TAKEAWAYS,
+                    it: TEMPLATE_TAKEAWAYS,
+                    nl: TEMPLATE_TAKEAWAYS,
+                    ja: TEMPLATE_TAKEAWAYS,
+                    ko: TEMPLATE_TAKEAWAYS,
+                }),
                 title: t({
                     en: "Free expense tracker template for Excel",
                     de: "Kostenlose Haushaltsbuch-Vorlage für Excel",
-                    es: "Plantilla de control de gastos en Excel, gratis",
+                    es: "Planilla de gastos en Excel, gratis (plantilla para descargar)",
                     pt: "Planilha de controle financeiro grátis para Excel",
                     fr: "Modèle de budget mensuel Excel, gratuit",
                 }),

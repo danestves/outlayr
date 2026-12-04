@@ -1,13 +1,28 @@
-import { LANGUAGES, localeFromParam } from "@outlayr/shared/i18n";
+import { LANGUAGES, isPublished, localeFromParam } from "@outlayr/shared/i18n";
+import type { Locale } from "@outlayr/shared/i18n";
 import { createFileRoute, notFound, rootRouteId } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { Article, CompareTable, DELAYS, FactList, Questions } from "@/components/answers/article";
+import { Article, CompareTable, DELAYS, FactList, Linked, Questions } from "@/components/answers/article";
 import { Icon } from "@/components/icon";
 import { hasKey } from "@/lib/has-key";
 import { FOUNDER_ID, answerTrail, faqPage, ldJson, pageMeta, webPage } from "@/lib/seo";
-import { EXPORTS_CHECKED, compareUpdated, longDate, rivalChecked } from "@/lib/site";
+import { EXPORTS_CHECKED, compareUpdated, longDate, revised, rivalChecked } from "@/lib/site";
+import type { PageRef } from "@/lib/site";
+
+// A line that points at a guide written for one market, so it exists in that language only.
+const CROSSLINKS = new Map<string, Partial<Record<Locale, { href: PageRef; text: string }>>>([
+    [
+        "fintonic",
+        {
+            es: {
+                href: "/guides/fintonic-alternatives",
+                text: "¿Buscas más opciones? Mira las [alternativas a Fintonic](/guides/fintonic-alternatives), con y sin conectar el banco.",
+            },
+        },
+    ],
+]);
 
 export const Route = createFileRoute("/{-$locale}/compare/$slug")({
     component: Compare,
@@ -26,7 +41,9 @@ export const Route = createFileRoute("/{-$locale}/compare/$slug")({
                 ldJson(
                     webPage(locale, `/compare/${slug}`, {
                         author: { "@id": FOUNDER_ID },
-                        dateModified: compareUpdated(slug).toISOString().slice(0, 10),
+                        dateModified: revised(`/compare/${slug}`, locale, compareUpdated(slug))
+                            .toISOString()
+                            .slice(0, 10),
                         description: rival.meta.description,
                         name: rival.title,
                     })
@@ -43,7 +60,9 @@ function Compare() {
     const { compare, labels } = useIntlayer("answers");
     const { locale } = useLocale();
     const page = compare[slug];
-    const checked = rivalChecked(slug);
+    const checked = revised(`/compare/${slug}`, locale, rivalChecked(slug));
+    const exportsChecked = revised(`/compare/${slug}`, locale, EXPORTS_CHECKED);
+    const crosslink = CROSSLINKS.get(slug)?.[locale];
     const sides = [
         { items: page.fit.outlayr, name: "Outlayr", tone: "text-tint" },
         { items: page.fit.rival, name: page.rival.value, tone: "text-muted" },
@@ -53,9 +72,16 @@ function Compare() {
             dated={{ day: checked, label: "checkedOn" }}
             hub="/compare"
             intro={
-                <p className="mt-4 max-w-[680px] text-lg delay-200 md:text-xl" data-reveal>
-                    {page.verdict}
-                </p>
+                <>
+                    <p className="mt-4 max-w-[680px] text-lg delay-200 md:text-xl" data-reveal>
+                        {page.verdict}
+                    </p>
+                    {crosslink && isPublished(crosslink.href, locale) ? (
+                        <p className="text-muted mt-4 max-w-[680px] delay-200" data-reveal>
+                            <Linked text={crosslink.text} />
+                        </p>
+                    ) : null}
+                </>
             }
             lead={page.lead}
             related={page.related}
@@ -130,7 +156,7 @@ function Compare() {
                         <>
                             <FactList facts={page.moving} />
                             <p className="text-muted mt-4 text-sm">
-                                {labels.exportsChecked({ date: longDate(EXPORTS_CHECKED, LANGUAGES[locale].date) })}
+                                {labels.exportsChecked({ date: longDate(exportsChecked, LANGUAGES[locale].date) })}
                             </p>
                         </>
                     ),

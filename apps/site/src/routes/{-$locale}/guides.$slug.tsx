@@ -1,3 +1,4 @@
+import { MDXContent } from "@content-collections/mdx/react";
 import { LANGUAGES, isPublished, localeFromParam, pageUrl } from "@outlayr/shared/i18n";
 import type { Locale } from "@outlayr/shared/i18n";
 import { Link, createFileRoute, notFound, rootRouteId } from "@tanstack/react-router";
@@ -11,6 +12,7 @@ import {
     DELAYS,
     FactList,
     Figures,
+    Linked,
     Prose,
     Questions,
     Source,
@@ -22,12 +24,15 @@ import { SayPanel, ScanPanel } from "@/components/demo/capture-panels";
 import { screenSources } from "@/components/home/media";
 import { CastContext, Replica, loadReplicas } from "@/components/home/replica";
 import { Icon } from "@/components/icon";
+import { MDX_COMPONENTS } from "@/components/mdx";
 import { getPlateCast } from "@/lib/demo-cast";
+import { getGuideDoc, guideCard } from "@/lib/guide-docs";
 import { hasKey } from "@/lib/has-key";
-import { answerTrail, article, faqPage, itemList, ldJson, pageMeta, webPage } from "@/lib/seo";
-import { GUIDES_PUBLISHED, guideUpdated, listChecked, longDate } from "@/lib/site";
+import { answerTrail, article, branded, faqPage, itemList, ldJson, pageMeta, webPage } from "@/lib/seo";
+import { GUIDES_PUBLISHED, guideUpdated, listChecked, longDate, revised } from "@/lib/site";
 
 type GuideSlug = keyof ReturnType<typeof getIntlayer<"answers">>["guides"];
+type GuideDoc = NonNullable<Awaited<ReturnType<typeof getGuideDoc>>>;
 
 const PLATES = {
     "ai-expense-tracker": "say",
@@ -99,14 +104,21 @@ export const Route = createFileRoute("/{-$locale}/guides/$slug")({
     component: Guide,
     loader: async ({ params }) => {
         const { slug } = params;
+        const locale = localeFromParam(params.locale);
+        if (guideCard(slug, locale)) {
+            const doc = await getGuideDoc({ data: { locale, slug } });
+            if (!doc) {
+                throw notFound({ routeId: rootRouteId });
+            }
+            return { cast: null, doc, head: docHead(doc, slug, locale), slug };
+        }
         if (!hasKey(getIntlayer("answers").guides, slug)) {
             throw notFound({ routeId: rootRouteId });
         }
-        const locale = localeFromParam(params.locale);
         const guide = getIntlayer("answers", locale).guides[slug];
         const path = `/guides/${slug}`;
         const url = pageUrl(path, locale);
-        const updated = guideUpdated(slug);
+        const updated = revised(path, locale, guideUpdated(slug));
         const plate = plateImage(slug, locale);
         const cast = replicaPlate(slug) ? await getPlateCast({ data: locale }) : null;
         const head = {
@@ -160,10 +172,30 @@ export const Route = createFileRoute("/{-$locale}/guides/$slug")({
                     : []),
             ],
         };
-        return { cast, head, slug };
+        return { cast, doc: null, head, slug };
     },
     head: ({ loaderData }) => loaderData?.head ?? {},
 });
+
+function docHead(doc: GuideDoc, slug: string, locale: Locale) {
+    const path = `/guides/${slug}`;
+    return {
+        links: [],
+        meta: pageMeta(doc.metaTitle ?? branded(doc.title), doc.description),
+        scripts: [
+            ldJson(
+                article(locale, path, {
+                    dateModified: new Date(`${doc.updated}T00:00:00Z`),
+                    datePublished: new Date(`${doc.date}T00:00:00Z`),
+                    description: doc.description,
+                    headline: doc.title,
+                })
+            ),
+            ...(doc.faq.length > 0 ? [ldJson(faqPage(doc.faq, LANGUAGES[locale].lang))] : []),
+            ldJson(answerTrail(locale, "guides", slug, doc.title)),
+        ],
+    };
+}
 
 function ReplicaPlate({ plate }: { plate: keyof typeof REPLICA_PLATES }) {
     return (
@@ -227,12 +259,65 @@ function GuidePlate({ alt, locale, plate }: { alt: string; locale: Locale; plate
     );
 }
 
+function Downloads({ files }: { files: readonly { href: { value: string }; label: ReactNode }[] }) {
+    return (
+        <div className="flex flex-wrap gap-3">
+            {files.map((file, index) => (
+                <a
+                    className={`fluid inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5 active:translate-y-px ${index === 0 ? "bg-foreground text-background" : "bg-surface hover:bg-foreground/5"}`}
+                    download
+                    href={file.href.value}
+                    key={file.href.value}
+                >
+                    <Icon className="text-base" name="download-simple" />
+                    {file.label}
+                </a>
+            ))}
+        </div>
+    );
+}
+
+function Mdx({ code }: { code: string }) {
+    return (
+        <div className="post-body mt-8">
+            <MDXContent code={code} components={MDX_COMPONENTS} />
+        </div>
+    );
+}
+
+// A guide written as one document: new market guides, and languages whose refresh outgrew the dictionary's fields.
+function DocGuide({ doc, slug }: { doc: GuideDoc; slug: string }) {
+    const { guides, labels } = useIntlayer("answers");
+    const guide = hasKey(guides, slug) ? guides[slug] : null;
+    const sections: ArticleSection[] = [
+        ...doc.sections.map((section) => ({ body: <Mdx code={section.mdx} />, id: section.id, title: section.title })),
+        { body: <Questions items={doc.faq} />, id: "questions", title: labels.questions },
+    ];
+    return (
+        <Article
+            actions={guide && "downloads" in guide ? <Downloads files={guide.downloads} /> : null}
+            dated={{ day: new Date(`${doc.updated}T00:00:00Z`), label: "updatedOn" }}
+            hub="/guides"
+            lead={doc.lead}
+            related={guide?.related ?? []}
+            sections={sections}
+            title={doc.title}
+        >
+            {doc.intro ? <Mdx code={doc.intro} /> : null}
+        </Article>
+    );
+}
+
 function textOf(facts: readonly { label: { value: string }; text: { value: string } }[], label: string): string {
     return facts.find((fact) => fact.label.value === label)?.text.value ?? "";
 }
 
 function Guide() {
-    const { cast, slug } = Route.useLoaderData();
+    const data = Route.useLoaderData();
+    return data.doc ? <DocGuide doc={data.doc} slug={data.slug} /> : <FieldGuide cast={data.cast} slug={data.slug} />;
+}
+
+function FieldGuide({ cast, slug }: { cast: Awaited<ReturnType<typeof getPlateCast>> | null; slug: GuideSlug }) {
     const { compare, guides, labels } = useIntlayer("answers");
     const { locale } = useLocale();
     const guide = guides[slug];
@@ -287,7 +372,9 @@ function Guide() {
                             </span>
                             <div>
                                 <h3 className="text-xl font-semibold tracking-tight">{step.title}</h3>
-                                <p className="text-muted mt-2 max-w-xl">{step.text}</p>
+                                <p className="text-muted mt-2 max-w-xl">
+                                    <Linked text={step.text.value} />
+                                </p>
                             </div>
                         </li>
                     ))}
@@ -340,22 +427,7 @@ function Guide() {
         id: "questions",
         title: labels.questions,
     });
-    const downloads: ReactNode =
-        "downloads" in guide ? (
-            <div className="flex flex-wrap gap-3">
-                {guide.downloads.map((file, index) => (
-                    <a
-                        className={`fluid inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5 active:translate-y-px ${index === 0 ? "bg-foreground text-background" : "bg-surface hover:bg-foreground/5"}`}
-                        download
-                        href={file.href.value}
-                        key={file.href.value}
-                    >
-                        <Icon className="text-base" name="download-simple" />
-                        {file.label}
-                    </a>
-                ))}
-            </div>
-        ) : null;
+    const downloads: ReactNode = "downloads" in guide ? <Downloads files={guide.downloads} /> : null;
     const table: ReactNode =
         "table" in guide ? (
             <>
@@ -385,7 +457,7 @@ function Guide() {
         <Article
             actions={downloads}
             aside={aside}
-            dated={{ day: guideUpdated(slug), label: "updatedOn" }}
+            dated={{ day: revised(`/guides/${slug}`, locale, guideUpdated(slug)), label: "updatedOn" }}
             hub="/guides"
             intro={"takeaways" in guide ? <Takeaways items={guide.takeaways} /> : null}
             lead={guide.lead}

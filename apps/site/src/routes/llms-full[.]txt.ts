@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { Post } from "content-collections";
 import { getIntlayer } from "intlayer";
 
+import { docOnlyCards, guideCard } from "@/lib/guide-docs";
 import { postsIn } from "@/lib/posts";
 import { usPrices } from "@/lib/pro-prices";
 import { FOUNDER_NAME } from "@/lib/seo";
@@ -12,6 +13,12 @@ import { SOURCE_URL } from "@/lib/site";
 import llms from "../../public/llms.txt?raw";
 
 const POST_FILES = import.meta.glob<string>("../../content/posts/en/*.mdx", {
+    eager: true,
+    import: "default",
+    query: "?raw",
+});
+
+const GUIDE_FILES = import.meta.glob<string>("../../content/guides/en/*.mdx", {
     eager: true,
     import: "default",
     query: "?raw",
@@ -128,6 +135,17 @@ function compareText(slug: string, page: Comparison): string {
     ].join("\n\n");
 }
 
+function guideDocText(slug: string): string {
+    const card = guideCard(slug, "en");
+    const body = (GUIDE_FILES[`../../content/guides/en/${slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
+    return [
+        `## ${card?.title ?? slug}`,
+        pageUrl(`/guides/${slug}`, "en"),
+        card?.lead ?? "",
+        body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
+    ].join("\n\n");
+}
+
 function postText(post: Post): string {
     const body = (POST_FILES[`../../content/posts/en/${post.slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
     return [
@@ -160,7 +178,10 @@ function llmsFull(): string {
         "# Full text",
         citable(usPrices("en")),
         "# Guides",
-        ...Object.entries(guides).map(([slug, guide]) => guideText(slug, guide)),
+        ...Object.entries(guides).map(([slug, guide]) =>
+            guideCard(slug, "en") ? guideDocText(slug) : guideText(slug, guide)
+        ),
+        ...docOnlyCards("en", Object.keys(guides)).map((card) => guideDocText(card.slug)),
         "# Comparisons",
         ...Object.entries(compare).map(([slug, page]) => compareText(slug, page)),
         "# Build log",

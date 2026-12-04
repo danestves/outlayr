@@ -97,4 +97,74 @@ const posts = defineCollection({
     },
 });
 
-export default defineConfig({ content: [legal, posts] });
+const GuideFrontmatter = Schema.Struct({
+    date: IsoDay,
+    description: Schema.String,
+    faq: Faq,
+    lead: Schema.String,
+    metaTitle: Schema.optionalKey(Schema.String),
+    title: Schema.String,
+    updated: Schema.optionalKey(IsoDay),
+});
+
+const guideMeta = (fileName: string, directory: string) => ({
+    locale: decodeLocale(directory),
+    slug: path.basename(fileName, ".mdx"),
+});
+
+// The route reads full guides on the server; cards stay small enough for the hub and related links to import.
+const guideCards = defineCollection({
+    directory: "content/guides",
+    include: "**/*.mdx",
+    name: "guideCards",
+    schema: Schema.toStandardSchemaV1(Schema.Struct({ ...GuideFrontmatter.fields, content: Schema.String })),
+    transform: ({ _meta, date, lead, title, updated }) => ({
+        ...guideMeta(_meta.fileName, _meta.directory),
+        date,
+        lead,
+        title,
+        updated: updated ?? date,
+    }),
+});
+
+const guides = defineCollection({
+    directory: "content/guides",
+    include: "**/*.mdx",
+    name: "guides",
+    schema: Schema.toStandardSchemaV1(Schema.Struct({ ...GuideFrontmatter.fields, content: Schema.String })),
+    transform: async (document, context) => {
+        const { _meta, content, ...frontmatter } = document;
+        const slugger = new GithubSlugger();
+        const chunks: { lines: string[]; title: string | null }[] = [{ lines: [], title: null }];
+        for (const line of content.split("\n")) {
+            const [, level, title] = HEADING.exec(line) ?? [];
+            if (level === "##" && title) {
+                chunks.push({ lines: [], title });
+            } else {
+                chunks.at(-1)?.lines.push(line);
+            }
+        }
+        const compile = (lines: readonly string[]) =>
+            compileMDX(
+                context,
+                { ...document, content: lines.join("\n") },
+                { rehypePlugins: [rehypeSlug], remarkPlugins: [remarkGfm] }
+            );
+        const [intro, ...rest] = chunks;
+        return {
+            ...frontmatter,
+            ...guideMeta(_meta.fileName, _meta.directory),
+            intro: intro && intro.lines.join("").trim() ? await compile(intro.lines) : null,
+            sections: await Promise.all(
+                rest.map(async ({ lines, title }) => ({
+                    id: slugger.slug(title ?? ""),
+                    mdx: await compile(lines),
+                    title: title ?? "",
+                }))
+            ),
+            updated: frontmatter.updated ?? frontmatter.date,
+        };
+    },
+});
+
+export default defineConfig({ content: [legal, posts, guideCards, guides] });

@@ -9,8 +9,10 @@ import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
+import { MdxLink } from "@/components/mdx";
 import { ASIDE, COLUMNS } from "@/components/page";
 import { StoreBadges } from "@/components/store-badges";
+import { guideCard } from "@/lib/guide-docs";
 import { hasKey } from "@/lib/has-key";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
@@ -43,6 +45,27 @@ export function Figures({ text }: { text: string }) {
 }
 
 const WWW = /^www\./u;
+const SITE_LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/u;
+
+/** Text that may hold `[label](/path)` links to other pages of the site. */
+export function Linked({ text }: { text: string }) {
+    const parts = text.split(SITE_LINK);
+    return parts.map((part, index) => {
+        const kind = index % 3;
+        if (kind === 1) {
+            return (
+                <MdxLink
+                    className="fluid text-foreground decoration-border hover:decoration-tint underline underline-offset-4"
+                    href={parts[index + 1]}
+                    key={`${part}@${index}`}
+                >
+                    {part}
+                </MdxLink>
+            );
+        }
+        return kind === 0 ? part : null;
+    });
+}
 
 export function Source({ href }: { href: string }) {
     return (
@@ -109,15 +132,12 @@ export function Prose({ paragraphs }: { paragraphs: readonly (ReactNode & { valu
     );
 }
 
-export function Questions({
-    items,
-}: {
-    items: readonly { answer: ReactNode; question: ReactNode & { value: string } }[];
-}) {
+export function Questions({ items }: { items: readonly { answer: ReactNode; question: ReactNode }[] }) {
     return (
         <div className="border-border divide-border mt-8 max-w-2xl divide-y border-y">
-            {items.map((item) => (
-                <div className="py-6" data-reveal key={item.question.value}>
+            {items.map((item, index) => (
+                // A fixed list that never reorders, and a question can be a string or a dictionary node.
+                <div className="py-6" data-reveal key={index}>
                     <h3 className="text-lg font-semibold">{item.question}</h3>
                     <p className="text-muted mt-2">{item.answer}</p>
                 </div>
@@ -135,6 +155,16 @@ function useRelated(refs: readonly PageRef[]): AnswerItem[] {
         .filter((ref) => isPublished(ref, locale))
         .map((ref) => {
             const [, hub = "", slug = ""] = ref.split("/");
+            const card = hub === "guides" ? guideCard(slug, locale) : undefined;
+            if (card) {
+                return {
+                    kicker: footer.guides,
+                    name: card.title,
+                    slug,
+                    text: card.lead,
+                    to: "/{-$locale}/guides/$slug",
+                };
+            }
             if (hub === "guides" && hasKey(guides, slug)) {
                 const guide = guides[slug];
                 return {
@@ -368,18 +398,20 @@ export function Article({
                     <StoreBadges placement="answer" />
                 </div>
             </section>
-            <section aria-labelledby="keep-reading" className="mt-24">
-                <h2 className={H2} data-reveal id="keep-reading">
-                    {labels.related}
-                </h2>
-                <ul className="mt-8 grid gap-4 md:grid-cols-3">
-                    {cards.map((item, index) => (
-                        <li className={DELAYS[index]} data-reveal key={item.slug}>
-                            <AnswerCard heading="h3" item={item} />
-                        </li>
-                    ))}
-                </ul>
-            </section>
+            {cards.length > 0 ? (
+                <section aria-labelledby="keep-reading" className="mt-24">
+                    <h2 className={H2} data-reveal id="keep-reading">
+                        {labels.related}
+                    </h2>
+                    <ul className="mt-8 grid gap-4 md:grid-cols-3">
+                        {cards.map((item, index) => (
+                            <li className={DELAYS[index]} data-reveal key={item.slug}>
+                                <AnswerCard heading="h3" item={item} />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
         </main>
     );
 }
