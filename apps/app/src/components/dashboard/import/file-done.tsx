@@ -190,7 +190,9 @@ export function useRunImport() {
                     balanceCheck,
                     categoryOf,
                     draft,
-                    faulty: model.faulty,
+                    faulty: model.faulty.filter(
+                        (row) => row.account === null || accountChoices.get(row.account)?.kind !== "skip"
+                    ),
                     recordId: record.id,
                     statement: model.statement,
                 });
