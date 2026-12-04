@@ -621,6 +621,263 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     color: var(--color-app-ink);
 }
 
+/* The palette still opens instantly; only its result rows rise once. */
+.app-palette {
+    width: min(40rem, calc(100vw - 1rem));
+    border: 1px solid var(--color-app-strong);
+    border-radius: var(--radius-app-lg);
+    background-color: var(--color-app-float);
+    box-shadow: var(--shadow-app-popover);
+}
+
+.app-palette [data-slot="command"] {
+    background-color: transparent;
+}
+
+.app-palette [data-slot="command-input"] {
+    height: 48px;
+    gap: 10px;
+    padding: 0 12px;
+    border-color: var(--color-app-rule);
+}
+
+.app-palette [data-slot="command-input"] > span[aria-hidden="true"] {
+    width: 18px;
+    height: 18px;
+    color: var(--color-app-muted);
+}
+
+.app-palette [data-slot="command-input"] input {
+    font-size: var(--text-app-title);
+    line-height: var(--text-app-title--line-height);
+    caret-color: var(--color-app-tint);
+}
+
+.app-palette [data-slot="command-input"] input::placeholder {
+    color: var(--color-app-muted);
+}
+
+.app-palette [data-slot="command-keys"] kbd {
+    height: 20px;
+    min-width: 20px;
+    border-color: var(--color-app-rule);
+    border-radius: var(--radius-app-xs);
+    background-color: transparent;
+    color: var(--color-app-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-app-micro);
+}
+
+.app-palette [data-slot="command-list"] {
+    padding: 4px;
+}
+
+.app-palette [data-slot="command-group"] + [data-slot="command-group"] {
+    margin-top: 4px;
+    border-top: 1px solid var(--color-app-rule);
+}
+
+.app-palette [data-slot="command-group"] > :first-child:not([data-slot="command-item"]) {
+    height: 28px;
+    padding: 8px 8px 0;
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-app-muted);
+}
+
+.app-palette [data-slot="command-item"] {
+    height: auto;
+    min-height: 36px;
+    gap: 10px;
+    padding: 0 8px;
+    border-radius: var(--radius-app-sm);
+    font-size: var(--text-app-body);
+    line-height: var(--text-app-body--line-height);
+}
+
+.app-palette [data-slot="command-item"][data-highlighted] {
+    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    color: var(--color-app-ink);
+}
+
+/* 6% vanishes on the dark float surface. */
+:root[data-theme="dark"] .app-palette [data-slot="command-item"][data-highlighted] {
+    background-color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+}
+
+/* Entries carry a second line: category or note, account and date. */
+.app-palette [data-slot="command-item"]:has(> span:nth-child(4)) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 10px;
+    padding-block: 6px;
+}
+
+.app-palette [data-slot="command-item"]:has(> span:nth-child(4)) > span:first-child {
+    grid-area: 1 / 1 / 3 / 2;
+}
+
+.app-palette [data-slot="command-item"]:has(> span:nth-child(4)) > span:nth-child(2) {
+    grid-area: 1 / 2 / 2 / 3;
+}
+
+.app-palette [data-slot="command-item"]:has(> span:nth-child(4)) > span:nth-child(3) {
+    display: block;
+    grid-area: 2 / 2 / 3 / 3;
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    color: var(--color-app-muted);
+}
+
+.app-palette [data-slot="command-item"]:has(> span:nth-child(4)) > span:nth-child(4) {
+    grid-area: 1 / 3 / 3 / 4;
+}
+
+.app-notice-row.app-row-in {
+    animation-delay: calc((sibling-index() - 1) * 24ms);
+}
+
+/* Rows past the eighth arrive with the list, they do not stagger in one by one. */
+.app-notice-row.app-row-in:nth-of-type(n + 9) {
+    animation: none;
+}
+
+@media (width < 40rem) {
+    .app-palette {
+        width: calc(100vw - 1rem);
+    }
+
+    .app-palette [data-slot="command-item"] {
+        min-height: 44px;
+    }
+
+    /* Only the keyboard hints go; See all stays reachable on touch. */
+    .app-palette [data-slot="command-footer"]:not(:has([data-slot="command-footer-action"])) {
+        display: none;
+    }
+
+    .app-palette [data-slot="command-footer"] > span:first-child {
+        display: none;
+    }
+
+    .app-palette [data-slot="command-footer-action"] {
+        min-height: 36px;
+        margin-inline-start: auto;
+    }
+}
+
+/* PanelUI's typing effect takes its ink from these; red and green stay money only. */
+[data-slot="toast-viewport"] {
+    --destructive: var(--color-app-warn);
+    --success: var(--color-app-muted);
+}
+
+/* Under panelui's typing effect, the card is the shell's float surface and its mark an icon. */
+[data-slot="toast-viewport"]:not([data-inline]) {
+    max-width: 25rem;
+    --toast-inset: 24px;
+}
+
+[data-slot="toast"] {
+    min-height: 56px;
+    border-color: var(--color-app-strong);
+    border-radius: var(--radius-app-lg);
+    background-color: var(--color-app-float);
+    box-shadow: var(--shadow-app-popover);
+}
+
+[data-slot="toast"] > div {
+    min-height: 56px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+}
+
+[data-slot="toast-mark"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 0;
+    grid-template: none;
+    gap: 0;
+    background-color: var(--color-app-muted);
+    --app-toast-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M8 12.5l2.5 2.5L16 9'/%3E%3C/svg%3E");
+    -webkit-mask-image: var(--app-toast-mark);
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: 16px 16px;
+    mask-image: var(--app-toast-mark);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: 16px 16px;
+}
+
+[data-slot="toast-mark"] > span {
+    display: none;
+}
+
+[data-slot="toast"][data-type="destructive"] [data-slot="toast-mark"],
+[data-slot="toast"][data-type="warning"] [data-slot="toast-mark"] {
+    background-color: var(--color-app-warn);
+    --app-toast-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4.5'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
+}
+
+[data-slot="toast"][data-type="info"] [data-slot="toast-mark"] {
+    --app-toast-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+}
+
+[data-slot="toast-title"] {
+    font-size: var(--text-app-label);
+    line-height: var(--text-app-label--line-height);
+    font-weight: 500;
+}
+
+[data-slot="toast-description"] {
+    display: block;
+    overflow: hidden;
+    color: var(--color-app-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-slot="toast-action"] {
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    font-weight: 500;
+}
+
+[data-slot="toast-close"] {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    border-radius: 999px;
+    opacity: 1;
+}
+
+[data-slot="toast-viewport"] :is([data-slot="toast-action"], [data-slot="toast-close"]) {
+    transition: background-color 120ms var(--ease-app-dissolve);
+}
+
+[data-slot="toast-timer"] {
+    display: none;
+}
+
+@media (width < 40rem) {
+    [data-slot="toast-viewport"]:not([data-inline]):is([data-position="bottom-right"], [data-position="bottom-left"]) {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        left: 16px;
+        width: auto;
+    }
+}
+
 .app-list[data-slot="select-content"] > div {
     max-height: min(18rem, var(--available-height));
     overflow-y: auto;

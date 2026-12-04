@@ -13,7 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Command } from "panelui-web/command";
 import { useDeferredValue, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
@@ -32,6 +32,8 @@ const ROW = "h-[2.375rem] gap-3 px-3 text-sm [&>span[aria-hidden]]:size-6";
 const ENTRY_LIMIT = 5;
 const GROUP_LIMIT = 3;
 
+const stagger = (index: number): CSSProperties & { "--i": number } => ({ "--i": index });
+
 const itemIcon = (icon: IconSvgElement) => (
     <span className="bg-app-fill text-muted-foreground rounded-app-xs flex size-6 items-center justify-center">
         <HugeiconsIcon icon={icon} size={14} strokeWidth={1.5} />
@@ -40,9 +42,9 @@ const itemIcon = (icon: IconSvgElement) => (
 
 interface Found {
     accounts: { id: string; name: string }[];
-    categories: { color: string; id: string; name: string; spent: number }[];
+    categories: { color: string; count: number; id: string; name: string }[];
     entries: { details: string; name: string; row: LedgerRow }[];
-    merchants: { count: number; name: string; total: number }[];
+    merchants: { count: number; name: string }[];
 }
 
 export function paletteResults(
@@ -53,11 +55,13 @@ export function paletteResults(
     const has = (text: string) => text.toLocaleLowerCase().includes(needle);
     const entries: Found["entries"] = [];
     const merchants = new Map<string, Found["merchants"][number]>();
+    const categoryCounts = new Map<string, number>();
     for (let index = ledger.rows.length - 1; index >= 0; index -= 1) {
         const row = ledger.rows[index];
         if (!row || row.feeFor !== null) {
             continue;
         }
+        categoryCounts.set(row.topId, (categoryCounts.get(row.topId) ?? 0) + 1);
         const name = row.note.trim() || names.category(row.topId);
         const details = names.details(row.id);
         if (entries.length < ENTRY_LIMIT && (has(name) || has(details))) {
@@ -66,20 +70,18 @@ export function paletteResults(
         const merchant = row.note.trim();
         if (merchant !== "" && has(merchant)) {
             const key = merchant.toLocaleLowerCase();
-            const seen = merchants.get(key) ?? { count: 0, name: merchant, total: 0 };
-            merchants.set(key, { ...seen, count: seen.count + 1, total: seen.total + row.amount });
+            const seen = merchants.get(key) ?? { count: 0, name: merchant };
+            merchants.set(key, { ...seen, count: seen.count + 1 });
         }
     }
-    const spent = (id: string) =>
-        (ledger.expensesByCategory.get(id) ?? []).reduce((sum, expense) => sum + expense.amount, 0);
     const categories = [...ledger.categories.values()]
         .filter((category) => has(names.category(category.id)))
         .slice(0, GROUP_LIMIT)
         .map((category) => ({
             color: category.color,
+            count: categoryCounts.get(category.id) ?? 0,
             id: category.id,
             name: names.category(category.id),
-            spent: spent(category.id),
         }));
     const accounts = openAccounts(ledger.books)
         .filter((row) => has(row.name))
@@ -96,7 +98,9 @@ function Marked({ needle, text }: { needle: string; text: string }) {
     return (
         <>
             {text.slice(0, at)}
-            <mark className="text-app-tint bg-transparent">{text.slice(at, at + needle.length)}</mark>
+            <mark className="decoration-app-tint bg-transparent text-inherit underline decoration-2 underline-offset-3">
+                {text.slice(at, at + needle.length)}
+            </mark>
             {text.slice(at + needle.length)}
         </>
     );
@@ -115,6 +119,7 @@ const action = (icon: IconSvgElement, label: string, run: () => void) => (
 export function CommandPalette() {
     const open = usePaletteOpen();
     const [search, setSearch] = useState("");
+    const [firstRows, setFirstRows] = useState<string[] | null>(null);
     const query = useDeferredValue(search);
     const { ledger } = useDashboard();
     const flows = useAccountFlows();
@@ -141,10 +146,27 @@ export function CommandPalette() {
             details: (id) => transactions.get(id)?.details ?? "",
         });
     }, [ledger, locale, needle, transactions]);
+    if (open && found !== null && firstRows === null) {
+        setFirstRows(
+            [
+                ...found.entries.map(({ row }) => `entry-${row.id}`),
+                ...found.merchants.map(({ name }) => `merchant-${name}`),
+                ...found.categories.map(({ id }) => `category-${id}`),
+                ...found.accounts.map(({ id }) => `account-${id}`),
+            ].slice(0, 8)
+        );
+    }
+    const rise = (key: string) => {
+        const index = firstRows?.indexOf(key) ?? -1;
+        return index === -1 ? { className: ROW } : { className: `${ROW} app-row-in`, style: stagger(index) };
+    };
     const count = found
         ? found.entries.length + found.merchants.length + found.categories.length + found.accounts.length
         : 0;
+    const accountName = (id: string | null) =>
+        id === null ? "" : (ledger.books.accounts.find((each) => each.localId === id)?.name ?? "");
     const close = () => {
+        setFirstRows(null);
         setPaletteOpen(false);
         setSearch("");
     };
@@ -166,7 +188,14 @@ export function CommandPalette() {
             className="app-shell ph-no-capture app-palette max-w-[40rem] transition-none"
             hotkey="mod+k"
             label={copy.label.value}
-            onOpenChange={(next) => (next ? setPaletteOpen(true) : close())}
+            onOpenChange={(next) => {
+                if (!next) {
+                    close();
+                    return;
+                }
+                setFirstRows(null);
+                setPaletteOpen(true);
+            }}
             open={open}
         >
             <Command
@@ -179,7 +208,7 @@ export function CommandPalette() {
                 <Command.Input placeholder={copy.placeholder.value}>
                     <Command.Keys className="pointer-coarse:hidden" keys={["esc"]} />
                 </Command.Input>
-                <Command.List>
+                <Command.List key={found === null ? "idle" : "results"}>
                     {found === null ? (
                         <>
                             <Command.Group heading={copy.actions}>
@@ -202,7 +231,7 @@ export function CommandPalette() {
                                 <Command.Group heading={copy.entries}>
                                     {found.entries.map(({ details, name, row }) => (
                                         <Command.Item
-                                            className={ROW}
+                                            {...rise(`entry-${row.id}`)}
                                             icon={
                                                 <MerchantTile
                                                     imageUrl={photoSrc(transactions.get(row.id)?.imageKey)}
@@ -220,22 +249,27 @@ export function CommandPalette() {
                                                 });
                                             }}
                                             subtitle={
-                                                details === "" ? (
-                                                    <Marked
-                                                        needle={needle}
-                                                        text={ledger.categories.get(row.topId)?.name ?? ""}
-                                                    />
-                                                ) : (
-                                                    <>
-                                                        {copy.note} <Marked needle={needle} text={details} />
-                                                    </>
-                                                )
+                                                <>
+                                                    {details === "" ? (
+                                                        <Marked
+                                                            needle={needle}
+                                                            text={ledger.categories.get(row.topId)?.name ?? ""}
+                                                        />
+                                                    ) : (
+                                                        <>
+                                                            {copy.note} <Marked needle={needle} text={details} />
+                                                        </>
+                                                    )}
+                                                    {accountName(row.accountId) === ""
+                                                        ? null
+                                                        : ` · ${accountName(row.accountId)}`}
+                                                    {` · ${date.day(row.day)}`}
+                                                </>
                                             }
                                             value={`entry-${row.id}`}
                                             kind={
                                                 <Figures>
-                                                    <span>{date.day(row.day)}</span>
-                                                    <span className="text-foreground">
+                                                    <span className={row.income ? "text-app-income" : "text-app-spend"}>
                                                         {money(row.income ? row.amount : -row.amount, ledger.currency)}
                                                     </span>
                                                 </Figures>
@@ -250,7 +284,7 @@ export function CommandPalette() {
                                 <Command.Group heading={copy.merchants}>
                                     {found.merchants.map((merchant) => (
                                         <Command.Item
-                                            className={ROW}
+                                            {...rise(`merchant-${merchant.name}`)}
                                             icon={itemIcon(Store01Icon)}
                                             key={merchant.name}
                                             onSelect={() => {
@@ -268,9 +302,6 @@ export function CommandPalette() {
                                                             ? copy.entryOne
                                                             : copy.entryCount({ count: merchant.count })}
                                                     </span>
-                                                    <span className="text-foreground">
-                                                        {money(merchant.total, ledger.currency)}
-                                                    </span>
                                                 </Figures>
                                             }
                                         >
@@ -283,7 +314,7 @@ export function CommandPalette() {
                                 <Command.Group heading={copy.categories}>
                                     {found.categories.map((category) => (
                                         <Command.Item
-                                            className={ROW}
+                                            {...rise(`category-${category.id}`)}
                                             icon={
                                                 <span className="flex size-6 items-center justify-center">
                                                     <span
@@ -306,8 +337,10 @@ export function CommandPalette() {
                                             value={`category-${category.id}`}
                                             kind={
                                                 <Figures>
-                                                    <span className="text-foreground">
-                                                        {money(category.spent, ledger.currency)}
+                                                    <span>
+                                                        {category.count === 1
+                                                            ? copy.entryOne
+                                                            : copy.entryCount({ count: category.count })}
                                                     </span>
                                                 </Figures>
                                             }
@@ -323,7 +356,7 @@ export function CommandPalette() {
                                         const books = ledger.books.accounts.find((each) => each.localId === row.id);
                                         return (
                                             <Command.Item
-                                                className={ROW}
+                                                {...rise(`account-${row.id}`)}
                                                 icon={
                                                     books ? (
                                                         <AccountTile account={accountLook(books)} size="md" />
@@ -378,10 +411,7 @@ export function CommandPalette() {
                 >
                     {count > 0 ? (
                         <Command.FooterAction className="text-muted-foreground font-normal" onClick={seeAll}>
-                            <span className="dash-figure">
-                                {count === 1 ? copy.resultOne : copy.resultCount({ count })}
-                            </span>
-                            · {copy.seeAll}
+                            {copy.seeAllIn({ count })}
                         </Command.FooterAction>
                     ) : null}
                 </Command.Footer>

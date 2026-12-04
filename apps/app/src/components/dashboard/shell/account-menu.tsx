@@ -34,7 +34,7 @@ import { switchProfileCookie } from "@/lib/profile-cookie";
 import { announceSessionChange } from "@/lib/session";
 import { forgetLedger } from "@/lib/unsent";
 
-import { NoticeList, SettingsLink, UnreadChip, UnreadDot, useNotices } from "./notifications";
+import { NoticeList, NoticesSettingsLink, UnreadChip, UnreadDot, useNotices } from "./notifications";
 import { leaveSession } from "./status";
 
 export async function signOut() {
@@ -226,7 +226,7 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
                 <PopoverContent
                     align="end"
                     anchor={card}
-                    className="w-100 overflow-hidden"
+                    className="w-98 overflow-hidden"
                     finalFocus={card}
                     side="right"
                     sideOffset={25}
@@ -234,11 +234,11 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
                     <header className="h-app-header flex shrink-0 items-center gap-2 px-4">
                         <Popover.Title className="text-app-title font-semibold">{notifications.title}</Popover.Title>
                         <UnreadChip count={panel.opened?.unread ?? 0} />
+                        <NoticesSettingsLink onNavigate={panel.close} />
                     </header>
                     <div className="min-h-0 flex-1 overflow-y-auto">
                         <NoticeList onNavigate={panel.close} seenAt={panel.opened?.seenAt ?? null} />
                     </div>
-                    <SettingsLink onNavigate={panel.close} />
                 </PopoverContent>
             </Popover.Root>
         </>
@@ -275,15 +275,13 @@ export function AccountSheet() {
                                 onClick={panel.close}
                                 size="sm"
                             />
-                            <Sheet.Title className="text-app-title">{notifications.title}</Sheet.Title>
+                            <Sheet.Title className="text-app-title font-semibold">{notifications.title}</Sheet.Title>
                             <UnreadChip count={panel.opened.unread} />
+                            <NoticesSettingsLink onNavigate={close} />
                         </Sheet.Header>
                         <Sheet.Body className="px-0">
                             <NoticeList onNavigate={close} seenAt={panel.opened.seenAt} />
                         </Sheet.Body>
-                        <Sheet.Footer className="px-0 pt-0">
-                            <SettingsLink onNavigate={close} />
-                        </Sheet.Footer>
                     </>
                 )}
                 {panel.opened === null ? (
