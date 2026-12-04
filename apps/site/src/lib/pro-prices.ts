@@ -40,6 +40,7 @@ export function proPrices(country: string | null, language: Locale) {
         }
         const format = new Intl.NumberFormat(numberLocale, {
             currency,
+            currencyDisplay: local && currency === "USD" ? "code" : undefined,
             style: "currency",
             trailingZeroDisplay: "stripIfInteger",
         });
@@ -66,6 +67,18 @@ export function proPrices(country: string | null, language: Locale) {
         yearly: text("pro_annual"),
         zero: joined(dollarSign(formatFor(proCurrency).formatToParts(0))),
     };
+}
+
+export function formatPrice(amount: number, currency: string, language: Locale, country: string | null) {
+    const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
+    const numberLocale = local ? `${language}-${country}` : LANGUAGES[language].lang;
+    const format = new Intl.NumberFormat(numberLocale, {
+        currency,
+        currencyDisplay: local && currency === "USD" ? "code" : undefined,
+        style: "currency",
+        trailingZeroDisplay: "stripIfInteger",
+    });
+    return joined(dollarSign(format.formatToParts(amount)));
 }
 
 export function usPrices(language: Locale) {

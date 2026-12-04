@@ -431,7 +431,7 @@ export function WatchScreen({
     screen,
     withSaved,
     ...canvas
-}: CanvasProps & Pick<WatchProps, "withSaved"> & { screen: WatchScreenKind }) {
+}: CanvasProps & Pick<WatchProps, "withSaved" | "now"> & { screen: WatchScreenKind }) {
     if (screen === "waiting") {
         return <WatchWaiting {...canvas} />;
     }

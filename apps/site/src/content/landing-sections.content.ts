@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 const same = (text: string) => t({ en: text, de: text, es: text, pt: text, fr: text });
@@ -253,6 +253,38 @@ const landingSections = {
                 pt: "E a parte chata, resolvida.",
                 fr: "Et les corvées, réglées.",
             }),
+            appleWatch: {
+                title: t({
+                    en: "And on your Apple Watch.",
+                    de: "Und auf deiner Apple Watch.",
+                    es: "Y en tu Apple Watch.",
+                    pt: "E no seu Apple Watch.",
+                    fr: "Et sur votre Apple Watch.",
+                }),
+                line: t({
+                    en: "Glance at what's left and log it from your wrist.",
+                    de: "Sieh, was übrig ist, und erfasse es am Handgelenk.",
+                    es: "Apunta y mira lo que te queda desde la muñeca.",
+                    pt: "Aponte e veja o que sobra no pulso.",
+                    fr: "Notez et voyez ce qu'il reste depuis votre poignet.",
+                }),
+            },
+            push: {
+                line: insert(
+                    t({
+                        en: "{{name}} charges {{amount}}",
+                        de: "{{name}} bucht {{amount}} ab",
+                        es: "{{name}} cobra {{amount}}",
+                        pt: "{{name}} cobra {{amount}}",
+                        fr: "{{name}} débite {{amount}}",
+                    })
+                ),
+                when: [
+                    t({ en: "Tomorrow", de: "Morgen", es: "Mañana", pt: "Amanhã", fr: "Demain" }),
+                    t({ en: "In 3 days", de: "In 3 Tagen", es: "En 3 días", pt: "Em 3 dias", fr: "Dans 3 jours" }),
+                    t({ en: "On Monday", de: "Am Montag", es: "El lunes", pt: "Na segunda", fr: "Lundi" }),
+                ],
+            },
             bills: {
                 title: t({
                     en: "Bills that log themselves.",

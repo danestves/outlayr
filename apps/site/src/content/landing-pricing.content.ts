@@ -1,5 +1,7 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
+
+const same = (text: string) => t({ en: text, de: text, es: text, pt: text, fr: text });
 
 const landingPricing = {
     content: {
@@ -69,6 +71,118 @@ const landingPricing = {
                 pt: "Pro se quiser mais.",
                 fr: "Pro si vous voulez plus.",
             }),
+            eyebrow: same("Outlayr Pro"),
+            title: t({
+                en: "Everything, no limits.",
+                de: "Alles, ohne Grenzen.",
+                es: "Todo, sin límites.",
+                pt: "Tudo, sem limites.",
+                fr: "Tout, sans limites.",
+            }),
+            free: t({ en: "Free", de: "Kostenlos", es: "Gratis", pt: "Grátis", fr: "Gratuit" }),
+            freeNote: t({
+                en: "Free forever, no card. Pro when you need it.",
+                de: "Für immer kostenlos, ohne Karte. Pro, wenn du es brauchst.",
+                es: "Gratis para siempre, sin tarjeta. Pro cuando lo necesites.",
+                pt: "Grátis para sempre, sem cartão. Pro quando precisar.",
+                fr: "Gratuit pour toujours, sans carte. Pro quand vous en avez besoin.",
+            }),
+            annual: t({ en: "Annual", de: "Jährlich", es: "Anual", pt: "Anual", fr: "Annuel" }),
+            monthly: t({ en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", fr: "Mensuel" }),
+            saveLine: insert(
+                t({
+                    en: "Save {{n}}% · {{price}}",
+                    de: "{{n}} % sparen · {{price}}",
+                    es: "Ahorra {{n}}% · {{price}}",
+                    pt: "Economize {{n}}% · {{price}}",
+                    fr: "Économisez {{n}} % · {{price}}",
+                })
+            ),
+            perMonthUnit: t({ en: "/ month", de: "/ Monat", es: "/ mes", pt: "/ mês", fr: "/ mois" }),
+            perYearUnit: t({ en: "/ year", de: "/ Jahr", es: "/ año", pt: "/ ano", fr: "/ an" }),
+            localNote: t({
+                en: "Prices in dollars. If your country has a local price, you'll see it here.",
+                de: "Preise in Dollar. Hat dein Land einen lokalen Preis, siehst du ihn hier.",
+                es: "Precios en dólares. Si tu país tiene precio local, lo verás aquí.",
+                pt: "Preços em dólares. Se o seu país tem preço local, você o verá aqui.",
+                fr: "Prix en dollars. Si votre pays a un prix local, vous le verrez ici.",
+            }),
+            localCountry: insert(
+                t({
+                    en: "Price for {{country}}. The same you pay in the App Store and Google Play.",
+                    de: "Preis für {{country}}. Derselbe wie im App Store und bei Google Play.",
+                    es: "Precio para {{country}}. Lo mismo que pagas en la App Store y Google Play.",
+                    pt: "Preço para {{country}}. O mesmo que você paga na App Store e no Google Play.",
+                    fr: "Prix pour {{country}}. Le même que dans l'App Store et sur Google Play.",
+                })
+            ),
+            plan: t({ en: "Plan", de: "Tarif", es: "Plan", pt: "Plano", fr: "Formule" }),
+            rows: [
+                {
+                    title: t({
+                        en: "On every phone",
+                        de: "Auf jedem Handy",
+                        es: "En todos tus teléfonos",
+                        pt: "Em todos os celulares",
+                        fr: "Sur chaque téléphone",
+                    }),
+                    detail: t({
+                        en: "Sign in anywhere and it's all there",
+                        de: "Melde dich überall an, alles ist da",
+                        es: "Inicia sesión donde sea y todo está ahí",
+                        pt: "Entre em qualquer lugar e está tudo lá",
+                        fr: "Connectez-vous partout, tout est là",
+                    }),
+                },
+                {
+                    title: t({
+                        en: "Unlimited auto-log",
+                        de: "Unbegrenzt automatisch erfassen",
+                        es: "Registro automático sin límite",
+                        pt: "Registro automático ilimitado",
+                        fr: "Saisie auto illimitée",
+                    }),
+                    detail: t({
+                        en: "Every bank alert becomes an entry",
+                        de: "Jede Bank-Mitteilung wird ein Eintrag",
+                        es: "Cada alerta del banco es un movimiento",
+                        pt: "Cada alerta do banco vira um lançamento",
+                        fr: "Chaque alerte bancaire devient une ligne",
+                    }),
+                },
+                {
+                    title: t({
+                        en: "Unlimited captures",
+                        de: "Unbegrenzt Belege erfassen",
+                        es: "Capturas sin límite",
+                        pt: "Capturas ilimitadas",
+                        fr: "Captures illimitées",
+                    }),
+                    detail: t({
+                        en: "Snap a receipt or just say it",
+                        de: "Beleg scannen oder einfach sagen",
+                        es: "Escanea un recibo o solo dilo",
+                        pt: "Escaneie um recibo ou só fale",
+                        fr: "Scannez un ticket ou dites-le",
+                    }),
+                },
+                {
+                    title: t({
+                        en: "Every account, person and currency",
+                        de: "Jedes Konto, jede Person, jede Währung",
+                        es: "Cada cuenta, persona y moneda",
+                        pt: "Cada conta, pessoa e moeda",
+                        fr: "Chaque compte, personne et devise",
+                    }),
+                    detail: t({
+                        en: "One total, whatever you spend in",
+                        de: "Eine Summe, egal in welcher Währung du zahlst",
+                        es: "Un total, gastes en lo que gastes",
+                        pt: "Um total, gaste no que gastar",
+                        fr: "Un total, quelle que soit la devise",
+                    }),
+                },
+            ],
         },
         source: {
             lead: t({

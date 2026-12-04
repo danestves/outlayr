@@ -3,6 +3,7 @@ import { useIntlayer } from "react-intlayer";
 import { useMoney } from "@/lib/use-money";
 
 import { BrandLogo } from "./brand-logo";
+import { DeviceFrame } from "./device-frame";
 
 import "./sections.css";
 import { BudgetsPhone } from "./slots/budgets-phone";
@@ -182,16 +183,12 @@ export function Watch() {
     return (
         <section aria-labelledby="watch-title" className="ld-s2 ld-watch-sec">
             <div className="ld-wrap ld-watch-row">
-                <div aria-hidden="true" className="ld-watch" data-reveal="group" ref={ref}>
-                    <div className="ld-watch-band" data-end="top" />
-                    <div className="ld-watch-band" data-end="bottom" />
-                    <div className="ld-watch-crown" />
-                    <div className="ld-watch-button" />
-                    <div className="ld-watch-case ld-r">
+                <div aria-hidden="true" className="ld-watch" ref={ref}>
+                    <DeviceFrame className="ld-watch-device" device="watch" finish="black">
                         <div className="ld-watch-screen">
                             <WatchScreen t={t} />
                         </div>
-                    </div>
+                    </DeviceFrame>
                 </div>
                 <div className="ld-watch-copy" data-reveal="group">
                     <span className="ld-eyebrow ld-r">{watch.eyebrow}</span>

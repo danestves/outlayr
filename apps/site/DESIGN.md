@@ -81,8 +81,7 @@ prefixed `ld-`.
 - Everything collapses to static under `prefers-reduced-motion`.
 - Home reveals: `data-reveal="group"` on a block and `.ld-r` on the children that move, with `--i`
   as the stagger step.
-- Home hero: the five phones fan out on a CSS scroll-driven animation over the first 60vh. Without
-  `animation-timeline`, `playScene` sets `data-scene="on"` once and a transition opens the fan.
+- Home hero: the five phones fan out once on load and stay open. No scroll coupling.
 - The capture films in "ways to log" play when their card is in view, pause when it leaves or the
   tab hides, and replay after a short rest. The headline caret blinks a few times, then stops.
 

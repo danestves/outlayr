@@ -2,7 +2,7 @@ import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { describe, expect, it } from "vite-plus/test";
 
-import { proPrices } from "./pro-prices";
+import { formatPrice, proPrices } from "./pro-prices";
 
 const storeText = (country: string, offer: OfferId, locale: string) => {
     const price = offerPrice(country, offer, "store");
@@ -31,6 +31,18 @@ describe("proPrices", () => {
     it("writes US prices in Spanish the way the FAQ does", () => {
         const prices = proPrices(null, "es");
         expect(`${prices.monthly.whole}${prices.monthly.fraction}`).toBe("US$4.99");
+    });
+
+    it("writes a local USD price with its code, not a bare dollar sign", () => {
+        expect(proPrices("EC", "es").monthly).toEqual({ fraction: ",49", whole: "US$3" });
+    });
+
+    it("formats a per-month slice of the yearly price like the yearly price", () => {
+        const us = offerPrice("US", "pro_annual", "store");
+        expect(formatPrice(us.amount / 12, us.currency, "es", null)).toBe("US$2.50");
+
+        const co = offerPrice("CO", "pro_annual", "store");
+        expect(formatPrice(co.amount / 12, co.currency, "es", "CO")).toBe("$\u00A06.908");
     });
 
     it("quotes the US banking offers at the catalog prices", () => {

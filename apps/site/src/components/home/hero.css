@@ -32,23 +32,15 @@
 .ld-hero {
     --stick: clamp(640px, 100svh, 1000px);
     position: relative;
-    height: calc(var(--stick) + 800px);
+    height: auto;
     text-align: center;
 }
 
-/* The header's nav row stays pinned 80px tall above the stage. */
 .ld-hero-pin {
-    position: sticky;
-    top: 80px;
-    height: calc(var(--stick) - 80px);
+    position: relative;
+    height: calc(var(--stick) + 140px);
     overflow: hidden;
-}
-
-@media (max-width: 1023px) {
-    .ld-hero-pin {
-        top: 0;
-        height: var(--stick);
-    }
+    mask-image: linear-gradient(#000 80%, transparent);
 }
 
 .ld-hero-head,
@@ -205,62 +197,11 @@
     }
 }
 
-@keyframes ld-fan-scroll {
+@keyframes ld-fan-open {
     from {
         --ld-p: 0;
     }
 
-    to {
-        --ld-p: 1;
-    }
-}
-
-/* Up 2.6s, hold 3s, down 1.8s, rest 1.4s. */
-@keyframes ld-fan-loop {
-    0% {
-        --ld-p: 0;
-        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    29.545% {
-        --ld-p: 1;
-    }
-
-    63.636% {
-        --ld-p: 1;
-        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    84.091%,
-    100% {
-        --ld-p: 0;
-    }
-}
-
-/* Up 2.2s, hold 3s, down 1.6s, rest 1.4s. */
-@keyframes ld-fan-loop-small {
-    0% {
-        --ld-p: 0;
-        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    26.829% {
-        --ld-p: 1;
-    }
-
-    63.415% {
-        --ld-p: 1;
-        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-    }
-
-    82.927%,
-    100% {
-        --ld-p: 0;
-    }
-}
-
-/* The loop runs twice, then this second animation holds the fan open. */
-@keyframes ld-fan-rest {
     to {
         --ld-p: 1;
     }
@@ -294,25 +235,7 @@
     .ld-hero-head,
     .ld-fan,
     .ld-fan-card {
-        animation:
-            ld-fan-loop 8.8s 1.8s 2 both,
-            ld-fan-rest 1ms 19.4s linear forwards;
-    }
-
-    @media (min-width: 641px) {
-        @supports (animation-timeline: scroll()) {
-            .ld-hero[data-user] :is(.ld-hero-head, .ld-fan, .ld-fan-card) {
-                animation: ld-fan-scroll linear both;
-                animation-timeline: scroll(root);
-                animation-range: 0px 760px;
-            }
-        }
-
-        @supports not (animation-timeline: scroll()) {
-            .ld-hero[data-user] :is(.ld-hero-head, .ld-fan, .ld-fan-card) {
-                animation: none;
-            }
-        }
+        animation: ld-fan-open 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.9s both;
     }
 }
 
@@ -329,12 +252,7 @@
 }
 
 @media (max-width: 640px) {
-    .ld-hero {
-        height: auto;
-    }
-
     .ld-hero-pin {
-        position: relative;
         height: auto;
     }
 
@@ -401,18 +319,5 @@
 
     .ld-fan-card {
         --ld-m: calc(1 - pow(1 - var(--ld-p), 3));
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .ld-hero-head,
-        .ld-fan {
-            animation: none;
-        }
-
-        .ld-fan-card {
-            animation:
-                ld-fan-loop-small 8.2s 1.6s 2 both,
-                ld-fan-rest 1ms 18s linear forwards;
-        }
     }
 }

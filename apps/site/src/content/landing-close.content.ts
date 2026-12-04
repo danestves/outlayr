@@ -36,11 +36,11 @@ const landingClose = {
         demos: [
             t({ en: "coffee 3.50", de: "Kaffee 3,50", es: "café 3,50", pt: "café 3,50", fr: "café 3,50" }),
             t({
-                en: "lunch with ana 24, split",
-                de: "Mittagessen mit Anna 24, teilen",
-                es: "comida con ana 24, a medias",
-                pt: "almoço com ana 24, dividir",
-                fr: "déjeuner avec anna 24, partager",
+                en: "lunch with Ana 24, split",
+                de: "Mittagessen mit Ana 24, teilen",
+                es: "comida con Ana 24, a medias",
+                pt: "almoço com Ana 24, dividir",
+                fr: "déjeuner avec Ana 24, partager",
             }),
             t({
                 en: "uber 14 yesterday",

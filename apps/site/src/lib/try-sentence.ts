@@ -25,7 +25,7 @@ const SEPARATORS = /[.,]/g;
 const PUNCTUATION = /[.,;:!?()"“”]/g;
 const SPACES = /\s+/;
 const CURRENCY_WORDS = /(?:r\$|€|\$|£|\b(?:eur|euros?|usd|dollars?|gbp|pounds?)\b)/gi;
-const WITH_NAME = /(?<![\p{L}\p{N}])(?:with|mit|con|com|avec)\s+(\p{Lu}\p{Ll}*)/u;
+const WITH_NAME = /(?<![\p{L}\p{N}])(?:with|mit|con|com|avec)\s+(\p{Lu}\p{L}*)/u;
 
 const CURRENCIES = new Map<string, TryCurrency>([
     ["$", "USD"],

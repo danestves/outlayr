@@ -401,11 +401,11 @@ const site = {
             terms: t({ en: "Terms", de: "Bedingungen", es: "Términos", pt: "Termos", fr: "Conditions" }),
             tools: t({ en: "Calculators", de: "Rechner", es: "Calculadoras", pt: "Calculadoras", fr: "Calculateurs" }),
             trademarks: t({
-                en: "App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.",
-                de: "App Store ist eine Dienstleistungsmarke von Apple Inc. Google Play und das Google-Play-Logo sind Marken von Google LLC.",
-                es: "App Store es una marca de servicio de Apple Inc. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
-                pt: "App Store é uma marca de serviço da Apple Inc. Google Play e o logotipo do Google Play são marcas comerciais da Google LLC.",
-                fr: "App Store est une marque de service d'Apple Inc. Google Play et le logo Google Play sont des marques de Google LLC.",
+                en: "Apple, iPhone, Apple Watch and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. Google Play and the Google Play logo are trademarks of Google LLC.",
+                de: "Apple, iPhone, Apple Watch und App Store sind Marken von Apple Inc., eingetragen in den USA und anderen Ländern. Google Play und das Google-Play-Logo sind Marken von Google LLC.",
+                es: "Apple, iPhone, Apple Watch y App Store son marcas comerciales de Apple Inc., registradas en EE. UU. y otros países. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
+                pt: "Apple, iPhone, Apple Watch e App Store são marcas registradas da Apple Inc. nos EUA e em outros países. Google Play e o logotipo do Google Play são marcas registradas da Google LLC.",
+                fr: "Apple, iPhone, Apple Watch et App Store sont des marques d'Apple Inc., déposées aux États-Unis et dans d'autres pays. Google Play et le logo Google Play sont des marques de Google LLC.",
             }),
             updated: insert(
                 t({

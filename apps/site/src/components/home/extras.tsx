@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { BrandLogo } from "./brand-logo";
+import { FILM_SECONDS } from "@/components/app-ui/capture-timing";
+
+import { FeaturePhone } from "./feature-phone";
 
 import "./sections.css";
 import { useClock, useSeen } from "./use-clock";
@@ -13,10 +15,7 @@ type GroupId = "everywhere" | "log" | "money" | "plan" | "yours";
 
 interface Feature {
     id: ItemId;
-    logo?: string;
     pro?: boolean;
-    rowLogos?: readonly (string | undefined)[];
-    serif?: boolean;
 }
 
 interface Group {
@@ -28,30 +27,18 @@ const FIRST: Feature = { id: "type" };
 
 const LOG: Group = {
     id: "log",
-    items: [
-        FIRST,
-        { id: "say", serif: true },
-        { id: "snap", logo: "mercadona.es" },
-        { id: "applePay", logo: "starbucks.com" },
-        { id: "bank", pro: true, rowLogos: ["starbucks.com", "target.com"] },
-        { id: "import" },
-    ],
+    items: [FIRST, { id: "say" }, { id: "snap" }, { id: "applePay" }, { id: "bank", pro: true }, { id: "import" }],
 };
 
 const GROUPS: readonly Group[] = [
     LOG,
     {
         id: "plan",
-        items: [
-            { id: "budgets" },
-            { id: "goals" },
-            { id: "subscriptions", rowLogos: ["basic-fit.com"] },
-            { id: "insights" },
-        ],
+        items: [{ id: "budgets" }, { id: "goals" }, { id: "subscriptions" }, { id: "insights" }],
     },
     {
         id: "money",
-        items: [{ id: "accounts" }, { id: "currencies", logo: "wise.com" }, { id: "split", logo: "mercadona.es" }],
+        items: [{ id: "accounts" }, { id: "currencies" }, { id: "split" }],
     },
     { id: "everywhere", items: [{ id: "widgets" }, { id: "watch" }, { id: "web", pro: true }, { id: "offline" }] },
     {
@@ -92,6 +79,12 @@ type ItemId =
     | "web"
     | "widgets";
 
+const FILM_STEP_MS: Partial<Record<ItemId, number>> = {
+    say: FILM_SECONDS.say * 1000 + 1000,
+    snap: FILM_SECONDS.snap * 1000 + 1000,
+    type: FILM_SECONDS.type * 1000 + 1000,
+};
+
 const FLAT = GROUPS.flatMap((group) => group.items.map((item) => ({ group: group.id, item })));
 
 function nextTab(key: string, at: number): number | null {
@@ -114,52 +107,39 @@ function nextTab(key: string, at: number): number | null {
     }
 }
 
-function Screen({ feature }: { feature: Feature }) {
-    const { features } = useIntlayer("landingSections");
-    const copy = features.items[feature.id];
-    return (
-        <div className="ld-screen">
-            <div className="ld-screen-head">
-                <span>{copy.label}</span>
-                {feature.pro ? <b>PRO</b> : null}
-            </div>
-            <div className="ld-screen-big" data-serif={feature.serif ? "" : undefined}>
-                {feature.logo ? <BrandLogo domain={feature.logo} radius={12} size={44} /> : null}
-                {copy.big}
-            </div>
-            <dl className="ld-screen-rows">
-                {copy.rows.map((row, index) => (
-                    <div key={row.a.value}>
-                        <dt>
-                            {feature.rowLogos?.[index] ? (
-                                <BrandLogo domain={feature.rowLogos[index]} radius={6} size={20} />
-                            ) : null}
-                            {row.a}
-                        </dt>
-                        <dd>{row.b}</dd>
-                    </div>
-                ))}
-            </dl>
-            {copy.note.value ? <p className="ld-screen-note">{copy.note}</p> : null}
-        </div>
-    );
-}
-
 export function Features() {
     const { features } = useIntlayer("landingSections");
     const { ref, seen } = useSeen<HTMLDivElement>();
     const [engaged, setEngaged] = useState(false);
     const [start, setStart] = useState({ at: 0, from: 0, picks: 0 });
-    const { reduced, tick } = useClock(STEP_MS, seen && !engaged, start.picks);
+    const [stepMs, setStepMs] = useState(STEP_MS);
+    const { reduced, tick } = useClock(stepMs, seen && !engaged, start.picks);
     const since = tick - start.from;
     const index = (start.at + since) % FLAT.length;
     const current = FLAT[index] ?? { group: LOG.id, item: FIRST };
+    const wantedStep = FILM_STEP_MS[current.item.id] ?? STEP_MS;
+    if (wantedStep !== stepMs) {
+        setStepMs(wantedStep);
+    }
     const pick = (at: number) => setStart((previous) => ({ at, from: tick, picks: previous.picks + 1 }));
     const group = GROUPS.find((entry) => entry.id === current.group) ?? LOG;
     const step = `${start.picks}-${since}`;
+    const centerActive = useCallback((node: HTMLButtonElement | null) => {
+        const list = node?.parentElement;
+        if (!node || !list || list.scrollWidth <= list.clientWidth) {
+            return;
+        }
+        const listRect = list.getBoundingClientRect();
+        const nodeRect = node.getBoundingClientRect();
+        const left = list.scrollLeft + nodeRect.left - listRect.left - (list.clientWidth - nodeRect.width) / 2;
+        list.scrollTo({ left, behavior: "smooth" });
+    }, []);
     const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
-        const at = GROUPS.findIndex((entry) => entry.id === group.id);
-        const next = nextTab(event.key, Math.max(at, 0));
+        const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const active = document.activeElement;
+        const focused = active instanceof HTMLButtonElement ? tabs.indexOf(active) : -1;
+        const selected = GROUPS.findIndex((entry) => entry.id === group.id);
+        const next = nextTab(event.key, Math.max(focused === -1 ? selected : focused, 0));
         if (next === null) {
             return;
         }
@@ -167,7 +147,7 @@ export function Features() {
         const entry = GROUPS[next];
         if (entry) {
             pick(FLAT.findIndex((flat) => flat.group === entry.id));
-            event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+            tabs[next]?.focus();
         }
     };
     return (
@@ -228,6 +208,7 @@ export function Features() {
                                     className="ld-feat"
                                     key={item.id}
                                     onClick={() => pick(at)}
+                                    ref={on ? centerActive : undefined}
                                     type="button"
                                 >
                                     <span className="ld-feat-name">
@@ -237,7 +218,11 @@ export function Features() {
                                     <span className="ld-feat-desc">{copy.desc}</span>
                                     {on ? (
                                         <span aria-hidden="true" className="ld-feat-track">
-                                            <span data-still={reduced ? "" : undefined} key={step} />
+                                            <span
+                                                data-still={reduced ? "" : undefined}
+                                                key={step}
+                                                style={{ animationDuration: `${stepMs}ms` }}
+                                            />
                                         </span>
                                     ) : null}
                                 </button>
@@ -245,8 +230,8 @@ export function Features() {
                         })}
                     </div>
                     <div aria-hidden="true" className="ld-feat-phone ld-r" style={{ "--i": "1" }}>
-                        <div className="ld-pop" key={step}>
-                            <Screen feature={current.item} />
+                        <div className="ld-feat-pop" key={step}>
+                            <FeaturePhone id={current.item.id} />
                         </div>
                     </div>
                 </div>

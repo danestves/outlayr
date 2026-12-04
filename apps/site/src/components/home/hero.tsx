@@ -2,7 +2,7 @@ import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useTimers } from "@outlayr/shared/lifecycle";
 import type { Timers } from "@outlayr/shared/lifecycle";
 import { useLoaderData } from "@tanstack/react-router";
-import { Fragment, useCallback } from "react";
+import { Fragment } from "react";
 import type { AnimationEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -25,11 +25,8 @@ import "./hero.css";
 
 const PLACEHOLDER = /(\{\{\w+\}\})/;
 const TOKEN = /^\{\{(\w+)\}\}$/;
-const FAN_SCROLL = 760;
 const FILM_HOLD_MS = 3000;
 const FILM_IN_VIEW = 0.3;
-const WIDE = "(min-width: 641px)";
-const FAN_PARTS = ".ld-hero-head, .ld-fan, .ld-fan-card";
 
 function fill(template: string, tokens: Record<string, ReactNode>) {
     return template.split(PLACEHOLDER).map((part, index) => {
@@ -40,34 +37,6 @@ function fill(template: string, tokens: Record<string, ReactNode>) {
         }
         return <Fragment key={`${name}-${index}`}>{token}</Fragment>;
     });
-}
-
-// The fan loops on its own until the first scroll, then follows the scroll.
-// Browsers without scroll timelines get the progress from here.
-function driveFan(hero: HTMLElement | null) {
-    if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return;
-    }
-    const wide = matchMedia(WIDE);
-    const timeline = CSS.supports("animation-timeline: scroll()");
-    const parts = [...hero.querySelectorAll<HTMLElement>(FAN_PARTS)];
-    const onScroll = () => {
-        if (!wide.matches) {
-            return;
-        }
-        if (window.scrollY > 2) {
-            hero.dataset.user = "";
-        }
-        if (!timeline && "user" in hero.dataset) {
-            const progress = Math.min(Math.max(window.scrollY / FAN_SCROLL, 0), 1);
-            for (const part of parts) {
-                part.style.setProperty("--ld-p", String(progress));
-            }
-        }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
 }
 
 function watchFilm(slot: HTMLElement | null) {
@@ -198,24 +167,13 @@ export function Hero() {
     const { lead, titleLead, titleRest } = useIntlayer("landingHero");
     const timers = useTimers();
     const { ref: watch, seen } = useSeen<HTMLElement>();
-    const stage = useCallback(
-        (node: HTMLElement | null) => {
-            const stopWatching = watch(node);
-            const stopFan = driveFan(node);
-            return () => {
-                stopWatching?.();
-                stopFan?.();
-            };
-        },
-        [watch]
-    );
     return (
         <section
             aria-labelledby="hero-title"
             className="ld-hero"
             data-away={seen ? undefined : ""}
             id="top"
-            ref={stage}
+            ref={watch}
         >
             <div className="ld-hero-pin">
                 <div className="ld-hero-head">

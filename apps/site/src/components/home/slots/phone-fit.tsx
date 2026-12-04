@@ -7,7 +7,7 @@ export const PHONE_WIDTH = 428;
 export function PhoneFit({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
     return (
         <div className="ld-phone-fit">
-            <Phone dark={dark} frame="pro" width={PHONE_WIDTH}>
+            <Phone dark={dark} frame="pro" island={false} width={PHONE_WIDTH}>
                 {children}
             </Phone>
         </div>

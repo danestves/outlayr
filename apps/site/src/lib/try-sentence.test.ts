@@ -37,6 +37,14 @@ describe("readSentence", () => {
         });
     });
 
+    it("keeps a multi-letter capitalized name whole", () => {
+        expect(readSentence("lunch with McKenna 24, split")).toMatchObject({
+            amount: 24,
+            name: "Lunch",
+            splitWith: "McKenna",
+        });
+    });
+
     it("only splits when the connector names a capitalized person", () => {
         expect(readSentence("café con leche 3,50")).toMatchObject({ split: false, splitWith: null });
         expect(readSentence("café com leite 3,50")).toMatchObject({ split: false, splitWith: null });
