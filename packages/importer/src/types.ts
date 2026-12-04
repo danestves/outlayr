@@ -108,7 +108,13 @@ export interface OutlayrLedgerState {
     }[];
     budgetCategoryIds: readonly string[];
     /** Live entries; `date` is epoch ms. */
-    entries: readonly { date: number; amount: number; currency: string; income: boolean }[];
+    entries: readonly {
+        accountId: string | null;
+        date: number;
+        amount: number;
+        currency: string;
+        income: boolean;
+    }[];
 }
 
 export type AccountGroup = "open" | "hidden" | "deleted";
@@ -161,8 +167,6 @@ export interface ImportOverlap {
     outlayrFirstDay: string;
     mmEntries: number;
     outlayrEntries: number;
-    /** Source entries with an Outlayr entry on the same day, amount, currency and direction. */
-    matches: number;
 }
 
 export interface ImportAnalysis {

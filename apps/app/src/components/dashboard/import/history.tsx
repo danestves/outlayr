@@ -35,7 +35,8 @@ const MS_PER_DAY = 86_400_000;
 const RECENT_DAYS = 30;
 
 /** Confirmed entries only: an attempted repair keeps its ids for Undo, whether or not they landed. */
-const entryCount = (record: Pick<ImportRecord, "inCount" | "outCount">) => record.inCount + record.outCount;
+const entryCount = (record: Pick<ImportRecord, "inCount" | "outCount" | "transferIds">) =>
+    record.inCount + record.outCount + record.transferIds.length;
 
 export function useRecordDay() {
     const { locale } = useLocale();
@@ -96,17 +97,26 @@ export function IntoCell({ record }: { record: Pick<ImportRecord, "accountIds"> 
 export function NetFigure({ record }: { record: ImportRecord }) {
     const { money } = useDisplayFormat();
     const { ledger } = useDashboard();
-    const ids = new Set(record.entryIds);
-    const totals = totalsByCurrency(
-        ledger.books.transactions
-            .filter((row) => row.deletedAt === null && ids.has(row.localId))
-            .map((row) => ({
-                amount: row.amount,
-                categoryId: row.categoryId ?? null,
-                currency: row.currency ?? record.currency,
-                income: row.income,
-            }))
-    );
+    const entryIds = new Set(record.entryIds);
+    const transferIds = new Set(record.transferIds);
+    const rows = ledger.books.transactions
+        .filter((row) => row.deletedAt === null && entryIds.has(row.localId))
+        .map((row) => ({
+            amount: row.amount,
+            categoryId: row.categoryId ?? null,
+            currency: row.currency ?? record.currency,
+            income: row.income,
+        }));
+    for (const row of ledger.books.transfers) {
+        if (row.deletedAt !== null || !transferIds.has(row.localId)) {
+            continue;
+        }
+        rows.push(
+            { amount: row.fromAmount, categoryId: null, currency: row.fromCurrency, income: false },
+            { amount: row.toAmount, categoryId: null, currency: row.toCurrency, income: true }
+        );
+    }
+    const totals = totalsByCurrency(rows);
     const undone = record.undoneAt !== null;
     if (totals.length > 1) {
         return (
@@ -143,9 +153,13 @@ export function StatusText({ undone }: { undone: boolean }) {
 export function useSeeEntries() {
     const { ledger } = useDashboard();
     const navigate = useNavigate();
-    return (record: Pick<ImportRecord, "accountIds" | "entryIds">, uncategorized = false) => {
-        const ids = new Set(record.entryIds);
-        const dates = ledger.books.transactions.filter((row) => ids.has(row.localId)).map((row) => row.date);
+    return (record: Pick<ImportRecord, "accountIds" | "entryIds" | "transferIds">, uncategorized = false) => {
+        const entryIds = new Set(record.entryIds);
+        const transferIds = new Set(record.transferIds);
+        const dates = [
+            ...ledger.books.transactions.filter((row) => entryIds.has(row.localId)).map((row) => row.date),
+            ...ledger.books.transfers.filter((row) => transferIds.has(row.localId)).map((row) => row.date),
+        ];
         const first = dates.reduce((low, date) => Math.min(low, date), Number.POSITIVE_INFINITY);
         const last = dates.reduce((high, date) => Math.max(high, date), Number.NEGATIVE_INFINITY);
         void navigate({

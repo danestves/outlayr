@@ -44,42 +44,66 @@ export function ledgerMatchKey(day: string, amount: number, currency: string, in
 }
 
 /**
- * Each Outlayr entry vouches for one source entry, so two same-price coffees need two to be skipped. When
- * fewer Outlayr entries share a key than source entries across different accounts, nothing says which one is
- * the copy, so none is skipped: a duplicate can be deleted, a dropped entry is gone.
+ * Each Outlayr entry vouches for one source entry in its own account pool: a landed account only vouches for source
+ * entries landing there, a new or accountless source entry only for unlanded accounts, and a skipped account never
+ * matches. Fewer vouchers than candidates across source accounts skips none: drop a duplicate, not an entry.
  */
-export function matchedEntryUids(snapshot: ImportSnapshot, ledger: OutlayrLedgerState, fromDay: string): Set<string> {
-    const held = new Map<string, number>();
+export function matchedEntryUids(
+    snapshot: ImportSnapshot,
+    ledger: OutlayrLedgerState,
+    fromDay: string,
+    targets: ReadonlyMap<string, string | null>
+): Set<string> {
+    const unclaimed = "";
+    const claimed = new Set<string>();
+    for (const accountId of targets.values()) {
+        if (accountId !== null) {
+            claimed.add(accountId);
+        }
+    }
+    const held = new Map<string, Map<string, number>>();
     for (const entry of ledger.entries) {
         const day = localDay(entry.date);
         if (day < fromDay) {
             continue;
         }
+        const pool = entry.accountId !== null && claimed.has(entry.accountId) ? entry.accountId : unclaimed;
         const key = ledgerMatchKey(day, entry.amount, entry.currency, entry.income);
-        held.set(key, (held.get(key) ?? 0) + 1);
+        const counts = held.get(pool) ?? new Map<string, number>();
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        held.set(pool, counts);
     }
-    const candidates = new Map<string, SourceEntry[]>();
+    const candidates = new Map<string, Map<string, SourceEntry[]>>();
     const accountCurrency = new Map(snapshot.accounts.map((account) => [account.uid, account.currency]));
     for (const entry of snapshot.entries) {
-        const face = bookedFace(entry, accountCurrency.get(entry.accountUid ?? ""));
-        const key = ledgerMatchKey(entry.day, face.amount, face.currency, entry.income);
-        if (entry.day < fromDay || !held.has(key)) {
+        if (entry.accountUid !== null && !targets.has(entry.accountUid)) {
             continue;
         }
-        const list = candidates.get(key);
+        const pool = entry.accountUid === null ? unclaimed : (targets.get(entry.accountUid) ?? unclaimed);
+        const face = bookedFace(entry, accountCurrency.get(entry.accountUid ?? ""));
+        const key = ledgerMatchKey(entry.day, face.amount, face.currency, entry.income);
+        if (entry.day < fromDay || !held.get(pool)?.has(key)) {
+            continue;
+        }
+        const pooled = candidates.get(pool) ?? new Map<string, SourceEntry[]>();
+        const list = pooled.get(key);
         if (list == null) {
-            candidates.set(key, [entry]);
+            pooled.set(key, [entry]);
         } else {
             list.push(entry);
         }
+        candidates.set(pool, pooled);
     }
     const matched = new Set<string>();
-    for (const [key, entries] of candidates) {
-        const count = held.get(key) ?? 0;
-        const oneAccount = new Set(entries.map((entry) => entry.accountUid)).size === 1;
-        if (count >= entries.length || oneAccount) {
-            for (const entry of entries.slice(0, count)) {
-                matched.add(entry.uid);
+    for (const [pool, pooled] of candidates) {
+        const counts = held.get(pool);
+        for (const [key, entries] of pooled) {
+            const count = counts?.get(key) ?? 0;
+            const oneAccount = new Set(entries.map((entry) => entry.accountUid)).size === 1;
+            if (count >= entries.length || oneAccount) {
+                for (const entry of entries.slice(0, count)) {
+                    matched.add(entry.uid);
+                }
             }
         }
     }
@@ -351,7 +375,6 @@ export function analyzeSnapshot(snapshot: ImportSnapshot, ledger: OutlayrLedgerS
             const mmEntries = snapshot.entries.filter((entry) => entry.day >= outlayrFirstDay).length;
             const outlayrEntries = ledger.entries.filter((entry) => localDay(entry.date) >= outlayrFirstDay).length;
             overlap = {
-                matches: matchedEntryUids(snapshot, ledger, outlayrFirstDay).size,
                 mmEntries,
                 outlayrEntries,
                 outlayrFirstDay,

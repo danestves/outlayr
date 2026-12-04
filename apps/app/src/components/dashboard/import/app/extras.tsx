@@ -1,4 +1,4 @@
-import { writtenBalanceGaps } from "@outlayr/importer/plan";
+import { skipMatchCount, writtenBalanceGaps } from "@outlayr/importer/plan";
 import type { ImportChoices, StartChoice } from "@outlayr/importer/types";
 import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
@@ -267,6 +267,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
     }
     const day = date.full(overlap.outlayrFirstDay);
     const { kind } = draft.choices.start;
+    const matches = skipMatchCount(draft.snapshot, draft.analysis, draft.choices, draft.ledger);
     // Matching compares currencies, so the count is only real once every account has one.
     const counted = draft.unresolvedAccounts.length === 0;
     const app = IMPORT_APP_NAMES[draft.app];
@@ -292,7 +293,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                         <RadioLine
                             hint={
                                 counted
-                                    ? fill(copy.skipHint.value, { n: overlap.matches.toLocaleString() })
+                                    ? fill(copy.skipHint.value, { n: matches.toLocaleString() })
                                     : copy.skipHintPending
                             }
                             value="skipMatches"
@@ -321,7 +322,7 @@ export function Start({ draft, onChoices, onDone }: Omit<Props, "onBack"> & { on
                         {counted ? (
                             <li className="flex justify-between px-4 py-2.5">
                                 <span>{copy.same}</span>
-                                <b className="dash-figure font-medium">{overlap.matches.toLocaleString()}</b>
+                                <b className="dash-figure font-medium">{matches.toLocaleString()}</b>
                             </li>
                         ) : null}
                     </ul>

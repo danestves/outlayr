@@ -1,8 +1,10 @@
 import { analyzeSnapshot, balanceGaps } from "@outlayr/importer/analysis";
+import { defaultChoices } from "@outlayr/importer/defaults";
+import { skipMatchCount } from "@outlayr/importer/plan";
 import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
 import type { SqlAll } from "@outlayr/importer/sources/money-manager/snapshot";
-import type { OutlayrLedgerState } from "@outlayr/importer/types";
+import type { ImportSnapshot, OutlayrLedgerState } from "@outlayr/importer/types";
 import BetterSqlite3 from "better-sqlite3";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -54,20 +56,32 @@ describe("analyzeSnapshot", () => {
     it("counts overlap from the first Outlayr day inside the backup", () => {
         const ledger: OutlayrLedgerState = {
             ...EMPTY,
-            entries: [{ amount: 15, currency: "USD", date: new Date(2024, 2, 4, 10).getTime(), income: false }],
+            entries: [
+                {
+                    accountId: null,
+                    amount: 15,
+                    currency: "USD",
+                    date: new Date(2024, 2, 4, 10).getTime(),
+                    income: false,
+                },
+            ],
         };
         const { overlap } = analyzeSnapshot(snapshot(), ledger);
-        expect(overlap).toStrictEqual({ matches: 1, mmEntries: 7, outlayrEntries: 1, outlayrFirstDay: "2024-03-04" });
+        expect(overlap).toStrictEqual({ mmEntries: 7, outlayrEntries: 1, outlayrFirstDay: "2024-03-04" });
 
+        const counted = (backup: ImportSnapshot) => {
+            const analyzed = analyzeSnapshot(backup, ledger);
+            return skipMatchCount(backup, analyzed, defaultChoices(backup, analyzed, ledger), ledger);
+        };
         const base = snapshot();
         const twins = base.entries
             .filter((entry) => entry.uid === "e-transport")
             .map((entry) => ({ ...entry, uid: "twin" }));
         const doubled = { ...base, entries: [...base.entries, ...twins] };
-        expect(analyzeSnapshot(doubled, ledger).overlap?.matches).toBe(1);
+        expect(counted(doubled)).toBe(1);
 
         const otherAccount = twins.map((entry) => ({ ...entry, accountUid: "cash" }));
         const ambiguous = { ...base, entries: [...base.entries, ...otherAccount] };
-        expect(analyzeSnapshot(ambiguous, ledger).overlap?.matches).toBe(0);
+        expect(counted(ambiguous)).toBe(0);
     });
 });

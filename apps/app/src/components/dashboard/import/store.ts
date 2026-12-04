@@ -29,6 +29,7 @@ export const ImportRecord = Schema.Struct({
     repairPending: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
     source: ImportSource,
     statement: Schema.NullOr(Statement),
+    transferIds: Schema.Array(Schema.String).pipe(Schema.withDecodingDefaultKey(Effect.succeed<readonly string[]>([]))),
     /** An undo whose commit has not settled: no other import may be undone until it does. */
     undoPending: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
     undoneAt: Schema.NullOr(Schema.Number),

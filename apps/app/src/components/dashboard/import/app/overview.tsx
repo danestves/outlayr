@@ -2,7 +2,7 @@ import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import BalanceScaleIcon from "@hugeicons/core-free-icons/BalanceScaleIcon";
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon";
-import { writtenBalanceGaps, writtenSnapshot } from "@outlayr/importer/plan";
+import { skipMatchCount, writtenBalanceGaps, writtenSnapshot } from "@outlayr/importer/plan";
 import type { StartChoice } from "@outlayr/importer/types";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
@@ -83,6 +83,7 @@ export function Overview({ draft, onCancel, onImport, onOpen, onStart }: Props) 
         written.transfers.length;
     const unresolved = draft.unresolvedAccounts.length;
     const counted = unresolved === 0;
+    const matches = skipMatchCount(draft.snapshot, analysis, choices, draft.ledger);
     const uncategorized = analysis.uncategorized.expense + analysis.uncategorized.income;
     const gaps = writtenBalanceGaps(draft.snapshot, analysis, choices, draft.ledger);
     const [gap] = gaps;
@@ -283,7 +284,7 @@ export function Overview({ draft, onCancel, onImport, onOpen, onStart }: Props) 
                             action={
                                 counted ? (
                                     <span className="dash-figure text-muted-foreground text-app-label!">
-                                        {analysis.overlap.matches.toLocaleString()}
+                                        {matches.toLocaleString()}
                                     </span>
                                 ) : null
                             }
@@ -301,7 +302,7 @@ export function Overview({ draft, onCancel, onImport, onOpen, onStart }: Props) 
                                     hint={
                                         unresolved === 0
                                             ? fill(startCopy.skipHint.value, {
-                                                  n: analysis.overlap.matches.toLocaleString(),
+                                                  n: matches.toLocaleString(),
                                               })
                                             : startCopy.skipHintPending
                                     }

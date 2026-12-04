@@ -1,5 +1,6 @@
 import { analyzeSnapshot } from "@outlayr/importer/analysis";
 import { defaultChoices } from "@outlayr/importer/defaults";
+import { skipMatchCount } from "@outlayr/importer/plan";
 import type { AccountTarget, ImportChoices } from "@outlayr/importer/types";
 import { countBucket } from "@outlayr/money/count-bucket";
 import { capture } from "@outlayr/shared/analytics";
@@ -143,17 +144,21 @@ export function AppImport({ app }: { app: WebImportApp }) {
                 createdAccountIds: [...imported.accountIds],
                 createdCategoryIds: [...imported.categoryIds],
                 currency,
-                duplicates: draft.choices.start.kind === "skipMatches" ? (draft.analysis.overlap?.matches ?? 0) : 0,
+                duplicates:
+                    draft.choices.start.kind === "skipMatches"
+                        ? skipMatchCount(draft.snapshot, draft.analysis, draft.choices, draft.ledger)
+                        : 0,
                 entryIds: [...imported.entryIds],
                 id,
                 in: sum(true),
-                inCount: counted.filter((entry) => entry.income).length,
+                inCount: plan.entries.filter((entry) => entry.income).length,
                 name: draft.name,
                 out: sum(false),
-                outCount: counted.filter((entry) => !entry.income).length,
+                outCount: plan.entries.filter((entry) => !entry.income).length,
                 repairPending: false,
                 source: draft.app,
                 statement: null,
+                transferIds: [...imported.transferIds],
                 undoPending: false,
                 undoneAt: null,
             });

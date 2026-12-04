@@ -1,3 +1,4 @@
+import { skipMatchCount } from "@outlayr/importer/plan";
 import type { ImportOverlap, StartChoice } from "@outlayr/importer/types";
 import { View } from "react-native";
 
@@ -73,6 +74,7 @@ export function AppImportStart() {
     }
     const day = formatTargetDate(dayDate(overlap.outlayrFirstDay));
     const appName = IMPORT_APP_NAMES[draft.source.app];
+    const matches = skipMatchCount(draft.snapshot, draft.analysis, draft.choices, draft.ledger);
     const options: { detail: string; label: string; value: StartChoice["kind"] }[] = [
         {
             detail: t("appImport.start.cutoffDetail"),
@@ -83,7 +85,7 @@ export function AppImportStart() {
             // Matching compares currencies, so the count is only real once every account has one.
             detail:
                 draft.unresolvedAccounts.length === 0
-                    ? t("appImport.start.skipMatchesDetail", { shown: grouped(overlap.matches) })
+                    ? t("appImport.start.skipMatchesDetail", { shown: grouped(matches) })
                     : t("appImport.start.skipMatchesPending"),
             label: t("appImport.start.skipMatches"),
             value: "skipMatches",

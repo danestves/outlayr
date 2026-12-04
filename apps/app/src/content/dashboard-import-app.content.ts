@@ -1944,32 +1944,32 @@ const dashboardImportApp = {
                 }
             ),
             skipHint: text(
-                "Same day, amount and currency count as a match. Found: {n}.",
-                "Gleicher Tag, Betrag und gleiche Währung zählen als Übereinstimmung. Gefunden: {n}.",
-                "Mismo día, monto y moneda cuentan como coincidencia. Encontradas: {n}.",
-                "Même jour, montant et devise comptent comme un doublon. Trouvés : {n}.",
-                "Mesmo dia, valor e moeda contam como coincidência. Encontradas: {n}.",
+                "Same account, day, amount and currency count as a match. Found: {n}.",
+                "Gleiches Konto, gleicher Tag, Betrag und gleiche Währung zählen als Übereinstimmung. Gefunden: {n}.",
+                "Misma cuenta, día, monto y moneda cuentan como coincidencia. Encontradas: {n}.",
+                "Même compte, jour, montant et devise comptent comme un doublon. Trouvés : {n}.",
+                "Mesma conta, dia, valor e moeda contam como coincidência. Encontradas: {n}.",
                 {
-                    "es-ES": "Mismo día, importe y moneda cuentan como coincidencia. Encontradas: {n}.",
-                    it: "Stesso giorno, importo e valuta contano come corrispondenza. Trovati: {n}.",
-                    nl: "Dezelfde dag, hetzelfde bedrag en dezelfde valuta tellen als overeenkomst. Gevonden: {n}.",
-                    ja: "日付、金額、通貨が同じものは一致とみなします。見つかった件数：{n}。",
-                    ko: "날짜, 금액, 통화가 같으면 일치로 봐요. 찾은 수: {n}.",
+                    "es-ES": "Misma cuenta, día, importe y moneda cuentan como coincidencia. Encontradas: {n}.",
+                    it: "Stesso conto, stesso giorno, importo e valuta contano come corrispondenza. Trovati: {n}.",
+                    nl: "Dezelfde rekening, dezelfde dag, hetzelfde bedrag en dezelfde valuta tellen als overeenkomst. Gevonden: {n}.",
+                    ja: "口座、日付、金額、通貨が同じものは一致とみなします。見つかった件数：{n}。",
+                    ko: "계좌, 날짜, 금액, 통화가 같으면 일치로 봐요. 찾은 수: {n}.",
                 }
             ),
             skipHintPending: text(
-                "Same day, amount and currency count as a match. Counted once every account has a currency.",
-                "Gleicher Tag, Betrag und gleiche Währung zählen als Übereinstimmung. Gezählt, sobald jedes Konto eine Währung hat.",
-                "Mismo día, monto y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
-                "Même jour, montant et devise comptent comme un doublon. Comptés une fois que chaque compte a une devise.",
-                "Mesmo dia, valor e moeda contam como coincidência. Contadas quando cada conta tiver moeda.",
+                "Same account, day, amount and currency count as a match. Counted once every account has a currency.",
+                "Gleiches Konto, gleicher Tag, Betrag und gleiche Währung zählen als Übereinstimmung. Gezählt, sobald jedes Konto eine Währung hat.",
+                "Misma cuenta, día, monto y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+                "Même compte, jour, montant et devise comptent comme un doublon. Comptés une fois que chaque compte a une devise.",
+                "Mesma conta, dia, valor e moeda contam como coincidência. Contadas quando cada conta tiver moeda.",
                 {
                     "es-ES":
-                        "Mismo día, importe y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
-                    it: "Stesso giorno, importo e valuta contano come corrispondenza. Contati quando ogni conto ha una valuta.",
-                    nl: "Dezelfde dag, hetzelfde bedrag en dezelfde valuta tellen als overeenkomst. Geteld zodra elke rekening een valuta heeft.",
-                    ja: "日付、金額、通貨が同じものは一致とみなします。すべての口座の通貨が決まると数えます。",
-                    ko: "날짜, 금액, 통화가 같으면 일치로 봐요. 모든 계좌의 통화를 정하면 세어요.",
+                        "Misma cuenta, día, importe y moneda cuentan como coincidencia. Se cuentan cuando cada cuenta tenga moneda.",
+                    it: "Stesso conto, stesso giorno, importo e valuta contano come corrispondenza. Contati quando ogni conto ha una valuta.",
+                    nl: "Dezelfde rekening, dezelfde dag, hetzelfde bedrag en dezelfde valuta tellen als overeenkomst. Geteld zodra elke rekening een valuta heeft.",
+                    ja: "口座、日付、金額、通貨が同じものは一致とみなします。すべての口座の通貨が決まると数えます。",
+                    ko: "계좌, 날짜, 금액, 통화가 같으면 일치로 봐요. 모든 계좌의 통화를 정하면 세어요.",
                 }
             ),
             title: text("Starting from", "Ab", "Empezando desde", "À partir de", "Começando de", {

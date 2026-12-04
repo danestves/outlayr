@@ -40,6 +40,7 @@ const record: ImportRecord = {
     repairPending: false,
     source: "csv",
     statement: null,
+    transferIds: [],
     undoPending: false,
     undoneAt: null,
 };
@@ -121,6 +122,7 @@ describe("recoveredImport", () => {
             repairPending: false,
             source: "csv",
             statement: null,
+            transferIds: [],
             undoPending: false,
             undoneAt: null,
         });
