@@ -10,20 +10,26 @@ const FETCH_TIMEOUT_MS = 5000;
 
 const cache = new Map<RateSlug, { expires: number; rates: Promise<Rate[] | null> }>();
 
-async function fetchRates(slug: RateSlug): Promise<Rate[] | null> {
+async function fetchQuotes(url: string): Promise<unknown[]> {
     try {
-        const response = await fetch(RATE_MARKETS[slug].url, {
+        const response = await fetch(url, {
             headers: { accept: "application/json" },
             signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
         if (!response.ok) {
-            return null;
+            return [];
         }
-        const rates = parseRates(slug, decodeQuotes(await response.json()), Date.now());
-        return rates.length > 0 ? rates : null;
+        const body: unknown = await response.json();
+        return Array.isArray(body) ? body : [];
     } catch {
-        return null;
+        return [];
     }
+}
+
+async function fetchRates(slug: RateSlug): Promise<Rate[] | null> {
+    const quotes = await Promise.all(RATE_MARKETS[slug].urls.map(fetchQuotes));
+    const rates = parseRates(slug, decodeQuotes(quotes.flat()), Date.now());
+    return rates.length > 0 ? rates : null;
 }
 
 function loadRates(slug: RateSlug): Promise<Rate[] | null> {

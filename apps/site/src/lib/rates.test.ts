@@ -51,7 +51,7 @@ const ARGENTINA = [
     { casa: "tarjeta", compra: 1976, fechaActualizacion: "2026-11-03T16:00:00.000Z", moneda: "USD", venta: 2041 },
 ];
 
-it("keeps only the official BCV dollar and euro for Venezuela, never the parallel ones", () => {
+it("keeps the BCV dollar and euro and the parallel dollar for Venezuela, never the parallel euro", () => {
     expect(read("dolar-bcv-hoy", VENEZUELA)).toEqual([
         {
             base: "USD",
@@ -71,15 +71,27 @@ it("keeps only the official BCV dollar and euro for Venezuela, never the paralle
             source: "https://www.bcv.org.ve/",
             updatedAt: "2026-11-03T00:00:00-04:00",
         },
+        {
+            base: "USD",
+            buy: null,
+            dateOnly: false,
+            kind: "paralelo",
+            rate: 1004.143982,
+            source: "https://dolarapi.com/docs/venezuela/",
+            updatedAt: "2026-11-03T19:04:50.264Z",
+        },
     ]);
 });
 
-it("reads only the BCV average for Venezuela, even when the official row carries buy and sell prices", () => {
+it("reads only the average for Venezuela, even when a row carries buy and sell prices", () => {
     const body = [
         { ...BCV, compra: 990, venta: 1004.32 },
-        { ...BCV, fuente: "paralelo", promedio: 1100 },
+        { ...BCV, compra: 1090, fuente: "paralelo", promedio: 1100, venta: 1110 },
     ];
-    expect(read("dolar-bcv-hoy", body).map(({ buy, rate }) => [buy, rate])).toEqual([[null, 891.1054]]);
+    expect(read("dolar-bcv-hoy", body).map(({ buy, rate }) => [buy, rate])).toEqual([
+        [null, 891.1054],
+        [null, 1100],
+    ]);
 });
 
 it("ignores rows in another currency or with a broken shape, and keeps the valid ones", () => {

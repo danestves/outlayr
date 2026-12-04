@@ -14,13 +14,20 @@ export const RATE_MARKETS = {
         kinds: [
             { api: "oficial", base: "USD", dateOnly: true, kind: "bcv", source: "https://www.bcv.org.ve/" },
             { api: "oficial", base: "EUR", dateOnly: true, kind: "bcvEur", source: "https://www.bcv.org.ve/" },
+            {
+                api: "paralelo",
+                base: "USD",
+                dateOnly: false,
+                kind: "paralelo",
+                source: "https://dolarapi.com/docs/venezuela/",
+            },
         ],
         maxAgeMs: 7 * DAY_MS,
         numberLocale: "es-VE",
         prices: ["promedio"],
         symbol: "Bs.",
         timeZone: "America/Caracas",
-        url: "https://ve.dolarapi.com/v1/cotizaciones",
+        urls: ["https://ve.dolarapi.com/v1/cotizaciones", "https://ve.dolarapi.com/v1/dolares"],
     },
     "dolar-hoy-argentina": {
         buy: true,
@@ -58,7 +65,7 @@ export const RATE_MARKETS = {
         prices: ["venta", "promedio"],
         symbol: "$",
         timeZone: "America/Argentina/Buenos_Aires",
-        url: "https://dolarapi.com/v1/dolares",
+        urls: ["https://dolarapi.com/v1/dolares"],
     },
     "dolar-hoy-bolivia": {
         buy: true,
@@ -79,7 +86,7 @@ export const RATE_MARKETS = {
         prices: ["venta", "promedio"],
         symbol: "Bs",
         timeZone: "America/La_Paz",
-        url: "https://bo.dolarapi.com/v1/dolares",
+        urls: ["https://bo.dolarapi.com/v1/dolares"],
     },
 } as const;
 
