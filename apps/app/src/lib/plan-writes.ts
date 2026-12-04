@@ -64,6 +64,8 @@ export function planPurchase({
     const schedule = price > 0 ? draftSchedule(draft, price, purchaseDay, currency) : null;
     const installments = schedule?.filter((row) => row.sequence > 0) ?? [];
     const paidBefore = schedule ? paidBeforeCount(draft, schedule, now) : 0;
+    // A typed amount that overshoots already reads as over the price.
+    const upfrontTooHigh = price > 0 && schedule === null && each === null && upfront >= price;
     const settled = installments.slice(0, paidBefore).reduce((sum, row) => sum + row.amount, 0);
     const [fallback] = generateSchedule({
         amount: { each: 1 },
@@ -76,6 +78,8 @@ export function planPurchase({
     return {
         ahead: installments.slice(paidBefore),
         backdated,
+        // Too small a price to give each installment a cent.
+        eachTooSmall: price > 0 && schedule === null && !upfrontTooHigh,
         firstDue: installments[0]?.dueDate ?? fallback?.dueDate ?? now,
         over: schedule ? overPrice(schedule, price, currency) : 0,
         paidBefore,
@@ -84,8 +88,7 @@ export function planPurchase({
         schedule,
         split: each === null ? (installments[0]?.amount ?? null) : null,
         total: schedule?.reduce((sum, row) => sum + row.amount, 0) ?? 0,
-        // A typed amount that overshoots already reads as over the price.
-        upfrontTooHigh: price > 0 && schedule === null && each === null && upfront >= price,
+        upfrontTooHigh,
     };
 }
 

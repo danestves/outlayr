@@ -37,4 +37,14 @@ describe("clearedBalance", () => {
         expect(balanceOf(rows)).toBe(300);
         expect(clearedOf(rows)).toBe(-200);
     });
+
+    it("values a row past the micro-dollar the way the balance sums it, so nothing is left cleared", () => {
+        const eur = { currency: "EUR", initialBalance: 0 };
+        const rates = buildRateTable([{ date: DATE_KEY, quote: "EUR", rate: 1 }]);
+        const rows = [{ ...row(1.0050004, false, true), amountUsd: null }];
+        const balance = accountBalance(eur, toCells(rows.map((entry) => ({ ...entry, date: DATE }))), rates).total;
+        const values = accountRowValues(rows, eur.currency, rates);
+        expect(values).toStrictEqual([balance]);
+        expect(clearedBalance(balance, rows, values)).toBe(0);
+    });
 });

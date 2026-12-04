@@ -1,6 +1,6 @@
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded } from "./rates";
-import { convertUsdSum } from "./valuation";
+import { convertUsdSum, MICROS } from "./valuation";
 import type { RateTable } from "./valuation";
 
 export interface CurrencyBucket {
@@ -55,8 +55,6 @@ export interface CurrencyCell {
     unconvertedCount: number;
 }
 
-/** Money columns are summed in whole micro-units, as the native SQLite reads sum them, so both round alike. */
-export const MICROS = 1_000_000;
 const toMicros = (value: number) => Math.round(value * MICROS);
 
 export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {

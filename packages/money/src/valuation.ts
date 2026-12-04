@@ -141,8 +141,12 @@ export function valueExactIn(row: Valuable, displayCurrency: string, rates: Rate
     return convertUsdSum(amountUsd, row.dateKey, displayCurrency, rates, row.currency);
 }
 
+/** `toCells` and the native SQLite reads sum money in whole micro-units, so a row counts at that grain too. */
+export const MICROS = 1_000_000;
+
 function canonicalOf(row: Valuable): number | null {
-    return isUsdValued(row.currency) ? row.amount : row.amountUsd;
+    const usd = isUsdValued(row.currency) ? row.amount : row.amountUsd;
+    return usd === null ? null : Math.round(usd * MICROS) / MICROS;
 }
 
 /** {@link valueExactIn}, with face-value fallback except for pending custom rates. */

@@ -94,6 +94,7 @@ describe("planPurchase", () => {
 
     it("does not blame the upfront when the price is under a cent per installment", () => {
         expect(planPurchase({ ...choices, count: 4, price: 0.03, upfront: 0 })).toMatchObject({
+            eachTooSmall: true,
             schedule: null,
             upfrontTooHigh: false,
         });

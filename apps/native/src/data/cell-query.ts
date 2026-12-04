@@ -1,5 +1,5 @@
-import { MICROS } from "@outlayr/money/currency-totals";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
+import { MICROS } from "@outlayr/money/valuation";
 import { and, count, eq, gte, isNotNull, isNull, lte, sql, sum } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
 
@@ -17,10 +17,9 @@ export const UTC_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1
 // reads splitting a UTC day differently land a cent apart.
 export const LOCAL_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1000, 'unixepoch', 'localtime')`;
 
-// An integer sum of whole micro-units matches `toCells` summing the same rows in JS; a REAL `SUM` drifts and can
-// flip a half-cent tie between the header and the rows.
-export const microSum = (column: SQLWrapper) =>
-    sql<number>`SUM(CAST(ROUND(${column} * ${sql.raw(String(MICROS))}) AS INTEGER))`;
+// Summing whole micro-units matches `toCells` summing the same rows in JS, where a plain `SUM` drifts and can flip
+// a half-cent tie. `TOTAL` sums as REAL, so a huge total loses precision instead of throwing `integer overflow`.
+export const microSum = (column: SQLWrapper) => sql<number>`TOTAL(ROUND(${column} * ${sql.raw(String(MICROS))}))`;
 
 // Any query selecting these must group by `currency`, `income` and {@link UTC_DAY}: conversion needs one currency and
 // one day's rate.
@@ -50,7 +49,7 @@ export interface CellRow {
     // SQLite hands an aggregate back as a string through drizzle when the column
     // is real, and as a number when it is integer.
     total: string | number | null;
-    /** Micro-dollars, from {@link usdMicroSum}. */
+    /** Micro-dollars, from {@link microSum}. */
     totalUsd: string | number | null;
     unconverted: string | number | null;
     unconvertedRows: string | number | null;

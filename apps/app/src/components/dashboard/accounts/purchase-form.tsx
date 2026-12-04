@@ -487,7 +487,9 @@ export function PurchaseForm({
         purchaseDay: scanned?.purchaseDay ?? null,
         upfront,
     });
-    const blocked = plan.over > 0 || plan.upfrontTooHigh || (price > 0 && plan.schedule === null);
+    const blocked = plan.over > 0 || plan.upfrontTooHigh;
+    // The red Each field says why Save is off, while the screenshot import stays open.
+    const eachInvalid = plan.over > 0 || plan.eachTooSmall;
     const nameMissing = name.trim() === "";
 
     const addApp = (app: InstallmentApp) => {
@@ -658,9 +660,9 @@ export function PurchaseForm({
                             onValueChange={(next) => setUpfrontAmount(next.amount)}
                             value={{ amount: upfrontAmount, code: currency }}
                         />
-                        <Field invalid={plan.over > 0} onBlur={() => eachAmount === null && setEachAmount(undefined)}>
+                        <Field invalid={eachInvalid} onBlur={() => eachAmount === null && setEachAmount(undefined)}>
                             <MoneyField
-                                className={plan.over > 0 ? "border-destructive max-w-none" : "max-w-none"}
+                                className={eachInvalid ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
                                 label={purchase.each}
                                 onDraft={eachDraft.report}
@@ -705,7 +707,12 @@ export function PurchaseForm({
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
-                <Button className={pending ? "opacity-50" : undefined} disabled={blocked} form={id} type="submit">
+                <Button
+                    className={pending ? "opacity-50" : undefined}
+                    disabled={blocked || plan.eachTooSmall}
+                    form={id}
+                    type="submit"
+                >
                     {purchase.save}
                 </Button>
             </Dialog.Footer>

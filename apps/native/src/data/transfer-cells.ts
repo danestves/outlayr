@@ -1,5 +1,5 @@
-import { MICROS } from "@outlayr/money/currency-totals";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
+import { MICROS } from "@outlayr/money/valuation";
 import { and, count, eq, isNull, lte, or, sql, sum } from "drizzle-orm";
 
 import type { SpendDb } from "@/data/budget-spent";
