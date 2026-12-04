@@ -25,3 +25,4 @@ Typed amounts stay strict to the chosen locale's decimal mark (see `apps/app/src
 - Plan and paywall prices still format with the UI language.
 - A VPN or a visitor abroad gets the marks of the IP country.
 - Push and email copy built on `AMOUNT_SEPARATORS` in `packages/money/src/amount-text.ts` still uses the per-language fallback.
+- Compact labels (`USD 1.2 k`) can differ between the server's ICU and an older browser's CLDR, which costs a client re-render on hydration, not a wrong figure. Any locale has this; a deterministic compact formatter would remove it.

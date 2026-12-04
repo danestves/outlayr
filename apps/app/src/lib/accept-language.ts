@@ -1,4 +1,6 @@
 const LANGUAGE_TAG = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/iu;
+// RFC 9110 qvalue: 0 to 1 with up to three decimals, so "q=2" or "q=1oops" cannot jump the order.
+const QUALITY = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/u;
 
 interface Preference {
     language: string;
@@ -10,9 +12,10 @@ interface Preference {
 const preferenceOf = (part: string, order: number): Preference | null => {
     const [tagPart = "", ...params] = part.split(";");
     const quality = params.find((param) => param.trim().startsWith("q="));
-    const parsed = quality === undefined ? 1 : Number.parseFloat(quality.trim().slice(2));
+    const weight = quality?.trim().slice(2) ?? "1";
+    const parsed = QUALITY.test(weight) ? Number(weight) : 0;
     const tag = tagPart.trim().toLowerCase();
-    if (!LANGUAGE_TAG.test(tag) || !Number.isFinite(parsed) || parsed <= 0) {
+    if (!LANGUAGE_TAG.test(tag) || parsed <= 0) {
         return null;
     }
     const [language = ""] = tag.split("-");
