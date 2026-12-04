@@ -270,7 +270,7 @@ export const features = {
         ],
     },
     "send-what-they-owe": {
-        link: "/debts/new",
+        link: "/debts/new?verb=lent",
         proves: "Right after logging money lent, a notice offers to send the person what they owe, and it opens the share sheet.",
         says: ["send someone what they owe", "remind a person about a debt", "share a debt on WhatsApp"],
         steps: [
