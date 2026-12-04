@@ -39,6 +39,7 @@ interface EntryFields {
     amountUsd?: number | null;
     currency?: string;
     deletedAt?: number | null;
+    feeForId?: string | null;
     income?: boolean;
 }
 
@@ -100,6 +101,18 @@ describe("removedValue", () => {
         const removed = removedValue(ledger, "visa", ids);
 
         expect(removed).toBe(-21);
+        expect(balanceAfterRemoval(heldBalance(ledger, "visa"), removed)).toBe(0);
+    });
+
+    it("counts a fee linked to an imported entry, which the undo's deletion plan removes too", () => {
+        const transactions = [
+            entry("imported", "2026-12-02T16:00:00Z", 20),
+            entry("fee", "2026-12-02T16:00:00Z", 1.5, { feeForId: "imported" }),
+        ];
+        const ledger = prepareLedger({ ...books, transactions }, NOW);
+
+        const removed = removedValue(ledger, "visa", ["imported"]);
+
         expect(balanceAfterRemoval(heldBalance(ledger, "visa"), removed)).toBe(0);
     });
 });

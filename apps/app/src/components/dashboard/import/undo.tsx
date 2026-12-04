@@ -140,11 +140,12 @@ export function UndoDialog({ record, trigger }: { record: ImportRecord; trigger:
     const kept = keptImported(record.id);
     const entryIds = new Set(kept?.entryIds ?? record.entryIds);
     const transferIds = new Set(kept?.transferIds);
-    const removed = account ? removedValue(ledger, account.id, new Set([...entryIds, ...transferIds])) : 0;
-    // Attempted repairs keep their ids, but only rows the ledger actually holds are removed.
-    const removedCount = ledger.books.transactions.filter(
-        (row) => row.deletedAt === null && entryIds.has(row.localId)
-    ).length;
+    // Attempted repairs keep their ids, but only rows the ledger actually holds are removed, as in `undoRows`.
+    const liveEntryIds = ledger.books.transactions
+        .filter((row) => row.deletedAt === null && entryIds.has(row.localId))
+        .map((row) => row.localId);
+    const removed = account ? removedValue(ledger, account.id, [...liveEntryIds, ...transferIds]) : 0;
+    const removedCount = liveEntryIds.length;
     return (
         <AlertDialog>
             <AlertDialog.Trigger render={trigger} />
