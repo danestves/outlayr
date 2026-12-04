@@ -69,6 +69,7 @@ describe("number locale", () => {
 describe("moneyGroups", () => {
     it("breaks only after a group separator or the symbol's space, keeping the cents and the bolivar symbol", () => {
         expect(moneyGroups(-1_234_567.89, "VES")).toEqual(["-Bs\u00A0", "1,", "234,", "567.89"]);
+        expect(money(1234.5, "VES", "auto", true, "es-VE")).toBe("Bs\u00A01.234,50");
         expect(moneyGroups(1_234_567.89, "USD", "always", true, "es-ES")).toEqual([
             "+1.",
             "234.",

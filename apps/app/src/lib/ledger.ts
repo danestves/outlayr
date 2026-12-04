@@ -73,8 +73,8 @@ export function moneyGroups(
     );
     const groups = [""];
     for (const { type, value } of parts) {
-        // Intl has no symbol for the bolivar and would spell out its code.
-        groups[groups.length - 1] += type === "currency" && value === "VES" ? "Bs" : value;
+        // Intl spells out the bolivar's code, or "Bs.S" under es-VE; Venezuelans write Bs.
+        groups[groups.length - 1] += type === "currency" && currency === "VES" ? "Bs" : value;
         if (type === "group" || (type === "literal" && SPACE.test(value))) {
             groups.push("");
         }

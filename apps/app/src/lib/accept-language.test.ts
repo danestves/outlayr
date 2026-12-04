@@ -10,6 +10,7 @@ describe("acceptedLanguageTags", () => {
         expect(acceptedLanguageTags("de;q=0.4, es;q=0.8")).toStrictEqual(["es", "de"]);
         expect(acceptedLanguageTags("*, not a tag")).toStrictEqual([]);
         expect(acceptedLanguageTags(undefined)).toStrictEqual([]);
+        expect(acceptedLanguageTags("es-MX;q=0.8,es-VE;q=2,es-CO;q=1oops")).toStrictEqual(["es-mx"]);
     });
 });
 
