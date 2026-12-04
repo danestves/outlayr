@@ -133,7 +133,6 @@ export function PersonToolbar({
                 dueDate: payoff !== null && payoff.endedOn === null ? payoff.targetDate : null,
                 language,
                 name: account.name,
-                now: new Date(),
             }),
         });
     };
