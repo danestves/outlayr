@@ -1313,6 +1313,7 @@ const tools = {
                     "/guides/track-money-sent-home",
                     "/guides/best-expense-tracker-apps-latin-america",
                     "/tools/dolar-hoy-bolivia",
+                    "/countries/argentina",
                 ] satisfies PageRef[],
                 title: t({
                     en: "Dollar today in Argentina: blue, official, MEP and card",
