@@ -1,4 +1,5 @@
 import { liveCategories } from "@/lib/category-writes";
+import type { AccountChoice } from "@/lib/import-plan";
 import type { ImportPlan } from "@/lib/import-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
@@ -123,4 +124,23 @@ export function recoveredImport(
         undoneAt: null,
     };
     return reconciledRepair(record);
+}
+
+export interface RepairTargets {
+    accountOf: ReadonlyMap<string, string | null>;
+    accountChoices: ReadonlyMap<string, AccountChoice>;
+    intoAccountId: string | null;
+    madeAccounts: ReadonlyMap<string, string>;
+}
+
+export function repairDestination(account: string | null, targets: RepairTargets): string | null {
+    if (account === null) {
+        return targets.accountOf.get("") ?? targets.intoAccountId;
+    }
+    const landed = targets.accountOf.get(account) ?? targets.madeAccounts.get(account);
+    if (landed) {
+        return landed;
+    }
+    const choice = targets.accountChoices.get(account);
+    return choice?.kind === "existing" ? choice.id : null;
 }

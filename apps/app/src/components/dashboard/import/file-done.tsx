@@ -37,7 +37,7 @@ import { useNotionAllowed } from "./notion";
 import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 import { pendingOf } from "./pending";
 import type { Pending } from "./pending";
-import { attemptedRepair, markInFlight } from "./repair";
+import { attemptedRepair, markInFlight, repairDestination } from "./repair";
 import { useImportHistory, undoable } from "./store";
 import type { ImportRecord } from "./store";
 import { UndoDialog, useDraftStore, useImportStore } from "./undo";
@@ -190,7 +190,9 @@ export function useRunImport() {
                     balanceCheck,
                     categoryOf,
                     draft,
-                    faulty: model.faulty,
+                    faulty: model.faulty.filter(
+                        (row) => row.account === null || accountChoices.get(row.account)?.kind !== "skip"
+                    ),
                     recordId: record.id,
                     statement: model.statement,
                 });
@@ -376,22 +378,22 @@ interface Fix {
 const NO_FIX: Fix = { amount: "", date: "", unreadable: false };
 
 function FaultyRows({
+    currencyFor,
     faulty,
     fixes,
     frozen,
     onFix,
     onLeave,
-    record,
     saving,
     written,
 }: {
+    currencyFor: (row: FaultyRow) => string;
     faulty: readonly FaultyRow[];
     fixes: Readonly<Record<number, Fix>>;
     /** A failed retry keeps its plan, so its rows cannot change and mint new ids. */
     frozen: boolean;
     onFix: (index: number, change: Partial<Fix>) => void;
     onLeave: () => void;
-    record: ImportRecord;
     /** A repair is in flight, so hiding their outcome now would lose its error and Retry. */
     saving: boolean;
     written: number;
@@ -461,7 +463,7 @@ function FaultyRows({
                                 <Table.Cell align="end" className={`${ROW} dash-figure text-app-body!`}>
                                     {row.amount === null
                                         ? "–"
-                                        : money(row.income ? row.amount : -row.amount, record.currency, "always")}
+                                        : money(row.income ? row.amount : -row.amount, currencyFor(row), "always")}
                                 </Table.Cell>
                             </Table.Row>
                         );
@@ -515,6 +517,7 @@ function DoneFigures({
     balance,
     byCurrency,
     checkable,
+    currencyFor,
     partial,
     record,
     remaining,
@@ -525,6 +528,7 @@ function DoneFigures({
     balance: number | null;
     byCurrency: readonly CurrencyTotals[];
     checkable: boolean;
+    currencyFor: (row: FaultyRow) => string;
     partial: boolean;
     record: ImportRecord;
     remaining: readonly FaultyRow[];
@@ -546,7 +550,7 @@ function DoneFigures({
         if (row.amount === null) {
             continue;
         }
-        const currency = row.currency ?? record.currency;
+        const currency = currencyFor(row);
         lost.set(currency, (lost.get(currency) ?? 0) + (row.income ? row.amount : -row.amount));
     }
     const lostLines = [...lost].map(([currency, amount]) => (
@@ -712,6 +716,16 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
             income: row.income,
         }));
     const byCurrency = totalsByCurrency(savedRows);
+    const targets = {
+        accountChoices: finished.accountChoices,
+        accountOf: finished.accountOf,
+        intoAccountId: draft.intoAccountId,
+        madeAccounts,
+    };
+    const accountCurrency = (id: string | null) =>
+        ledger.books.accounts.find((row) => row.localId === id)?.currency ?? ledger.currency;
+    const currencyFor = (row: Pick<FaultyRow, "account" | "currency">) =>
+        row.currency ?? accountCurrency(repairDestination(row.account, targets));
     const dateFormat = draft.dateFormat ?? "";
     const repaired = remaining.flatMap((row) => {
         const fix = fixes[row.index] ?? NO_FIX;
@@ -725,7 +739,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         finished.balanceCheck &&
         balanceCheckOf(
             savedRows,
-            submitted.map(({ fixed }) => ({ currency: fixed.currency ?? record.currency })),
+            submitted.map(({ fixed }) => ({ currency: currencyFor(fixed) })),
             currencyOf(accountId)
         );
     const written = savedRows.length;
@@ -762,7 +776,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                 return {
                     ...fixed,
                     category: categoryId === null ? { kind: "none" } : { id: categoryId, kind: "existing" },
-                    currency: fixed.currency ?? record.currency,
+                    currency: currencyFor(fixed),
                     fileAccount: fixed.account,
                     name: fixed.label,
                 };
@@ -895,6 +909,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                         balance={balance}
                         byCurrency={byCurrency}
                         checkable={balanceCheck}
+                        currencyFor={currencyFor}
                         partial={partial}
                         record={record}
                         remaining={remaining}
@@ -907,6 +922,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                         <WhereItWent byCurrency={byCurrency} record={record} standing={!undone}>
                             {partial ? (
                                 <FaultyRows
+                                    currencyFor={currencyFor}
                                     faulty={remaining}
                                     fixes={fixes}
                                     frozen={frozen}
@@ -917,7 +933,6 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                                         }))
                                     }
                                     onLeave={() => setLeft(true)}
-                                    record={record}
                                     saving={saving}
                                     written={written}
                                 />
