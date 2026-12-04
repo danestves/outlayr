@@ -382,6 +382,7 @@ describe("readFee", () => {
     it("holds a lone leading decimal mark so typing .50 does not become 50", () => {
         expect(readFee(".", "USD", "en-US")).toStrictEqual({ fee: null, publish: false });
         expect(readFee(",", "USD", "de-DE")).toStrictEqual({ fee: null, publish: false });
+        expect(readFee("%", "USD", "en-US")).toStrictEqual({ fee: null, publish: false });
     });
 
     it("publishes an apostrophe-grouped paste whose decimal mark is the other one", () => {

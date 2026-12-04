@@ -6,6 +6,8 @@ const STARTS_WITH_DECIMAL = /^[.,]/u;
 const ANY_MARK = /[.,']/u;
 const LONE_MARK_BEFORE = /(?:^|\s)[.,']+\s+$/u;
 const LONE_MARK_AFTER = /^\s+[.,']+(?:\s|$)/u;
+// No currency label holds these, and a sign or accounting bracket would flip the amount if dropped.
+const NOT_IN_LABEL = /['+\-\u2212()]/u;
 
 export const carriesLabel = (text: string) => NOT_A_FIGURE.test(text);
 
@@ -22,7 +24,7 @@ export const labelledFigure = (text: string): string | null => {
     const trailing = STARTS_WITH_MARKS.exec(trail)?.[0] ?? "";
     const brokenTrail = trailing !== "" && (trailing.length > 1 || trailing === "'" || figure.includes(trailing));
     // A mark standing alone beside the figure, as in "CHF ' 1'250.50", is a stray key a space hides.
-    const loneMark = LONE_MARK_BEFORE.test(lead) || LONE_MARK_AFTER.test(trail);
+    const loneMark = LONE_MARK_BEFORE.test(lead) || LONE_MARK_AFTER.test(trail) || NOT_IN_LABEL.test(`${lead}${trail}`);
     if (brokenTrail || loneMark || ENDS_WITH_MARK.test(lead)) {
         return null;
     }

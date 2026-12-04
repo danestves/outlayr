@@ -305,9 +305,11 @@ function PlanEditor({
             }
             return next;
         });
-    const pick = (key: MonthKey) => {
+    const [refocus, setRefocus] = useState(false);
+    const pick = (key: MonthKey, focus = false) => {
         setSelected(key);
         setTyped(values.get(key) ?? 0);
+        setRefocus(focus);
     };
     const changed = new Map<MonthKey, number>();
     for (const month of editable) {
@@ -353,7 +355,8 @@ function PlanEditor({
         setAmountTried(true);
         const pending = firstPending();
         if (pending !== undefined && pending.key !== selected) {
-            pick(pending.key);
+            // The month's field remounts under its key, so it takes focus as it mounts.
+            pick(pending.key, true);
         }
     };
     const save = () => {
@@ -418,6 +421,7 @@ function PlanEditor({
                                     label={months.month(selected)}
                                     onDraft={amountDraft.report}
                                     onDraftText={(text) => setDrafts((last) => new Map(last).set(selected, text))}
+                                    autoFocus={refocus}
                                     onRefused={refuse}
                                     onValueChange={(next) => {
                                         setTyped(next.amount);

@@ -312,7 +312,15 @@ export function newTransferProblem(
     }
     if (rejected !== null) {
         const sent = parseAmount(values.sentText, decimalsFor(input.fromCurrency));
-        return sent > 0 && (input.fees?.source?.amount ?? 0) >= sent ? "feeOverAmount" : "amount";
+        if (sent > 0 && (input.fees?.source?.amount ?? 0) >= sent) {
+            return "feeOverAmount";
+        }
+        // With no market rate the arrival is never suggested, so the blank received leg is the rate's fault.
+        const unrated = [input.fromCurrency, input.toCurrency].some(
+            (currency) => currencyPerUsd(ledger, currency, values.dateText) === null
+        );
+        const suggested = input.fromCurrency !== input.toCurrency && !values.arrivedByHand;
+        return sent > 0 && suggested && unrated ? "rateMissing" : "amount";
     }
     const { feesUsd, fromAmountUsd, toAmountUsd } = Effect.runSync(freezeTransfer(ratesLookup(ledger.books), input));
     const unpriced = fromAmountUsd === null || toAmountUsd === null || [...feesUsd.values()].includes(null);

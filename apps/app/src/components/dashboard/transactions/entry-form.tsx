@@ -209,6 +209,22 @@ const previewOf = (
     return amount === null ? null : converted;
 };
 
+interface TypedRate {
+    pair: number;
+    /** The per-USD text the pair stored and the target rate it used, so a change to either drops it. */
+    text: string;
+    toPerUsd: number;
+}
+
+/** The pair typed this session stays as typed; only a reopened rate is rebuilt from its stored per-USD. */
+function customPairOf(perUsd: number | null, toPerUsd: number | null, typed: TypedRate | null, rateText: string) {
+    if (perUsd === null || !(perUsd > 0) || toPerUsd === null) {
+        return null;
+    }
+    const same = typed !== null && typed.text === rateText && typed.toPerUsd === toPerUsd;
+    return same ? typed.pair : storedPair(toPerUsd, perUsd);
+}
+
 const officialAmountOf = (pending: boolean, amount: number | null, pair: number | null): number | null => {
     if (pending || amount === null || pair === null) {
         return null;
@@ -363,6 +379,7 @@ function EntryExchange({
     const { locale } = useLocale();
     const numberLocale = useNumberLocale();
     const [rateReplaced, setRateReplaced] = useState(0);
+    const [typedRate, setTypedRate] = useState<TypedRate | null>(null);
     const account = accounts.find((row) => row.localId === values.accountId);
     const toCurrency = account?.currency ?? values.currency;
     const crossed = values.currency !== toCurrency;
@@ -376,8 +393,7 @@ function EntryExchange({
     const sourcePair = sourcePerUsd !== null && toPerUsd !== null ? toPerUsd / sourcePerUsd : null;
     const customRead = values.rateType === "custom" ? readTyped(values.rateText, RATE_DECIMALS, numberLocale) : null;
     const customFrom = customRead !== null && customRead.publish ? customRead.amount : null;
-    const customPair =
-        customFrom !== null && customFrom > 0 && toPerUsd !== null ? storedPair(toPerUsd, customFrom) : null;
+    const customPair = customPairOf(customFrom, toPerUsd, typedRate, values.rateText);
     // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
     const frozen = previewUsd(ledger, values, base ?? null, numberLocale);
     const converted =
@@ -467,10 +483,9 @@ function EntryExchange({
                                   if (!(next > 0) || toPerUsd === null) {
                                       return;
                                   }
-                                  onChange({
-                                      rateText: draftRate(roundMoney(toPerUsd / next, RATE_DECIMALS), numberLocale),
-                                      rateType: "custom",
-                                  });
+                                  const rateText = draftRate(roundMoney(toPerUsd / next, RATE_DECIMALS), numberLocale);
+                                  setTypedRate({ pair: next, text: rateText, toPerUsd });
+                                  onChange({ rateText, rateType: "custom" });
                               },
                               onReset: () => {
                                   // The official rate replaces the typed draft, so Save must not stay refused.
