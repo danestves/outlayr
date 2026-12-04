@@ -870,12 +870,19 @@ const ARTICLE_WORDS = [
     "Bar",
     "Del",
     "Puerto",
+    "Route",
+    "Card",
+    "66",
+    "14",
 ] as const;
 
 const articleHistory: fc.Arbitrary<MerchantHistory> = fc.record({
     income: fc.constant(false),
     sentence: fc.nat(SPEND_SENTENCES.length - 1),
-    words: fc.array(fc.constantFrom(...ARTICLE_WORDS), { maxLength: 4, minLength: 2 }),
+    // A payee opening "la 14" reads as a time ("a la 1"), which NOT_PAYEE refuses on purpose.
+    words: fc
+        .array(fc.constantFrom(...ARTICLE_WORDS), { maxLength: 4, minLength: 2 })
+        .filter(([first, second]) => !(first === "La" && /^\d/.test(second ?? ""))),
 });
 
 oracleProperty({
@@ -910,6 +917,21 @@ oracleProperty({
                 enters: ["on inside the name"],
                 name: "a name with on inside",
             },
+            {
+                build: (generated): MerchantHistory => ({ ...generated, words: ["Bar", "On", "Route", "66"] }),
+                enters: ["on inside the name", "a word or number after on or an article"],
+                name: "a name with on before a word and a number",
+            },
+            {
+                build: (generated): MerchantHistory => ({ ...generated, words: ["Casa", "La", "14"] }),
+                enters: ["an article inside the name", "a word or number after on or an article"],
+                name: "a name with an article before a number",
+            },
+            {
+                build: (generated): MerchantHistory => ({ ...generated, words: ["Bar", "On", "Card", "14"] }),
+                enters: ["on inside the name", "a word or number after on or an article"],
+                name: "a name with on card inside",
+            },
         ],
         fixed: [
             {
@@ -920,21 +942,26 @@ oracleProperty({
         ],
         fixedSeeds: [1],
         runs: 200,
-        states: ["an article inside the name", "on inside the name"],
+        states: ["an article inside the name", "on inside the name", "a word or number after on or an article"],
     },
     id: "parseNotification keeps an article or on inside the merchant",
     law: {
         authority:
             "parse-notification.ts:104 'A period only ends the name before whitespace or the end'; Decision by Daniel (GitHub danestves), 2026-12-04 design answer Q7a: on, el and la cut the name only when a date or time follows",
-        limits: "names of two to four ordinary words from one pool, in the spend sentences the tests name; a name that holds another stop word, a date or a time is outside this law",
+        limits: "names of two to four words from one pool, in the spend sentences the tests name; a name that opens with la and a number (read as a time), holds another stop word, a month name, a numeric date, a time or a four-digit card number after on card is outside this law",
         statement:
-            "For every merchant name built from ordinary words, including la, el and on, in the spend sentences the tests name, the parsed merchant is the full name; la, el and on cut only before a date or a time.",
+            "For every merchant name built from ordinary words and short numbers, including la, el, on and card, in the spend sentences the tests name, the parsed merchant is the full name; la, el and on cut only before a numeric date, a month name with a day or a time, and on card only before ending or a card number.",
     },
     model: (plan) => ({ income: false, merchant: plan.words.join(" ") }),
     owns: ["src/domain/parse-notification.ts#parseNotification"],
     reached: (plan) => [
         ...(plan.words.some((word) => ["la", "el"].includes(word.toLowerCase())) ? ["an article inside the name"] : []),
         ...(plan.words.some((word) => word.toLowerCase() === "on") ? ["on inside the name"] : []),
+        ...(plan.words.some(
+            (word, at) => ["on", "la", "el"].includes(word.toLowerCase()) && plan.words[at + 1] !== undefined
+        )
+            ? ["a word or number after on or an article"]
+            : []),
     ],
 });
 
