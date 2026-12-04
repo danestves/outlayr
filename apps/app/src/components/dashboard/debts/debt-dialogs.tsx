@@ -1,6 +1,6 @@
 import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
-import { useOnChange } from "@outlayr/shared/lifecycle";
+import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -399,6 +399,7 @@ function AmountField({
     amount,
     autoFocus = true,
     currency,
+    detail,
     invalid,
     onAmount,
     onDraft,
@@ -409,6 +410,7 @@ function AmountField({
     autoFocus?: boolean;
     children?: ReactNode;
     currency: string;
+    detail?: ReactNode;
     invalid: boolean;
     onAmount: (amount: number | null) => void;
     onDraft?: (pending: boolean) => void;
@@ -422,6 +424,7 @@ function AmountField({
                 className={invalid ? "border-destructive max-w-none" : "max-w-none"}
                 codes={[currency]}
                 describedBy={invalid ? errorId : undefined}
+                detail={detail}
                 invalid={invalid}
                 label={form.amount}
                 onDraft={onDraft}
@@ -516,11 +519,13 @@ function PlanDayField({
     day,
     invalid,
     label,
+    note,
     onDay,
 }: {
     day: string | null;
     invalid: boolean;
     label: string;
+    note?: ReactNode;
     onDay: (day: string | null) => void;
 }) {
     const { ledger } = useDashboard();
@@ -540,6 +545,7 @@ function PlanDayField({
             ) : (
                 <DayField day={day} invalid={invalid} label={label} min={addDays(ledger.today, 1)} onDay={onDay} />
             )}
+            {day !== null && note ? <span className="text-muted-foreground text-app-caption">{note}</span> : null}
             {invalid ? <Field.Error match>{plan.dateRequired}</Field.Error> : null}
         </Field>
     );
@@ -693,27 +699,42 @@ function CurrencyRow({
 /** Shown before an amount is typed too, with the label read from which way the verb moves the balance. */
 function PlanSection({
     after,
+    currency,
     day,
     invalid,
     onDay,
     verb,
 }: {
     after: number | null;
+    currency: string;
     day: string | null;
     invalid: boolean;
     onDay: (day: string | null) => void;
     verb: NewVerb;
 }) {
-    const { form } = useIntlayer("dashboard-debts");
+    const { ledger } = useDashboard();
+    const { form, plan } = useIntlayer("dashboard-debts");
+    const { money } = useDisplayFormat();
+    const date = useDateFormat();
     if (after === 0) {
         return null;
     }
     const owing = (after ?? signedBy(verb, 1)) < 0;
+    const pace = day !== null && after !== null && owing ? planAsk(Math.abs(after), ledger.today, day, currency) : null;
+    let note: ReactNode = null;
+    if (pace && day !== null) {
+        const amount = money(pace.perMonth, currency);
+        note =
+            pace.monthsLeft > 0
+                ? plan.perMonth({ amount, date: date.day(day) })
+                : plan.by({ amount, date: date.day(day) });
+    }
     return (
         <PlanDayField
             day={day}
             invalid={invalid}
             label={owing ? form.payBackBy.value : form.getBackBy.value}
+            note={note}
             onDay={onDay}
         />
     );
@@ -913,6 +934,7 @@ function NewDebt({
                             <NoteField onText={set.note} text={draft.note} />
                             <PlanSection
                                 after={amount > 0 ? after : null}
+                                currency={currency}
                                 day={planDay}
                                 invalid={shown?.plan ?? false}
                                 onDay={setPlanDay}
@@ -1128,20 +1150,30 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     );
 }
 
-function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
+function PlainRow({ children, label }: { children: ReactNode; label: ReactNode }) {
+    return (
+        <div className="text-app-label flex min-h-9 items-center gap-3 border-b last:border-0">
+            <span className="text-muted-foreground min-w-0 truncate">{label}</span>
+            <span className="dash-figure ml-auto">{children}</span>
+        </div>
+    );
+}
+
+function PayBack({ onClose, row, start }: { onClose: () => void; row: DebtRow; start: number | null }) {
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const { form, pay } = useIntlayer("dashboard-debts");
     const write = useWrite();
     const settledText = useSettledToast();
     const { money } = useDisplayFormat();
+    const date = useDateFormat();
     const formId = useId();
     const accounts = useMoneyAccounts();
     const { account: person, amount: balance } = row;
     const { currency } = person;
     const youOwe = row.standing === "youOwe";
     const verb: DebtVerb = youOwe ? "paidBack" : "gotPaidBack";
-    const [typed, setTyped] = useState<number | null>(null);
+    const [typed, setTyped] = useState<number | null>(start);
     const [replaced, setReplaced] = useState(0);
     const [note, setNote] = useState("");
     const [tried, setTried] = useState(false);
@@ -1198,33 +1230,41 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     if (amount > 0 && !amountDraft.pending) {
         label = (youOwe ? pay.submit : pay.record)({ amount: money(amount, currency) });
     }
+    const detail =
+        perMonth !== null && line !== null && line.behind !== null && line.behind > 0
+            ? pay.monthDetail({
+                  amount: money(perMonth, currency),
+                  behind: money(line.behind, currency),
+                  month: date.month(ledger.today.slice(0, 7)),
+              })
+            : undefined;
     return (
         <FlowDialog label={(youOwe ? pay.payTitle : pay.gotTitle)({ name: person.name })}>
             <Dialog.Body>
                 <DebtForm formId={formId} onSubmit={submit}>
+                    <Chips>
+                        {chips.map((chip) => (
+                            <Pick
+                                key={chip.id}
+                                onPress={() => {
+                                    setTyped(chip.amount);
+                                    setReplaced((count) => count + 1);
+                                }}
+                                pressed={amount === chip.amount}
+                            >
+                                {chip.label({ amount: money(chip.amount, currency) })}
+                            </Pick>
+                        ))}
+                    </Chips>
                     <AmountField
                         amount={typed}
                         currency={currency}
+                        detail={detail}
                         invalid={shown?.amount ?? false}
                         onAmount={setTyped}
                         onDraft={amountDraft.report}
                         replaceKey={replaced}
-                    >
-                        <Chips>
-                            {chips.map((chip) => (
-                                <Pick
-                                    key={chip.id}
-                                    onPress={() => {
-                                        setTyped(chip.amount);
-                                        setReplaced((count) => count + 1);
-                                    }}
-                                    pressed={amount === chip.amount}
-                                >
-                                    {chip.label({ amount: money(chip.amount, currency) })}
-                                </Pick>
-                            ))}
-                        </Chips>
-                    </AmountField>
+                    />
                     <MoveFields
                         accountLabel={youOwe ? form.from.value : form.into.value}
                         move={move}
@@ -1232,11 +1272,23 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                         tried={tried}
                     />
                     <NoteField onText={setNote} text={note} />
-                    <div className="rounded-app-lg border px-3">
-                        <Fact label={youOwe ? pay.youOweNow : pay.owesYouNow}>{money(balance, currency)}</Fact>
-                        {amountDraft.pending ? null : (
-                            <Fact label={pay.afterThis}>{money(Math.abs(after), currency)}</Fact>
-                        )}
+                    <div>
+                        {move.account ? (
+                            <PlainRow label={pay.accountAfter({ account: move.account.name })}>
+                                {money(
+                                    roundMoney(
+                                        move.account.balance - (youOwe ? move.cross : -move.cross),
+                                        decimalsFor(move.account.currency)
+                                    ),
+                                    move.account.currency
+                                )}
+                            </PlainRow>
+                        ) : null}
+                        {perMonth !== null && line ? (
+                            <PlainRow label={pay.until({ date: date.day(line.targetDay) })}>
+                                {pay.perMonth({ amount: money(perMonth, currency) })}
+                            </PlainRow>
+                        ) : null}
                     </div>
                     <ProblemLine problem={problem} />
                 </DebtForm>
@@ -1294,12 +1346,14 @@ function Settle({ onClose, onSwitch, row }: { onClose: () => void; onSwitch: (fl
                     <Dialog.Description className="text-foreground text-wrap">
                         {(youOwe ? settle.bodyYouOwe : settle.bodyOwesYou)({ amount: figure, name: person.name })}
                     </Dialog.Description>
-                    <MoveFields
-                        accountLabel={youOwe ? form.from.value : form.into.value}
-                        move={move}
-                        rows={accounts}
-                        tried={tried}
-                    />
+                    {amount === 0 ? null : (
+                        <MoveFields
+                            accountLabel={youOwe ? form.from.value : form.into.value}
+                            move={move}
+                            rows={accounts}
+                            tried={tried}
+                        />
+                    )}
                     <ProblemLine problem={problem} />
                 </DebtForm>
             </Dialog.Body>
@@ -1509,6 +1563,14 @@ function DeleteDebt({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     );
 }
 
+/** A flow whose target is gone or is not a person closes itself: the dialog has nothing to ask. */
+function Refused({ onClose }: { onClose: () => void }) {
+    useOnMount(() => {
+        onClose();
+    });
+    return null;
+}
+
 export function DebtDialogs({
     flow,
     onClose,
@@ -1532,24 +1594,30 @@ export function DebtDialogs({
     if (flow.kind === "owe") {
         return <SomethingIOwe onClose={onClose} />;
     }
+    // Rename and delete belong to a person: a card or loan is renamed and removed from its account page.
+    if (flow.kind === "rename" || flow.kind === "delete") {
+        const person = peopleOf(model).find((each) => each.account.id === flow.accountId);
+        if (!person) {
+            return <Refused onClose={onClose} />;
+        }
+        return flow.kind === "delete" ? (
+            <DeleteDebt onClose={onClose} row={person} />
+        ) : (
+            <Rename onClose={onClose} row={person} />
+        );
+    }
     const row = [...peopleOf(model), ...model.cards].find((each) => each.account.id === flow.accountId);
     if (!row) {
-        return null;
+        return <Refused onClose={onClose} />;
     }
     switch (flow.kind) {
-        case "delete": {
-            return <DeleteDebt onClose={onClose} row={row} />;
-        }
         case "pay": {
             return standingOf(row.account.balance, row.account.currency) === "settled" ? null : (
-                <PayBack onClose={onClose} row={row} />
+                <PayBack onClose={onClose} row={row} start={flow.amount ?? null} />
             );
         }
         case "plan": {
             return takesPayoffPlan(row.account) ? <PlanDialog onClose={onClose} row={row} /> : null;
-        }
-        case "rename": {
-            return <Rename onClose={onClose} row={row} />;
         }
         default: {
             return <Settle onClose={onClose} onSwitch={onSwitch} row={row} />;

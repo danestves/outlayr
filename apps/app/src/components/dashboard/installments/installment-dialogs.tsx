@@ -4,6 +4,7 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
 import type { accountLook } from "@outlayr/money/ledger-log";
 import { roundMoney } from "@outlayr/money/round";
+import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
 import { useNavigate } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -18,7 +19,7 @@ import { DayField, FlowDialog, plainAmount } from "@/components/dashboard/accoun
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
-import { useGoalMoney } from "@/components/dashboard/goals/parts";
+import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
@@ -38,6 +39,7 @@ import {
 } from "@/lib/installment-writes";
 import type { CommitRow } from "@/lib/ledger-committer";
 import { ledgerBooks } from "@/lib/ledger-db";
+import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import {
     createdTransfer,
@@ -50,7 +52,7 @@ import {
 import type { NewTransferValues } from "@/lib/transfer-create";
 
 import type { InstallmentFlow } from "./flow-context";
-import { leftAfterPaying, openRows, planById, planViews } from "./model";
+import { freshTarget, leftAfterPaying, owingAfter, openRows, planById, planViews } from "./model";
 import type { InstallmentView, PlanView } from "./model";
 import { useRowLabel } from "./parts";
 
@@ -155,7 +157,7 @@ function SourcePick({
     value: string;
 }) {
     const { pay } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     const picked = sources.find((source) => source.id === value);
     const ban = <Glyph icon={BanIcon} className="text-muted-foreground" size={16} />;
     const items = [
@@ -291,18 +293,20 @@ function transferValues(
 function PaySummary({
     amount,
     currency,
+    next,
     owed,
     sent,
     source,
 }: {
     amount: number;
     currency: string;
+    next: { amount: number; date: string } | null;
     owed: number;
     sent: number;
     source: Source | null;
 }) {
-    const { pay } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { pay, v2 } = useIntlayer("dashboard-installments");
+    const { money: format } = useDisplayFormat();
     return (
         <div className={SUMMARY}>
             {source ? (
@@ -313,6 +317,9 @@ function PaySummary({
             <SummaryRow label={pay.leftAfter}>
                 {format(leftAfterPaying({ currency, left: owed }, amount), currency)}
             </SummaryRow>
+            {next ? (
+                <SummaryRow label={v2.nextPaymentOn({ date: next.date })}>{format(next.amount, currency)}</SummaryRow>
+            ) : null}
         </div>
     );
 }
@@ -321,9 +328,9 @@ function PayTitle({ all, target, view }: { all: boolean; target: InstallmentView
     const { pay, status } = useIntlayer("dashboard-installments");
     return (
         <span className="flex items-center gap-2">
-            {all ? pay.allTitle({ name: view.name }) : pay.title({ account: view.account.name })}
+            {all ? pay.allTitle({ name: view.name }) : pay.title({ account: view.name })}
             {target?.overdue ? (
-                <Badge className="text-app-caption! h-6 rounded-md px-2 font-medium" variant="destructive">
+                <Badge className="text-app-caption! h-6 rounded-md px-2 font-medium" variant="warning">
                     {status.overdue}
                 </Badge>
             ) : null}
@@ -351,7 +358,7 @@ function PayDateError({
 
 function useAmountError(problem: PayProblem, currency: string, owed: number): ReactNode {
     const { pay } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     if (problem === "amount") {
         return pay.amountRequired({ zero: format(0, currency) });
     }
@@ -363,23 +370,109 @@ const positiveOrNull = (amount: number) => (amount > 0 ? amount : null);
 const showPaySummary = (amount: number, error: ReactNode, pending: boolean): boolean =>
     amount > 0 && error === null && !pending;
 
-function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; view: PlanView }) {
+function FeeControls({
+    currency,
+    feeAmount,
+    feeOpen,
+    onAdd,
+    onAmount,
+    onDraft,
+    onRemove,
+    target,
+}: {
+    currency: string;
+    feeAmount: number | null;
+    feeOpen: boolean;
+    onAdd: () => void;
+    onAmount: (value: number | null) => void;
+    onDraft: (pending: boolean) => void;
+    onRemove: () => void;
+    target: InstallmentView | null;
+}) {
+    if (target === null) {
+        return null;
+    }
+    if (!feeOpen) {
+        return <FeeToggle onAdd={onAdd} />;
+    }
+    return (
+        <FeeField amount={feeAmount} currency={currency} onAmount={onAmount} onDraft={onDraft} onRemove={onRemove} />
+    );
+}
+
+function nextOpenAfter(view: PlanView, target: InstallmentView | null): InstallmentView | null {
+    if (target === null) {
+        return null;
+    }
+    return (
+        view.rows
+            .filter((item) => item.status !== "paid" && item.id !== target.id)
+            .toSorted((a, b) => a.day.localeCompare(b.day))[0] ?? null
+    );
+}
+
+function PayIntro({
+    amount,
+    feeDelta,
+    nextAfter,
+    target,
+    view,
+}: {
+    amount: number;
+    feeDelta: number;
+    nextAfter: InstallmentView | null;
+    target: InstallmentView | null;
+    view: PlanView;
+}) {
+    const { pay, row: rowCopy } = useIntlayer("dashboard-installments");
+    if (target === null) {
+        return null;
+    }
+    let text: ReactNode;
+    if (target.sequence === 0) {
+        text = pay.subtitleUpfront({ name: view.name });
+    } else if (
+        nextAfter !== null &&
+        amount >= roundMoney(target.remaining + nextAfter.remaining + feeDelta, decimalsFor(view.currency))
+    ) {
+        text = rowCopy.installmentsTwo({ count: view.count, first: target.sequence, second: nextAfter.sequence });
+    } else {
+        text = rowCopy.installment({ count: view.count, index: target.sequence });
+    }
+    return <Dialog.Description className="text-app-body -mt-1 mb-3">{text}</Dialog.Description>;
+}
+
+function PayDialog({
+    all,
+    feeFirst,
+    focus,
+    onClose,
+    view,
+}: {
+    all: boolean;
+    feeFirst: boolean;
+    focus: InstallmentView | null;
+    onClose: () => void;
+    view: PlanView;
+}) {
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { cancel, failed, fee: feeCopy, pay } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
+    const dateFormat = useDateFormat();
     const formId = useId();
     const amountErrorId = useId();
     const sources = useSources(view);
     const label = useRowLabel();
-    const target = all ? null : view.next;
+    const target = all ? null : (focus ?? view.next);
+    const nextAfter = all ? null : nextOpenAfter(view, target);
     const [openedAt] = useState(Date.now);
     const [sourceId, setSourceId] = useState(
         () => newTransferValues(ledger, view.account.id, 0, openedAt).fromId ?? sources[0]?.id ?? NONE
     );
     const targetFee = target?.fee ?? 0;
-    const [feeOpen, setFeeOpen] = useState(targetFee > 0);
+    const [feeOpen, setFeeOpen] = useState(targetFee > 0 || feeFirst);
     const [feeAmount, setFeeAmount] = useState<number | null>(targetFee > 0 ? targetFee : null);
     const [typed, setTyped] = useState<number | null | undefined>(undefined);
     const [typedLeaves, setTypedLeaves] = useState<number | null | undefined>(undefined);
@@ -420,8 +513,14 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
             setProblem("date");
             return;
         }
+        const current = { ...ledger, books: ledgerBooks(db) };
+        // Another device can pay the pinned row between render and submit; never retarget a typed fee.
+        if (target !== null && freshTarget(planViews(current), view.id, target.id) === null) {
+            onClose();
+            return;
+        }
         const outcome = payRows(
-            { ...ledger, books: ledgerBooks(db) },
+            current,
             {
                 amount,
                 date: day === ledger.today ? at : wallInstant(dateText, ledger),
@@ -450,6 +549,7 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
     };
     const pending = anyPendingDraft(amountDraft, leavesDraft, feeDraft);
     const dim = amountError !== null || !(amount > 0) || pending;
+    const projected = owingAfter(view, amount, target === null ? null : { add: feeDelta, id: target.id });
     const dateField = (
         <Field invalid={problem === "rateMissing" || problem === "date"}>
             <Field.Label className={LABEL}>{pay.date}</Field.Label>
@@ -496,13 +596,7 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
     return (
         <FlowDialog label={<PayTitle all={all} target={target} view={view} />}>
             <Dialog.Body>
-                {target ? (
-                    <Dialog.Description className="text-app-body -mt-1 mb-3">
-                        {target.sequence === 0
-                            ? pay.subtitleUpfront({ name: view.name })
-                            : pay.subtitle({ count: view.count, index: target.sequence, name: view.name })}
-                    </Dialog.Description>
-                ) : null}
+                <PayIntro amount={amount} feeDelta={feeDelta} nextAfter={nextAfter} target={target} view={view} />
                 <form
                     aria-label={target ? label(view, target) : undefined}
                     className="flex flex-col gap-3.5"
@@ -554,21 +648,32 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
                             value={{ amount: leaves, code: source.currency }}
                         />
                     ) : null}
-                    {target && !feeOpen ? <FeeToggle onAdd={() => setFeeOpen(true)} /> : null}
-                    {target && feeOpen ? (
-                        <FeeField
-                            amount={feeAmount}
-                            currency={currency}
-                            onAmount={change(setFeeAmount)}
-                            onDraft={feeDraft.report}
-                            onRemove={() => {
-                                setFeeOpen(false);
-                                setFeeAmount(null);
-                            }}
-                        />
-                    ) : null}
+                    <FeeControls
+                        currency={currency}
+                        feeAmount={feeAmount}
+                        feeOpen={feeOpen}
+                        onAdd={() => setFeeOpen(true)}
+                        onAmount={change(setFeeAmount)}
+                        onDraft={feeDraft.report}
+                        onRemove={() => {
+                            setFeeOpen(false);
+                            setFeeAmount(null);
+                        }}
+                        target={target}
+                    />
                     {showPaySummary(amount, amountError, pending) ? (
-                        <PaySummary amount={amount} currency={currency} owed={owed} sent={sent} source={source} />
+                        <PaySummary
+                            amount={amount}
+                            currency={currency}
+                            next={
+                                projected === null
+                                    ? null
+                                    : { amount: projected.remaining, date: dateFormat.day(projected.day) }
+                            }
+                            owed={owed}
+                            sent={sent}
+                            source={source}
+                        />
                     ) : null}
                 </form>
             </Dialog.Body>
@@ -590,7 +695,7 @@ function EditInstallment({ item, onClose, view }: { item: InstallmentView; onClo
     const committer = useLedgerCommitter();
     const { cancel, edit, failed, fee: feeCopy, pay } = useIntlayer("dashboard-installments");
     const remove = useDeleteInstallment();
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     const label = useRowLabel();
     const formId = useId();
     const amountErrorId = useId();
@@ -724,7 +829,7 @@ function DeletePending({ onClose, view }: { onClose: () => void; view: PlanView 
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { cancel, deletePending: copy, failed } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     const navigate = useNavigate();
     const open = openRows(view);
     const amount = format(view.left, view.currency);
@@ -773,13 +878,40 @@ export function InstallmentDialogs({
 }) {
     const { ledger } = useDashboard();
     const view = planById(planViews(ledger), flow.planId);
+    const stale =
+        flow.kind === "pay" && flow.installmentId !== undefined && flow.installmentId !== (view?.next?.id ?? null);
+    // Another device can pay or delete the row; a dialog for that id must close rather than retarget and keep its fee.
+    useOnMount(() => {
+        if (stale) {
+            onClose();
+        }
+        return undefined;
+    });
+    useOnChange([stale], ([isStale]) => {
+        if (isStale) {
+            onClose();
+        }
+        return undefined;
+    });
     if (!view) {
         return null;
     }
     switch (flow.kind) {
         case "pay":
         case "payAll": {
-            return view.next ? <PayDialog all={flow.kind === "payAll"} onClose={onClose} view={view} /> : null;
+            if (!view.next || stale) {
+                return null;
+            }
+            return (
+                <PayDialog
+                    all={flow.kind === "payAll"}
+                    feeFirst={flow.kind === "pay" && flow.fee === true}
+                    focus={view.next}
+                    key={flow.kind === "payAll" ? `payAll:${view.id}` : `pay:${view.next.id}`}
+                    onClose={onClose}
+                    view={view}
+                />
+            );
         }
         case "edit": {
             const item = view.rows.find((row) => row.id === flow.installmentId);

@@ -200,7 +200,10 @@ export function MoneyField({
     };
     return (
         <div
-            className={cn("rounded-app-lg bg-card flex w-full max-w-sm flex-col gap-1 border px-3.5 py-2.5", className)}
+            className={cn(
+                "rounded-app-lg bg-card has-[input:focus-visible]:ring-ring/30 flex w-full max-w-sm flex-col gap-1 border px-3.5 py-2.5 has-[input:focus-visible]:ring-3",
+                className
+            )}
             ref={ref}
             {...props}
         >
@@ -231,7 +234,7 @@ export function MoneyField({
                     aria-invalid={warned || invalid || undefined}
                     aria-label={label === undefined ? amountIn(currencyDisplayFor(code).name) : undefined}
                     autoComplete="off"
-                    className="dash-figure text-app-figure focus-visible:ring-ring/30 rounded-app-sm aria-invalid:text-destructive w-full min-w-0 bg-transparent text-right font-semibold outline-none focus-visible:ring-3"
+                    className="dash-figure text-app-figure rounded-app-sm aria-invalid:text-destructive w-full min-w-0 bg-transparent text-right font-semibold outline-none"
                     disabled={disabled}
                     id={inputId}
                     inputMode="decimal"

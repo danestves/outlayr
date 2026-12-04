@@ -13,12 +13,13 @@ import { useIntlayer } from "react-intlayer";
 
 import { ICON_TILE } from "@/components/dashboard/accounts/accounts-screen";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { GoalBar, useGoalMoney } from "@/components/dashboard/goals/parts";
+import { GoalBar } from "@/components/dashboard/goals/parts";
 import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { CATEGORY_ICONS } from "@/components/ledger/category-icons";
 import { MenuContent } from "@/components/ui/menu-content";
 import { daysBetween } from "@/lib/ledger";
+import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
 import { useInstallmentFlows } from "./flow-context";
@@ -68,7 +69,7 @@ export function useCadenceText() {
 
 export function usePlanTerms() {
     const { plan } = useIntlayer("dashboard-installments");
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     return (view: PlanView) => {
         const rest =
             view.each === null
@@ -93,7 +94,7 @@ export function useDueText() {
 export function OverdueBadge({ children }: { children?: ReactNode }) {
     const { status } = useIntlayer("dashboard-installments");
     return (
-        <Badge className={BADGE} variant="destructive">
+        <Badge className={BADGE} variant="warning">
             {children ?? status.overdue}
         </Badge>
     );
@@ -136,7 +137,7 @@ export function RowStatus({ item, next }: { item: InstallmentView; next: boolean
 export function PlanMenu({ className = "", view }: { className?: string; view: PlanView }) {
     const { menu } = useIntlayer("dashboard-installments");
     const { open } = useInstallmentFlows();
-    const format = useGoalMoney();
+    const { money: format } = useDisplayFormat();
     const navigate = useNavigate();
     const { next } = view;
     return (
@@ -155,7 +156,7 @@ export function PlanMenu({ className = "", view }: { className?: string; view: P
             </Menu.Trigger>
             <MenuContent align="end" alignOffset={-4} className="w-60" sideOffset={4}>
                 {next ? (
-                    <Menu.Item onClick={() => open({ kind: "pay", planId: view.id })}>
+                    <Menu.Item onClick={() => open({ installmentId: next.id, kind: "pay", planId: view.id })}>
                         <Glyph icon={Tick02Icon} size={16} />
                         {menu.pay({ amount: format(next.remaining, view.currency) })}
                     </Menu.Item>
