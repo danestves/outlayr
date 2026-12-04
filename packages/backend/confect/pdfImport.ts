@@ -2,6 +2,7 @@ import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import type { ModelCallError } from "@outlayr/ai/errors";
 import { generateObject } from "@outlayr/ai/generate";
 import type { TextModel } from "@outlayr/ai/model";
+import { isPickableCurrency } from "@outlayr/money/currency";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { getDocumentProxy } from "unpdf";
@@ -230,7 +231,7 @@ function buildPrompt(chunk: string, header: string | null, context: StatementCon
         `date: YYYY-MM-DD. Take a missing year from the statement period. Today is ${context.today} and no transaction is later than today.${context.regionCode === undefined ? "" : ` When day and month order is ambiguous, follow the statement's own dates and the region ${context.regionCode}.`}`,
         "label: the merchant or counterparty as printed, without card numbers, reference numbers or dates.",
         "amount: a decimal number. Negative for money leaving the account (purchases, withdrawals, fees, transfers out), positive for money coming in (deposits, refunds, a payment received on a card). Spacing keeps the page's columns: when debits and credits have separate columns, read the direction from the column an amount sits under, and check it against any running balance.",
-        "currency: the ISO 4217 code when the statement prints one, otherwise null.",
+        "currency: the ISO 4217 code when the statement prints one, otherwise null. The stablecoins Tether and USD Coin use USDT and USDC.",
         ...(header === null
             ? []
             : [
@@ -241,7 +242,6 @@ function buildPrompt(chunk: string, header: string | null, context: StatementCon
 }
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const CURRENCY_CODE = /^[A-Z]{3}$/;
 
 export function isIsoDay(value: string): boolean {
     if (!ISO_DAY.test(value)) {
@@ -271,7 +271,7 @@ function sanitizeRow(row: ModelRow, today: string): StatementRow | null {
         return null;
     }
     const currency = row.currency?.trim().toUpperCase() ?? "";
-    return { amount, currency: CURRENCY_CODE.test(currency) ? currency : null, date, label };
+    return { amount, currency: isPickableCurrency(currency) ? currency : null, date, label };
 }
 
 const extractChunk = Effect.fn("PdfImport.extractChunk")(function* extractChunk(

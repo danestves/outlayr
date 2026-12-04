@@ -26,7 +26,7 @@ import { profileOf, pushRows } from "./ledger-write";
 import { browserRatesPublic } from "./profile";
 import { noteProfileLost, profileLossCode } from "./profile-loss";
 import { removeProfileAndSwitch } from "./profile-switch";
-import { publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
+import { keepRateRow, publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
 
 const convexOf = (db: DbClient) => db.requireDependency<LedgerConvex>(CONVEX);
 const onServer = (db: DbClient) => db.getDependency<boolean>(SERVER) === true;
@@ -311,7 +311,7 @@ export function useMissingRates(books: LedgerBooks) {
                     return;
                 }
                 const rows = page.rows
-                    .filter((row) => row.rateType === "official" && wanted.has(row.quote))
+                    .filter((row) => keepRateRow(row, wanted))
                     .map((row) => {
                         const rate = publicRateRow(row);
                         return { key: rate._id, value: rate };

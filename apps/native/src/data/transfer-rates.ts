@@ -1,4 +1,5 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import type { MarketRateType } from "@outlayr/money/rates";
 import { buildRateTable } from "@outlayr/money/valuation";
@@ -7,6 +8,7 @@ import { and, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
 import { exchangeRates, transfers } from "@/db/schema";
+import { binanceRateTypeOf } from "@/domain/transfer-rate-options";
 
 import { useLiveQuery, useRatesRead } from "./live-query";
 
@@ -35,7 +37,7 @@ export function pairRateSource(
     const dateKey = utcDateString(date.getTime());
     let oldest: RateSource | null = null;
     for (const code of [from, to]) {
-        if (code !== "USD") {
+        if (!isUsdValued(code)) {
             const source = table.source(code, dateKey);
             if (source === null) {
                 return null;
@@ -51,7 +53,12 @@ export function useTransferRates(
     codes: readonly string[],
     rateTypes: readonly MarketRateType[]
 ): Partial<Record<MarketRateType, TransferRateTable>> {
-    const quotes = [...new Set(codes.filter((code) => code !== "USD"))].sort();
+    const quotes = [...new Set(codes.filter((code) => !isUsdValued(code)))].sort();
+    // The Binance choice reads its pair's P2P type, so a USDC pair never prices off the USDT rows.
+    const binanceType = binanceRateTypeOf(codes[0] ?? "", codes[1] ?? "");
+    const wantedTypes = [
+        ...new Set(rateTypes.flatMap((type) => (type === "binance" && binanceType !== null ? [binanceType] : [type]))),
+    ].sort();
     const rows = useRatesRead(
         () =>
             db
@@ -66,15 +73,16 @@ export function useTransferRates(
                 .where(
                     and(
                         inArray(exchangeRates.quote, quotes.length > 0 ? [...quotes] : [""]),
-                        inArray(exchangeRates.rateType, rateTypes.length > 0 ? [...rateTypes] : [""])
+                        inArray(exchangeRates.rateType, wantedTypes.length > 0 ? wantedTypes : [""])
                     )
                 )
                 .all(),
-        [db, quotes.join(","), rateTypes.join(",")]
+        [db, quotes.join(","), wantedTypes.join(",")]
     );
     return Object.fromEntries(
         rateTypes.map((type) => {
-            const ofType = rows.filter((row) => row.rateType === type);
+            const actual = type === "binance" && binanceType !== null ? binanceType : type;
+            const ofType = rows.filter((row) => row.rateType === actual);
             const source = (code: string, dateKey: string) => {
                 let newest: (typeof ofType)[number] | null = null;
                 for (const row of ofType) {

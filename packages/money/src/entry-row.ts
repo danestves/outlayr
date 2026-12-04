@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import type { LedgerCalendar } from "./calendar";
 import { canonicalUsd } from "./canonical-usd";
 import type { CanonicalUsd } from "./canonical-usd";
+import { isUsdValued } from "./currency";
 import { isTransactionRateNeeded } from "./rates";
 import type { EntryRateType, RateLookup } from "./rates";
 
@@ -140,7 +141,7 @@ export function keptCanonical(
             exchangeRateType: previous.exchangeRateType,
         };
     }
-    const requestedRateType = next.currency === "USD" ? null : (input.exchangeRateType ?? "official");
+    const requestedRateType = isUsdValued(next.currency) ? null : (input.exchangeRateType ?? "official");
     if (previous.exchangeRateType !== requestedRateType) {
         return null;
     }

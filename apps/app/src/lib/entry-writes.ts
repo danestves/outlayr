@@ -1,5 +1,5 @@
 import { cardFeeValues, keptFeeValue } from "@outlayr/money/card-fee";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { entryRow, keptCanonical } from "@outlayr/money/entry-row";
 import { fromWall, zoneCalendar } from "@outlayr/money/ledger-zone";
 import type { EntryRateType } from "@outlayr/money/rates";
@@ -55,9 +55,9 @@ export interface EntryDraft {
 const PERCENT = 100;
 const RATE_DECIMALS = 6;
 
-/** Every non-USD price keeps its own per-USD rate, whatever the account is in. */
+/** A code already valued at one dollar keeps no rate of its own. */
 export function entryRateTypes(currency: string): EntryRateType[] {
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return ["official"];
     }
     return currency === "VES" ? ["official", "eur_reference", "custom"] : ["official", "custom"];

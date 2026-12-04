@@ -11,7 +11,7 @@ export interface RialReadError {
 
 export type RialReading = { ok: true; snapshot: ImportSnapshot } | { ok: false; error: RialReadError };
 
-type Currency = "VES" | "USD";
+type Currency = "VES" | "USD" | "USDT";
 
 type Direction = "out" | "in" | null;
 
@@ -50,14 +50,14 @@ const COLUMN_BY_HEADER = new Map<string, Column>(
 
 const REQUIRED: readonly Column[] = ["date", "type", "category", "account", "currency"];
 const FOOTER_LABEL = /^(total|balance|saldo)/;
-// Rial books USDT in the USD columns; Outlayr has no USDT asset, so a USDT balance is imported as USD.
+// Rial books USDT in the USD columns, so the amount stands 1:1 and only the code changes.
 const CURRENCY_BY_CODE = new Map<string, Currency>([
     ["BS", "VES"],
     ["BS.", "VES"],
     ["BSD", "VES"],
     ["BSS", "VES"],
     ["USD", "USD"],
-    ["USDT", "USD"],
+    ["USDT", "USDT"],
     ["VEF", "VES"],
     ["VES", "VES"],
 ]);

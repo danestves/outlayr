@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 
 import { frozenUsd } from "./canonical-usd";
-import { decimalsFor } from "./currency";
+import { decimalsFor, isUsdValued } from "./currency";
 import { utcDateString } from "./dates";
 import type { RateLookup } from "./rates";
 import { roundMoney } from "./round";
@@ -45,12 +45,12 @@ export function cardFeeBase(
     if (currencies.card === currencies.entry) {
         return amount;
     }
-    const usd = currencies.entry === "USD" ? amount : toUsd(amount);
+    const usd = isUsdValued(currencies.entry) ? amount : toUsd(amount);
     if (usd === null) {
         return null;
     }
-    if (currencies.card === "USD") {
-        return roundToMinorUnits(usd, "USD");
+    if (isUsdValued(currencies.card)) {
+        return roundToMinorUnits(usd, currencies.card);
     }
     return cardPerUsd === null ? null : roundToMinorUnits(usd * cardPerUsd, currencies.card);
 }
@@ -63,7 +63,7 @@ const percentFee = Effect.fn("CardFee.percentFee")(function* percentFee<E>(
 ) {
     const entry = purchase.currency ?? currency;
     const quote =
-        currency === "USD" || currency === entry
+        isUsdValued(currency) || currency === entry
             ? null
             : yield* lookup(currency, "official", utcDateString(purchase.date.getTime()));
     const base = cardFeeBase(

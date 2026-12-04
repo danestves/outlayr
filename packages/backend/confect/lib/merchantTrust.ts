@@ -3,7 +3,7 @@ import { isMatchableKey, merchantKey } from "@outlayr/money/merchant-key";
 
 import { DOMAIN_PATTERN, MAX_DOMAIN_LENGTH, MAX_TAG_LENGTH, MAX_TAGS, PICTOGRAPHIC } from "./sanitizeLimits";
 
-const KNOWLEDGE_KEY_CURRENCY = /^[a-z]{3}$/;
+const KNOWLEDGE_KEY_CURRENCY = /^[a-z]{3,4}$/;
 const MAX_KNOWLEDGE_KEY_LENGTH = 64;
 
 export function isKnowledgeKey(key: string): boolean {

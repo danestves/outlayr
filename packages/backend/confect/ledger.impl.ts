@@ -1,6 +1,9 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
+import { isUsdValued } from "@outlayr/money/currency";
 import { parseFavourites } from "@outlayr/money/favourite-currencies";
 import { LEDGER_SETTING_KEYS } from "@outlayr/money/ledger-view";
+import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
+import type { MarketRateType } from "@outlayr/money/rates";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -223,17 +226,25 @@ const exchangeRatesQuery = FunctionImpl.make(databaseSchema, spec, "exchangeRate
             ],
             { concurrency: "unbounded" }
         );
-        const quotes = new Set([
+        const quoted = new Set([
             currency?.value ?? "USD",
             ...parseFavourites(favourites?.value ?? null),
             ...accounts.filter((row) => row.deletedAt === null).map((row) => row.currency),
         ]);
-        quotes.delete("USD");
+        const pairs: { quote: string; rateType: MarketRateType }[] = [...quoted]
+            .filter((quote) => !isUsdValued(quote))
+            .map((quote) => ({ quote, rateType: "official" as const }));
+        // Any entry can be in a pegged coin, whatever the accounts hold, so VES always brings its P2P rows.
+        if (quoted.has(P2P_QUOTE)) {
+            for (const rateType of Object.values(P2P_RATE_TYPES)) {
+                pairs.push({ quote: P2P_QUOTE, rateType });
+            }
+        }
         const rows = yield* Effect.all(
-            [...quotes].map((quote) =>
+            pairs.map(({ quote, rateType }) =>
                 reader
                     .table("exchangeRates")
-                    .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", quote).eq("rateType", "official"))
+                    .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", quote).eq("rateType", rateType))
                     .collect()
             ),
             { concurrency: "unbounded" }

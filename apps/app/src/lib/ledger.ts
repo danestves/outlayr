@@ -1,6 +1,8 @@
 import { DAY_MS, fromWall, wallNoon } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 
+import { moneyFormatter } from "./money-format";
+
 export const daysBetween = (from: string, to: string) => Math.round((wallNoon(to) - wallNoon(from)) / DAY_MS);
 
 /** Whether a wall clock reads back unchanged after its zone maps it to an instant. */
@@ -68,9 +70,7 @@ export function moneyGroups(
     showCents = true,
     numberLocale = "en-US"
 ) {
-    const parts = new Intl.NumberFormat(numberLocale, moneyFormat(amount, currency, sign, showCents)).formatToParts(
-        amount
-    );
+    const parts = moneyFormatter(numberLocale, moneyFormat(amount, currency, sign, showCents)).formatToParts(amount);
     const groups = [""];
     for (const { type, value } of parts) {
         // Intl spells out the bolivar's code, or "Bs.S" under es-VE; Venezuelans write Bs.

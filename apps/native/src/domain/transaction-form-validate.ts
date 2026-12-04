@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import type { EntryRateType } from "@outlayr/money/rates";
 
 import { numpadToNumber } from "./numpad";
@@ -43,7 +44,7 @@ export function transactionFormErrors(
     if (isMissingCategory(value) && value.categoryDeferred !== true) {
         fields.category = TRANSACTION_FORM_ERROR.categoryRequired;
     }
-    if (value.currency !== "USD") {
+    if (!isUsdValued(value.currency)) {
         const rateError = transactionRateError(value.currency, {
             exchangeRate: value.exchangeRate,
             exchangeRateType: value.exchangeRateType ?? "official",

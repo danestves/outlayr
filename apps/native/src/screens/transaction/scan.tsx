@@ -437,6 +437,8 @@ function pairRates(paid: RateTable, ledger: RateTable, paidCode: string): RateTa
     return {
         earliest: (code) => (code === paidCode ? paid.earliest(code) : ledger.earliest(code)),
         get: (code, dateKey) => (code === paidCode ? paid.get(code, dateKey) : ledger.get(code, dateKey)),
+        p2p: (coin, quote, dateKey) =>
+            coin === paidCode ? paid.p2p(coin, quote, dateKey) : ledger.p2p(coin, quote, dateKey),
     };
 }
 

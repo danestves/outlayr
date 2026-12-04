@@ -2,6 +2,7 @@ import { RollingNumber } from "panelui-web/rolling-number";
 
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { moneyFormatter } from "@/lib/money-format";
 
 interface RollingMoneyProps {
     currency: string;
@@ -16,7 +17,8 @@ export function RollingMoney({ currency, sign = "auto", value }: RollingMoneyPro
     const format = moneyFormat(value, currency, sign);
     const text = money(value, currency, sign);
     // The app rewrites some Intl output (VES as Bs), so a roll only matches when the two agree.
-    const same = new Intl.NumberFormat(numberLocale, format).format(value) === text;
+    const written = moneyFormatter(numberLocale, format);
+    const same = written.native && written.format(value) === text;
     if (!same) {
         return text;
     }

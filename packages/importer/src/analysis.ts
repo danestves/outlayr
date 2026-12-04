@@ -1,3 +1,5 @@
+import { isUsdValued } from "@outlayr/money/currency";
+
 import { nearestPaletteColor, outlayrIconFor, suggestAccountKind } from "./matching";
 import type {
     SourceAccount,
@@ -19,7 +21,7 @@ export interface Face {
 export function bookedFace(entry: SourceEntry, accountCurrency: string | undefined): Face {
     if (
         accountCurrency != null &&
-        accountCurrency !== "USD" &&
+        !isUsdValued(accountCurrency) &&
         entry.currency !== accountCurrency &&
         entry.accountAmount != null &&
         entry.accountAmount > 0

@@ -9,6 +9,7 @@ import type { Period } from "@/lib/dashboard-series-period";
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { money as moneyIn } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { moneyFormatter } from "@/lib/money-format";
 
 export function useInsightsFormat({
     currency,
@@ -30,7 +31,7 @@ export function useInsightsFormat({
         const shortMonth = new Intl.DateTimeFormat(dated, { month: "short", timeZone: "UTC" });
         const longMonth = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
         const longMonthYear = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
-        const compact = new Intl.NumberFormat(numberLocale, {
+        const compact = moneyFormatter(numberLocale, {
             currency,
             maximumFractionDigits: 1,
             notation: "compact",

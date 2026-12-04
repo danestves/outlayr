@@ -143,7 +143,7 @@ function fits(field: Field, values: readonly string[], decimal: DecimalSeparator
             return share((value) => parseCsvType(value) !== null);
         }
         case "currency": {
-            return share((value) => /^[A-Za-z]{3}$/.test(value.trim()));
+            return share((value) => /^[A-Za-z]{3,4}$/.test(value.trim()));
         }
         default: {
             return true;
@@ -295,7 +295,7 @@ export interface ReadOptions {
     offsetAt: OffsetAt;
 }
 
-const CURRENCY_CODE = /^[A-Za-z]{3}$/;
+const CURRENCY_CODE = /^[A-Za-z]{3,4}$/;
 
 /** A wall clock reading from the file, filed on the ledger's day rather than the browser's. */
 export function ledgerInstant(date: Date, offsetAt: OffsetAt) {

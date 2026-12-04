@@ -18,7 +18,7 @@ const InboundBody = Schema.Struct({
     amount: Schema.Finite.check(Schema.isGreaterThan(0)),
     card: Schema.optional(Text(64)),
     category: Schema.optional(Text(64)),
-    currency: Schema.optional(Schema.String.check(Schema.isPattern(/^[A-Za-z]{3}$/))),
+    currency: Schema.optional(Schema.String.check(Schema.isPattern(/^[A-Za-z]{3,4}$/))),
     date: Schema.optional(Schema.Union([Schema.Finite, Text(40)])),
     dedupeKey: Schema.optional(Text(128)),
     income: Schema.optional(Schema.Boolean),

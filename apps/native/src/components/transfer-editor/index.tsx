@@ -43,6 +43,7 @@ import {
     rateEntryText,
 } from "@/domain/transaction-entry-rate";
 import { quotedByBcv, rateNameKey, rateSourceWordKey, transactionWhenLabel } from "@/domain/transaction-form-labels";
+import { binanceCoinOf } from "@/domain/transfer-rate-options";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useCreateAccount } from "@/hooks/use-pro-gate";
 import type { SheetRest } from "@/hooks/use-resting-sheet";
@@ -235,6 +236,7 @@ export default function TransferEditor({
     const entryMode = numpadMode(useSetting("numberEntryType"));
     const { use24Hour } = useDisplaySettings().state;
     const draft = useTransferDraft(db, seed, saved, restore?.draft);
+    const binanceCoin = binanceCoinOf(draft.fromCurrency, draft.toCurrency);
     const people = usePeople(db);
     const initialNote = openingNote(restore, saved, seed);
     const noteRef = useRef(initialNote);
@@ -501,7 +503,7 @@ export default function TransferEditor({
                 : [
                       {
                           figure,
-                          label: t(rateNameKey(type, quotedByBcv(draft.fromCurrency, draft.toCurrency))),
+                          label: t(rateNameKey(type, quotedByBcv(draft.fromCurrency, draft.toCurrency), binanceCoin)),
                           onPress: chosen(() => draft.setRateType(type)),
                       },
                   ];
@@ -642,7 +644,9 @@ export default function TransferEditor({
                         }}
                         options={draft.rateOptions.map((type) => {
                             const shared = {
-                                name: t(rateNameKey(type, quotedByBcv(draft.fromCurrency, draft.toCurrency))),
+                                name: t(
+                                    rateNameKey(type, quotedByBcv(draft.fromCurrency, draft.toCurrency), binanceCoin)
+                                ),
                                 type,
                                 unit: rateUnit,
                             };
@@ -815,7 +819,11 @@ export default function TransferEditor({
                                     : null,
                             rate: rateLabel,
                             rateType: t(
-                                rateSourceWordKey(draft.rateType, quotedByBcv(draft.fromCurrency, draft.toCurrency))
+                                rateSourceWordKey(
+                                    draft.rateType,
+                                    quotedByBcv(draft.fromCurrency, draft.toCurrency),
+                                    binanceCoin
+                                )
                             ),
                             to: draft.to?.name ?? null,
                             when: transactionWhenLabel(t, {

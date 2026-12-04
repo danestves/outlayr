@@ -89,9 +89,24 @@ function selectedRate(
     return rateType === "custom" ? custom : market;
 }
 
-function quoteOf(rateType: TransferRateChoice | null, market: MarketRateType | null, carried?: MarketRateType) {
-    const type = rateType ?? carried ?? null;
-    return type === "custom" ? (market ?? carried ?? null) : type;
+// A stored P2P type is the same "binance" choice the editor reads.
+function transferChoiceOf(type: MarketRateType | null | undefined): TransferRateChoice | null {
+    if (type === null || type === undefined) {
+        return null;
+    }
+    return type === "binance_usdc" ? "binance" : type;
+}
+
+function quoteOf(
+    rateType: TransferRateChoice | null,
+    market: MarketRateType | null,
+    carried?: MarketRateType
+): TransferRateChoice | null {
+    const type = rateType ?? transferChoiceOf(carried);
+    if (type === "custom") {
+        return transferChoiceOf(market) ?? transferChoiceOf(carried);
+    }
+    return type;
 }
 
 function rateChoices(
@@ -100,8 +115,8 @@ function rateChoices(
     carried: MarketRateType | undefined,
     binanceRate: number | null
 ) {
-    const fallback: MarketRateType = binanceRate === null ? "official" : "binance";
-    const rateType = chosen ?? carried ?? fallback;
+    const fallback: TransferRateChoice = binanceRate === null ? "official" : "binance";
+    const rateType = chosen ?? transferChoiceOf(carried) ?? fallback;
     return { quoteType: quoteOf(rateType, market, carried) ?? fallback, rateType };
 }
 

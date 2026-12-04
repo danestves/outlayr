@@ -51,6 +51,12 @@ describe("parseNotification", () => {
         }
     });
 
+    it("reads a stablecoin code as money in that coin, not dollars", () => {
+        expect(parseNotification("USDT 10")).toMatchObject({ amount: 10, amountText: "USDT 10" });
+        expect(parseNotification("10 USDC")).toMatchObject({ amount: 10, amountText: "10 USDC" });
+        expect(detectCurrency("USDT 10")).toBe("USDT");
+    });
+
     it("reads Payoneer's card push, merchant in parentheses after the card", () => {
         expect(
             parseNotification(
@@ -135,13 +141,13 @@ describe("parseNotification", () => {
         expect(parseNotification("Purchase of KWD 1.250 at Sultan Center")).toMatchObject({ amount: 1.25 });
     });
 
-    it("reads a USDt amount as dollars", () => {
+    it("reads a USDt amount as that stablecoin, not dollars", () => {
         expect(parseNotification("Compraste 5,50 USDt en Starbucks")).toMatchObject({
             amount: 5.5,
             amountText: "5,50 USDt",
             merchant: "Starbucks",
         });
-        expect(detectCurrency("5,50 USDt")).toBe("USD");
+        expect(detectCurrency("5,50 USDt")).toBe("USDT");
     });
 
     it("reads a home mark the catalog does not carry as money", () => {

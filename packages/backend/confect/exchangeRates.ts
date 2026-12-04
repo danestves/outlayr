@@ -1,4 +1,5 @@
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import type { MarketRateType } from "@outlayr/money/rates";
 
@@ -59,12 +60,14 @@ interface RatePair {
 }
 
 export const ANCHOR_PAIR_CATALOG: readonly RatePair[] = [
-    ...PICKABLE_CURRENCY_CODES.filter((code) => code !== "USD").map((code) => ({
+    // USD is the base, and no provider quotes the pegged stablecoins, whose VES price is Binance P2P.
+    ...PICKABLE_CURRENCY_CODES.filter((code) => !isUsdValued(code)).map((code) => ({
         quote: code,
         rateType: "official" as const,
     })),
     { quote: "VES", rateType: "eur_reference" },
     { quote: "VES", rateType: "binance" },
+    { quote: "VES", rateType: "binance_usdc" },
 ];
 
 export const MONTHLY_ANCHOR_LIMIT = 240;

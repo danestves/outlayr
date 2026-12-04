@@ -44,10 +44,7 @@ for (const [mark, codes] of Object.entries(LOCAL_MARKS)) {
 
 const CODES = new Set<string>(PICKABLE_CURRENCY_CODES);
 
-export const SYMBOL_ALIASES = { U$S: "USD", US$: "USD", USDT: "USD", USDt: "USD" } as const satisfies Record<
-    string,
-    string
->;
+export const SYMBOL_ALIASES = { U$S: "USD", US$: "USD" } as const satisfies Record<string, string>;
 const ALIAS_CODE = new Map<string, string>(Object.entries(SYMBOL_ALIASES));
 
 /**
@@ -63,7 +60,14 @@ export function detectCurrency(
     }
 
     // An ISO code wins and is checked before symbols, since some currencies (AED) use their code as their symbol.
-    for (const token of text.toUpperCase().match(/[A-Z]{3}/g) ?? []) {
+    // Whole words first, so a four-letter code never reads as the three-letter dollar it starts with.
+    const upper = text.toUpperCase();
+    for (const token of upper.match(/[A-Z]+/g) ?? []) {
+        if (CODES.has(token)) {
+            return token;
+        }
+    }
+    for (const token of upper.match(/[A-Z]{3}/g) ?? []) {
         if (CODES.has(token)) {
             return token;
         }

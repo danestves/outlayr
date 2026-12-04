@@ -57,7 +57,7 @@ export class UnknownCurrency extends Schema.TaggedError<UnknownCurrency>()("Unkn
     currency: Schema.String,
 }) {
     override get message(): string {
-        return `"${this.currency}" is not a currency Outlayr knows. Use an ISO 4217 code such as USD.`;
+        return `"${this.currency}" is not a currency Outlayr knows. Use an ISO 4217 code such as USD, or USDT and USDC for the stablecoins Tether and USD Coin.`;
     }
 }
 

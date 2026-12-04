@@ -1,5 +1,6 @@
 import { SectionList } from "@legendapp/list/section-list";
 import { addDays, addMonths, startOfDay } from "@outlayr/money/calendar";
+import { isUsdValued } from "@outlayr/money/currency";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import type { RateTable } from "@outlayr/money/valuation";
 import { useRouter } from "expo-router";
@@ -267,8 +268,8 @@ export function Log() {
     const previousInsights = usePreviousLogInsights(db, nowMs, period, firstWeekday, currency, rates);
     const mainBudget = useCurrentMainBudget(db, nowMs, period === "month");
     const currencyOptions = logCurrencyOptions({
-        // `rates` holds only the on-screen currency (#237); USD passes via the frozen `amountUsd`.
-        convertible: (code) => code === "USD" || valued.has(code),
+        // `rates` holds only the on-screen currency (#237); a USD value needs no table.
+        convertible: (code) => isUsdValued(code) || valued.has(code),
         favourites: favouriteCurrencies,
         global: globalCurrency,
         produced: insights.perCurrency.map((figures) => figures.currencyCode),

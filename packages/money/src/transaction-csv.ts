@@ -1,4 +1,4 @@
-import { decimalsFor } from "./currency";
+import { decimalsFor, isUsdValued } from "./currency";
 
 const NEEDS_QUOTING = /[",\r\n]/;
 
@@ -64,7 +64,7 @@ export function transactionsToCsv(rows: readonly ExportableTransaction[], ledger
     const lines = [formatCsvRow(CSV_HEADER)];
     for (const row of rows) {
         const currency = row.currency ?? ledgerCurrency;
-        const hasRateMetadata = currency !== "USD";
+        const hasRateMetadata = !isUsdValued(currency);
         lines.push(
             formatCsvRow([
                 formatCsvDate(row.date),

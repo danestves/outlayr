@@ -1,4 +1,4 @@
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { zoneCalendar } from "@outlayr/money/ledger-zone";
 import type { MarketRateType } from "@outlayr/money/rates";
 import { roundMoney } from "@outlayr/money/round";
@@ -114,7 +114,7 @@ function storedLegs(doc: TransferDoc, fromId: string, toId: string) {
 }
 
 const perUsd = (books: Books, currency: string, rateType: MarketRateType, day: string) => {
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return 1;
     }
     const found = Effect.runSync(ratesLookup(books)(currency, rateType, day));

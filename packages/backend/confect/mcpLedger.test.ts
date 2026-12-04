@@ -338,6 +338,32 @@ describe("account_balances", () => {
 
         expect(result.accounts).toStrictEqual([expect.objectContaining({ balance: -40, name: "pedro" })]);
     });
+
+    it("values a USDT account at the VES P2P rate, not the official one", async () => {
+        const t = await seeded({
+            accounts: [account("wallet", { currency: "USDT", initialBalance: 100, initialBalanceUsd: 100 })],
+            currency: "VES",
+        });
+        await t.run(async (ctx) => {
+            for (const [rateType, rate] of [
+                ["official", 400],
+                ["binance", 500],
+            ] as const) {
+                await ctx.db.insert("exchangeRates", {
+                    date: "2026-09-01",
+                    fetchedAt: 0,
+                    quote: "VES",
+                    rate,
+                    rateType,
+                    source: "binance",
+                });
+            }
+        });
+
+        const result = await t.query(internal.mcpLedger.accountBalances, { user });
+
+        expect(result).toMatchObject({ currency: "VES", net: 50_000 });
+    });
 });
 
 describe("budget_status", () => {

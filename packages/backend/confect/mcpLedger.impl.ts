@@ -1,4 +1,5 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
+import { isUsdValued } from "@outlayr/money/currency";
 import {
     accountBalances as accountBalancesFrom,
     budgetStatus as budgetStatusFrom,
@@ -7,6 +8,7 @@ import {
     upcomingCharges as upcomingChargesFrom,
 } from "@outlayr/money/ledger-view";
 import { DAY_MS, fixedOffset, monthWindow, utcDayStart, utcOffsetOf, zoneOffsets } from "@outlayr/money/ledger-zone";
+import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { buildRateTable } from "@outlayr/money/valuation";
 import * as Clock from "effect/Clock";
@@ -52,17 +54,36 @@ export const zoneOffset = Effect.fn("McpLedger.zoneOffset")(function* zoneOffset
 
 export const ratesIn = Effect.fn("McpLedger.ratesIn")(function* ratesIn(...codes: string[]) {
     const reader = yield* DatabaseReader;
-    const quotes = [...new Set(codes)].filter((code) => code !== "USD");
-    const rows = yield* Effect.all(
-        quotes.map((code) =>
-            reader
-                .table("exchangeRates")
-                .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", code).eq("rateType", "official"))
-                .collect()
-        ),
+    const requested = new Set(codes);
+    // Any entry can be in a pegged coin, whatever the accounts hold, so VES always brings its P2P rows.
+    const p2pTypes = requested.has(P2P_QUOTE) ? Object.values(P2P_RATE_TYPES) : [];
+    const indices = [...requested].filter((code) => !isUsdValued(code));
+    const [rows, p2pRows] = yield* Effect.all(
+        [
+            Effect.all(
+                indices.map((code) =>
+                    reader
+                        .table("exchangeRates")
+                        .index("by_quote_and_rateType_and_date", (q) => q.eq("quote", code).eq("rateType", "official"))
+                        .collect()
+                ),
+                { concurrency: "unbounded" }
+            ),
+            Effect.all(
+                p2pTypes.map((rateType) =>
+                    reader
+                        .table("exchangeRates")
+                        .index("by_quote_and_rateType_and_date", (q) =>
+                            q.eq("quote", P2P_QUOTE).eq("rateType", rateType)
+                        )
+                        .collect()
+                ),
+                { concurrency: "unbounded" }
+            ),
+        ],
         { concurrency: "unbounded" }
     );
-    return buildRateTable(rows.flat());
+    return buildRateTable(rows.flat(), p2pRows.flat());
 });
 
 const lookup = <Row, E>(read: (localId: string) => Effect.Effect<Row | null, E>, localIds: readonly string[]) =>

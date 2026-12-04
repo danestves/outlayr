@@ -216,7 +216,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             description: [
                 "Adds one expense or income to the signed-in user's Outlayr ledger. Their devices receive it on the next sync, as if they had logged it in the app. Needs Outlayr Pro. Returns the entry as saved.",
                 "`amount` is positive; `kind` says which way the money moved.",
-                "`currency` is an ISO 4217 code, default the user's main currency.",
+                "`currency` is an ISO 4217 code, default the user's main currency. The stablecoins Tether and USD Coin use USDT and USDC.",
                 "`categoryId` accepts a stable ID from list_categories and takes precedence over the category name.",
                 "`category` is one of the user's category names for that kind, any case. Omitted, Outlayr uses a matching merchant rule or files it where the same note went last time. A wrong or missing category fails and lists the names.",
                 "`note` is the merchant or a short description.",

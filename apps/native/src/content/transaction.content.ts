@@ -910,6 +910,13 @@ const transaction = {
             fr: "USDT (Binance)",
             pt: "USDT (Binance)",
         }),
+        "transaction.rate.binanceUsdc": t({
+            en: "USDC (Binance)",
+            de: "USDC (Binance)",
+            es: "USDC (Binance)",
+            fr: "USDC (Binance)",
+            pt: "USDC (Binance)",
+        }),
         "transaction.rate.custom": t({
             en: "My rate",
             de: "Mein Kurs",

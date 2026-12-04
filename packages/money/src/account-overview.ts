@@ -2,8 +2,10 @@ import { accountBalance } from "./account-balance";
 import type { AccountBalanceInput, AccountCompositionEntry } from "./account-balance";
 import { netWorth, toAccountKind } from "./account-kind";
 import type { AccountKind } from "./account-kind";
+import { isUsdPegged, isUsdValued } from "./currency";
 import type { CurrencyCell } from "./currency-totals";
 import { utcDateString } from "./dates";
+import { convertFromUsd } from "./round";
 import { convertUsdSum } from "./valuation";
 import type { RateTable } from "./valuation";
 
@@ -123,7 +125,7 @@ export function restate(amount: number, from: string, to: string, dateKey: strin
     }
     let floor = dateKey;
     for (const code of [from, to]) {
-        if (code === "USD") {
+        if (isUsdValued(code)) {
             continue;
         }
         const earliest = rates.earliest(code);
@@ -138,8 +140,20 @@ export function restate(amount: number, from: string, to: string, dateKey: strin
 }
 
 function convertBetween(amount: number, from: string, to: string, dateKey: string, rates: RateTable): number | null {
+    if (isUsdPegged(from)) {
+        const p2pRate = rates.p2p(from, to, dateKey);
+        if (p2pRate !== null) {
+            return convertFromUsd(amount, p2pRate, to);
+        }
+    }
+    if (isUsdPegged(to)) {
+        const p2pRate = rates.p2p(to, from, dateKey);
+        if (p2pRate !== null) {
+            return convertFromUsd(amount / p2pRate, 1, to);
+        }
+    }
     // A stored rate is currency per USD.
-    const perUsd = from === "USD" ? 1 : rates.get(from, dateKey);
+    const perUsd = isUsdValued(from) ? 1 : rates.get(from, dateKey);
     if (perUsd === null || perUsd <= 0) {
         return null;
     }

@@ -20,6 +20,18 @@ describe("detectCurrency", () => {
         expect(detectCurrency("U$S 25,00")).toBe("USD");
     });
 
+    it("reads a four-letter stablecoin as itself, never as the dollar it starts with", () => {
+        expect(detectCurrency("USDT 20")).toBe("USDT");
+        expect(detectCurrency("20 usdt")).toBe("USDT");
+        expect(detectCurrency("USDt 20")).toBe("USDT");
+        expect(detectCurrency("20 USDC")).toBe("USDC");
+        expect(detectCurrency("usdc 20")).toBe("USDC");
+    });
+
+    it("still finds a three-letter code inside a spelled-out currency", () => {
+        expect(detectCurrency("EURO 20")).toBe("EUR");
+    });
+
     it("declines a shared symbol rather than guessing a country", () => {
         // The catalog has "$" on 22 currencies and "£" on 9.
         expect(detectCurrency("$12.40")).toBeNull();

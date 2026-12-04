@@ -1,3 +1,4 @@
+import { isUsdValued } from "./currency";
 import { valueCell } from "./currency-totals";
 import type { CurrencyCell } from "./currency-totals";
 import { convertUsdSum, valueRowsIn } from "./valuation";
@@ -28,7 +29,7 @@ export function cellIsExact(cell: CurrencyCell, currency: string, rates: RateTab
     if (cell.unconvertedCount > 0) {
         return false;
     }
-    return convertUsdSum(cell.amountUsd, cell.dateKey, currency, rates) !== null;
+    return convertUsdSum(cell.amountUsd, cell.dateKey, currency, rates, cell.currencyCode) !== null;
 }
 
 export function accountBalance(
@@ -80,8 +81,8 @@ export function accountRowValues(
     const values = valueRowsIn(rows, currency, rates);
     return rows.map((row, index) => {
         if (row.currency !== currency) {
-            const amountUsd = row.currency === "USD" ? row.amount : row.amountUsd;
-            if (amountUsd === null || (currency !== "USD" && rates.get(currency, row.dateKey) === null)) {
+            const amountUsd = isUsdValued(row.currency) ? row.amount : row.amountUsd;
+            if (amountUsd === null || (!isUsdValued(currency) && rates.get(currency, row.dateKey) === null)) {
                 return null;
             }
         }

@@ -1,5 +1,5 @@
 import { CURRENCY_META, PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
-import { METAL_CURRENCY_CODES } from "@outlayr/money/currency";
+import { isUsdValued, METAL_CURRENCY_CODES } from "@outlayr/money/currency";
 import { ENTRY_RATE_TYPES } from "@outlayr/money/rates";
 import type { EntryRateType } from "@outlayr/money/rates";
 
@@ -31,7 +31,7 @@ function quoteRank(code: string): number {
     if (QUOTED_IN_USD.has(code)) {
         return 2;
     }
-    return code === "USD" ? 1 : 0;
+    return isUsdValued(code) ? 1 : 0;
 }
 
 export function pairQuotedInverse(from: string, to: string, reference: number | null = null): boolean {
@@ -75,7 +75,7 @@ export function pairUnitSymbols(from: string, to: string, inverse = pairQuotedIn
 }
 
 export function transactionRateOptions(currency: string): EntryRateType[] {
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return [];
     }
 

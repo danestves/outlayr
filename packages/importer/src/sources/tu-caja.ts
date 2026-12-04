@@ -30,15 +30,14 @@ const COMPLETED_STATES = new Set(["completed", "completado", "completada"]);
 type Direction = "expense" | "income";
 
 const CURRENCY_WORDS: readonly (readonly [string, readonly string[]])[] = [
+    ["USDT", ["usdt", "binance"]],
+    ["USDC", ["usdc"]],
     [
         "USD",
         [
             "payoneer",
             "zelle",
             "paypal",
-            "binance",
-            "usdt",
-            "usdc",
             "usd",
             "dolar",
             "dolares",

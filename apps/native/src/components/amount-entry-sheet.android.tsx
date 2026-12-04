@@ -40,7 +40,9 @@ export const AmountEntrySheet: typeof AmountEntrySheetBase = ({
             <BottomSheetView style={{ paddingBottom: insets.bottom + 16 }}>
                 <SheetGestureRoot style={FIT_CONTENT}>
                     <View className="h-14 flex-row items-center pr-1 pl-6">
-                        <Text className="text-m3-on-surface flex-1 text-[22px] leading-7">{`${code} (${symbol})`}</Text>
+                        <Text className="text-m3-on-surface flex-1 text-[22px] leading-7">
+                            {symbol === code ? code : `${code} (${symbol})`}
+                        </Text>
                         <Pressable
                             accessibilityLabel={t("common.close")}
                             accessibilityRole="button"

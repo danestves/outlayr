@@ -1,5 +1,5 @@
 import { frozenUsd } from "@outlayr/money/canonical-usd";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
@@ -766,7 +766,7 @@ export function createdGoal(
 }
 
 function refrozen(books: Pick<LedgerBooks, "exchangeRates">, goal: Goal, amount: number) {
-    if (goal.currency === "USD") {
+    if (isUsdValued(goal.currency)) {
         return amount;
     }
     if (goal.exchangeRate !== undefined && goal.exchangeRate !== null && goal.exchangeRate !== 0) {

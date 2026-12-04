@@ -1,6 +1,6 @@
 import { FunctionImpl } from "@confect/server";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { isoDay, wallMidnight } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
@@ -237,7 +237,7 @@ export const createGoal = FunctionImpl.make(databaseSchema, spec, "createGoal", 
 );
 
 const refreezeTarget = Effect.fn("McpGoals.refreezeTarget")(function* refreezeTarget(row: GoalRow, amount: number) {
-    if (row.currency === "USD") {
+    if (isUsdValued(row.currency)) {
         return amount;
     }
     if (row.exchangeRate && row.exchangeRate > 0) {

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { goalBalanceSeries } from "./goal-balance-series";
 import type { PlottedCell } from "./goal-balance-series";
 
-const NO_RATES: RateTable = { earliest: () => null, get: () => null };
+const NO_RATES: RateTable = { earliest: () => null, get: () => null, p2p: () => null };
 
 function cell(plotDay: string, amount: number, income = true): PlottedCell {
     return {

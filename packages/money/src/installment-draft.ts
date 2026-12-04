@@ -1,4 +1,4 @@
-import { decimalsFor } from "./currency";
+import { decimalsFor, isUsdValued } from "./currency";
 import { utcDateString } from "./dates";
 import { generateSchedule } from "./installments";
 import type { InstallmentInterval, ScheduledInstallment } from "./installments";
@@ -71,7 +71,7 @@ export function planPrice(
         return purchase.amount;
     }
     let usd: number | null = purchase.amount;
-    if (purchase.currency !== "USD") {
+    if (!isUsdValued(purchase.currency)) {
         usd =
             entryRate === null || !(entryRate > 0)
                 ? null
@@ -85,7 +85,7 @@ export function planPrice(
     if (usd === null) {
         return null;
     }
-    if (planCurrency === "USD") {
+    if (isUsdValued(planCurrency)) {
         return roundTo(usd, planCurrency);
     }
     return planPerUsd === null || !(planPerUsd > 0) ? null : convertFromUsd(usd, planPerUsd, planCurrency);

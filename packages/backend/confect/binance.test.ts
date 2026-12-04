@@ -7,17 +7,26 @@ import schema from "../convex/schema";
 
 const modules = import.meta.glob("../convex/**/*.ts");
 
-const sellAd = (price: number, userType: "merchant" | "user") => ({
+type Asset = "USDC" | "USDT";
+
+const sellAd = (price: number, userType: "merchant" | "user", asset: Asset = "USDT") => ({
     advertiser: { monthOrderCount: 120, nickName: "seller", userType },
-    asset: "USDT",
+    asset,
     fiat: "VES",
     price,
 });
 
-function stubAdList(items: unknown[]) {
-    const fetchMock = vi.fn((_input: URL, _init?: RequestInit) =>
-        Promise.resolve(Response.json({ code: "000000", data: { items }, success: true }))
-    );
+type AdStub = unknown[] | { status: number };
+
+function stubAdList(byAsset: Partial<Record<Asset, AdStub>>) {
+    const fetchMock = vi.fn((_input: URL, _init?: RequestInit) => {
+        const asset = new URL(String(_input)).searchParams.get("asset") as Asset | null;
+        const stub = asset === null ? undefined : byAsset[asset];
+        if (Array.isArray(stub)) {
+            return Promise.resolve(Response.json({ code: "000000", data: { items: stub }, success: true }));
+        }
+        return Promise.resolve(new Response(null, { status: stub?.status ?? 500 }));
+    });
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
 }
@@ -29,7 +38,7 @@ afterEach(() => {
 });
 
 describe("binance.fetchRates", () => {
-    it("replaces the day's Binance row with the highest merchant bid", async () => {
+    it("replaces each stablecoin's day row with its highest merchant bid", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.setSystemTime(new Date("2026-10-30T12:00:00Z"));
         const t = convexTest(schema, modules);
@@ -43,23 +52,36 @@ describe("binance.fetchRates", () => {
                 source: "cotizave",
             })
         );
-        const fetchMock = stubAdList([
-            sellAd(1000, "user"),
-            sellAd(997.1, "merchant"),
-            sellAd(998, "merchant"),
-            { ...sellAd(1005, "merchant"), fiat: "COP" },
-        ]);
+        const fetchMock = stubAdList({
+            USDC: [sellAd(1200, "user", "USDC"), sellAd(995, "merchant", "USDC")],
+            USDT: [
+                sellAd(1000, "user"),
+                sellAd(997.1, "merchant"),
+                sellAd(998, "merchant"),
+                { ...sellAd(1005, "merchant"), fiat: "COP" },
+            ],
+        });
 
         await t.action(internal.binance.fetchRates, {});
 
+        const assets = fetchMock.mock.calls
+            .map(([input]) => new URL(String(input)).searchParams.get("asset"))
+            .toSorted();
+        expect(assets).toStrictEqual(["USDC", "USDT"]);
         expect(new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get("tradeType")).toBe("SELL");
+
         const rows = await t.run((ctx) => ctx.db.query("exchangeRates").collect());
-        expect(rows).toHaveLength(1);
-        expect(rows[0]).toMatchObject({
+        expect(rows).toHaveLength(2);
+        expect(rows.find((row) => row.rateType === "binance")).toMatchObject({
             date: "2026-10-30",
             quote: "VES",
             rate: 998,
-            rateType: "binance",
+            source: "binance",
+        });
+        expect(rows.find((row) => row.rateType === "binance_usdc")).toMatchObject({
+            date: "2026-10-30",
+            quote: "VES",
+            rate: 995,
             source: "binance",
         });
     });
@@ -79,13 +101,29 @@ describe("binance.fetchRates", () => {
             })
         );
         const errorSpy = vi.spyOn(console, "error").mockReturnValue(undefined);
-        stubAdList([sellAd(1000, "user"), sellAd(980.54, "user")]);
+        stubAdList({ USDC: [], USDT: [sellAd(1000, "user"), sellAd(980.54, "user")] });
 
         await t.action(internal.binance.fetchRates, {});
 
         const rows = await t.run((ctx) => ctx.db.query("exchangeRates").collect());
         expect(rows).toHaveLength(1);
         expect(rows[0]).toMatchObject({ fetchedAt: 1, rate: 996 });
-        expect(errorSpy).toHaveBeenCalledWith("Binance P2P response contained no merchant ads");
+        expect(errorSpy).toHaveBeenCalledWith("Binance P2P response for USDT contained no merchant ads");
+        expect(errorSpy).toHaveBeenCalledWith("Binance P2P response for USDC contained no merchant ads");
+    });
+
+    it("values the other coin when one request fails", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-10-30T12:00:00Z"));
+        const t = convexTest(schema, modules);
+        const errorSpy = vi.spyOn(console, "error").mockReturnValue(undefined);
+        stubAdList({ USDC: { status: 500 }, USDT: [sellAd(997, "merchant")] });
+
+        await t.action(internal.binance.fetchRates, {});
+
+        const rows = await t.run((ctx) => ctx.db.query("exchangeRates").collect());
+        expect(rows).toHaveLength(1);
+        expect(rows[0]).toMatchObject({ quote: "VES", rate: 997, rateType: "binance", source: "binance" });
+        expect(errorSpy).toHaveBeenCalledWith("Binance P2P fetch failed with HTTP 500");
     });
 });

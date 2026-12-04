@@ -7,6 +7,8 @@
     "XAG": { "name": "Silver (troy oz)", "symbol": "XAG", "decimals": 6 },
     "XPT": { "name": "Platinum (troy oz)", "symbol": "XPT", "decimals": 6 },
     "XPD": { "name": "Palladium (troy oz)", "symbol": "XPD", "decimals": 6 },
+    "USDC": { "name": "USD Coin", "symbol": "USDC", "decimals": 2 },
+    "USDT": { "name": "Tether", "symbol": "USDT", "decimals": 2 },
     "VES": { "symbol": "Bs." },
     "ZWG": { "name": "Zimbabwe Gold" }
 }

@@ -78,4 +78,9 @@ describe("moneyGroups", () => {
         ]);
         expect(moneyGroups(1234.56, "USD", "auto", true, "es-ES")).toEqual(["1234,56\u00A0", "US$"]);
     });
+
+    it("writes a code Intl rejects beside the figure instead of throwing", () => {
+        expect(money(12.5, "USDT")).toBe("USDT\u00A012.50");
+        expect(moneyGroups(1234.5, "USDT")).toEqual(["USDT\u00A0", "1,", "234.50"]);
+    });
 });
