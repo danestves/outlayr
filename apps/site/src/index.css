@@ -1285,6 +1285,11 @@ html:has(.app-shell) {
     scale: 0.94;
 }
 
+/* The banner spans the same corner, so the menu button steps aside until it is answered. */
+body:has([data-consent-banner]) .site-fab {
+    display: none;
+}
+
 @media (min-width: 1024px) {
     .site-header {
         position: sticky;

@@ -192,7 +192,7 @@ const landingSections = {
             lead: t({
                 en: "See what you've spent today and what's left this month at a glance. Tap + to log an expense without reaching for your phone.",
                 de: "Sieh auf einen Blick, was du heute ausgegeben hast und was diesen Monat übrig ist. Tipp auf +, um eine Ausgabe einzutragen, ohne zum Handy zu greifen.",
-                es: "Mira de un vistazo cuánto llevas hoy y cuánto te queda este mes. Toca + para apuntar un gasto sin sacar el móvil.",
+                es: "Mira de un vistazo cuánto llevas hoy y cuánto te queda este mes. Toca + para apuntar un gasto sin sacar el celular.",
                 pt: "Veja num relance quanto gastou hoje e quanto sobra no mês. Toque em + para registrar um gasto sem pegar o celular.",
                 fr: "Voyez d'un coup d'œil ce que vous avez dépensé aujourd'hui et ce qu'il reste ce mois-ci. Touchez + pour noter une dépense sans sortir votre téléphone.",
             }),
@@ -207,7 +207,7 @@ const landingSections = {
                 t({
                     en: "Log an expense with +, it's on your phone right away.",
                     de: "Trag mit + eine Ausgabe ein, sie ist sofort auf deinem Handy.",
-                    es: "Apunta un gasto con + y aparece al momento en tu móvil.",
+                    es: "Apunta un gasto con + y aparece al momento en tu celular.",
                     pt: "Registre um gasto com + e ele aparece na hora no celular.",
                     fr: "Notez une dépense avec +, elle arrive aussitôt sur votre téléphone.",
                 }),
@@ -1075,7 +1075,7 @@ const landingSections = {
                     desc: t({
                         en: "Use it at app.tryoutlayr.com, synced with your phone.",
                         de: "Nutze es auf app.tryoutlayr.com, synchron mit deinem Handy.",
-                        es: "Úsalo en app.tryoutlayr.com, sincronizado con tu móvil.",
+                        es: "Úsalo en app.tryoutlayr.com, sincronizado con tu celular.",
                         pt: "Use em app.tryoutlayr.com, sincronizado com o celular.",
                         fr: "Utilisez-le sur app.tryoutlayr.com, synchronisé avec votre téléphone.",
                     }),
@@ -1113,7 +1113,7 @@ const landingSections = {
                     desc: t({
                         en: "Entries save on the phone first. Pro syncs them to your other devices.",
                         de: "Einträge werden zuerst auf dem Handy gespeichert. Pro synchronisiert sie mit deinen anderen Geräten.",
-                        es: "Los gastos se guardan primero en el móvil. Pro los sincroniza con tus otros dispositivos.",
+                        es: "Los gastos se guardan primero en el celular. Pro los sincroniza con tus otros dispositivos.",
                         pt: "Os registros são salvos primeiro no celular. O Pro sincroniza com seus outros aparelhos.",
                         fr: "Les entrées sont d'abord enregistrées sur le téléphone. Pro les synchronise avec vos autres appareils.",
                     }),
@@ -1121,7 +1121,7 @@ const landingSections = {
                     big: t({
                         en: "Saved on this phone",
                         de: "Auf diesem Handy gespeichert",
-                        es: "Guardado en este móvil",
+                        es: "Guardado en este celular",
                         pt: "Salvo neste celular",
                         fr: "Enregistré sur ce téléphone",
                     }),

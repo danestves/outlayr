@@ -2,7 +2,7 @@ const CATEGORIES = ["coffee", "restaurants", "transport", "groceries", "subscrip
 
 export type TryCategory = (typeof CATEGORIES)[number];
 
-export type TryCurrency = "EUR" | "GBP" | "USD";
+export type TryCurrency = "BRL" | "EUR" | "GBP" | "USD";
 
 export type TryDay = "today" | "yesterday";
 
@@ -24,13 +24,14 @@ const TRAILING_SEPARATOR = /[.,]$/;
 const SEPARATORS = /[.,]/g;
 const PUNCTUATION = /[.,;:!?()"“”]/g;
 const SPACES = /\s+/;
-const CURRENCY_WORDS = /(?:€|\$|£|\b(?:eur|euros?|usd|dollars?|gbp|pounds?)\b)/gi;
-const WITH_NAME = /(?<![\p{L}\p{N}])(?:with|mit|con|com|avec)\s+(\p{L}+)/u;
+const CURRENCY_WORDS = /(?:r\$|€|\$|£|\b(?:eur|euros?|usd|dollars?|gbp|pounds?)\b)/gi;
+const WITH_NAME = /(?<![\p{L}\p{N}])(?:with|mit|con|com|avec)\s+(\p{Lu}\p{Ll}*)/u;
 
 const CURRENCIES = new Map<string, TryCurrency>([
     ["$", "USD"],
     ["£", "GBP"],
     ["€", "EUR"],
+    ["r$", "BRL"],
     ["dollar", "USD"],
     ["dollars", "USD"],
     ["eur", "EUR"],
@@ -256,15 +257,17 @@ function capitalize(word: string) {
 
 // Deliberately rough: the home page only previews the idea, the app's own parser is the real one.
 export function readSentence(text: string): TryEntry {
-    const lower = text.toLowerCase().trim();
+    const trimmed = text.trim();
+    const lower = trimmed.toLowerCase();
     const number = NUMBER.exec(lower);
     const rest = number ? `${lower.slice(0, number.index)} ${lower.slice(number.index + number[0].length)}` : lower;
-    const splitWith = WITH_NAME.exec(lower)?.[1] ?? null;
+    const splitWith = WITH_NAME.exec(trimmed)?.[1] ?? null;
+    const name = splitWith?.toLowerCase() ?? null;
     const words = rest
         .replaceAll(CURRENCY_WORDS, " ")
         .replaceAll(PUNCTUATION, " ")
         .split(SPACES)
-        .filter((word) => word && !FILLER.has(word) && word !== splitWith);
+        .filter((word) => word && !FILLER.has(word) && word !== name);
     return {
         amount: number ? amountOf(number[0].replace(TRAILING_SEPARATOR, "")) : null,
         category: categoryOf(lower),

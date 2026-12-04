@@ -48,10 +48,10 @@ of the Get the app dialog.
 ### Home page
 
 The home page follows the visitor's theme like every other page, on the site tokens. Only the
-closing band and the footer under it keep one warm ground in both themes: the footer sets
-`data-sky="close"`, which remaps the `--color-*` tokens inside it. Never force `html[data-theme]`
-for it. Its styles live in `src/components/home/landing.css`, loaded by the hero on the home route
-only, with every class prefixed `ld-`.
+closing band and the footer under it keep one warm ground in both themes: the footer paints its own
+warm gradient in `close.css`. Never force `html[data-theme]` for it. Its styles live in
+`src/components/home/landing.css`, loaded by the hero on the home route only, with every class
+prefixed `ld-`.
 
 ## Space and shape
 
@@ -84,7 +84,7 @@ only, with every class prefixed `ld-`.
 - Home hero: the five phones fan out on a CSS scroll-driven animation over the first 60vh. Without
   `animation-timeline`, `playScene` sets `data-scene="on"` once and a transition opens the fan.
 - The capture films in "ways to log" play when their card is in view, pause when it leaves or the
-  tab hides, and replay after a short rest. The headline caret is the only other loop.
+  tab hides, and replay after a short rest. The headline caret blinks a few times, then stops.
 
 ## Components
 
@@ -110,5 +110,5 @@ only, with every class prefixed `ld-`.
   owns the box (size, position, rotation, reveal); the slot owns only its body.
 - Footer: logo, tagline and the directory listings as plain text links, three short link columns,
   language links, theme and cookie selects, and the owners line. No third-party badge images. On
-  the home page it continues the closing gradient (`data-sky="close"`) and ends with the outlayr
-  wordmark set in Fraunces.
+  the home page it continues the closing gradient with its own warm background and ends with the
+  outlayr wordmark set in Fraunces.

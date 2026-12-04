@@ -546,7 +546,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .ld-code-line[data-hot] {
-        animation: ld-hot 3s ease-in-out infinite;
+        animation: ld-hot 3s ease-in-out 2;
     }
 
     .ld-plan-price > span {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { KeyboardEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { BrandLogo } from "./brand-logo";
@@ -93,6 +94,26 @@ type ItemId =
 
 const FLAT = GROUPS.flatMap((group) => group.items.map((item) => ({ group: group.id, item })));
 
+function nextTab(key: string, at: number): number | null {
+    switch (key) {
+        case "ArrowLeft": {
+            return (at + GROUPS.length - 1) % GROUPS.length;
+        }
+        case "ArrowRight": {
+            return (at + 1) % GROUPS.length;
+        }
+        case "Home": {
+            return 0;
+        }
+        case "End": {
+            return GROUPS.length - 1;
+        }
+        default: {
+            return null;
+        }
+    }
+}
+
 function Screen({ feature }: { feature: Feature }) {
     const { features } = useIntlayer("landingSections");
     const copy = features.items[feature.id];
@@ -127,16 +148,36 @@ function Screen({ feature }: { feature: Feature }) {
 export function Features() {
     const { features } = useIntlayer("landingSections");
     const { ref, seen } = useSeen<HTMLDivElement>();
+    const [engaged, setEngaged] = useState(false);
     const [start, setStart] = useState({ at: 0, from: 0, picks: 0 });
-    const { reduced, tick } = useClock(STEP_MS, seen, start.picks);
+    const { reduced, tick } = useClock(STEP_MS, seen && !engaged, start.picks);
     const since = tick - start.from;
     const index = (start.at + since) % FLAT.length;
     const current = FLAT[index] ?? { group: LOG.id, item: FIRST };
     const pick = (at: number) => setStart((previous) => ({ at, from: tick, picks: previous.picks + 1 }));
     const group = GROUPS.find((entry) => entry.id === current.group) ?? LOG;
     const step = `${start.picks}-${since}`;
+    const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+        const at = GROUPS.findIndex((entry) => entry.id === group.id);
+        const next = nextTab(event.key, Math.max(at, 0));
+        if (next === null) {
+            return;
+        }
+        event.preventDefault();
+        const entry = GROUPS[next];
+        if (entry) {
+            pick(FLAT.findIndex((flat) => flat.group === entry.id));
+            event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+        }
+    };
     return (
-        <section aria-labelledby="features-title" className="ld-s2 ld-feats-sec">
+        <section
+            aria-labelledby="features-title"
+            className="ld-s2 ld-feats-sec"
+            onClickCapture={() => setEngaged(true)}
+            onFocusCapture={() => setEngaged(true)}
+            onKeyDownCapture={() => setEngaged(true)}
+        >
             <div className="ld-wrap">
                 <div className="ld-center ld-s2-head" data-reveal="group">
                     <h2 className="ld-h2 ld-r" id="features-title">
@@ -148,16 +189,21 @@ export function Features() {
                     <div
                         aria-label={features.groupsLabel.value}
                         className="ld-tabs ld-r"
+                        onKeyDown={onTabKey}
                         role="tablist"
                         style={{ "--i": "2" }}
+                        tabIndex={-1}
                     >
                         {GROUPS.map((entry) => (
                             <button
+                                aria-controls="features-panel"
                                 aria-selected={entry.id === group.id}
                                 className="ld-tab"
+                                id={`features-tab-${entry.id}`}
                                 key={entry.id}
                                 onClick={() => pick(FLAT.findIndex((flat) => flat.group === entry.id))}
                                 role="tab"
+                                tabIndex={entry.id === group.id ? 0 : -1}
                                 type="button"
                             >
                                 {features.groups[entry.id]} <span>{entry.items.length}</span>
@@ -166,7 +212,12 @@ export function Features() {
                     </div>
                 </div>
                 <div className="ld-feats" data-reveal="group" ref={ref}>
-                    <div className="ld-feat-list ld-r" role="tabpanel">
+                    <div
+                        aria-labelledby={`features-tab-${group.id}`}
+                        className="ld-feat-list ld-r"
+                        id="features-panel"
+                        role="tabpanel"
+                    >
                         {group.items.map((item) => {
                             const at = FLAT.findIndex((flat) => flat.item.id === item.id);
                             const on = at === index;

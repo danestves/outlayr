@@ -244,6 +244,24 @@
     line-height: 1.5;
 }
 
+.ld-foot ul.ld-foot-social {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.ld-foot-social a {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 8px;
+    transition: background-color 200ms var(--ease-fluid);
+}
+
+.ld-foot-social a:hover {
+    background: rgb(255 248 238 / 0.45);
+}
+
 .ld-foot .ld-foot-badges {
     display: flex;
     flex-wrap: wrap;
@@ -314,97 +332,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-}
-
-.ld-select,
-.ld-ctl {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: 38px;
-    margin: 0;
-    border: 1px solid rgb(23 21 15 / 0.14);
-    border-radius: 999px;
-    background: rgb(255 248 238 / 0.55);
-    font: 600 0.8125rem var(--font-app);
-}
-
-.ld-select {
-    padding: 0;
-}
-
-.ld-select select {
-    height: 100%;
-    padding: 0 34px;
-    border: 0;
-    border-radius: inherit;
-    outline: none;
-    appearance: none;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-    cursor: pointer;
-}
-
-.ld-select:focus-within,
-.ld-cookies:focus-within {
-    border-color: rgb(23 21 15 / 0.6);
-}
-
-.ld-ctl-lead,
-.ld-ctl-tail {
-    position: absolute;
-    pointer-events: none;
-}
-
-.ld-ctl-lead {
-    left: 13px;
-}
-
-.ld-ctl-tail {
-    right: 13px;
-}
-
-.ld-segments {
-    gap: 2px;
-    min-width: 0;
-    padding: 3px;
-}
-
-.ld-segments label {
-    display: inline-flex;
-    align-items: center;
-    height: 30px;
-    padding: 0 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition:
-        background-color 200ms var(--ease-fluid),
-        color 200ms var(--ease-fluid);
-}
-
-.ld-segments label:has(:checked) {
-    background: var(--ink);
-    color: var(--cream);
-}
-
-.ld-segments label:has(:focus-visible) {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-}
-
-.ld-cookies {
-    padding: 0 16px;
-    cursor: pointer;
-}
-
-/* The select stays on top so the pill reads "Cookies" while keeping the native allow or decline menu. */
-.ld-cookies select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    cursor: pointer;
 }
 
 .ld-foot-legal {

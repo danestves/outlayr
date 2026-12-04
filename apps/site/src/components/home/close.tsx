@@ -9,6 +9,7 @@ import { StoreBadges } from "@/components/store-badges";
 import { GET_APP_ID } from "@/lib/download";
 import { readSentence } from "@/lib/try-sentence";
 import type { TryCurrency, TryEntry } from "@/lib/try-sentence";
+import { useDefaultCurrency } from "@/lib/use-money";
 
 import { QrButton } from "./qr-button";
 
@@ -43,8 +44,7 @@ function stage(section: HTMLElement | null) {
 function useMoney() {
     const { locale } = useLocale();
     const { lang } = LANGUAGES[locale];
-    // English visitors are mostly in the US; the other site languages are mostly euro countries.
-    const fallback: TryCurrency = locale === "en" ? "USD" : "EUR";
+    const fallback = useDefaultCurrency();
     return (amount: number, currency: TryCurrency | null) =>
         new Intl.NumberFormat(lang, {
             currency: currency ?? fallback,

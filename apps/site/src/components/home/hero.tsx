@@ -1,6 +1,8 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
+import { useTimers } from "@outlayr/shared/lifecycle";
+import type { Timers } from "@outlayr/shared/lifecycle";
 import { useLoaderData } from "@tanstack/react-router";
-import { Fragment } from "react";
+import { Fragment, useCallback } from "react";
 import type { AnimationEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
@@ -16,6 +18,7 @@ import { InsightsPhone } from "./slots/insights-phone";
 import { LogPhone } from "./slots/log-phone";
 import { PhoneFit } from "./slots/phone-fit";
 import type { SlotProps } from "./slots/placeholder";
+import { useSeen } from "./use-clock";
 
 import "./landing.css";
 import "./hero.css";
@@ -92,12 +95,12 @@ function watchFilm(slot: HTMLElement | null) {
     };
 }
 
-function replayFilm(event: AnimationEvent<HTMLElement>) {
+function replayFilm(event: AnimationEvent<HTMLElement>, timers: Timers) {
     const slot = event.currentTarget;
     if (event.animationName !== "capture-clock") {
         return;
     }
-    setTimeout(() => playWay(slot, "type"), FILM_HOLD_MS);
+    timers.after(FILM_HOLD_MS, () => playWay(slot, "type"));
 }
 
 function Proof() {
@@ -193,8 +196,27 @@ function SourcePill() {
 
 export function Hero() {
     const { lead, titleLead, titleRest } = useIntlayer("landingHero");
+    const timers = useTimers();
+    const { ref: watch, seen } = useSeen<HTMLElement>();
+    const stage = useCallback(
+        (node: HTMLElement | null) => {
+            const stopWatching = watch(node);
+            const stopFan = driveFan(node);
+            return () => {
+                stopWatching?.();
+                stopFan?.();
+            };
+        },
+        [watch]
+    );
     return (
-        <section aria-labelledby="hero-title" className="ld-hero" id="top" ref={driveFan}>
+        <section
+            aria-labelledby="hero-title"
+            className="ld-hero"
+            data-away={seen ? undefined : ""}
+            id="top"
+            ref={stage}
+        >
             <div className="ld-hero-pin">
                 <div className="ld-hero-head">
                     <SourcePill />
@@ -230,7 +252,7 @@ export function Hero() {
                         aria-hidden="true"
                         className="ld-fan-slot"
                         data-pos="c"
-                        onAnimationEnd={replayFilm}
+                        onAnimationEnd={(event) => replayFilm(event, timers)}
                         ref={watchFilm}
                     >
                         <WayFilm way="type" />

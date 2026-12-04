@@ -31,7 +31,6 @@
 
 .ld-hero {
     --stick: clamp(640px, 100svh, 1000px);
-    --shift: max(0px, 1090px - var(--stick));
     position: relative;
     height: calc(var(--stick) + 800px);
     text-align: center;
@@ -64,7 +63,7 @@
     position: relative;
     z-index: 6;
     padding: 22px 32px 0;
-    transform: translateY(calc(var(--ld-a) * -1 * (20px + var(--shift))));
+    transform: translateY(calc(var(--ld-a) * -10px));
 }
 
 .ld-source-pill {
@@ -138,7 +137,7 @@
     right: 0;
     left: 0;
     height: 800px;
-    transform: translateY(calc(var(--ld-a) * (-40px - var(--shift))));
+    transform: translateY(calc(var(--ld-a) * -40px));
     mask-image: linear-gradient(#000 46%, transparent 92%);
 }
 
@@ -260,6 +259,13 @@
     }
 }
 
+/* The loop runs twice, then this second animation holds the fan open. */
+@keyframes ld-fan-rest {
+    to {
+        --ld-p: 1;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .ld-line > span {
         animation: ld-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -288,7 +294,9 @@
     .ld-hero-head,
     .ld-fan,
     .ld-fan-card {
-        animation: ld-fan-loop 8.8s 1.8s infinite both;
+        animation:
+            ld-fan-loop 8.8s 1.8s 2 both,
+            ld-fan-rest 1ms 19.4s linear forwards;
     }
 
     @media (min-width: 641px) {
@@ -314,6 +322,10 @@
     .ld-fan-card {
         --ld-p: 1;
     }
+}
+
+.ld-hero[data-away] :is(.ld-hero-head, .ld-fan, .ld-fan-card) {
+    animation-play-state: paused;
 }
 
 @media (max-width: 640px) {
@@ -398,7 +410,9 @@
         }
 
         .ld-fan-card {
-            animation: ld-fan-loop-small 8.2s 1.6s infinite both;
+            animation:
+                ld-fan-loop-small 8.2s 1.6s 2 both,
+                ld-fan-rest 1ms 18s linear forwards;
         }
     }
 }

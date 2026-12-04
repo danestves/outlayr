@@ -137,7 +137,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .ld-caret {
-        animation: ld-blink 1.05s steps(1) infinite;
+        animation: ld-blink 1.05s steps(1) 5;
     }
 
     .js [data-reveal="group"] .ld-r {

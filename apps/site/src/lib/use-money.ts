@@ -1,9 +1,28 @@
+import { CATALOG_COUNTRIES, offerPrice } from "@outlayr/money/pro-catalog";
 import { LANGUAGES } from "@outlayr/shared/i18n";
+import type { Locale } from "@outlayr/shared/i18n";
+import { useLoaderData } from "@tanstack/react-router";
 import { useLocale } from "react-intlayer";
 
-import { formatMoney, formatPercent, moneyParts } from "./money";
+import { formatMoney, formatPercent, HOME_CURRENCY, moneyParts } from "./money";
 
 const MINUS = "−";
+
+// LANGUAGES carries these two variants even though the content dictionaries do not serve them yet.
+const EURO_LOCALES = new Set(["es-ES", "pt-PT"]);
+
+export function defaultCurrency(country: string | null, locale: Locale): string {
+    if (country !== null && CATALOG_COUNTRIES.includes(country)) {
+        return offerPrice(country, "pro_monthly", "store").currency;
+    }
+    return EURO_LOCALES.has(locale) ? "EUR" : HOME_CURRENCY[locale];
+}
+
+export function useDefaultCurrency(): string {
+    const country = useLoaderData({ from: "__root__" });
+    const { locale } = useLocale();
+    return defaultCurrency(country, locale);
+}
 
 function useTag() {
     const { locale } = useLocale();
@@ -12,7 +31,8 @@ function useTag() {
 
 export function useMoney() {
     const tag = useTag();
-    return (value: number, { code = "USD", plus = false, whole = false } = {}) => {
+    const fallback = useDefaultCurrency();
+    return (value: number, { code = fallback, plus = false, whole = false } = {}) => {
         const negative = value < 0 && Math.round(Math.abs(value) * 100) > 0;
         const positive = plus && value > 0 ? "+" : "";
         const sign = negative ? MINUS : positive;

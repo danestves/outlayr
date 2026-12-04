@@ -25,7 +25,7 @@ describe("readSentence", () => {
     });
 
     it("takes the person out of the name when a split names them", () => {
-        expect(readSentence("lunch with ana 24, split")).toMatchObject({
+        expect(readSentence("lunch with Ana 24, split")).toMatchObject({
             amount: 24,
             name: "Lunch",
             split: true,
@@ -35,6 +35,18 @@ describe("readSentence", () => {
             name: "Mittagessen",
             splitWith: "Anna",
         });
+    });
+
+    it("only splits when the connector names a capitalized person", () => {
+        expect(readSentence("café con leche 3,50")).toMatchObject({ split: false, splitWith: null });
+        expect(readSentence("café com leite 3,50")).toMatchObject({ split: false, splitWith: null });
+        expect(readSentence("coffee with oat milk 4")).toMatchObject({ split: false, splitWith: null });
+        expect(readSentence("cena con Ana 40")).toMatchObject({ name: "Cena", split: true, splitWith: "Ana" });
+        expect(readSentence("dinner with Sam 30")).toMatchObject({ name: "Dinner", split: true, splitWith: "Sam" });
+    });
+
+    it("reads R$ as the Brazilian real", () => {
+        expect(readSentence("R$ 20 almoço")).toMatchObject({ amount: 20, currency: "BRL", name: "Almoço" });
     });
 
     it("reads the day and the repeat in other languages", () => {

@@ -332,6 +332,13 @@ const site = {
                     pt: "No AlternativeTo",
                     fr: "Sur AlternativeTo",
                 }),
+                launchedTools: t({
+                    en: "Featured on launched.tools · Reviewed",
+                    de: "Auf launched.tools · Geprüft",
+                    es: "En launched.tools · Revisado",
+                    pt: "No launched.tools · Revisado",
+                    fr: "Sur launched.tools · Vérifié",
+                }),
                 peerPush: t({
                     en: "Trending on PeerPush",
                     de: "Im Trend auf PeerPush",
