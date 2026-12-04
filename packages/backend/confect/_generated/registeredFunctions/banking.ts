@@ -56,4 +56,5 @@ export default {
 ["institutionLogoHashes"]: RegisteredConvexFunction.register({ ...definitions["institutionLogoHashes"], handler: forward(definitions["institutionLogoHashes"].handler) }),
 ["saveInstitutionLogos"]: RegisteredConvexFunction.register({ ...definitions["saveInstitutionLogos"], handler: forward(definitions["saveInstitutionLogos"].handler) }),
 ["syncInstitutions"]: RegisteredConvexFunction.register({ ...definitions["syncInstitutions"], handler: forward(definitions["syncInstitutions"].handler) }),
+["queueInstitutionSync"]: RegisteredConvexFunction.register({ ...definitions["queueInstitutionSync"], handler: forward(definitions["queueInstitutionSync"].handler) }),
 } as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../banking.spec")["default"]>;

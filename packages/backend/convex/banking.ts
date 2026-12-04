@@ -29,6 +29,7 @@ export const overview = registeredFunctions.overview;
 export const overviewV2 = registeredFunctions.overviewV2;
 export const pull = registeredFunctions.pull;
 export const pullTarget = registeredFunctions.pullTarget;
+export const queueInstitutionSync = registeredFunctions.queueInstitutionSync;
 export const refreshAccount = registeredFunctions.refreshAccount;
 export const refreshBalances = registeredFunctions.refreshBalances;
 export const releasePull = registeredFunctions.releasePull;
