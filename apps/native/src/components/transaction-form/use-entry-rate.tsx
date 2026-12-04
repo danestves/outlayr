@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { useRef, useState } from "react";
 
@@ -99,7 +100,7 @@ export function useEntryRate({
     const handleCurrencyChange = (next: string) => {
         form.setFieldValue("txCurrency", next);
         apply({ kind: "currency", next });
-        if (next === "USD") {
+        if (isUsdValued(next)) {
             leaveRateStep();
         }
     };

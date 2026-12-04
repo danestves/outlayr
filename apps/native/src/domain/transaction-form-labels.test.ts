@@ -30,6 +30,12 @@ describe("rate names", () => {
     it("leaves the other sources' names alone", () => {
         expect(en(rateNameKey("eur_reference", true))).toBe("EUR (BCV)");
     });
+
+    it("names the Binance source after the coin it prices", () => {
+        expect(en(rateNameKey("binance", false))).toBe("USDT (Binance)");
+        expect(en(rateNameKey("binance", false, "USDC"))).toBe("USDC (Binance)");
+        expect(en(rateSourceWordKey("binance", false, "USDC"))).toBe("USDC (Binance)");
+    });
 });
 
 describe("rateDeltaLine", () => {

@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { valueExactIn } from "@outlayr/money/valuation";
 import type { DatedValuable, RateTable } from "@outlayr/money/valuation";
@@ -12,7 +13,7 @@ export interface ValuationCoverage {
 }
 
 function predatesHistory(code: string | null, dateKey: string, rates: RateTable): boolean {
-    if (code === null || code === "USD") {
+    if (code === null || isUsdValued(code)) {
         return false;
     }
     const floor = rates.earliest(code);

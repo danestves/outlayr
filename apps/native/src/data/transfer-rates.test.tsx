@@ -85,6 +85,17 @@ describe("useTransferRates", () => {
         expect(pairRateSource("EUR", "VES", ENTRY_DAY, table)).toStrictEqual({ date: "2026-09-19", fetchedAt: 1 });
         expect(pairRateSource("USD", "COP", ENTRY_DAY, table)).toBeNull();
     });
+
+    it("reads the USDC P2P rows for a USDC pair, never the USDT rate", async () => {
+        const db = migratedDatabase({ foreignKeys: false });
+        await db.insert(exchangeRates).values([
+            { date: "2026-09-15", fetchedAt: 1, quote: "VES", rate: 40, rateType: "binance", source: "test" },
+            { date: "2026-09-15", fetchedAt: 1, quote: "VES", rate: 41, rateType: "binance_usdc", source: "test" },
+        ]);
+
+        const { result } = await renderHook(() => useTransferRates(db, ["USDC", "VES"], ["binance"]));
+        expect(result.current.binance?.get("VES", "2026-09-15")).toBe(41);
+    });
 });
 
 describe("usePriorCustomRate", () => {

@@ -2,9 +2,10 @@ import ArrowDataTransferHorizontalIcon from "@hugeicons/core-free-icons/ArrowDat
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdPegged, isUsdValued } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
-import { MARKET_RATE_TYPES } from "@outlayr/money/rates";
+import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
+import type { MarketRateType } from "@outlayr/money/rates";
 import type { FeeSide } from "@outlayr/money/transfer-reconcile";
 import { useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
@@ -45,6 +46,34 @@ import { DateRow, NoteSlot, QUIET_INPUT, Slot } from "./entry-form";
 const FEE_SIDES = ["source", "destination"] as const satisfies readonly FeeSide[];
 // Native offers EUR (BCV) only for money arriving in bolivars.
 const EUR_REFERENCE_CURRENCY = "VES";
+
+interface P2pQuote {
+    label: string;
+    rateType: MarketRateType;
+}
+
+// A VES leg against a USD-valued one quotes Binance P2P: the USDT market unless a pegged coin names its own.
+function p2pQuoteOf(from: string, to: string): P2pQuote | null {
+    if (from === to) {
+        return null;
+    }
+    let other: string | null = null;
+    if (from === P2P_QUOTE) {
+        other = to;
+    } else if (to === P2P_QUOTE) {
+        other = from;
+    }
+    if (other === null || !isUsdValued(other)) {
+        return null;
+    }
+    if (!isUsdPegged(other)) {
+        return { label: "Binance", rateType: "binance" };
+    }
+    return {
+        label: other === "USDT" ? "Binance" : `${other} (Binance)`,
+        rateType: P2P_RATE_TYPES[other],
+    };
+}
 
 /** The drawer's transfer editor. No Save: a choice saves at once, typing on blur, whatever is left on close. */
 export function TransferEditor({
@@ -149,7 +178,16 @@ export function TransferEditor({
     const sent = parseAmount(values.sentText, decimalsFor(sentCurrency));
     const arrived = parseAmount(values.arrivedText, decimalsFor(arrivedCurrency));
     const custom = values.rateType === null || values.rateType === "custom";
-    const marketType = MARKET_RATE_TYPES.find((type) => type === values.rateType) ?? "official";
+    const p2p = p2pQuoteOf(sentCurrency, arrivedCurrency);
+    const marketTypes: readonly MarketRateType[] = [
+        "official",
+        ...(arrivedCurrency === EUR_REFERENCE_CURRENCY ? (["eur_reference"] as const) : []),
+        ...(p2p === null ? [] : [p2p.rateType]),
+    ];
+    // Native stores every P2P pick as "binance", so either P2P type reads as this pair's own.
+    const isP2pType = values.rateType === "binance" || values.rateType === "binance_usdc";
+    const storedType = p2p !== null && isP2pType ? p2p.rateType : values.rateType;
+    const marketType = marketTypes.find((type) => type === storedType) ?? "official";
     const marketPair = crossed && !custom ? pairRateAt(ledger, base, values, marketType) : null;
     const textPair = sent > 0 && arrived > 0 ? arrived / sent : null;
     const customPair = custom ? (values.handRate ?? textPair) : null;
@@ -162,7 +200,7 @@ export function TransferEditor({
     const pickFrom = (fromId: string) => pick(withAccounts(ledger, base, values, fromId, values.toId, locale));
     const pickTo = (toId: string) => pick(withAccounts(ledger, base, values, values.fromId, toId, locale));
     const pickRate = (next: string) => {
-        const market = MARKET_RATE_TYPES.find((type) => type === next);
+        const market = marketTypes.find((type) => type === next);
         const priced = market ? repriced(ledger, base, values, market) : { ...values, rateType: next };
         if (priced === null) {
             setProblem("rateMissing");
@@ -189,8 +227,9 @@ export function TransferEditor({
         label: row.name,
         value: row.localId,
     }));
-    const rateNames = new Map([
+    const rateNames = new Map<string, string>([
         ["binance", "Binance"],
+        ...(p2p === null ? [] : ([[p2p.rateType, p2p.label]] as const)),
         ["custom", form.rateCustom.value],
         ["eur_reference", "EUR (BCV)"],
         [
@@ -198,11 +237,6 @@ export function TransferEditor({
             [sentCurrency, arrivedCurrency].includes(EUR_REFERENCE_CURRENCY) ? "USD (BCV)" : form.rateOfficial.value,
         ],
     ]);
-    const sourceTypes = [
-        "official",
-        ...(arrivedCurrency === EUR_REFERENCE_CURRENCY ? ["eur_reference"] : []),
-        ...(marketType === "binance" ? ["binance"] : []),
-    ];
     let dateError: ReactNode = null;
     if (problem === "date") {
         dateError = form.dateRequired;
@@ -249,11 +283,11 @@ export function TransferEditor({
                               replaceKey: rateReplaced,
                               sourceCode: sentCurrency,
                               sourceLabel: rateNames.get("official") ?? form.rateOfficial.value,
-                              sourceOptions: sourceTypes.map((type) => ({
+                              sourceOptions: marketTypes.map((type) => ({
                                   label: rateNames.get(type) ?? type,
                                   value: type,
                               })),
-                              sourceValue: custom ? "official" : (values.rateType ?? "official"),
+                              sourceValue: custom ? "official" : marketType,
                               targetCode: arrivedCurrency,
                               error: problem === "rateMissing" ? form.rateMissing : null,
                           }

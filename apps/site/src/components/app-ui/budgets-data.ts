@@ -73,7 +73,7 @@ function seedBudget(ledger: Ledger, amount: number): StoredBudget {
     };
 }
 
-const NO_RATES: RateTable = { earliest: () => null, get: () => null };
+const NO_RATES: RateTable = { earliest: () => null, get: () => null, p2p: () => null };
 
 export function contributions(ledger: Ledger, now: Date): ExpenseContribution[] {
     return ledger.rows

@@ -2,8 +2,9 @@
 // Run `vp run --filter @outlayr/money generate:catalog` to regenerate.
 // Source: scripts/provider-codes.json (Frankfurter USD-base blend + cotizave
 // VES) overlaid with CLDR (cldr-numbers-modern names/symbols, cldr-core
-// fraction digits) and scripts/overrides.json. A drift test in
-// src/catalog.generated.test.ts fails if this file diverges from the generator.
+// fraction digits) and scripts/overrides.json; pegged stablecoins come from
+// the overrides too. A drift test in src/catalog.generated.test.ts fails if
+// this file diverges from the generator.
 
 
 export const PICKABLE_CURRENCY_CODES = [
@@ -153,6 +154,8 @@ export const PICKABLE_CURRENCY_CODES = [
   "TZS",
   "UAH",
   "UGX",
+  "USDC",
+  "USDT",
   "UYU",
   "UZS",
   "VND",
@@ -325,6 +328,8 @@ export const CURRENCY_DECIMALS: Record<PickableCode, 0 | 2 | 3 | 6> = {
   TZS: 2,
   UAH: 2,
   UGX: 0,
+  USDC: 2,
+  USDT: 2,
   UYU: 2,
   UZS: 2,
   VND: 0,
@@ -496,6 +501,8 @@ export const CURRENCY_META: Record<
   TZS: { name: "Tanzanian Shilling", symbol: "TZS" },
   UAH: { name: "Ukrainian Hryvnia", symbol: "₴" },
   UGX: { name: "Ugandan Shilling", symbol: "UGX" },
+  USDC: { name: "USD Coin", symbol: "USDC" },
+  USDT: { name: "Tether", symbol: "USDT" },
   UYU: { name: "Uruguayan Peso", symbol: "$" },
   UZS: { name: "Uzbekistani Som", symbol: "UZS" },
   VND: { name: "Vietnamese Dong", symbol: "₫" },

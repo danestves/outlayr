@@ -2,16 +2,24 @@ import { dinero, toDecimal, USD } from "dinero.js/bigint";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import type { UsdPeggedCode } from "./currency";
 import { MoneyValidationError } from "./errors";
 import { DECIMAL_RADIX, divideHalfEven, toScaledInt, USD_SCALE } from "./scaled-int";
 import type { ScaledInt } from "./scaled-int";
 
-/** `binance` is VES-per-USDT market data only, never an entry type. */
-export const MarketRateType = Schema.Literals(["official", "eur_reference", "binance"]);
+/** `binance` is VES-per-USDT and `binance_usdc` VES-per-USDC market data only, never entry types. */
+export const MarketRateType = Schema.Literals(["official", "eur_reference", "binance", "binance_usdc"]);
 export type MarketRateType = typeof MarketRateType.Type;
-export const MARKET_RATE_TYPES = MarketRateType.literals;
+/** The market types a transfer can quote; the pegged P2P types are not user-pickable rates. */
+export const MARKET_RATE_TYPES = ["official", "eur_reference", "binance"] as const satisfies readonly MarketRateType[];
 
-// Not `MarketRateType`: `binance` is USDT, not USD, and `custom` is a user-supplied operation rate.
+export const P2P_RATE_TYPES = {
+    USDC: "binance_usdc",
+    USDT: "binance",
+} as const satisfies Record<UsdPeggedCode, MarketRateType>;
+export const P2P_QUOTE = "VES";
+
+// Not `MarketRateType`: the binance types price stablecoins, not the ledger currency, and `custom` is a user rate.
 export const EntryRateType = Schema.Literals(["official", "eur_reference", "custom"]);
 export type EntryRateType = typeof EntryRateType.Type;
 export const ENTRY_RATE_TYPES = EntryRateType.literals;

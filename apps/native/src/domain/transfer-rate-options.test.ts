@@ -1,7 +1,13 @@
 import { buildRateTable } from "@outlayr/money/valuation";
 import { describe, expect, it } from "vite-plus/test";
 
-import { marketRateFor, rateTypeOptions, transferRateOptions } from "./transfer-rate-options";
+import {
+    binanceCoinOf,
+    binanceRateTypeOf,
+    marketRateFor,
+    rateTypeOptions,
+    transferRateOptions,
+} from "./transfer-rate-options";
 
 const RATES = buildRateTable([
     { date: "2026-08-01", quote: "VES", rate: 40.12 },
@@ -30,6 +36,32 @@ describe("transferRateOptions", () => {
         expect(transferRateOptions("USD", "MXN")).not.toContain("binance");
         expect(transferRateOptions("EUR", "VES")).not.toContain("binance");
         expect(transferRateOptions("VES", "VES")).not.toContain("binance");
+    });
+
+    it("offers it for a pegged coin against bolívares too", () => {
+        expect(transferRateOptions("USDC", "VES")).toContain("binance");
+        expect(transferRateOptions("VES", "USDT")).toContain("binance");
+    });
+});
+
+describe("binanceRateTypeOf", () => {
+    it("prices a USDC pair with its own P2P table, never the USDT one", () => {
+        expect(binanceRateTypeOf("USDC", "VES")).toBe("binance_usdc");
+        expect(binanceRateTypeOf("VES", "USDC")).toBe("binance_usdc");
+        expect(binanceRateTypeOf("USDT", "VES")).toBe("binance");
+        expect(binanceRateTypeOf("USD", "VES")).toBe("binance");
+    });
+
+    it("has no P2P type when no side is bolívares", () => {
+        expect(binanceRateTypeOf("USD", "MXN")).toBeNull();
+        expect(binanceRateTypeOf("USDT", "USDC")).toBeNull();
+    });
+
+    it("names the coin the label explains", () => {
+        expect(binanceCoinOf("VES", "USDC")).toBe("USDC");
+        expect(binanceCoinOf("USDT", "VES")).toBe("USDT");
+        expect(binanceCoinOf("USD", "VES")).toBe("USDT");
+        expect(binanceCoinOf("EUR", "VES")).toBeNull();
     });
 });
 

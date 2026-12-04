@@ -1,4 +1,5 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
+import type { UsdPeggedCode } from "@outlayr/money/currency";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 
 import { formatSentenceDate } from "@/domain/dates";
@@ -42,11 +43,25 @@ const RATE_SOURCE_WORD_KEYS = {
     official: "transaction.sentence.rateSource.official",
 } as const satisfies Record<TransferRateChoice, TranslationKey>;
 
-export function rateNameKey(type: TransferRateChoice, bcv: boolean): TranslationKey {
+export function rateNameKey(
+    type: TransferRateChoice,
+    bcv: boolean,
+    pegged: UsdPeggedCode | null = null
+): TranslationKey {
+    if (type === "binance") {
+        return pegged === "USDC" ? "transaction.rate.binanceUsdc" : "transaction.rate.binance";
+    }
     return bcv && type === "official" ? "transaction.rate.officialBcv" : RATE_NAME_KEYS[type];
 }
 
-export function rateSourceWordKey(type: TransferRateChoice, bcv: boolean): TranslationKey {
+export function rateSourceWordKey(
+    type: TransferRateChoice,
+    bcv: boolean,
+    pegged: UsdPeggedCode | null = null
+): TranslationKey {
+    if (type === "binance") {
+        return pegged === "USDC" ? "transaction.rate.binanceUsdc" : "transaction.rate.binance";
+    }
     return bcv && type === "official" ? "transaction.sentence.rateSource.officialBcv" : RATE_SOURCE_WORD_KEYS[type];
 }
 

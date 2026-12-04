@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { isUsdValued } from "./currency";
 import { utcDateString } from "./dates";
 import { MoneyValidationError } from "./errors";
 import { computeAmountUSD, resolveEntryRate } from "./rates";
@@ -43,7 +44,7 @@ export const canonicalUsd = Effect.fn("CanonicalUsd.canonicalUsd")(function* can
 ) {
     const currency = input.currency ?? input.displayCurrency;
 
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return {
             amountUsd: input.amount,
             exchangeRate: 1,

@@ -39,7 +39,7 @@ import { profileAccess } from "./profile-access";
 import { profileLossCode } from "./profile-loss";
 import { profilesOf } from "./profile-registry";
 import type { JoinedProfile, ProfileMembersView } from "./profile-sharing";
-import { publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
+import { keepRateRow, publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
 import { timed } from "./server-timing";
 import { tokenProfile } from "./session";
 
@@ -147,7 +147,7 @@ const sharedRates = async (client: ConvexHttpClient, rows: readonly PulledRow[])
     const pages = await Promise.all(rateCursors(quotes).map((cursor) => ratePage(client, at, cursor)));
     return pages
         .flatMap((page) => page?.rows ?? [])
-        .filter((row) => row.rateType === "official" && wanted.has(row.quote))
+        .filter((row) => keepRateRow(row, wanted))
         .map(publicRateRow);
 };
 

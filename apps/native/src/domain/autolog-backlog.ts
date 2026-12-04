@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { institutionCurrency } from "@outlayr/money/institution-map";
 import { valueExactIn } from "@outlayr/money/valuation";
@@ -91,7 +92,7 @@ function heldValueIn(
     if (currency === displayCurrency) {
         return write.amount;
     }
-    if (currency !== "USD") {
+    if (!isUsdValued(currency)) {
         return null;
     }
     return (

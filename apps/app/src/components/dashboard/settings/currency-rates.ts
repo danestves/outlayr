@@ -1,8 +1,13 @@
+import { USD_PEGGED_CODES } from "@outlayr/money/currency";
+
 const USD = "USD";
 
 /** Newest official units per US dollar by code, and the day of the newest one. */
 export function usdRates(rows: readonly { date: string; quote: string; rate: number; rateType: string }[]) {
-    const newest = new Map<string, { date: string; rate: number }>([[USD, { date: "", rate: 1 }]]);
+    const newest = new Map<string, { date: string; rate: number }>([
+        [USD, { date: "", rate: 1 }],
+        ...USD_PEGGED_CODES.map((code) => [code, { date: "", rate: 1 }] as const),
+    ]);
     let latest = "";
     for (const row of rows) {
         if (row.rateType !== "official") {

@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { roundMoney } from "@outlayr/money/round";
 import type { RateTable } from "@outlayr/money/valuation";
@@ -119,8 +120,8 @@ export function conversionOf(receipt: ResolvedReceipt, ledgerCurrency: string, r
         return null;
     }
     const dateKey = utcDateString(receipt.date.getTime());
-    const perUsdPaid = receipt.currency === "USD" ? 1 : rates.get(receipt.currency, dateKey);
-    const perUsdLedger = ledgerCurrency === "USD" ? 1 : rates.get(ledgerCurrency, dateKey);
+    const perUsdPaid = isUsdValued(receipt.currency) ? 1 : rates.get(receipt.currency, dateKey);
+    const perUsdLedger = isUsdValued(ledgerCurrency) ? 1 : rates.get(ledgerCurrency, dateKey);
     if (!(usableRate(perUsdPaid) && usableRate(perUsdLedger))) {
         return null;
     }

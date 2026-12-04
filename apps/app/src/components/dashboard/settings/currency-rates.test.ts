@@ -14,6 +14,12 @@ describe("usdRates", () => {
         expect(rate("EUR")).toBe(0.92);
         expect(latest).toBe("2026-10-31");
     });
+
+    it("seeds the pegged coins at one like the dollar", () => {
+        const { rate } = usdRates([]);
+        expect(rate("USDT")).toBe(1);
+        expect(rate("USDC")).toBe(1);
+    });
 });
 
 describe("crossRate", () => {

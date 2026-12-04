@@ -97,6 +97,12 @@ describe("amount", () => {
         expect(parse("paid 20").currency).toBeNull();
     });
 
+    it("reads stablecoin codes and the tether word", () => {
+        expect(parse("paid usdt 20").currency?.value).toBe("USDT");
+        expect(parse("paid 20 usdc").currency?.value).toBe("USDC");
+        expect(parse("paid 20 tether").currency?.value).toBe("USDT");
+    });
+
     it("holds a bare trailing number until the next word or the final transcript", () => {
         expect(parse("I paid 20").amount).toBeNull();
         expect(parse("I paid 15.").amount).toBeNull();

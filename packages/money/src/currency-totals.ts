@@ -104,7 +104,7 @@ export function valueCell(cell: CurrencyCell, globalCurrency: string, rates?: Ra
     if (!rates) {
         return 0;
     }
-    return convertUsdSum(cell.amountUsd, cell.dateKey, globalCurrency, rates) ?? 0;
+    return convertUsdSum(cell.amountUsd, cell.dateKey, globalCurrency, rates, cell.currencyCode) ?? 0;
 }
 
 export interface CurrencyFigures {
@@ -139,7 +139,7 @@ export function cellFigures(
         }
         const converted =
             rates && cell.unconvertedCount < cell.count
-                ? convertUsdSum(cell.amountUsd, cell.dateKey, globalCurrency, rates)
+                ? convertUsdSum(cell.amountUsd, cell.dateKey, globalCurrency, rates, cell.currencyCode)
                 : null;
         if (converted === null) {
             add(cell.currencyCode ?? globalCurrency, cell.amount, cell.income, cell.count);

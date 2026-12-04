@@ -1,5 +1,5 @@
 import { isPerson } from "@outlayr/money/account-kind";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { zoneCalendar } from "@outlayr/money/ledger-zone";
 import type { MarketRateType } from "@outlayr/money/rates";
@@ -47,7 +47,7 @@ const currencyOf = (ledger: Ledger, id: string | null) =>
     ledger.books.accounts.find((row) => row.localId === id)?.currency ?? ledger.currency;
 
 const perUsd = (books: Books, currency: string, day: string, rateType: MarketRateType) =>
-    currency === "USD" ? 1 : (Effect.runSync(ratesLookup(books)(currency, rateType, day))?.rate ?? null);
+    isUsdValued(currency) ? 1 : (Effect.runSync(ratesLookup(books)(currency, rateType, day))?.rate ?? null);
 
 export function currencyPerUsd(
     ledger: Ledger,

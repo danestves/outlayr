@@ -34,7 +34,7 @@ describe(readRialExport, () => {
         expect(reading().accounts.map(({ title, currency, position }) => [title, currency, position])).toStrictEqual([
             ["Efectivo", "VES", 0],
             ["Billetera", "USD", 1],
-            ["Ahorros", "USD", 2],
+            ["Ahorros", "USDT", 2],
         ]);
         expect(reading().accounts.every((account) => account.storedBalance == null && !account.hidden)).toBeTruthy();
     });
@@ -78,7 +78,7 @@ describe(readRialExport, () => {
 
         expect(usdt).toMatchObject({
             categoryUid: categoryUid("Salario"),
-            currency: "USD",
+            currency: "USDT",
             defaultAmount: 300,
             income: true,
         });

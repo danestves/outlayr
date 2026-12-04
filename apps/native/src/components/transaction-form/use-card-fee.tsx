@@ -1,4 +1,5 @@
 import type { CardFeeInput } from "@outlayr/money/card-fee";
+import { isUsdValued } from "@outlayr/money/currency";
 import { useSelector } from "@tanstack/react-form";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
@@ -95,7 +96,7 @@ export function useCardFee({
     const feeCurrency = account?.currency ?? currency;
     const cardRate = useRatesRead(
         () =>
-            feeCurrency === "USD" || feeCurrency === currency
+            isUsdValued(feeCurrency) || feeCurrency === currency
                 ? null
                 : transactionRateSuggestions(db, feeCurrency, date).official,
         [db, feeCurrency, currency, date]

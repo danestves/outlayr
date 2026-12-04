@@ -1,4 +1,5 @@
 import { startOfDay } from "@outlayr/money/calendar";
+import { isUsdValued } from "@outlayr/money/currency";
 import type { MarketRateType } from "@outlayr/money/rates";
 import { buildRateTable } from "@outlayr/money/valuation";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
@@ -26,19 +27,15 @@ export function paymentRate(db: Database, from: string, to: string, date: Date):
     if (from === to) {
         return 1;
     }
-    const rows = db
-        .select({ date: exchangeRates.date, quote: exchangeRates.quote, rate: exchangeRates.rate })
-        .from(exchangeRates)
-        .where(
-            and(
-                inArray(
-                    exchangeRates.quote,
-                    [from, to].filter((code) => code !== "USD")
-                ),
-                eq(exchangeRates.rateType, "official")
-            )
-        )
-        .all();
+    const quotes = [from, to].filter((code) => !isUsdValued(code));
+    const rows =
+        quotes.length === 0
+            ? []
+            : db
+                  .select({ date: exchangeRates.date, quote: exchangeRates.quote, rate: exchangeRates.rate })
+                  .from(exchangeRates)
+                  .where(and(inArray(exchangeRates.quote, quotes), eq(exchangeRates.rateType, "official")))
+                  .all();
     return marketRateFor(from, to, date, buildRateTable(rows));
 }
 

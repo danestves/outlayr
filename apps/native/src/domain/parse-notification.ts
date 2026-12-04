@@ -47,7 +47,12 @@ const AMBIGUOUS_RE = SYMBOLS.filter((symbol) => AMBIGUOUS_SYMBOLS.has(symbol))
     .sort(byLength)
     .map(escape)
     .join("|");
-const CODES = String.raw`(?<![A-Za-z])(?:${PICKABLE_CURRENCY_CODES.join("|")})(?![A-Za-z])`;
+// Longest first, so "USDC" and "USDT" never read as the "USD" prefix, and any case.
+const eitherCase = (code: string) => [...code].map((letter) => `[${letter}${letter.toLowerCase()}]`).join("");
+const CODES = String.raw`(?<![A-Za-z])(?:${[...PICKABLE_CURRENCY_CODES]
+    .sort(byLength)
+    .map(eitherCase)
+    .join("|")})(?![A-Za-z])`;
 const UNIT = `(?:${CODES}|${SYMBOLS_RE})`;
 const AMBIGUOUS_UNIT = `(?:${AMBIGUOUS_RE})`;
 const NUMBER = String.raw`\d+(?:[.,]\d+)*`;

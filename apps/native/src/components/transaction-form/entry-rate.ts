@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import { ENTRY_RATE_TYPES } from "@outlayr/money/rates";
 import type { EntryRateType } from "@outlayr/money/rates";
 
@@ -36,7 +37,7 @@ export function isProviderRate(rate: number | null | undefined, rateType: EntryR
 }
 
 export function initialEntryRateType(currency: string, rateType: string | null | undefined): EntryRateType | null {
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return null;
     }
     const normalized = ENTRY_RATE_TYPES.find((candidate) => candidate === rateType);
@@ -46,7 +47,7 @@ export function initialEntryRateType(currency: string, rateType: string | null |
     return normalized ?? "official";
 }
 
-// `official` stands in for an absent type: that is what an unanswered non-USD entry records.
+// `official` stands in for an absent type, which is what an unanswered conversion records.
 export function rateSelectionOf(
     rate: RateEntry,
     exchangeRateType: EntryRateType | null,
@@ -77,7 +78,7 @@ export interface RatePatch {
 function currencyPatch(state: RateSnapshot, currency: string, next: string): RatePatch {
     const patch: RatePatch =
         next === currency ? { fromSuggestion: state.fromSuggestion } : { entry: NO_RATE, fromSuggestion: false };
-    if (next === "USD") {
+    if (isUsdValued(next)) {
         return { ...patch, entry: NO_RATE, type: null };
     }
     if (state.type == null || (state.type === "eur_reference" && next !== "VES")) {

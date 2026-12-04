@@ -28,6 +28,7 @@ import {
     zoneOffsets,
 } from "./ledger-zone";
 import type { OffsetAt } from "./ledger-zone";
+import { P2P_RATE_TYPES } from "./rates";
 import { landingDate, RECURRING_TYPE } from "./recurrence";
 import { roundMoney } from "./round";
 import { monthlySubscriptionCost } from "./subscription-cost";
@@ -103,7 +104,14 @@ interface Setting {
     value: string | null;
 }
 
-type Rates = Parameters<typeof buildRateTable>[0];
+type Rates = readonly {
+    date: string;
+    quote: string;
+    rate: number;
+    rateType?: string | null;
+}[];
+
+const P2P_TYPES: ReadonlySet<string> = new Set(Object.values(P2P_RATE_TYPES));
 
 export const EntryKind = Schema.Literals(["expense", "income"]);
 
@@ -207,7 +215,21 @@ export function zoneOf(timeZone: string | null, transactions: readonly Transacti
     return fixedOffset(latest === undefined ? 0 : utcOffsetOf(latest.day));
 }
 
-export const rateTableOf = (rows: Rates): RateTable => buildRateTable(rows);
+// The P2P rows price the pegged coins in their quote, alongside the official ledger currency rates; any other type
+// (eur_reference) is a reference, not a rate the ledger values with.
+export function rateTableOf(rows: Rates): RateTable {
+    const official: { date: string; quote: string; rate: number }[] = [];
+    const p2p: { date: string; quote: string; rate: number; rateType: string }[] = [];
+    for (const row of rows) {
+        const rateType = row.rateType ?? "official";
+        if (rateType === "official") {
+            official.push(row);
+        } else if (P2P_TYPES.has(rateType)) {
+            p2p.push({ date: row.date, quote: row.quote, rate: row.rate, rateType });
+        }
+    }
+    return buildRateTable(official, p2p);
+}
 
 export function recentTransactions(
     {

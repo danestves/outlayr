@@ -42,7 +42,7 @@ import { IME_KEY_CODE } from "./tag-picker";
 import { TransferEditor } from "./transfer-editor";
 import { useWeekday } from "./use-day-title";
 
-const ISO_CURRENCY = /^[A-Z]{3}$/u;
+const ISO_CURRENCY = /^[A-Z]{3,4}$/u;
 const HUSHED_TARGETS =
     "input, textarea, select, [contenteditable=true], [role=listbox], [role=menu], [data-slot=popover]";
 

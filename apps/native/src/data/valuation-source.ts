@@ -1,3 +1,5 @@
+import { isUsdValued } from "@outlayr/money/currency";
+import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
 import { buildRateTable } from "@outlayr/money/valuation";
 import type { RateTable } from "@outlayr/money/valuation";
 import { and, eq, inArray } from "drizzle-orm";
@@ -16,6 +18,9 @@ export interface Valuation {
 
 /** The rate type plain entries are frozen at, so a conversion back out must use it too. */
 const RATE_TYPE = "official";
+
+// The P2P types price a pegged coin in VES only; they read through `RateTable.p2p`, never `get`.
+const P2P_RATE_TYPE_VALUES = Object.values(P2P_RATE_TYPES);
 
 export class ValuationSourceError extends Schema.TaggedError<ValuationSourceError>()("ValuationSourceError", {
     cause: Schema.Defect(),
@@ -40,8 +45,8 @@ export const loadValuationIn = Effect.fn("ValuationSource.loadValuationIn")(func
     code: string,
     also: readonly string[] = []
 ) {
-    // USD needs no table: a canonical value is already in it.
-    const quotes = [code, ...also].filter((quote) => quote !== "USD");
+    // A USD value needs no table: a canonical amount is already in it.
+    const quotes = [code, ...also].filter((quote) => !isUsdValued(quote));
     if (quotes.length === 0) {
         return { displayCurrency: code, rates: buildRateTable([]) } satisfies Valuation;
     }
@@ -59,13 +64,34 @@ export const loadValuationIn = Effect.fn("ValuationSource.loadValuationIn")(func
                 .where(
                     and(
                         inArray(exchangeRates.quote, quotes),
-                        // VES alone carries official, eur_reference and binance; mixing them would use a foreign rate.
+                        // Official alone: a quote's other types price a different thing (see `p2pRows`).
                         eq(exchangeRates.rateType, RATE_TYPE)
                     )
                 ),
     });
 
-    return { displayCurrency: code, rates: buildRateTable(rows) } satisfies Valuation;
+    const p2pRows = quotes.includes(P2P_QUOTE)
+        ? yield* Effect.tryPromise({
+              catch: (cause) => new ValuationSourceError({ cause, operation: "rates" }),
+              try: () =>
+                  db
+                      .select({
+                          date: exchangeRates.date,
+                          quote: exchangeRates.quote,
+                          rate: exchangeRates.rate,
+                          rateType: exchangeRates.rateType,
+                      })
+                      .from(exchangeRates)
+                      .where(
+                          and(
+                              eq(exchangeRates.quote, P2P_QUOTE),
+                              inArray(exchangeRates.rateType, [...P2P_RATE_TYPE_VALUES])
+                          )
+                      ),
+          })
+        : [];
+
+    return { displayCurrency: code, rates: buildRateTable(rows, p2pRows) } satisfies Valuation;
 });
 
 export const loadValuation = Effect.fn("ValuationSource.loadValuation")(function* loadValuation(db: SpendDb) {

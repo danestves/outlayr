@@ -1,4 +1,4 @@
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -138,7 +138,7 @@ const pickedId = (state: MoveState, fallback: string | null) =>
     state.accountId === undefined ? fallback : state.accountId;
 
 const usdMissing = (ledger: Ledger, currency: string, day: string) =>
-    currency !== USD && frozenUsd(ledger.books, 1, currency, wallInstant(`${day}T12:00`, ledger)) === null;
+    !isUsdValued(currency) && frozenUsd(ledger.books, 1, currency, wallInstant(`${day}T12:00`, ledger)) === null;
 
 interface MoveInput {
     amount: number;

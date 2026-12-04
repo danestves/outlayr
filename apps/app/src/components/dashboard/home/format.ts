@@ -10,6 +10,7 @@ import type { LedgerCategory } from "@/lib/dashboard-series-ledger";
 import { isCustomKey, rangeKindOf } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
 import { useNumberLocale } from "@/lib/exchange-locale";
+import { moneyFormatter } from "@/lib/money-format";
 
 const WEEKDAY_LEAD = /^([^\s,]+),?\s/;
 const SUNDAY_NOON = Date.UTC(2023, 11, 31, 12);
@@ -140,12 +141,12 @@ export function useMonthYear() {
 export function useWholeMoney(currency: string) {
     const numberLocale = useNumberLocale();
     return useMemo(() => {
-        const whole = new Intl.NumberFormat(numberLocale, {
+        const whole = moneyFormatter(numberLocale, {
             currency,
             maximumFractionDigits: 0,
             style: "currency",
         });
-        const compact = new Intl.NumberFormat(numberLocale, {
+        const compact = moneyFormatter(numberLocale, {
             currency,
             maximumFractionDigits: 1,
             notation: "compact",

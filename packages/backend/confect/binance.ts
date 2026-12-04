@@ -1,3 +1,5 @@
+import { USD_PEGGED_CODES } from "@outlayr/money/currency";
+import type { UsdPeggedCode } from "@outlayr/money/currency";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -11,7 +13,7 @@ const RATES_TIMEOUT = Duration.seconds(20);
 
 const BinanceAd = Schema.Struct({
     advertiser: Schema.Struct({ userType: Schema.String }),
-    asset: Schema.Literal("USDT"),
+    asset: Schema.Literals(USD_PEGGED_CODES),
     fiat: Schema.Literal("VES"),
     price: Schema.Finite.check(Schema.isGreaterThan(0)),
 });
@@ -34,7 +36,7 @@ export class BinanceError extends Schema.TaggedError<BinanceError>()("BinanceErr
             return `Binance P2P fetch failed with HTTP ${this.status}`;
         }
         if (this.reason === "contract") {
-            return "Binance P2P response did not match the expected USDT/VES ad list";
+            return "Binance P2P response did not match the expected stablecoin/VES ad list";
         }
         return "Binance P2P fetch request failed";
     }
@@ -45,10 +47,10 @@ const decodeAdListResponse = HttpIncomingMessage.schemaBodyJson(AdListResponse);
 const transport = (cause: unknown) => new BinanceError({ cause, reason: "transport" });
 
 export const requestSellAds = Effect.fn("Binance.requestSellAds")(
-    function* requestSellAds() {
+    function* requestSellAds(asset: UsdPeggedCode) {
         const response = yield* HttpClient.execute(
             HttpClientRequest.get(AD_LIST_URL).pipe(
-                HttpClientRequest.setUrlParams({ asset: "USDT", fiat: "VES", limit: "20", tradeType: "SELL" })
+                HttpClientRequest.setUrlParams({ asset, fiat: "VES", limit: "20", tradeType: "SELL" })
             )
         ).pipe(Effect.catchTags({ HttpClientError: transport }));
         if (response.status < 200 || response.status >= 300) {

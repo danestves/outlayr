@@ -1,6 +1,7 @@
-import { decimalsFor } from "./currency";
+import { decimalsFor, isUsdPegged, isUsdValued, USD_PEGGED_CODES } from "./currency";
+import type { UsdPeggedCode } from "./currency";
 import { utcDateString } from "./dates";
-import { isTransactionRateNeeded } from "./rates";
+import { isTransactionRateNeeded, P2P_RATE_TYPES } from "./rates";
 import { convertFromUsd, roundMoney } from "./round";
 
 export interface Valuable {
@@ -23,9 +24,23 @@ export interface RateTable {
      */
     earliest: (code: string) => string | null;
     get: (code: string, dateKey: string) => number | null;
+    /** Quote units per one coin, newest row on or before `dateKey`. */
+    p2p: (coin: UsdPeggedCode, quote: string, dateKey: string) => number | null;
 }
 
-export function buildRateTable(rows: readonly { quote: string; date: string; rate: number }[]): RateTable {
+function newestOnOrBefore(list: readonly { date: string; rate: number }[], dateKey: string): number | null {
+    for (const entry of list) {
+        if (entry.date <= dateKey) {
+            return entry.rate;
+        }
+    }
+    return null;
+}
+
+export function buildRateTable(
+    rows: readonly { quote: string; date: string; rate: number }[],
+    p2pRows: readonly { quote: string; date: string; rate: number; rateType: string }[] = []
+): RateTable {
     const byCode = new Map<string, { date: string; rate: number }[]>();
     for (const row of rows) {
         const list = byCode.get(row.quote);
@@ -35,7 +50,29 @@ export function buildRateTable(rows: readonly { quote: string; date: string; rat
             byCode.set(row.quote, [{ date: row.date, rate: row.rate }]);
         }
     }
+
+    const coinByRateType = new Map<string, UsdPeggedCode>(
+        USD_PEGGED_CODES.map((coin) => [P2P_RATE_TYPES[coin], coin] as const)
+    );
+    const p2pByPair = new Map<string, { date: string; rate: number }[]>();
+    for (const row of p2pRows) {
+        const coin = coinByRateType.get(row.rateType);
+        if (coin === undefined) {
+            continue;
+        }
+        const key = `${coin}|${row.quote}`;
+        const list = p2pByPair.get(key);
+        if (list) {
+            list.push({ date: row.date, rate: row.rate });
+        } else {
+            p2pByPair.set(key, [{ date: row.date, rate: row.rate }]);
+        }
+    }
+
     for (const list of byCode.values()) {
+        list.sort((a, b) => b.date.localeCompare(a.date));
+    }
+    for (const list of p2pByPair.values()) {
         list.sort((a, b) => b.date.localeCompare(a.date));
     }
 
@@ -45,22 +82,22 @@ export function buildRateTable(rows: readonly { quote: string; date: string; rat
             return list?.at(-1)?.date ?? null;
         },
         get(code, dateKey) {
+            if (isUsdPegged(code)) {
+                return 1;
+            }
             const list = byCode.get(code);
-            if (!list) {
-                return null;
-            }
-            for (const entry of list) {
-                if (entry.date <= dateKey) {
-                    return entry.rate;
-                }
-            }
-            return null;
+            return list === undefined ? null : newestOnOrBefore(list, dateKey);
+        },
+        p2p(coin, quote, dateKey) {
+            const list = p2pByPair.get(`${coin}|${quote}`);
+            return list === undefined ? null : newestOnOrBefore(list, dateKey);
         },
     };
 }
 
 // The display currency returns untouched, never through USD, or a one-currency ledger drifts by a cent. Anything
-// else converts the frozen `amountUsd` at its own day's rate. A null currency converts: the ledger's can change.
+// else converts its USD value at its own day's rate, P2P when a pegged row is quoted in the display currency. A null
+// currency converts: the ledger's can change.
 export function valueExactIn(row: Valuable, displayCurrency: string, rates: RateTable): number | null {
     if (row.currency === displayCurrency) {
         return row.amount;
@@ -69,18 +106,11 @@ export function valueExactIn(row: Valuable, displayCurrency: string, rates: Rate
     if (amountUsd === null) {
         return null;
     }
-    if (displayCurrency === "USD") {
-        return amountUsd;
-    }
-    const rate = rates.get(displayCurrency, row.dateKey);
-    if (rate === null) {
-        return null;
-    }
-    return convertFromUsd(amountUsd, rate, displayCurrency);
+    return convertUsdSum(amountUsd, row.dateKey, displayCurrency, rates, row.currency);
 }
 
 function canonicalOf(row: Valuable): number | null {
-    return row.currency === "USD" ? row.amount : row.amountUsd;
+    return isUsdValued(row.currency) ? row.amount : row.amountUsd;
 }
 
 /** {@link valueExactIn}, with face-value fallback except for pending custom rates. */
@@ -128,7 +158,7 @@ export function valueRowsIn(rows: readonly DirectedValuable[], displayCurrency: 
         for (const { index, row } of members) {
             // SAFETY: rows `canonicalOf` answered null for were partitioned out before this loop.
             runningUsd += canonicalOf(row) as number;
-            const converted = convertUsdSum(runningUsd, row.dateKey, displayCurrency, rates);
+            const converted = convertUsdSum(runningUsd, row.dateKey, displayCurrency, rates, row.currency);
             if (converted === null) {
                 // One dateKey per cell, so no rate for it means no rate for any of them.
                 for (const other of members) {
@@ -198,7 +228,7 @@ export function limitIn(row: BudgetLimit, windowStart: Date, displayCurrency: st
 
 /** The stored freeze is the fallback: a stale date still beats face value. */
 function limitUsdOn(row: BudgetLimit, dateKey: string, rates: RateTable): number | null {
-    if (row.currency === null || row.currency === "USD") {
+    if (row.currency === null || isUsdValued(row.currency)) {
         return row.amountUsd;
     }
     const rate = rates.get(row.currency, dateKey);
@@ -206,15 +236,23 @@ function limitUsdOn(row: BudgetLimit, dateKey: string, rates: RateTable): number
     return rate === null || rate <= 0 ? row.amountUsd : row.amount / rate;
 }
 
-// Convert the sum once, never row by row: per-row rounding leaves a header and its subtotals cents apart.
+// Convert the sum once, never row by row: per-row rounding leaves a header and its subtotals cents apart. A pegged
+// `from` uses its P2P quote when the table has one; its amountUsd is already the coin amount.
 export function convertUsdSum(
     amountUsd: number,
     dateKey: string,
     displayCurrency: string,
-    rates: RateTable
+    rates: RateTable,
+    from?: string | null
 ): number | null {
     if (displayCurrency === "USD") {
         return amountUsd;
+    }
+    if (isUsdPegged(from)) {
+        const p2pRate = rates.p2p(from, displayCurrency, dateKey);
+        if (p2pRate !== null) {
+            return convertFromUsd(amountUsd, p2pRate, displayCurrency);
+        }
     }
     const rate = rates.get(displayCurrency, dateKey);
     return rate === null ? null : convertFromUsd(amountUsd, rate, displayCurrency);

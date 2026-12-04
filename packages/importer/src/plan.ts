@@ -1,5 +1,6 @@
 import { CATEGORY_PALETTE, capitalizeCategoryName, SUGGESTED_CATEGORY_PRESETS } from "@outlayr/money/category-rules";
 import { CANONICAL_CATEGORY_NAMES } from "@outlayr/money/contract";
+import { isUsdValued } from "@outlayr/money/currency";
 
 import type { Face } from "./analysis";
 import { accountMovementBalance, balanceGaps, bookedFace, matchedEntryUids } from "./analysis";
@@ -65,8 +66,8 @@ function localMidnight(day: string): Date {
 // Official rates older than ~90 days are often missing, so the backup's own conversion is frozen.
 function frozenRate(face: Face, defaultAmount: number | null, defaultCurrency: string): number | null {
     if (
-        face.currency !== "USD" &&
-        defaultCurrency === "USD" &&
+        !isUsdValued(face.currency) &&
+        isUsdValued(defaultCurrency) &&
         defaultAmount != null &&
         defaultAmount > 0 &&
         face.amount > 0

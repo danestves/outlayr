@@ -343,6 +343,8 @@ const SYMBOL_CURRENCY: ReadonlyMap<string, string> = new Map([
     ["ves", "VES"],
     ["mxn", "MXN"],
     ["cad", "CAD"],
+    ["usdt", "USDT"],
+    ["usdc", "USDC"],
 ]);
 
 const WORD_CURRENCY: ReadonlyMap<string, string> = new Map([
@@ -361,6 +363,7 @@ const WORD_CURRENCY: ReadonlyMap<string, string> = new Map([
     ["bolivar", "VES"],
     ["bolivares", "VES"],
     ["bolivars", "VES"],
+    ["tether", "USDT"],
 ]);
 
 const MULTIPLIER: ReadonlyMap<string, number> = new Map([

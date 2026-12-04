@@ -1,5 +1,6 @@
 import { parseCsv, parseCsvAmount, parseCsvDate, parseCsvType } from "@outlayr/money/csv-read";
 import type { DecimalSeparator } from "@outlayr/money/csv-read";
+import { isUsdValued } from "@outlayr/money/currency";
 import { ENTRY_RATE_TYPES } from "@outlayr/money/rates";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { transactionsToCsv } from "@outlayr/money/transaction-csv";
@@ -167,7 +168,7 @@ export function uniqueCategoryValues(rows: readonly (readonly string[])[], index
     return values;
 }
 
-const CURRENCY_CODE = /^[A-Za-z]{3}$/;
+const CURRENCY_CODE = /^[A-Za-z]{3,4}$/;
 
 function entryRateType(value: string): EntryRateType | null {
     const normalized = value.trim();
@@ -235,7 +236,7 @@ function readImportRow(
     }
     if (
         rateMetadata.exchangeRateType != null &&
-        (currency === "USD" || (rateMetadata.exchangeRateType === "eur_reference" && currency !== "VES"))
+        (isUsdValued(currency) || (rateMetadata.exchangeRateType === "eur_reference" && currency !== "VES"))
     ) {
         return skip("rate");
     }

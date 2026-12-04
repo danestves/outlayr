@@ -1,4 +1,5 @@
 import { canonicalUsd } from "@outlayr/money/canonical-usd";
+import { isUsdValued } from "@outlayr/money/currency";
 import { utcDateString } from "@outlayr/money/dates";
 import { and, count, eq, isNotNull, isNull, min, ne, not, or } from "drizzle-orm";
 import * as DateTime from "effect/DateTime";
@@ -310,8 +311,8 @@ export const valuationCoverage = Effect.fn("CanonicalizeBackfill.valuationCovera
 
     let beyondRateHistory = 0;
     for (const row of pending) {
-        // A USD row freezes at rate 1 without any rate being consulted.
-        const floor = row.currency === null || row.currency === "USD" ? undefined : floors.get(row.currency);
+        // A USD-valued row freezes at rate 1 without any rate being consulted.
+        const floor = row.currency === null || isUsdValued(row.currency) ? undefined : floors.get(row.currency);
         if (floor !== undefined && utcDateString(row.date.getTime()) < floor) {
             beyondRateHistory += 1;
         }

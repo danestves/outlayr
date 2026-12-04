@@ -3,7 +3,7 @@ import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
-import { decimalsFor } from "@outlayr/money/currency";
+import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
@@ -479,7 +479,7 @@ function EntryExchange({
                                   onPick({ rateText: "", rateType: "official" });
                               },
                               pair: values.rateType === "custom" ? customPair : sourcePair,
-                              readOnly: values.currency === "USD",
+                              readOnly: isUsdValued(values.currency),
                               replaceKey: rateReplaced,
                               sourceCode: values.currency,
                               sourceLabel: form.rate.value,
@@ -500,7 +500,7 @@ function EntryExchange({
                     value: values.accountId ?? NO_ACCOUNT,
                 }}
             />
-            {!crossed && values.currency !== "USD" ? (
+            {!crossed && !isUsdValued(values.currency) ? (
                 <div className="mt-1 flex flex-col gap-1">
                     <div className="flex items-center justify-between gap-3">
                         <Pick

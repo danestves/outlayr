@@ -101,6 +101,14 @@ async function seed(db: SpendDb): Promise<void> {
             rateType: "binance",
             source: "binance",
         },
+        {
+            date: DAY,
+            fetchedAt: NOW,
+            quote: "VES",
+            rate: 62.5,
+            rateType: "binance_usdc",
+            source: "binance",
+        },
     ]);
 }
 
@@ -124,6 +132,17 @@ describe("loadValuationIn", () => {
 
         expect(rates.get("VES", LATER_DAY)).toBe(OFFICIAL_VES);
         expect(rates.earliest("VES")).toBe(DAY);
+    });
+
+    it("carries the P2P rows so a pegged coin is valued in bolívares", async () => {
+        const db = makeDb();
+        await seed(db);
+
+        const { rates } = await Effect.runPromise(loadValuationIn(db, "VES"));
+
+        expect(rates.p2p("USDC", "VES", DAY)).toBe(62.5);
+        // USDT's newest row on that day is the older one, not the day the USDC row landed.
+        expect(rates.p2p("USDT", "VES", DAY)).toBe(58.5);
     });
 });
 

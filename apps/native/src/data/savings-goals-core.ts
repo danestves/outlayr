@@ -1,3 +1,4 @@
+import { isUsdValued } from "@outlayr/money/currency";
 import { asc, eq, isNull, max } from "drizzle-orm";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -60,7 +61,7 @@ const refrozen = Effect.fn("SavingsGoals.refrozen")(function* refrozen(
     amount: number
 ) {
     const { currency, dateCreated, exchangeRate } = existing;
-    if (currency === "USD") {
+    if (isUsdValued(currency)) {
         return amount;
     }
     if (exchangeRate !== null && exchangeRate !== 0) {
