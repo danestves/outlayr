@@ -184,6 +184,17 @@ const connect = {
             ja: "完了しました。エージェントに戻ってください。",
             ko: "완료했어요. 에이전트로 돌아가세요.",
         }),
+        denied: t({
+            en: "Denied. This agent can't reach your ledger.",
+            de: "Abgelehnt. Dieser Agent hat keinen Zugriff auf dein Ledger.",
+            es: "Rechazado. Este agente no puede acceder a tu libro.",
+            fr: "Refusé. Cet agent n'a pas accès à votre registre.",
+            pt: "Recusado. Este agente não pode acessar seu livro.",
+            it: "Rifiutato. Questo agente non può accedere al tuo registro.",
+            nl: "Geweigerd. Deze agent heeft geen toegang tot je grootboek.",
+            ja: "拒否しました。このエージェントは台帳にアクセスできません。",
+            ko: "거부했어요. 이 에이전트는 장부에 접근할 수 없어요.",
+        }),
         signedInAs: insert(
             t({
                 en: "Signed in as {{email}}",

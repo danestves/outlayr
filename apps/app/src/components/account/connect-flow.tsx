@@ -30,6 +30,7 @@ const SCOPE_ICONS = new Map([
 
 const decodeMessage = Schema.decodeUnknownOption(Schema.String);
 const UNNAMED_CLIENT = "An agent";
+type Answer = "approved" | "denied";
 
 class ConnectFailure extends Schema.TaggedError<ConnectFailure>()("ConnectFailure", {
     cause: Schema.Defect(),
@@ -124,7 +125,7 @@ function FindRequest() {
 function Consent({ requestId }: { requestId: string }) {
     const copy = useIntlayer("connect");
     const request = useQuery(getAuthRequest, { requestId });
-    const [done, setDone] = useState(false);
+    const [answered, setAnswered] = useState<Answer | null>(null);
     if (request === undefined) {
         return (
             <ConnectShell step="loading">
@@ -132,7 +133,7 @@ function Consent({ requestId }: { requestId: string }) {
             </ConnectShell>
         );
     }
-    if (request === null || (request.status !== "pending" && !done)) {
+    if (request === null || (request.status !== "pending" && answered === null)) {
         return (
             <ConnectShell step="closed">
                 <AuthHead body={copy.expiredBody} title={copy.closedTitle} />
@@ -140,7 +141,7 @@ function Consent({ requestId }: { requestId: string }) {
             </ConnectShell>
         );
     }
-    return <Decision done={done} onDone={() => setDone(true)} request={request} requestId={requestId} />;
+    return <Decision answered={answered} onAnswered={setAnswered} request={request} requestId={requestId} />;
 }
 
 const BONE = "bg-app-fill rounded-app-xs block";
@@ -202,13 +203,13 @@ function ScopeRows({ scopes }: { scopes: AuthRequest["scopes"] }) {
 }
 
 function Decision({
-    done,
-    onDone,
+    answered,
+    onAnswered,
     request,
     requestId,
 }: {
-    done: boolean;
-    onDone: () => void;
+    answered: Answer | null;
+    onAnswered: (answer: Answer) => void;
     request: AuthRequest;
     requestId: string;
 }) {
@@ -219,7 +220,7 @@ function Decision({
     const device = request.kind === "device";
     // @convex-dev/mcp names a device client without client_name "An agent";
     // treat it as unnamed so the localized copy shows.
-    const clientName = request.clientName === UNNAMED_CLIENT ? undefined : request.clientName;
+    const clientName = device && request.clientName === UNNAMED_CLIENT ? undefined : request.clientName;
 
     const answer = (approve: boolean) => {
         setError(null);
@@ -234,7 +235,7 @@ function Decision({
                     })
                 );
                 if (redirectUrl === null) {
-                    onDone();
+                    onAnswered(approve ? "approved" : "denied");
                     return;
                 }
                 window.location.assign(redirectUrl);
@@ -256,7 +257,7 @@ function Decision({
     const approvingLabel = device ? copy.approving : copy.allowing;
 
     return (
-        <ConnectShell step={done ? "done" : "consent"}>
+        <ConnectShell step={answered === null ? "consent" : "done"}>
             <AuthHead
                 title={
                     <>
@@ -273,16 +274,17 @@ function Decision({
                     </span>
                 </div>
             ) : null}
-            <p className="text-app-label mt-5 font-medium">{copy.willBeAble({ client: target })}</p>
-            <div className="mt-1">
-                <ScopeRows scopes={request.scopes} />
-            </div>
-            {done ? (
-                <div className="app-tint-flash rounded-app-sm -mx-2 mt-5 flex items-center gap-2 px-2 py-2">
-                    <HugeiconsIcon className="text-app-tint shrink-0" icon={Tick02Icon} size={16} />
-                    <p className="text-app-body">{copy.done}</p>
-                </div>
+            {answered === "denied" ? (
+                <p className="text-app-body mt-5">{copy.denied}</p>
             ) : (
+                <>
+                    <p className="text-app-label mt-5 font-medium">{copy.willBeAble({ client: target })}</p>
+                    <div className="mt-1">
+                        <ScopeRows scopes={request.scopes} />
+                    </div>
+                </>
+            )}
+            {answered === null ? (
                 <>
                     {error ? <FormError className="mt-4">{error}</FormError> : null}
                     <div className="mt-5 grid grid-cols-2 gap-2.5">
@@ -309,7 +311,13 @@ function Decision({
                         </Button>
                     </div>
                 </>
-            )}
+            ) : null}
+            {answered === "approved" ? (
+                <div className="app-tint-flash rounded-app-sm -mx-2 mt-5 flex items-center gap-2 px-2 py-2">
+                    <HugeiconsIcon className="text-app-tint shrink-0" icon={Tick02Icon} size={16} />
+                    <p className="text-app-body">{copy.done}</p>
+                </div>
+            ) : null}
         </ConnectShell>
     );
 }

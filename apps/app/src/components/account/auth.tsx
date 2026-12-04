@@ -176,10 +176,11 @@ export function CodeField({
     const [focused, setFocused] = useState(false);
     const active = Math.min(value.length, CODE_LENGTH - 1);
     const slotTone = (slot: number) => {
+        const ring = focused && slot === active;
         if (error) {
-            return "border-app-warn";
+            return ring ? "border-app-warn ring-app-warn/30 ring-3" : "border-app-warn";
         }
-        return focused && slot === active ? "border-app-tint ring-app-tint/30 ring-3" : "border-input";
+        return ring ? "border-app-tint ring-app-tint/30 ring-3" : "border-input";
     };
     const slot = (index: number) => (
         <span
@@ -208,6 +209,7 @@ export function CodeField({
                     {LAST_SLOTS.map(slot)}
                 </div>
                 <input
+                    aria-describedby={error ? `${id}-error` : undefined}
                     aria-invalid={error ? true : undefined}
                     aria-label={label ? undefined : copy.code.value}
                     autoComplete="one-time-code"
@@ -223,7 +225,7 @@ export function CodeField({
                 />
             </div>
             {error ? (
-                <p className="text-app-warn text-app-label mt-2" role="alert">
+                <p className="text-app-warn text-app-label mt-2" id={`${id}-error`} role="alert">
                     {error}
                 </p>
             ) : null}

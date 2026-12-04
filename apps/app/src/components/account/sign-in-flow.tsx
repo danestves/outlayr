@@ -159,6 +159,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
         run(
             Effect.gen(function* resendResetProgram() {
                 yield* authRequest(() => authClient.emailOtp.requestPasswordReset({ email }));
+                setCode("");
                 setResent(true);
             })
         );
@@ -248,6 +249,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                         inputMode="email"
                         label={copy.email}
                         onChange={(event) => setEmail(event.target.value.trim())}
+                        readOnly={busy}
                         size="lg"
                         value={email}
                     />
@@ -287,6 +289,10 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                     error={fieldFailure("code")}
                     label={copy.codeLabel}
                     onChange={(next) => {
+                        // A keystroke past six digits normalizes back to the same code; resending it burns an attempt.
+                        if (next === code) {
+                            return;
+                        }
                         setCode(next);
                         if (error === "code") {
                             setError(null);
@@ -382,6 +388,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                     inputMode="email"
                     label={copy.email}
                     onChange={(event) => setEmail(event.target.value.trim())}
+                    readOnly={busy}
                     size="lg"
                     value={email}
                 />
