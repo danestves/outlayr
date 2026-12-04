@@ -299,7 +299,7 @@ describe("what a transfer refuses", () => {
         const values = newTransferValues(ledger, "amex", 0, NOW);
         expect(newTransferProblem(ledger, values)).toBe("amount");
         expect(newTransferProblem(ledger, { ...values, fromId: "amex", sentText: "10" })).toBe("same-account");
-        expect(newTransferProblem(ledger, { ...values, feeText: "10", sentText: "10" })).toBe("amount");
+        expect(newTransferProblem(ledger, { ...values, feeText: "10", sentText: "10" })).toBe("feeOverAmount");
     });
 });
 

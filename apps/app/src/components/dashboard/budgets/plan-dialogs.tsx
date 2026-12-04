@@ -343,19 +343,22 @@ function PlanEditor({
             return next;
         });
     };
-    const save = () => {
-        // A month keeps its half-typed text while another is selected, so any pending month blocks the save.
-        const pending = editable.find((month) => {
+    // A month keeps its half-typed text while another is selected, so any pending month blocks the save.
+    const firstPending = () =>
+        editable.find((month) => {
             const text = drafts.get(month.key) ?? null;
             return text !== null && readCurrencyAmount(text, ledger.currency, locale)?.publish === false;
         });
-        if (pending !== undefined) {
-            setAmountTried(true);
+    const refuse = () => {
+        setAmountTried(true);
+        const pending = firstPending();
+        if (pending !== undefined && pending.key !== selected) {
             pick(pending.key);
-            return;
         }
-        if (amountDraft.held.current) {
-            setAmountTried(true);
+    };
+    const save = () => {
+        if (firstPending() !== undefined || amountDraft.held.current) {
+            refuse();
             return;
         }
         onClose();
@@ -415,6 +418,7 @@ function PlanEditor({
                                     label={months.month(selected)}
                                     onDraft={amountDraft.report}
                                     onDraftText={(text) => setDrafts((last) => new Map(last).set(selected, text))}
+                                    onRefused={refuse}
                                     onValueChange={(next) => {
                                         setTyped(next.amount);
                                         write(selected, next.amount ?? 0);

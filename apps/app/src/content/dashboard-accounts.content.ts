@@ -2465,6 +2465,17 @@ const dashboardAccounts = {
                 ja: "この日付のレートがありません。別の日付を選んでください。",
                 ko: "이 날짜의 환율이 없어요. 다른 날짜를 선택하세요.",
             }),
+            transferFeeOverAmount: t({
+                en: "The fee must be less than what you send.",
+                de: "Die Gebühr muss kleiner sein als der gesendete Betrag.",
+                es: "La comisión debe ser menor que lo que envías.",
+                fr: "Les frais doivent être inférieurs au montant envoyé.",
+                pt: "A taxa deve ser menor que o valor enviado.",
+                it: "La commissione deve essere inferiore all'importo inviato.",
+                nl: "De kosten moeten lager zijn dan wat je verstuurt.",
+                ja: "手数料は送金額より少なくしてください。",
+                ko: "수수료는 보내는 금액보다 적어야 해요.",
+            }),
             transferSameAccount: t({
                 en: "Choose a different account",
                 de: "Wähle ein anderes Konto",

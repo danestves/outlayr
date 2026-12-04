@@ -144,6 +144,19 @@ export function useAddTransfer() {
     };
 }
 
+function fieldErrors(
+    problem: NewTransferProblem | "time" | null,
+    crossed: boolean,
+    copy: { amount: ReactNode; feeOverAmount: ReactNode; noRate: ReactNode }
+) {
+    // A same-currency transfer has no rate row to carry the message, but still needs a USD rate to save.
+    const noRate = problem === "rateMissing" && !crossed ? copy.noRate : null;
+    return {
+        amount: problem === "amount" ? copy.amount : noRate,
+        fee: problem === "feeOverAmount" ? copy.feeOverAmount : null,
+    };
+}
+
 export function TransferDialog({
     accountId,
     onClose,
@@ -248,6 +261,11 @@ export function TransferDialog({
     if (problem === "time") {
         dateError = form.timeRequired;
     }
+    const errors = fieldErrors(problem, crossed, {
+        amount: form.amountRequired,
+        feeOverAmount: flows.transferFeeOverAmount,
+        noRate: flows.transferNoRate,
+    });
     const submit = (another: boolean) => {
         if (dateInvalid.current) {
             setProblem("date");
@@ -321,7 +339,7 @@ export function TransferDialog({
                             replaceKey: replaced,
                             text: values.sentText,
                         }}
-                        error={problem === "amount" ? form.amountRequired : null}
+                        error={errors.amount}
                         from={{
                             detail: amountDraft.pending
                                 ? undefined
@@ -410,10 +428,10 @@ export function TransferDialog({
                                 text={values.dateText}
                             />
                         </Slot>
-                        <Slot label={detail.fee} quiet={false}>
+                        <Slot error={errors.fee} label={detail.fee} quiet={false}>
                             <FeeInput
                                 currency={fromCurrency}
-                                invalid={problem === "fee"}
+                                invalid={problem === "fee" || errors.fee !== null}
                                 onChange={(text, publish) =>
                                     change(publish ? withFee(text) : { ...values, feeText: text })
                                 }

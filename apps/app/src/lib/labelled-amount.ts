@@ -4,6 +4,8 @@ const ENDS_WITH_MARK = /[.,']$/u;
 const STARTS_WITH_MARKS = /^[.,']+/u;
 const STARTS_WITH_DECIMAL = /^[.,]/u;
 const ANY_MARK = /[.,']/u;
+const LONE_MARK_BEFORE = /(?:^|\s)[.,']+\s+$/u;
+const LONE_MARK_AFTER = /^\s+[.,']+(?:\s|$)/u;
 
 export const carriesLabel = (text: string) => NOT_A_FIGURE.test(text);
 
@@ -19,7 +21,9 @@ export const labelledFigure = (text: string): string | null => {
     // only kept as a decimal draft when the figure does not already hold it, as "12." does.
     const trailing = STARTS_WITH_MARKS.exec(trail)?.[0] ?? "";
     const brokenTrail = trailing !== "" && (trailing.length > 1 || trailing === "'" || figure.includes(trailing));
-    if (brokenTrail || ENDS_WITH_MARK.test(lead)) {
+    // A mark standing alone beside the figure, as in "CHF ' 1'250.50", is a stray key a space hides.
+    const loneMark = LONE_MARK_BEFORE.test(lead) || LONE_MARK_AFTER.test(trail);
+    if (brokenTrail || loneMark || ENDS_WITH_MARK.test(lead)) {
         return null;
     }
     const whole = `${figure}${trailing}`;

@@ -51,7 +51,7 @@ import {
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
 import { useNumberLocale } from "@/lib/exchange-locale";
-import { quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure } from "@/lib/exchange-quote";
+import { quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure, storedPair } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
 import { money, wallTimeExists } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
@@ -376,7 +376,8 @@ function EntryExchange({
     const sourcePair = sourcePerUsd !== null && toPerUsd !== null ? toPerUsd / sourcePerUsd : null;
     const customRead = values.rateType === "custom" ? readTyped(values.rateText, RATE_DECIMALS, numberLocale) : null;
     const customFrom = customRead !== null && customRead.publish ? customRead.amount : null;
-    const customPair = customFrom !== null && customFrom > 0 && toPerUsd !== null ? toPerUsd / customFrom : null;
+    const customPair =
+        customFrom !== null && customFrom > 0 && toPerUsd !== null ? storedPair(toPerUsd, customFrom) : null;
     // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
     const frozen = previewUsd(ledger, values, base ?? null, numberLocale);
     const converted =

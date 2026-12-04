@@ -1,4 +1,5 @@
 import { decimalsFor } from "@outlayr/money/currency";
+import { roundMoney } from "@outlayr/money/round";
 
 import { readTyped } from "./typed-amount";
 
@@ -17,6 +18,22 @@ export function quoteRate(rate: number): QuotedRate {
 }
 
 export const quotedPair = (quoted: QuotedRate) => (quoted.operator === "×" ? quoted.value : 1 / quoted.value);
+
+/**
+ * The pair a stored per-USD hand rate stands for, quoted with the fewest decimals that store back to it. The
+ * per-USD rate keeps six places, so the exact quotient shows noise such as 3.000003 for a typed 3.
+ */
+export function storedPair(toPerUsd: number, fromPerUsd: number): number {
+    const pair = toPerUsd / fromPerUsd;
+    const { operator, value } = quoteRate(pair);
+    for (let places = 0; places < RATE_DECIMALS; places += 1) {
+        const candidate = quotedPair({ operator, value: roundMoney(value, places) });
+        if (candidate > 0 && roundMoney(toPerUsd / candidate, RATE_DECIMALS) === fromPerUsd) {
+            return candidate;
+        }
+    }
+    return pair;
+}
 
 /** × when one unit of the source buys more than one of the target, ÷ when it buys less. */
 export function quoteDirection(fromPerUsd: number | null, toPerUsd: number | null): ExchangeOperator {

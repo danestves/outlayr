@@ -9,6 +9,7 @@ import {
     RATE_DECIMALS,
     rateDraft,
     rateFigure,
+    storedPair,
 } from "./exchange-quote";
 
 describe("quoting a pair", () => {
@@ -64,5 +65,17 @@ describe("quoting a pair", () => {
     it("groups a four-digit amount in every locale", () => {
         expect(figureText(1234.56, "USD", "en")).toBe("1,234.56");
         expect(figureText(1234.56, "USD", "es")).toBe("1.234,56");
+    });
+});
+
+describe("reopening a stored hand rate", () => {
+    it("shows the rate that was typed, not the six-place per-USD noise", () => {
+        const typed = (toPerUsd: number, pair: number) => storedPair(toPerUsd, Number((toPerUsd / pair).toFixed(6)));
+        expect(typed(0.92, 3)).toBe(3);
+        expect(typed(36.5, 39.67)).toBe(39.67);
+        expect(quoteRate(typed(0.92, 1 / 39.67)).value).toBeCloseTo(39.67, 9);
+    });
+    it("keeps the exact pair when no shorter quote stores back the same", () => {
+        expect(storedPair(1, 3.123457)).toBe(1 / 3.123457);
     });
 });

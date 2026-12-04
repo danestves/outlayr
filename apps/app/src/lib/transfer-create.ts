@@ -32,7 +32,14 @@ export interface NewTransferValues {
     toId: string | null;
 }
 
-export type NewTransferProblem = "accounts" | "amount" | "date" | "fee" | "rateMissing" | "same-account";
+export type NewTransferProblem =
+    | "accounts"
+    | "amount"
+    | "date"
+    | "fee"
+    | "feeOverAmount"
+    | "rateMissing"
+    | "same-account";
 
 export const transferAccounts = (books: Pick<Books, "accounts">) => openAccounts(books).filter((row) => !isPerson(row));
 
@@ -304,7 +311,8 @@ export function newTransferProblem(
         return rejected;
     }
     if (rejected !== null) {
-        return "amount";
+        const sent = parseAmount(values.sentText, decimalsFor(input.fromCurrency));
+        return sent > 0 && (input.fees?.source?.amount ?? 0) >= sent ? "feeOverAmount" : "amount";
     }
     const { feesUsd, fromAmountUsd, toAmountUsd } = Effect.runSync(freezeTransfer(ratesLookup(ledger.books), input));
     const unpriced = fromAmountUsd === null || toAmountUsd === null || [...feesUsd.values()].includes(null);
