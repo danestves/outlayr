@@ -16,6 +16,10 @@ import { useRef, useState } from "react";
 import type { DragEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import bluecoinsLogo from "@/assets/import-sources/bluecoins.jpg";
+import moneyManagerLogo from "@/assets/import-sources/money-manager.jpg";
+import notionLogo from "@/assets/import-sources/notion.jpg";
+import tuCajaLogo from "@/assets/import-sources/tu-caja.jpg";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { StatusBars } from "@/components/dashboard/shell/status";
 
@@ -179,12 +183,40 @@ export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
     tuCaja: PackageIcon,
 };
 
-export function SourceTile({ size = "md", source }: { size?: "md" | "sm"; source: ImportSource }) {
+const SOURCE_LOGO: Partial<Record<ImportSource, string>> = {
+    bluecoins: bluecoinsLogo,
+    moneyManager: moneyManagerLogo,
+    notion: notionLogo,
+    tuCaja: tuCajaLogo,
+};
+
+const TILE = {
+    lg: "size-12 rounded-app-md",
+    md: "size-10 rounded-app-md",
+    sm: "size-6 rounded-app-xs",
+} as const;
+
+const GLYPH = { lg: 22, md: 18, sm: 13 } as const;
+const PIXEL = { lg: 48, md: 40, sm: 24 } as const;
+
+export function SourceTile({ size = "md", source }: { size?: keyof typeof TILE; source: ImportSource }) {
+    const logo = SOURCE_LOGO[source];
+    if (logo) {
+        return (
+            <img
+                alt=""
+                className={`${TILE[size]} flex-none object-cover`}
+                height={PIXEL[size]}
+                src={logo}
+                width={PIXEL[size]}
+            />
+        );
+    }
     return (
         <span
-            className={`bg-app-fill flex flex-none items-center justify-center ${size === "sm" ? "rounded-app-xs size-6" : "rounded-app-md size-10"} ${source === "pdf" ? "text-primary" : "text-muted-foreground"}`}
+            className={`bg-app-fill flex flex-none items-center justify-center ${TILE[size]} ${source === "pdf" ? "text-primary" : "text-muted-foreground"}`}
         >
-            <Glyph icon={SOURCE_ICON[source]} size={size === "sm" ? 13 : 18} />
+            <Glyph icon={SOURCE_ICON[source]} size={GLYPH[size]} />
         </span>
     );
 }
