@@ -273,6 +273,33 @@ describe("applying a statement payment to its cuotas", () => {
         expect(standing).toMatchObject({ paid: 60, remaining: 40 });
         await expect(balanceOf(cashea, tonight)).resolves.toBe(before);
     });
+
+    it("splits a payment to the cent without float drift", async () => {
+        const planId = await order();
+        const transferId = await Effect.runPromise(
+            transfersRepo.create(db, {
+                date: PURCHASE,
+                exchangeRate: null,
+                exchangeRateType: null,
+                fromAccountId: bank,
+                fromAmount: 100.3,
+                fromCurrency: "USD",
+                toAccountId: cashea,
+                toAmount: 100.3,
+                toCurrency: "USD",
+            })
+        );
+
+        await Effect.runPromise(
+            installmentsRepo.applyAllocations(db, [
+                { amount: 50.1, planId, transferId },
+                { amount: 50.2, planId, transferId },
+            ])
+        );
+
+        const amounts = (await db.select().from(installmentAllocations)).map((row) => row.amount).toSorted();
+        expect(amounts).toStrictEqual([50.1, 50.2]);
+    });
 });
 
 async function balanceOf(id: string, now: Date): Promise<number> {

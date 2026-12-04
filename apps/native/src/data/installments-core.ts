@@ -1,6 +1,7 @@
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { firstOfMonth, startOfDay } from "@outlayr/money/calendar";
 import { canonicalUsd } from "@outlayr/money/canonical-usd";
+import { decimalsFor } from "@outlayr/money/currency";
 import { installmentAllocations as effectiveAllocations } from "@outlayr/money/installment-allocations";
 import { planStanding } from "@outlayr/money/installments";
 import type { InstallmentStanding, PlanStanding, ScheduledInstallment } from "@outlayr/money/installments";
@@ -35,6 +36,7 @@ import { transactionsRepo } from "./transactions-core";
 import type { TransactionInput } from "./transactions-core";
 import { stageTransfer } from "./transfers-core";
 
+const toMinorUnits = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
 export type InstallmentPlan = typeof installmentPlans.$inferSelect;
 export type Installment = typeof installments.$inferSelect;
 
@@ -608,7 +610,7 @@ export const installmentsRepo = {
                 const free = new Map(
                     live.map((transfer) => [
                         transfer.id,
-                        roundToMinorUnits(freeByTransfer.get(transfer.id) ?? 0, transfer.toCurrency),
+                        toMinorUnits(freeByTransfer.get(transfer.id) ?? 0, transfer.toCurrency),
                     ])
                 );
                 const accepted: InstallmentAllocationInput[] = [];
@@ -621,16 +623,16 @@ export const installmentsRepo = {
                             reason: "allocation-transfer-invalid",
                         });
                     }
-                    const amount = roundToMinorUnits(row.amount, transfer.toCurrency);
+                    const minor = toMinorUnits(row.amount, transfer.toCurrency);
                     const available = free.get(row.transferId) ?? 0;
-                    if (amount > available) {
+                    if (minor > available) {
                         return yield* new InstallmentsError({
                             operation: "apply-allocations",
                             reason: "allocation-too-large",
                         });
                     }
-                    free.set(row.transferId, available - amount);
-                    accepted.push({ ...row, amount });
+                    free.set(row.transferId, available - minor);
+                    accepted.push({ ...row, amount: minor / 10 ** decimalsFor(transfer.toCurrency) });
                 }
                 const ids = accepted.map(() => newId());
                 yield* query("apply-allocations", () =>

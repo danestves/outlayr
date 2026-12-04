@@ -78,7 +78,7 @@ export function usePayEntry(planId: string, all: boolean, fromPush: string | und
     };
 }
 
-export function usePayForm({ account, amount: owed, entry, forNext, pushed, sources }: PayFormProps) {
+export function usePayForm({ account, alreadyPaid, amount: owed, entry, forNext, pushed, sources }: PayFormProps) {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
@@ -99,15 +99,18 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
         const last = getLastUsedAccount(db);
         return banks.find((source) => source.id === last?.id)?.id ?? banks[0]?.id ?? null;
     });
-    const [applyFrom, setApplyFrom] = useState<FreePayment | null>(null);
+    const [applyFromId, setApplyFromId] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [failure, setFailure] = useState<string | null>(null);
 
     const from = sources.find((source) => source.id === fromId) ?? null;
+    // Re-read by id so a sync that spends part of the payment shows its current free amount.
+    const applyFrom = alreadyPaid.find((payment) => payment.transferId === applyFromId) ?? null;
+    const applyGone = applyFromId !== null && applyFrom === null;
     const amount = applyFrom === null ? numpadToNumber(padText) : Math.min(owed, applyFrom.free);
     const rate = usePaymentRate(db, from?.currency ?? plan.currency, plan.currency, date);
     const source = from === null ? null : paymentSource(amount, from, plan.currency, rate);
-    const canPay = applyFrom === null ? amount > 0 && (from === null || source !== null) : amount > 0;
+    const canPay = applyFrom === null ? !applyGone && amount > 0 && (from === null || source !== null) : amount > 0;
     const money = (value: number, code?: string) => formatAmount(value, code ?? plan.currency, showCents, language);
     const converted = from ? convertedLine(t, language, amount, from.currency, plan.currency, rate) : null;
 
@@ -124,13 +127,13 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
 
     const pickFrom = (id: string | null) => {
         setFromId(id);
-        setApplyFrom(null);
+        setApplyFromId(null);
         setPickingFrom(false);
     };
 
     const pickPaid = (payment: FreePayment) => {
         setFromId(null);
-        setApplyFrom(payment);
+        setApplyFromId(payment.transferId);
         setPickingFrom(false);
     };
 
