@@ -58,10 +58,10 @@ export function termsFromPlan(
         const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
         return dayMs === new Date(month.getFullYear(), month.getMonth(), Math.min(anchorDay, lastDay)).getTime();
     });
-    const every =
+    const matches =
         cuotas.length < 2
-            ? undefined
-            : EVERY_ORDER.find((option) =>
+            ? []
+            : EVERY_ORDER.filter((option) =>
                   option === "monthly"
                       ? monthly
                       : generateSchedule({
@@ -73,7 +73,8 @@ export function termsFromPlan(
                             purchaseDay: first.dueDate,
                         }).every((row, index) => row.dueDate.getTime() === days[index])
               );
-    return every === undefined ? terms : { ...terms, every };
+    const [every] = matches;
+    return every === undefined || matches.length > 1 ? terms : { ...terms, every };
 }
 
 /** Starts from the user's last plan on the account, then what the app sells, then a card's monthly charge. */

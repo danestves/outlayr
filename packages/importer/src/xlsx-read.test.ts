@@ -52,7 +52,11 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({
             ok: true,
-            sheet: { name: "Transacciones", rows: [["Alimentación", "Alimentación", "  dos  ", "tres"]] },
+            sheet: {
+                name: "Transacciones",
+                numericRows: [[false, false, false, false]],
+                rows: [["Alimentación", "Alimentación", "  dos  ", "tres"]],
+            },
         });
     });
 
@@ -66,7 +70,7 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({
             ok: true,
-            sheet: { name: "Transacciones", rows: [["Gasto"]] },
+            sheet: { name: "Transacciones", numericRows: [[false]], rows: [["Gasto"]] },
         });
     });
 
@@ -81,7 +85,7 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({
             ok: true,
-            sheet: { name: "Transacciones", rows: [["Payoneer", "Alimentación"]] },
+            sheet: { name: "Transacciones", numericRows: [[false, false]], rows: [["Payoneer", "Alimentación"]] },
         });
     });
 
@@ -98,7 +102,11 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({
             ok: true,
-            sheet: { name: "Transacciones", rows: [["Categoría & más", `<tag> "x" 'y'`]] },
+            sheet: {
+                name: "Transacciones",
+                numericRows: [[false, false]],
+                rows: [["Categoría & más", `<tag> "x" 'y'`]],
+            },
         });
     });
 
@@ -132,7 +140,7 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({
             ok: true,
-            sheet: { name: "Datos", rows: [["desde datos"]] },
+            sheet: { name: "Datos", numericRows: [[false]], rows: [["desde datos"]] },
         });
     });
 
@@ -196,6 +204,10 @@ describe("readFirstXlsxSheet", () => {
             ok: true,
             sheet: {
                 name: "Transacciones",
+                numericRows: [
+                    [false, false, false, false, false, false, false],
+                    [false, true, false, false, false, false, false],
+                ],
                 rows: [
                     ["Nombre", "Monto", "Fecha", "Categoría", "Tipo", "Cuenta", "Estado"],
                     ["Alimentación", "60", "2026-12-03", "Alimentación", "Gasto", "Payoneer", "completed"],

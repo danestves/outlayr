@@ -1,4 +1,4 @@
-import { parseCsv, parseCsvAmount, parseCsvDate, parseCsvType } from "@outlayr/money/csv-read";
+import { parseCsv, parseCsvAmount, parseCsvDate, parseCsvType, stripFormulaGuard } from "@outlayr/money/csv-read";
 import type { DecimalSeparator } from "@outlayr/money/csv-read";
 import { isUsdValued } from "@outlayr/money/currency";
 import { ENTRY_RATE_TYPES } from "@outlayr/money/rates";
@@ -131,7 +131,7 @@ const NOTION_LINK = /\s\((?:https:\/\/(?:www\.|app\.)?notion\.(?:so|com|site)\/[
  * rather than letting the user assign columns to something unusable.
  */
 export function parseImportFile(text: string): ParsedImportFile | null {
-    const lines = parseCsv(text).map((line) => line.map((cell) => cell.replaceAll(NOTION_LINK, "")));
+    const lines = parseCsv(text).map((line) => line.map((cell) => stripFormulaGuard(cell).replaceAll(NOTION_LINK, "")));
     if (lines.length === 0) {
         return null;
     }

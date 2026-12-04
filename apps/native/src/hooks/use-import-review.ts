@@ -1,4 +1,4 @@
-import { deduceDateFormat, detectDecimalSeparator } from "@outlayr/money/csv-read";
+import { deduceDateFormat, detectDecimalSeparator, prefersDayFirst } from "@outlayr/money/csv-read";
 import { DrizzleQueryError, and, eq, gte, isNull, lte } from "drizzle-orm";
 import * as Cause from "effect/Cause";
 
@@ -14,6 +14,8 @@ import type { ImportCommitState, ImportFlowState } from "@/domain/import-flow";
 import { importOutTotals } from "@/domain/import-totals";
 import { FALLBACK_IDENTITY_COLOR } from "@/domain/transaction-identity";
 import { useProConfirmed, useProLocked } from "@/hooks/use-pro-locked";
+import { useRegionCode } from "@/hooks/use-region-code";
+import { useLanguage } from "@/i18n/context";
 import { importDraftStore, useImportDraft } from "@/lib/import-draft-store";
 import { useMirror } from "@/lib/lifecycle";
 import { useHaptics } from "@/lib/use-haptics";
@@ -79,14 +81,19 @@ function buildPlan(
     resolved: ImportFlowState["resolved"],
     resolution: ImportFlowState["resolution"],
     categoryIncome: ReadonlyMap<string, boolean>,
-    createMissingCategories: boolean
+    createMissingCategories: boolean,
+    dayFirst: boolean
 ): ImportPlan {
     if (parsed == null || resolved == null) {
         return EMPTY_PLAN;
     }
     const { mapping } = resolved;
     const { rows } = parsed;
-    const dateFormat = deduceDateFormat(rows.map((row) => row[mapping.date] ?? "")) ?? "";
+    const dateFormat =
+        deduceDateFormat(
+            rows.map((row) => row[mapping.date] ?? ""),
+            { dayFirst }
+        ) ?? "";
     const decimal = detectDecimalSeparator(rows.map((row) => row[mapping.amount] ?? ""));
     return buildImportPlan(
         rows,
@@ -199,6 +206,9 @@ function countNewCategories(
 export function useImportReview(): ImportReviewResult {
     const haptics = useHaptics();
     const db = useDatabase();
+    const { language } = useLanguage();
+    const regionCode = useRegionCode();
+    const dayFirst = prefersDayFirst(regionCode, language);
     const { flow } = useImportDraft();
     const { parsed, resolved, resolution } = flow;
 
@@ -221,10 +231,10 @@ export function useImportReview(): ImportReviewResult {
 
     const proLocked = useProLocked();
     const createsCategories = useProConfirmed();
-    const built = buildPlan(parsed, resolved, resolution, categoryIncome, createsCategories);
+    const built = buildPlan(parsed, resolved, resolution, categoryIncome, createsCategories, dayFirst);
     const plan = applyCategoryOverrides(built, flow.categoryOverrides);
     const proCategoryCount = proLocked
-        ? buildPlan(parsed, resolved, resolution, categoryIncome, true).newCategories.length
+        ? buildPlan(parsed, resolved, resolution, categoryIncome, true, dayFirst).newCategories.length
         : 0;
     for (const category of built.newCategories) {
         const style = presetForName(category.name);

@@ -65,6 +65,7 @@ packageExtensions:
 minimumReleaseAgeExclude:
     - panelui-native@0.75.1
     - panelui-web@0.17.0
+    - "@tanstack/oracles@0.0.1"
 
 patchedDependencies:
     convex@1.50.0: patches/convex@1.50.0.patch

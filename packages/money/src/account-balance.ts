@@ -1,7 +1,7 @@
 import { isUsdValued } from "./currency";
 import { valueCell } from "./currency-totals";
 import type { CurrencyCell } from "./currency-totals";
-import { convertUsdSum, valueRowsIn } from "./valuation";
+import { addExact, convertUsdSum, exactDecimalOf, numberOfExact, valueRowsIn } from "./valuation";
 import type { RateTable } from "./valuation";
 
 export interface AccountBalanceInput {
@@ -32,6 +32,12 @@ export function cellIsExact(cell: CurrencyCell, currency: string, rates: RateTab
     return convertUsdSum(cell.amountUsd, cell.dateKey, currency, rates, cell.currencyCode) !== null;
 }
 
+// A USD cell's own face value is its canonical figure, so a legacy row without `amountUsd` still converts.
+const canonicalUsdOf = (cell: CurrencyCell): number =>
+    cell.currencyCode === "USD"
+        ? numberOfExact(addExact(exactDecimalOf(cell.amountUsd), cell.unconvertedAmount))
+        : cell.amountUsd;
+
 export function accountBalance(
     account: AccountBalanceInput,
     cells: readonly CurrencyCell[],
@@ -43,7 +49,11 @@ export function accountBalance(
 
     for (const cell of cells) {
         const sign = cell.income ? 1 : -1;
-        total += sign * valueCell(cell, account.currency, rates);
+        const value =
+            cell.currencyCode === "USD" && account.currency !== "USD"
+                ? (convertUsdSum(canonicalUsdOf(cell), cell.dateKey, account.currency, rates) ?? 0)
+                : valueCell(cell, account.currency, rates);
+        total += sign * value;
         if (!cellIsExact(cell, account.currency, rates)) {
             exact = false;
         }

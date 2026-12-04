@@ -6,6 +6,7 @@ import {
     parseCsvAmount,
     parseCsvDate,
     parseCsvType,
+    stripFormulaGuard,
 } from "@outlayr/money/csv-read";
 import type { DecimalSeparator } from "@outlayr/money/csv-read";
 import { fromWall, isoDay } from "@outlayr/money/ledger-zone";
@@ -63,7 +64,7 @@ export function readCsvText(text: string): { file: CsvFile; ok: true } | { ok: f
     if (looksBinary(text.slice(0, 4096))) {
         return { ok: false, problem: "notCsv" };
     }
-    const lines = parseCsv(text).map((line) => line.map((cell) => cell.replaceAll(NOTION_LINK, "")));
+    const lines = parseCsv(text).map((line) => line.map((cell) => stripFormulaGuard(cell).replaceAll(NOTION_LINK, "")));
     const [first] = lines;
     if (first === undefined) {
         return { ok: false, problem: "noRows" };

@@ -55,7 +55,9 @@ const CODES = String.raw`(?<![A-Za-z])(?:${[...PICKABLE_CURRENCY_CODES]
     .join("|")})(?![A-Za-z])`;
 const UNIT = `(?:${CODES}|${SYMBOLS_RE})`;
 const AMBIGUOUS_UNIT = `(?:${AMBIGUOUS_RE})`;
-const NUMBER = String.raw`\d+(?:[.,]\d+)*`;
+const GROUPING = String.raw`[\u00A0\u202F'\u2019 ]`;
+// Groups of exactly three after the first: "1 234 567" is one figure, while "1234 567" and "$15 2026" stay apart.
+const NUMBER = String.raw`(?<!\d)(?:\d{1,3}(?:${GROUPING}\d{3}(?!\d))+|\d+)(?:[.,]\d+)*`;
 const AMOUNT = String.raw`\d+(?:[.,]\d+)+`;
 const MONEY = new RegExp(
     String.raw`${UNIT}\s?${NUMBER}|${UNIT}\.\s?${AMOUNT}|${NUMBER}\s?${UNIT}|${AMBIGUOUS_UNIT}\s?${AMOUNT}|${AMOUNT}\s?${AMBIGUOUS_UNIT}`,
@@ -106,10 +108,14 @@ const EXCHANGE_RATE = String.raw`(?<![A-Za-z])(?:tasa\s+(?:de\s+)?(?:compra|vent
 // balanceBefore to reach it without a native release.
 const BALANCE_BEFORE = new RegExp(`(?:${BALANCE})|(?:${EXCHANGE_RATE})`, "iu");
 
+// "on 12/03", "on Dec 3", "el 3 de diciembre" and "la 10:30" end a name; "Casa La Abuela" and "On The Way" keep it.
+// "on card ending in 9340" is the card's own description, not the store.
+const DATE_OR_TIME = String.raw`(?:\d{1,4}-\d{1,2}-\d{1,2}|\d{1,2}:\d{2}|\d{1,2}/\d{1,2}|\p{L}+\.?\s+\d{1,2}(?!\d)|\d{1,2}\s+(?:de\s+)?\p{L}+|\d{1,2}(?!\d))`;
+
 // A period only ends the name before whitespace or the end, so "AMAZON.COM" survives but "Burger King. Questions"
 // stops; a period before a company suffix ("CHARGEPOINT. INC") is part of the name. "for" stops only before a
 // function word or a number, so "Transport for London" survives.
-const STOP = String.raw`(?=\s+(?:with|using|via|on|con|usando|por|el|la|desde|mediante)\b|\s+for\s+(?:(?:your|the|a|an|this|that|my|our|their|its|each|every|all|any|credit|debit|payment|purchase|more|less|info|details|delivery|shipping|order|merchant|store)\b|[^\p{L}])|\s+(?:was|has\s+been|is|exceeds|view\s+(?:recent|details|in|activity|your))\b|\s+a\s+été(?!\p{L})|\s+(?:balance|saldo|solde)\b|\s+(?:a|en)\s+(?:tu|your)\s+cuenta\b|\s+credited\b|\.?\s*avl\s+bal\b|\s+\d{1,2}:\d{2}|\s+\d{1,2}/\d{1,2}|[,;\n]|\.(?=\s|$)(?!\s+(?:inc|llc|ltd|corp|co|plc|gmbh|s\.?a|spa|ag|bv|a\.?s|oy|ab|pty)\b)|$)`;
+const STOP = String.raw`(?=\s+(?:with|using|via|con|usando|por|desde|mediante)\b|\s+(?:on|el|la)\s+(?=${DATE_OR_TIME})|\s+on\s+card\b|\s+for\s+(?:(?:your|the|a|an|this|that|my|our|their|its|each|every|all|any|credit|debit|payment|purchase|more|less|info|details|delivery|shipping|order|merchant|store)\b|[^\p{L}])|\s+(?:was|has\s+been|is|exceeds|view\s+(?:recent|details|in|activity|your))\b|\s+a\s+été(?!\p{L})|\s+(?:balance|saldo|solde)\b|\s+(?:a|en)\s+(?:tu|your)\s+cuenta\b|\s+credited\b|\.?\s*avl\s+bal\b|\s+\d{1,2}:\d{2}|\s+\d{1,2}/\d{1,2}|[,;\n]|\.(?=\s|$)(?!\s+(?:inc|llc|ltd|corp|co|plc|gmbh|s\.?a|spa|ag|bv|a\.?s|oy|ab|pty)\b)|$)`;
 // An intro after a sentence end belongs to the bank's boilerplate ("Log in to view details"), not to the charge.
 const UNTIL_END = String.raw`(?:(?![!?]|\.(?:\s|$))[\s\S])*?`;
 // "Rs.500.00 in CHENNAI at VETRIVEL AGENCIES" names the city with "in" and the store with a later "at".
@@ -222,9 +228,57 @@ function chargeFigures(text: string): string[] {
     return [...text.matchAll(EVERY_MONEY)].filter((match) => !notACharge(text, match)).map(([figure]) => figure);
 }
 
+interface Payee {
+    end: number;
+    start: number;
+    text: string;
+}
+
+const EVERY_CUE = new RegExp(NO_CHARGE.source, "giu");
+
+// A cue after a name begins a new sentence, not the name, even when no period separates them.
+function nameEnd(raw: string): number {
+    for (const cue of raw.matchAll(EVERY_CUE)) {
+        if (cue.index > 0) {
+            return cue.index;
+        }
+    }
+    return raw.length;
+}
+
+// A cue word inside the merchant names the store, not a decline, so the gate reads the text without the payee.
+function payeeIn(text: string, match: RegExpExecArray, income: boolean): Payee | null {
+    const head = text.slice(0, match.index);
+    const tail = text.slice(match.index + match[0].length);
+    const sender = income ? SENT_BY.exec(head) : null;
+    if (sender?.[1] !== undefined) {
+        const start = sender.index + sender[0].indexOf(sender[1]);
+        const end = nameEnd(sender[1]);
+        return { end: start + end, start, text: sender[1].slice(0, end).trimEnd() };
+    }
+    const found = (income ? RECEIVED_FROM : PAID_TO).exec(tail);
+    if (found?.[1] === undefined) {
+        return null;
+    }
+    const start = match.index + match[0].length + found.index + found[0].length - found[1].length;
+    const end = nameEnd(found[1]);
+    return { end: start + end, start, text: found[1].slice(0, end).trimEnd() };
+}
+
+function outsidePayee(text: string, span: Payee | null): string {
+    return span === null ? text : `${text.slice(0, span.start)} ${text.slice(span.end)}`;
+}
+
 /** The gate the AI read is behind, so a promo or a reminder never leaves the device and never lends its amount. */
 export function hasChargeAmount(text: string): boolean {
-    return !NO_CHARGE.test(text) && chargeMoney(text) !== null;
+    const match = chargeMoney(text);
+    if (match === null) {
+        return false;
+    }
+    const spend = payeeIn(text, match, false);
+    const income = INCOMING.test(outsidePayee(text, spend));
+    const gated = income ? payeeIn(text, match, true) : spend;
+    return !NO_CHARGE.test(outsidePayee(text, gated));
 }
 
 // One kind of separator that repeats, or that leaves three digits, is grouping: "$25.000" is 25000 and "$1.250.000"
@@ -234,10 +288,11 @@ function amountOf(token: string): number | null {
     const code = detectCurrency(token);
     const dot = digits.includes(".");
     const threeDecimals = code !== null && decimalsFor(code) === 3;
-    if (dot !== digits.includes(",") && !threeDecimals) {
+    if (dot !== digits.includes(",")) {
         const only = dot ? "." : ",";
         const groups = digits.split(only);
-        if (groups.length > 2 || groups.at(-1)?.length === 3) {
+        const grouping = groups.length > 2 || (groups.at(-1)?.length === 3 && !threeDecimals);
+        if (grouping) {
             return parseCsvAmount(digits.replaceAll(only, ""));
         }
     }
@@ -248,7 +303,13 @@ function amountOf(token: string): number | null {
 // the text only reminds the user of one.
 export function parseNotification(text: string): ParsedNotification | null {
     const match = chargeMoney(text);
-    if (!match || NO_CHARGE.test(text)) {
+    if (!match) {
+        return null;
+    }
+    const spend = payeeIn(text, match, false);
+    const income = INCOMING.test(outsidePayee(text, spend));
+    const payeeSpan = income ? payeeIn(text, match, true) : spend;
+    if (NO_CHARGE.test(outsidePayee(text, payeeSpan))) {
         return null;
     }
     const amountText = match[0].trim();
@@ -256,11 +317,9 @@ export function parseNotification(text: string): ParsedNotification | null {
     if (amount == null || amount <= 0) {
         return null;
     }
-    const income = INCOMING.test(text);
     const head = text.slice(0, match.index);
     const tail = text.slice(match.index + match[0].length);
-    const sender = income ? SENT_BY.exec(head)?.[1] : undefined;
-    const named = sender ?? (income ? RECEIVED_FROM : PAID_TO).exec(tail)?.[1]?.trim();
+    const named = payeeSpan?.text.trim();
     const merchant = cleanMerchant(named ? payee(named, tail) : (chargeNamed(head) ?? lineBefore(text, match.index)));
     return { amount, amountText, income, merchant };
 }

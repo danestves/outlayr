@@ -16,9 +16,11 @@ function soleSeparator(lastDot: number, lastComma: number): DecimalSeparator | n
 export function detectDecimalSeparator(values: readonly string[]): DecimalSeparator {
     let comma = 0;
     let dot = 0;
+    let groupedComma = 0;
+    let groupedDot = 0;
 
     for (const raw of values) {
-        const value = raw.trim();
+        const value = raw.trim().replaceAll(/[^\d.,]/g, "");
         const lastDot = value.lastIndexOf(".");
         const lastComma = value.lastIndexOf(",");
 
@@ -38,7 +40,15 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
         const index = Math.max(lastDot, lastComma);
         const occurrences = value.split(separator).length - 1;
         const tail = value.length - index - 1;
-        if (occurrences > 1 || tail === 3) {
+        if (occurrences > 1) {
+            if (separator === ".") {
+                groupedComma += 1;
+            } else {
+                groupedDot += 1;
+            }
+            continue;
+        }
+        if (tail === 3) {
             continue;
         }
         if (separator === ".") {
@@ -48,8 +58,15 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
         }
     }
 
-    return comma > dot ? "," : ".";
+    // A repeated mark only says which one groups, so it settles a column only when no value shows a decimal.
+    if (comma !== dot) {
+        return comma > dot ? "," : ".";
+    }
+    return groupedComma > groupedDot ? "," : ".";
 }
+
+const DOT_GROUPED = /^[1-9]\d{0,2}(?:\.\d{3}){2,}(?:,\d+)?$/;
+const COMMA_GROUPED = /^[1-9]\d{0,2}(?:,\d{3}){2,}(?:\.\d+)?$/;
 
 export function parseCsvAmount(text: string, separator: DecimalSeparator = "."): number | null {
     const trimmed = text.trim();
@@ -58,9 +75,13 @@ export function parseCsvAmount(text: string, separator: DecimalSeparator = "."):
     }
 
     const parenthesised = PARENTHESISED.test(trimmed);
-    const grouping = separator === "." ? "," : ".";
+    // Thousands groups repeated in one value settle it whatever the column's separator: "1.234.567" in a dot column.
+    const figure = trimmed.replaceAll(/[^\d.,]/g, "");
+    const other = separator === "." ? "," : ".";
+    const own = (separator === "." ? DOT_GROUPED : COMMA_GROUPED).test(figure) ? other : separator;
+    const grouping = own === "." ? "," : ".";
     let cleaned = trimmed.replaceAll(grouping, "");
-    if (separator === ",") {
+    if (own === ",") {
         cleaned = cleaned.replaceAll(",", ".");
     }
     cleaned = cleaned.replaceAll(/[^\d.\-+]/g, "");
@@ -241,8 +262,21 @@ export function parseCsvDate(value: string, format: string): Date | null {
     return localDate(parts.yyyy, parts.MM, parts.dd, parts.HH, parts.mm, parts.ss);
 }
 
-// `dd/MM` versus `MM/dd` is settled by a component above twelve anywhere in the column.
-export function deduceDateFormat(values: readonly string[]): string | null {
+// The US and the places that follow its calendar write month first; Canada writes both, so its language decides.
+const MONTH_FIRST_REGIONS = new Set(["US", "PR", "GU", "VI", "AS", "MP", "UM", "PH", "FM", "MH", "PW"]);
+
+/** Which order a person most likely means when a date column fits both. */
+export function prefersDayFirst(regionCode: string | undefined, language: string): boolean {
+    const region = regionCode?.toUpperCase();
+    if (region == null || region === "CA") {
+        return language !== "en";
+    }
+    return !MONTH_FIRST_REGIONS.has(region);
+}
+
+// `dd/MM` versus `MM/dd` is settled by a component above twelve anywhere in the column; a preference decides
+// only when the values fit both.
+export function deduceDateFormat(values: readonly string[], preference: { dayFirst?: boolean } = {}): string | null {
     const sample = values.map((value) => value.trim()).filter((v) => v !== "");
     if (sample.length === 0) {
         return null;
@@ -265,7 +299,10 @@ export function deduceDateFormat(values: readonly string[]): string | null {
                 (parseCsvDate(value, dayFirst) != null || parseCsvDate(value, monthFirst) != null) &&
                 Number.parseInt(value.slice(0, 2), 10) > 12
         );
-        return leadsAboveTwelve ? dayFirst : monthFirst;
+        if (leadsAboveTwelve) {
+            return dayFirst;
+        }
+        return preference.dayFirst === true ? dayFirst : monthFirst;
     }
 
     return viable[0] ?? null;
@@ -296,6 +333,13 @@ export function parseCsvType(value: string): boolean | null {
         return false;
     }
     return null;
+}
+
+const FORMULA_GUARD = /^'(?:[=+\-@\t\r]|')/;
+
+/** Takes back the one quote `transactionsToCsv` puts before a formula lead or a leading quote. */
+export function stripFormulaGuard(cell: string): string {
+    return FORMULA_GUARD.test(cell) ? cell.slice(1) : cell;
 }
 
 /** RFC 4180 plus what spreadsheets emit: bare `LF`, a trailing newline and a leading BOM. Blank rows are dropped. */

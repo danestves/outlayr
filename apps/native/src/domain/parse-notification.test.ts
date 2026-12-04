@@ -118,6 +118,12 @@ describe("parseNotification", () => {
         });
     });
 
+    it("reads space grouping in full without swallowing the digits after it", () => {
+        expect(parseNotification("Purchase of 1 234,50 EUR at Shop")?.amount).toBe(1234.5);
+        expect(parseNotification("Paid $15 2026-12-04 at Cafe")?.amount).toBe(15);
+        expect(parseNotification("Paid $1 500 2026-12-04 at Cafe")?.amount).toBe(1500);
+    });
+
     it("reads a Spanish bank push with European grouping and a code", () => {
         const parsed = parseNotification("Compra aprobada por Bs. 1.250,00 en FARMATODO con tarjeta terminada en 1234");
         expect(parsed).toStrictEqual({

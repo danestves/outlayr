@@ -1,14 +1,15 @@
 import File02Icon from "@hugeicons-pro/core-stroke-rounded/File02Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
-import { deduceDateFormat } from "@outlayr/money/csv-read";
+import { deduceDateFormat, prefersDayFirst } from "@outlayr/money/csv-read";
 import { pageRanges } from "@outlayr/money/page-ranges";
 import { Button } from "panelui-native/components/button";
 import { View } from "react-native";
 
 import { Text } from "@/components/text";
 import type { ImportSourceId } from "@/domain/import-sources";
+import { useRegionCode } from "@/hooks/use-region-code";
 import type { TranslationKey } from "@/i18n/catalog";
-import { useTranslation } from "@/i18n/context";
+import { useTranslation, useLanguage } from "@/i18n/context";
 import { importDraftStore, useImportDraft } from "@/lib/import-draft-store";
 import type { FileStepError } from "@/lib/import-draft-store";
 import { useColors } from "@/theme/use-colors";
@@ -68,6 +69,8 @@ function ChooseDifferentFile({ onChoose }: { onChoose: () => void }) {
 
 export function FileStep({ onChoose, onSeePro, busy = false }: FileStepProps) {
     const t = useTranslation();
+    const { language } = useLanguage();
+    const regionCode = useRegionCode();
     const colors = useColors();
     const { flow: state, ui } = useImportDraft();
     const error = ui.fileError;
@@ -81,7 +84,12 @@ export function FileStep({ onChoose, onSeePro, busy = false }: FileStepProps) {
     const dateFormat =
         parsed == null || resolved == null
             ? null
-            : deduceDateFormat(parsed.rows.map((row) => row[resolved.mapping.date] ?? ""));
+            : deduceDateFormat(
+                  parsed.rows.map((row) => row[resolved.mapping.date] ?? ""),
+                  {
+                      dayFirst: prefersDayFirst(regionCode, language),
+                  }
+              );
 
     if (error == null && state.parsed != null && state.mappingGaps.length > 0) {
         return (

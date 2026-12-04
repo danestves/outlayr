@@ -27,6 +27,7 @@ vi.mock("expo-router", () => ({
     useNavigation: (parent?: string) => mockUseNavigation(parent),
 }));
 vi.mock<Partial<typeof import("@/i18n/context")>>(import("@/i18n/context"), () => ({
+    useLanguage: () => ({ language: "en" }),
     useTranslation: () => (key: string, params?: Record<string, unknown>) =>
         params ? `${key}:${JSON.stringify(params)}` : key,
 }));

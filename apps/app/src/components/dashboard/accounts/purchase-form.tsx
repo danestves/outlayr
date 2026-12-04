@@ -223,7 +223,7 @@ function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof
     const { purchase } = useIntlayer("dashboard-accounts");
     const { money } = useDisplayFormat();
     const date = useDateFormat();
-    const { ahead, over, total, upfrontTooHigh } = plan;
+    const { ahead, eachTooSmall, over, total, upfrontTooHigh } = plan;
     const [first] = ahead;
     const last = ahead.at(-1);
     // The future total is what is still owed after the upfront, so it sums the rows still ahead.
@@ -273,8 +273,18 @@ function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof
                     {purchase.upfrontTooHigh}
                 </p>
             ) : null}
+            {eachTooSmall ? (
+                <p className="text-destructive mt-1.5 text-xs" role="alert">
+                    {purchase.eachTooSmall}
+                </p>
+            ) : null}
         </div>
     );
+}
+
+// While a draft hides the Summary, the Each field's own warning explains it instead.
+function eachInvalidOf(plan: ReturnType<typeof planPurchase>, pending: boolean): boolean {
+    return !pending && (plan.over > 0 || plan.eachTooSmall);
 }
 
 function purchaseRows(
@@ -488,6 +498,7 @@ export function PurchaseForm({
         upfront,
     });
     const blocked = plan.over > 0 || plan.upfrontTooHigh;
+    const eachInvalid = eachInvalidOf(plan, pending);
     const nameMissing = name.trim() === "";
 
     const addApp = (app: InstallmentApp) => {
@@ -658,10 +669,11 @@ export function PurchaseForm({
                             onValueChange={(next) => setUpfrontAmount(next.amount)}
                             value={{ amount: upfrontAmount, code: currency }}
                         />
-                        <Field invalid={plan.over > 0} onBlur={() => eachAmount === null && setEachAmount(undefined)}>
+                        <Field invalid={eachInvalid} onBlur={() => eachAmount === null && setEachAmount(undefined)}>
                             <MoneyField
-                                className={plan.over > 0 ? "border-destructive max-w-none" : "max-w-none"}
+                                className={eachInvalid ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
+                                invalid={eachInvalid}
                                 label={purchase.each}
                                 onDraft={eachDraft.report}
                                 onValueChange={(next) =>
@@ -705,7 +717,12 @@ export function PurchaseForm({
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
-                <Button className={pending ? "opacity-50" : undefined} disabled={blocked} form={id} type="submit">
+                <Button
+                    className={pending ? "opacity-50" : undefined}
+                    disabled={blocked || plan.eachTooSmall}
+                    form={id}
+                    type="submit"
+                >
                     {purchase.save}
                 </Button>
             </Dialog.Footer>

@@ -81,7 +81,6 @@ const CURRENCY_WORDS: readonly (readonly [string, readonly string[]])[] = [
     ["COP", ["cop", "bancolombia", "nequi", "daviplata", "davivienda", "pesos"]],
 ];
 
-const PLAIN_AMOUNT = /^-?\d+(\.\d+)?$/u;
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const DAY_FIRST = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u;
 const NUMERIC_TEXT = /^\d+(\.\d+)?$/u;
@@ -91,6 +90,8 @@ const NOON_UTC_MS = 12 * 60 * 60 * 1000;
 // Excel's 1900 date system counts its fake 1900-02-29 as serial 60, so the epoch shifts after it.
 const EXCEL_OFFSET_BEFORE_FAKE_LEAP = 25_568;
 const EXCEL_OFFSET_AFTER_FAKE_LEAP = 25_569;
+// Excel's last calendar day, 9999-12-31, is serial 2958465; anything past it names no real day.
+const MAX_EXCEL_SERIAL = 2_958_465;
 
 /** Whole-word or whole-phrase match, so "Efectivo" guesses nothing and "Zelle Banesco" stays ambiguous. */
 export function guessTuCajaCurrency(accountTitle: string): string | null {
@@ -109,12 +110,13 @@ function cell(row: readonly string[], index: number | undefined): string {
     return index == null ? "" : (row[index] ?? "");
 }
 
-function readAmount(raw: string, separator: DecimalSeparator): number | null {
+function readAmount(raw: string, separator: DecimalSeparator, numeric: boolean): number | null {
     const trimmed = raw.trim();
     if (trimmed === "") {
         return null;
     }
-    const value = PLAIN_AMOUNT.test(trimmed) ? Number(trimmed) : parseCsvAmount(trimmed, separator);
+    // A numeric cell's XML value is always dot-decimal, so the locale only decides text cells.
+    const value = numeric ? Number(trimmed) : parseCsvAmount(trimmed, separator);
     if (value == null || !Number.isFinite(value)) {
         return null;
     }
@@ -133,7 +135,7 @@ function isoDay(year: number, month: number, day: number): string | null {
 function serialDay(serial: number): string | null {
     const whole = Math.floor(serial);
     // Serial 60 is Excel's nonexistent 1900-02-29.
-    if (whole <= 0 || whole === 60) {
+    if (whole <= 0 || whole === 60 || whole > MAX_EXCEL_SERIAL) {
         return null;
     }
     const offset = whole < 60 ? EXCEL_OFFSET_BEFORE_FAKE_LEAP : EXCEL_OFFSET_AFTER_FAKE_LEAP;
@@ -234,6 +236,7 @@ export function readTuCajaExport(bytes: Uint8Array, fallbackCurrency: string): T
     }
 
     const [header, ...rows] = read.sheet.rows;
+    const numericRows = read.sheet.numericRows.slice(1);
     if (header == null) {
         return { error: { kind: "notExport" }, ok: false };
     }
@@ -257,7 +260,12 @@ export function readTuCajaExport(bytes: Uint8Array, fallbackCurrency: string): T
     const noteColumn = columns.get("nombre");
     const stateColumn = columns.get("estado");
 
-    const separator = detectDecimalSeparator(rows.map((row) => cell(row, amountColumn)));
+    // Numeric cells are dot-decimal whatever the locale, so only text cells can tell the separator.
+    const separator = detectDecimalSeparator(
+        rows
+            .filter((_, index) => amountColumn == null || numericRows[index]?.[amountColumn] !== true)
+            .map((row) => cell(row, amountColumn))
+    );
     const accounts: SourceAccount[] = [];
     const accountByTitle = new Map<string, SourceAccount>();
     const currencyGuesses: Record<string, string | null> = {};
@@ -280,7 +288,8 @@ export function readTuCajaExport(bytes: Uint8Array, fallbackCurrency: string): T
             continue;
         }
 
-        const amount = readAmount(cell(row, amountColumn), separator);
+        const numericAmount = amountColumn != null && numericRows[rowIndex]?.[amountColumn] === true;
+        const amount = readAmount(cell(row, amountColumn), separator, numericAmount);
         if (amount == null) {
             unreadRowCount += 1;
             continue;

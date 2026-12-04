@@ -2,7 +2,39 @@ import { decimalsFor, isUsdPegged, isUsdValued, USD_PEGGED_CODES } from "./curre
 import type { UsdPeggedCode } from "./currency";
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded, P2P_RATE_TYPES } from "./rates";
-import { convertFromUsd, roundMoney } from "./round";
+import { convertFromUsd } from "./round";
+import { toScaledInt } from "./scaled-int";
+
+/** A decimal as an integer count of `10^-scale`, read from the number's shortest round-trip string. */
+export interface ExactDecimal {
+    amount: bigint;
+    scale: number;
+}
+
+export function exactDecimalOf(value: number): ExactDecimal {
+    const { amount, scale } = toScaledInt(value);
+    return { amount, scale: Number(scale) };
+}
+
+/** Adds `value` without the binary error a double accumulation collects at a half-cent tie. */
+export function addExact(sum: ExactDecimal, value: number): ExactDecimal {
+    const addend = exactDecimalOf(value);
+    if (addend.scale > sum.scale) {
+        return {
+            amount: sum.amount * 10n ** BigInt(addend.scale - sum.scale) + addend.amount,
+            scale: addend.scale,
+        };
+    }
+    return {
+        amount: sum.amount + addend.amount * 10n ** BigInt(sum.scale - addend.scale),
+        scale: sum.scale,
+    };
+}
+
+/** The double nearest to the exact decimal, whose shortest string reproduces the same digits. */
+export function numberOfExact(sum: ExactDecimal): number {
+    return Number(`${sum.amount}e-${sum.scale}`);
+}
 
 export interface Valuable {
     amount: number;
@@ -109,8 +141,25 @@ export function valueExactIn(row: Valuable, displayCurrency: string, rates: Rate
     return convertUsdSum(amountUsd, row.dateKey, displayCurrency, rates, row.currency);
 }
 
+/** `toCells` and the native SQLite reads sum money in whole micro-units, so a row counts at that grain too. */
+export const MICROS = 1_000_000;
+const MICRO_SCALE = 6;
+
+/** Read from the shortest decimal, so a value already at six places never moves. A finer one rounds the way the
+ * native SQLite `ROUND(x * 1e6)` does, on the double product with halves away from zero, so both read it alike. */
+export function microsOf(value: number): bigint {
+    const { amount, scale } = exactDecimalOf(value);
+    if (scale <= MICRO_SCALE) {
+        return amount * 10n ** BigInt(MICRO_SCALE - scale);
+    }
+    return BigInt(Math.sign(value) * Math.round(Math.abs(value) * MICROS));
+}
+
+export const numberOfMicros = (micros: bigint): number => numberOfExact({ amount: micros, scale: MICRO_SCALE });
+
 function canonicalOf(row: Valuable): number | null {
-    return isUsdValued(row.currency) ? row.amount : row.amountUsd;
+    const usd = isUsdValued(row.currency) ? row.amount : row.amountUsd;
+    return usd === null || !Number.isFinite(usd) ? usd : numberOfMicros(microsOf(usd));
 }
 
 /** {@link valueExactIn}, with face-value fallback except for pending custom rates. */
@@ -153,12 +202,18 @@ export function valueRowsIn(rows: readonly DirectedValuable[], displayCurrency: 
     const decimals = decimalsFor(displayCurrency);
 
     for (const members of cells.values()) {
-        let runningUsd = 0;
-        let assigned = 0;
+        let runningUsd: ExactDecimal = { amount: 0n, scale: 0 };
+        let assigned = 0n;
         for (const { index, row } of members) {
             // SAFETY: rows `canonicalOf` answered null for were partitioned out before this loop.
-            runningUsd += canonicalOf(row) as number;
-            const converted = convertUsdSum(runningUsd, row.dateKey, displayCurrency, rates, row.currency);
+            runningUsd = addExact(runningUsd, canonicalOf(row) as number);
+            const converted = convertUsdSum(
+                numberOfExact(runningUsd),
+                row.dateKey,
+                displayCurrency,
+                rates,
+                row.currency
+            );
             if (converted === null) {
                 // One dateKey per cell, so no rate for it means no rate for any of them.
                 for (const other of members) {
@@ -166,8 +221,9 @@ export function valueRowsIn(rows: readonly DirectedValuable[], displayCurrency: 
                 }
                 break;
             }
-            values[index] = roundMoney(converted - assigned, decimals);
-            assigned = converted;
+            const convertedMinor = BigInt(Math.round(converted * 10 ** decimals));
+            values[index] = numberOfExact({ amount: convertedMinor - assigned, scale: decimals });
+            assigned = convertedMinor;
         }
     }
 

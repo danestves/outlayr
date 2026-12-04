@@ -1,6 +1,6 @@
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded } from "./rates";
-import { convertUsdSum } from "./valuation";
+import { convertUsdSum, microsOf, numberOfMicros } from "./valuation";
 import type { RateTable } from "./valuation";
 
 export interface CurrencyBucket {
@@ -55,8 +55,22 @@ export interface CurrencyCell {
     unconvertedCount: number;
 }
 
+// A non-finite stored amount has no micro count, so it rides beside the bigint sums the way it always summed.
+function addMoney(micros: Map<string, bigint>, nonFinite: Map<string, number>, key: string, value: number): void {
+    if (Number.isFinite(value)) {
+        micros.set(key, (micros.get(key) ?? 0n) + microsOf(value));
+    } else {
+        nonFinite.set(key, (nonFinite.get(key) ?? 0) + value);
+    }
+}
+
 export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
     const cells = new Map<string, CurrencyCell>();
+    // Whole micro-units in bigint: a double sum drops small rows next to a huge one, where SQLite's `TOTAL` keeps them.
+    const usdMicros = new Map<string, bigint>();
+    const unconvertedMicros = new Map<string, bigint>();
+    const nonFiniteUsd = new Map<string, number>();
+    const nonFiniteUnconverted = new Map<string, number>();
     for (const entry of entries) {
         const currencyCode = entry.currency ?? null;
         const dateKey = entry.date ? utcDateString(entry.date.getTime()) : "";
@@ -80,15 +94,20 @@ export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
         cell.amount += entry.amount;
         cell.count += 1;
         if (entry.amountUsd == null) {
-            cell.unconvertedAmount += entry.amount;
+            addMoney(unconvertedMicros, nonFiniteUnconverted, key, entry.amount);
             cell.unconvertedCount += 1;
             if (isTransactionRateNeeded(entry)) {
                 cell.rateNeededAmount = (cell.rateNeededAmount ?? 0) + entry.amount;
                 cell.rateNeededCount = (cell.rateNeededCount ?? 0) + 1;
             }
         } else {
-            cell.amountUsd += entry.amountUsd;
+            addMoney(usdMicros, nonFiniteUsd, key, entry.amountUsd);
         }
+    }
+    for (const [key, cell] of cells) {
+        cell.amountUsd = numberOfMicros(usdMicros.get(key) ?? 0n) + (nonFiniteUsd.get(key) ?? 0);
+        cell.unconvertedAmount =
+            numberOfMicros(unconvertedMicros.get(key) ?? 0n) + (nonFiniteUnconverted.get(key) ?? 0);
     }
     return [...cells.values()];
 }

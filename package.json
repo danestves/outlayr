@@ -24,6 +24,7 @@
         "@effect/language-service": "^0.87.5",
         "@outlayr/config": "workspace:*",
         "@posthog/cli": "^0.18.12",
+        "@tanstack/oracles": "^0.0.1",
         "@types/node": "^26.6.5",
         "oxlint-tailwindcss": "^1.17.0",
         "typescript": "catalog:",

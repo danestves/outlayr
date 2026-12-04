@@ -103,7 +103,9 @@ export function draftSchedule(
 ): ScheduledInstallment[] | null {
     const upfront = upfrontOf(draft, price, currency);
     const total = roundTo(price - upfront, currency);
-    if (draft.each === null ? !(total > 0) : !(draft.each > 0)) {
+    // Below one minor unit per cuota there is no schedule yet; generateSchedule would refuse it mid-typing.
+    const scale = 10 ** decimalsFor(currency);
+    if (draft.each === null ? !(Math.round(total * scale) >= draft.count) : !(Math.round(draft.each * scale) >= 1)) {
         return null;
     }
     return generateSchedule({

@@ -1,5 +1,7 @@
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
+import { MICROS } from "@outlayr/money/valuation";
 import { and, count, eq, gte, isNotNull, isNull, lte, sql, sum } from "drizzle-orm";
+import type { SQLWrapper } from "drizzle-orm";
 
 import type { SpendDb } from "@/data/budget-spent";
 import { transactions } from "@/db/schema";
@@ -15,6 +17,10 @@ export const UTC_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1
 // reads splitting a UTC day differently land a cent apart.
 export const LOCAL_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1000, 'unixepoch', 'localtime')`;
 
+// Summing whole micro-units matches `toCells` summing the same rows in JS, where a plain `SUM` drifts and can flip
+// a half-cent tie. `TOTAL` sums as REAL, so a huge total loses precision instead of throwing `integer overflow`.
+export const microSum = (column: SQLWrapper) => sql<number>`TOTAL(ROUND(${column} * ${sql.raw(String(MICROS))}))`;
+
 // Any query selecting these must group by `currency`, `income` and {@link UTC_DAY}: conversion needs one currency and
 // one day's rate.
 const CELL_COLUMNS = {
@@ -27,9 +33,9 @@ const CELL_COLUMNS = {
     rateNeededRows: sql<number>`SUM(CASE WHEN ${transactions.exchangeRateType} = 'custom' AND ${transactions.exchangeRate} IS NULL AND ${transactions.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
     rows: count(),
     total: sum(transactions.amount),
-    totalUsd: sum(transactions.amountUsd),
+    totalUsd: microSum(transactions.amountUsd),
     // The part of `total` no rate applies to: a row with no frozen USD adds nothing to `totalUsd`.
-    unconverted: sum(sql<number>`CASE WHEN ${transactions.amountUsd} IS NULL THEN ${transactions.amount} ELSE 0 END`),
+    unconverted: microSum(sql`CASE WHEN ${transactions.amountUsd} IS NULL THEN ${transactions.amount} ELSE 0 END`),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${transactions.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
 } as const;
 
@@ -43,6 +49,7 @@ export interface CellRow {
     // SQLite hands an aggregate back as a string through drizzle when the column
     // is real, and as a number when it is integer.
     total: string | number | null;
+    /** Micro-dollars, from {@link microSum}. */
     totalUsd: string | number | null;
     unconverted: string | number | null;
     unconvertedRows: string | number | null;
@@ -51,14 +58,14 @@ export interface CellRow {
 export function toCurrencyCell(row: CellRow): CurrencyCell {
     return {
         amount: Number(row.total ?? 0),
-        amountUsd: Number(row.totalUsd ?? 0),
+        amountUsd: Number(row.totalUsd ?? 0) / MICROS,
         count: row.rows,
         currencyCode: row.currency,
         dateKey: row.dateKey,
         income: row.income,
         rateNeededAmount: Number(row.rateNeeded ?? 0),
         rateNeededCount: Number(row.rateNeededRows ?? 0),
-        unconvertedAmount: Number(row.unconverted ?? 0),
+        unconvertedAmount: Number(row.unconverted ?? 0) / MICROS,
         unconvertedCount: Number(row.unconvertedRows ?? 0),
     };
 }

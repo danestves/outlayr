@@ -149,7 +149,7 @@ describe("currencyTotals with rates", () => {
             priced(0.1, "USD", 0.1, JULY_5),
         ]);
         expect(cells).toHaveLength(1);
-        expect(itemAt(cells, 0).amountUsd).toBe(0.30000000000000004);
+        expect(itemAt(cells, 0).amountUsd).toBe(0.3);
         expect(cellTotals(cells, "EUR", eurRates)).toStrictEqual([
             { amount: -0.27, currencyCode: "EUR", transactionCount: 3 },
         ]);
