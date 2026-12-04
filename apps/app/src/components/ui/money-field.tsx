@@ -37,6 +37,8 @@ export interface MoneyFieldProps extends Omit<ComponentProps<"div">, "defaultVal
     onDraft?: (pending: boolean) => void;
     /** Reports the text the field holds as a draft, or null while it shows the published figure. */
     onDraftText?: (text: string | null) => void;
+    /** Runs after this field refuses a submit, so a form holding other drafts can point at the first one. */
+    onRefused?: () => void;
     onValueChange?: (value: MoneyFieldValue) => void;
     /** A changed key replaces whatever draft the field holds, as a preset amount choice does. */
     replaceKey?: number;
@@ -56,6 +58,7 @@ export function MoneyField({
     label,
     onDraft,
     onDraftText,
+    onRefused,
     onValueChange,
     placeholder,
     ref,
@@ -106,6 +109,7 @@ export function MoneyField({
     useSubmitGuard(input, held, () => {
         setWarned(true);
         input.current?.focus();
+        onRefused?.();
     });
     useOnChange([amount, code, replaceKey], ([nextAmount, nextCode, nextKey]) => {
         const replaced = replace.current !== nextKey;

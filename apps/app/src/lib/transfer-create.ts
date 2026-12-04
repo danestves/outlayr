@@ -32,7 +32,14 @@ export interface NewTransferValues {
     toId: string | null;
 }
 
-export type NewTransferProblem = "accounts" | "amount" | "date" | "fee" | "rateMissing" | "same-account";
+export type NewTransferProblem =
+    | "accounts"
+    | "amount"
+    | "date"
+    | "fee"
+    | "feeOverAmount"
+    | "rateMissing"
+    | "same-account";
 
 export const transferAccounts = (books: Pick<Books, "accounts">) => openAccounts(books).filter((row) => !isPerson(row));
 
@@ -304,7 +311,17 @@ export function newTransferProblem(
         return rejected;
     }
     if (rejected !== null) {
-        return "amount";
+        const sent = parseAmount(values.sentText, decimalsFor(input.fromCurrency));
+        if (sent > 0 && (input.fees?.source?.amount ?? 0) >= sent) {
+            return "feeOverAmount";
+        }
+        // With no market rate the other leg is never suggested, so its blank is the rate's fault.
+        const unrated = [input.fromCurrency, input.toCurrency].some(
+            (currency) => currencyPerUsd(ledger, currency, values.dateText) === null
+        );
+        const suggested = input.fromCurrency !== input.toCurrency && !values.arrivedByHand;
+        const oneLeg = sent > 0 || values.arrivedText.trim() !== "";
+        return oneLeg && suggested && unrated ? "rateMissing" : "amount";
     }
     const { feesUsd, fromAmountUsd, toAmountUsd } = Effect.runSync(freezeTransfer(ratesLookup(ledger.books), input));
     const unpriced = fromAmountUsd === null || toAmountUsd === null || [...feesUsd.values()].includes(null);

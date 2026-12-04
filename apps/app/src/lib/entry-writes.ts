@@ -71,6 +71,10 @@ export function readFee(text: string, currency: string, locale: string): FeeRead
     }
     const percent = trimmed.endsWith("%");
     const typed = percent ? trimmed.slice(0, -1).trim() : trimmed;
+    // A "%" left behind by deleted digits is half a fee; only a cleared field removes a saved one.
+    if (typed === "") {
+        return { fee: null, publish: false };
+    }
     const figure = carriesLabel(typed) ? labelledFigure(typed) : typed;
     if (figure === null) {
         return null;

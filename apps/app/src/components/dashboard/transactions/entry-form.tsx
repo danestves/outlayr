@@ -51,7 +51,8 @@ import {
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
 import { useNumberLocale } from "@/lib/exchange-locale";
-import { quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure } from "@/lib/exchange-quote";
+import { customPairOf, quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure } from "@/lib/exchange-quote";
+import type { TypedRate } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
 import { money, wallTimeExists } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
@@ -363,6 +364,7 @@ function EntryExchange({
     const { locale } = useLocale();
     const numberLocale = useNumberLocale();
     const [rateReplaced, setRateReplaced] = useState(0);
+    const [typedRate, setTypedRate] = useState<TypedRate | null>(null);
     const account = accounts.find((row) => row.localId === values.accountId);
     const toCurrency = account?.currency ?? values.currency;
     const crossed = values.currency !== toCurrency;
@@ -376,7 +378,7 @@ function EntryExchange({
     const sourcePair = sourcePerUsd !== null && toPerUsd !== null ? toPerUsd / sourcePerUsd : null;
     const customRead = values.rateType === "custom" ? readTyped(values.rateText, RATE_DECIMALS, numberLocale) : null;
     const customFrom = customRead !== null && customRead.publish ? customRead.amount : null;
-    const customPair = customFrom !== null && customFrom > 0 && toPerUsd !== null ? toPerUsd / customFrom : null;
+    const customPair = customPairOf(customFrom, toPerUsd, typedRate, values.rateText);
     // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
     const frozen = previewUsd(ledger, values, base ?? null, numberLocale);
     const converted =
@@ -466,10 +468,9 @@ function EntryExchange({
                                   if (!(next > 0) || toPerUsd === null) {
                                       return;
                                   }
-                                  onChange({
-                                      rateText: draftRate(roundMoney(toPerUsd / next, RATE_DECIMALS), numberLocale),
-                                      rateType: "custom",
-                                  });
+                                  const rateText = draftRate(roundMoney(toPerUsd / next, RATE_DECIMALS), numberLocale);
+                                  setTypedRate({ pair: next, text: rateText, toPerUsd });
+                                  onChange({ rateText, rateType: "custom" });
                               },
                               onReset: () => {
                                   // The official rate replaces the typed draft, so Save must not stay refused.

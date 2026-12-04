@@ -277,6 +277,9 @@ describe("a payment in another currency", () => {
         const ledger = ledgerOf({ rates: [] });
         const values = { ...fromBank(ledger), arrivedText: "1500", sentText: "750000" };
         expect(newTransferProblem(ledger, values)).toBe("rateMissing");
+        expect(newTransferProblem(ledger, { ...values, arrivedText: "" })).toBe("rateMissing");
+        expect(newTransferProblem(ledger, { ...values, sentText: "" })).toBe("rateMissing");
+        expect(newTransferProblem(ledger, { ...values, arrivedText: "", sentText: "" })).toBe("amount");
     });
 });
 
@@ -299,7 +302,7 @@ describe("what a transfer refuses", () => {
         const values = newTransferValues(ledger, "amex", 0, NOW);
         expect(newTransferProblem(ledger, values)).toBe("amount");
         expect(newTransferProblem(ledger, { ...values, fromId: "amex", sentText: "10" })).toBe("same-account");
-        expect(newTransferProblem(ledger, { ...values, feeText: "10", sentText: "10" })).toBe("amount");
+        expect(newTransferProblem(ledger, { ...values, feeText: "10", sentText: "10" })).toBe("feeOverAmount");
     });
 });
 
