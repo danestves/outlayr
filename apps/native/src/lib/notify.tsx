@@ -58,6 +58,10 @@ export function notifyGift(notice: Notice): void {
     show({ ...notice, tone: { kind: "gift" } });
 }
 
+export function notifySuccess(notice: Notice): void {
+    show({ ...notice, tone: { kind: "cleared" } });
+}
+
 export function notifyWarning(notice: Notice): void {
     show({ ...notice, tone: { kind: "warning" } });
 }

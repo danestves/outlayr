@@ -139,6 +139,33 @@ export const owedPayoffPlans = Effect.fn("PayoffPlans.owedPayoffPlans")(function
     return owed.filter((plan) => plan !== null);
 });
 
+export interface PersonDebt {
+    account: Account;
+    /** Stated in the account's own currency; positive when the person owes you. */
+    amount: number;
+    exact: boolean;
+    targetDate: Date | null;
+}
+
+/** Null when the account is gone. `exact` is false while a rate is missing, as on the person screen. */
+export const personDebtAt = Effect.fn("PayoffPlans.personDebtAt")(function* personDebtAt(
+    db: Database,
+    accountId: string,
+    now: Date = new Date()
+) {
+    const rows = yield* accountsRepo.listActive(db);
+    const account = rows.find((row) => row.id === accountId);
+    if (account === undefined) {
+        return null;
+    }
+    const [balance, plans] = yield* Effect.all(
+        [settledBalanceAt(db, account, yield* loadValuationIn(db, account.currency), now), plansOn(db, account, now)],
+        { concurrency: "unbounded" }
+    );
+    const live = plans.find((plan) => plan.endedOn === null);
+    return { account, amount: balance.value, exact: balance.exact, targetDate: live?.goal.targetDate ?? null };
+});
+
 // A new plan anchors on the balance now, in the account's own currency, so the share paid doesn't move with the rate.
 // Null with nothing written when the balance isn't a debt; fails with {@link GoalValuationError} when unvalued.
 export const setPayoffPlan = Effect.fn("PayoffPlans.setPayoffPlan")(function* setPayoffPlan(

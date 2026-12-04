@@ -3,7 +3,7 @@ import * as Cause from "effect/Cause";
 import * as Result from "effect/Result";
 import { useRef, useState } from "react";
 import type { RefObject } from "react";
-import { Keyboard } from "react-native";
+import { Keyboard, Share } from "react-native";
 
 import { AccountPickerSheet } from "@/components/account-picker-sheet";
 import { AmountEntrySheet } from "@/components/amount-entry-sheet";
@@ -15,11 +15,13 @@ import { getLastUsedAccount } from "@/data/accounts-core";
 import type { Account } from "@/data/accounts-core";
 import { useGlobalCurrency } from "@/data/app-meta";
 import type { Category } from "@/data/categories-core";
+import type { PersonDebt } from "@/data/payoff-plans";
 import { useTransferRates } from "@/data/transfer-rates";
 import { useNow } from "@/data/use-now";
 import { comesFromPerson, debtChoices, debtStanding } from "@/domain/debt-choices";
 import { debtTheirSide, newPersonCurrency } from "@/domain/debt-rate";
 import type { DebtRate } from "@/domain/debt-rate";
+import { debtReminderMessage } from "@/domain/debt-reminder";
 import type { DebtVerb } from "@/domain/debts";
 import { intentFor, interestRateText, rateDraftFor, UNCHANGED_RATE } from "@/domain/interest-rate";
 import type { RateDraft, RateIntent } from "@/domain/interest-rate";
@@ -35,10 +37,10 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
 import { useLatest, useOnChange } from "@/lib/lifecycle";
-import { notifyFailure } from "@/lib/notify";
+import { notifyFailure, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
-import { dropNotificationDebtCommand, saveDebtCommand } from "@/state/debt-flow-commands";
+import { dropNotificationDebtCommand, personDebtCommand, saveDebtCommand } from "@/state/debt-flow-commands";
 import type { DebtDraft } from "@/state/planning-commands";
 import { rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -301,6 +303,36 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
         theirText,
     });
 
+    const shareReminder = (debt: PersonDebt) => {
+        void Share.share({
+            message: debtReminderMessage({
+                amount: debt.amount,
+                currency: debt.account.currency,
+                dueDate: debt.targetDate,
+                language,
+                name: debt.account.name,
+                now: new Date(),
+            }),
+        });
+    };
+
+    const readDebt = useAtomAction(
+        personDebtCommand,
+        {
+            onSuccess: (debt) => {
+                if (debt === null || !debt.exact || debtStanding(debt.amount, debt.account.currency) !== "owesYou") {
+                    return;
+                }
+                notifySuccess({
+                    actionLabel: t("debts.send.action", { name: debt.account.name }),
+                    onActionPress: () => shareReminder(debt),
+                    title: t("debts.send.saved"),
+                });
+            },
+        },
+        SILENT
+    );
+
     const saveDebt = useAtomAction(
         saveDebtCommand,
         {
@@ -310,11 +342,14 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
                 setFailure(t("debts.error.saveFailed"));
                 setBusy(false);
             },
-            onSuccess: (plan) => {
+            onSuccess: ({ personId: savedPersonId, plan }) => {
                 // A failed plan is reported, but the debt stands.
                 if (plan !== null && Result.isFailure(plan)) {
                     console.error("Failed to save the payoff plan", plan.failure);
                     notifyFailure({ title: t("debts.plan.failed") });
+                }
+                if (choice.verb === "lent") {
+                    readDebt({ db, personId: savedPersonId });
                 }
                 rearmInstallmentReminders(db);
                 haptics("success");

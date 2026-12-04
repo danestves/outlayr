@@ -181,7 +181,7 @@ function DebtDetail({ account, db, details, nowMs }: DetailProps) {
                 terms={<DebtTerms account={account} balance={balance.total} exact={balance.exact} line={payoff} />}
                 toolbar={
                     isPerson(account) ? (
-                        <PersonToolbar account={account} db={db} plan={plan} />
+                        <PersonToolbar account={account} balance={balance} db={db} payoff={payoff} plan={plan} />
                     ) : (
                         <LiabilityToolbar account={account} db={db} plan={plan} />
                     )

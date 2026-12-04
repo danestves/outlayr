@@ -2,6 +2,7 @@ import * as Effect from "effect/Effect";
 
 import { accountsRepo } from "@/data/accounts-core";
 import { dropNotificationDebt } from "@/data/notification-debts";
+import { personDebtAt } from "@/data/payoff-plans";
 import type { Database } from "@/db/client";
 import { appRuntime } from "@/lib/runtime";
 import { warnAndContinue } from "@/lib/warn-and-continue";
@@ -35,7 +36,7 @@ const saveDebt = Effect.fn("DebtFlow.saveDebt")(function* saveDebt(input: {
             .pipe(warnAndContinue("[outlayr] debt interest not saved"));
     }
     yield* dropNotificationDebt(input.db, input.fromPush).pipe(warnAndContinue("[outlayr] debt draft not dropped"));
-    return yield* planAfter(input.db, personId, input.payBackBy);
+    return { personId, plan: yield* planAfter(input.db, personId, input.payBackBy) };
 });
 
 const saveOwe = Effect.fn("DebtFlow.saveOwe")(function* saveOwe(input: {
@@ -55,6 +56,11 @@ export const saveDebtCommand = createRuntimeCommand(appRuntime, {
 export const saveOweCommand = createRuntimeCommand(appRuntime, {
     execute: saveOwe,
     label: "debt-flow:save-owe",
+});
+
+export const personDebtCommand = createRuntimeCommand(appRuntime, {
+    execute: (input: { db: Database; personId: string }) => personDebtAt(input.db, input.personId),
+    label: "debt-flow:person-debt",
 });
 
 export const dropNotificationDebtCommand = createRuntimeCommand(appRuntime, {
