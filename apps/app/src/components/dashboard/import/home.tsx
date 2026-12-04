@@ -167,7 +167,7 @@ function SourceSelect({
                             <li className="border-border border-b" key={row.source}>
                                 <button
                                     aria-pressed={row.source === active.source}
-                                    className={`${PICK_ROW} app-row-in ${row.source === active.source ? "bg-app-fill" : "hover:bg-app-fill/50"}`}
+                                    className={`${PICK_ROW} app-row-in ${row.source === active.source ? "bg-app-tint/10" : "hover:bg-app-fill/50"}`}
                                     // SAFETY: CSS custom properties are legal inline styles.
                                     style={{ "--i": index } as CSSProperties}
                                     onClick={() => setSelected(row.source)}
@@ -303,9 +303,7 @@ export function ImportHome({
         <div className="contents" {...drop.props}>
             <ImportPage>
                 <ImportBar />
-                <div className="border-b">
-                    <ImportTabs count={records.length} onTab={onTab} tab={tab} />
-                </div>
+                <ImportTabs count={records.length} onTab={onTab} tab={tab} />
                 <div className="mt-4 flex flex-col gap-4">
                     <Card>
                         <SourceSelect

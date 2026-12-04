@@ -14,9 +14,7 @@ export function ImportPending() {
         <Skeleton label={loadingLabel.value} loading>
             <ImportPage>
                 <ImportBar />
-                <div className="border-b">
-                    <ImportTabs count={0} onTab={noop} tab="new" />
-                </div>
+                <ImportTabs count={0} onTab={noop} tab="new" />
                 <div className="mt-4">
                     <Card>
                         <div className="grid min-w-0 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -52,10 +50,6 @@ export function ImportPending() {
                                                 <span className="bg-app-fill h-2 w-full max-w-64 rounded-full" />
                                             </div>
                                         ))}
-                                    </div>
-                                    <div className="border-border mt-6 flex items-center justify-between border-t pt-3">
-                                        <span className="bg-app-fill h-2 w-16 rounded-full" />
-                                        <span className="bg-app-fill h-2 w-24 rounded-full" />
                                     </div>
                                     <div className="border-app-strong rounded-app-lg mt-6 flex min-h-28 items-center justify-center border border-dashed">
                                         <span className="bg-app-fill h-2 w-40 rounded-full" />
