@@ -15,9 +15,15 @@ import { createCommand } from "./atom-command";
 
 const linkBank = Effect.fn("Banking.linkBank")(function* linkBank(
     institution: BankInstitution["id"],
-    repair: LinkedBankAccount["id"] | null
+    repair: LinkedBankAccount["id"] | null,
+    language: string
 ) {
-    const request = { institution, platform: Platform.OS === "ios" ? ("ios" as const) : ("android" as const), repair };
+    const request = {
+        institution,
+        language,
+        platform: Platform.OS === "ios" ? ("ios" as const) : ("android" as const),
+        repair,
+    };
     const started = yield* cloudAction(api.banking.startLink, request);
     if (started.kind === "redirect") {
         return { kind: "failed" as const };
@@ -98,12 +104,14 @@ const trackLink = Effect.fn("Banking.trackLink")(function* trackLink(
 export const linkBankCommand = createCommand({
     execute: ({
         institution,
+        language,
         repair,
     }: {
         institution: BankInstitution["id"];
+        language: string;
         repair: LinkedBankAccount["id"] | null;
     }) =>
-        linkBank(institution, repair).pipe(
+        linkBank(institution, repair, language).pipe(
             Effect.tap((outcome) => trackLink(linkResult(outcome, repair), repair)),
             Effect.tapError(() => trackLink({ accounts: 0, outcome: "failed" }, repair))
         ),

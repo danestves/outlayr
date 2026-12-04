@@ -197,6 +197,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "ios",
                     repair: null,
@@ -216,6 +217,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "android",
                     repair: null,
@@ -236,6 +238,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "web",
                     repair: null,
@@ -248,6 +251,48 @@ describe("startLink", () => {
         expect(body.redirect_uri).toBeUndefined();
     });
 
+    it("opens Link in the requested language with its customization", async () => {
+        const http = stubHttp(() => Response.json({ link_token: "link_1" }));
+
+        await Effect.runPromise(
+            client()
+                .startLink({
+                    balances: true,
+                    holder: "user-1",
+                    institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
+                    language: "es-ES",
+                    platform: "web",
+                    repair: null,
+                })
+                .pipe(Effect.provide(http.layer))
+        );
+
+        const body = request(http.requests[0]?.body ?? "{}");
+        expect(body.language).toBe("es");
+        expect(body.link_customization_name).toBe("default_es");
+    });
+
+    it("falls back to English for a language Plaid does not have", async () => {
+        const http = stubHttp(() => Response.json({ link_token: "link_1" }));
+
+        await Effect.runPromise(
+            client()
+                .startLink({
+                    balances: true,
+                    holder: "user-1",
+                    institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
+                    language: "ja",
+                    platform: "web",
+                    repair: null,
+                })
+                .pipe(Effect.provide(http.layer))
+        );
+
+        const body = request(http.requests[0]?.body ?? "{}");
+        expect(body.language).toBe("en");
+        expect(body.link_customization_name).toBeUndefined();
+    });
+
     it("starts update mode with the access token and without products", async () => {
         const http = stubHttp(() => Response.json({ link_token: "link_1" }));
 
@@ -256,6 +301,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "web",
                     repair: { grant: GRANT, id: "acc_1" },
@@ -278,6 +324,7 @@ describe("startLink", () => {
                     .startLink({
                         balances: true,
                         holder: "user-1",
+                        language: "en",
                         institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                         platform: "web",
                         repair: { grant: null, id: "acc_1" },
@@ -303,6 +350,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: false, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "web",
                     repair: null,
@@ -326,6 +374,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "user-1",
+                    language: "en",
                     institution: { catchAll: false, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
                     platform: "web",
                     repair: null,

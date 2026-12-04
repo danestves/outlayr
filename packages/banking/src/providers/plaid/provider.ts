@@ -55,6 +55,14 @@ const failure = (operation: string, reason: BankingError["reason"]) =>
 const optionalString = (name: string) =>
     Config.String(name).pipe(Config.option, Config.map(Option.filter((value) => value !== "")));
 
+const LINK_LANGUAGES = ["de", "es", "fr", "it", "nl", "pt"] as const;
+type LinkLanguage = (typeof LINK_LANGUAGES)[number] | "en";
+
+const linkLanguage = (tag: string): LinkLanguage => {
+    const primary = tag.split("-")[0]?.toLowerCase() ?? "";
+    return LINK_LANGUAGES.find((language) => language === primary) ?? "en";
+};
+
 const platformBody = (
     platform: LinkRequest["platform"],
     redirectUri: Option.Option<string>,
@@ -201,20 +209,27 @@ const makeClient = (config: PlaidClientConfig): BankingClient => {
         startLink: Effect.fn("PlaidBanking.startLink")(function* startLink({
             holder,
             institution,
+            language: tag,
             platform,
             repair,
         }: LinkRequest) {
             if (institution.country !== "US") {
                 return yield* failure("startLink", "rejected");
             }
+            const language = linkLanguage(tag);
             const body: PlaidRequestBody = {
                 client_name: "Outlayr",
                 country_codes: ["US"],
-                language: "en",
+                language,
                 user: { client_user_id: holder },
                 webhook: config.webhookUrl,
                 ...platformBody(platform, config.redirectUri, config.androidPackage),
             };
+            // Plaid skips a customization whose language differs from `language`, so each language has its own
+            // dashboard copy of `default`.
+            if (language !== "en") {
+                body.link_customization_name = `default_${language}`;
+            }
             if (repair === null) {
                 body.products = ["transactions"];
                 body.transactions = { days_requested: 730 };

@@ -214,6 +214,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "cus_1",
+                    language: "en",
                     platform: "web",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                     repair: null,
@@ -242,6 +243,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: false,
                     holder: "cus_1",
+                    language: "en",
                     platform: "web",
                     institution: { catchAll: true, country: "US", id: "US", logo: null, name: "US banks" },
                     repair: null,
@@ -267,6 +269,7 @@ describe("startLink", () => {
                 .startLink({
                     balances: true,
                     holder: "cus_1",
+                    language: "en",
                     platform: "web",
                     institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                     repair: { grant: null, id: "fca_1" },
@@ -289,6 +292,7 @@ describe("startLink", () => {
                     .startLink({
                         balances: true,
                         holder: "cus_1",
+                        language: "en",
                         platform: "web",
                         institution: { catchAll: true, country: "CA", id: "CA", logo: null, name: "Canadian banks" },
                         repair: { grant: null, id: "fca_1" },
@@ -307,6 +311,7 @@ describe("startLink", () => {
                     .startLink({
                         balances: true,
                         holder: "cus_1",
+                        language: "en",
                         platform: "web",
                         institution: { catchAll: true, country: "GB", id: "GB", logo: null, name: "UK banks" },
                         repair: null,
