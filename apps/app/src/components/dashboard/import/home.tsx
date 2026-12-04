@@ -111,7 +111,7 @@ const READ = {
 } as const;
 
 const PICK_ROW =
-    "flex w-full min-w-0 items-center gap-3 px-4 py-3 text-start transition-colors focus-visible:bg-app-fill focus-visible:outline-none";
+    "flex w-full min-w-0 items-center gap-3 px-4 py-3 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 function SourceSelect({
     onNotion,
@@ -193,7 +193,7 @@ function SourceSelect({
                     })}
                     <li>
                         <button
-                            className="text-app-label text-muted-foreground hover:bg-app-fill/50 focus-visible:bg-app-fill flex w-full items-center gap-2 px-4 py-3 text-start transition-colors focus-visible:outline-none"
+                            className="text-app-label text-muted-foreground hover:bg-app-fill/50 focus-visible:ring-ring flex w-full items-center gap-2 px-4 py-3 text-start transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                             onClick={onSuggest}
                             type="button"
                         >
