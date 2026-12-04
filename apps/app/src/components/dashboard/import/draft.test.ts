@@ -7,6 +7,7 @@ import { pendingOf } from "./pending";
 
 const PENDING_KEY = "outlayr.importPending.v1:user-1";
 const STARTED_KEY = "outlayr.importCommitStarted.v1:user-1";
+const DRAFT_KEY = "outlayr.importDraft.v1:user-1";
 
 const draft: Draft = {
     accounts: {},
@@ -131,6 +132,17 @@ describe("commit started marker", () => {
 });
 
 describe("commit recovery state", () => {
+    it("refuses a commit when the draft itself never reached storage", async () => {
+        vi.stubGlobal("localStorage", blockedStorage([DRAFT_KEY]));
+        vi.resetModules();
+        const first = await import("./draft");
+        const store = first.draftStore("user-1");
+        store.start(draft);
+        // Recovery finds the plan through the draft id, so a draft storage refused cannot lead back to it.
+        expect(store.holdPending(pendingOfDraft())).toBe(false);
+        expect(store.pending(draft.id)).toBeNull();
+    });
+
     it("refuses a commit when neither the marker nor the plan reached storage", async () => {
         vi.stubGlobal("localStorage", blockedStorage([STARTED_KEY, PENDING_KEY]));
         vi.resetModules();
@@ -144,6 +156,7 @@ describe("commit recovery state", () => {
         vi.resetModules();
         const first = await import("./draft");
         const store = first.draftStore("user-1");
+        store.start(draft);
         expect(store.holdPending(pendingOfDraft())).toBe(true);
 
         vi.resetModules();

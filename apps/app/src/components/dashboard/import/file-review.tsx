@@ -261,6 +261,7 @@ export function ReviewStep({
     onStartOver,
     restored,
     retryCount,
+    startOverDisabled,
     store,
 }: {
     blocked: boolean;
@@ -276,6 +277,8 @@ export function ReviewStep({
     restored: boolean;
     /** The frozen plan's rows, when a failed write waits to be replayed. */
     retryCount: number | null;
+    /** A resumed send or a ledger still loading would leave the recovered record incomplete. */
+    startOverDisabled: boolean;
     store: DraftStore;
 }) {
     const copy = useIntlayer("dashboard-import");
@@ -513,7 +516,13 @@ export function ReviewStep({
                     <Glyph className="flex-none" icon={RefreshIcon} size={16} />
                     <b className="font-medium">{review.pickingUp}</b>
                     <span className="text-muted-foreground">{review.keptNote}</span>
-                    <Button className="ms-auto" onClick={onStartOver} size="sm" variant="outline">
+                    <Button
+                        className="ms-auto"
+                        disabled={startOverDisabled}
+                        onClick={onStartOver}
+                        size="sm"
+                        variant="outline"
+                    >
                         {review.startOver}
                     </Button>
                 </div>

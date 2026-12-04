@@ -73,7 +73,7 @@ export function reconciledUndo(record: ImportRecord, present: SyncedIds): Partia
 
 /**
  * A failed plan whose rows partly landed has no record yet, so History and Undo never see them. This rebuilds it
- * from the ids the synced ledger holds; none present means nothing landed and there is no record to keep.
+ * from the ids the synced ledger holds; only none of its accounts, categories and entries means no record to keep.
  */
 export function recoveredImport(
     plan: ImportPlan,
@@ -89,10 +89,13 @@ export function recoveredImport(
     present: SyncedIds
 ): ImportRecord | null {
     const entries = plan.entries.filter((entry) => present.entryIds.has(entry.id));
-    if (entries.length === 0) {
+    const createdAccountIds = plan.accounts.map((account) => account.id).filter((id) => present.accountIds.has(id));
+    const createdCategoryIds = plan.categories
+        .map((category) => category.id)
+        .filter((id) => present.categoryIds.has(id));
+    if (entries.length === 0 && createdAccountIds.length === 0 && createdCategoryIds.length === 0) {
         return null;
     }
-    const landed = (id: string | null) => id !== null && present.accountIds.has(id);
     const record: ImportRecord = {
         accountIds: [
             ...new Set(
@@ -102,8 +105,8 @@ export function recoveredImport(
             ),
         ],
         at: meta.at,
-        createdAccountIds: plan.accounts.map((account) => account.id).filter(landed),
-        createdCategoryIds: plan.categories.map((category) => category.id),
+        createdAccountIds,
+        createdCategoryIds,
         currency: meta.currency,
         duplicates: meta.duplicates,
         entryIds: entries.map((entry) => entry.id),

@@ -34,6 +34,9 @@ const FIGURE = "dash-figure text-app-body! whitespace-nowrap";
 const MS_PER_DAY = 86_400_000;
 const RECENT_DAYS = 30;
 
+/** Confirmed entries only: an attempted repair keeps its ids for Undo, whether or not they landed. */
+const entryCount = (record: Pick<ImportRecord, "inCount" | "outCount">) => record.inCount + record.outCount;
+
 export function useRecordDay() {
     const { locale } = useLocale();
     const { ledger } = useDashboard();
@@ -262,7 +265,7 @@ export function ImportTable({
                                 <b className="text-app-body min-w-0 flex-1 truncate leading-5 font-medium">
                                     {record.name}
                                 </b>
-                                <span className="dash-figure flex-none">{record.entryIds.length.toLocaleString()}</span>
+                                <span className="dash-figure flex-none">{entryCount(record).toLocaleString()}</span>
                             </div>
                             <div className="text-app-label text-muted-foreground flex flex-wrap items-center gap-x-2">
                                 <span className="dash-figure">{day.short(record.at)}</span>
@@ -318,7 +321,7 @@ export function ImportTable({
                                     </Table.Cell>
                                 ) : null}
                                 <Table.Cell align="end" className={`${CELL} ${FIGURE}`}>
-                                    {record.entryIds.length.toLocaleString()}
+                                    {entryCount(record).toLocaleString()}
                                 </Table.Cell>
                                 <Table.Cell align="end" className={CELL}>
                                     <NetFigure record={record} />
@@ -415,7 +418,7 @@ export function HistoryView({ records, store }: { records: readonly ImportRecord
         ["30", history.last30],
         ["year", history.thisYear],
     ];
-    const entries = shown.reduce((sum, record) => sum + (record.undoneAt === null ? record.entryIds.length : 0), 0);
+    const entries = shown.reduce((sum, record) => sum + (record.undoneAt === null ? entryCount(record) : 0), 0);
     const clear = () => setFilters({ account: null, source: null, span: "all" });
     return (
         <div className="mt-4 flex flex-1 flex-col gap-4">

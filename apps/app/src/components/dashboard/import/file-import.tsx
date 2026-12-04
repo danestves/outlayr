@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { allowAi, hasAiConsent, useAiConsent } from "@/lib/ai-consent";
 import { scrubLabel } from "@/lib/import-file";
+import { useLanded } from "@/lib/ledger-db";
 import { metaFlag, useMeta } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
@@ -111,6 +113,7 @@ function Wizard({
     restored,
     run,
     setRun,
+    startOverDisabled,
     store,
 }: {
     blocked: boolean;
@@ -124,6 +127,7 @@ function Wizard({
     restored: boolean;
     run: Run;
     setRun: (run: Run) => void;
+    startOverDisabled: boolean;
     store: DraftStore;
 }) {
     const model = useFileModel(draft, NO_ASKED);
@@ -203,6 +207,7 @@ function Wizard({
             onStartOver={onDifferentFile}
             restored={restored}
             retryCount={failed ? failedCount : null}
+            startOverDisabled={startOverDisabled}
             store={store}
         />
     );
@@ -213,6 +218,13 @@ const draftSource = (handed: HandOff["source"]): DraftSource => (handed === "not
 export function FileImport({ kind }: { kind: Kind }) {
     const navigate = useNavigate();
     const { ledger } = useDashboard();
+    const committer = useLedgerCommitter();
+    const landed = useLanded();
+    const sending = useSyncExternalStore(
+        committer.subscribe,
+        () => committer.pending().sending,
+        () => 0
+    );
     const store = useDraftStore();
     const records = useImportStore();
     const currencyOf = useAccountCurrency();
@@ -228,6 +240,8 @@ export function FileImport({ kind }: { kind: Kind }) {
     const failed = run.kind === "failed" || (run.kind === "idle" && (pending !== null || lost));
     const blocked = run.kind === "failed" && run.reason === "storage";
     const failedCount = run.kind === "failed" ? run.count : (pending?.plan.entries.length ?? 0);
+    // Start over rebuilds the record from the synced ledger, so it waits for landing and any resumed send.
+    const startOverBlocked = pending !== null && (!landed || sending > 0);
 
     const toKind = (next: Kind) => navigate({ replace: true, search: { kind: next }, to: "/import/file" });
 
@@ -309,6 +323,10 @@ export function FileImport({ kind }: { kind: Kind }) {
     const startOver = () => {
         const held = draft && store ? store.pending(draft.id) : null;
         if (held && draft && records) {
+            // The record is rebuilt from the synced ledger, and a send still in flight would land after it.
+            if (!landed || sending > 0) {
+                return;
+            }
             const recovered = recoveredImport(
                 held.plan,
                 {
@@ -322,8 +340,10 @@ export function FileImport({ kind }: { kind: Kind }) {
                 },
                 syncedIds(ledger.books)
             );
-            if (recovered) {
-                records.add(recovered);
+            // The stored plan is the only replay for rows that landed, so it stays until its record is saved.
+            if (recovered && !records.add(recovered)) {
+                setRun({ count: held.plan.entries.length, kind: "failed", reason: "storage" });
+                return;
             }
         }
         reset();
@@ -355,6 +375,7 @@ export function FileImport({ kind }: { kind: Kind }) {
                 restored={restored}
                 run={run}
                 setRun={setRun}
+                startOverDisabled={startOverBlocked}
                 store={store}
             />
         );

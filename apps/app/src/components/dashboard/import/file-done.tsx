@@ -382,6 +382,7 @@ function FaultyRows({
     onFix,
     onLeave,
     record,
+    saving,
     written,
 }: {
     faulty: readonly FaultyRow[];
@@ -391,6 +392,8 @@ function FaultyRows({
     onFix: (index: number, change: Partial<Fix>) => void;
     onLeave: () => void;
     record: ImportRecord;
+    /** A repair is in flight, so hiding their outcome now would lose its error and Retry. */
+    saving: boolean;
     written: number;
 }) {
     const { columns, done } = useIntlayer("dashboard-import");
@@ -469,7 +472,7 @@ function FaultyRows({
                 <span className="text-muted-foreground text-app-label">
                     {done.otherAreIn({ count: written.toLocaleString() })}
                 </span>
-                <Button onClick={onLeave} size="sm" variant="outline">
+                <Button disabled={saving} onClick={onLeave} size="sm" variant="outline">
                     {done.leaveThemOut}
                 </Button>
             </div>
@@ -535,6 +538,9 @@ function DoneFigures({
     const many = byCurrency.length > 1;
     const outCount = byCurrency.reduce((sum, currency) => sum + currency.outCount, 0);
     const inCount = byCurrency.reduce((sum, currency) => sum + currency.inCount, 0);
+    // The live rows are the truth; the record is only read when none are left to count.
+    const inOut =
+        byCurrency.length === 0 ? { in: record.inCount, out: record.outCount } : { in: inCount, out: outCount };
     const lost = new Map<string, number>();
     for (const row of remaining) {
         if (row.amount === null) {
@@ -595,7 +601,7 @@ function DoneFigures({
     } else if (!partial) {
         extra = (
             <DoneKpi label={done.inAndOut} value={net}>
-                {done.inOutCount({ in: inCount || record.inCount, out: outCount || record.outCount })}
+                {done.inOutCount(inOut)}
             </DoneKpi>
         );
     }
@@ -632,8 +638,36 @@ function DoneFigures({
     );
 }
 
+/** The bar a half-finished import keeps: its Retry, and the error a failed repair leaves visible. */
+function RepairBar({
+    count,
+    onSee,
+    retry,
+    retryFailed,
+    saving,
+}: {
+    count: number;
+    onSee: () => void;
+    retry: () => void;
+    retryFailed: boolean;
+    saving: boolean;
+}) {
+    const { didntFinish, done } = useIntlayer("dashboard-import");
+    return (
+        <>
+            <Button onClick={onSee} variant="outline">
+                {done.openTransactions}
+            </Button>
+            {retryFailed ? <FormError>{didntFinish}</FormError> : null}
+            <Button disabled={count === 0 || saving} onClick={retry}>
+                {count === 1 ? done.retryOne : done.retryRows({ count })}
+            </Button>
+        </>
+    );
+}
+
 export function DoneStep({ finished, onAnother }: { finished: Finished; onAnother: () => void }) {
-    const { didntFinish, done, flow, history, home, match } = useIntlayer("dashboard-import");
+    const { done, flow, history, home, match } = useIntlayer("dashboard-import");
     const { ledger } = useDashboard();
     const day = useEntryDay();
 
@@ -684,16 +718,19 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         const fixed = fix.unreadable ? null : repairRow(row, fix, { dateFormat, offsetAt });
         return fixed ? [{ fixed, row }] : [];
     });
-    // One eligibility check for every statement comparison, and a repaired row can take the check away.
+    // Corrections the person left out will never be sent, so they cannot take the comparison away.
+    const submitted = left ? [] : repaired;
+    // One eligibility check for every statement comparison, and a submitted correction can take the check away.
     const balanceCheck =
         finished.balanceCheck &&
         balanceCheckOf(
             savedRows,
-            repaired.map(({ fixed }) => ({ currency: fixed.currency ?? record.currency })),
+            submitted.map(({ fixed }) => ({ currency: fixed.currency ?? record.currency })),
             currencyOf(accountId)
         );
     const written = savedRows.length;
     const partial = !undone && remaining.length > 0 && !left;
+    const saving = retrying || record.repairPending;
     const ids = new Set(record.entryIds);
     const dates = ledger.books.transactions.filter((row) => ids.has(row.localId)).map((row) => row.date);
     const first = dates.reduce((low, date) => Math.min(low, date), Number.POSITIVE_INFINITY);
@@ -805,18 +842,13 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         <ImportPage>
             <ImportBar step="done">
                 {partial ? (
-                    <>
-                        <Button onClick={() => see(record)} variant="outline">
-                            {done.openTransactions}
-                        </Button>
-                        {retryFailed ? <FormError>{didntFinish}</FormError> : null}
-                        <Button
-                            disabled={repaired.length === 0 || [retrying, record.repairPending].some(Boolean)}
-                            onClick={retry}
-                        >
-                            {repaired.length === 1 ? done.retryOne : done.retryRows({ count: repaired.length })}
-                        </Button>
-                    </>
+                    <RepairBar
+                        count={repaired.length}
+                        onSee={() => see(record)}
+                        retry={retry}
+                        retryFailed={retryFailed}
+                        saving={saving}
+                    />
                 ) : (
                     <>
                         <Button onClick={onAnother} variant="outline">
@@ -831,7 +863,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
             <ContextStrip
                 leading={<Glyph className="text-app-income flex-none" icon={CheckmarkCircle02Icon} size={18} />}
                 trailing={
-                    accountId !== null && statement && balanceCheck ? (
+                    !undone && accountId !== null && statement && balanceCheck ? (
                         <BalanceLine
                             accountId={accountId}
                             added={{ net: record.in - record.out, written: true }}
@@ -886,6 +918,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                                     }
                                     onLeave={() => setLeft(true)}
                                     record={record}
+                                    saving={saving}
                                     written={written}
                                 />
                             ) : null}

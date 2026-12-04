@@ -68,11 +68,18 @@ const decodeDraft = Schema.decodeUnknownOption(Schema.fromJsonString(Draft));
 
 interface Held {
     draft: Draft | null;
+    /** Whether the draft reached storage, so after a reload its plan can still be found by the draft id. */
+    durable: boolean;
     /** Read back from storage rather than started in this tab: the review shows it picked up where it left off. */
     restored: boolean;
 }
 
-const EMPTY: Held = { draft: null, restored: false };
+interface HeldChange {
+    draft: Draft | null;
+    restored: boolean;
+}
+
+const EMPTY: Held = { draft: null, durable: false, restored: false };
 
 function storeFor(userId: string) {
     const key = scopedStorageKey(`${KEY}:${userId}`);
@@ -99,22 +106,26 @@ function storeFor(userId: string) {
                 raw = null;
             }
             const draft = raw === null ? null : Option.getOrNull(decodeDraft(raw));
-            held = { draft, restored: draft !== null };
+            // A draft read back from storage is durable by definition.
+            held = { draft, durable: draft !== null, restored: draft !== null };
         }
         return held;
     };
-    const set = (next: Held) => {
-        held = next;
+    const set = (next: HeldChange) => {
+        let durable = false;
         try {
+            const storage: Storage | undefined = globalThis.localStorage;
             if (next.draft === null) {
-                globalThis.localStorage?.removeItem(key);
+                storage?.removeItem(key);
                 forgetPending();
             } else {
-                globalThis.localStorage?.setItem(key, JSON.stringify(next.draft));
+                storage?.setItem(key, JSON.stringify(next.draft));
             }
+            durable = storage !== undefined;
         } catch {
-            // A file too big for storage still imports; it just can't be resumed after a reload.
+            // The draft stays in this tab; holdPending refuses a commit it could not recover after a reload.
         }
+        held = { ...next, durable };
         for (const listener of listeners) {
             listener();
         }
@@ -162,6 +173,10 @@ function storeFor(userId: string) {
             }
         },
         holdPending: (pending: Pending) => {
+            // Recovery finds the plan through the draft id, so a draft that never reached storage cannot replay it.
+            if (!snapshot().durable) {
+                return false;
+            }
             try {
                 // A few bytes, so a blocked store fails here rather than on the plan alone.
                 globalThis.localStorage?.setItem(startedKey, "1");

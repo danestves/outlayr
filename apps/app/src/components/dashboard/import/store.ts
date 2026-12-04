@@ -55,14 +55,18 @@ function storeFor(userId: string) {
     const snapshot = () => (current ??= readStored(key));
     const commit = (next: readonly ImportRecord[]) => {
         current = next;
+        let stored = false;
         try {
-            globalThis.localStorage?.setItem(key, JSON.stringify(next));
+            const storage: Storage | undefined = globalThis.localStorage;
+            storage?.setItem(key, JSON.stringify(next));
+            stored = storage !== undefined;
         } catch {
             // Blocked or full storage keeps the history for this tab only.
         }
         for (const listener of listeners) {
             listener();
         }
+        return stored;
     };
     return {
         add: (record: ImportRecord) => commit([record, ...snapshot().filter((row) => row.id !== record.id)]),

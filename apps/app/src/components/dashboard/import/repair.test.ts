@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { ImportPlan } from "@/lib/import-writes";
 
-import { attemptedRepair, reconciledRepair, reconciledUndo } from "./repair";
+import { attemptedRepair, reconciledRepair, reconciledUndo, recoveredImport } from "./repair";
 import type { ImportRecord } from "./store";
 
 const plan: ImportPlan = {
@@ -85,5 +85,44 @@ describe("reconciledUndo", () => {
             undoneAt: null,
         });
         expect(reconciledUndo(record, present([]))).toStrictEqual({ undoPending: false });
+    });
+});
+
+describe("recoveredImport", () => {
+    it("keeps a record for a created category whose entries never landed", () => {
+        const recovered = recoveredImport(
+            plan,
+            {
+                at: 1,
+                currency: "USD",
+                duplicates: 0,
+                id: "draft-1",
+                name: "statement.csv",
+                source: "csv",
+                statement: null,
+            },
+            { accountIds: new Set(), categoryIds: new Set(["new-category"]), entryIds: new Set() }
+        );
+
+        expect(recovered).toStrictEqual({
+            accountIds: [],
+            at: 1,
+            createdAccountIds: [],
+            createdCategoryIds: ["new-category"],
+            currency: "USD",
+            duplicates: 0,
+            entryIds: [],
+            id: "draft-1",
+            in: 0,
+            inCount: 0,
+            name: "statement.csv",
+            out: 0,
+            outCount: 0,
+            repairPending: false,
+            source: "csv",
+            statement: null,
+            undoPending: false,
+            undoneAt: null,
+        });
     });
 });
