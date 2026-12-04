@@ -22,21 +22,28 @@ export interface AccountBalance {
     total: number;
 }
 
-export function cellIsExact(cell: CurrencyCell, currency: string, rates: RateTable): boolean {
-    if (cell.currencyCode === currency) {
-        return true;
-    }
-    if (cell.unconvertedCount > 0) {
-        return false;
-    }
-    return convertUsdSum(cell.amountUsd, cell.dateKey, currency, rates, cell.currencyCode) !== null;
-}
-
 // A USD cell's own face value is its canonical figure, so a legacy row without `amountUsd` still converts.
 const canonicalUsdOf = (cell: CurrencyCell): number =>
     cell.currencyCode === "USD"
         ? numberOfExact(addExact(exactDecimalOf(cell.amountUsd), cell.unconvertedAmount))
         : cell.amountUsd;
+
+export function cellIsExact(cell: CurrencyCell, currency: string, rates: RateTable): boolean {
+    if (cell.currencyCode === currency) {
+        return true;
+    }
+    if (cell.unconvertedCount > 0 && cell.currencyCode !== "USD") {
+        return false;
+    }
+    return convertUsdSum(canonicalUsdOf(cell), cell.dateKey, currency, rates, cell.currencyCode) !== null;
+}
+
+/** What one cell adds to a balance in `currency`, shared by the balance and its chart so they agree. */
+export function balanceCellValue(cell: CurrencyCell, currency: string, rates: RateTable): number {
+    return cell.currencyCode === "USD" && currency !== "USD"
+        ? (convertUsdSum(canonicalUsdOf(cell), cell.dateKey, currency, rates) ?? 0)
+        : valueCell(cell, currency, rates);
+}
 
 export function accountBalance(
     account: AccountBalanceInput,
@@ -49,11 +56,7 @@ export function accountBalance(
 
     for (const cell of cells) {
         const sign = cell.income ? 1 : -1;
-        const value =
-            cell.currencyCode === "USD" && account.currency !== "USD"
-                ? (convertUsdSum(canonicalUsdOf(cell), cell.dateKey, account.currency, rates) ?? 0)
-                : valueCell(cell, account.currency, rates);
-        total += sign * value;
+        total += sign * balanceCellValue(cell, account.currency, rates);
         if (!cellIsExact(cell, account.currency, rates)) {
             exact = false;
         }

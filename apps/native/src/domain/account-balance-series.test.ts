@@ -122,6 +122,22 @@ describe("accountBalanceSeries", () => {
         expect(pointAt(series, "2026-08-05")).toMatchObject({ exact: true, value: 92 });
     });
 
+    it("values a legacy dollar row by its own amount, as the balance does", () => {
+        const rates = buildRateTable([{ date: "2026-08-05", quote: "EUR", rate: 0.8 }]);
+        const series = accountBalanceSeries(
+            account({
+                currency: "EUR",
+                initialBalance: 100,
+                initialBalanceDate: new Date("2026-08-01T12:00:00Z"),
+            }),
+            [cell({ amount: 10, amountUsd: 0, dateKey: "2026-08-05", unconvertedAmount: 10, unconvertedCount: 1 })],
+            rates,
+            NOW
+        );
+
+        expect(pointAt(series, "2026-08-05")).toMatchObject({ exact: true, value: 92 });
+    });
+
     it("uses the rate available on the cell date instead of a later rate", () => {
         const rates = buildRateTable([
             { date: "2026-08-01", quote: "EUR", rate: 0.8 },

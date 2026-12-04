@@ -150,7 +150,7 @@ const cellsOf = (history: LedgerHistory) => {
             return { cell, counted: false, exact: false, value: 0n };
         }
         const value = halfEven(cell.micro * BigInt(digits) * 10n ** BigInt(grid), 10n ** 10n);
-        return { cell, counted: true, exact: !cell.open, value };
+        return { cell, counted: true, exact: !cell.open || cell.currency === "USD", value };
     });
 };
 
@@ -310,7 +310,7 @@ describe("account balance", () => {
             ) ??
             differs(
                 "cellExact",
-                "each cell is exact when its own rows are all priced",
+                "each cell is exact when its own rows are all priced or in dollars",
                 observed(observations, "cellExact")[0],
                 expected.cells
             ) ??
@@ -364,7 +364,7 @@ describe("account balance", () => {
                 "account-balance.ts:34 accountBalance and cellIsExact; currency-totals.ts:51 `Converted per (currency, UTC day, direction) cell, never per row`; account-balance.test.ts balance, composition and exact cases.",
             limits: "Rows in a USD currency carry their own amount as the USD value. Entries without a date are not modeled.",
             statement:
-                "For every account and ledger of rows over USD, EUR, JPY, KWD or no currency, the total is the opening balance plus each (currency, day, direction) cell's signed value converted once from its USD sum and rounded half-even, in any order of the rows; composition is the signed face-value net per currency; and exact is false exactly when a foreign cell has an unconverted row or no rate.",
+                "For every account and ledger of rows over USD, EUR, JPY, KWD or no currency, the total is the opening balance plus each (currency, day, direction) cell's signed value converted once from its USD sum and rounded half-even, in any order of the rows; composition is the signed face-value net per currency; and exact is false exactly when a foreign cell has no rate, or has an unconverted row in a currency other than USD, whose face value is its own USD figure.",
         },
         model: (history) => expectedBalance(settled(history, false)),
         owns: ["src/account-balance.ts#accountBalance", "src/account-balance.ts#cellIsExact"],
