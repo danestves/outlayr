@@ -94,6 +94,28 @@ describe("submitting a feature request", () => {
         }
     });
 
+    it("marks the feature a wish already matches and tells the caller", async () => {
+        const t = setup();
+
+        await expect(
+            t.action(api.featureRequests.send, { ...ARGS, wish: "move an entry to another account" })
+        ).resolves.toStrictEqual({ feature: "entryAccount", status: "ok" });
+        await t.action(api.featureRequests.send, ARGS);
+
+        expect(captured[0]?.properties).toMatchObject({ matched_feature: "entryAccount" });
+        expect(captured[1]?.properties).not.toHaveProperty("matched_feature");
+    });
+
+    it("keeps the feature null when the request is invalid", async () => {
+        const t = setup();
+
+        await expect(t.action(api.featureRequests.send, { ...ARGS, wish: "  " })).resolves.toStrictEqual({
+            feature: null,
+            status: "invalid",
+        });
+        expect(captured).toHaveLength(0);
+    });
+
     it("caps signed-out requests on their own, so they can't lock out signed-in users", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);

@@ -237,7 +237,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
     },
 ];
 
-/** Declared by hand in `app/_layout.tsx`: it opens at the large detent only, which no chrome kind says. */
+/** Declared by hand in `app/_layout.tsx`: a headerless sheet sized to its content, which no chrome kind says. */
 export const SUGGEST_SCREEN = "settings/suggest";
 
 // expo-router's own fallback goes by file order, not declaration order.

@@ -1,3 +1,4 @@
+import type { KnownFeature } from "@outlayr/backend/confect/featureFinder";
 import type { UnknownError } from "effect/Cause";
 import * as Effect from "effect/Effect";
 
@@ -180,12 +181,26 @@ export interface FeatureRequest {
 
 export type FeatureRequestStatus = "ok" | "invalid" | "rateLimited" | "notConfigured" | "providerError";
 
+export interface FeatureRequestResult {
+    feature: KnownFeature | null;
+    status: FeatureRequestStatus;
+}
+
 const FEATURE_REQUEST_TIMEOUT_MS = 15_000;
 
 export const submitFeatureRequestCommand = createCommand({
     execute: (request: FeatureRequest) =>
-        cloudAction<FeatureRequest, FeatureRequestStatus>("featureRequests:submit", request).pipe(
+        cloudAction<FeatureRequest, FeatureRequestResult>("featureRequests:send", request).pipe(
             Effect.timeout(FEATURE_REQUEST_TIMEOUT_MS)
         ),
     label: "cloud:feature-request",
+});
+
+export const rejectFeatureMatchCommand = createCommand({
+    execute: ({ feature, submissionId }: { feature: KnownFeature; submissionId: string }) =>
+        cloudAction<{ feature: KnownFeature; submissionId: string }, FeatureRequestStatus>(
+            "featureRequests:rejectMatch",
+            { feature, submissionId }
+        ).pipe(Effect.timeout(FEATURE_REQUEST_TIMEOUT_MS)),
+    label: "cloud:feature-request-reject",
 });

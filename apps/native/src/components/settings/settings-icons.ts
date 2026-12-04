@@ -1,4 +1,5 @@
 import ArchiveRestoreIcon from "@hugeicons-pro/core-stroke-rounded/ArchiveRestoreIcon";
+import ArrowDataTransferHorizontalIcon from "@hugeicons-pro/core-stroke-rounded/ArrowDataTransferHorizontalIcon";
 import ArrowReloadHorizontalIcon from "@hugeicons-pro/core-stroke-rounded/ArrowReloadHorizontalIcon";
 import BadgeCentIcon from "@hugeicons-pro/core-stroke-rounded/BadgeCentIcon";
 import BankIcon from "@hugeicons-pro/core-stroke-rounded/BankIcon";
@@ -7,6 +8,7 @@ import BellIcon from "@hugeicons-pro/core-stroke-rounded/BellIcon";
 import Calculator01Icon from "@hugeicons-pro/core-stroke-rounded/Calculator01Icon";
 import Calendar01Icon from "@hugeicons-pro/core-stroke-rounded/Calendar01Icon";
 import Calendar03Icon from "@hugeicons-pro/core-stroke-rounded/Calendar03Icon";
+import CalendarCheckOut01Icon from "@hugeicons-pro/core-stroke-rounded/CalendarCheckOut01Icon";
 import CalendarClockIcon from "@hugeicons-pro/core-stroke-rounded/CalendarClockIcon";
 import Camera01Icon from "@hugeicons-pro/core-stroke-rounded/Camera01Icon";
 import ChartBarIncreasingIcon from "@hugeicons-pro/core-stroke-rounded/ChartBarIncreasingIcon";
@@ -48,6 +50,7 @@ import Mic01Icon from "@hugeicons-pro/core-stroke-rounded/Mic01Icon";
 import Moon02Icon from "@hugeicons-pro/core-stroke-rounded/Moon02Icon";
 import NewTwitterIcon from "@hugeicons-pro/core-stroke-rounded/NewTwitterIcon";
 import Notification03Icon from "@hugeicons-pro/core-stroke-rounded/Notification03Icon";
+import PercentIcon from "@hugeicons-pro/core-stroke-rounded/PercentIcon";
 import PlugIcon from "@hugeicons-pro/core-stroke-rounded/PlugIcon";
 import ScanFaceIcon from "@hugeicons-pro/core-stroke-rounded/ScanFaceIcon";
 import SecurityCheckIcon from "@hugeicons-pro/core-stroke-rounded/SecurityCheckIcon";
@@ -71,12 +74,14 @@ import type { IconSvgElement } from "@hugeicons/react-native";
 
 const REGISTRY = {
     ArchiveRestore: ArchiveRestoreIcon,
+    ArrowDataTransferHorizontal: ArrowDataTransferHorizontalIcon,
     ArrowReloadHorizontal: ArrowReloadHorizontalIcon,
     BadgeCent: BadgeCentIcon,
     Bank: BankIcon,
     Calculator01: Calculator01Icon,
     Calendar01: Calendar01Icon,
     Calendar03: Calendar03Icon,
+    CalendarCheckOut01: CalendarCheckOut01Icon,
     CalendarClock: CalendarClockIcon,
     Camera01: Camera01Icon,
     ChartLineData01: ChartLineData01Icon,
@@ -99,6 +104,7 @@ const REGISTRY = {
     Mic01: Mic01Icon,
     NewTwitter: NewTwitterIcon,
     Notification03: Notification03Icon,
+    Percent: PercentIcon,
     SecurityCheck: SecurityCheckIcon,
     Share08: Share08Icon,
     SourceCode: SourceCodeIcon,

@@ -1,6 +1,8 @@
 import { FunctionSpec, GroupSpec } from "@confect/core";
 import * as Schema from "effect/Schema";
 
+import { KnownFeature } from "./featureFinder";
+
 export const submitArgs = {
     appVersion: Schema.String,
     linkAccount: Schema.Boolean,
@@ -17,6 +19,19 @@ export const SubmitStatus = Schema.Literals(["ok", "invalid", "rateLimited", "no
 
 export type SubmitStatus = typeof SubmitStatus.Type;
 
-export default GroupSpec.make().addFunction(
-    FunctionSpec.publicAction({ args: () => submitArgs, name: "submit", returns: () => SubmitStatus })
-);
+export const sendReturns = Schema.Struct({
+    feature: Schema.NullOr(KnownFeature),
+    status: SubmitStatus,
+});
+
+export const rejectMatchArgs = {
+    feature: KnownFeature,
+    submissionId: Schema.String,
+};
+
+export default GroupSpec.make()
+    .addFunction(FunctionSpec.publicAction({ args: () => submitArgs, name: "submit", returns: () => SubmitStatus }))
+    .addFunction(FunctionSpec.publicAction({ args: () => submitArgs, name: "send", returns: () => sendReturns }))
+    .addFunction(
+        FunctionSpec.publicAction({ args: () => rejectMatchArgs, name: "rejectMatch", returns: () => SubmitStatus })
+    );
