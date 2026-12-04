@@ -12,10 +12,13 @@ import { testDatabase, withAsyncTransactions } from "@/db/test-database";
 import { DeviceRecoveryError } from "@/lib/device-reset-recovery";
 import { appRuntime } from "@/lib/runtime";
 
-const mockRecover = vi.fn<() => Effect.Effect<{ failures: string[] }>>(() => Effect.succeed({ failures: [] }));
+const mockRecover = vi.fn<() => Effect.Effect<{ failures: { store: string }[] }>>(() =>
+    Effect.succeed({ failures: [] })
+);
 vi.mock("expo-localization", () => ({ getLocales: () => [] }));
 vi.mock("@/lib/active-profile", () => ({ activeProfileId: () => undefined }));
 vi.mock("@/lib/device-data-reset", () => ({ createDeviceResetGate: () => ({ recover: mockRecover }) }));
+vi.mock("@/lib/install-sentinel", () => ({ isFreshInstall: () => false, markInstallComplete: vi.fn() }));
 
 function emptyDatabase(): Database {
     const sqlite = new BetterSqlite3(":memory:");
@@ -95,7 +98,7 @@ describe("local data", () => {
 
     it("opens nothing onto a half-erased device, and retries the reset first", async () => {
         const opened = vi.fn();
-        mockRecover.mockReturnValueOnce(Effect.succeed({ failures: ["photos"] }));
+        mockRecover.mockReturnValueOnce(Effect.succeed({ failures: [{ store: "photos" }] }));
         const registry = registryOpening([emptyDatabase()], opened);
 
         const failed = await settled(registry);
