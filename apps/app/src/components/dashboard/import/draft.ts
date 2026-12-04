@@ -162,23 +162,23 @@ function storeFor(userId: string) {
             }
         },
         holdPending: (pending: Pending) => {
-            heldPending = pending;
-            let marker = false;
             try {
                 // A few bytes, so a blocked store fails here rather than on the plan alone.
                 globalThis.localStorage?.setItem(startedKey, "1");
-                marker = true;
             } catch {
                 // A reload then knows a commit began only if the plan survives below.
             }
-            let plan = false;
             try {
                 globalThis.localStorage?.setItem(pendingKey, JSON.stringify(pending));
-                plan = true;
             } catch {
-                // Out of room means no replay after a reload; the failed screen still retries in this tab.
+                // A marker alone cannot replay the commit, so Retry must go back through this write.
+                if (heldPending?.draftId === pending.draftId) {
+                    heldPending = null;
+                }
+                return false;
             }
-            return marker || plan;
+            heldPending = pending;
+            return true;
         },
         /** A commit began for this draft but its plan never reached storage, so a reload cannot replay it. */
         pendingLost: (draftId: string): boolean => {
@@ -214,6 +214,14 @@ const serverSnapshot = () => EMPTY;
 export function useDraft(store: DraftStore | null) {
     const subscribe = useCallback((listener: () => void) => store?.subscribe(listener) ?? (() => undefined), [store]);
     return useSyncExternalStore(subscribe, store?.snapshot ?? serverSnapshot, serverSnapshot);
+}
+
+/** A new destination makes the duplicate approvals for the old one meaningless. */
+export function changeIntoAccount(store: DraftStore, draft: Draft, value: string | null) {
+    if (value === draft.intoAccountId) {
+        return;
+    }
+    store.change({ forced: [], intoAccountId: value });
 }
 
 export function newDraft(

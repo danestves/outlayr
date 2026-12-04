@@ -14,6 +14,7 @@ import type { CsvFile, Target } from "@/lib/import-file";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { transferAccounts } from "@/lib/transfer-create";
 
+import { changeIntoAccount } from "./draft";
 import type { Draft, DraftStore } from "./draft";
 import { datesOf, knownFormat } from "./file-flow";
 import { AccountPick, NONE, useEntryDay } from "./file-parts";
@@ -237,7 +238,7 @@ export function MatchStep({
                             <span className="w-52 min-w-0">
                                 <AccountPick
                                     extra={[{ label: match.none.value, value: NONE }]}
-                                    onPick={(value) => store.change({ intoAccountId: value === NONE ? null : value })}
+                                    onPick={(value) => changeIntoAccount(store, draft, value === NONE ? null : value)}
                                     placeholder={resolve.pickAccount.value}
                                     value={draft.intoAccountId}
                                     withCode

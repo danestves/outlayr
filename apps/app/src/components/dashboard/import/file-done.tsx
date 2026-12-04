@@ -39,7 +39,7 @@ import { useNotionAllowed } from "./notion";
 import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 import { pendingOf } from "./pending";
 import type { Pending } from "./pending";
-import { attemptedRepair, reconciledRepair, syncedIds } from "./repair";
+import { attemptedRepair, markInFlight } from "./repair";
 import { useImportHistory, undoable } from "./store";
 import type { ImportRecord } from "./store";
 import { UndoDialog, useDraftStore, useImportStore } from "./undo";
@@ -756,42 +756,48 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         if (store) {
             store.change(record.id, attemptedRepair(current, plan));
         }
-        void committer.commit(importRows(ledger, plan, attempt.at)).then(async (committed) => {
-            setRetrying(false);
-            if (!committed) {
-                setRetryFailed(true);
-                // The batch may have reached the server unconfirmed, so read the synced ledger before letting go.
-                try {
-                    await ledgerSync(db).landed();
-                } catch {
-                    // A sync that never settles cannot vouch for the batch; the ids the browser holds are all.
+        const release = markInFlight(record.id);
+        void committer
+            .commit(importRows(ledger, plan, attempt.at))
+            .then(async (committed) => {
+                if (!committed) {
+                    setRetryFailed(true);
+                    // The batch may have reached the server unconfirmed, so read the synced ledger before letting go.
+                    try {
+                        await ledgerSync(db).landed();
+                    } catch {
+                        // A sync that never settles cannot vouch for the batch; the ids the browser holds are all.
+                    }
+                    const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
+                    if (latest.repairPending) {
+                        store?.change(record.id, { repairPending: false });
+                    }
+                    return;
                 }
+                repair.current = null;
+                setFrozen(false);
                 const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
-                if (latest.repairPending) {
-                    store?.change(record.id, reconciledRepair(latest, syncedIds(committer.current().books)));
+                if (latest.undoneAt !== null) {
+                    return;
                 }
-                return;
-            }
-            repair.current = null;
-            setFrozen(false);
-            const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
-            if (latest.undoneAt !== null) {
-                return;
-            }
-            const added = sumTotals(plan.entries);
-            store?.change(record.id, {
-                in: latest.in + added.in,
-                inCount: latest.inCount + added.inCount,
-                out: latest.out + added.out,
-                outCount: latest.outCount + added.outCount,
-                repairPending: false,
+                const added = sumTotals(plan.entries);
+                store?.change(record.id, {
+                    in: latest.in + added.in,
+                    inCount: latest.inCount + added.inCount,
+                    out: latest.out + added.out,
+                    outCount: latest.outCount + added.outCount,
+                    repairPending: false,
+                });
+                setMadeAccounts(
+                    new Map([...madeAccounts, ...plan.accounts.map((account) => [account.name, account.id] as const)])
+                );
+                const fixedIndexes = new Set(repaired.map(({ row }) => row.index));
+                setRemaining(remaining.filter((row) => !fixedIndexes.has(row.index)));
+            })
+            .finally(() => {
+                release();
+                setRetrying(false);
             });
-            setMadeAccounts(
-                new Map([...madeAccounts, ...plan.accounts.map((account) => [account.name, account.id] as const)])
-            );
-            const fixedIndexes = new Set(repaired.map(({ row }) => row.index));
-            setRemaining(remaining.filter((row) => !fixedIndexes.has(row.index)));
-        });
     };
 
     const added = written.toLocaleString();
@@ -813,7 +819,10 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                             {done.openTransactions}
                         </Button>
                         {retryFailed ? <FormError>{didntFinish}</FormError> : null}
-                        <Button disabled={repaired.length === 0 || retrying} onClick={retry}>
+                        <Button
+                            disabled={repaired.length === 0 || [retrying, record.repairPending].some(Boolean)}
+                            onClick={retry}
+                        >
                             {repaired.length === 1 ? done.retryOne : done.retryRows({ count: repaired.length })}
                         </Button>
                     </>

@@ -67,8 +67,8 @@ function Step({ done, failed, label, value }: { done: boolean; failed: boolean; 
     );
 }
 
-function Preparing({ ai, model }: { ai: AiStatus; model: FileModel }) {
-    const { resolve } = useIntlayer("dashboard-import");
+function Preparing({ ai, draft, model }: { ai: AiStatus; draft: Draft; model: FileModel }) {
+    const { resolve, upload } = useIntlayer("dashboard-import");
     const matched = model.groups.filter((group) => group.found !== "none" && group.found !== "ai").length;
     let asked: ReactNode = resolve.asking;
     if (ai.kind === "answered") {
@@ -98,7 +98,11 @@ function Preparing({ ai, model }: { ai: AiStatus; model: FileModel }) {
                     value={asked}
                 />
             </div>
-            {ai.kind === "failed" ? null : <p className={`${NOTE} pt-3 pb-4`}>{resolve.privacyLine}</p>}
+            {ai.kind === "failed" ? null : (
+                <p className={`${NOTE} pt-3 pb-4`}>
+                    {draft.source === "pdf" ? upload.privacyPdf : resolve.privacyLine}
+                </p>
+            )}
         </Card>
     );
 }
@@ -390,7 +394,7 @@ export function ResolveStep({
                     </Frame.Footer>
                 </Frame>
                 <div className="flex flex-col gap-4">
-                    <Preparing ai={ai} model={model} />
+                    <Preparing ai={ai} draft={draft} model={model} />
                     {model.accounts.length > 0 ? <FileAccounts draft={draft} model={model} store={store} /> : null}
                     {failed ? <OtherReasons reason={failed.reason} /> : null}
                 </div>

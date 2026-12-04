@@ -20,6 +20,7 @@ import type { StatementCheck } from "@/lib/import-file";
 import type { CategoryChoice } from "@/lib/import-plan";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
+import { changeIntoAccount } from "./draft";
 import type { Draft, DraftStore } from "./draft";
 import { AccountPick, CategoryPick, NONE, Pager, useEntryDay } from "./file-parts";
 import { HEAD, useRecordDay } from "./history";
@@ -371,12 +372,7 @@ export function ReviewStep({
     };
 
     const pickInto = (value: string) => {
-        const next = value === NONE ? null : value;
-        if (next === draft.intoAccountId) {
-            return;
-        }
-        // Import anyway approvals belong to the old destination, where the same rows were duplicates.
-        store.change({ forced: [], intoAccountId: next });
+        changeIntoAccount(store, draft, value === NONE ? null : value);
     };
 
     const leaveOut = () => {

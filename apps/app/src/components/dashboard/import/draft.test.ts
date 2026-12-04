@@ -111,15 +111,16 @@ afterEach(() => {
 });
 
 describe("commit started marker", () => {
-    it("knows after a reload that a commit began whose plan never reached storage", async () => {
+    it("refuses a marker-only commit that cannot be replayed", async () => {
         vi.stubGlobal("localStorage", fakeStorage());
         vi.resetModules();
         const first = await import("./draft");
         const store = first.draftStore("user-1");
         store.start(draft);
-        store.holdPending(pendingOfDraft());
-        // This tab still holds the plan in memory, so its failed screen can retry.
-        expect(store.pendingLost(draft.id)).toBe(false);
+        expect(store.holdPending(pendingOfDraft())).toBe(false);
+        // Nothing in memory to replay either, so Retry has to go back through the plan write.
+        expect(store.pending(draft.id)).toBeNull();
+        expect(store.pendingLost(draft.id)).toBe(true);
 
         vi.resetModules();
         const second = await import("./draft");

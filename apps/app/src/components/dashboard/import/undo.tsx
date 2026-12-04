@@ -16,7 +16,7 @@ import { useLanded } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { draftStore } from "./draft";
-import { reconciledRepair, syncedIds } from "./repair";
+import { isInFlight, markInFlight, reconciledRepair, reconciledUndo, syncedIds } from "./repair";
 import { importStore, undoable } from "./store";
 import type { ImportRecord, ImportStore } from "./store";
 import { importToasts } from "./toasts";
@@ -88,35 +88,45 @@ export function useUndoImport() {
             actionProps: { children: history.dismiss.value, onClick: () => importToasts.close(toastId) },
             title: history.importUndone.value,
         });
-        void committer.commit(rows).then((saved) => {
-            if (saved) {
-                store.change(target.id, { undoPending: false });
-                return;
-            }
-            store.change(target.id, { undoPending: false, undoneAt: null });
-            importToasts.close(toastId);
-            importToasts.add({ title: history.undoFailed.value, type: "destructive" });
-        });
+        const release = markInFlight(target.id);
+        void committer
+            .commit(rows)
+            .then((saved) => {
+                if (saved) {
+                    store.change(target.id, { undoPending: false });
+                    return;
+                }
+                store.change(target.id, { undoPending: false, undoneAt: null });
+                importToasts.close(toastId);
+                importToasts.add({ title: history.undoFailed.value, type: "destructive" });
+            })
+            .finally(release);
     };
 }
 
 /**
- * A repair whose commit never settled keeps `repairPending`, which hides Undo from every import. Once the ledger
- * has synced, the ids it holds are the truth, so the record can let go.
+ * A repair or an undo whose commit never settled keeps its flag, which hides Undo. Once the ledger has synced
+ * and nothing can still be replayed, the ledger is the truth and the record can let go.
  */
-export function useRepairReconcile(store: ImportStore | null, records: readonly ImportRecord[]) {
+export function useImportReconcile(store: ImportStore | null, records: readonly ImportRecord[]) {
+    const committer = useLedgerCommitter();
     const { ledger } = useDashboard();
     const landed = useLanded();
     const present = useMemo(() => syncedIds(ledger.books), [ledger.books]);
-    useMirror([landed, present, records], () => {
-        if (!(landed && store)) {
+    const replayable = committer.replayable();
+    useMirror([landed, present, records, replayable], () => {
+        if (!(landed && store) || committer.replayable() !== 0) {
             return;
         }
         for (const record of records) {
-            if (!record.repairPending) {
+            if (isInFlight(record.id)) {
                 continue;
             }
-            store.change(record.id, reconciledRepair(record, present));
+            if (record.repairPending) {
+                store.change(record.id, reconciledRepair(record));
+            } else if (record.undoPending) {
+                store.change(record.id, reconciledUndo(record, present));
+            }
         }
     });
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { ImportPlan } from "@/lib/import-writes";
 
-import { attemptedRepair, reconciledRepair } from "./repair";
+import { attemptedRepair, reconciledRepair, reconciledUndo } from "./repair";
 import type { ImportRecord } from "./store";
 
 const plan: ImportPlan = {
@@ -62,16 +62,28 @@ describe("attemptedRepair", () => {
 });
 
 describe("reconciledRepair", () => {
-    it("keeps only the ids the synced ledger holds and clears the pending flag", () => {
+    it("keeps every attempted id and clears the pending flag", () => {
         const attempted = attemptedRepair(record, plan);
-        const next = reconciledRepair(attempted, {
-            accountIds: new Set(["checking"]),
+        const next = reconciledRepair(attempted);
+
+        expect(next.entryIds).toStrictEqual(["saved-entry", "new-entry"]);
+        expect(next.createdCategoryIds).toStrictEqual(["new-category"]);
+        expect(next.repairPending).toBe(false);
+    });
+});
+
+describe("reconciledUndo", () => {
+    it("keeps undo available only when one of its entries is still live", () => {
+        const present = (live: readonly string[]) => ({
+            accountIds: new Set<string>(),
             categoryIds: new Set<string>(),
-            entryIds: new Set(["saved-entry"]),
+            entryIds: new Set(live),
         });
 
-        expect(next.entryIds).toStrictEqual(["saved-entry"]);
-        expect(next.createdCategoryIds).toStrictEqual([]);
-        expect(next.repairPending).toBe(false);
+        expect(reconciledUndo(record, present(["saved-entry"]))).toStrictEqual({
+            undoPending: false,
+            undoneAt: null,
+        });
+        expect(reconciledUndo(record, present([]))).toStrictEqual({ undoPending: false });
     });
 });

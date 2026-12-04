@@ -4,6 +4,19 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 
 import type { ImportRecord, ImportSource } from "./store";
 
+/** Record ids whose commit has not settled, so a reconcile cannot treat a partial batch as final. */
+const inFlight = new Set<string>();
+
+export const isInFlight = (id: string) => inFlight.has(id);
+
+/** Holds a record out of reconcile until the returned release runs when its commit settles. */
+export function markInFlight(id: string) {
+    inFlight.add(id);
+    return () => {
+        inFlight.delete(id);
+    };
+}
+
 /**
  * The ids a repair may have written, kept before the commit so Undo covers a batch that dies midway. Sums stay
  * untouched: a row that never landed must not show as written.
@@ -42,16 +55,20 @@ export function syncedIds(books: Pick<LedgerBooks, "accounts" | "categories" | "
 }
 
 /**
- * A repair that never settled true may have landed only part of its batch. Keeping the ids the synced ledger
- * holds lets Undo reach those rows and stops it deleting rows that never arrived.
+ * A repair that never settled true may have landed only part of its batch. Its ids stay so Undo can reach any
+ * row that arrived; Undo itself deletes only rows the ledger holds.
  */
-export function reconciledRepair(record: ImportRecord, present: SyncedIds): ImportRecord {
-    return {
-        ...record,
-        createdCategoryIds: record.createdCategoryIds.filter((id) => present.categoryIds.has(id)),
-        entryIds: record.entryIds.filter((id) => present.entryIds.has(id)),
-        repairPending: false,
-    };
+export function reconciledRepair(record: ImportRecord): ImportRecord {
+    return { ...record, repairPending: false };
+}
+
+/**
+ * An undo that never settled true may still have live rows. A live id means it did not finish, so the user can
+ * undo again; otherwise only the pending flag remains.
+ */
+export function reconciledUndo(record: ImportRecord, present: SyncedIds): Partial<ImportRecord> {
+    const live = record.entryIds.some((id) => present.entryIds.has(id));
+    return live ? { undoPending: false, undoneAt: null } : { undoPending: false };
 }
 
 /**
@@ -102,5 +119,5 @@ export function recoveredImport(
         undoPending: false,
         undoneAt: null,
     };
-    return reconciledRepair(record, present);
+    return reconciledRepair(record);
 }
