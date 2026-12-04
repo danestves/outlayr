@@ -34,6 +34,7 @@ describe("the migration that adds outside moves", () => {
             "budgetPlans",
             "profiles",
             "accounts",
+            "installmentAllocations",
         ]);
     });
 });

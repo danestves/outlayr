@@ -15,7 +15,7 @@ import { Text } from "@/components/text";
 import { toolbarIcon } from "@/components/toolbar-icons";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import { useNow } from "@/data/use-now";
-import { formatTargetDate, formatTime } from "@/domain/dates";
+import { formatSentenceDate, formatTargetDate, formatTime } from "@/domain/dates";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { CompactDatePicker } from "@/screens/budgets/components/compact-date-picker";
 import { EditorRow } from "@/screens/budgets/components/editor-row";
@@ -32,7 +32,7 @@ export function PayInstallment({ all, fromPush, planId }: { all: boolean; fromPu
 
 function PayForm(props: PayFormProps) {
     const nowMs = useNow();
-    const { account, sources } = props;
+    const { accounts, account, alreadyPaid, sources } = props;
     const t = useTranslation();
     const colors = useColors();
     const insets = useSafeAreaInsets();
@@ -41,6 +41,7 @@ function PayForm(props: PayFormProps) {
     const {
         accountName,
         amount,
+        applyFrom,
         busy,
         canPay,
         confirm,
@@ -55,6 +56,7 @@ function PayForm(props: PayFormProps) {
         padRef,
         padText,
         pickFrom,
+        pickPaid,
         pickingDate,
         pickingFrom,
         plan,
@@ -63,6 +65,19 @@ function PayForm(props: PayFormProps) {
         setPickingDate,
         setPickingFrom,
     } = usePayForm(props);
+
+    const paidLabel = (payment: { date: Date }) =>
+        t("installments.apply.payment", { date: formatSentenceDate(payment.date, language) });
+    let fromValue = `${t("installments.from.none")} · ${t("installments.notFromAccount")}`;
+    if (applyFrom !== null) {
+        fromValue = paidLabel(applyFrom);
+    } else if (from) {
+        fromValue = from.name;
+    }
+    const ctaLabel =
+        applyFrom === null
+            ? t("installments.pay", { amount: money(amount) })
+            : t("installments.apply.cta", { amount: money(amount) });
 
     return (
         <View className="bg-background flex-1" collapsable={false}>
@@ -96,7 +111,7 @@ function PayForm(props: PayFormProps) {
                                     label={t("installments.from.none")}
                                     leading={<SourceTile account={null} />}
                                     onPress={() => pickFrom(null)}
-                                    selected={from === null}
+                                    selected={applyFrom === null && from === null}
                                 />
                                 {sources.map((option) => (
                                     <SourceChoice
@@ -105,25 +120,60 @@ function PayForm(props: PayFormProps) {
                                         date={date}
                                         key={option.id}
                                         onPress={() => pickFrom(option.id)}
-                                        selected={option.id === from?.id}
+                                        selected={applyFrom === null && option.id === from?.id}
                                         toCurrency={plan.currency}
                                     />
                                 ))}
                             </View>
+                            {alreadyPaid.length === 0 ? null : (
+                                <>
+                                    <MonoLabel accessibilityRole="header" className="pt-4 pb-1.5">
+                                        {t("installments.from.alreadyPaid")}
+                                    </MonoLabel>
+                                    <View className="border-border border-t">
+                                        {alreadyPaid.map((payment) => (
+                                            <ChoiceRow
+                                                detail={t("installments.from.free", {
+                                                    amount: money(payment.toAmount),
+                                                    free: money(payment.free),
+                                                })}
+                                                key={payment.transferId}
+                                                label={paidLabel(payment)}
+                                                leading={
+                                                    <SourceTile
+                                                        account={
+                                                            accounts.find((row) => row.id === payment.fromAccountId) ??
+                                                            null
+                                                        }
+                                                    />
+                                                }
+                                                onPress={() => pickPaid(payment)}
+                                                selected={applyFrom?.transferId === payment.transferId}
+                                            />
+                                        ))}
+                                    </View>
+                                </>
+                            )}
                         </Animated.View>
                     ) : (
                         <>
-                            <Pressable
-                                accessibilityLabel={t("installments.cuota.amount")}
-                                accessibilityRole="button"
-                                className="items-center gap-1 pt-4 pb-6"
-                                onPress={() => padRef.current?.present()}
-                            >
-                                <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
-                                {converted ? (
-                                    <Text className="text-muted text-subtitle tabular-nums">{converted}</Text>
-                                ) : null}
-                            </Pressable>
+                            {applyFrom === null ? (
+                                <Pressable
+                                    accessibilityLabel={t("installments.cuota.amount")}
+                                    accessibilityRole="button"
+                                    className="items-center gap-1 pt-4 pb-6"
+                                    onPress={() => padRef.current?.present()}
+                                >
+                                    <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
+                                    {converted ? (
+                                        <Text className="text-muted text-subtitle tabular-nums">{converted}</Text>
+                                    ) : null}
+                                </Pressable>
+                            ) : (
+                                <View className="items-center gap-1 pt-4 pb-6">
+                                    <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
+                                </View>
+                            )}
 
                             <View className="border-border border-t">
                                 <View className="border-border flex-row items-center gap-3 border-b py-3.5">
@@ -137,28 +187,31 @@ function PayForm(props: PayFormProps) {
                                 <EditorRow
                                     label={t("installments.from")}
                                     onPress={() => setPickingFrom(true)}
-                                    value={
-                                        from
-                                            ? from.name
-                                            : `${t("installments.from.none")} · ${t("installments.notFromAccount")}`
-                                    }
+                                    value={fromValue}
                                 />
-                                <EditorRow
-                                    label={t("installments.pay.date")}
-                                    onPress={() => setPickingDate((open) => !open)}
-                                    value={`${formatTargetDate(date, language)} ${formatTime(date, use24Hour, language)}`}
-                                />
-                                {pickingDate ? (
-                                    <Animated.View className="border-border border-b py-2" entering={revealEntering()}>
-                                        <CompactDatePicker
+                                {applyFrom === null ? (
+                                    <>
+                                        <EditorRow
                                             label={t("installments.pay.date")}
-                                            onChange={setDate}
-                                            onDismiss={() => setPickingDate(false)}
-                                            range={{ end: new Date(nowMs) }}
-                                            value={date}
-                                            withTime
+                                            onPress={() => setPickingDate((open) => !open)}
+                                            value={`${formatTargetDate(date, language)} ${formatTime(date, use24Hour, language)}`}
                                         />
-                                    </Animated.View>
+                                        {pickingDate ? (
+                                            <Animated.View
+                                                className="border-border border-b py-2"
+                                                entering={revealEntering()}
+                                            >
+                                                <CompactDatePicker
+                                                    label={t("installments.pay.date")}
+                                                    onChange={setDate}
+                                                    onDismiss={() => setPickingDate(false)}
+                                                    range={{ end: new Date(nowMs) }}
+                                                    value={date}
+                                                    withTime
+                                                />
+                                            </Animated.View>
+                                        ) : null}
+                                    </>
                                 ) : null}
                             </View>
                         </>
@@ -169,12 +222,7 @@ function PayForm(props: PayFormProps) {
             {pickingFrom ? null : (
                 <View className="px-5" style={{ paddingBottom: insets.bottom + 8 }}>
                     <InlineFailure message={failure} />
-                    <EditorCta
-                        busy={busy}
-                        canSave={canPay}
-                        label={t("installments.pay", { amount: money(amount) })}
-                        onPress={confirm}
-                    />
+                    <EditorCta busy={busy} canSave={canPay} label={ctaLabel} onPress={confirm} />
                 </View>
             )}
 

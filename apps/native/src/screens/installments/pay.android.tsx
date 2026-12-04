@@ -9,10 +9,12 @@ import { InlineFailure } from "@/components/form/inline-failure";
 import { ChoiceRow } from "@/components/list/list-row";
 import { OutlinedDateField } from "@/components/material/outlined-date-field";
 import { OutlinedSelectField } from "@/components/material/outlined-field";
+import { MonoLabel } from "@/components/mono-label";
 import { SheetHeader, SheetHeaderIconButton } from "@/components/sheet-header";
 import { Text } from "@/components/text";
 import { useNow } from "@/data/use-now";
-import { useTranslation } from "@/i18n/context";
+import { formatSentenceDate } from "@/domain/dates";
+import { useLanguage, useTranslation } from "@/i18n/context";
 import { useMaterialColors } from "@/theme/use-material-colors";
 
 import { SourceChoice, SourceTile, usePayEntry, usePayForm } from "./pay-form";
@@ -34,13 +36,15 @@ export function PayInstallment({ all, fromPush, planId }: { all: boolean; fromPu
 
 function PayForm(props: PayFormProps) {
     const nowMs = useNow();
-    const { account, sources } = props;
+    const { accounts, account, alreadyPaid, sources } = props;
     const t = useTranslation();
+    const { language } = useLanguage();
     const m3 = useMaterialColors();
     const insets = useSafeAreaInsets();
     const {
         accountName,
         amount,
+        applyFrom,
         busy,
         canPay,
         confirm,
@@ -55,14 +59,22 @@ function PayForm(props: PayFormProps) {
         padRef,
         padText,
         pickFrom,
+        pickPaid,
         pickingFrom,
         plan,
         setDate,
         setPadText,
         setPickingFrom,
     } = usePayForm(props);
-    const fromLabel = from ? from.name : `${t("installments.from.none")} · ${t("installments.notFromAccount")}`;
+    let fromLabel = `${t("installments.from.none")} · ${t("installments.notFromAccount")}`;
+    if (applyFrom !== null) {
+        fromLabel = t("installments.apply.payment", { date: formatSentenceDate(applyFrom.date, language) });
+    } else if (from) {
+        fromLabel = from.name;
+    }
     const payTitle = account ? t("installments.pay.to", { account: account.name }) : undefined;
+    const paidLabel = (payment: { date: Date }) =>
+        t("installments.apply.payment", { date: formatSentenceDate(payment.date, language) });
 
     return (
         <View className="bg-m3-surface-container-low flex-1">
@@ -90,7 +102,7 @@ function PayForm(props: PayFormProps) {
                             label={t("installments.from.none")}
                             leading={<SourceTile account={null} />}
                             onPress={() => pickFrom(null)}
-                            selected={from === null}
+                            selected={applyFrom === null && from === null}
                         />
                         {sources.map((option) => (
                             <SourceChoice
@@ -99,29 +111,64 @@ function PayForm(props: PayFormProps) {
                                 date={date}
                                 key={option.id}
                                 onPress={() => pickFrom(option.id)}
-                                selected={option.id === from?.id}
+                                selected={applyFrom === null && option.id === from?.id}
                                 toCurrency={plan.currency}
                             />
                         ))}
+                        {alreadyPaid.length === 0 ? null : (
+                            <>
+                                <MonoLabel accessibilityRole="header" className="pt-4 pb-1.5">
+                                    {t("installments.from.alreadyPaid")}
+                                </MonoLabel>
+                                {alreadyPaid.map((payment) => (
+                                    <ChoiceRow
+                                        detail={t("installments.from.free", {
+                                            amount: money(payment.toAmount),
+                                            free: money(payment.free),
+                                        })}
+                                        key={payment.transferId}
+                                        label={paidLabel(payment)}
+                                        leading={
+                                            <SourceTile
+                                                account={
+                                                    accounts.find((row) => row.id === payment.fromAccountId) ?? null
+                                                }
+                                            />
+                                        }
+                                        onPress={() => pickPaid(payment)}
+                                        selected={applyFrom?.transferId === payment.transferId}
+                                    />
+                                ))}
+                            </>
+                        )}
                     </View>
                 ) : (
                     <View className="gap-4">
-                        <Pressable
-                            accessibilityLabel={t("installments.cuota.amount")}
-                            accessibilityRole="button"
-                            className="items-center gap-1 py-2 active:opacity-70"
-                            onPress={() => padRef.current?.present()}
-                        >
-                            <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
-                            <Text className="text-body text-m3-on-surface-variant text-center" numberOfLines={1}>
-                                {forLabel}
-                            </Text>
-                            {converted ? (
-                                <Text className="text-caption text-m3-on-surface-variant tabular-nums">
-                                    {converted}
+                        {applyFrom === null ? (
+                            <Pressable
+                                accessibilityLabel={t("installments.cuota.amount")}
+                                accessibilityRole="button"
+                                className="items-center gap-1 py-2 active:opacity-70"
+                                onPress={() => padRef.current?.present()}
+                            >
+                                <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
+                                <Text className="text-body text-m3-on-surface-variant text-center" numberOfLines={1}>
+                                    {forLabel}
                                 </Text>
-                            ) : null}
-                        </Pressable>
+                                {converted ? (
+                                    <Text className="text-caption text-m3-on-surface-variant tabular-nums">
+                                        {converted}
+                                    </Text>
+                                ) : null}
+                            </Pressable>
+                        ) : (
+                            <View className="items-center gap-1 py-2">
+                                <HeroNumber amount={amount} code={plan.currency} showCents sign="" still />
+                                <Text className="text-body text-m3-on-surface-variant text-center" numberOfLines={1}>
+                                    {forLabel}
+                                </Text>
+                            </View>
+                        )}
                         <OutlinedSelectField
                             accessibilityValue={fromLabel}
                             dropdown={false}
@@ -130,20 +177,26 @@ function PayForm(props: PayFormProps) {
                             onPress={() => setPickingFrom(true)}
                             value={fieldValue(fromLabel)}
                         />
-                        <OutlinedDateField
-                            ground={m3.surfaceContainerLow}
-                            label={t("installments.pay.date")}
-                            onChange={setDate}
-                            range={{ end: new Date(nowMs) }}
-                            value={date}
-                            withTime
-                        />
+                        {applyFrom === null ? (
+                            <OutlinedDateField
+                                ground={m3.surfaceContainerLow}
+                                label={t("installments.pay.date")}
+                                onChange={setDate}
+                                range={{ end: new Date(nowMs) }}
+                                value={date}
+                                withTime
+                            />
+                        ) : null}
                         <View className="pt-2">
                             <InlineFailure message={failure} />
                             <FilledButton
                                 busy={busy}
                                 disabled={busy || !canPay}
-                                label={t("installments.pay", { amount: money(amount) })}
+                                label={
+                                    applyFrom === null
+                                        ? t("installments.pay", { amount: money(amount) })
+                                        : t("installments.apply.cta", { amount: money(amount) })
+                                }
                                 onPress={confirm}
                             />
                         </View>

@@ -3,12 +3,14 @@ import { installmentAllocations } from "@outlayr/money/installment-allocations";
 import type { AllocationPlan, AllocationRow, AllocationTransfer } from "@outlayr/money/installment-allocations";
 
 import type { Database } from "@/db/client";
+import { installmentAllocations as allocationTable, installmentPlans, transfers as transferTable } from "@/db/schema";
 import { localDayKey } from "@/domain/local-day";
 
 import type { Account } from "./accounts-core";
 import type { CardStatement } from "./card-statement";
 import { freePaymentTransfersQuery, liveInstallmentAllocationsQuery, livePlansQuery } from "./installments-core";
 import type { PlanWithStanding, PurchaseRow } from "./installments-core";
+import { useLiveQuery } from "./live-query";
 
 export interface FreePayment {
     date: Date;
@@ -70,6 +72,13 @@ export function freePaymentsQuery(db: Database, accountId: string): FreePayment[
         freePaymentTransfersQuery(db, accountId).all(),
         liveInstallmentAllocationsQuery(db).all()
     );
+}
+
+export function useFreePayments(db: Database, accountId: string): FreePayment[] {
+    const plans = useLiveQuery(installmentPlans, () => livePlansQuery(db));
+    const freeTransferRows = useLiveQuery(transferTable, () => freePaymentTransfersQuery(db, accountId), [accountId]);
+    const allocationRows = useLiveQuery(allocationTable, () => liveInstallmentAllocationsQuery(db));
+    return freePayments(accountId, plans, freeTransferRows, allocationRows);
 }
 
 export interface UnappliedCuota {
