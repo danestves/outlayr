@@ -1,9 +1,9 @@
 import { decimalsFor, isUsdValued } from "./currency";
 
 const NEEDS_QUOTING = /[",\r\n]/;
-const FORMULA_LEAD = /^[=+\-@\t\r']/;
+const FORMULA_LEAD = /^'*[=+\-@\t\r]/;
 
-/** A spreadsheet runs a formula lead as code, and our import strips a leading quote, so either gets one more. */
+/** A spreadsheet runs a formula lead as code, and the import strips one quote before a lead, so both get one. */
 const guardFormula = (value: string) => (FORMULA_LEAD.test(value) ? `'${value}` : value);
 
 function escapeField(value: string): string {

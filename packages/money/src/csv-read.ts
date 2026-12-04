@@ -335,9 +335,9 @@ export function parseCsvType(value: string): boolean | null {
     return null;
 }
 
-const FORMULA_GUARD = /^'(?:[=+\-@\t\r]|')/;
+const FORMULA_GUARD = /^'+[=+\-@\t\r]/;
 
-/** Takes back the one quote `transactionsToCsv` puts before a formula lead or a leading quote. */
+/** Takes back the one quote `transactionsToCsv` puts before a formula lead, even one already behind quotes. */
 export function stripFormulaGuard(cell: string): string {
     return FORMULA_GUARD.test(cell) ? cell.slice(1) : cell;
 }
