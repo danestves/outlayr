@@ -68,18 +68,20 @@ export function AccountBalanceChart({ account, cells, now, projection, rates, sh
         amount: formatSignedAmount(latest.value, account.currency, showCents, language),
         date: formatDayMonth(latest.date, language),
     });
+    const axisDate = (datum: { date?: string | number | null; exact?: string | number | null }): string => {
+        const date = formatDayMonth(String(datum.date ?? ""), language);
+        return datum.exact === 0 ? `${date} · ${t("accounts.chart.approximate")}` : date;
+    };
+    // The axis has no room for the suffix, so only the tooltip says a point is projected.
     const tooltipDate = (datum: {
         date?: string | number | null;
         exact?: string | number | null;
         projected?: string | number | null;
         value?: string | number | null;
-    }): string => {
-        const date = formatDayMonth(String(datum.date ?? ""), language);
-        if (datum.projected != null && datum.value == null) {
-            return `${date} · ${t("accounts.chart.projected")}`;
-        }
-        return datum.exact === 0 ? `${date} · ${t("accounts.chart.approximate")}` : date;
-    };
+    }): string =>
+        datum.projected != null && datum.value == null
+            ? `${formatDayMonth(String(datum.date ?? ""), language)} · ${t("accounts.chart.projected")}`
+            : axisDate(datum);
 
     return (
         <View className="w-full gap-2 pt-4">
@@ -110,7 +112,7 @@ export function AccountBalanceChart({ account, cells, now, projection, rates, sh
                             strokeWidth={2.5}
                         />
                     )}
-                    <LineChart.XAxis format={tooltipDate} ticks={3} />
+                    <LineChart.XAxis format={axisDate} ticks={3} />
                     <LineChart.YAxis
                         format={(value) =>
                             compactMagnitude(value, numberLocale(language).decimal, (domain[1] - domain[0]) / Y_TICKS)

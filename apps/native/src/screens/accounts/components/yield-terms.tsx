@@ -43,24 +43,10 @@ export function YieldTerms({ account, balance, nowMs }: { account: Account; bala
         <View className="w-full items-center gap-1.5 pt-2">
             <Text className="text-subtitle text-muted tabular-nums">{parts.join(" · ")}</Text>
             {rate !== null && rate > 0 && days > 0 ? (
-                <Stat
-                    label={t("accounts.yield.atMaturity")}
-                    value={`≈ ${money(grownBalance(balance, rate, days, minorUnitsFor(account.currency)))}`}
-                />
+                <Text className="font-sans-semibold text-body text-foreground tabular-nums" numberOfLines={1}>
+                    {`${t("accounts.yield.atMaturity")} ≈ ${money(grownBalance(balance, rate, days, minorUnitsFor(account.currency)))}`}
+                </Text>
             ) : null}
-        </View>
-    );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        <View className="w-full gap-0.5">
-            <Text className="text-caption text-muted" numberOfLines={1}>
-                {label}
-            </Text>
-            <Text className="font-sans-semibold text-body text-foreground tabular-nums" numberOfLines={1}>
-                {value}
-            </Text>
         </View>
     );
 }
