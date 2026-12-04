@@ -19,19 +19,26 @@ const preferenceOf = (part: string, order: number): Preference | null => {
     return { language, tag, order, quality: parsed };
 };
 
-export function matchAcceptLanguage<Locale extends string>(
-    header: string | undefined,
-    declared: readonly Locale[]
-): Locale | null {
+const preferencesOf = (header: string | undefined): Preference[] => {
     if (!header) {
-        return null;
+        return [];
     }
-    const preferences = header
+    return header
         .split(",")
         .map((part, order) => preferenceOf(part, order))
         .filter((preference): preference is Preference => preference !== null)
         .toSorted((left, right) => right.quality - left.quality || left.order - right.order);
-    for (const { language, tag } of preferences) {
+};
+
+export function acceptedLanguageTags(header: string | undefined): string[] {
+    return preferencesOf(header).map(({ tag }) => tag);
+}
+
+export function matchAcceptLanguage<Locale extends string>(
+    header: string | undefined,
+    declared: readonly Locale[]
+): Locale | null {
+    for (const { language, tag } of preferencesOf(header)) {
         const exact = declared.find((locale) => locale.toLowerCase() === tag);
         if (exact !== undefined) {
             return exact;

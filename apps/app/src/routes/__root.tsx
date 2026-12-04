@@ -17,6 +17,7 @@ import { IntlayerProvider } from "react-intlayer";
 import { AppConsentBanner } from "@/components/consent-banner";
 import { NotFound } from "@/components/not-found";
 import { ENV } from "@/env";
+import { acceptedLanguageTags } from "@/lib/accept-language";
 import { convexUrlsScript } from "@/lib/convex";
 import {
     migrateDashboardLocale,
@@ -30,7 +31,10 @@ import appCss from "../index.css?url";
 
 const ANALYTICS_TOKEN = import.meta.env.PROD ? ENV.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN : undefined;
 
-const visitorCountry = createServerFn({ method: "GET" }).handler(() => getRequestHeader("cf-ipcountry") ?? null);
+const visitorHints = createServerFn({ method: "GET" }).handler(() => ({
+    country: getRequestHeader("cf-ipcountry") ?? null,
+    languages: acceptedLanguageTags(getRequestHeader("accept-language")),
+}));
 
 export const Route = createRootRouteWithContext<{
     convexQueryClient: ConvexQueryClient | undefined;
@@ -69,7 +73,10 @@ export const Route = createRootRouteWithContext<{
         ],
         scripts: [{ children: THEME_SCRIPT }, { children: convexUrlsScript() }],
     }),
-    loader: async () => ({ country: await visitorCountry(), locale: requestDashboardLocale() }),
+    loader: async () => {
+        const { country, languages } = await visitorHints();
+        return { country, languages, locale: requestDashboardLocale() };
+    },
     notFoundComponent: NotFound,
     shellComponent: RootDocument,
     staleTime: Number.POSITIVE_INFINITY,
