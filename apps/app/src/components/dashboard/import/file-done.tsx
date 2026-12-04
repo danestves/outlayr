@@ -171,6 +171,7 @@ export function useRunImport() {
             repairPending: false,
             source: draft.source,
             statement: model.statement,
+            transferIds: [],
             undoPending: false,
             undoneAt: null,
             ...sumTotals(plan.entries),

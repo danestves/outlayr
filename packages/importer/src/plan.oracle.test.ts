@@ -8,7 +8,7 @@ import { describe } from "vite-plus/test";
 
 import { analyzeSnapshot } from "./analysis";
 import { defaultChoices } from "./defaults";
-import { buildImportPlan } from "./plan";
+import { buildImportPlan, skipMatchCount } from "./plan";
 import type {
     ImportChoices,
     ImportPlan,
@@ -235,6 +235,7 @@ function resolve(spec: Spec): Resolved {
             currency: "USD",
             currencyChosen: true,
             entries: ledgerRows.map((row) => ({
+                accountId: null,
                 amount: row.amount,
                 currency: row.currency,
                 date: localNoon(row.day),
@@ -305,7 +306,7 @@ interface Written {
     transfers: TransferRow[];
 }
 
-type Targets = Record<string, { kind: string; intoUid?: string }>;
+type Targets = Record<string, { accountId?: string; kind: string; intoUid?: string }>;
 
 function toCents(amount: number): number {
     return Math.round(amount * 100);
@@ -352,7 +353,7 @@ function planOf(resolved: Resolved, start: StartKind): { inputs: RunInputs; plan
     return {
         inputs: {
             choices: base.accounts,
-            matches: analysis.overlap?.matches ?? 0,
+            matches: skipMatchCount(resolved.snapshot, analysis, choices, resolved.ledger),
             overlap: analysis.overlap != null,
         },
         plan: buildImportPlan(resolved.snapshot, analysis, choices, resolved.ledger),
@@ -395,7 +396,7 @@ function keyOf(day: string, amountCents: number, currency: string, income: boole
 }
 
 /** The source entries a start choice leaves out. */
-function droppedUids(resolved: Resolved, start: StartKind): Set<string> {
+function droppedUids(resolved: Resolved, choices: Targets, start: StartKind): Set<string> {
     const dropped = new Set<string>();
     const from = cutoffDay(resolved);
     if (from == null || start === "all") {
@@ -410,36 +411,69 @@ function droppedUids(resolved: Resolved, start: StartKind): Set<string> {
         }
         return dropped;
     }
-    const held = new Map<string, number>();
+    const claimed = new Set<string>();
+    for (const choice of Object.values(choices)) {
+        if (choice.kind === "existing" && choice.accountId != null) {
+            claimed.add(choice.accountId);
+        }
+    }
+    const held = new Map<string | null, Map<string, number>>();
     for (const [index, ledgerDay] of resolved.ledgerDays.entries()) {
         const row = resolved.ledger.entries[index];
-        if (row != null && ledgerDay >= from) {
-            const key = keyOf(ledgerDay, toCents(row.amount), row.currency, row.income);
-            held.set(key, (held.get(key) ?? 0) + 1);
+        if (row == null || ledgerDay < from) {
+            continue;
         }
+        const pool = row.accountId != null && claimed.has(row.accountId) ? row.accountId : null;
+        const key = keyOf(ledgerDay, toCents(row.amount), row.currency, row.income);
+        const counts = held.get(pool) ?? new Map<string, number>();
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        held.set(pool, counts);
     }
-    const candidates = new Map<string, SourceEntry[]>();
+    const candidates = new Map<string | null, Map<string, SourceEntry[]>>();
     for (const entry of entries) {
+        if (entry.accountUid != null && landing(entry.accountUid, choices) == null) {
+            continue;
+        }
+        const landed = entry.accountUid == null ? null : landing(entry.accountUid, choices);
+        const target = landed == null ? undefined : choices[landed];
+        const pool = target?.kind === "existing" && target.accountId != null ? target.accountId : null;
         const face = bookedFace(entry, accounts);
         const key = keyOf(entry.day, toCents(face.amount), face.currency, entry.income);
-        if (entry.day >= from && held.has(key)) {
-            candidates.set(key, [...(candidates.get(key) ?? []), entry]);
+        if (entry.day < from || !held.get(pool)?.has(key)) {
+            continue;
         }
+        const pooled = candidates.get(pool) ?? new Map<string, SourceEntry[]>();
+        pooled.set(key, [...(pooled.get(key) ?? []), entry]);
+        candidates.set(pool, pooled);
     }
-    for (const [key, list] of candidates) {
-        const count = held.get(key) ?? 0;
-        const sameAccount = new Set(list.map((entry) => entry.accountUid)).size === 1;
-        if (list.length <= count || sameAccount) {
-            for (const entry of list.slice(0, count)) {
-                dropped.add(entry.uid);
-            }
-        }
+    for (const uid of matchUids(held, candidates)) {
+        dropped.add(uid);
     }
     return dropped;
 }
 
+function matchUids(
+    held: ReadonlyMap<string | null, Map<string, number>>,
+    candidates: ReadonlyMap<string | null, Map<string, SourceEntry[]>>
+): Set<string> {
+    const matched = new Set<string>();
+    for (const [pool, pooled] of candidates) {
+        const counts = held.get(pool);
+        for (const [key, list] of pooled) {
+            const count = counts?.get(key) ?? 0;
+            const sameAccount = new Set(list.map((entry) => entry.accountUid)).size === 1;
+            if (list.length <= count || sameAccount) {
+                for (const entry of list.slice(0, count)) {
+                    matched.add(entry.uid);
+                }
+            }
+        }
+    }
+    return matched;
+}
+
 function expectedRows(resolved: Resolved, inputs: RunInputs, start: StartKind): MoneyRow[] {
-    const dropped = droppedUids(resolved, start);
+    const dropped = droppedUids(resolved, inputs.choices, start);
     return resolved.snapshot.entries
         .filter((entry) => !dropped.has(entry.uid))
         .map((entry) => {
@@ -815,7 +849,7 @@ describe("import plan oracle", () => {
         id: "import-plan-rows-land-once",
         law: {
             authority:
-                "apps/native/src/domain/app-import/plan.test.ts:38 (a foreign entry on a non-USD account is booked at what the account was charged), :105 (rows on or after the overlap day are dropped), :175 (noon when the write time falls on another local day); packages/importer/src/analysis.ts matchedEntryUids JSDoc 'each Outlayr entry vouches for one source entry'; packages/importer/src/plan.test.ts:139; apps/native/src/content/app-import.content.ts skipMatches 'Same day, amount and currency count as a match'",
+                "apps/native/src/domain/app-import/plan.test.ts:38 (a foreign entry on a non-USD account is booked at what the account was charged), :105 (rows on or after the overlap day are dropped), :175 (noon when the write time falls on another local day); packages/importer/src/analysis.ts matchedEntryUids JSDoc 'each Outlayr entry vouches for one source entry'; packages/importer/src/plan.test.ts:139; apps/native/src/content/app-import.content.ts skipMatches 'Same account, day, amount and currency count as a match'",
             limits: "Categories, notes, budgets, one-sided transfers, removed and existing accounts are outside the domain. A pair is judged as its two entries. Transfers do not take part in matching.",
             statement:
                 "For every backup and every start choice, each source entry that the start choice keeps is written exactly once, as a plain entry or as one end of a pair transfer, with its booked amount, currency, direction, local day and landing account, and no entry the start choice drops is written.",

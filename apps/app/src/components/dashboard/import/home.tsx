@@ -85,7 +85,7 @@ export function ImportTabs({
 }
 
 const lastOf = (record: ImportRecord | undefined, short: (at: number) => string) =>
-    record ? `${short(record.at)} · ${record.entryIds.length.toLocaleString()}` : "–";
+    record ? `${short(record.at)} · ${(record.entryIds.length + record.transferIds.length).toLocaleString()}` : "–";
 
 interface Source {
     hint: ReactNode;

@@ -363,14 +363,43 @@ function orderCategories(categories: PlannedCategory[]): PlannedCategory[] {
     return ordered;
 }
 
+/** The existing Outlayr account each non-skipped source account lands in, or null when it opens a new one. */
+function landingTargets(choices: ImportChoices): Map<string, string | null> {
+    const targets = new Map<string, string | null>();
+    for (const [uid, choice] of Object.entries(choices.accounts)) {
+        if (choice.kind === "skip") {
+            continue;
+        }
+        const resolved = resolveAccount(uid, choices.accounts);
+        const target = resolved == null ? undefined : choices.accounts[resolved];
+        if (target?.kind === "existing") {
+            targets.set(uid, target.accountId);
+        } else if (target?.kind === "new") {
+            targets.set(uid, null);
+        }
+    }
+    return targets;
+}
+
 function overlapMatches(
     snapshot: ImportSnapshot,
     analysis: ImportAnalysis,
+    choices: ImportChoices,
     ledger: OutlayrLedgerState
 ): ReadonlySet<string> {
     return analysis.overlap == null
         ? new Set<string>()
-        : matchedEntryUids(snapshot, ledger, analysis.overlap.outlayrFirstDay);
+        : matchedEntryUids(snapshot, ledger, analysis.overlap.outlayrFirstDay, landingTargets(choices));
+}
+
+/** The source entries a "skip matches" start would drop with these account choices, for the UIs to count. */
+export function skipMatchCount(
+    snapshot: ImportSnapshot,
+    analysis: ImportAnalysis,
+    choices: ImportChoices,
+    ledger: OutlayrLedgerState
+): number {
+    return overlapMatches(snapshot, analysis, choices, ledger).size;
 }
 
 // The gap must come from the movements the plan writes, not the whole backup: a cutoff leaves later entries behind.
@@ -380,7 +409,7 @@ export function writtenSnapshot(
     choices: ImportChoices,
     ledger: OutlayrLedgerState
 ): ImportSnapshot {
-    const matched = overlapMatches(snapshot, analysis, ledger);
+    const matched = overlapMatches(snapshot, analysis, choices, ledger);
     return {
         ...snapshot,
         entries: snapshot.entries.filter((entry) => !droppedEntry(entry, choices, analysis, matched)),
@@ -747,7 +776,7 @@ export function buildImportPlan(
         writtenSnapshot(snapshot, analysis, choices, ledger)
     );
     const planned = planCategories(snapshot, analysis, choices, ledger);
-    const matched = overlapMatches(snapshot, analysis, ledger);
+    const matched = overlapMatches(snapshot, analysis, choices, ledger);
     const pairs = planPairTransfers(snapshot, analysis, choices, matched);
     const entries = planPlainEntries(snapshot, analysis, choices, planned, matched, pairs.consumed);
     const recorded = planRecordedTransfers(snapshot, analysis, choices);

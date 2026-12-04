@@ -1,4 +1,4 @@
-import { buildImportPlan, writtenBalanceGaps } from "@outlayr/importer/plan";
+import { buildImportPlan, skipMatchCount, writtenBalanceGaps } from "@outlayr/importer/plan";
 import { Stack, useRouter } from "expo-router";
 import { View } from "react-native";
 
@@ -110,7 +110,11 @@ function Overview({ draft }: { draft: AppImportDraft }) {
             if (draft.unresolvedAccounts.length > 0) {
                 return t("appImport.start.skipMatchesPending");
             }
-            return tc(t, "appImport.overview.startSkipMatches", analysis.overlap.matches);
+            return tc(
+                t,
+                "appImport.overview.startSkipMatches",
+                skipMatchCount(draft.snapshot, analysis, choices, draft.ledger)
+            );
         }
         return t("appImport.overview.startAll");
     };

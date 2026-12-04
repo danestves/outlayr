@@ -20,6 +20,7 @@ const record = (id: string, patch: Partial<ImportRecord> = {}): ImportRecord => 
     repairPending: false,
     source: "csv",
     statement: null,
+    transferIds: [],
     undoPending: false,
     undoneAt: null,
     ...patch,

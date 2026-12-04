@@ -106,7 +106,15 @@ describe("buildImportPlan", () => {
         const snap = opened();
         const overlapLedger: OutlayrLedgerState = {
             ...EMPTY,
-            entries: [{ amount: 1, currency: "USD", date: new Date(2024, 2, 10, 9).getTime(), income: false }],
+            entries: [
+                {
+                    accountId: null,
+                    amount: 1,
+                    currency: "USD",
+                    date: new Date(2024, 2, 10, 9).getTime(),
+                    income: false,
+                },
+            ],
         };
         const overlap = analyzeSnapshot(snap, overlapLedger);
         const cutoff = buildImportPlan(snap, overlap, defaultChoices(snap, overlap, overlapLedger), overlapLedger);

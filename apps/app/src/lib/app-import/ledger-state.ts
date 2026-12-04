@@ -35,6 +35,7 @@ export function outlayrLedgerState(ledger: Ledger, presetLabel: OutlayrLedgerSta
         entries: books.transactions
             .filter((row) => row.deletedAt === null && row.transferId == null && row.feeForId == null)
             .map((row) => ({
+                accountId: row.accountId ?? null,
                 amount: row.amount,
                 currency: row.currency ?? ledger.currency,
                 date: row.date,

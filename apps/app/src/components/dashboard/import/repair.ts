@@ -120,6 +120,7 @@ export function recoveredImport(
         repairPending: false,
         source: meta.source,
         statement: meta.statement,
+        transferIds: [],
         undoPending: false,
         undoneAt: null,
     };

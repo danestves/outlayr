@@ -2,8 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { analyzeSnapshot, balanceGaps } from "./analysis";
 import { defaultChoices } from "./defaults";
-import { buildImportPlan, writtenBalanceGaps } from "./plan";
-import type { SourceAccount, SourceEntry, ImportSnapshot, OutlayrLedgerState } from "./types";
+import { buildImportPlan, skipMatchCount, writtenBalanceGaps } from "./plan";
+import type { SourceAccount, SourceEntry, ImportChoices, ImportSnapshot, OutlayrLedgerState } from "./types";
 
 function account(fields: Partial<SourceAccount> & Pick<SourceAccount, "uid" | "currency">): SourceAccount {
     return {
@@ -50,9 +50,12 @@ function signed(amount: number, income: boolean): number {
     return income ? amount : -amount;
 }
 
-function ledger(entries: OutlayrLedgerState["entries"]): OutlayrLedgerState {
+function ledger(
+    entries: OutlayrLedgerState["entries"],
+    accounts: OutlayrLedgerState["accounts"] = []
+): OutlayrLedgerState {
     return {
-        accounts: [],
+        accounts,
         budgetCategoryIds: [],
         categories: [],
         currency: "USD",
@@ -73,7 +76,13 @@ describe(buildImportPlan, () => {
             "USD"
         );
         const state = ledger([
-            { amount: 50, currency: "USD", date: new Date(2024, 2, 1, 12).getTime(), income: false },
+            {
+                accountId: null,
+                amount: 50,
+                currency: "USD",
+                date: new Date(2024, 2, 1, 12).getTime(),
+                income: false,
+            },
         ]);
         const analysis = analyzeSnapshot(backup, state);
         expect(analysis.overlap?.outlayrFirstDay).toBe("2024-03-01");
@@ -153,11 +162,117 @@ describe(buildImportPlan, () => {
             "USD"
         );
         const state = ledger([
-            { amount: 1500, currency: "VES", date: new Date(2024, 2, 1, 12).getTime(), income: false },
+            {
+                accountId: null,
+                amount: 1500,
+                currency: "VES",
+                date: new Date(2024, 2, 1, 12).getTime(),
+                income: false,
+            },
         ]);
         const analysis = analyzeSnapshot(backup, state);
         expect(analysis.overlap?.outlayrFirstDay).toBe("2024-03-01");
         const choices = { ...defaultChoices(backup, analysis, state), start: { kind: "skipMatches" as const } };
         expect(buildImportPlan(backup, analysis, choices, state).entries).toStrictEqual([]);
+    });
+
+    it("only skips a backup entry for one in the account it lands in", () => {
+        const backup = snapshot(
+            [account({ uid: "a", currency: "USD" }), account({ uid: "b", currency: "USD" })],
+            [
+                entry({
+                    accountUid: "a",
+                    amount: 5,
+                    currency: "USD",
+                    day: "2024-03-01",
+                    income: false,
+                    uid: "a-spend",
+                }),
+                entry({
+                    accountUid: "b",
+                    amount: 5,
+                    currency: "USD",
+                    day: "2024-03-01",
+                    income: false,
+                    uid: "b-spend",
+                }),
+            ],
+            "USD"
+        );
+        const state = ledger(
+            [
+                {
+                    accountId: "o1",
+                    amount: 5,
+                    currency: "USD",
+                    date: new Date(2024, 2, 1, 12).getTime(),
+                    income: false,
+                },
+            ],
+            [
+                { currency: "USD", id: "o1", kind: "asset", name: "Cash" },
+                { currency: "USD", id: "o2", kind: "asset", name: "Card" },
+            ]
+        );
+        const analysis = analyzeSnapshot(backup, state);
+        const choices: ImportChoices = {
+            ...defaultChoices(backup, analysis, state),
+            accounts: { a: { accountId: "o1", kind: "existing" }, b: { accountId: "o2", kind: "existing" } },
+            start: { kind: "skipMatches" },
+        };
+        expect(skipMatchCount(backup, analysis, choices, state)).toBe(1);
+        expect(buildImportPlan(backup, analysis, choices, state).entries.map((item) => item.accountKey)).toStrictEqual([
+            "b",
+        ]);
+    });
+
+    it("keeps a backup entry landing in a new account out of another account's match", () => {
+        const backup = snapshot(
+            [account({ uid: "a", currency: "USD" }), account({ uid: "b", currency: "USD" })],
+            [
+                entry({
+                    accountUid: "a",
+                    amount: 5,
+                    currency: "USD",
+                    day: "2024-03-01",
+                    income: false,
+                    uid: "a-spend",
+                }),
+                entry({
+                    accountUid: "b",
+                    amount: 5,
+                    currency: "USD",
+                    day: "2024-03-01",
+                    income: false,
+                    uid: "b-spend",
+                }),
+            ],
+            "USD"
+        );
+        const state = ledger(
+            [
+                {
+                    accountId: "o1",
+                    amount: 5,
+                    currency: "USD",
+                    date: new Date(2024, 2, 1, 12).getTime(),
+                    income: false,
+                },
+            ],
+            [
+                { currency: "USD", id: "o1", kind: "asset", name: "Cash" },
+                { currency: "USD", id: "o2", kind: "asset", name: "Card" },
+            ]
+        );
+        const analysis = analyzeSnapshot(backup, state);
+        const choices: ImportChoices = {
+            ...defaultChoices(backup, analysis, state),
+            accounts: { a: { accountId: "o1", kind: "existing" }, b: { accountKind: "asset", kind: "new" } },
+            start: { kind: "skipMatches" },
+        };
+        expect(skipMatchCount(backup, analysis, choices, state)).toBe(1);
+        expect(buildImportPlan(backup, analysis, choices, state).entries.map((item) => item.accountKey)).toStrictEqual([
+            "b",
+        ]);
     });
 });
