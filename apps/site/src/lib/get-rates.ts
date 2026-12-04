@@ -20,17 +20,18 @@ async function fetchQuotes(url: string): Promise<unknown[] | null> {
             return null;
         }
         const body: unknown = await response.json();
-        // An empty list from one feed means its rows are missing, so it counts as a failed fetch.
-        return Array.isArray(body) && body.length > 0 ? body : null;
+        return Array.isArray(body) ? body : null;
     } catch {
         return null;
     }
 }
 
 async function fetchRates(slug: RateSlug): Promise<{ complete: boolean; rates: Rate[] | null }> {
-    const quotes = await Promise.all(RATE_MARKETS[slug].urls.map(fetchQuotes));
-    const rates = parseRates(slug, decodeQuotes(quotes.flatMap((list) => list ?? [])), Date.now());
-    return { complete: !quotes.includes(null), rates: rates.length > 0 ? rates : null };
+    const feeds = await Promise.all(RATE_MARKETS[slug].urls.map(fetchQuotes));
+    const quotes = feeds.map((list) => decodeQuotes(list ?? []));
+    const rates = parseRates(slug, quotes.flat(), Date.now());
+    // A feed with no usable rows counts as failed, so its missing rates come back on the next retry.
+    return { complete: quotes.every((list) => list.length > 0), rates: rates.length > 0 ? rates : null };
 }
 
 function loadRates(slug: RateSlug): Promise<Rate[] | null> {

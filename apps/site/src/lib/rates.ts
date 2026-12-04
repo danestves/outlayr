@@ -170,25 +170,25 @@ const isPositive = (value: number | null | undefined): value is number =>
 export function parseRates(slug: RateSlug, quotes: readonly Quote[], now: number): Rate[] {
     const market = RATE_MARKETS[slug];
     return market.kinds.flatMap(({ api, base, dateOnly, kind, source }) => {
-        const quote = quotes.find((entry) => entry[market.key] === api && entry.moneda === base);
-        if (!quote) {
-            return [];
+        // Feeds can repeat a quote, so a stale copy must not hide a fresh one further down.
+        for (const quote of quotes) {
+            const rate = market.prices.map((field) => quote[field]).find(isPositive);
+            const updated = Date.parse(quote.fechaActualizacion);
+            const usable = rate !== undefined && !Number.isNaN(updated) && now - updated <= market.maxAgeMs;
+            if (quote[market.key] === api && quote.moneda === base && usable) {
+                return [
+                    {
+                        base,
+                        buy: market.buy && isPositive(quote.compra) ? quote.compra : null,
+                        dateOnly,
+                        kind,
+                        rate,
+                        source,
+                        updatedAt: quote.fechaActualizacion,
+                    },
+                ];
+            }
         }
-        const rate = market.prices.map((field) => quote[field]).find(isPositive);
-        const updated = Date.parse(quote.fechaActualizacion);
-        if (rate === undefined || Number.isNaN(updated) || now - updated > market.maxAgeMs) {
-            return [];
-        }
-        return [
-            {
-                base,
-                buy: market.buy && isPositive(quote.compra) ? quote.compra : null,
-                dateOnly,
-                kind,
-                rate,
-                source,
-                updatedAt: quote.fechaActualizacion,
-            },
-        ];
+        return [];
     });
 }

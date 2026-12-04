@@ -131,6 +131,11 @@ it("drops a quote with no usable price or older than its market allows, and keep
     expect(read("dolar-bcv-hoy", [{ ...BCV, promedio: null }])).toEqual([]);
     expect(read("dolar-bcv-hoy", [{ ...BCV, fechaActualizacion: "2026-10-20T00:00:00Z" }])).toEqual([]);
     expect(read("dolar-bcv-hoy", [{ ...BCV, fechaActualizacion: "2026-10-30T00:00:00-04:00" }])).toHaveLength(1);
+    expect(
+        read("dolar-bcv-hoy", [{ ...BCV, fechaActualizacion: "2026-10-20T00:00:00Z", promedio: 1 }, BCV]).map(
+            ({ rate }) => rate
+        )
+    ).toEqual([891.1054]);
     expect(read("dolar-hoy-argentina", [{ ...ARGENTINA[1], fechaActualizacion: "2026-11-01T12:00:00Z" }])).toEqual([]);
     expect(read("dolar-hoy-argentina", [{ ...ARGENTINA[1], compra: 0 }]).map(({ buy, kind }) => [kind, buy])).toEqual([
         ["blue", null],
