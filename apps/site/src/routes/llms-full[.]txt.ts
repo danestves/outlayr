@@ -1,6 +1,7 @@
 import { pageUrl } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
 import { createFileRoute } from "@tanstack/react-router";
+import { allGuides } from "content-collections";
 import type { Post } from "content-collections";
 import { getIntlayer } from "intlayer";
 
@@ -136,13 +137,14 @@ function compareText(slug: string, page: Comparison): string {
 }
 
 function guideDocText(slug: string): string {
-    const card = guideCard(slug, "en");
+    const doc = allGuides.find((guide) => guide.slug === slug && guide.locale === "en");
     const body = (GUIDE_FILES[`../../content/guides/en/${slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
     return [
-        `## ${card?.title ?? slug}`,
+        `## ${doc?.title ?? slug}`,
         pageUrl(`/guides/${slug}`, "en"),
-        card?.lead ?? "",
+        doc?.lead ?? "",
         body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
+        ...questions(doc?.faq ?? []),
     ].join("\n\n");
 }
 
