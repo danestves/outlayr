@@ -42,7 +42,7 @@ export function YieldTerms({ account, balance, nowMs }: { account: Account; bala
     return (
         <View className="w-full items-center gap-1.5 pt-2">
             <Text className="text-subtitle text-muted tabular-nums">{parts.join(" · ")}</Text>
-            {rate !== null && rate > 0 && days > 0 ? (
+            {rate !== null && rate > 0 && days > 0 && balance > 0 ? (
                 <Text className="font-sans-semibold text-body text-foreground tabular-nums" numberOfLines={1}>
                     {`${t("accounts.yield.atMaturity")} ≈ ${money(grownBalance(balance, rate, days, minorUnitsFor(account.currency)))}`}
                 </Text>

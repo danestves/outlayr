@@ -132,6 +132,7 @@ export function AccountEditorDetailsSection({
                         textInputAutocapitalization("words"),
                         submitLabel("done"),
                         onSubmit(onSubmitName),
+                        accessibilityLabel(nameLabel),
                     ]}
                     onTextChange={onNameChange}
                     placeholder={namePlaceholder}

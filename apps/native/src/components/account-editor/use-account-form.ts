@@ -363,7 +363,15 @@ export function useAccountForm(props: AccountEditorProps) {
             identity.onNameChange(next);
         },
         onSubmitName: submit,
-        onToggleLiability: loaded == null || person ? undefined : (next) => form.setFieldValue("liability", next),
+        onToggleLiability:
+            loaded == null || person
+                ? undefined
+                : (next) => {
+                      form.setFieldValue("liability", next);
+                      // A savings yield is not a debt's interest, so the terms never carry over a kind switch.
+                      form.setFieldValue("interestText", "");
+                      form.setFieldValue("maturityDate", null);
+                  },
         onToggleSign: () => form.setFieldValue("negative", !negative),
         yieldFields:
             liability || person

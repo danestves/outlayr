@@ -260,6 +260,7 @@ export const features = {
             { press: 'label="."' },
             { press: 'label="5"' },
             { press: 'label="Save"' },
+            { press: 'label="Matures" value="Not set"' },
             { press: 'label="Add Account"' },
             { press: 'label="Savings, $10,000.00"' },
             { see: "4.5% a year" },
