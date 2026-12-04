@@ -282,6 +282,11 @@ function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof
     );
 }
 
+// While a draft hides the Summary, the Each field's own warning explains it instead.
+function eachInvalidOf(plan: ReturnType<typeof planPurchase>, pending: boolean): boolean {
+    return !pending && (plan.over > 0 || plan.eachTooSmall);
+}
+
 function purchaseRows(
     ledger: Ledger,
     {
@@ -493,7 +498,7 @@ export function PurchaseForm({
         upfront,
     });
     const blocked = plan.over > 0 || plan.upfrontTooHigh;
-    const eachInvalid = plan.over > 0 || plan.eachTooSmall;
+    const eachInvalid = eachInvalidOf(plan, pending);
     const nameMissing = name.trim() === "";
 
     const addApp = (app: InstallmentApp) => {

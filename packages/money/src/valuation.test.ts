@@ -45,4 +45,10 @@ describe(valueExactIn, () => {
         const row = { amount: 1, amountUsd: 4_294_967_296.000011, currency: "EUR", dateKey: "2026-07-05" };
         expect(valueExactIn(row, "IDR", idr)).toBe(42_949_672_960_000.11);
     });
+
+    it("reads a stored value finer than a micro-dollar as the native SQLite total does", () => {
+        const gbp = buildRateTable([{ date: "2026-07-05", quote: "GBP", rate: 1 }]);
+        const row = { amount: 1, amountUsd: 4.0349995, currency: "EUR", dateKey: "2026-07-05" };
+        expect(valueExactIn(row, "GBP", gbp)).toBe(4.03);
+    });
 });

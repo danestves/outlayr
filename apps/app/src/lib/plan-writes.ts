@@ -78,7 +78,7 @@ export function planPurchase({
     return {
         ahead: installments.slice(paidBefore),
         backdated,
-        // Too small a price to give each installment a cent.
+        // No schedule because an installment would be zero: typed as 0, or too small a price to give each a cent.
         eachTooSmall: price > 0 && schedule === null && !upfrontTooHigh,
         firstDue: installments[0]?.dueDate ?? fallback?.dueDate ?? now,
         over: schedule ? overPrice(schedule, price, currency) : 0,

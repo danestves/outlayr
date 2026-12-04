@@ -145,15 +145,14 @@ export function valueExactIn(row: Valuable, displayCurrency: string, rates: Rate
 export const MICROS = 1_000_000;
 const MICRO_SCALE = 6;
 
-/** Read from the shortest decimal, so a value already at six places never moves; past it, halves round away from 0. */
+/** Read from the shortest decimal, so a value already at six places never moves. A finer one rounds the way the
+ * native SQLite `ROUND(x * 1e6)` does, on the double product with halves away from zero, so both read it alike. */
 export function microsOf(value: number): bigint {
     const { amount, scale } = exactDecimalOf(value);
     if (scale <= MICRO_SCALE) {
         return amount * 10n ** BigInt(MICRO_SCALE - scale);
     }
-    const divisor = 10n ** BigInt(scale - MICRO_SCALE);
-    const magnitude = ((amount < 0n ? -amount : amount) + divisor / 2n) / divisor;
-    return amount < 0n ? -magnitude : magnitude;
+    return BigInt(Math.sign(value) * Math.round(Math.abs(value) * MICROS));
 }
 
 export const numberOfMicros = (micros: bigint): number => numberOfExact({ amount: micros, scale: MICRO_SCALE });
