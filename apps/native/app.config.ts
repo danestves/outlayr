@@ -425,6 +425,8 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
             "expo-build-properties",
             {
                 android: {
+                    // Plaid Link's sdk-core declares minSdk 25.
+                    minSdkVersion: 25,
                     enableMinifyInReleaseBuilds: true,
                     enableShrinkResourcesInReleaseBuilds: true,
                     // Stripe compiles against push provisioning without packaging it (see with-android-no-tapandpay).
