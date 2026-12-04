@@ -91,4 +91,11 @@ describe("planPurchase", () => {
     it("refuses an upfront that leaves nothing to split", () => {
         expect(planPurchase({ ...choices, upfront: 600 })).toMatchObject({ schedule: null, upfrontTooHigh: true });
     });
+
+    it("does not blame the upfront when the price is under a cent per installment", () => {
+        expect(planPurchase({ ...choices, count: 4, price: 0.03, upfront: 0 })).toMatchObject({
+            schedule: null,
+            upfrontTooHigh: false,
+        });
+    });
 });

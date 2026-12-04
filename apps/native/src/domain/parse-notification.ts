@@ -56,8 +56,8 @@ const CODES = String.raw`(?<![A-Za-z])(?:${[...PICKABLE_CURRENCY_CODES]
 const UNIT = `(?:${CODES}|${SYMBOLS_RE})`;
 const AMBIGUOUS_UNIT = `(?:${AMBIGUOUS_RE})`;
 const GROUPING = String.raw`[\u00A0\u202F'\u2019 ]`;
-// Groups of three after the first: "1 234 567" is one figure and "1234 567" keeps its two numbers apart.
-const NUMBER = String.raw`(?:\d{1,3}(?:${GROUPING}\d{3})+|\d+)(?:[.,]\d+)*`;
+// Groups of exactly three after the first: "1 234 567" is one figure, while "1234 567" and "$15 2026" stay apart.
+const NUMBER = String.raw`(?<!\d)(?:\d{1,3}(?:${GROUPING}\d{3}(?!\d))+|\d+)(?:[.,]\d+)*`;
 const AMOUNT = String.raw`\d+(?:[.,]\d+)+`;
 const MONEY = new RegExp(
     String.raw`${UNIT}\s?${NUMBER}|${UNIT}\.\s?${AMOUNT}|${NUMBER}\s?${UNIT}|${AMBIGUOUS_UNIT}\s?${AMOUNT}|${AMOUNT}\s?${AMBIGUOUS_UNIT}`,

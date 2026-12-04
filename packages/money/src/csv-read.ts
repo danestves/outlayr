@@ -16,6 +16,8 @@ function soleSeparator(lastDot: number, lastComma: number): DecimalSeparator | n
 export function detectDecimalSeparator(values: readonly string[]): DecimalSeparator {
     let comma = 0;
     let dot = 0;
+    let groupedComma = 0;
+    let groupedDot = 0;
 
     for (const raw of values) {
         const value = raw.trim().replaceAll(/[^\d.,]/g, "");
@@ -40,9 +42,9 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
         const tail = value.length - index - 1;
         if (occurrences > 1) {
             if (separator === ".") {
-                comma += 1;
+                groupedComma += 1;
             } else {
-                dot += 1;
+                groupedDot += 1;
             }
             continue;
         }
@@ -56,7 +58,11 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
         }
     }
 
-    return comma > dot ? "," : ".";
+    // A repeated mark only says which one groups, so it settles a column only when no value shows a decimal.
+    if (comma !== dot) {
+        return comma > dot ? "," : ".";
+    }
+    return groupedComma > groupedDot ? "," : ".";
 }
 
 export function parseCsvAmount(text: string, separator: DecimalSeparator = "."): number | null {

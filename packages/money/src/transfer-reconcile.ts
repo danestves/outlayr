@@ -163,7 +163,7 @@ function solveRate(values: TransferValues, decimals: number): number | null {
     return rounded > 0 ? rounded : null;
 }
 
-export function solveTransfer(values: TransferValues, solveFor: TransferField, decimals: number): number | null {
+function solveField(values: TransferValues, solveFor: TransferField, decimals: number): number | null {
     switch (solveFor) {
         case "arrived": {
             return solveArrived(values, decimals);
@@ -179,6 +179,12 @@ export function solveTransfer(values: TransferValues, solveFor: TransferField, d
             return solveRate(values, decimals);
         }
     }
+}
+
+export function solveTransfer(values: TransferValues, solveFor: TransferField, decimals: number): number | null {
+    const solved = solveField(values, solveFor, decimals);
+    // The exact quotient can overflow a double on the way back from bigint.
+    return solved !== null && Number.isFinite(solved) ? solved : null;
 }
 
 export function transferLegs(

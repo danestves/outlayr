@@ -85,7 +85,7 @@ export function planPurchase({
         split: each === null ? (installments[0]?.amount ?? null) : null,
         total: schedule?.reduce((sum, row) => sum + row.amount, 0) ?? 0,
         // A typed amount that overshoots already reads as over the price.
-        upfrontTooHigh: price > 0 && schedule === null && each === null,
+        upfrontTooHigh: price > 0 && schedule === null && each === null && upfront >= price,
     };
 }
 
