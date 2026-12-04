@@ -533,7 +533,11 @@ function DebtDockBody({ frame, item }: { frame: "dock" | "sheet"; item: DueRow }
                                       })}
                             </span>
                             <span className={`dash-figure ms-auto ${lent ? "" : "text-app-income"}`}>
-                                {money(Math.abs(addedMovement.amount), currency, lent ? "auto" : "always")}
+                                {money(
+                                    lent ? -Math.abs(addedMovement.amount) : Math.abs(addedMovement.amount),
+                                    currency,
+                                    "always"
+                                )}
                             </span>
                             <Glyph icon={ArrowRight01Icon} className="text-muted-foreground" size={14} />
                         </Link>
