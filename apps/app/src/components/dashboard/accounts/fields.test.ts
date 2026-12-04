@@ -11,7 +11,7 @@ const draft = amountText as (amount: number, currency: string, readerLocale?: st
 
 describe("editable amount text", () => {
     it.each(["XCG", "USD"])("round-trips a %s figure for an es-ES reader", (currency) => {
-        const readerLocale = numberLocale("es-ES", []);
+        const readerLocale = numberLocale("es-ES", { country: null, languages: [] });
         expect(readerLocale).toBe("es-ES");
         for (const amount of [12_345.67, 1000, 250_000]) {
             expect(parseAmount(draft(amount, currency, readerLocale), decimalsFor(currency))).toBe(amount);

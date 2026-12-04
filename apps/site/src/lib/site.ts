@@ -4,10 +4,12 @@ import type { getIntlayer } from "intlayer";
 import { hasKey } from "./has-key";
 
 type Answers = ReturnType<typeof getIntlayer<"answers">>;
+type CountryPages = ReturnType<typeof getIntlayer<"countries">>["pages"];
 type ToolPages = ReturnType<typeof getIntlayer<"tools">>["pages"];
 
 export type PageRef =
     | `/compare/${Extract<keyof Answers["compare"], string>}`
+    | `/countries/${Extract<keyof CountryPages, string>}`
     | `/guides/${Extract<keyof Answers["guides"], string>}`
     | LocalGuidePath
     | `/tools/${Extract<keyof ToolPages, string>}`;
@@ -89,7 +91,6 @@ const LISTS_RECHECKED = {
     "budget-app-without-bank-account": new Date(Date.UTC(2026, 10, 16)),
     "budget-app-for-couples": new Date(Date.UTC(2026, 10, 24)),
     "budget-categories": new Date(Date.UTC(2026, 10, 17)),
-    "expense-tracker-venezuela": new Date(Date.UTC(2026, 10, 16)),
     "how-much-do-budget-apps-cost": new Date(Date.UTC(2026, 10, 17)),
     "how-to-pay-cashea": new Date(Date.UTC(2026, 10, 7)),
     "mint-alternative": new Date(Date.UTC(2026, 9, 23)),
@@ -131,7 +132,6 @@ export const GUIDES_PUBLISHED = {
     "cancel-chatgpt-subscription": new Date(Date.UTC(2026, 10, 17)),
     "cancel-google-play-subscription": new Date(Date.UTC(2026, 10, 17)),
     "expense-tracker-template": new Date(Date.UTC(2026, 9, 9)),
-    "expense-tracker-venezuela": new Date(Date.UTC(2026, 10, 16)),
     "how-much-do-budget-apps-cost": new Date(Date.UTC(2026, 10, 17)),
     "how-to-cancel-a-subscription": new Date(Date.UTC(2026, 10, 17)),
     "how-to-pay-cashea": new Date(Date.UTC(2026, 10, 7)),
@@ -145,6 +145,8 @@ export const GUIDES_PUBLISHED = {
     "what-is-rocket-money": new Date(Date.UTC(2026, 10, 17)),
     "ynab-alternatives": new Date(Date.UTC(2026, 9, 23)),
 } satisfies Record<keyof Answers["guides"], Date>;
+
+export const COUNTRIES_UPDATED = new Date(Date.UTC(2026, 11, 4));
 
 export const HELP_PUBLISHED = new Date(Date.UTC(2026, 10, 17));
 export const HELP_UPDATED = new Date(Date.UTC(2026, 10, 17));

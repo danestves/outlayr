@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchAcceptLanguage } from "./accept-language";
+import { acceptedLanguageTags, matchAcceptLanguage } from "./accept-language";
 
 const LOCALES = ["en", "de", "es", "es-ES", "fr", "pt", "pt-PT"] as const;
+
+describe("acceptedLanguageTags", () => {
+    it("returns the tags by quality, then header order, skipping what it cannot parse", () => {
+        expect(acceptedLanguageTags("es-VE,es;q=0.9,fr-CA;q=0.8")).toStrictEqual(["es-ve", "es", "fr-ca"]);
+        expect(acceptedLanguageTags("de;q=0.4, es;q=0.8")).toStrictEqual(["es", "de"]);
+        expect(acceptedLanguageTags("*, not a tag")).toStrictEqual([]);
+        expect(acceptedLanguageTags(undefined)).toStrictEqual([]);
+    });
+});
 
 describe("matchAcceptLanguage", () => {
     it("matches a region tag by its language", () => {

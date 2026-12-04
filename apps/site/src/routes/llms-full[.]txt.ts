@@ -84,8 +84,8 @@ function row(cells: readonly string[]): string {
     return `| ${cells.join(" | ")} |`;
 }
 
-function guideText(slug: string, guide: Guide): string {
-    const lines = [`## ${guide.title}`, pageUrl(`/guides/${slug}`, "en"), guide.lead];
+function guideText(path: string, guide: Guide): string {
+    const lines = [`## ${guide.title}`, pageUrl(path, "en"), guide.lead];
     if (guide.takeaways) {
         lines.push(list(guide.takeaways));
     }
@@ -174,6 +174,7 @@ function postText(post: Post): string {
 
 function llmsFull(): string {
     const { compare, guides } = getIntlayer("answers", "en");
+    const { pages: countries } = getIntlayer("countries", "en");
     const { citable } = getIntlayer("site", "en");
     return [
         llms.trim(),
@@ -181,9 +182,13 @@ function llmsFull(): string {
         citable(usPrices("en")),
         "# Guides",
         ...Object.entries(guides).map(([slug, guide]) =>
-            guideCard(slug, "en") ? guideDocText(slug) : guideText(slug, guide)
+            guideCard(slug, "en") ? guideDocText(slug) : guideText(`/guides/${slug}`, guide)
         ),
         ...docOnlyCards("en", Object.keys(guides)).map((card) => guideDocText(card.slug)),
+        "# Countries",
+        ...Object.entries(countries).map(([slug, page]) =>
+            guideText(`/countries/${slug}`, { ...page, more: page.sections })
+        ),
         "# Comparisons",
         ...Object.entries(compare).map(([slug, page]) => compareText(slug, page)),
         "# Build log",

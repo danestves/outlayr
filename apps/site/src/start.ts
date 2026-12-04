@@ -12,6 +12,11 @@ const APP_PREFIX = /^\/app/u;
 const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"]);
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
+const MOVED_PATHS = new Map([
+    ["/policy", "/privacy"],
+    ["/es/guides/expense-tracker-venezuela", "/es/countries/venezuela"],
+    ["/guides/expense-tracker-venezuela", "/countries/venezuela"],
+]);
 
 function contentSecurityPolicy(nonce: string) {
     return [
@@ -50,7 +55,7 @@ const canonicalUrl = createMiddleware().server(({ next, request }) => {
     const unprefixed = DEFAULT_PREFIX.test(lower)
         ? servedPath(lower.replace(DEFAULT_PREFIX, "") || "/", defaultLocale)
         : lower;
-    const canonicalPath = unprefixed === "/policy" ? "/privacy" : unprefixed;
+    const canonicalPath = MOVED_PATHS.get(unprefixed) ?? unprefixed;
     const path = url.pathname.startsWith(SERVER_FN_PREFIX) ? url.pathname : canonicalPath;
     if (!insecure && !WWW.test(host) && path === url.pathname) {
         return next();

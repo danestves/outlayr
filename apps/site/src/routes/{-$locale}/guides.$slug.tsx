@@ -54,7 +54,6 @@ const PLATES = {
     "50-30-20-rule": "04",
     "what-is-rocket-money": null,
     "expense-tracker-template": null,
-    "expense-tracker-venezuela": null,
     "how-to-pay-cashea": "cashea",
     "how-to-track-expenses": null,
     "mint-alternative": null,

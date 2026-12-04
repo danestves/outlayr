@@ -146,8 +146,9 @@ export function Questions({ items }: { items: readonly { answer: ReactNode; ques
     );
 }
 
-function useRelated(refs: readonly PageRef[]): AnswerItem[] {
+export function usePageLinks(refs: readonly PageRef[]): AnswerItem[] {
     const { compare, guides } = useIntlayer("answers");
+    const { pages: countries } = useIntlayer("countries");
     const { pages } = useIntlayer("tools");
     const { footer } = useIntlayer("site");
     const { locale } = useLocale();
@@ -155,6 +156,10 @@ function useRelated(refs: readonly PageRef[]): AnswerItem[] {
         .filter((ref) => isPublished(ref, locale))
         .map((ref) => {
             const [, hub = "", slug = ""] = ref.split("/");
+            if (hub === "countries" && hasKey(countries, slug)) {
+                const page = countries[slug];
+                return { name: page.title, slug, text: page.lead, to: "/{-$locale}/countries/$slug" };
+            }
             const card = hub === "guides" ? guideCard(slug, locale) : undefined;
             if (card) {
                 return {
@@ -320,7 +325,7 @@ export function Article({
 }) {
     const { labels } = useIntlayer("answers");
     const { locale } = useLocale();
-    const cards = useRelated(related);
+    const cards = usePageLinks(related);
     return (
         <main className={`${CONTAINER} pt-24 pb-24`} id="main" ref={scanMotion}>
             <header className="mt-16 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
