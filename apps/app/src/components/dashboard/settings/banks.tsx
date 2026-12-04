@@ -20,7 +20,7 @@ import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
 import { timeOfDay } from "@/components/dashboard/home/format";
@@ -475,6 +475,7 @@ type FileHandler = (account: Shown, accountId: string) => void;
 
 function useBankLink(accounts: readonly LinkedBankAccount[]) {
     const copy = useIntlayer("dashboard-banks");
+    const { locale } = useLocale();
     const toast = useToast();
     const labelOf = useCatchAllLabel();
     const [step, setStep] = useState<Step | null>(null);
@@ -515,7 +516,7 @@ function useBankLink(accounts: readonly LinkedBankAccount[]) {
         // Stripe draws its own modal, which the dialog's focus trap would hold keyboard focus away from.
         setStep(null);
         setBusy(true);
-        const outcome = await linkBank(institution.id, request.repair);
+        const outcome = await linkBank(institution.id, request.repair, locale);
         setBusy(false);
         settle(outcome, institution, request);
     };

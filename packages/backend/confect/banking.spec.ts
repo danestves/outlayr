@@ -226,6 +226,7 @@ export default GroupSpec.make()
         FunctionSpec.publicAction({
             args: () => ({
                 institution: Id("bankInstitutions"),
+                language: Schema.optional(Schema.String),
                 platform: Schema.optional(LinkPlatform),
                 repair: Schema.NullOr(Id("bankAccounts")),
             }),

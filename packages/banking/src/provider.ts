@@ -110,6 +110,8 @@ export interface LinkRequest {
     readonly balances: boolean;
     readonly holder: string;
     readonly institution: Institution;
+    // The app's UI language as a BCP 47 tag, so the provider's own screens open in the same language.
+    readonly language: string;
     // Where the link UI opens; bank sign-ins that leave the app come back differently on each.
     readonly platform: LinkPlatform;
     // A linked account whose sign-in expired; a provider with an update flow repairs that connection instead of

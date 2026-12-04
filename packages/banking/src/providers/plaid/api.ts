@@ -65,6 +65,7 @@ export interface PlaidRequestBody {
     institution_id?: string;
     key_id?: string;
     language?: string;
+    link_customization_name?: string;
     offset?: number;
     options?: PlaidRequestOptions;
     products?: readonly string[];

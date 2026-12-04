@@ -563,7 +563,7 @@ const startLink = FunctionImpl.make(
     spec,
     "startLink",
     Effect.fn("Banking.startLink")(
-        function* startLink({ institution: institutionId, platform, repair }) {
+        function* startLink({ institution: institutionId, language, platform, repair }) {
             const { runMutation } = yield* MutationRunner;
             const { runQuery } = yield* QueryRunner;
             const user = yield* bankingUser();
@@ -631,6 +631,7 @@ const startLink = FunctionImpl.make(
                 balances: (yield* Clock.currentTimeMillis) >= DECEMBER_NOTICE_AT_MS,
                 holder,
                 institution: institution.institution,
+                language: language ?? "en",
                 platform: platform ?? "web",
                 repair: repairRef,
             });

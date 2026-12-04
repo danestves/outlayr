@@ -50,9 +50,10 @@ export type BankLinkOutcome =
 
 export async function linkBank(
     institution: BankInstitution["id"],
-    repair: LinkedBankAccount["id"] | null
+    repair: LinkedBankAccount["id"] | null,
+    language: string
 ): Promise<BankLinkOutcome> {
-    const outcome = await attemptLink(institution, repair);
+    const outcome = await attemptLink(institution, repair, language);
     const result = linkResult(outcome);
     if (result !== null && Date.now() >= BANK_ANALYTICS_AT_MS) {
         track({ event: "bank_link_finished", properties: { ...result, relink: repair !== null } });
@@ -89,10 +90,11 @@ function linkResult(outcome: BankLinkOutcome): LinkResult | null {
 
 async function attemptLink(
     institution: BankInstitution["id"],
-    repair: LinkedBankAccount["id"] | null
+    repair: LinkedBankAccount["id"] | null,
+    language: string
 ): Promise<BankLinkOutcome> {
     try {
-        const request = { institution, platform: "web" as const, repair };
+        const request = { institution, language, platform: "web" as const, repair };
         const started = await convexClient().action(api.banking.startLink, request);
         if (started.kind === "redirect") {
             return { kind: "failed" };

@@ -21,7 +21,7 @@ import type { BankInstitution, LinkedBankAccount } from "@/domain/linked-banks";
 import { useMerchantMark } from "@/hooks/use-merchant-mark";
 import { useOpenPaywall } from "@/hooks/use-pro-gate";
 import { useSheetSurface } from "@/hooks/use-sheet-surface";
-import { useTranslation } from "@/i18n/context";
+import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import { useWhen } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
@@ -134,6 +134,7 @@ export function useBankLink(
     onAdded?: (added: readonly LinkedBankAccount["id"][], institution: BankInstitution) => void
 ) {
     const t = useTranslation();
+    const { language } = useLanguage();
     const haptics = useHaptics();
     const openPaywall = useOpenPaywall();
     const [busy, setBusy] = useState(false);
@@ -200,7 +201,7 @@ export function useBankLink(
         linking.current = institution;
         repairing.current = repair;
         setBusy(true);
-        run({ institution: institution.id, repair });
+        run({ institution: institution.id, language, repair });
     };
 
     const sheets = (
