@@ -146,4 +146,5 @@ export declare const components: {
   enrichmentPool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"enrichmentPool">;
   emailPool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"emailPool">;
   noticePool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"noticePool">;
+  bankSyncPool: import("@convex-dev/workpool/_generated/component.js").ComponentApi<"bankSyncPool">;
 };

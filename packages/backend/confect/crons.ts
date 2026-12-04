@@ -23,7 +23,7 @@ export default CronJobs.make()
         CronJob.make(
             "sync bank institutions",
             Cron.parseUnsafe("20 3 * * *"),
-            refs.internal.banking.syncInstitutions,
+            refs.internal.banking.queueInstitutionSync,
             {}
         )
     )

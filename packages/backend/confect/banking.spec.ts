@@ -544,4 +544,7 @@ export default GroupSpec.make()
     )
     .addFunction(
         FunctionSpec.internalAction({ args: () => ({}), name: "syncInstitutions", returns: () => Schema.Null })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({ args: () => ({}), name: "queueInstitutionSync", returns: () => Schema.Null })
     );

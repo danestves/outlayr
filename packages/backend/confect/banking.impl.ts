@@ -1,6 +1,8 @@
+import { Ref } from "@confect/core";
 import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Document, QueryInitializer } from "@confect/server";
 import type { PatchValue } from "@confect/server/DatabaseWriter";
+import { Workpool } from "@convex-dev/workpool";
 import type {
     BankingProviderName,
     BankAccount,
@@ -30,6 +32,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
+import { components } from "../convex/_generated/api";
 import type { QueryCtx as ConvexQueryCtx } from "../convex/_generated/server";
 import type { AccountsDoc, BankAccountsDoc, BankEntriesDoc, TransactionsDoc } from "./_generated/docs";
 import type { Id } from "./_generated/id";
@@ -3487,13 +3490,18 @@ const syncInstitutions = FunctionImpl.make(
                 for (let start = 0; start < unique.length && saved; start += INSTITUTION_PAGE) {
                     const page = unique.slice(start, start + INSTITUTION_PAGE);
                     const planned = planLogos(page, name, siteUrl);
-                    const stored =
-                        planned.logos.length === 0
-                            ? []
-                            : yield* runQuery(refs.internal.banking.institutionLogoHashes, {
-                                  externalIds: planned.logos.map((logo) => logo.externalId),
-                                  provider: name,
-                              });
+                    // Logo rows carry base64 images, so a page-sized read can pass the query time limit.
+                    const stored: { externalId: string; hash: string }[] = [];
+                    for (let logoStart = 0; logoStart < planned.logos.length; logoStart += LOGO_BATCH) {
+                        stored.push(
+                            ...(yield* runQuery(refs.internal.banking.institutionLogoHashes, {
+                                externalIds: planned.logos
+                                    .slice(logoStart, logoStart + LOGO_BATCH)
+                                    .map((logo) => logo.externalId),
+                                provider: name,
+                            }))
+                        );
+                    }
                     const changed = changedLogos(planned.logos, stored);
                     for (let logoStart = 0; logoStart < changed.length && saved; logoStart += LOGO_BATCH) {
                         saved = yield* runMutation(refs.internal.banking.saveInstitutionLogos, {
@@ -3530,6 +3538,27 @@ const syncInstitutions = FunctionImpl.make(
     )
 );
 
+// One slot keeps a deploy's sync and the nightly one from overlapping; retries ride out a busy database.
+const bankSyncPool = new Workpool(components.bankSyncPool, {
+    defaultRetryBehavior: { base: 2, initialBackoffMs: 60_000, maxAttempts: 3 },
+    maxParallelism: 1,
+    retryActionsByDefault: true,
+});
+
+// Deploys queue the sync so the CLI does not hold a request open past the proxy's timeout.
+const queueInstitutionSync = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "queueInstitutionSync",
+    Effect.fn("Banking.queueInstitutionSync")(function* queueInstitutionSync() {
+        const ctx = yield* MutationCtx;
+        yield* Effect.promise(() =>
+            bankSyncPool.enqueueAction(ctx, Ref.getFunctionReference(refs.internal.banking.syncInstitutions), {})
+        );
+        return null;
+    }, Effect.orDie)
+);
+
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(
         Layer.mergeAll(overview, overviewV2, refreshBalances, cardPayments, confirmCardPayment, dismissCardPayment)
@@ -3558,6 +3587,7 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
             remirrorLinked,
             searchInstitutions,
             syncInstitutions,
+            queueInstitutionSync,
             institutionFor,
             countInstitutionUse,
             beginInstitutionSync,

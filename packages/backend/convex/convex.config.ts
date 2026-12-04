@@ -16,5 +16,6 @@ app.use(revenuecat);
 app.use(workpool, { name: "enrichmentPool" });
 app.use(workpool, { name: "emailPool" });
 app.use(workpool, { name: "noticePool" });
+app.use(workpool, { name: "bankSyncPool" });
 
 export default app;

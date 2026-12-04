@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import workpoolTest from "@convex-dev/workpool/test";
 import type {
     BankAccount,
     BankAccountRef,
@@ -3632,6 +3633,46 @@ describe("bank institutions", () => {
             bankingProviders.stripe = original;
         };
     };
+
+    it("retries a queued sync after the action fails instead of waiting for the next night", async () => {
+        configureStripe();
+        vi.useFakeTimers();
+        const t = setup();
+        workpoolTest.register(t, "bankSyncPool");
+        const original = bankingProviders.stripe;
+        let runs = 0;
+        bankingProviders.stripe = {
+            connect: original.connect.pipe(
+                Config.map((client) =>
+                    client.pipe(
+                        Option.map((value) => ({
+                            ...value,
+                            institutions: () => {
+                                runs += 1;
+                                return runs === 1
+                                    ? Effect.die(new Error("Function execution timed out"))
+                                    : Effect.succeed([
+                                          { catchAll: false, country: "US", id: "ins_1", logo: null, name: "First" },
+                                      ]);
+                            },
+                        }))
+                    )
+                )
+            ),
+        };
+        try {
+            await t.mutation(internal.banking.queueInstitutionSync, {});
+            await t.finishAllScheduledFunctions(vi.runAllTimers);
+        } finally {
+            bankingProviders.stripe = original;
+            vi.useRealTimers();
+        }
+
+        expect(runs).toBe(2);
+        await expect(t.run((ctx) => ctx.db.query("bankInstitutions").collect())).resolves.toMatchObject([
+            { externalId: "ins_1", name: "First", retired: false },
+        ]);
+    });
 
     it("retires nothing when the provider's institution list fails", async () => {
         configureStripe();
