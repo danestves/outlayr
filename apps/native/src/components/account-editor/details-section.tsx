@@ -122,7 +122,7 @@ export function AccountEditorDetailsSection({
             <Divider modifiers={hairline} />
 
             <HStack modifiers={ROW}>
-                <SwiftText modifiers={[BODY, rowLabel]}>{nameLabel}</SwiftText>
+                <SwiftText modifiers={[BODY, rowLabel, accessibilityHidden()]}>{nameLabel}</SwiftText>
                 <Spacer />
                 <TextField
                     modifiers={[
