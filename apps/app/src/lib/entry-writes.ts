@@ -8,7 +8,7 @@ import { roundMoney } from "@outlayr/money/round";
 import * as Effect from "effect/Effect";
 
 import { nextRow, parseAmount, ratesLookup } from "./account-writes";
-import { draftAmount, readPastedAmount } from "./currency-amount";
+import { draftAmount, readCurrencyAmount, readPastedAmount } from "./currency-amount";
 import { openAccounts } from "./dashboard-series-ledger";
 import type { Ledger } from "./dashboard-series-ledger";
 import { entryPush } from "./delete-writes";
@@ -75,7 +75,9 @@ export function readFee(text: string, currency: string, locale: string): FeeRead
     if (figure === null) {
         return null;
     }
-    const read = percent ? readTyped(figure, RATE_DECIMALS, locale) : readPastedAmount(figure, currency, locale);
+    // Apostrophe grouping only arrives by paste; typed text keeps the typed rule so a lone "." stays a draft.
+    const amountOf = figure.includes("'") ? readPastedAmount : readCurrencyAmount;
+    const read = percent ? readTyped(figure, RATE_DECIMALS, locale) : amountOf(figure, currency, locale);
     if (read === null) {
         return null;
     }
