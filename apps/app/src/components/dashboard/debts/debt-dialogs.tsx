@@ -1322,7 +1322,9 @@ function PayBack({ onClose, row, start }: { onClose: () => void; row: DebtRow; s
                         ) : null}
                         {perMonth !== null && line ? (
                             <PlainRow label={pay.until({ date: date.day(line.targetDay) })}>
-                                {pay.perMonth({ amount: money(perMonth, currency) })}
+                                {(line.pace?.monthsLeft ?? 0) <= 1
+                                    ? money(Math.min(perMonth, balance), currency)
+                                    : pay.perMonth({ amount: money(perMonth, currency) })}
                             </PlainRow>
                         ) : null}
                     </div>

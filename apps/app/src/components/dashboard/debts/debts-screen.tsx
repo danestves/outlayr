@@ -366,7 +366,8 @@ function TableBody({
         } else if (section.bucket === "laterThisMonth") {
             label = v2.laterIn({ month: date.month(today.slice(0, 7)) });
         } else if (section.bucket === "later") {
-            label = v2.laterIn({ month: date.month(section.key) });
+            const sameYear = section.key.slice(0, 4) === today.slice(0, 4);
+            label = v2.laterIn({ month: sameYear ? date.month(section.key) : date.monthYear(section.key) });
         }
         return { ...section, label };
     });
