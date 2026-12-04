@@ -1,4 +1,4 @@
-import { insert, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 export default {
@@ -607,6 +607,21 @@ export default {
                     ko: "{{name}} 연체됐어요",
                 })
             ),
+            progress: insert(
+                t({
+                    en: "{{paid}} of {{count}}",
+                    de: "{{paid}} von {{count}}",
+                    es: "{{paid}} de {{count}}",
+                    "es-ES": "{{paid}} de {{count}}",
+                    fr: "{{paid}} sur {{count}}",
+                    pt: "{{paid}} de {{count}}",
+                    "pt-PT": "{{paid}} de {{count}}",
+                    it: "{{paid}} di {{count}}",
+                    nl: "{{paid}} van {{count}}",
+                    ja: "{{count}}件中{{paid}}件",
+                    ko: "{{count}}개 중 {{paid}}개",
+                })
+            ),
             purchase: t({
                 en: "Purchase",
                 de: "Kauf",
@@ -904,41 +919,37 @@ export default {
                 ja: "記録、支払先、カテゴリを検索",
                 ko: "기록, 사용처, 카테고리 검색",
             }),
-            resultCount: insert(
-                t({
-                    en: "{{count}} results",
-                    de: "{{count}} Treffer",
-                    es: "{{count}} resultados",
-                    fr: "{{count}} résultats",
-                    pt: "{{count}} resultados",
-                    it: "{{count}} risultati",
-                    nl: "{{count}} resultaten",
-                    ja: "{{count}}件の結果",
-                    ko: "결과 {{count}}개",
-                })
-            ),
-            resultOne: t({
-                en: "1 result",
-                de: "1 Treffer",
-                es: "1 resultado",
-                fr: "1 résultat",
-                pt: "1 resultado",
-                it: "1 risultato",
-                nl: "1 resultaat",
-                ja: "1件の結果",
-                ko: "결과 1개",
-            }),
-            seeAll: t({
-                en: "See all in Transactions",
-                de: "Alle in Einträge ansehen",
-                es: "Ver todo en Movimientos",
-                fr: "Tout voir dans Opérations",
-                pt: "Ver tudo em Lançamentos",
-                "pt-PT": "Ver tudo em Registos",
-                it: "Vedi tutto in Movimenti",
-                nl: "Alles bekijken in Transacties",
-                ja: "「記録」ですべて表示",
-                ko: "기록에서 모두 보기",
+            seeAllIn: plural({
+                one: insert(
+                    t({
+                        en: "{{count}} result · See all in Transactions",
+                        de: "{{count}} Treffer · Alle in Einträge ansehen",
+                        es: "{{count}} resultado · Ver todo en Movimientos",
+                        "es-ES": "{{count}} resultado · Ver todo en Movimientos",
+                        fr: "{{count}} résultat · Tout voir dans Opérations",
+                        pt: "{{count}} resultado · Ver tudo em Lançamentos",
+                        "pt-PT": "{{count}} resultado · Ver tudo em Registos",
+                        it: "{{count}} risultato · Vedi tutto in Movimenti",
+                        nl: "{{count}} resultaat · Alles bekijken in Transacties",
+                        ja: "{{count}}件の結果 · 「記録」ですべて表示",
+                        ko: "결과 {{count}}개 · 기록에서 모두 보기",
+                    })
+                ),
+                other: insert(
+                    t({
+                        en: "{{count}} results · See all in Transactions",
+                        de: "{{count}} Treffer · Alle in Einträge ansehen",
+                        es: "{{count}} resultados · Ver todo en Movimientos",
+                        "es-ES": "{{count}} resultados · Ver todo en Movimientos",
+                        fr: "{{count}} résultats · Tout voir dans Opérations",
+                        pt: "{{count}} resultados · Ver tudo em Lançamentos",
+                        "pt-PT": "{{count}} resultados · Ver tudo em Registos",
+                        it: "{{count}} risultati · Vedi tutto in Movimenti",
+                        nl: "{{count}} resultaten · Alles bekijken in Transacties",
+                        ja: "{{count}}件の結果 · 「記録」ですべて表示",
+                        ko: "결과 {{count}}개 · 기록에서 모두 보기",
+                    })
+                ),
             }),
         },
         pick: {
