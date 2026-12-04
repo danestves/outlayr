@@ -12,6 +12,7 @@ export interface LedgerBooks extends LedgerRows {
     budgets: readonly Doc<"budgets">[];
     categories: readonly Doc<"categories">[];
     exchangeRates: readonly RateRow[];
+    installmentAllocations: readonly Doc<"installmentAllocations">[];
     installmentPlans: readonly Doc<"installmentPlans">[];
     installments: readonly Doc<"installments">[];
     mainBudget: readonly Doc<"mainBudget">[];

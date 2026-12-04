@@ -214,6 +214,7 @@ function sampleBooks(now: number): LedgerBooks {
         budgets: CATEGORIES.slice(0, 3).map((each, index) => budget(each, index, now - PAST_MONTHS * MONTH_MS)),
         categories: CATEGORIES,
         exchangeRates: [],
+        installmentAllocations: [],
         installmentPlans: plan.installmentPlans,
         installments: plan.installments,
         savingsGoals: [

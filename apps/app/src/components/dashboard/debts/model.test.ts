@@ -47,6 +47,7 @@ function elena(moves: ReturnType<typeof move>[]) {
         budgets: [],
         categories: [],
         exchangeRates: [],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         mainBudget: [],

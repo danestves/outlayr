@@ -82,6 +82,7 @@ const ledgerWith = (transfer: unknown, transactions: unknown[] = [], exchangeRat
             budgets: [],
             categories: [],
             exchangeRates,
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

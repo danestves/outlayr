@@ -21,6 +21,7 @@ import enrichmentJobs from "./tables/enrichmentJobs";
 import exchangeRates from "./tables/exchangeRates";
 import groundedSpend from "./tables/groundedSpend";
 import inboundWrites from "./tables/inboundWrites";
+import installmentAllocations from "./tables/installmentAllocations";
 import installmentPlans from "./tables/installmentPlans";
 import installments from "./tables/installments";
 import ledgerCells from "./tables/ledgerCells";
@@ -83,6 +84,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly exchangeRates: typeof exchangeRates;
   readonly groundedSpend: typeof groundedSpend;
   readonly inboundWrites: typeof inboundWrites;
+  readonly installmentAllocations: typeof installmentAllocations;
   readonly installmentPlans: typeof installmentPlans;
   readonly installments: typeof installments;
   readonly ledgerCells: typeof ledgerCells;
@@ -144,6 +146,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   exchangeRates,
   groundedSpend,
   inboundWrites,
+  installmentAllocations,
   installmentPlans,
   installments,
   ledgerCells,

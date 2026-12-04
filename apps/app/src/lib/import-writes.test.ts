@@ -81,6 +81,7 @@ const books = (patch: Partial<Record<keyof LedgerBooks, unknown[]>>) =>
         budgets: [],
         categories: [],
         exchangeRates: [],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         outsideMoves: [],

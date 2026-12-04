@@ -44,6 +44,7 @@ const ledgerWith = (accounts: unknown[], categories: unknown[] = []) =>
             budgets: [],
             categories,
             exchangeRates: [],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

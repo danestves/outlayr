@@ -1,6 +1,8 @@
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { firstOfMonth, startOfDay } from "@outlayr/money/calendar";
 import { canonicalUsd } from "@outlayr/money/canonical-usd";
+import { decimalsFor } from "@outlayr/money/currency";
+import { installmentAllocations as effectiveAllocations } from "@outlayr/money/installment-allocations";
 import { planStanding } from "@outlayr/money/installments";
 import type { InstallmentStanding, PlanStanding, ScheduledInstallment } from "@outlayr/money/installments";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
@@ -9,7 +11,15 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
-import { accounts, installmentPlans, installments, outsidePayments, transactions, transfers } from "@/db/schema";
+import {
+    accounts,
+    installmentAllocations,
+    installmentPlans,
+    installments,
+    outsidePayments,
+    transactions,
+    transfers,
+} from "@/db/schema";
 import { transaction } from "@/db/transaction";
 import { newId } from "@/domain/ids";
 import { roundToMinorUnits } from "@/domain/money";
@@ -26,6 +36,7 @@ import { transactionsRepo } from "./transactions-core";
 import type { TransactionInput } from "./transactions-core";
 import { stageTransfer } from "./transfers-core";
 
+const toMinorUnits = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
 export type InstallmentPlan = typeof installmentPlans.$inferSelect;
 export type Installment = typeof installments.$inferSelect;
 
@@ -64,8 +75,16 @@ export interface InstallmentPaymentInput {
     source: PaymentSource | null;
 }
 
+export interface InstallmentAllocationInput {
+    /** In the plan's account currency. */
+    amount: number;
+    planId: string;
+    transferId: string;
+}
+
 const InstallmentsOperation = Schema.Literals([
     "add-fee",
+    "apply-allocations",
     "create-order",
     "delete-installment",
     "delete-outside-payment",
@@ -77,6 +96,9 @@ const InstallmentsOperation = Schema.Literals([
 ]);
 
 const InstallmentRejection = Schema.Literals([
+    "allocation-not-positive",
+    "allocation-too-large",
+    "allocation-transfer-invalid",
     "bad-paid-outside",
     "empty-schedule",
     "fee-not-positive",
@@ -91,6 +113,9 @@ const InstallmentRejection = Schema.Literals([
 ]);
 
 const REJECTION_TEXT: Record<typeof InstallmentRejection.Type, string> = {
+    "allocation-not-positive": "An allocation must be positive",
+    "allocation-too-large": "An allocation is larger than what the transfer has free",
+    "allocation-transfer-invalid": "The transfer is deleted, tagged or arriving on another account",
     "bad-paid-outside": "Installments paid outside must be a whole number within the schedule",
     "empty-schedule": "An installment order needs positive installments",
     "fee-not-positive": "A late fee must be positive",
@@ -557,6 +582,82 @@ export const installmentsRepo = {
         return id;
     }),
 
+    // Applies a transfer that already reached the liability, so it writes no money: the transfer's own legs moved it.
+    applyAllocations: Effect.fn("Installments.applyAllocations")(function* applyAllocations(
+        db: Database,
+        rows: readonly InstallmentAllocationInput[]
+    ) {
+        if (rows.length === 0) {
+            return [];
+        }
+        if (rows.some((row) => !(row.amount > 0))) {
+            return yield* new InstallmentsError({
+                operation: "apply-allocations",
+                reason: "allocation-not-positive",
+            });
+        }
+        const now = yield* DateTime.nowAsDate;
+        const transferIds = [...new Set(rows.map((row) => row.transferId))];
+        return yield* transaction(
+            db,
+            Effect.gen(function* write() {
+                const plans = yield* read("apply-allocations", () => livePlansQuery(db).all());
+                const live = yield* read("apply-allocations", () => allocationTransfersQuery(db, transferIds).all());
+                const allocations = yield* read("apply-allocations", () => liveInstallmentAllocationsQuery(db).all());
+                const { freeByTransfer } = effectiveAllocations(plans, live, allocations);
+                const planById = new Map(plans.map((plan) => [plan.id, plan]));
+                const transferById = new Map(live.map((transfer) => [transfer.id, transfer]));
+                const free = new Map(
+                    live.map((transfer) => [
+                        transfer.id,
+                        toMinorUnits(freeByTransfer.get(transfer.id) ?? 0, transfer.toCurrency),
+                    ])
+                );
+                const accepted: InstallmentAllocationInput[] = [];
+                for (const row of rows) {
+                    const plan = planById.get(row.planId);
+                    const transfer = transferById.get(row.transferId);
+                    if (
+                        !plan ||
+                        !transfer ||
+                        transfer.toAccountId !== plan.accountId ||
+                        transfer.toCurrency !== plan.currency
+                    ) {
+                        return yield* new InstallmentsError({
+                            operation: "apply-allocations",
+                            reason: "allocation-transfer-invalid",
+                        });
+                    }
+                    const minor = toMinorUnits(row.amount, transfer.toCurrency);
+                    const available = free.get(row.transferId) ?? 0;
+                    if (minor > available) {
+                        return yield* new InstallmentsError({
+                            operation: "apply-allocations",
+                            reason: "allocation-too-large",
+                        });
+                    }
+                    free.set(row.transferId, available - minor);
+                    accepted.push({ ...row, amount: minor / 10 ** decimalsFor(transfer.toCurrency) });
+                }
+                const ids = accepted.map(() => newId());
+                yield* query("apply-allocations", () =>
+                    db.insert(installmentAllocations).values(
+                        accepted.map((row, index) => ({
+                            amount: row.amount,
+                            dateCreated: now,
+                            id: ids[index] ?? newId(),
+                            planId: row.planId,
+                            transferId: row.transferId,
+                            updatedAt: now,
+                        }))
+                    )
+                );
+                return ids;
+            }),
+            (cause) => new InstallmentsError({ cause, operation: "apply-allocations" })
+        );
+    }),
+
     updateInstallment,
 };
 
@@ -659,6 +760,56 @@ export function liveOutsidePaymentsQuery(db: Database) {
         .orderBy(asc(outsidePayments.date));
 }
 
+export function liveInstallmentAllocationsQuery(db: Database) {
+    return db
+        .select({
+            amount: installmentAllocations.amount,
+            dateCreated: installmentAllocations.dateCreated,
+            deletedAt: installmentAllocations.deletedAt,
+            id: installmentAllocations.id,
+            planId: installmentAllocations.planId,
+            transferId: installmentAllocations.transferId,
+        })
+        .from(installmentAllocations)
+        .where(isNull(installmentAllocations.deletedAt))
+        .orderBy(asc(installmentAllocations.dateCreated), asc(installmentAllocations.id));
+}
+
+const transferColumns = {
+    date: transfers.date,
+    deletedAt: transfers.deletedAt,
+    fromAccountId: transfers.fromAccountId,
+    id: transfers.id,
+    installmentPlanId: transfers.installmentPlanId,
+    toAccountId: transfers.toAccountId,
+    toAmount: transfers.toAmount,
+    toCurrency: transfers.toCurrency,
+};
+
+/** Only what an allocation can count: a live transfer that names no plan. */
+export function allocationTransfersQuery(db: Database, transferIds?: readonly string[]) {
+    return db
+        .select(transferColumns)
+        .from(transfers)
+        .where(
+            and(
+                isNull(transfers.deletedAt),
+                isNull(transfers.installmentPlanId),
+                transferIds === undefined ? undefined : inArray(transfers.id, [...transferIds])
+            )
+        );
+}
+
+export function freePaymentTransfersQuery(db: Database, accountId: string) {
+    return db
+        .select(transferColumns)
+        .from(transfers)
+        .where(
+            and(isNull(transfers.deletedAt), isNull(transfers.installmentPlanId), eq(transfers.toAccountId, accountId))
+        )
+        .orderBy(asc(transfers.date), asc(transfers.id));
+}
+
 export function planPurchasesQuery(db: Database) {
     return db
         .select({ amount: transactions.amount, date: transactions.date, id: transactions.id, note: transactions.note })
@@ -675,6 +826,8 @@ type FeeRow = RowOf<typeof planFeesQuery>;
 type PaymentRow = RowOf<typeof planPaymentsQuery>;
 export type OutsidePaymentRow = RowOf<typeof liveOutsidePaymentsQuery>;
 export type PurchaseRow = RowOf<typeof planPurchasesQuery>;
+type AllocationRow = RowOf<typeof liveInstallmentAllocationsQuery>;
+type AllocationTransferRow = RowOf<typeof allocationTransfersQuery>;
 
 export interface PlanWithStanding {
     outsidePayments: OutsidePaymentRow[];
@@ -694,6 +847,8 @@ export interface UpcomingInstallment {
 
 export function assemblePlans(
     reads: {
+        allocationTransfers: readonly AllocationTransferRow[];
+        allocations: readonly AllocationRow[];
         fees: readonly FeeRow[];
         installments: readonly StoredInstallmentRow[];
         outside: readonly OutsidePaymentRow[];
@@ -713,10 +868,13 @@ export function assemblePlans(
         outsideByPlan.set(row.planId, [...(outsideByPlan.get(row.planId) ?? []), row]);
     }
     const paidByPlan = new Map(reads.payments.map((row) => [row.planId, row.paid]));
+    const allocated = effectiveAllocations(reads.plans, reads.allocationTransfers, reads.allocations).paidByPlan;
     const purchases = new Map(reads.purchases.map((row) => [row.id, row]));
     return reads.plans.map((plan) => {
         const outside = outsideByPlan.get(plan.id) ?? [];
-        const paid = outside.reduce((total, row) => total + row.amount, paidByPlan.get(plan.id) ?? 0);
+        const paid =
+            outside.reduce((total, row) => total + row.amount, paidByPlan.get(plan.id) ?? 0) +
+            (allocated.get(plan.id) ?? 0);
         return {
             outsidePayments: outside,
             plan,
@@ -747,6 +905,8 @@ export function upcomingInstallments(plans: readonly PlanWithStanding[], through
 export function readPlans(db: Database, today: Date, accountId?: string): PlanWithStanding[] {
     return assemblePlans(
         {
+            allocationTransfers: allocationTransfersQuery(db).all(),
+            allocations: liveInstallmentAllocationsQuery(db).all(),
             fees: planFeesQuery(db).all(),
             installments: liveInstallmentsQuery(db).all(),
             outside: liveOutsidePaymentsQuery(db).all(),

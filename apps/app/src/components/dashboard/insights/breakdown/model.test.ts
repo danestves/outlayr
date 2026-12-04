@@ -61,6 +61,7 @@ const books = (transactions: Doc<"transactions">[], categories: Doc<"categories"
     budgets: [],
     categories,
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     mainBudget: [],

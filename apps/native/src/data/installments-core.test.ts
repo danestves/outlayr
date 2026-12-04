@@ -6,7 +6,15 @@ import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { exchangeRates, installmentPlans, installments, outsidePayments, transactions, transfers } from "@/db/schema";
+import {
+    exchangeRates,
+    installmentAllocations,
+    installmentPlans,
+    installments,
+    outsidePayments,
+    transactions,
+    transfers,
+} from "@/db/schema";
 import { transactionalDatabase } from "@/db/test-database";
 
 import { settledBalanceAt } from "./accounts";
@@ -224,6 +232,73 @@ describe("editing and removing", () => {
         await order();
         await Effect.runPromise(accountsRepo.softDelete(db, cashea));
         expect(readPlans(db, PURCHASE)).toStrictEqual([]);
+    });
+});
+
+describe("applying a statement payment to its cuotas", () => {
+    const tonight = new Date(2026, 9, 18, 23);
+
+    it("marks a cuota paid without moving a balance, and refuses to over-allocate", async () => {
+        const planId = await order();
+        const transferId = await Effect.runPromise(
+            transfersRepo.create(db, {
+                date: PURCHASE,
+                exchangeRate: null,
+                exchangeRateType: null,
+                fromAccountId: bank,
+                fromAmount: 60,
+                fromCurrency: "USD",
+                toAccountId: cashea,
+                toAmount: 60,
+                toCurrency: "USD",
+            })
+        );
+        const [cuota] = await db
+            .select()
+            .from(installments)
+            .where(and(eq(installments.planId, planId), eq(installments.sequence, 1)));
+        const before = await balanceOf(cashea, tonight);
+
+        await expect(
+            Effect.runPromise(installmentsRepo.applyAllocations(db, [{ amount: 61, planId, transferId }]))
+        ).rejects.toThrow("free");
+        await expect(balanceOf(cashea, tonight)).resolves.toBe(before);
+
+        await Effect.runPromise(installmentsRepo.applyAllocations(db, [{ amount: 20, planId, transferId }]));
+
+        const [allocation] = await db.select().from(installmentAllocations);
+        expect(allocation).toMatchObject({ amount: 20, planId, transferId });
+        const standing = readPlans(db, PURCHASE)[0]?.standing;
+        expect(standing?.rows.find((row) => row.row.id === cuota?.id)?.status).toBe("paid");
+        expect(standing).toMatchObject({ paid: 60, remaining: 40 });
+        await expect(balanceOf(cashea, tonight)).resolves.toBe(before);
+    });
+
+    it("splits a payment to the cent without float drift", async () => {
+        const planId = await order();
+        const transferId = await Effect.runPromise(
+            transfersRepo.create(db, {
+                date: PURCHASE,
+                exchangeRate: null,
+                exchangeRateType: null,
+                fromAccountId: bank,
+                fromAmount: 100.3,
+                fromCurrency: "USD",
+                toAccountId: cashea,
+                toAmount: 100.3,
+                toCurrency: "USD",
+            })
+        );
+
+        await Effect.runPromise(
+            installmentsRepo.applyAllocations(db, [
+                { amount: 50.1, planId, transferId },
+                { amount: 50.2, planId, transferId },
+            ])
+        );
+
+        const amounts = (await db.select().from(installmentAllocations)).map((row) => row.amount).toSorted();
+        expect(amounts).toStrictEqual([50.1, 50.2]);
     });
 });
 

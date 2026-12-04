@@ -88,6 +88,7 @@ const ledgerWith = (transactions: unknown[], accounts: unknown[] = [USD_ACCOUNT]
                 { date: "2026-09-01", quote: "VES", rate: 50, rateType: "official" },
                 { date: "2026-10-20", quote: "VES", rate: 100, rateType: "official" },
             ],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

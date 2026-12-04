@@ -11,6 +11,7 @@ import {
     accounts,
     budgetPlans,
     budgets,
+    installmentAllocations,
     installmentPlans,
     installments,
     mainBudget,
@@ -81,6 +82,12 @@ export const eraseLedger = Effect.fn("Erase.eraseLedger")(function* eraseLedger(
                     .update(transactionAttachments)
                     .set({ deletedAt: now, imageKey: null, imageUri: null, name: null, updatedAt: now })
                     .where(isNull(transactionAttachments.deletedAt))
+            );
+            yield* query(scope, () =>
+                db
+                    .update(installmentAllocations)
+                    .set({ amount: 0, dateCreated: ERASED_DATE, deletedAt: now, updatedAt: now })
+                    .where(isNull(installmentAllocations.deletedAt))
             );
             yield* query(scope, () =>
                 db

@@ -9,11 +9,12 @@ import * as Schema from "effect/Schema";
 import type { Database } from "@/db/client";
 import {
     budgets,
+    installmentAllocations,
     installmentPlans,
     installments,
-    outsidePayments,
     mainBudget,
     outbox,
+    outsidePayments,
     transactions,
     transactionTags,
 } from "@/db/schema";
@@ -785,7 +786,14 @@ export const pullAndApply = Effect.fn("SyncCore.pullAndApply")(function* pullAnd
     return { applied: main.applied + extra.applied, tables: [...new Set([...main.tables, ...extra.tables])] };
 });
 
-const RESTORABLE = { installmentPlans, installments, outsidePayments, transactionTags, transactions } as const;
+const RESTORABLE = {
+    installmentAllocations,
+    installmentPlans,
+    installments,
+    outsidePayments,
+    transactionTags,
+    transactions,
+} as const;
 
 /**
  * Stamps restores made here before restores synced (live here, tombstoned on the server) so the next push carries

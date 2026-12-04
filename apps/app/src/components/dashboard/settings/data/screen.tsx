@@ -53,7 +53,13 @@ import type { ArchiveDocument, EraseScope, PulledRow, Range, RangeKey } from "./
 import { DATA_TABS } from "./tabs";
 import { download, pullRows } from "./write";
 
-const DELETED_TABLES = ["transactions", "installmentPlans", "installments", "outsidePayments"] as const;
+const DELETED_TABLES = [
+    "transactions",
+    "installmentPlans",
+    "installments",
+    "outsidePayments",
+    "installmentAllocations",
+] as const;
 const DELETED_KEY = ["settings.deletedEntries"];
 const CELL = "whitespace-nowrap";
 const WIDE = "max-md:hidden";

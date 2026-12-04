@@ -72,6 +72,7 @@ const ledger = prepareLedger(
         budgets: [],
         categories: [category("food"), category("rent"), category("travel"), category("salary", true)],
         exchangeRates: [],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         savingsGoals: [],

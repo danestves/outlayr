@@ -46,6 +46,7 @@ const ledger = prepareLedger(
             category("gifts-b", "gifts"),
         ],
         exchangeRates: [{ date: "2026-11-01", quote: "JPY", rate: 150, rateType: "official" }],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         mainBudget: [],

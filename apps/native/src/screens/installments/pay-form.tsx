@@ -12,6 +12,8 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useAccountBalance, useAccounts, useBankAccounts } from "@/data/accounts";
 import type { Account } from "@/data/accounts-core";
 import { getLastUsedAccount } from "@/data/accounts-core";
+import { useFreePayments } from "@/data/installment-allocations";
+import type { FreePayment } from "@/data/installment-allocations";
 import { usePaymentRate } from "@/data/installment-reads";
 import type { PlanWithStanding } from "@/data/installments-core";
 import { findNotificationDebt } from "@/data/notification-debts";
@@ -29,7 +31,7 @@ import type { Language } from "@/i18n/languages";
 import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
 import { dropNotificationDebtCommand } from "@/state/debt-flow-commands";
-import { recordInstallmentPaymentCommand } from "@/state/planning-commands";
+import { applyInstallmentAllocationsCommand, recordInstallmentPaymentCommand } from "@/state/planning-commands";
 import { rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
@@ -38,6 +40,8 @@ import { useInstallmentEntry } from "./use-order";
 
 export interface PayFormProps {
     account: Account | null;
+    accounts: readonly Account[];
+    alreadyPaid: readonly FreePayment[];
     amount: number;
     entry: PlanWithStanding;
     forNext: boolean;
@@ -51,13 +55,21 @@ export function usePayEntry(planId: string, all: boolean, fromPush: string | und
     const { entry } = useInstallmentEntry(planId);
     const accounts = useAccounts(db);
     const sources = paymentSources(useBankAccounts(db), entry?.plan.accountId);
+    const freePayments = useFreePayments(db, entry?.plan.accountId ?? "");
 
     const owed = entry?.standing.next;
     if (entry == null || owed == null) {
         return null;
     }
+    const purchaseDate = entry.purchase?.date.getTime();
+    const alreadyPaid = freePayments
+        .filter((payment) => purchaseDate === undefined || payment.date.getTime() >= purchaseDate)
+        .sort((a, b) => b.date.getTime() - a.date.getTime())
+        .slice(0, 5);
     return {
         account: accounts.find((account) => account.id === entry.plan.accountId) ?? null,
+        accounts,
+        alreadyPaid,
         amount: pushed?.amount ?? (all ? entry.standing.remaining : owed.remaining),
         entry,
         forNext: !all,
@@ -66,7 +78,7 @@ export function usePayEntry(planId: string, all: boolean, fromPush: string | und
     };
 }
 
-export function usePayForm({ account, amount: owed, entry, forNext, pushed, sources }: PayFormProps) {
+export function usePayForm({ account, alreadyPaid, amount: owed, entry, forNext, pushed, sources }: PayFormProps) {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
@@ -87,14 +99,18 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
         const last = getLastUsedAccount(db);
         return banks.find((source) => source.id === last?.id)?.id ?? banks[0]?.id ?? null;
     });
+    const [applyFromId, setApplyFromId] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [failure, setFailure] = useState<string | null>(null);
 
     const from = sources.find((source) => source.id === fromId) ?? null;
-    const amount = numpadToNumber(padText);
+    // Re-read by id so a sync that spends part of the payment shows its current free amount.
+    const applyFrom = alreadyPaid.find((payment) => payment.transferId === applyFromId) ?? null;
+    const applyGone = applyFromId !== null && applyFrom === null;
+    const amount = applyFrom === null ? numpadToNumber(padText) : Math.min(owed, applyFrom.free);
     const rate = usePaymentRate(db, from?.currency ?? plan.currency, plan.currency, date);
     const source = from === null ? null : paymentSource(amount, from, plan.currency, rate);
-    const canPay = amount > 0 && (from === null || source !== null);
+    const canPay = applyFrom === null ? !applyGone && amount > 0 && (from === null || source !== null) : amount > 0;
     const money = (value: number, code?: string) => formatAmount(value, code ?? plan.currency, showCents, language);
     const converted = from ? convertedLine(t, language, amount, from.currency, plan.currency, rate) : null;
 
@@ -111,22 +127,62 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
 
     const pickFrom = (id: string | null) => {
         setFromId(id);
+        setApplyFromId(null);
         setPickingFrom(false);
+    };
+
+    const pickPaid = (payment: FreePayment) => {
+        setFromId(null);
+        setApplyFromId(payment.transferId);
+        setPickingFrom(false);
+    };
+
+    const succeed = () => {
+        haptics("success");
+        router.back();
+    };
+
+    const fail = (cause: Cause.Cause<unknown>) => {
+        console.error("Failed to settle the installment payment", Cause.squash(cause));
+        haptics("error");
+        setFailure(t("installments.failedBody"));
+        setBusy(false);
     };
 
     const recordPayment = useAtomAction(
         recordInstallmentPaymentCommand,
         {
-            onFailure: (cause) => {
-                console.error("Failed to record the installment payment", Cause.squash(cause));
-                haptics("error");
-                setFailure(t("installments.failedBody"));
-                setBusy(false);
-            },
+            onFailure: fail,
             onSuccess: () => {
                 rearmInstallmentReminders(db);
-                haptics("success");
-                router.back();
+                succeed();
+            },
+        },
+        SILENT
+    );
+
+    const dropAfterApply = useAtomAction(
+        dropNotificationDebtCommand,
+        {
+            onFailure: (cause) => {
+                console.error("Failed to discard the notification draft", Cause.squash(cause));
+                succeed();
+            },
+            onSuccess: succeed,
+        },
+        SILENT
+    );
+
+    const applyPayment = useAtomAction(
+        applyInstallmentAllocationsCommand,
+        {
+            onFailure: fail,
+            onSuccess: () => {
+                if (pushed === null) {
+                    succeed();
+                    return;
+                }
+                dropAfterApply({ db, id: pushed.id });
             },
         },
         SILENT
@@ -135,12 +191,7 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
     const dropDraft = useAtomAction(
         dropNotificationDebtCommand,
         {
-            onFailure: (cause) => {
-                console.error("Failed to discard the notification draft", Cause.squash(cause));
-                haptics("error");
-                setFailure(t("installments.failedBody"));
-                setBusy(false);
-            },
+            onFailure: fail,
             onSuccess: () => router.back(),
         },
         SILENT
@@ -152,12 +203,20 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
         }
         setBusy(true);
         setFailure(null);
+        if (applyFrom !== null) {
+            applyPayment({
+                db,
+                rows: [{ amount, planId: plan.id, transferId: applyFrom.transferId }],
+            });
+            return;
+        }
         recordPayment({ db, fromPush: pushed?.id, payment: { amount, date, planId: plan.id, source } });
     };
 
     return {
         accountName: account?.name ?? "",
         amount,
+        applyFrom,
         busy,
         canPay,
         confirm,
@@ -181,6 +240,7 @@ export function usePayForm({ account, amount: owed, entry, forNext, pushed, sour
         padRef,
         padText,
         pickFrom,
+        pickPaid,
         pickingDate,
         pickingFrom,
         plan,

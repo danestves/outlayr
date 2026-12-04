@@ -64,6 +64,7 @@ const books = (transactions: Doc<"transactions">[]): LedgerBooks => ({
     budgets: [budget("rent", 1000), budget("shopping", 100)],
     categories: [category("rent"), category("shopping")],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     mainBudget: [],

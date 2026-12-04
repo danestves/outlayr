@@ -96,10 +96,14 @@ export function chargePush(books: LedgerBooks, carrierId: string, charge: Charge
     return [entryPush({ ...values, id: occurrenceFeeId(row.id) }, at), entryPush(row, at)];
 }
 
-type Taken = Pick<LedgerBooks, "installmentPlans" | "installments" | "outsidePayments" | "transactions" | "transfers">;
+type Taken = Pick<
+    LedgerBooks,
+    "installmentAllocations" | "installmentPlans" | "installments" | "outsidePayments" | "transactions" | "transfers"
+>;
 
 /** What a deletion plan takes besides the entries `asked` for, which their own caller writes. */
 export const takenWith = (books: Taken, gone: ReturnType<typeof deletionPlan>, asked: ReadonlySet<string>): Taken => ({
+    installmentAllocations: books.installmentAllocations.filter((row) => gone.installmentAllocations.has(row.localId)),
     installmentPlans: books.installmentPlans.filter((row) => gone.installmentPlans.has(row.localId)),
     installments: books.installments.filter((row) => gone.installments.has(row.localId)),
     outsidePayments: books.outsidePayments.filter((row) => gone.outsidePayments.has(row.localId)),
@@ -120,6 +124,7 @@ export function tombstonesOf(taken: Taken, at: number): CommitRow[] {
         ...taken.transfers.map((row) => nextRow("transfers", row, tombstone, at)),
         ...taken.installments.map((row) => nextRow("installments", row, tombstone, at)),
         ...taken.outsidePayments.map((row) => nextRow("outsidePayments", row, tombstone, at)),
+        ...taken.installmentAllocations.map((row) => nextRow("installmentAllocations", row, tombstone, at)),
         ...taken.installmentPlans.map((row) => nextRow("installmentPlans", row, tombstone, at)),
     ];
 }

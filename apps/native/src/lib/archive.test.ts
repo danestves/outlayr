@@ -23,6 +23,7 @@ function emptyDocument(): ArchiveDocument {
             budgetPlans: [],
             budgets: [],
             categories: [],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

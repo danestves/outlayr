@@ -79,6 +79,7 @@ const ledgerWith = (transactions: unknown[], now = NOW) =>
                 },
             ],
             exchangeRates: [],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

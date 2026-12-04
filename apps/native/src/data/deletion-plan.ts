@@ -13,6 +13,7 @@ import {
     budgetPlans,
     budgets,
     categories,
+    installmentAllocations,
     installmentPlans,
     installments,
     outsideMoves,
@@ -27,6 +28,7 @@ const TABLE_NAMES = [
     "transfers",
     "installments",
     "outsidePayments",
+    "installmentAllocations",
     "installmentPlans",
     "outsideMoves",
     "savingsGoals",
@@ -43,6 +45,7 @@ const TABLES = {
     budgetPlans,
     budgets,
     categories,
+    installmentAllocations,
     installmentPlans,
     installments,
     outsideMoves,
@@ -52,7 +55,13 @@ const TABLES = {
     transfers,
 } satisfies Record<DeletionTable, SQLiteTable>;
 
-const RESTORED_CHILDREN_FIRST = ["transactions", "installments", "outsidePayments", "installmentPlans"] as const;
+const RESTORED_CHILDREN_FIRST = [
+    "transactions",
+    "installments",
+    "outsidePayments",
+    "installmentAllocations",
+    "installmentPlans",
+] as const;
 
 type Standing = (table: (typeof TABLES)[DeletionTable]) => SQL | undefined;
 
@@ -76,6 +85,7 @@ function ordersGone(which: SQL, standing: Standing) {
             installmentPlans: which,
             installments: inArray(installments.planId, orders),
             outsidePayments: inArray(outsidePayments.planId, orders),
+            installmentAllocations: inArray(installmentAllocations.planId, orders),
         },
         orders,
     };
@@ -182,6 +192,7 @@ function accountPlan(id: string, standing: Standing): Plan {
             ...named,
             accounts: eq(accounts.id, id),
             installmentPlans: or(named.installmentPlans, owned.gone.installmentPlans),
+            installmentAllocations: or(named.installmentAllocations, owned.gone.installmentAllocations),
             installments: or(named.installments, owned.gone.installments),
             outsideMoves: eq(outsideMoves.accountId, id),
             outsidePayments: or(named.outsidePayments, owned.gone.outsidePayments),

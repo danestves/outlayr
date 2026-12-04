@@ -27,6 +27,8 @@ const cuota = (planId: string, sequence: number, dueDate: Date, amount = 30) => 
 function plansOf(rows: ReturnType<typeof cuota>[], paid: Record<string, number>, plans = [plan("shoes")]) {
     return assemblePlans(
         {
+            allocationTransfers: [],
+            allocations: [],
             fees: [],
             installments: rows,
             outside: [],

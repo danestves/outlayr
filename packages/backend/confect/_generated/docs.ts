@@ -22,6 +22,7 @@ export type EnrichmentJobsDoc = Document.Document<typeof schemaDefinition, "enri
 export type ExchangeRatesDoc = Document.Document<typeof schemaDefinition, "exchangeRates">;
 export type GroundedSpendDoc = Document.Document<typeof schemaDefinition, "groundedSpend">;
 export type InboundWritesDoc = Document.Document<typeof schemaDefinition, "inboundWrites">;
+export type InstallmentAllocationsDoc = Document.Document<typeof schemaDefinition, "installmentAllocations">;
 export type InstallmentPlansDoc = Document.Document<typeof schemaDefinition, "installmentPlans">;
 export type InstallmentsDoc = Document.Document<typeof schemaDefinition, "installments">;
 export type LedgerCellsDoc = Document.Document<typeof schemaDefinition, "ledgerCells">;
@@ -84,6 +85,7 @@ export interface Docs {
   exchangeRates: ExchangeRatesDoc;
   groundedSpend: GroundedSpendDoc;
   inboundWrites: InboundWritesDoc;
+  installmentAllocations: InstallmentAllocationsDoc;
   installmentPlans: InstallmentPlansDoc;
   installments: InstallmentsDoc;
   ledgerCells: LedgerCellsDoc;

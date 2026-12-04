@@ -177,6 +177,12 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             {
                 chrome: "sheet",
                 detent: INSTALLMENT_PAY_DETENT,
+                name: "installments/apply",
+                titleKey: "installments.apply.title",
+            },
+            {
+                chrome: "sheet",
+                detent: INSTALLMENT_PAY_DETENT,
                 name: "installments/pay",
                 titleKey: "installments.pay.title",
             },

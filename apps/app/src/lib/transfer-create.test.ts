@@ -84,6 +84,7 @@ const ledgerOf = (patch: { accounts?: unknown[]; rates?: unknown[]; transfers?: 
             budgets: [],
             categories: [],
             exchangeRates: patch.rates ?? [{ date: "2026-10-01", quote: "VES", rate: 500, rateType: "official" }],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

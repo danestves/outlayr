@@ -16,7 +16,11 @@ import {
     recordSoldOnCredit,
 } from "@/data/debts-core";
 import { installmentsRepo } from "@/data/installments-core";
-import type { InstallmentFeeInput, InstallmentPaymentInput } from "@/data/installments-core";
+import type {
+    InstallmentAllocationInput,
+    InstallmentFeeInput,
+    InstallmentPaymentInput,
+} from "@/data/installments-core";
 import { dropNotificationDebt } from "@/data/notification-debts";
 import { livePayoffPlanCount, setPayoffPlan } from "@/data/payoff-plans";
 import { savingsGoalsRepo } from "@/data/savings-goals-core";
@@ -31,6 +35,7 @@ import { trackUsage } from "@/lib/usage-events";
 import { warnAndContinue } from "@/lib/warn-and-continue";
 
 import { createRuntimeCommand } from "./atom-command";
+import { rearmInstallmentReminders } from "./surfaces-commands";
 
 const planningCommand = <W, A, E>(label: string, execute: (input: W) => Effect.Effect<A, E>) =>
     createRuntimeCommand(appRuntime, { execute, label: `planning:${label}` });
@@ -201,6 +206,14 @@ export const updateInstallmentCommand = planningCommand(
     "update-installment",
     (input: { db: Database; id: string; patch: { amount?: number; dueDate?: Date } }) =>
         installmentsRepo.updateInstallment(input.db, input.id, input.patch)
+);
+
+export const applyInstallmentAllocationsCommand = planningCommand(
+    "apply-installment-allocations",
+    (input: { db: Database; rows: readonly InstallmentAllocationInput[] }) =>
+        installmentsRepo
+            .applyAllocations(input.db, input.rows)
+            .pipe(Effect.tap(() => Effect.sync(() => rearmInstallmentReminders(input.db))))
 );
 
 export const deleteInstallmentCommand = planningCommand("delete-installment", (input: { db: Database; id: string }) =>

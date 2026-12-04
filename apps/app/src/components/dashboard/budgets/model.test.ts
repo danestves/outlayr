@@ -64,6 +64,7 @@ const ledgerWith = (budgets: Doc<"budgets">[]) =>
             budgets,
             categories: [category("food"), category("groceries", "food"), category("fun"), category("salary")],
             exchangeRates: [],
+            installmentAllocations: [],
             installmentPlans: [],
             installments: [],
             mainBudget: [],

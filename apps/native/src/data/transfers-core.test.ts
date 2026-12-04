@@ -87,6 +87,10 @@ function makeDb(): Database {
 			id text PRIMARY KEY NOT NULL, planId text NOT NULL, date integer NOT NULL, amount real NOT NULL,
 			amountUsd real, updatedAt integer NOT NULL, deletedAt integer, restoredAt integer
 		);
+		CREATE TABLE installmentAllocations (
+			id text PRIMARY KEY NOT NULL, planId text NOT NULL, transferId text NOT NULL, amount real NOT NULL,
+			dateCreated integer NOT NULL, updatedAt integer NOT NULL, deletedAt integer, restoredAt integer
+		);
 		CREATE TABLE outsideMoves (
 			id text PRIMARY KEY NOT NULL, accountId text NOT NULL, date integer NOT NULL, amount real NOT NULL,
 			amountUsd real, note text DEFAULT '' NOT NULL, updatedAt integer NOT NULL, deletedAt integer,

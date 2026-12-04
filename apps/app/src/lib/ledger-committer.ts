@@ -22,6 +22,7 @@ const COLLECTED = {
     budgetPlans: ledgerCollections.budgetPlans,
     budgets: ledgerCollections.budgets,
     categories: ledgerCollections.categories,
+    installmentAllocations: ledgerCollections.installmentAllocations,
     installmentPlans: ledgerCollections.installmentPlans,
     installments: ledgerCollections.installments,
     mainBudget: ledgerCollections.mainBudget,

@@ -139,6 +139,7 @@ const NO_BOOKS: LedgerBooks = {
     budgets: [],
     categories: [],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     mainBudget: [],
@@ -601,6 +602,7 @@ describe("net worth over time", () => {
                 rate("EUR", "2026-10-15", 0.88),
                 rate("MXN", "2026-01-01", 18),
             ],
+            installmentAllocations: [],
             installmentPlans: [
                 docOf<"installmentPlans">({
                     ...envelope("plan"),

@@ -79,6 +79,7 @@ const books = (extra: Partial<LedgerBooks>): LedgerBooks => ({
     budgets: [],
     categories: [],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     mainBudget: [],
@@ -116,6 +117,7 @@ describe("deletedAccount", () => {
     const rows = deletedAccount(
         books({
             accounts: [chase],
+            installmentAllocations: [],
             installmentPlans: [child("plan", { accountId: "chase" }), child("other-plan", { accountId: "cash" })],
             installments: [child("slot", { planId: "plan" }), child("other-slot", { planId: "other-plan" })],
             outsideMoves: [child("move", { accountId: "chase" }), child("cash-move", { accountId: "cash" })],

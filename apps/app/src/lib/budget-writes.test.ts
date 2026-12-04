@@ -18,6 +18,7 @@ const books = (extra: Partial<LedgerBooks> = {}): LedgerBooks => ({
     budgets: [],
     categories: [],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     mainBudget: [],

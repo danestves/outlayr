@@ -118,10 +118,11 @@ describe("restoreEntryRows", () => {
             entry("oldFee", { feeForId: "e1" }, { deletedAt: DELETED_AT - 99 }),
             row("installmentPlans", "p1", { transactionId: "e1" }, { deletedAt: DELETED_AT }),
             row("installments", "i1", { planId: "p1" }, { deletedAt: DELETED_AT }),
+            row("installmentAllocations", "a1", { planId: "p1" }, { deletedAt: DELETED_AT }),
             entry("late", { installmentId: "i1" }, { deletedAt: DELETED_AT }),
         ];
         const pushed = restoreEntryRows(rows, "e1", NONE, NOW);
-        expect(pushed.map((push) => push.localId).toSorted()).toEqual(["e1", "fee", "i1", "late", "p1"]);
+        expect(pushed.map((push) => push.localId).toSorted()).toEqual(["a1", "e1", "fee", "i1", "late", "p1"]);
         for (const push of pushed) {
             expect(push).toMatchObject({ deletedAt: null, restoredAt: NOW });
         }

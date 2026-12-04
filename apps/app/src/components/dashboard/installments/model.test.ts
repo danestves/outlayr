@@ -36,6 +36,7 @@ function ledgerWith({
             budgets: [],
             categories: [],
             exchangeRates: [],
+            installmentAllocations: [],
             installmentPlans: [{ ...envelope("plan"), accountId: "card", dateCreated: 0, transactionId: "desk" }],
             installments: DUE.map((day, index) => ({
                 ...envelope(`i${index + 1}`),

@@ -50,6 +50,7 @@ function ledgerWith({ deskRepeats = false, planned = true, rent = true } = {}) {
             budgets: [],
             categories: [],
             exchangeRates: [],
+            installmentAllocations: [],
             installmentPlans: planned
                 ? [{ ...envelope("plan"), accountId: "card", dateCreated: 0, transactionId: "desk" }]
                 : [],

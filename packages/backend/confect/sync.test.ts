@@ -361,6 +361,13 @@ describe("push table coverage", () => {
             },
             {
                 deletedAt: null,
+                fields: { amount: 20, dateCreated: 1_699_500_000_000, planId: "plan-1", transferId: "tx-1" },
+                localId: "allocation-1",
+                table: "installmentAllocations",
+                updatedAt: 7,
+            },
+            {
+                deletedAt: null,
                 fields: { accountId: "acct-1", amount: -50, amountUsd: -50, date: 1_698_000_000_000, note: "" },
                 localId: "move-1",
                 table: "outsideMoves",
@@ -403,6 +410,7 @@ describe("push table coverage", () => {
         const page = await pullAs(t, owner, 0);
         expect(page.rows.map((row) => row.table).sort()).toStrictEqual([
             "budgetPlans",
+            "installmentAllocations",
             "installmentPlans",
             "installments",
             "outsideMoves",

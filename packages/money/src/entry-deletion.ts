@@ -12,6 +12,7 @@ type Entry = Live & {
 };
 
 export interface DeletionBooks {
+    installmentAllocations: readonly (Live & { planId: string })[];
     installmentPlans: readonly (Live & { transactionId: string })[];
     installments: readonly (Live & { planId: string })[];
     outsidePayments: readonly (Live & { planId: string })[];
@@ -53,6 +54,7 @@ export function deletionPlan(books: DeletionBooks, ids: Iterable<string>) {
     const wanted = new Set(ids);
     const liveTransfers = new Set(books.transfers.filter(isLive).map((transfer) => transfer.id));
     const gone = {
+        installmentAllocations: new Set<string>(),
         installmentPlans: new Set<string>(),
         installments: new Set<string>(),
         outsidePayments: new Set<string>(),
@@ -87,6 +89,11 @@ export function deletionPlan(books: DeletionBooks, ids: Iterable<string>) {
     for (const payment of books.outsidePayments) {
         if (isLive(payment) && gone.installmentPlans.has(payment.planId)) {
             gone.outsidePayments.add(payment.id);
+        }
+    }
+    for (const allocation of books.installmentAllocations) {
+        if (isLive(allocation) && gone.installmentPlans.has(allocation.planId)) {
+            gone.installmentAllocations.add(allocation.id);
         }
     }
     for (const row of books.transactions) {
@@ -129,6 +136,10 @@ export function accountDeletionPlan(books: AccountDeletionBooks, accountId: stri
         },
         installmentPlans: new Set([...gone.installmentPlans, ...plans]),
         installments: new Set([...gone.installments, ...liveIds(books.installments, (row) => plans.has(row.planId))]),
+        installmentAllocations: new Set([
+            ...gone.installmentAllocations,
+            ...liveIds(books.installmentAllocations, (row) => plans.has(row.planId)),
+        ]),
         outsideMoves: liveIds(books.outsideMoves, (move) => move.accountId === accountId),
         outsidePayments: new Set([
             ...gone.outsidePayments,
@@ -160,6 +171,10 @@ export function purchaseDeletionPlan(books: PurchaseDeletionBooks, planId: strin
             ...liveIds(books.installmentPlans, (plan) => plan.id === planId),
         ]),
         installments: new Set([...gone.installments, ...liveIds(books.installments, (row) => row.planId === planId)]),
+        installmentAllocations: new Set([
+            ...gone.installmentAllocations,
+            ...liveIds(books.installmentAllocations, (row) => row.planId === planId),
+        ]),
         outsidePayments: new Set([
             ...gone.outsidePayments,
             ...liveIds(books.outsidePayments, (row) => row.planId === planId),
