@@ -122,6 +122,7 @@ describe("opening local data across the drizzle 1.0 upgrade", () => {
             "0051",
             "0052",
             "0053",
+            "0054",
         ]);
         expect(applied.every((row) => row.applied_at !== null)).toBe(true);
         expect(
