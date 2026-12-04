@@ -192,6 +192,7 @@ function accountPlan(id: string, standing: Standing): Plan {
             ...named,
             accounts: eq(accounts.id, id),
             installmentPlans: or(named.installmentPlans, owned.gone.installmentPlans),
+            installmentAllocations: or(named.installmentAllocations, owned.gone.installmentAllocations),
             installments: or(named.installments, owned.gone.installments),
             outsideMoves: eq(outsideMoves.accountId, id),
             outsidePayments: or(named.outsidePayments, owned.gone.outsidePayments),

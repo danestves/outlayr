@@ -111,13 +111,25 @@ export function useApplyPayment(account: Account): ApplyPaymentForm | null {
     const amount = fromMinor(Math.min(checkedMinor, freeMinor), account.currency);
     const money = (value: number) => formatAmount(value, account.currency, showCents, language);
 
+    // Allocations are per plan and a plan pays its oldest cuotas first, so picks stay an oldest-first run per plan.
     const toggle = (installmentId: string) => {
+        const target = entry.cuotas.find((cuota) => cuota.installmentId === installmentId);
+        if (target === undefined) {
+            return;
+        }
         setChecked((current) => {
             const next = new Set(current);
-            if (next.has(installmentId)) {
-                next.delete(installmentId);
-            } else {
-                next.add(installmentId);
+            const adding = !next.has(installmentId);
+            for (const cuota of entry.cuotas) {
+                if (cuota.planId !== target.planId) {
+                    continue;
+                }
+                if (adding && cuota.sequence <= target.sequence) {
+                    next.add(cuota.installmentId);
+                }
+                if (!adding && cuota.sequence >= target.sequence) {
+                    next.delete(cuota.installmentId);
+                }
             }
             return next;
         });

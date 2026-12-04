@@ -617,7 +617,12 @@ export const installmentsRepo = {
                 for (const row of rows) {
                     const plan = planById.get(row.planId);
                     const transfer = transferById.get(row.transferId);
-                    if (!plan || !transfer || transfer.toAccountId !== plan.accountId) {
+                    if (
+                        !plan ||
+                        !transfer ||
+                        transfer.toAccountId !== plan.accountId ||
+                        transfer.toCurrency !== plan.currency
+                    ) {
                         return yield* new InstallmentsError({
                             operation: "apply-allocations",
                             reason: "allocation-transfer-invalid",

@@ -147,7 +147,9 @@ export function restoreEntryRows(
     const planIds = new Set(plans.map((row) => row.localId));
     const children = rows.filter(
         (row) =>
-            (row.table === "installments" || row.table === "outsidePayments") &&
+            (row.table === "installments" ||
+                row.table === "outsidePayments" ||
+                row.table === "installmentAllocations") &&
             taken(row) &&
             planIds.has(String(row.fields.planId))
     );
