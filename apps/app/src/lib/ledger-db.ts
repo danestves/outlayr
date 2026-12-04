@@ -226,7 +226,7 @@ const docs = <Table extends DocTable>(table: Table, keepsDeleted = true) => {
     return collectionOptions(`ledger.${table}`, (db) => syncedConfig(db, table, storing));
 };
 
-const saveMeta = async (db: DbClient, mutations: readonly { modified: MetaRow }[]) => {
+export const saveMeta = async (db: DbClient, mutations: readonly { modified: MetaRow }[]) => {
     const seq = await pushRows(
         db,
         mutations.map(({ modified }) => ({

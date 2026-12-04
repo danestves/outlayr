@@ -1,47 +1,49 @@
 import { Button } from "panelui-web/button";
 import { useIntlayer } from "react-intlayer";
 
-import { DashboardShot } from "@/components/dashboard-shot";
-import { Brand } from "@/components/logo-mark";
+import { useLedgerSettings } from "@/lib/ledger-settings";
+import { photoSrc } from "@/lib/photo-src";
 
-import { HEADLINE, QUIET, slotted } from "./chrome";
+import { Frame, HEADLINE, QUIET } from "./chrome";
+import { LedgerPanel } from "./ledger-panel";
 
 const WIDE = "w-full";
 
-export function Welcome({
-    begun,
-    onContinue,
-    onImport,
-}: {
-    begun: string;
-    onContinue: () => void;
-    onImport: () => void;
-}) {
+/** Only importers the web app has are named: Money Manager, Notion and any CSV. */
+const APPS = [
+    { domain: "realbyteapps.com", name: "Money Manager" },
+    { domain: "notion.so", name: "Notion" },
+] as const;
+
+export function Welcome({ onContinue, onImport }: { onContinue: () => void; onImport: () => void }) {
     const { welcome } = useIntlayer("dashboard-onboarding");
+    const { currency } = useLedgerSettings();
     return (
-        <div className="grid min-h-dvh lg:grid-cols-[600px_minmax(0,1fr)]">
-            <div className="flex flex-col px-10 max-sm:px-4">
-                <Brand className="h-16 shrink-0" />
-                <main className="m-auto w-full max-w-90 py-8">
-                    <p className={`mb-4 w-fit px-2 py-1 ${QUIET}`}>
-                        {slotted(welcome.begun.value, { date: <span className="dash-figure">{begun}</span> }).map(
-                            (part) => (
-                                <span key={part.key}>{part.node}</span>
-                            )
-                        )}
-                    </p>
-                    <h1 className={`mb-1.5 ${HEADLINE}`}>{welcome.title}</h1>
-                    <p className={`mb-6 ${QUIET}`}>{welcome.line}</p>
-                    <Button autoFocus className={WIDE} onClick={onContinue}>
-                        {welcome.continue}
-                    </Button>
-                    <Button className={`mt-2.5 ${WIDE}`} onClick={onImport} variant="outline">
-                        {welcome.importing}
-                    </Button>
-                </main>
-                <div className="h-16 shrink-0 max-lg:hidden" />
+        <Frame
+            footer={<p className={QUIET}>{welcome.footer}</p>}
+            panel={<LedgerPanel currency={currency} draft={null} reminder="unset" step="welcome" />}
+        >
+            <h1 className={`mb-1.5 ${HEADLINE}`}>{welcome.title}</h1>
+            <p className={`mb-6 ${QUIET}`}>{welcome.line}</p>
+            <div className="flex flex-col gap-2.5">
+                <Button autoFocus className={WIDE} onClick={onContinue} size="lg">
+                    {welcome.continue}
+                </Button>
+                <Button className={WIDE} onClick={onImport} size="lg" variant="outline">
+                    {welcome.importing}
+                </Button>
             </div>
-            <DashboardShot alt={welcome.screenshot.value} />
-        </div>
+            <div className="mt-6 flex items-center gap-2">
+                {APPS.map((app) => (
+                    <img
+                        alt=""
+                        className="size-5 shrink-0 rounded-sm object-contain"
+                        key={app.domain}
+                        src={photoSrc(`merchants/${app.domain}`)}
+                    />
+                ))}
+                <span className={QUIET}>{welcome.apps}</span>
+            </div>
+        </Frame>
     );
 }

@@ -1,6 +1,5 @@
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon";
 import AppStoreIcon from "@hugeicons/core-free-icons/AppStoreIcon";
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import InstagramIcon from "@hugeicons/core-free-icons/InstagramIcon";
 import Linkedin01Icon from "@hugeicons/core-free-icons/Linkedin01Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
@@ -11,13 +10,12 @@ import TiktokIcon from "@hugeicons/core-free-icons/TiktokIcon";
 import UserMultipleIcon from "@hugeicons/core-free-icons/UserMultipleIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { capture } from "@outlayr/shared/analytics";
-import { Input } from "panelui-web/input";
-import { Select } from "panelui-web/select";
 import type { Properties } from "posthog-js";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { SelectContent } from "@/components/ui/select-content";
+import { Pick } from "@/components/ui/pick";
+import { TextField } from "@/components/ui/text-field";
 
 const ICONS = {
     ai_assistant: AiChat02Icon,
@@ -71,53 +69,53 @@ export function sendHeardFrom({ detail, source }: HeardFrom) {
 
 const sourceIcon = (source: Source) => <HugeiconsIcon className="size-4" icon={ICONS[source]} />;
 
-const ROW = "border-border flex min-h-11 items-center justify-between gap-3 border-t px-4";
+const ROW = "border-app-rule flex min-h-11 items-center justify-between gap-3 border-t py-2";
 
 export function HeardFromRows({ onChange, value }: { onChange: (next: HeardFrom) => void; value: HeardFrom | null }) {
     const { heardFrom } = useIntlayer("dashboard-onboarding").done;
     const [order] = useState(() => [...shuffled(LISTED), "other" as const]);
+    const labelId = useId();
+    const options = order.map((source) => ({
+        icon: sourceIcon(source),
+        label: heardFrom.sources[source].value,
+        value: source,
+    }));
     return (
         <>
             <div className={ROW}>
-                <dt className="text-muted-foreground text-app-label">{heardFrom.label}</dt>
+                <dt className="text-app-label text-muted-foreground" id={labelId}>
+                    {heardFrom.label}
+                </dt>
                 <dd>
-                    <Select
-                        items={order.map((source) => ({ label: heardFrom.sources[source].value, value: source }))}
-                        onValueChange={(next) =>
-                            next !== null && onChange({ detail: value?.detail ?? "", source: next })
-                        }
+                    <Pick
+                        align="end"
+                        className="w-auto min-w-40"
+                        contentClassName="max-lg:[&_input]:text-app-field!"
+                        labelledBy={labelId}
+                        onPick={(next) => {
+                            const source = order.find((item) => item === next);
+                            if (source !== undefined) {
+                                onChange({ detail: value?.detail ?? "", source });
+                            }
+                        }}
+                        options={options}
+                        placeholder={heardFrom.choose.value}
                         value={value?.source ?? null}
-                    >
-                        <Select.Trigger
-                            aria-label={heardFrom.label.value}
-                            className="w-auto min-w-40 gap-2"
-                            icon={<HugeiconsIcon className="size-4" icon={ArrowDown01Icon} />}
-                            size="sm"
-                        >
-                            {value ? sourceIcon(value.source) : null}
-                            <Select.Value placeholder={heardFrom.choose.value} />
-                        </Select.Trigger>
-                        <SelectContent align="end">
-                            {order.map((source) => (
-                                <Select.Item icon={sourceIcon(source)} key={source} value={source}>
-                                    {heardFrom.sources[source]}
-                                </Select.Item>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    />
                 </dd>
             </div>
             {value?.source === "other" ? (
-                <div className={`${ROW} justify-end py-2`}>
-                    <Input
-                        aria-label={heardFrom.where.value}
-                        autoFocus
-                        className="w-full max-w-94"
-                        maxLength={DETAIL_LIMIT}
-                        onChange={(event) => onChange({ ...value, detail: event.target.value })}
-                        placeholder={heardFrom.where.value}
-                        value={value.detail}
-                    />
+                <div className={`${ROW} py-2`}>
+                    <div className="min-w-0 flex-1">
+                        <TextField
+                            aria-label={heardFrom.where.value}
+                            autoFocus
+                            label={heardFrom.where}
+                            maxLength={DETAIL_LIMIT}
+                            onChange={(event) => onChange({ ...value, detail: event.target.value })}
+                            value={value.detail}
+                        />
+                    </div>
                 </div>
             ) : null}
         </>

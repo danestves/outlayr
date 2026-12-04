@@ -74,6 +74,8 @@ interface PickBase {
     bare?: boolean;
     /** Classes for the trigger, when a caller needs it to fill its column. */
     className?: string;
+    /** Classes for the popup, whose search input sits in a portal outside the caller's layout. */
+    contentClassName?: string;
     /** The noun the footer counts, when it is not the plain "n of total". */
     countUnit?: "currency";
     disabled?: boolean;
@@ -410,6 +412,7 @@ function SingleSearchPick({
     align = "end",
     bare = false,
     className,
+    contentClassName,
     countUnit,
     disabled = false,
     fallbackLabel,
@@ -543,7 +546,7 @@ function SingleSearchPick({
             </Combobox.Trigger>
             <Combobox.Portal>
                 <Combobox.Positioner align={align} className="z-60" sideOffset={6}>
-                    <Combobox.Popup className={POPUP}>
+                    <Combobox.Popup className={cn(POPUP, contentClassName)}>
                         <div className={SEARCH_ROW}>
                             <HugeiconsIcon className="shrink-0" icon={Search01Icon} size={16} />
                             <Combobox.Input

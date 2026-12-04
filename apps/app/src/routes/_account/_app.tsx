@@ -45,7 +45,7 @@ import { ledgerSync, markLanded, preloadLedger, useLedgerBooks, useMissingRates 
 import { serverLedger } from "@/lib/ledger-server";
 import { lightPathOf, viewCovered } from "@/lib/light-views";
 import { viewTransition } from "@/lib/motion";
-import { onboardingDue, readProgress, subscribeProgress } from "@/lib/onboarding";
+import { onboardingGate, readProgress, subscribeProgress } from "@/lib/onboarding";
 import { currentProfileId, profileScript } from "@/lib/profile";
 import { joinedProfileLost } from "@/lib/profile-access";
 import { forgetProfileCookie } from "@/lib/profile-cookie";
@@ -164,18 +164,23 @@ function App() {
 }
 
 const onOnboarding = (pathname: string) => pathname.startsWith("/onboarding");
-const noProgress = () => null;
+// Undefined means "not read yet": the server has no localStorage, and guessing null
+// would bounce a mid-flow reload through the dashboard.
+const noProgress = () => undefined;
 
 function Ledgered() {
     const { profileId, userId } = Route.useLoaderData();
     const books = useLedgerBooks();
     const progress = useSyncExternalStore(subscribeProgress, () => readProgress(userId), noProgress);
     const onboarding = useLocation({ select: (location) => onOnboarding(location.pathname) });
-    const due = profileId === null && onboardingDue(progress, books);
-    if (due && !onboarding) {
+    const gate = onboardingGate(progress, books, profileId, onboarding);
+    if (gate === "pending") {
+        return <div className="bg-app-bg min-h-dvh" />;
+    }
+    if (gate === "onboarding" && !onboarding) {
         return <Navigate replace search to="/onboarding" />;
     }
-    if (onboarding && !due) {
+    if (gate === "dashboard" && onboarding) {
         return <Navigate replace to="/" />;
     }
     return (

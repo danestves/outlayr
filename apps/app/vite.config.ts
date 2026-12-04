@@ -34,8 +34,6 @@ const PUBLIC_FILE_RULES = {
     "/favicon.ico": A_DAY,
     "/favicon.svg": A_DAY,
     "/manifest.webmanifest": A_DAY,
-    "/onboarding-dark.webp": A_DAY,
-    "/onboarding-light.webp": A_DAY,
     "/paywall-locked-light.svg": A_DAY,
     "/paywall-locked.svg": A_DAY,
     "/paywall-terrain-light.svg": A_DAY,
