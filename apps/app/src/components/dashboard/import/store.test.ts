@@ -20,6 +20,7 @@ const record = (id: string, patch: Partial<ImportRecord> = {}): ImportRecord => 
     repairPending: false,
     source: "csv",
     statement: null,
+    undoPending: false,
     undoneAt: null,
     ...patch,
 });
@@ -27,6 +28,10 @@ const record = (id: string, patch: Partial<ImportRecord> = {}): ImportRecord => 
 describe("undoable", () => {
     it("hides a repair the server may have accepted without the browser seeing it", () => {
         expect(undoable([record("repair", { repairPending: true }), record("done")])).toBeNull();
+    });
+
+    it("hides every import while an undo is still being pushed", () => {
+        expect(undoable([record("newest", { undoneAt: 1, undoPending: true }), record("older")])).toBeNull();
     });
 
     it("still offers the newest import that stands", () => {

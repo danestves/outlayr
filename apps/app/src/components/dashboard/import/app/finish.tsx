@@ -230,7 +230,7 @@ export function Done({ app, at, draft, entryCount, imported, onUndo, recordId, u
                     <div className="flex min-w-0 flex-col gap-4">
                         <Card title={fill(done.undoTitle.value, { app: appName })}>
                             <Line label={upload.file}>{draft.name}</Line>
-                            <Line label={columns.into}>{appName}</Line>
+                            <Line label={columns.source}>{appName}</Line>
                             <Line label={history.readBy}>{history.readByDevice}</Line>
                             {canUndo ? (
                                 <>

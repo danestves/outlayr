@@ -2495,7 +2495,7 @@ const dashboardImportApp = {
                 }
             ),
             railSkipped: text(
-                "Skipped after {day}",
+                "Skipped from {day}",
                 "Ab {day} übersprungen",
                 "Omitidos desde {day}",
                 "Ignorés depuis {day}",

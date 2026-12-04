@@ -29,6 +29,8 @@ export const ImportRecord = Schema.Struct({
     repairPending: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
     source: ImportSource,
     statement: Schema.NullOr(Statement),
+    /** An undo whose commit has not settled: no other import may be undone until it does. */
+    undoPending: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
     undoneAt: Schema.NullOr(Schema.Number),
 });
 export type ImportRecord = typeof ImportRecord.Type;
@@ -105,6 +107,10 @@ export function useImportHistory(store: ImportStore | null) {
 
 /** Only the newest import that still stands can be undone: anything older may be built on by what came after. */
 export const undoable = (records: readonly ImportRecord[]) => {
+    // An undo still being pushed holds rows in flight, so no other import can go back until it settles.
+    if (records.some((row) => row.undoPending)) {
+        return null;
+    }
     const latest = records.find((row) => row.undoneAt === null) ?? null;
     // A repair that has not settled true may hold rows the browser has not synced yet, so Undo would miss them.
     return latest !== null && !latest.repairPending ? latest : null;

@@ -94,10 +94,19 @@ export function CategoryPick({
     const { flow, resolve } = useIntlayer("dashboard-import");
     const { ledger } = useDashboard();
     const options = useCategoryOptions(ledger, income);
-    const offered = newName !== null && !options.some((option) => option.label.toLowerCase() === newName.toLowerCase());
+    // A pending new category stays offered even once the ledger has one by that name, so the trigger shows it.
+    const pending = choice.kind === "new" ? choice.name : null;
+    const candidate = pending ?? newName;
+    const offered =
+        candidate !== null &&
+        (pending !== null || !options.some((option) => option.label.toLowerCase() === candidate.toLowerCase()));
     const rows: typeof options = [...options];
     if (offered) {
-        rows.unshift({ icon: undefined, label: `${flow.createCategory.value} ${newName}`, value: `${NEW}${newName}` });
+        rows.unshift({
+            icon: undefined,
+            label: `${flow.createCategory.value} ${candidate}`,
+            value: `${NEW}${candidate}`,
+        });
     }
     rows.push({ icon: undefined, label: resolve.noCategory.value, value: NONE });
     let value = NONE;

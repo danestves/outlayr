@@ -20,19 +20,20 @@ import type { Upload } from "./file-flow";
 import { MatchStep } from "./file-match";
 import { ResolveStep } from "./file-resolve";
 import type { AiStatus } from "./file-resolve";
-import { importable, ReviewStep } from "./file-review";
+import { fileLabel, importable, ReviewStep, useAccountCurrency } from "./file-review";
 import { UploadStep } from "./file-upload";
 import { peekHandOff, takeHandOff } from "./hand-off";
 import type { HandOff } from "./hand-off";
 import { useFileModel } from "./model";
 import type { FileModel } from "./model";
 import { useNotionAllowed } from "./notion";
-import { useDraftStore } from "./undo";
+import { recoveredImport, syncedIds } from "./repair";
+import { useDraftStore, useImportStore } from "./undo";
 
 type Kind = "csv" | "pdf";
 
 type Run =
-    | { count: number; kind: "failed" }
+    | { count: number; kind: "failed"; reason: "commit" | "storage" }
     | { kind: "idle" }
     | { count: number; kind: "importing"; model: FileModel };
 
@@ -99,6 +100,7 @@ function useSuggestions(draft: Draft, model: FileModel, store: DraftStore) {
 }
 
 function Wizard({
+    blocked,
     draft,
     failed,
     failedCount,
@@ -111,6 +113,7 @@ function Wizard({
     setRun,
     store,
 }: {
+    blocked: boolean;
     draft: Draft;
     failed: boolean;
     failedCount: number;
@@ -170,7 +173,7 @@ function Wizard({
                 draft,
                 model,
                 {
-                    failed: () => setRun({ count, kind: "failed" }),
+                    failed: (reason) => setRun({ count, kind: "failed", reason }),
                     saved: finish,
                 },
                 held
@@ -180,12 +183,13 @@ function Wizard({
         const count = importable(model).length;
         setRun({ count, kind: "importing", model });
         runImport(draft, model, {
-            failed: () => setRun({ count, kind: "failed" }),
+            failed: (reason) => setRun({ count, kind: "failed", reason }),
             saved: finish,
         });
     };
     return (
         <ReviewStep
+            blocked={blocked}
             draft={draft}
             failed={failed}
             lost={lost}
@@ -210,6 +214,8 @@ export function FileImport({ kind }: { kind: Kind }) {
     const navigate = useNavigate();
     const { ledger } = useDashboard();
     const store = useDraftStore();
+    const records = useImportStore();
+    const currencyOf = useAccountCurrency();
     const { draft, restored } = useDraft(store);
     const [upload, setUpload] = useState<Upload>({ kind: "idle" });
     const [finished, setFinished] = useState<Finished | null>(null);
@@ -220,6 +226,7 @@ export function FileImport({ kind }: { kind: Kind }) {
     const pending = useMemo(() => (draft && store ? store.pending(draft.id) : null), [draft, store]);
     const lost = useMemo(() => (draft && store ? store.pendingLost(draft.id) : false), [draft, store]);
     const failed = run.kind === "failed" || (run.kind === "idle" && (pending !== null || lost));
+    const blocked = run.kind === "failed" && run.reason === "storage";
     const failedCount = run.kind === "failed" ? run.count : (pending?.plan.entries.length ?? 0);
 
     const toKind = (next: Kind) => navigate({ replace: true, search: { kind: next }, to: "/import/file" });
@@ -298,6 +305,30 @@ export function FileImport({ kind }: { kind: Kind }) {
         store?.clear();
         return navigate({ to: "/import", viewTransition: viewTransition("push-left", { back: true }) });
     };
+    // A reload left a plan whose commit failed; rows that landed need a record before the draft is cleared.
+    const startOver = () => {
+        const held = draft && store ? store.pending(draft.id) : null;
+        if (held && draft && records) {
+            const recovered = recoveredImport(
+                held.plan,
+                {
+                    at: held.at,
+                    currency: currencyOf(draft.targets.includes("account") ? null : draft.intoAccountId),
+                    duplicates: held.duplicates,
+                    id: draft.id,
+                    name: fileLabel(draft),
+                    source: draft.source,
+                    statement: null,
+                },
+                syncedIds(ledger.books)
+            );
+            if (recovered) {
+                records.add(recovered);
+            }
+        }
+        reset();
+        store?.clear();
+    };
 
     if (finished) {
         return wrap(
@@ -313,15 +344,13 @@ export function FileImport({ kind }: { kind: Kind }) {
     if (draft && store) {
         return wrap(
             <Wizard
+                blocked={blocked}
                 draft={draft}
                 failed={failed}
                 failedCount={failedCount}
                 lost={lost}
                 onCancel={cancel}
-                onDifferentFile={() => {
-                    reset();
-                    store.clear();
-                }}
+                onDifferentFile={startOver}
                 onFinished={setFinished}
                 restored={restored}
                 run={run}

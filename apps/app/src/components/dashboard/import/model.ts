@@ -1,3 +1,4 @@
+import { isPerson } from "@outlayr/money/account-kind";
 import { foldText } from "@outlayr/money/merchant-key";
 import { MERCHANT_NAMES_KEY, merchantNamesOf } from "@outlayr/money/merchant-names";
 import { useMemo } from "react";
@@ -80,13 +81,16 @@ export function knownCategories(books: Ledger["books"]): KnownCategory[] {
     );
 }
 
-/** An account-column value finds an open account only by its exact, folded name. */
-export function accountFor(value: string, accounts: readonly { localId: string; name: string }[]) {
+/** An account-column value finds an open account only by its exact, folded name, and never a person. */
+export function accountFor(
+    value: string,
+    accounts: readonly { kind?: string | null; localId: string; name: string }[]
+) {
     const wanted = foldText(value);
     if (wanted === "") {
         return null;
     }
-    return accounts.find((row) => foldText(row.name) === wanted)?.localId ?? null;
+    return accounts.find((row) => !isPerson(row) && foldText(row.name) === wanted)?.localId ?? null;
 }
 
 export function useFileModel(draft: Draft, asked: readonly Suggestion[]): FileModel {

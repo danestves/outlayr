@@ -1,3 +1,4 @@
+import { useMirror } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
 import { AlertDialog } from "panelui-web/alert-dialog";
 import { useMemo } from "react";
@@ -11,11 +12,13 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { keptImported } from "@/lib/app-import/extras";
 import { undoAppImportRows } from "@/lib/app-import/writes";
 import { undoRows } from "@/lib/import-writes";
+import { useLanded } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { draftStore } from "./draft";
+import { reconciledRepair, syncedIds } from "./repair";
 import { importStore, undoable } from "./store";
-import type { ImportRecord } from "./store";
+import type { ImportRecord, ImportStore } from "./store";
 import { importToasts } from "./toasts";
 import { balanceAfterRemoval, removedValue } from "./undo-value";
 
@@ -80,19 +83,42 @@ export function useUndoImport() {
                   },
                   now
               );
-        store.change(target.id, { undoneAt: now });
+        store.change(target.id, { undoPending: true, undoneAt: now });
         const toastId = importToasts.add({
             actionProps: { children: history.dismiss.value, onClick: () => importToasts.close(toastId) },
             title: history.importUndone.value,
         });
         void committer.commit(rows).then((saved) => {
-            if (!saved) {
-                store.change(target.id, { undoneAt: null });
-                importToasts.close(toastId);
-                importToasts.add({ title: history.undoFailed.value, type: "destructive" });
+            if (saved) {
+                store.change(target.id, { undoPending: false });
+                return;
             }
+            store.change(target.id, { undoPending: false, undoneAt: null });
+            importToasts.close(toastId);
+            importToasts.add({ title: history.undoFailed.value, type: "destructive" });
         });
     };
+}
+
+/**
+ * A repair whose commit never settled keeps `repairPending`, which hides Undo from every import. Once the ledger
+ * has synced, the ids it holds are the truth, so the record can let go.
+ */
+export function useRepairReconcile(store: ImportStore | null, records: readonly ImportRecord[]) {
+    const { ledger } = useDashboard();
+    const landed = useLanded();
+    const present = useMemo(() => syncedIds(ledger.books), [ledger.books]);
+    useMirror([landed, present, records], () => {
+        if (!(landed && store)) {
+            return;
+        }
+        for (const record of records) {
+            if (!record.repairPending) {
+                continue;
+            }
+            store.change(record.id, reconciledRepair(record, present));
+        }
+    });
 }
 
 export function UndoDialog({ record, trigger }: { record: ImportRecord; trigger: ReactElement }) {

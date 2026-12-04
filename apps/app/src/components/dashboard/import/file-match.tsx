@@ -9,10 +9,10 @@ import { Empty } from "@/components/dashboard/home/empty";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { MerchantTile } from "@/components/ledger/tiles";
 import { Pick } from "@/components/ui/pick";
-import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { columnValues, FIELDS, missingNeeds, readRows, retargeted, tidyLabel } from "@/lib/import-file";
 import type { CsvFile, Target } from "@/lib/import-file";
 import { useDisplayFormat } from "@/lib/ledger-settings";
+import { transferAccounts } from "@/lib/transfer-create";
 
 import type { Draft, DraftStore } from "./draft";
 import { datesOf, knownFormat } from "./file-flow";
@@ -159,7 +159,7 @@ export function MatchStep({
             ? draft.dateFormat
             : null;
     const previewFormat = ambiguous ? (chosen ?? ambiguous.monthFirst) : draft.dateFormat;
-    const accounts = openAccounts(ledger.books);
+    const accounts = transferAccounts(ledger.books);
     const hasAccountColumn = draft.targets.includes("account");
     const labelColumn = draft.targets.indexOf("merchant");
     const categoryColumn = draft.targets.indexOf("category");
@@ -291,7 +291,12 @@ export function MatchStep({
                                                 row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""
                                             }`}
                                         >
-                                            <span className="block truncate font-medium">{row.name}</span>
+                                            <span
+                                                className="block truncate font-medium"
+                                                id={`match-column-${row.column}`}
+                                            >
+                                                {row.name}
+                                            </span>
                                             {row.column === labelColumn && categoryColumn === -1 ? (
                                                 <small className="text-muted-foreground text-app-caption block font-normal">
                                                     {match.noCategoryColumn({
@@ -314,6 +319,7 @@ export function MatchStep({
                                         >
                                             <Pick
                                                 invalid={row.bad}
+                                                labelledBy={`match-column-${row.column}`}
                                                 onPick={(next) => isTarget(next) && retarget(row.column, next)}
                                                 options={fieldOptions}
                                                 placeholder={match.pickField.value}
@@ -364,7 +370,12 @@ export function MatchStep({
                                 key={`${row.name}-${row.column}`}
                             >
                                 <div className="flex min-w-0 items-baseline gap-2">
-                                    <b className="text-app-body min-w-0 flex-1 truncate font-medium">{row.name}</b>
+                                    <b
+                                        className="text-app-body min-w-0 flex-1 truncate font-medium"
+                                        id={`match-column-phone-${row.column}`}
+                                    >
+                                        {row.name}
+                                    </b>
                                     {status(row.target, row.bad || row.unordered)}
                                 </div>
                                 <span className="text-muted-foreground dash-figure text-app-caption truncate font-mono">
@@ -372,6 +383,7 @@ export function MatchStep({
                                 </span>
                                 <Pick
                                     invalid={row.bad}
+                                    labelledBy={`match-column-phone-${row.column}`}
                                     onPick={(next) => isTarget(next) && retarget(row.column, next)}
                                     options={fieldOptions}
                                     placeholder={match.pickField.value}

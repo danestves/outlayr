@@ -163,14 +163,22 @@ function storeFor(userId: string) {
         },
         holdPending: (pending: Pending) => {
             heldPending = pending;
+            let marker = false;
             try {
-                // The marker is a few bytes, so it lands even when the plan does not: a reload then knows a
-                // commit began and refuses a fresh Import instead of minting new ids over rows that landed.
+                // A few bytes, so a blocked store fails here rather than on the plan alone.
                 globalThis.localStorage?.setItem(startedKey, "1");
+                marker = true;
+            } catch {
+                // A reload then knows a commit began only if the plan survives below.
+            }
+            let plan = false;
+            try {
                 globalThis.localStorage?.setItem(pendingKey, JSON.stringify(pending));
+                plan = true;
             } catch {
                 // Out of room means no replay after a reload; the failed screen still retries in this tab.
             }
+            return marker || plan;
         },
         /** A commit began for this draft but its plan never reached storage, so a reload cannot replay it. */
         pendingLost: (draftId: string): boolean => {

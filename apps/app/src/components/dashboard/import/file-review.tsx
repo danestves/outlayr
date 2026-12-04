@@ -15,7 +15,7 @@ import { MerchantTile } from "@/components/ledger/tiles";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormError } from "@/components/ui/form-error";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
-import { balanceCheckable, net } from "@/lib/import-file";
+import { balanceCheckable, net, tidyLabel } from "@/lib/import-file";
 import type { StatementCheck } from "@/lib/import-file";
 import type { CategoryChoice } from "@/lib/import-plan";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -78,6 +78,10 @@ const filterOf = (row: ModelRow): Exclude<Filter, "all"> => {
     }
     return row.category.kind === "none" ? "pick" : "new";
 };
+
+/** A filter whose tab has gone reads as All, so the list never waits on a row type that is gone. */
+const filterShown = (filter: Filter, duplicates: number): Filter =>
+    filter === "duplicates" && duplicates === 0 ? "all" : filter;
 
 /** The balance check as one line in the context strip, or as the warn line on Done. */
 export function BalanceLine({
@@ -203,7 +207,50 @@ function StatusCell({
     );
 }
 
+function failedImportCopy({
+    blocked,
+    didntFinish,
+    lost,
+    partlySaved,
+    storageBlocked,
+}: {
+    blocked: boolean;
+    didntFinish: ReactNode;
+    lost: boolean;
+    partlySaved: ReactNode;
+    storageBlocked: ReactNode;
+}): ReactNode {
+    if (blocked) {
+        return storageBlocked;
+    }
+    return lost ? partlySaved : didntFinish;
+}
+
+function SelectAllBox({
+    all,
+    disabled,
+    onSelect,
+    some,
+}: {
+    all: boolean;
+    disabled: boolean;
+    onSelect: (checked: boolean) => void;
+    some: boolean;
+}) {
+    const { review } = useIntlayer("dashboard-import");
+    return (
+        <Checkbox
+            aria-label={review.selectAll.value}
+            checked={all}
+            disabled={disabled}
+            indeterminate={some && !all}
+            onCheckedChange={onSelect}
+        />
+    );
+}
+
 export function ReviewStep({
+    blocked,
     draft,
     failed,
     lost,
@@ -215,6 +262,7 @@ export function ReviewStep({
     retryCount,
     store,
 }: {
+    blocked: boolean;
     draft: Draft;
     /** The last write didn't finish, so some of its rows may already be in the ledger. */
     failed: boolean;
@@ -241,7 +289,8 @@ export function ReviewStep({
     const accountId = hasAccountColumn ? null : draft.intoAccountId;
     const currency = useAccountCurrency()(accountId);
     const count = (which: Exclude<Filter, "all">) => model.rows.filter((row) => filterOf(row) === which).length;
-    const visible = filter === "all" ? model.rows : model.rows.filter((row) => filterOf(row) === filter);
+    const effective = filterShown(filter, count("duplicates"));
+    const visible = effective === "all" ? model.rows : model.rows.filter((row) => filterOf(row) === effective);
     const rows = importable(model);
     const statementRows = model.rows.filter((row) => row.balance !== null);
     const balanced = balanceCheckable([...rows, ...statementRows], currency);
@@ -301,15 +350,33 @@ export function ReviewStep({
     const select = (row: ModelRow, on: boolean) => {
         setSelected((indexes) => (on ? [...indexes, row.index] : indexes.filter((index) => index !== row.index)));
     };
+    const selectAll = (on: boolean) => setSelected(on ? visible.map((row) => row.index) : []);
+
+    const failedCopy = failedImportCopy({
+        blocked,
+        didntFinish: copy.didntFinish,
+        lost,
+        partlySaved: review.partlySaved,
+        storageBlocked: review.storageBlocked,
+    });
 
     const applyCategory = (choice: CategoryChoice) => {
         store.change({
             rowCategories: {
                 ...draft.rowCategories,
-                ...Object.fromEntries(picked.map((row) => [String(row.index), choice])),
+                ...Object.fromEntries(entering.map((row) => [String(row.index), choice])),
             },
         });
         setSelected([]);
+    };
+
+    const pickInto = (value: string) => {
+        const next = value === NONE ? null : value;
+        if (next === draft.intoAccountId) {
+            return;
+        }
+        // Import anyway approvals belong to the old destination, where the same rows were duplicates.
+        store.change({ forced: [], intoAccountId: next });
     };
 
     const leaveOut = () => {
@@ -373,7 +440,7 @@ export function ReviewStep({
             <Tabs
                 className="min-w-0"
                 onValueChange={(value) => switchFilter(tabs.find((tab) => tab.value === value)?.value ?? "all")}
-                value={filter}
+                value={effective}
                 variant="underline"
             >
                 <Tabs.List aria-label={review.all.value}>
@@ -395,7 +462,7 @@ export function ReviewStep({
                 <Button disabled={failed} onClick={onBack} variant="outline">
                     {copy.back}
                 </Button>
-                {failed ? <FormError>{lost ? review.partlySaved : copy.didntFinish}</FormError> : null}
+                {failed ? <FormError>{failedCopy}</FormError> : null}
                 <Button disabled={state.disabled} onClick={onImport}>
                     {buttonLabel}
                 </Button>
@@ -424,7 +491,7 @@ export function ReviewStep({
                                 <AccountPick
                                     disabled={failed}
                                     extra={[{ label: copy.match.none.value, value: NONE }]}
-                                    onPick={(value) => store.change({ intoAccountId: value === NONE ? null : value })}
+                                    onPick={pickInto}
                                     placeholder={copy.resolve.pickAccount.value}
                                     value={draft.intoAccountId}
                                     withCode
@@ -482,14 +549,11 @@ export function ReviewStep({
                             <Table.Header>
                                 <Table.Row className="border-b-0">
                                     <Table.Head className={`${HEAD} w-10`}>
-                                        <Checkbox
-                                            aria-label={review.selectAll.value}
-                                            checked={allChosen}
+                                        <SelectAllBox
+                                            all={allChosen}
                                             disabled={failed || visible.length === 0}
-                                            indeterminate={someChosen && !allChosen}
-                                            onCheckedChange={(checked) =>
-                                                setSelected(checked ? visible.map((row) => row.index) : [])
-                                            }
+                                            onSelect={selectAll}
+                                            some={someChosen}
                                         />
                                     </Table.Head>
                                     <Table.Head className={`${HEAD} w-full`}>{columns.merchant}</Table.Head>
@@ -552,7 +616,9 @@ export function ReviewStep({
                                                     choice={row.category}
                                                     disabled={dim || failed}
                                                     income={row.income}
-                                                    newName={row.category.kind === "new" ? row.category.name : null}
+                                                    newName={
+                                                        row.fileCategory === null ? null : tidyLabel(row.fileCategory)
+                                                    }
                                                     onPick={(choice) =>
                                                         store.change({
                                                             rowCategories: {
@@ -588,6 +654,15 @@ export function ReviewStep({
                                 })}
                             </Table.Body>
                         </Table>
+                        <div className="flex min-h-10 items-center gap-2 border-b px-4 sm:hidden">
+                            <SelectAllBox
+                                all={allChosen}
+                                disabled={failed || visible.length === 0}
+                                onSelect={selectAll}
+                                some={someChosen}
+                            />
+                            <span className="text-app-label text-muted-foreground">{review.selectAll}</span>
+                        </div>
                         <ul className="divide-border divide-y sm:hidden">
                             {shown.map((row) => {
                                 const duplicate = row.duplicate !== null;
@@ -627,7 +702,11 @@ export function ReviewStep({
                                                         choice={row.category}
                                                         disabled={dim || failed}
                                                         income={row.income}
-                                                        newName={row.category.kind === "new" ? row.category.name : null}
+                                                        newName={
+                                                            row.fileCategory === null
+                                                                ? null
+                                                                : tidyLabel(row.fileCategory)
+                                                        }
                                                         onPick={(choice) =>
                                                             store.change({
                                                                 rowCategories: {

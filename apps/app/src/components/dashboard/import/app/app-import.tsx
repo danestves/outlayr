@@ -154,6 +154,7 @@ export function AppImport({ app }: { app: WebImportApp }) {
                 repairPending: false,
                 source: draft.app,
                 statement: null,
+                undoPending: false,
                 undoneAt: null,
             });
         }

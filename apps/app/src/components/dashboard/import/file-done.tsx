@@ -11,6 +11,7 @@ import { Fragment, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { heldBalance } from "@/components/dashboard/accounts/model";
 import { KpiBand } from "@/components/dashboard/accounts/parts";
@@ -24,6 +25,7 @@ import type { FaultyRow, FileRow, StatementCheck } from "@/lib/import-file";
 import { planOf } from "@/lib/import-plan";
 import type { AccountChoice, PlanRow } from "@/lib/import-plan";
 import { importRows } from "@/lib/import-writes";
+import { ledgerSync } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { balanceCheckOf, totalsByCurrency } from "./done-totals";
@@ -37,7 +39,7 @@ import { useNotionAllowed } from "./notion";
 import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 import { pendingOf } from "./pending";
 import type { Pending } from "./pending";
-import { attemptedRepair } from "./repair";
+import { attemptedRepair, syncedIds } from "./repair";
 import { useImportHistory, undoable } from "./store";
 import type { ImportRecord } from "./store";
 import { UndoDialog, useDraftStore, useImportStore } from "./undo";
@@ -82,7 +84,7 @@ export function useRunImport() {
     return (
         draft: Draft,
         model: FileModel,
-        on: { failed: () => void; saved: (finished: Finished) => void },
+        on: { failed: (reason: "commit" | "storage") => void; saved: (finished: Finished) => void },
         pending?: Pending
     ) => {
         if (draft.source === "notion" && !notionAllowed) {
@@ -140,7 +142,7 @@ export function useRunImport() {
             categoryOf = byCategory;
         }
         if (!pending) {
-            drafts?.holdPending(
+            const held = drafts?.holdPending(
                 pendingOf({
                     accountOf,
                     at,
@@ -152,6 +154,11 @@ export function useRunImport() {
                     plan,
                 })
             );
+            // Nothing reached storage, so a failed commit could never be replayed and might double a batch.
+            if (held !== true) {
+                on.failed("storage");
+                return;
+            }
         }
         const record: ImportRecord = {
             accountIds: [...new Set(plan.entries.flatMap((entry) => (entry.accountId ? [entry.accountId] : [])))],
@@ -166,6 +173,7 @@ export function useRunImport() {
             repairPending: false,
             source: draft.source,
             statement: model.statement,
+            undoPending: false,
             undoneAt: null,
             ...sumTotals(plan.entries),
         };
@@ -191,7 +199,7 @@ export function useRunImport() {
                 return;
             }
             // Pushes go in batches, so earlier ones may have landed; resending the same rows can't double them.
-            on.failed();
+            on.failed("commit");
         };
         void land();
     };
@@ -633,6 +641,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
 
     const see = useSeeEntries();
     const committer = useLedgerCommitter();
+    const db = useLedgerDb();
     const currencyOf = useAccountCurrency();
     const store = useImportStore();
     const records = useImportHistory(store);
@@ -747,10 +756,25 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         if (store) {
             store.change(record.id, attemptedRepair(current, plan));
         }
-        void committer.commit(importRows(ledger, plan, attempt.at)).then((committed) => {
+        void committer.commit(importRows(ledger, plan, attempt.at)).then(async (committed) => {
             setRetrying(false);
             if (!committed) {
                 setRetryFailed(true);
+                // The batch may have reached the server unconfirmed, so read the synced ledger before letting go.
+                try {
+                    await ledgerSync(db).landed();
+                } catch {
+                    // A sync that never settles cannot vouch for the batch; the ids the browser holds are all.
+                }
+                const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
+                if (latest.repairPending) {
+                    const present = syncedIds(committer.current().books);
+                    store?.change(record.id, {
+                        createdCategoryIds: latest.createdCategoryIds.filter((id) => present.categoryIds.has(id)),
+                        entryIds: latest.entryIds.filter((id) => present.entryIds.has(id)),
+                        repairPending: false,
+                    });
+                }
                 return;
             }
             repair.current = null;

@@ -245,8 +245,8 @@ export function ResolveStep({
                     failed ? null : (
                         <span className="text-muted-foreground text-app-label flex items-center gap-1.5">
                             <Glyph
-                                className={ai.kind === "failed" ? "text-app-warn" : "text-app-income"}
-                                icon={ai.kind === "failed" ? CircleIcon : CheckmarkCircle02Icon}
+                                className="text-muted-foreground"
+                                icon={ai.kind === "answered" ? CheckmarkCircle02Icon : CircleIcon}
                                 size={15}
                             />
                             {statusLine}

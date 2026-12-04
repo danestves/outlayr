@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { ImportPlan } from "@/lib/import-writes";
 
-import { attemptedRepair } from "./repair";
+import { attemptedRepair, reconciledRepair } from "./repair";
 import type { ImportRecord } from "./store";
 
 const plan: ImportPlan = {
@@ -40,6 +40,7 @@ const record: ImportRecord = {
     repairPending: false,
     source: "csv",
     statement: null,
+    undoPending: false,
     undoneAt: null,
 };
 
@@ -57,5 +58,20 @@ describe("attemptedRepair", () => {
 
     it("is idempotent when the same plan is replayed", () => {
         expect(attemptedRepair(attemptedRepair(record, plan), plan)).toStrictEqual(attemptedRepair(record, plan));
+    });
+});
+
+describe("reconciledRepair", () => {
+    it("keeps only the ids the synced ledger holds and clears the pending flag", () => {
+        const attempted = attemptedRepair(record, plan);
+        const next = reconciledRepair(attempted, {
+            accountIds: new Set(["checking"]),
+            categoryIds: new Set<string>(),
+            entryIds: new Set(["saved-entry"]),
+        });
+
+        expect(next.entryIds).toStrictEqual(["saved-entry"]);
+        expect(next.createdCategoryIds).toStrictEqual([]);
+        expect(next.repairPending).toBe(false);
     });
 });

@@ -104,7 +104,7 @@ export function Categories({ draft, onBack, onChoices }: Props) {
         actions.new = () => set({ kind: "new" });
         actions.skip = () => set({ kind: "skip" });
         let fallbackLabel: string | undefined;
-        if (target?.kind === "preset") {
+        if (target?.kind === "preset" || target?.kind === "existing") {
             fallbackLabel = targetName(draft, view, target) ?? undefined;
         } else if (target?.kind === "sub") {
             fallbackLabel = parentName(draft, target.parent) || view.title;

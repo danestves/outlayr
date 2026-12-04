@@ -19,7 +19,7 @@ import { Card, DROPZONE, FilePicker, ImportBar, ImportPage, SourceTile, useFileD
 import { useImportHistory } from "./store";
 import type { ImportRecord, ImportSource } from "./store";
 import { importToasts } from "./toasts";
-import { useImportStore } from "./undo";
+import { useImportStore, useRepairReconcile } from "./undo";
 
 type Tab = "history" | "new";
 
@@ -256,6 +256,7 @@ export function ImportHome({
     const { flow, home } = useIntlayer("dashboard-import");
     const store = useImportStore();
     const records = useImportHistory(store);
+    useRepairReconcile(store, records);
     const notionAllowed = useNotionAllowed();
     const [notionOpen, setNotionOpen] = useState(notionReturn && notionAllowed);
     const [suggesting, setSuggesting] = useState(false);

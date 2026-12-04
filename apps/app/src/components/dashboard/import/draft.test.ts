@@ -6,6 +6,7 @@ import type { Draft } from "./draft";
 import { pendingOf } from "./pending";
 
 const PENDING_KEY = "outlayr.importPending.v1:user-1";
+const STARTED_KEY = "outlayr.importCommitStarted.v1:user-1";
 
 const draft: Draft = {
     accounts: {},
@@ -45,6 +46,28 @@ function fakeStorage() {
         setItem: (key: string, value: string) => {
             if (key === PENDING_KEY) {
                 throw new DOMException("Quota exceeded", "QuotaExceededError");
+            }
+            items.set(key, value);
+        },
+    };
+}
+
+/** A browser that refuses the listed keys, as one with storage blocked would. */
+function blockedStorage(keys: readonly string[]) {
+    const items = new Map<string, string>();
+    return {
+        clear: () => items.clear(),
+        getItem: (key: string) => items.get(key) ?? null,
+        key: (index: number) => [...items.keys()][index] ?? null,
+        get length() {
+            return items.size;
+        },
+        removeItem: (key: string) => {
+            items.delete(key);
+        },
+        setItem: (key: string, value: string) => {
+            if (keys.includes(key)) {
+                throw new DOMException("Blocked", "SecurityError");
             }
             items.set(key, value);
         },
@@ -103,5 +126,27 @@ describe("commit started marker", () => {
         const reloaded = second.draftStore("user-1");
         expect(reloaded.pending(draft.id)).toBeNull();
         expect(reloaded.pendingLost(draft.id)).toBe(true);
+    });
+});
+
+describe("commit recovery state", () => {
+    it("refuses a commit when neither the marker nor the plan reached storage", async () => {
+        vi.stubGlobal("localStorage", blockedStorage([STARTED_KEY, PENDING_KEY]));
+        vi.resetModules();
+        const first = await import("./draft");
+        const store = first.draftStore("user-1");
+        expect(store.holdPending(pendingOfDraft())).toBe(false);
+    });
+
+    it("still stores the plan when only the marker write fails", async () => {
+        vi.stubGlobal("localStorage", blockedStorage([STARTED_KEY]));
+        vi.resetModules();
+        const first = await import("./draft");
+        const store = first.draftStore("user-1");
+        expect(store.holdPending(pendingOfDraft())).toBe(true);
+
+        vi.resetModules();
+        const second = await import("./draft");
+        expect(second.draftStore("user-1").pending(draft.id)).not.toBeNull();
     });
 });
