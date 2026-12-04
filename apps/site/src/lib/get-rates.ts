@@ -20,7 +20,8 @@ async function fetchQuotes(url: string): Promise<unknown[] | null> {
             return null;
         }
         const body: unknown = await response.json();
-        return Array.isArray(body) ? body : null;
+        // An empty list from one feed means its rows are missing, so it counts as a failed fetch.
+        return Array.isArray(body) && body.length > 0 ? body : null;
     } catch {
         return null;
     }
