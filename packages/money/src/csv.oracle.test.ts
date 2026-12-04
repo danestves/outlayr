@@ -1306,12 +1306,16 @@ oracleProperty({
     id: "csv rejected amounts",
     law: {
         authority:
-            "csv-read.test.ts:57 'rejects a field with no digits', :61 'rejects a field with two decimal points'; csv-read.property.test.ts:48 'answers null or a finite number, never NaN'",
+            "csv-read.test.ts:57 'rejects a field with no digits', :61 'rejects a field with two decimal points'; csv-read.property.test.ts:48 'answers null or a finite number, never NaN'; review of the oracle fixes, 2026-12-04: a value like 1.234.567 groups even in a dot column",
         limits: "four kinds of unreadable text; a figure that is merely oddly decorated is covered by the column laws",
         statement:
-            "For every text that is blank, has no digits, repeats the decimal mark between digit groups or spells a number too large for a double, parseCsvAmount answers null.",
+            "For every text that is blank, has no digits, repeats the decimal mark between digit groups that are not thousands groups or spells a number too large for a double, parseCsvAmount answers null; a mark repeated between thousands groups (1.234.567) groups the figure in any column.",
     },
-    model: () => null,
+    model: (plan) => {
+        const [a, b, c] = plan.parts;
+        const thousands = plan.kind === "two marks" && a > 0 && b >= 100 && c >= 100;
+        return thousands ? Number(`${a}${b}${c}`) : null;
+    },
     owns: ["src/csv-read.ts#parseCsvAmount"],
 });
 

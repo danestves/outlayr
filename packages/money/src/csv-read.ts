@@ -65,6 +65,9 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
     return groupedComma > groupedDot ? "," : ".";
 }
 
+const DOT_GROUPED = /^[1-9]\d{0,2}(?:\.\d{3}){2,}(?:,\d+)?$/;
+const COMMA_GROUPED = /^[1-9]\d{0,2}(?:,\d{3}){2,}(?:\.\d+)?$/;
+
 export function parseCsvAmount(text: string, separator: DecimalSeparator = "."): number | null {
     const trimmed = text.trim();
     if (trimmed === "") {
@@ -72,9 +75,13 @@ export function parseCsvAmount(text: string, separator: DecimalSeparator = "."):
     }
 
     const parenthesised = PARENTHESISED.test(trimmed);
-    const grouping = separator === "." ? "," : ".";
+    // Thousands groups repeated in one value settle it whatever the column's separator: "1.234.567" in a dot column.
+    const figure = trimmed.replaceAll(/[^\d.,]/g, "");
+    const other = separator === "." ? "," : ".";
+    const own = (separator === "." ? DOT_GROUPED : COMMA_GROUPED).test(figure) ? other : separator;
+    const grouping = own === "." ? "," : ".";
     let cleaned = trimmed.replaceAll(grouping, "");
-    if (separator === ",") {
+    if (own === ",") {
         cleaned = cleaned.replaceAll(",", ".");
     }
     cleaned = cleaned.replaceAll(/[^\d.\-+]/g, "");

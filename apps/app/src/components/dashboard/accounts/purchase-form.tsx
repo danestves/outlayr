@@ -487,7 +487,7 @@ export function PurchaseForm({
         purchaseDay: scanned?.purchaseDay ?? null,
         upfront,
     });
-    const blocked = plan.over > 0 || plan.upfrontTooHigh;
+    const blocked = plan.over > 0 || plan.upfrontTooHigh || (price > 0 && plan.schedule === null);
     const nameMissing = name.trim() === "";
 
     const addApp = (app: InstallmentApp) => {

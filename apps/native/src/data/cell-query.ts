@@ -1,3 +1,4 @@
+import { MICROS } from "@outlayr/money/currency-totals";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
 import { and, count, eq, gte, isNotNull, isNull, lte, sql, sum } from "drizzle-orm";
 import type { SQLWrapper } from "drizzle-orm";
@@ -16,11 +17,10 @@ export const UTC_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1
 // reads splitting a UTC day differently land a cent apart.
 export const LOCAL_DAY = sql<string>`strftime('%Y-%m-%d', ${transactions.date} / 1000, 'unixepoch', 'localtime')`;
 
-// Frozen USD is stored in whole micro-dollars, so an integer sum is exact and matches `toCells` summing the same
-// rows in JS; a REAL `SUM` drifts and can flip a half-cent tie between the header and the rows.
-export const MICROS_PER_USD = 1_000_000;
-export const usdMicroSum = (column: SQLWrapper) =>
-    sql<number>`SUM(CAST(ROUND(${column} * ${sql.raw(String(MICROS_PER_USD))}) AS INTEGER))`;
+// An integer sum of whole micro-units matches `toCells` summing the same rows in JS; a REAL `SUM` drifts and can
+// flip a half-cent tie between the header and the rows.
+export const microSum = (column: SQLWrapper) =>
+    sql<number>`SUM(CAST(ROUND(${column} * ${sql.raw(String(MICROS))}) AS INTEGER))`;
 
 // Any query selecting these must group by `currency`, `income` and {@link UTC_DAY}: conversion needs one currency and
 // one day's rate.
@@ -34,9 +34,9 @@ const CELL_COLUMNS = {
     rateNeededRows: sql<number>`SUM(CASE WHEN ${transactions.exchangeRateType} = 'custom' AND ${transactions.exchangeRate} IS NULL AND ${transactions.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
     rows: count(),
     total: sum(transactions.amount),
-    totalUsd: usdMicroSum(transactions.amountUsd),
+    totalUsd: microSum(transactions.amountUsd),
     // The part of `total` no rate applies to: a row with no frozen USD adds nothing to `totalUsd`.
-    unconverted: sum(sql<number>`CASE WHEN ${transactions.amountUsd} IS NULL THEN ${transactions.amount} ELSE 0 END`),
+    unconverted: microSum(sql`CASE WHEN ${transactions.amountUsd} IS NULL THEN ${transactions.amount} ELSE 0 END`),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${transactions.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
 } as const;
 
@@ -59,14 +59,14 @@ export interface CellRow {
 export function toCurrencyCell(row: CellRow): CurrencyCell {
     return {
         amount: Number(row.total ?? 0),
-        amountUsd: Number(row.totalUsd ?? 0) / MICROS_PER_USD,
+        amountUsd: Number(row.totalUsd ?? 0) / MICROS,
         count: row.rows,
         currencyCode: row.currency,
         dateKey: row.dateKey,
         income: row.income,
         rateNeededAmount: Number(row.rateNeeded ?? 0),
         rateNeededCount: Number(row.rateNeededRows ?? 0),
-        unconvertedAmount: Number(row.unconverted ?? 0),
+        unconvertedAmount: Number(row.unconverted ?? 0) / MICROS,
         unconvertedCount: Number(row.unconvertedRows ?? 0),
     };
 }

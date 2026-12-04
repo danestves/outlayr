@@ -1,10 +1,11 @@
+import { MICROS } from "@outlayr/money/currency-totals";
 import type { CurrencyCell } from "@outlayr/money/currency-totals";
 import { and, count, eq, isNull, lte, or, sql, sum } from "drizzle-orm";
 
 import type { SpendDb } from "@/data/budget-spent";
 import { accounts, installmentPlans, outsideMoves, outsidePayments, transfers } from "@/db/schema";
 
-import { MICROS_PER_USD, usdMicroSum } from "./cell-query";
+import { microSum } from "./cell-query";
 import type { CellRow } from "./cell-query";
 import { kept, NO_PENDING_DELETES } from "./deletion-plan";
 import type { PendingDeletes } from "./deletion-plan";
@@ -29,10 +30,10 @@ const OUTBOUND_COLUMNS = {
     dateKey: TRANSFER_UTC_DAY.as("dateKey"),
     rows: count().as("rows"),
     total: sum(transfers.fromAmount).as("total"),
-    totalUsd: usdMicroSum(transfers.fromAmountUsd).as("totalUsd"),
-    unconverted: sum(
-        sql<number>`CASE WHEN ${transfers.fromAmountUsd} IS NULL THEN ${transfers.fromAmount} ELSE 0 END`
-    ).as("unconverted"),
+    totalUsd: microSum(transfers.fromAmountUsd).as("totalUsd"),
+    unconverted: microSum(sql`CASE WHEN ${transfers.fromAmountUsd} IS NULL THEN ${transfers.fromAmount} ELSE 0 END`).as(
+        "unconverted"
+    ),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${transfers.fromAmountUsd} IS NULL THEN 1 ELSE 0 END)`.as(
         "unconvertedRows"
     ),
@@ -43,8 +44,8 @@ const INBOUND_COLUMNS = {
     dateKey: TRANSFER_UTC_DAY.as("dateKey"),
     rows: count().as("rows"),
     total: sum(transfers.toAmount).as("total"),
-    totalUsd: usdMicroSum(transfers.toAmountUsd).as("totalUsd"),
-    unconverted: sum(sql<number>`CASE WHEN ${transfers.toAmountUsd} IS NULL THEN ${transfers.toAmount} ELSE 0 END`).as(
+    totalUsd: microSum(transfers.toAmountUsd).as("totalUsd"),
+    unconverted: microSum(sql`CASE WHEN ${transfers.toAmountUsd} IS NULL THEN ${transfers.toAmount} ELSE 0 END`).as(
         "unconverted"
     ),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${transfers.toAmountUsd} IS NULL THEN 1 ELSE 0 END)`.as(
@@ -150,9 +151,9 @@ const OUTSIDE_COLUMNS = {
     dateKey: OUTSIDE_UTC_DAY,
     rows: count(),
     total: sum(outsidePayments.amount),
-    totalUsd: usdMicroSum(outsidePayments.amountUsd),
-    unconverted: sum(
-        sql<number>`CASE WHEN ${outsidePayments.amountUsd} IS NULL THEN ${outsidePayments.amount} ELSE 0 END`
+    totalUsd: microSum(outsidePayments.amountUsd),
+    unconverted: microSum(
+        sql`CASE WHEN ${outsidePayments.amountUsd} IS NULL THEN ${outsidePayments.amount} ELSE 0 END`
     ),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${outsidePayments.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
 } as const;
@@ -174,8 +175,8 @@ const MOVE_COLUMNS = {
     dateKey: MOVE_UTC_DAY,
     rows: count(),
     total: sum(outsideMoves.amount),
-    totalUsd: usdMicroSum(outsideMoves.amountUsd),
-    unconverted: sum(sql<number>`CASE WHEN ${outsideMoves.amountUsd} IS NULL THEN ${outsideMoves.amount} ELSE 0 END`),
+    totalUsd: microSum(outsideMoves.amountUsd),
+    unconverted: microSum(sql`CASE WHEN ${outsideMoves.amountUsd} IS NULL THEN ${outsideMoves.amount} ELSE 0 END`),
     unconvertedRows: sql<number>`SUM(CASE WHEN ${outsideMoves.amountUsd} IS NULL THEN 1 ELSE 0 END)`,
 } as const;
 
@@ -302,14 +303,14 @@ export function settledOutsideMoveRowQuery(
 export function toTransferCell(row: Omit<CellRow, "income">, income: boolean): CurrencyCell {
     return {
         amount: Number(row.total ?? 0),
-        amountUsd: Number(row.totalUsd ?? 0) / MICROS_PER_USD,
+        amountUsd: Number(row.totalUsd ?? 0) / MICROS,
         count: row.rows,
         currencyCode: row.currency,
         dateKey: row.dateKey,
         income,
         rateNeededAmount: Number(row.rateNeeded ?? 0),
         rateNeededCount: Number(row.rateNeededRows ?? 0),
-        unconvertedAmount: Number(row.unconverted ?? 0),
+        unconvertedAmount: Number(row.unconverted ?? 0) / MICROS,
         unconvertedCount: Number(row.unconvertedRows ?? 0),
     };
 }

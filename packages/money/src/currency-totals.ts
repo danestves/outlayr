@@ -1,7 +1,7 @@
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded } from "./rates";
-import { addExact, convertUsdSum, exactDecimalOf, numberOfExact } from "./valuation";
-import type { ExactDecimal, RateTable } from "./valuation";
+import { convertUsdSum } from "./valuation";
+import type { RateTable } from "./valuation";
 
 export interface CurrencyBucket {
     /** Signed: income adds, expense subtracts. */
@@ -55,9 +55,14 @@ export interface CurrencyCell {
     unconvertedCount: number;
 }
 
+/** Money columns are summed in whole micro-units, as the native SQLite reads sum them, so both round alike. */
+export const MICROS = 1_000_000;
+const toMicros = (value: number) => Math.round(value * MICROS);
+
 export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
     const cells = new Map<string, CurrencyCell>();
-    const usdSums = new Map<string, ExactDecimal>();
+    const usdMicros = new Map<string, number>();
+    const unconvertedMicros = new Map<string, number>();
     for (const entry of entries) {
         const currencyCode = entry.currency ?? null;
         const dateKey = entry.date ? utcDateString(entry.date.getTime()) : "";
@@ -81,25 +86,19 @@ export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
         cell.amount += entry.amount;
         cell.count += 1;
         if (entry.amountUsd == null) {
-            cell.unconvertedAmount += entry.amount;
+            unconvertedMicros.set(key, (unconvertedMicros.get(key) ?? 0) + toMicros(entry.amount));
             cell.unconvertedCount += 1;
             if (isTransactionRateNeeded(entry)) {
                 cell.rateNeededAmount = (cell.rateNeededAmount ?? 0) + entry.amount;
                 cell.rateNeededCount = (cell.rateNeededCount ?? 0) + 1;
             }
         } else {
-            const running = usdSums.get(key);
-            usdSums.set(
-                key,
-                running === undefined ? exactDecimalOf(entry.amountUsd) : addExact(running, entry.amountUsd)
-            );
+            usdMicros.set(key, (usdMicros.get(key) ?? 0) + toMicros(entry.amountUsd));
         }
     }
-    for (const [key, sum] of usdSums) {
-        const cell = cells.get(key);
-        if (cell) {
-            cell.amountUsd = numberOfExact(sum);
-        }
+    for (const [key, cell] of cells) {
+        cell.amountUsd = (usdMicros.get(key) ?? 0) / MICROS;
+        cell.unconvertedAmount = (unconvertedMicros.get(key) ?? 0) / MICROS;
     }
     return [...cells.values()];
 }
