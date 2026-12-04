@@ -1,4 +1,3 @@
-import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReferralOverview } from "@outlayr/backend/confect/referrals.spec";
@@ -14,12 +13,8 @@ import { earnedThisYear, monthsEarned, rewardsToAnnounce } from "@outlayr/money/
 import { useWhen } from "@outlayr/shared/lifecycle";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Avatar } from "panelui-web/avatar";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Field } from "panelui-web/field";
-import { Input } from "panelui-web/input";
-import { Kpi } from "panelui-web/kpi";
 import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
 import { useId, useState } from "react";
@@ -30,12 +25,13 @@ import { Skeleton } from "skullet/react";
 import { Empty } from "@/components/dashboard/home/empty";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
+import { TextField } from "@/components/ui/text-field";
 import { referralsQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { redeemInvite } from "@/lib/referrals";
 import type { Refusal } from "@/lib/referrals";
 
-import { Row, SectionHead, SettingsCard } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 import { Stat } from "./usage";
 
 type Friend = ReferralOverview["friends"][number];
@@ -93,14 +89,15 @@ function CopyRow({ label, mono }: { label: ReactNode; mono: string }) {
         }
     };
     return (
-        <Row
-            hint={<span className="text-app-ink text-app-label font-mono break-all select-all">{mono}</span>}
-            label={<span className="text-app-muted font-normal">{label}</span>}
-        >
-            <Button onClick={write} size="sm" variant="outline">
-                <HugeiconsIcon icon={Copy01Icon} size={16} />
-                {copy.copy}
-            </Button>
+        <Row label={label}>
+            <span className="flex min-w-0 items-center gap-2 max-sm:w-full">
+                <span className="text-app-ink text-app-label font-app-mono min-w-0 flex-1 truncate select-all">
+                    {mono}
+                </span>
+                <Button className="shrink-0" onClick={write} size="sm" variant="ghost">
+                    {copy.copy}
+                </Button>
+            </span>
         </Row>
     );
 }
@@ -209,28 +206,26 @@ function EnterCode() {
     };
     return (
         <SettingsCard title={copy.enter}>
-            <form className="p-4" id={formId} onSubmit={submit}>
-                <Field invalid={problem !== null}>
-                    <Field.Label>{copy.codeLabel}</Field.Label>
-                    <div className="flex items-center gap-2">
-                        <Input
-                            autoCapitalize="characters"
-                            autoComplete="off"
-                            className="min-w-0 flex-1 font-mono"
-                            onChange={(event) => {
-                                setTyped(event.target.value);
-                                setProblem(null);
-                            }}
-                            placeholder={copy.codePlaceholder.value}
-                            spellCheck={false}
-                            value={typed}
-                        />
-                        <Button aria-busy={busy} disabled={busy} size="sm" type="submit" variant="outline">
-                            {busy ? copy.checking : copy.apply}
-                        </Button>
-                    </div>
-                    {problem ? <Field.Error match>{problem}</Field.Error> : null}
-                </Field>
+            <form className="flex items-start gap-2 p-4" id={formId} onSubmit={submit}>
+                <div className="min-w-0 flex-1">
+                    <TextField
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        className="font-app-mono"
+                        error={problem}
+                        label={copy.codeLabel}
+                        onChange={(event) => {
+                            setTyped(event.target.value);
+                            setProblem(null);
+                        }}
+                        placeholder={copy.codePlaceholder.value}
+                        spellCheck={false}
+                        value={typed}
+                    />
+                </div>
+                <Button aria-busy={busy} className="mt-8" disabled={busy} size="sm" type="submit" variant="outline">
+                    {busy ? copy.checking : copy.apply}
+                </Button>
             </form>
             <ClaimDialog
                 claim={claim}
@@ -285,14 +280,20 @@ function FriendsCard({
     const count = friends.length;
     return (
         <SettingsCard
-            action={count ? <span className="dash-figure text-app-muted text-app-label">{count}</span> : null}
+            action={
+                count ? (
+                    <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                        {copy.joinedCount({ count })}
+                    </span>
+                ) : null
+            }
             title={copy.friends}
         >
             {count === 0 ? (
                 <Skeleton loading={loading}>
                     <Empty
                         action={
-                            <Button onClick={onShare}>
+                            <Button onClick={onShare} variant="outline">
                                 <HugeiconsIcon icon={Share01Icon} size={16} />
                                 {copy.share}
                             </Button>
@@ -305,7 +306,7 @@ function FriendsCard({
                     />
                 </Skeleton>
             ) : (
-                <Table aria-label={copy.friends.value} framed maxHeight="none">
+                <Table aria-label={copy.friends.value} data-rows-enter framed maxHeight="none">
                     <Table.Header className="in-data-[sticky]:bg-card">
                         <Table.Row>
                             <Table.Head>{copy.name}</Table.Head>
@@ -314,21 +315,41 @@ function FriendsCard({
                         </Table.Row>
                     </Table.Header>
                     <Table.Body>
-                        {ordered.map((friend) => {
+                        {ordered.map((friend, index) => {
                             const name = friend.name ?? copy.unnamed.value;
+                            const filled =
+                                friend.rewardedAt === null
+                                    ? Math.min(100, (friend.daysLogged / REFERRAL_DAYS_TO_EARN) * 100)
+                                    : 100;
                             return (
                                 <Table.Row key={friend.id}>
                                     <Table.Cell>
                                         <span className="flex items-center gap-2.5 font-medium">
-                                            <Avatar name={name} size="sm" />
+                                            <Avatar name={name} size="xs" />
                                             <span className="max-w-30 truncate">{name}</span>
                                         </span>
                                     </Table.Cell>
-                                    <Table.Cell className="text-app-muted">{progressOf(friend)}</Table.Cell>
+                                    <Table.Cell className="text-app-muted">
+                                        <span className="flex items-center gap-3">
+                                            <span className="bg-app-fill h-1 w-24 overflow-hidden rounded-full max-sm:hidden">
+                                                <span
+                                                    className="app-segment-in bg-app-tint block h-full rounded-full"
+                                                    style={{ "--i": index, width: `${filled}%` }}
+                                                />
+                                            </span>
+                                            <span className="text-app-label">{progressOf(friend)}</span>
+                                        </span>
+                                    </Table.Cell>
                                     <Table.Cell align="end">
-                                        <Badge dot variant={friend.status === "rewarded" ? "success" : "outline"}>
+                                        <span
+                                            className={
+                                                friend.status === "rewarded"
+                                                    ? "dash-figure text-app-ink text-app-label"
+                                                    : "text-app-muted text-app-label"
+                                            }
+                                        >
                                             {copy.status[friend.status]}
-                                        </Badge>
+                                        </span>
                                     </Table.Cell>
                                 </Table.Row>
                             );
@@ -444,7 +465,7 @@ export function Invite() {
 
     if (query.data === undefined && firstLoad.error) {
         return (
-            <>
+            <Tray>
                 <SectionHead title={sections.invite} />
                 <SettingsCard title={copy.friends}>
                     <LoadError
@@ -456,7 +477,7 @@ export function Invite() {
                         works={copy.works}
                     />
                 </SettingsCard>
-            </>
+            </Tray>
         );
     }
 
@@ -465,37 +486,35 @@ export function Invite() {
     const shownCode = code ?? "········";
     return (
         <>
-            <SectionHead
-                action={
-                    <Button disabled={code === null} onClick={share}>
-                        <HugeiconsIcon icon={Share01Icon} size={16} />
-                        {copy.share}
-                    </Button>
-                }
-                title={sections.invite}
-            />
-            {query.isError ? (
-                <StaleLine
-                    at={query.dataUpdatedAt}
-                    error={failure}
-                    onRetry={() => query.refetch()}
-                    retrying={query.isFetching}
-                    works={copy.works}
+            <Tray>
+                <SectionHead
+                    action={
+                        <Button disabled={code === null} onClick={share}>
+                            <HugeiconsIcon icon={Share01Icon} size={16} />
+                            {copy.share}
+                        </Button>
+                    }
+                    title={sections.invite}
                 />
-            ) : null}
-            <div className="flex flex-col gap-4">
+                {query.isError ? (
+                    <StaleLine
+                        at={query.dataUpdatedAt}
+                        error={failure}
+                        onRetry={() => query.refetch()}
+                        retrying={query.isFetching}
+                        works={copy.works}
+                    />
+                ) : null}
                 <Skeleton loading={loading}>
-                    <Kpi.Group
-                        className="rounded-2xl max-sm:flex-col max-sm:gap-y-5 max-sm:divide-x-0 max-sm:*:px-0"
-                        surface
-                    >
-                        <Stat label={copy.monthsEarned} note={copy.lifetime} value={monthsEarned(friends)} />
+                    <div className="rounded-app-2xl border-app-rule bg-app-rule [&>*]:bg-app-group grid grid-cols-2 gap-px overflow-hidden border lg:grid-cols-4 [&>*]:p-5">
+                        <Stat label={copy.monthsEarned} note={usage.thisYear} value={earned} />
+                        <Stat label={copy.lifetime} note={null} value={monthsEarned(friends)} />
                         <Stat
                             label={copy.yearlyLimit}
                             note={
                                 <span className="bg-app-fill mt-1.5 block h-1 overflow-hidden rounded-full">
                                     <span
-                                        className="bg-app-tint block h-full rounded-full"
+                                        className="app-segment-in bg-app-ink block h-full rounded-full"
                                         style={{ width: `${Math.min(100, (earned / REFERRAL_YEARLY_CAP) * 100)}%` }}
                                     />
                                 </span>
@@ -508,30 +527,26 @@ export function Invite() {
                             note={friends.length === 0 ? copy.noneYet : copy.stillLogging({ count: logging })}
                             value={friends.length}
                         />
-                    </Kpi.Group>
-                </Skeleton>
-                <div className="grid items-start gap-4 @4xl:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-4">
-                        <SettingsCard
-                            footer={
-                                <span className="text-app-muted text-app-label">
-                                    {referralsEarnOnPayment(now)
-                                        ? copy.footnotePaid({ cap: REFERRAL_YEARLY_CAP })
-                                        : copy.footnote({ cap: REFERRAL_YEARLY_CAP, days: REFERRAL_DAYS_TO_EARN })}
-                                </span>
-                            }
-                            title={copy.headline}
-                        >
-                            <Skeleton loading={code === null}>
-                                <CopyRow label={copy.yourLink} mono={`https://${referralLink(shownCode, locale)}`} />
-                                <CopyRow label={copy.yourCode} mono={shownCode} />
-                            </Skeleton>
-                        </SettingsCard>
-                        {overview?.canRedeem ? <EnterCode /> : null}
                     </div>
-                    <FriendsCard friends={friends} loading={loading} now={now} onShare={share} />
-                </div>
-            </div>
+                </Skeleton>
+                <SettingsCard
+                    footer={
+                        <span className="text-app-muted text-app-label">
+                            {referralsEarnOnPayment(now)
+                                ? copy.footnotePaid({ cap: REFERRAL_YEARLY_CAP })
+                                : copy.footnote({ cap: REFERRAL_YEARLY_CAP, days: REFERRAL_DAYS_TO_EARN })}
+                        </span>
+                    }
+                    title={copy.yourInvite}
+                >
+                    <Skeleton loading={code === null}>
+                        <CopyRow label={copy.yourLink} mono={`https://${referralLink(shownCode, locale)}`} />
+                        <CopyRow label={copy.yourCode} mono={shownCode} />
+                    </Skeleton>
+                </SettingsCard>
+                <FriendsCard friends={friends} loading={loading} now={now} onShare={share} />
+                {overview?.canRedeem ? <EnterCode /> : null}
+            </Tray>
             {overview ? <RewardLanded onShare={share} overview={overview} /> : null}
         </>
     );

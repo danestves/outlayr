@@ -1,14 +1,15 @@
+import Notification03Icon from "@hugeicons/core-free-icons/Notification03Icon";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert } from "panelui-web/alert";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { useToast } from "panelui-web/toast";
-import { useState } from "react";
+import { useReducer, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
-import { Radio, RadioGroup } from "@/components/ui/radio";
+import { RadioGroup } from "@/components/ui/radio";
 import { TimeField } from "@/components/ui/time-field";
 import { pushConfigQuery, pushEndpointQuery, reminderQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
@@ -17,11 +18,13 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { currentPush, pushAccess, subscribePush } from "@/lib/web-push";
 import type { PushAccess } from "@/lib/web-push";
 
-import { Row, SectionHead, SettingsCard, ToggleRow } from "./parts";
+import { Tile } from "./account";
+import { ChoiceRow, Row, SectionHead, SettingsCard, ToggleRow, Tray } from "./parts";
 
 const MORNING = 480;
 const EVENING = 1200;
 const DEFAULT_CUSTOM = 1290;
+const noSubscribe = () => () => undefined;
 
 type Slot = "custom" | "evening" | "morning";
 
@@ -53,7 +56,8 @@ export function Notifications() {
     const queryClient = useQueryClient();
     const { data: config } = useQuery(pushConfigQuery);
     const { endpoint, foreign, loading, saved } = useReminder();
-    const [access, setAccess] = useState<PushAccess>(() => (typeof window === "undefined" ? "prompt" : pushAccess()));
+    const [, reread] = useReducer((count: number) => count + 1, 0);
+    const access = useSyncExternalStore<PushAccess | null>(noSubscribe, pushAccess, () => null);
     const [draft, setDraft] = useState<number | false | null>(null);
     const [customSlot, setCustomSlot] = useState(false);
     const minute = draft === null ? (saved?.dailyMinute ?? false) : draft;
@@ -73,7 +77,7 @@ export function Notifications() {
                 await held?.unsubscribe();
                 subscription = await subscribePush(publicKey);
             }
-            setAccess(pushAccess());
+            reread();
             if (subscription === null) {
                 setDraft(previous);
                 return;
@@ -90,7 +94,7 @@ export function Notifications() {
             queryClient.setQueryData(pushEndpointQuery.queryKey, { endpoint: subscription.endpoint });
         } catch {
             setDraft(previous);
-            setAccess(pushAccess());
+            reread();
             toast.add({ title: copy.failed.value, type: "destructive" });
         }
     };
@@ -117,97 +121,95 @@ export function Notifications() {
     if (config && config.publicKey === null) {
         return <SectionHead title={sections.notifications} />;
     }
+    const allowed = access === "allowed";
+    let browserHint: ReactNode = copy.unsupportedBody;
+    if (access === "blocked") {
+        browserHint = copy.offBody;
+    }
+    let browserTitle: ReactNode = copy.notAllowed;
+    if (access === "allowed") {
+        browserTitle = copy.allowed;
+    } else if (access === "unsupported") {
+        browserTitle = copy.unsupportedTitle;
+    }
     return (
-        <>
-            <SectionHead
-                action={
-                    <Badge
-                        className="max-w-full min-w-0 shrink overflow-hidden"
-                        dot
-                        variant={available && access === "allowed" ? "success" : "destructive"}
+        <Tray>
+            <SectionHead title={sections.notifications} />
+            <Skeleton loading={access === null}>
+                <SettingsCard title={copy.browser}>
+                    <Row
+                        hint={browserHint}
+                        label={browserTitle}
+                        leading={
+                            <Tile>
+                                <HugeiconsIcon icon={Notification03Icon} size={16} />
+                            </Tile>
+                        }
                     >
-                        <span className="truncate">{access === "allowed" ? copy.allowed : copy.notAllowed}</span>
-                    </Badge>
-                }
-                title={sections.notifications}
-            />
-            <div className="@container flex flex-col gap-4 pb-8">
-                {access === "blocked" ? (
-                    <Alert>
-                        <Alert.Title>{copy.offTitle}</Alert.Title>
-                        <Alert.Description>{copy.offBody}</Alert.Description>
-                        <Alert.Actions>
-                            <Button onClick={() => setAccess(pushAccess())} size="sm" variant="outline">
+                        {access === "unsupported" || allowed ? null : (
+                            <Button onClick={reread} size="sm" variant="outline">
                                 {copy.checkAgain}
                             </Button>
-                        </Alert.Actions>
-                    </Alert>
-                ) : null}
-                {access === "unsupported" ? (
-                    <Alert>
-                        <Alert.Title>{copy.unsupportedTitle}</Alert.Title>
-                        <Alert.Description>{copy.unsupportedBody}</Alert.Description>
-                    </Alert>
-                ) : null}
-                <div className="grid items-start gap-4 @4xl:grid-cols-2">
-                    <Skeleton loading={loading || config === undefined}>
-                        <SettingsCard
-                            footer={
-                                <span className="text-app-muted">
-                                    {on && available
-                                        ? copy.next({ time: <span className="font-mono">{time(minute)}</span> })
-                                        : copy.none}
-                                </span>
-                            }
-                            title={copy.daily}
-                        >
-                            <div className={available ? undefined : "opacity-50"}>
-                                <ToggleRow
-                                    checked={on && available}
-                                    disabled={!available || loading || config === undefined}
-                                    hint={copy.remindHint}
-                                    label={copy.remind.value}
-                                    onChange={(next) => (next ? save(minute === false ? MORNING : minute) : turnOff())}
+                        )}
+                    </Row>
+                </SettingsCard>
+            </Skeleton>
+            <Skeleton loading={loading || config === undefined}>
+                <SettingsCard
+                    footer={
+                        <span className="text-app-muted">
+                            {on && available
+                                ? copy.next({ time: <span className="font-app-mono">{time(minute)}</span> })
+                                : copy.none}
+                        </span>
+                    }
+                    title={copy.daily}
+                >
+                    <div className={available ? undefined : "opacity-50"}>
+                        <ToggleRow
+                            checked={on && available}
+                            disabled={!available || loading || config === undefined}
+                            hint={copy.remindHint}
+                            label={copy.remind.value}
+                            onChange={(next) => (next ? save(minute === false ? MORNING : minute) : turnOff())}
+                        />
+                    </div>
+                    <RadioGroup
+                        aria-label={copy.daily.value}
+                        className={on && available ? "gap-0" : "gap-0 opacity-50"}
+                        disabled={!(on && available)}
+                        // SAFETY: every Radio in this group has a Slot value.
+                        onValueChange={(next) => pick(next as Slot)}
+                        value={on && available ? slot : ""}
+                    >
+                        <ChoiceRow hint={copy.morningHint} label={copy.morning} value="morning">
+                            <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                {time(MORNING)}
+                            </span>
+                        </ChoiceRow>
+                        <ChoiceRow hint={copy.eveningHint} label={copy.evening} value="evening">
+                            <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                {time(EVENING)}
+                            </span>
+                        </ChoiceRow>
+                        <ChoiceRow hint={copy.customHint} label={copy.custom} value="custom">
+                            <div className="w-50">
+                                <TimeField
+                                    disabled={!(on && available && slot === "custom")}
+                                    label={copy.custom.value}
+                                    onValue={(next) => {
+                                        if (next !== null) {
+                                            void save(next);
+                                        }
+                                    }}
+                                    value={slot === "custom" && minute !== false ? minute : DEFAULT_CUSTOM}
+                                    zone={new Intl.DateTimeFormat().resolvedOptions().timeZone}
                                 />
                             </div>
-                            <RadioGroup
-                                aria-label={copy.daily.value}
-                                className={on && available ? "gap-0" : "gap-0 opacity-50"}
-                                disabled={!(on && available)}
-                                // SAFETY: every Radio in this group has a Slot value.
-                                onValueChange={(next) => pick(next as Slot)}
-                                value={on && available ? slot : ""}
-                            >
-                                <Row
-                                    hint={copy.morningHint({ time: time(MORNING) })}
-                                    label={copy.morning}
-                                    leading={<Radio value="morning" />}
-                                />
-                                <Row
-                                    hint={copy.eveningHint({ time: time(EVENING) })}
-                                    label={copy.evening}
-                                    leading={<Radio value="evening" />}
-                                />
-                                <Row label={copy.custom} leading={<Radio value="custom" />}>
-                                    <div className="w-33">
-                                        <TimeField
-                                            disabled={!(on && available && slot === "custom")}
-                                            label={copy.custom.value}
-                                            onValue={(next) => {
-                                                if (next !== null) {
-                                                    void save(next);
-                                                }
-                                            }}
-                                            value={slot === "custom" && minute !== false ? minute : DEFAULT_CUSTOM}
-                                            zone={new Intl.DateTimeFormat().resolvedOptions().timeZone}
-                                        />
-                                    </div>
-                                </Row>
-                            </RadioGroup>
-                        </SettingsCard>
-                    </Skeleton>
-                </div>
-            </div>
-        </>
+                        </ChoiceRow>
+                    </RadioGroup>
+                </SettingsCard>
+            </Skeleton>
+        </Tray>
     );
 }

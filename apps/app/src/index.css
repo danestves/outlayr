@@ -830,6 +830,41 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation-delay: calc(var(--i, 0) * 24ms);
 }
 
+/* The title row's 64px already carries the gap under it; a first tray gap would double it. */
+.app-tray > :has(h1) + * {
+    margin-top: -1rem;
+}
+
+/* Settings cards arrive top to bottom under their title row. Each card owns its
+   animation, so a nested tray cannot run the same card twice. */
+.app-tray > :nth-child(2) {
+    --i: 0;
+}
+
+.app-tray > :nth-child(3) {
+    --i: 1;
+}
+
+.app-tray > :nth-child(4) {
+    --i: 2;
+}
+
+.app-tray > :nth-child(5) {
+    --i: 3;
+}
+
+.app-tray > :nth-child(6) {
+    --i: 4;
+}
+
+.app-tray > :nth-child(7) {
+    --i: 5;
+}
+
+.app-tray > :nth-child(n + 8) {
+    --i: 6;
+}
+
 /* An empty slot's outlines rise once and settle quieter as they go down. */
 @keyframes app-empty-in {
     from {
@@ -899,6 +934,15 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
 
 [data-motion="dissolve"] {
     animation: app-dissolve-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
+/* The panel dissolve is the entrance for a tab swap, so rows and cards inside it must not rise over it. */
+[data-motion="dissolve"] .app-row-in,
+[data-motion="dissolve"] .app-rise-in,
+[data-motion="dissolve"] .app-empty-row,
+[data-motion="dissolve"] [data-rows-enter] tbody tr {
+    animation: none;
+    transition: none;
 }
 
 [data-motion="instant"] {

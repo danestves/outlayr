@@ -5,7 +5,6 @@ import { MAX_ENDPOINTS, MAX_FAILURES } from "@outlayr/backend/confect/webhooks.s
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
@@ -26,7 +25,7 @@ import { convexClient, convexUrls } from "@/lib/convex";
 import { endpointAddress, endpointState, inboundEndpoint, newInboundToken, newSigningSecret } from "@/lib/webhooks";
 import type { EndpointState, WebhookEndpoint, WebhookStatusView } from "@/lib/webhooks";
 
-import { SectionHead, SettingsCard } from "./parts";
+import { SectionHead, SettingsCard, Tray } from "./parts";
 
 const useWebhookDay = () => {
     const date = useDateFormat();
@@ -70,7 +69,7 @@ export function Webhooks() {
         return (
             <>
                 <SectionHead backTo="/settings/connections" title={title} />
-                <div className="@container flex flex-col gap-4 pb-8">
+                <Tray wide>
                     <SettingsCard title={copy.receive}>
                         <LoadError
                             error={failure.error}
@@ -80,7 +79,7 @@ export function Webhooks() {
                             title={copy.loadFailed}
                         />
                     </SettingsCard>
-                </div>
+                </Tray>
             </>
         );
     }
@@ -113,7 +112,7 @@ function Pending({ title }: { title: ReactNode }) {
     return (
         <>
             <SectionHead backTo="/settings/connections" title={title} />
-            <div className="@container flex flex-col gap-4 pb-8">
+            <Tray wide>
                 <SettingsCard title={copy.receive}>
                     <Skeleton loading>
                         <div className="h-24" />
@@ -124,7 +123,7 @@ function Pending({ title }: { title: ReactNode }) {
                         <div className="h-24" />
                     </Skeleton>
                 </SettingsCard>
-            </div>
+            </Tray>
         </>
     );
 }
@@ -139,12 +138,12 @@ function FreePlan({
     return (
         <>
             <SectionHead backTo="/settings/connections" title={title} />
-            {stale ? (
-                <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
-            ) : null}
-            <div className="@container flex flex-col gap-4 pb-8">
+            <Tray wide>
+                {stale ? (
+                    <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+                ) : null}
                 <FreePlanCard />
-            </div>
+            </Tray>
         </>
     );
 }
@@ -316,11 +315,11 @@ function WebhookSections({
                     works={stale.works}
                 />
             ) : null}
-            <div className="@container flex flex-col gap-4 pb-8">
+            <Tray wide>
                 {canManage ? null : <FreePlanCard />}
                 {status.inbound !== null || canManage ? (
                     <SettingsCard footer={copy.receiveFooter} title={copy.receive}>
-                        <Table aria-label={copy.receive.value} framed maxHeight="none">
+                        <Table aria-label={copy.receive.value} data-rows-enter framed maxHeight="none">
                             <Table.Header className="in-data-[sticky]:bg-card">
                                 <Table.Row>
                                     <Table.Head>{copy.address}</Table.Head>
@@ -416,7 +415,7 @@ function WebhookSections({
                         }
                         title={copy.send}
                     >
-                        <Table aria-label={copy.send.value} framed maxHeight="none">
+                        <Table aria-label={copy.send.value} data-rows-enter framed maxHeight="none">
                             <Table.Header className="in-data-[sticky]:bg-card">
                                 <Table.Row>
                                     <Table.Head>{copy.address}</Table.Head>
@@ -445,7 +444,9 @@ function WebhookSections({
                                                 <DeliveryCell endpoint={endpoint} />
                                             </Table.Cell>
                                             <Table.Cell align="end">
-                                                <span className="tabular-nums">
+                                                <span
+                                                    className={`font-app-mono tabular-nums ${endpoint.failures > 0 ? "text-app-warn" : "text-app-muted"}`}
+                                                >
                                                     {copy.countOf({ count: endpoint.failures, max: MAX_FAILURES })}
                                                 </span>
                                             </Table.Cell>
@@ -500,7 +501,7 @@ function WebhookSections({
                         </Table>
                     </SettingsCard>
                 ) : null}
-            </div>
+            </Tray>
             <AddDialog onClose={() => setAdding(false)} open={adding} />
             <SecretDialog onClose={() => setShownSecret(null)} secret={shownSecret} />
             <ConfirmDialog
@@ -533,26 +534,18 @@ function WebhookSections({
 
 function StateBadge({ state }: { state: EndpointState }) {
     const copy = useIntlayer("dashboard-webhooks");
-    const detail = state === "off" ? copy.state.offDetail.value : undefined;
     if (state === "active") {
         return (
-            <Badge dot title={detail} variant="success">
-                {copy.state.active}
-            </Badge>
+            <span className="flex items-center gap-2">
+                <span className="bg-app-muted size-1.5 rounded-full" />
+                <span className="text-app-ink">{copy.state.active}</span>
+            </span>
         );
     }
     if (state === "failing") {
-        return (
-            <Badge dot title={detail} variant="warning">
-                {copy.state.failing}
-            </Badge>
-        );
+        return <span className="text-app-warn">{copy.state.failing}</span>;
     }
-    return (
-        <Badge dot title={detail} variant="destructive">
-            {copy.state.disabled}
-        </Badge>
-    );
+    return <span className="text-app-muted">{copy.state.disabled}</span>;
 }
 
 function DeliveryCell({ endpoint }: { endpoint: WebhookEndpoint }) {

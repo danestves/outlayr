@@ -20,7 +20,7 @@ import { metaFlag, useMeta } from "@/lib/ledger-settings";
 
 import packageJson from "../../../../../../native/package.json";
 import licenses from "../../../../../../native/src/screens/settings/licenses.json";
-import { SectionHead, SettingsCard, ToggleRow, useSaveSettings } from "../parts";
+import { SectionHead, SettingsCard, ToggleRow, Tray, useSaveSettings } from "../parts";
 import { SuggestButton } from "./suggest";
 import type { ABOUT_TABS } from "./tabs";
 
@@ -76,38 +76,36 @@ function AboutTabView({ onLicenses }: { onLicenses: () => void }) {
         toast.add({ title: copy.copied.value });
     };
     return (
-        <div className="grid items-start gap-4 @4xl:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-4">
-                <SettingsCard
-                    action={
-                        <span className="text-app-muted text-app-label font-mono">
-                            {copy.version({ version: packageJson.version })}
-                        </span>
-                    }
-                    title="Outlayr"
-                >
-                    <p className="text-app-muted text-app-label px-4 py-3">{copy.intro}</p>
-                    <div className="border-app-rule border-t">
-                        <ActionRow
-                            icon={<HugeiconsIcon icon={Share01Icon} size={15} />}
-                            label={copy.share}
-                            onClick={share}
-                        />
-                        <ExternalRow
-                            href={X_PROFILE}
-                            icon={<HugeiconsIcon icon={NewTwitterIcon} size={15} />}
-                            label={copy.followX}
-                        />
-                    </div>
-                </SettingsCard>
-                <SettingsCard title={copy.licence}>
-                    <div className="text-app-muted text-app-label flex flex-col gap-2.5 px-4 py-3">
-                        <p>{copy.fork}</p>
-                        <p>{copy.copyright}</p>
-                        <p>{copy.warranty}</p>
-                    </div>
-                </SettingsCard>
-            </div>
+        <Tray>
+            <SettingsCard
+                action={
+                    <span className="text-app-muted text-app-label font-app-mono">
+                        {copy.version({ version: packageJson.version })}
+                    </span>
+                }
+                title="Outlayr"
+            >
+                <p className="text-app-muted text-app-label px-4 py-3">{copy.intro}</p>
+                <div className="border-app-rule border-t">
+                    <ActionRow
+                        icon={<HugeiconsIcon icon={Share01Icon} size={15} />}
+                        label={copy.share}
+                        onClick={share}
+                    />
+                    <ExternalRow
+                        href={X_PROFILE}
+                        icon={<HugeiconsIcon icon={NewTwitterIcon} size={15} />}
+                        label={copy.followX}
+                    />
+                </div>
+            </SettingsCard>
+            <SettingsCard title={copy.licence}>
+                <div className="text-app-muted text-app-label flex flex-col gap-2.5 px-4 py-3">
+                    <p>{copy.fork}</p>
+                    <p>{copy.copyright}</p>
+                    <p>{copy.warranty}</p>
+                </div>
+            </SettingsCard>
             <SettingsCard title={copy.links}>
                 <ExternalRow
                     href={OUTLAYR_REPO}
@@ -130,7 +128,7 @@ function AboutTabView({ onLicenses }: { onLicenses: () => void }) {
                     onClick={onLicenses}
                 />
             </SettingsCard>
-        </div>
+        </Tray>
     );
 }
 
@@ -148,7 +146,7 @@ function LabTab() {
         />
     );
     return (
-        <div className="grid items-start gap-4 @4xl:grid-cols-2">
+        <Tray>
             <SettingsCard title={about.labAdding}>
                 {toggle("confetti", false, lab.confetti.value, lab.confettiNote)}
             </SettingsCard>
@@ -161,7 +159,7 @@ function LabTab() {
             <SettingsCard title={about.labRows}>
                 {toggle("swapTimeLabel", false, lab.swapTime.value, lab.swapTimeNote)}
             </SettingsCard>
-        </div>
+        </Tray>
     );
 }
 
@@ -173,7 +171,7 @@ export function AboutSettings() {
     const open = (next: AboutTab) =>
         navigate({ replace: true, resetScroll: false, search: { tab: next }, to: "/settings/about" });
     return (
-        <>
+        <Tray>
             <SectionHead action={tab === "about" ? <SuggestButton /> : undefined} title={copy.about} />
             <Tabs onValueChange={(next) => open(next)} value={tab} variant="underline">
                 <Tabs.List aria-label={copy.about.value}>
@@ -184,7 +182,7 @@ export function AboutSettings() {
                     <Tabs.Trigger value="lab">{copy.featureLab}</Tabs.Trigger>
                 </Tabs.List>
             </Tabs>
-            <div className="pt-4" data-motion="dissolve" key={tab}>
+            <div data-motion="dissolve" key={tab}>
                 {tab === "about" ? <AboutTabView onLicenses={() => open("licenses")} /> : null}
                 {tab === "licenses" ? (
                     <Suspense fallback={null}>
@@ -193,6 +191,6 @@ export function AboutSettings() {
                 ) : null}
                 {tab === "lab" ? <LabTab /> : null}
             </div>
-        </>
+        </Tray>
     );
 }

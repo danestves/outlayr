@@ -14,6 +14,19 @@ const dashboardBanks = {
             ja: "銀行",
             ko: "은행",
         }),
+        accountsCount: insert(
+            t({
+                en: "{{count}} accounts",
+                de: "{{count}} Konten",
+                es: "{{count}} cuentas",
+                fr: "{{count}} comptes",
+                pt: "{{count}} contas",
+                it: "{{count}} conti",
+                nl: "{{count}} rekeningen",
+                ja: "{{count}}口座",
+                ko: "계좌 {{count}}개",
+            })
+        ),
         link: t({
             en: "Link a bank",
             de: "Bank verknüpfen",

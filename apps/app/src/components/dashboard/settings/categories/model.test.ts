@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { categoryPush } from "../../../../lib/category-writes";
-import { categoryProblem, categoryTree } from "./model";
+import { UNCATEGORIZED_ID } from "../../../../lib/dashboard-series-ledger";
+import type { LedgerRow } from "../../../../lib/dashboard-series-ledger";
+import { periodOf } from "../../../../lib/dashboard-series-period";
+import { categoryProblem, categoryShare, categoryTree } from "./model";
 import type { Category } from "./model";
 
 const category = (localId: string, extra: Partial<Category> = {}): Category =>
@@ -82,5 +85,37 @@ describe("the category list", () => {
     it("pushes a row from the table without the tree's children, which sync.push rejects", () => {
         const [node] = categoryTree([category("a"), category("a1", { parentId: "a" })], false);
         expect(node && Object.keys(categoryPush(node).fields)).not.toContain("children");
+    });
+});
+
+describe("a category's share", () => {
+    const row = (id: string, day: string, amount: number, fields: Partial<LedgerRow> = {}): LedgerRow => ({
+        accountId: "chase",
+        amount,
+        at: 0,
+        categoryId: null,
+        day,
+        feeFor: null,
+        id,
+        income: false,
+        note: "",
+        original: amount,
+        parentId: null,
+        topId: UNCATEGORIZED_ID,
+        ...fields,
+    });
+    const december = periodOf("2026-12", 1);
+
+    it("divides by the whole period, so uncategorized spending lowers the share", () => {
+        const ledger = {
+            currency: "USD",
+            rows: [
+                row("food", "2026-12-02", 10, { categoryId: "food", topId: "food" }),
+                row("loose", "2026-12-03", 90),
+                row("older", "2026-11-03", 500, { categoryId: "food", topId: "food" }),
+            ],
+        };
+
+        expect(categoryShare(ledger, false, december, 10)).toBeCloseTo(0.1);
     });
 });

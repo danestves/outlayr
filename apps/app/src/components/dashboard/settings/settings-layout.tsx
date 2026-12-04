@@ -32,9 +32,13 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
         <Toast.Provider position="bottom-center" toastManager={settingsToasts}>
             <div className="flex min-h-full min-w-0">
                 {plan ? null : (
-                    <aside className="border-app-rule sticky top-0 h-dvh w-52 shrink-0 border-r px-3 max-lg:hidden">
-                        <h1 className="text-app-heading flex h-16 items-center px-2.5 font-semibold">{title}</h1>
-                        <SettingsNav />
+                    <aside className="border-app-rule sticky top-0 flex h-dvh w-52 shrink-0 flex-col border-r px-3 max-lg:hidden">
+                        <h1 className="text-app-heading flex h-16 shrink-0 items-center px-2.5 font-semibold">
+                            {title}
+                        </h1>
+                        <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+                            <SettingsNav />
+                        </div>
                     </aside>
                 )}
                 <main className="sm:px-app-gutter @container min-w-0 flex-1 px-4 pb-5">{children}</main>

@@ -10,7 +10,7 @@ import { Skeleton } from "skullet/react";
 import { useProfile } from "@/lib/account-state";
 
 import { EmailDialog, Tile } from "./account";
-import { Row, SectionHead, SettingsCard } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 
 export function Email() {
     const copy = useIntlayer("dashboard-email");
@@ -25,41 +25,33 @@ export function Email() {
     ];
     return (
         <>
-            <SectionHead title={sections.email} />
-            <div className="@container flex flex-col gap-4 pb-8">
-                <div className="grid items-start gap-4 @4xl:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-4">
-                        <SettingsCard title={copy.address}>
-                            <Skeleton loading={user === undefined}>
-                                <Row
-                                    label={<span className="ph-no-capture break-all">{user?.email}</span>}
-                                    leading={
-                                        <Tile>
-                                            <HugeiconsIcon icon={Mail01Icon} size={16} />
-                                        </Tile>
-                                    }
-                                >
-                                    {user?.emailVerified ? (
-                                        <Badge dot variant="success">
-                                            {account.verified}
-                                        </Badge>
-                                    ) : null}
-                                    <Button onClick={() => setChanging(true)} size="sm" variant="outline">
-                                        {account.change}
-                                    </Button>
-                                </Row>
-                            </Skeleton>
-                        </SettingsCard>
-                        <SettingsCard title={copy.alwaysSent}>
-                            {kinds.map(({ key, label }) => (
-                                <Row key={key} label={label}>
-                                    <HugeiconsIcon className="text-app-muted" icon={SquareLock02Icon} size={16} />
-                                </Row>
-                            ))}
-                        </SettingsCard>
-                    </div>
-                </div>
-            </div>
+            <Tray>
+                <SectionHead title={sections.email} />
+                <SettingsCard title={copy.address}>
+                    <Skeleton loading={user === undefined}>
+                        <Row
+                            label={<span className="ph-no-capture break-all">{user?.email}</span>}
+                            leading={
+                                <Tile>
+                                    <HugeiconsIcon icon={Mail01Icon} size={16} />
+                                </Tile>
+                            }
+                        >
+                            {user?.emailVerified ? <Badge variant="outline">{account.verified}</Badge> : null}
+                            <Button onClick={() => setChanging(true)} size="sm" variant="outline">
+                                {account.change}
+                            </Button>
+                        </Row>
+                    </Skeleton>
+                </SettingsCard>
+                <SettingsCard title={copy.alwaysSent}>
+                    {kinds.map(({ key, label }) => (
+                        <Row key={key} label={label}>
+                            <HugeiconsIcon className="text-app-muted" icon={SquareLock02Icon} size={16} />
+                        </Row>
+                    ))}
+                </SettingsCard>
+            </Tray>
             <EmailDialog onClose={() => setChanging(false)} open={changing} />
         </>
     );

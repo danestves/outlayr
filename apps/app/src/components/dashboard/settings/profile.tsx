@@ -39,7 +39,7 @@ import type { JoinedProfile, ProfileMember, ProfileMembersView } from "@/lib/pro
 import { removeProfileAndSwitch } from "@/lib/profile-switch";
 import { deleteProfile } from "@/lib/profile-writes";
 
-import { Row, SectionHead, SettingsCard } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 
 const formatDay = (locale: string, ms: number) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(ms));
@@ -497,8 +497,8 @@ export function ProfileSettings() {
 
     return (
         <>
-            <SectionHead title={copy.title} />
-            <div className="flex max-w-160 min-w-0 flex-col gap-4">
+            <Tray>
+                <SectionHead title={copy.title} />
                 <DetailsCard
                     active={active}
                     joined={joined}
@@ -541,7 +541,7 @@ export function ProfileSettings() {
                         </Row>
                     </SettingsCard>
                 )}
-            </div>
+            </Tray>
 
             {active && editing ? (
                 <ProfileEditor
