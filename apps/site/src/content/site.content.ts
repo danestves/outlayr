@@ -154,13 +154,6 @@ const site = {
                     pt: "Modelo de planilha",
                     fr: "Modèle de tableur",
                 }),
-                "expense-tracker-venezuela": t({
-                    en: "Expenses in Venezuela",
-                    de: "Ausgaben in Venezuela",
-                    es: "Gastos en Venezuela",
-                    pt: "Gastos na Venezuela",
-                    fr: "Dépenses au Venezuela",
-                }),
                 "how-to-pay-cashea": t({
                     en: "How to pay Cashea",
                     de: "Cashea bezahlen",

@@ -170,6 +170,7 @@ export function isPublished(path: string, locale: Locale): boolean {
 
 // Their searchers write in Spanish, so hreflang x-default sends unmatched languages to the Spanish page.
 const SPANISH_FIRST: ReadonlySet<string> = new Set([
+    "/countries/venezuela",
     "/guides/how-to-pay-cashea",
     "/tools/dolar-bcv-hoy",
     "/tools/dolar-hoy-argentina",

@@ -25,6 +25,7 @@ function sitePages(locale: Locale): SitePage[] {
     const open = getIntlayer("open", locale);
     const { notFound } = getIntlayer("site", locale);
     const { compare, guides, hubs } = getIntlayer("answers", locale);
+    const { pages: countries } = getIntlayer("countries", locale);
     const tools = getIntlayer("tools", locale);
     return [
         { description: home.meta.description, path: "/", title: home.meta.title },
@@ -47,6 +48,11 @@ function sitePages(locale: Locale): SitePage[] {
             description: guide.lead,
             path: `/guides/${slug}`,
             title: guide.meta.title,
+        })),
+        ...Object.entries(countries).map(([slug, page]) => ({
+            description: page.lead,
+            path: `/countries/${slug}`,
+            title: page.meta.title,
         })),
         ...Object.entries(compare).map(([slug, page]) => ({
             description: page.summary,
