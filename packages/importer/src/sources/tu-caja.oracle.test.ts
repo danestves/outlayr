@@ -27,6 +27,16 @@ interface Spec {
     rows: RowSpec[];
 }
 
+interface AmountRow {
+    frac: number;
+    kind: "number" | "text";
+    whole: number;
+}
+
+interface AmountHistory {
+    rows: AmountRow[];
+}
+
 type Cell = string | number;
 
 const NAMESPACES =
@@ -94,7 +104,7 @@ function validDay(year: number, month: number, day: number): string | null {
     return sameDate ? `${year}-${pad(month)}-${pad(day)}` : null;
 }
 
-function groupedText(row: RowSpec): string {
+function groupedText(row: { frac: number; whole: number }): string {
     const whole = String(row.whole).replaceAll(/\B(?=(\d{3})+(?!\d))/g, ".");
     return row.frac === 0 ? whole : `${whole},${pad(row.frac)}`;
 }
@@ -150,6 +160,26 @@ function sheetOf(spec: Spec): Uint8Array {
     return xlsx(rows);
 }
 
+function amountCell(row: AmountRow): Cell {
+    return row.kind === "number" ? row.whole + row.frac / 100 : groupedText(row);
+}
+
+function amountSheetOf(history: AmountHistory): Uint8Array {
+    const rows: (readonly Cell[])[] = [HEADER];
+    for (const row of history.rows) {
+        rows.push(["nota", amountCell(row), "2026-12-03", "Varios", "Gasto", ACCOUNTS[0], "completed"]);
+    }
+    return xlsx(rows);
+}
+
+function amountCents(row: AmountRow): number {
+    if (row.kind === "number") {
+        return row.whole * 100 + row.frac;
+    }
+    const [whole = "0", fraction = "0"] = groupedText(row).split(",");
+    return Number(whole.replaceAll(".", "")) * 100 + Number(fraction);
+}
+
 interface ModelRow {
     cents: number;
     day: string | null;
@@ -190,6 +220,28 @@ interface Reading {
 function readingOf(observations: readonly { checkpoint: string; value: unknown }[]): Reading | null {
     const found = observations.find((entry) => entry.checkpoint === "reading")?.value;
     return found == null ? null : (found as Reading);
+}
+
+function observeSheet(bytes: Uint8Array, observe: (checkpoint: string, value: unknown) => void): Reading | null {
+    const result = readTuCajaExport(bytes, "USD");
+    if (!result.ok) {
+        observe("reading", { entries: [], unread: -1 });
+        return null;
+    }
+    const { snapshot } = result.reading;
+    const titles = new Map(snapshot.accounts.map((account) => [account.uid, account.title]));
+    const reading: Reading = {
+        entries: snapshot.entries.map((entry) => ({
+            cents: Math.round(entry.amount * 100),
+            day: entry.day,
+            income: entry.income,
+            row: Number(entry.uid.split(":").at(-1)),
+            title: entry.accountUid == null ? null : (titles.get(entry.accountUid) ?? null),
+        })),
+        unread: snapshot.unreadRowCount,
+    };
+    observe("reading", reading);
+    return reading;
 }
 
 const rowSpec = fc.record({
@@ -238,24 +290,66 @@ const histories = {
     states: STATES,
 };
 
+const AMOUNT_STATES = ["all-numeric amounts", "mixed amounts", "grouping-looking numeric"] as const;
+
+const amountRowArbitrary = fc.oneof(
+    fc.record({
+        frac: fc.constantFrom(0, 25, 50, 99),
+        kind: fc.constant("number" as const),
+        whole: fc.integer({ min: 1, max: 20_000 }),
+    }),
+    fc.record({
+        frac: fc.constantFrom(25, 50, 99),
+        kind: fc.constant("text" as const),
+        whole: fc.integer({ min: 1, max: 20_000 }),
+    })
+);
+
+const amountHistories = {
+    arbitrary: fc.record({ rows: fc.array(amountRowArbitrary, { maxLength: 6 }) }),
+    constructed: [
+        {
+            build: (): AmountHistory => ({
+                rows: [
+                    { frac: 50, kind: "number", whole: 1500 },
+                    { frac: 0, kind: "number", whole: 12 },
+                ],
+            }),
+            enters: ["all-numeric amounts"],
+            name: "an all-numeric amount column",
+        },
+        {
+            build: (): AmountHistory => ({
+                rows: [
+                    { frac: 50, kind: "number", whole: 1 },
+                    { frac: 50, kind: "text", whole: 1500 },
+                ],
+            }),
+            enters: ["mixed amounts", "grouping-looking numeric"],
+            name: "a numeric cell beside comma-locale text",
+        },
+        {
+            build: (): AmountHistory => ({
+                rows: [
+                    { frac: 50, kind: "number", whole: 1 },
+                    { frac: 0, kind: "number", whole: 1500 },
+                    { frac: 25, kind: "number", whole: 12 },
+                ],
+            }),
+            enters: ["all-numeric amounts", "grouping-looking numeric"],
+            name: "numeric values that look like grouping read as text",
+        },
+    ],
+    fixedSeeds: [1],
+    runs: 80,
+    states: AMOUNT_STATES,
+};
+
 function drive(spec: Spec, observe: (checkpoint: string, value: unknown) => void): void {
-    const result = readTuCajaExport(sheetOf(spec), "USD");
-    if (!result.ok) {
-        observe("reading", { entries: [], unread: -1 });
+    const reading = observeSheet(sheetOf(spec), observe);
+    if (reading == null) {
         return;
     }
-    const { snapshot } = result.reading;
-    const titles = new Map(snapshot.accounts.map((account) => [account.uid, account.title]));
-    observe("reading", {
-        entries: snapshot.entries.map((entry) => ({
-            cents: Math.round(entry.amount * 100),
-            day: entry.day,
-            income: entry.income,
-            row: Number(entry.uid.split(":").at(-1)),
-            title: entry.accountUid == null ? null : (titles.get(entry.accountUid) ?? null),
-        })),
-        unread: snapshot.unreadRowCount,
-    });
     if (spec.rows.some((row) => row.dayKind === "compact")) {
         observe("reach", "compact day");
     }
@@ -265,8 +359,23 @@ function drive(spec: Spec, observe: (checkpoint: string, value: unknown) => void
     if (spec.rows.some((row) => row.frac === 0 && row.whole >= 1000)) {
         observe("reach", "grouped amount");
     }
-    if (snapshot.unreadRowCount > 0) {
+    if (reading.unread > 0) {
         observe("reach", "unread row");
+    }
+}
+
+function driveAmounts(history: AmountHistory, observe: (checkpoint: string, value: unknown) => void): void {
+    if (observeSheet(amountSheetOf(history), observe) == null) {
+        return;
+    }
+    if (history.rows.length > 0 && history.rows.every((row) => row.kind === "number")) {
+        observe("reach", "all-numeric amounts");
+    }
+    if (history.rows.some((row) => row.kind === "number") && history.rows.some((row) => row.kind === "text")) {
+        observe("reach", "mixed amounts");
+    }
+    if (history.rows.some((row) => row.kind === "number" && (row.frac !== 0 || row.whole >= 1000))) {
+        observe("reach", "grouping-looking numeric");
     }
 }
 
@@ -437,5 +546,43 @@ describe("tu caja export oracle", () => {
         model: (spec) => modelOf(spec).map((row) => [row.income, row.title]),
         owns: ["src/sources/tu-caja.ts#readTuCajaExport"],
         resolve: (spec) => spec,
+    });
+
+    oracleProperty({
+        calibrations: [
+            {
+                corrupt: corruptReading((reading) => ({
+                    ...reading,
+                    entries: reading.entries.map((entry) => ({ ...entry, cents: entry.cents + 1 })),
+                })),
+                history: { constructed: "a numeric cell beside comma-locale text" },
+                law: "numeric amounts as numbers",
+                name: "every amount one cent over",
+            },
+        ],
+        check: (history, observations) => {
+            const reading = readingOf(observations);
+            if (reading == null) {
+                return pass;
+            }
+            const got = reading.entries.map((entry) => [entry.row, entry.cents]);
+            const want = history.rows.map((row, index) => [index, amountCents(row)]);
+            return differs("amount of each amount cell in cents", "numeric amounts as numbers", got, want) ?? pass;
+        },
+        driver: (history, observe) => {
+            driveAmounts(history, observe);
+        },
+        histories: amountHistories,
+        id: "tu-caja-numeric-amounts",
+        law: {
+            authority:
+                "Decision by Daniel (GitHub danestves), 2026-12-04, design answer Q2: in a comma-locale Tu Caja file the text '1.500' is 1500, and numeric cells are read as numbers; packages/money/src/csv-read.ts detectDecimalSeparator and parseCsvAmount (the text cells decide the separator).",
+            limits: "Amounts are positive with at most two decimals; numeric cells are finite dot-decimal numbers and text cells are '.'-grouped with ',' decimals, and when text cells are present at least one names the comma. Zero, negative and longer fractions, blank amounts, dot-decimal text files, and an all-text column with no comma decimal are outside; an all-numeric column has no text to name a locale, so only its numeric reading is judged.",
+            statement:
+                "For every Tu Caja workbook whose amount column holds numeric cells, alone or mixed with text cells in a comma-decimal locale, each row carries its written amount: a numeric cell at its exact number and a text cell at the value its '.'-grouped, ','-decimal text names, and the numeric cells never change which separator the text cells are read with.",
+        },
+        model: (history) => history.rows.map((row) => amountCents(row)),
+        owns: ["src/sources/tu-caja.ts#readTuCajaExport"],
+        resolve: (history) => history,
     });
 });
