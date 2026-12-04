@@ -47,11 +47,14 @@ export function AccountBalanceChart({ account, cells, now, projection, rates, sh
         value,
     }));
     const latest = history.at(-1);
-    if (!latest || history.length < 2) {
+    if (!latest) {
         return null;
     }
     const forecast =
         projection === undefined ? [] : projectedBalanceSeries(latest, projection.rate, projection.maturity, at);
+    if (history.length + forecast.length < 2) {
+        return null;
+    }
     // The seam point carries both keys so the dashed line starts where the solid one ends.
     const data = [
         ...history.map((point) => ({ ...point, projected: point === latest ? point.value : null })),

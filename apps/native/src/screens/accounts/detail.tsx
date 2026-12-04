@@ -131,7 +131,7 @@ function AccountDetailLoaded({ account, db }: { account: Account; db: Database }
             projection={{ maturity: account.maturityDate ?? null, rate: account.interestRate ?? null }}
             summary={null}
             terms={
-                account.interestRate != null && account.interestRate > 0 ? (
+                (account.interestRate != null && account.interestRate > 0) || account.maturityDate != null ? (
                     <YieldTerms account={account} balance={details.balance.total} nowMs={nowMs} />
                 ) : null
             }

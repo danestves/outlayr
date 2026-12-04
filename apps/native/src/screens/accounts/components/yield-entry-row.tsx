@@ -50,6 +50,7 @@ export function YieldEntryRow({ account, balance, nowMs }: { account: Account; b
                         params: {
                             accountId: account.id,
                             amount: String(monthly),
+                            currency: account.currency,
                             income: "1",
                             note: t("accounts.yield.entryNote"),
                         },
