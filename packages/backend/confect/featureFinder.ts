@@ -59,7 +59,8 @@ const EDIT_WORDS = [
     "inclu",
 ];
 const EDIT = anyOf(...EDIT_WORDS);
-const REMINDER_WORDS = [
+// No answer is a reminder, so a wish that asks for one is never already there.
+const REMINDER = anyOf(
     "recordar",
     "recordator",
     "remind",
@@ -69,9 +70,10 @@ const REMINDER_WORDS = [
     "avis",
     "alarm",
     "warn",
-    "let me know",
-];
-const REMINDER = anyOf(...REMINDER_WORDS);
+    "let me know"
+);
+// A debt paid in installments could mean a purchase plan or a payoff plan, so it answers neither.
+const INSTALLMENT_TALK = anyOf("cuota", "a plazos", "installment");
 const DEBT = anyOf("deuda", "debt", "prestamo", "loan", "hipotec", "mortgage");
 
 const rules: Record<KnownFeature, Rule> = {
@@ -81,10 +83,9 @@ const rules: Record<KnownFeature, Rule> = {
             anyOf("fecha", "date", "dia en que", "dia que", "day ", "venc", "due ", "plazo", "deadline", "limite"),
             anyOf("pag", "pay", "devolv", "cobr", "collect", "venc", "due "),
         ],
-        // A debt paid in installments could mean a purchase plan or a payoff plan, so it answers neither.
-        none: anyOf(...REMINDER_WORDS, "cuota", "a plazos", "installment"),
+        none: INSTALLMENT_TALK,
     },
-    debtInterest: { all: [DEBT, anyOf("interes", "interest", "apr ")] },
+    debtInterest: { all: [DEBT, anyOf("interes", "interest", "apr ")], none: INSTALLMENT_TALK },
     entryAccount: {
         all: [
             anyOf("cuenta", "account"),
@@ -129,7 +130,7 @@ const rules: Record<KnownFeature, Rule> = {
             ENTRY,
             anyOf(...EDIT_WORDS, "pasad", "past ", "anterior", "ayer", "yesterday", "olvid", "forgot", "recuerd"),
         ],
-        none: anyOf("deuda", "debt", "prestamo", "loan", "venc", "due ", "recordar", "recordator", "remind", "notific"),
+        none: anyOf("deuda", "debt", "prestamo", "loan", "venc", "due "),
     },
     entryTime: {
         all: [
@@ -137,7 +138,6 @@ const rules: Record<KnownFeature, Rule> = {
             ENTRY,
             EDIT,
         ],
-        none: REMINDER,
     },
     installments: {
         all: [
@@ -187,6 +187,9 @@ const normalize = (text: string) =>
 // except date and time together, which the time answer covers.
 export function findKnownFeature(text: string): KnownFeature | null {
     const words = normalize(text);
+    if (REMINDER.test(words)) {
+        return null;
+    }
     const matches = KnownFeature.literals.filter((feature) => {
         const { all, none } = rules[feature];
         return all.every((group) => group.test(words)) && !none?.test(words);

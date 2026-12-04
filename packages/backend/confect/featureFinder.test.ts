@@ -48,6 +48,9 @@ const nearMisses = [
     "Avísame antes de la fecha de pago del préstamo",
     "warn me before the due date of a debt",
     "Pagar la deuda en tres cuotas",
+    "remind me to pay my installments",
+    "remind me to pay the interest on my loan",
+    "track interest on a loan paid in installments",
 ];
 
 describe("findKnownFeature", () => {
