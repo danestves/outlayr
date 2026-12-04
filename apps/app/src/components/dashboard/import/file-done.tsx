@@ -11,7 +11,6 @@ import { Fragment, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { heldBalance } from "@/components/dashboard/accounts/model";
 import { KpiBand } from "@/components/dashboard/accounts/parts";
@@ -25,7 +24,6 @@ import type { FaultyRow, FileRow, StatementCheck } from "@/lib/import-file";
 import { planOf } from "@/lib/import-plan";
 import type { AccountChoice, PlanRow } from "@/lib/import-plan";
 import { importRows } from "@/lib/import-writes";
-import { ledgerSync } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { balanceCheckOf, totalsByCurrency } from "./done-totals";
@@ -641,7 +639,6 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
 
     const see = useSeeEntries();
     const committer = useLedgerCommitter();
-    const db = useLedgerDb();
     const currencyOf = useAccountCurrency();
     const store = useImportStore();
     const records = useImportHistory(store);
@@ -759,15 +756,9 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         const release = markInFlight(record.id);
         void committer
             .commit(importRows(ledger, plan, attempt.at))
-            .then(async (committed) => {
+            .then((committed) => {
                 if (!committed) {
                     setRetryFailed(true);
-                    // The batch may have reached the server unconfirmed, so read the synced ledger before letting go.
-                    try {
-                        await ledgerSync(db).landed();
-                    } catch {
-                        // A sync that never settles cannot vouch for the batch; the ids the browser holds are all.
-                    }
                     const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
                     if (latest.repairPending) {
                         store?.change(record.id, { repairPending: false });
