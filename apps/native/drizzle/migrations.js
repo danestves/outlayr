@@ -53,6 +53,7 @@ import m0049 from './20261122221645_0049_profiles/migration.sql';
 import m0050 from './20261124211358_0050_created_by/migration.sql';
 import m0051 from './20261130185726_0051_account_interest_rate/migration.sql';
 import m0052 from './20261202011402_0052_uncleared/migration.sql';
+import m0053 from './20261204034641_0053_installment_allocations/migration.sql';
 
   export default {
     migrations: {
@@ -108,7 +109,8 @@ import m0052 from './20261202011402_0052_uncleared/migration.sql';
       "20261122221645_0049_profiles": m0049,
       "20261124211358_0050_created_by": m0050,
       "20261130185726_0051_account_interest_rate": m0051,
-      "20261202011402_0052_uncleared": m0052
+      "20261202011402_0052_uncleared": m0052,
+      "20261204034641_0053_installment_allocations": m0053
 }
   }
   

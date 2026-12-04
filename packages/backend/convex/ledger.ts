@@ -6,6 +6,7 @@ export const budgetPlans = registeredFunctions.budgetPlans;
 export const budgets = registeredFunctions.budgets;
 export const categories = registeredFunctions.categories;
 export const exchangeRates = registeredFunctions.exchangeRates;
+export const installmentAllocations = registeredFunctions.installmentAllocations;
 export const installmentPlans = registeredFunctions.installmentPlans;
 export const installments = registeredFunctions.installments;
 export const mainBudget = registeredFunctions.mainBudget;

@@ -217,6 +217,14 @@ export const outsidePaymentFields = {
     planId: Schema.String,
 };
 
+/** `amount` is in the plan's account currency. Applying an existing transfer moves no money. */
+export const installmentAllocationFields = {
+    amount: Schema.Number,
+    dateCreated: Schema.Number,
+    planId: Schema.String,
+    transferId: Schema.String,
+};
+
 export const budgetPlanFields = {
     amount: Schema.NullOr(Schema.Number),
     categoryId: Schema.String,
@@ -271,6 +279,7 @@ const TOMBSTONED_TABLES = [
     "installmentPlans",
     "installments",
     "outsidePayments",
+    "installmentAllocations",
     "outsideMoves",
     "transactionAttachments",
     "profiles",
@@ -287,6 +296,7 @@ export const FIELDS_BY_TABLE = {
     budgetPlans: budgetPlanFields,
     budgets: budgetFields,
     categories: categoryFields,
+    installmentAllocations: installmentAllocationFields,
     installmentPlans: installmentPlanFields,
     installments: installmentFields,
     mainBudget: mainBudgetFields,

@@ -6,11 +6,12 @@ const EARLIER = 1;
 
 const row = <Extra extends object>(id: string, extra: Extra) => ({ deletedAt: null as number | null, id, ...extra });
 
-const NO_PLANS = { installmentPlans: [], installments: [], outsidePayments: [] };
+const NO_PLANS = { installmentAllocations: [], installmentPlans: [], installments: [], outsidePayments: [] };
 
 describe("accountDeletionPlan", () => {
     const books = {
         accounts: [row("card", { kind: "liability" }), row("cash", { kind: "asset" }), row("ana", { kind: "person" })],
+        installmentAllocations: [row("sofa allocation", { planId: "sofa plan" })],
         installmentPlans: [row("sofa plan", { accountId: "card", transactionId: "sofa" })],
         installments: [row("sofa 1", { planId: "sofa plan" })],
         outsideMoves: [row("card adjustment", { accountId: "card" }), row("cash adjustment", { accountId: "cash" })],
@@ -43,6 +44,7 @@ describe("accountDeletionPlan", () => {
         const plan = accountDeletionPlan(books, "card");
         expect(plan.installmentPlans).toStrictEqual(new Set(["sofa plan"]));
         expect(plan.installments).toStrictEqual(new Set(["sofa 1"]));
+        expect(plan.installmentAllocations).toStrictEqual(new Set(["sofa allocation"]));
         expect(plan.outsidePayments).toStrictEqual(new Set(["sofa outside"]));
         expect(plan.detached).toStrictEqual({
             transactions: new Set(["sofa", "refunded"]),
@@ -89,6 +91,7 @@ describe("categoryDeletionPlan", () => {
             {
                 ...rules,
                 categories: [row("home", {})],
+                installmentAllocations: [row("sofa allocation", { planId: "sofa plan" })],
                 installmentPlans: [row("sofa plan", { transactionId: "sofa" })],
                 installments: [row("sofa 1", { planId: "sofa plan" }), row("sofa 2", { planId: "sofa plan" })],
                 outsidePayments: [row("sofa outside", { planId: "sofa plan" })],
@@ -98,6 +101,7 @@ describe("categoryDeletionPlan", () => {
         );
         expect(plan.installmentPlans).toStrictEqual(new Set(["sofa plan"]));
         expect(plan.installments).toStrictEqual(new Set(["sofa 1", "sofa 2"]));
+        expect(plan.installmentAllocations).toStrictEqual(new Set(["sofa allocation"]));
         expect(plan.outsidePayments).toStrictEqual(new Set(["sofa outside"]));
         expect(plan.transactions).toStrictEqual(new Set(["sofa", "sofa paid"]));
     });
@@ -119,6 +123,7 @@ describe("categoryDeletionPlan", () => {
             budgets: new Set(["food budget"]),
             categories: new Set(["food"]),
             detached: { categories: new Set(["snacks"]) },
+            installmentAllocations: new Set(),
             installmentPlans: new Set(),
             installments: new Set(),
             outsidePayments: new Set(),
@@ -132,6 +137,10 @@ describe("purchaseDeletionPlan", () => {
     it("takes the purchase, its schedule and fees, and every payment made on it, leaving other plans alone", () => {
         const plan = purchaseDeletionPlan(
             {
+                installmentAllocations: [
+                    row("sofa allocation", { planId: "sofa plan" }),
+                    row("lamp allocation", { planId: "lamp plan" }),
+                ],
                 installmentPlans: [
                     row("sofa plan", { transactionId: "sofa" }),
                     row("lamp plan", { transactionId: "lamp" }),
@@ -164,6 +173,7 @@ describe("purchaseDeletionPlan", () => {
             "sofa plan"
         );
         expect(plan).toStrictEqual({
+            installmentAllocations: new Set(["sofa allocation"]),
             installmentPlans: new Set(["sofa plan"]),
             installments: new Set(["sofa 1", "sofa 2"]),
             outsidePayments: new Set(["sofa outside"]),

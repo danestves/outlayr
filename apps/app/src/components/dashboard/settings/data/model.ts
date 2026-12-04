@@ -32,6 +32,7 @@ const wire = (change: Readonly<Record<string, WireField | Date>>): Change =>
     );
 
 const ERASE_CHANGES: Partial<Record<SyncedTable, Change>> = {
+    installmentAllocations: { amount: 0, dateCreated: ERASED_DAY },
     installmentPlans: { dateCreated: ERASED_DAY },
     installments: { amount: 0, dueDate: ERASED_DAY },
     outsideMoves: { amount: 0, amountUsd: null, date: ERASED_DAY, note: "" },

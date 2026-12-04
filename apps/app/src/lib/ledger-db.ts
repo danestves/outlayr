@@ -272,6 +272,7 @@ export const ledgerCollections = {
                   query: api.ledger.exchangeRates,
               })
     ),
+    installmentAllocations: ledgerTable(docs("installmentAllocations")),
     installmentPlans: ledgerTable(docs("installmentPlans")),
     installments: ledgerTable(docs("installments")),
     mainBudget: ledgerTable(docs("mainBudget")),
@@ -343,6 +344,7 @@ export function pulledBooks(rows: readonly PulledRow[], exchangeRates: readonly 
         budgets: docsIn("budgets"),
         categories: docsIn("categories"),
         exchangeRates,
+        installmentAllocations: docsIn("installmentAllocations"),
         installmentPlans: docsIn("installmentPlans"),
         installments: docsIn("installments"),
         mainBudget: docsIn("mainBudget"),
@@ -456,6 +458,7 @@ export const ledgerBooks = (db: DbClient): LedgerBooks => ({
     budgets: rowsOf(db, ledgerCollections.budgets),
     categories: rowsOf(db, ledgerCollections.categories),
     exchangeRates: rowsOf(db, ledgerCollections.exchangeRates),
+    installmentAllocations: rowsOf(db, ledgerCollections.installmentAllocations),
     installmentPlans: rowsOf(db, ledgerCollections.installmentPlans),
     installments: rowsOf(db, ledgerCollections.installments),
     mainBudget: rowsOf(db, ledgerCollections.mainBudget),
@@ -473,6 +476,7 @@ export function useLedgerBooks(): LedgerBooks {
     const budgets = useRows(ledgerCollections.budgets);
     const categories = useRows(ledgerCollections.categories);
     const exchangeRates = useRows(ledgerCollections.exchangeRates);
+    const installmentAllocations = useRows(ledgerCollections.installmentAllocations);
     const installmentPlans = useRows(ledgerCollections.installmentPlans);
     const installments = useRows(ledgerCollections.installments);
     const mainBudget = useRows(ledgerCollections.mainBudget);
@@ -489,6 +493,7 @@ export function useLedgerBooks(): LedgerBooks {
             budgets,
             categories,
             exchangeRates,
+            installmentAllocations,
             installmentPlans,
             installments,
             mainBudget,
@@ -505,6 +510,7 @@ export function useLedgerBooks(): LedgerBooks {
             budgets,
             categories,
             exchangeRates,
+            installmentAllocations,
             installmentPlans,
             installments,
             mainBudget,

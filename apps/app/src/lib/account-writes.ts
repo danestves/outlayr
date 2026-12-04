@@ -61,10 +61,17 @@ const isLive = <Row extends { deletedAt: number | null }>(row: Row) => row.delet
 export const withId = <Row extends { localId: string }>(rows: readonly Row[]) =>
     rows.map((row) => ({ ...row, id: row.localId }));
 
-type PlanTable = "installmentPlans" | "installments" | "outsidePayments" | "transactions" | "transfers";
+type PlanTable =
+    | "installmentAllocations"
+    | "installmentPlans"
+    | "installments"
+    | "outsidePayments"
+    | "transactions"
+    | "transfers";
 
 /** The tables every deletion plan reads, each row under `id` as the plan names it. */
 export const planBooks = (books: Pick<LedgerBooks, PlanTable>) => ({
+    installmentAllocations: withId(books.installmentAllocations),
     installmentPlans: withId(books.installmentPlans),
     installments: withId(books.installments),
     outsidePayments: withId(books.outsidePayments),
@@ -237,7 +244,13 @@ export function deletedAccount(books: LedgerBooks, account: Account, at: number)
     );
     const gone = { deletedAt: at };
     const tombstones = (
-        table: "installmentPlans" | "installments" | "outsideMoves" | "outsidePayments" | "savingsGoals"
+        table:
+            | "installmentAllocations"
+            | "installmentPlans"
+            | "installments"
+            | "outsideMoves"
+            | "outsidePayments"
+            | "savingsGoals"
     ) => books[table].filter((row) => plan[table].has(row.localId)).map((row) => nextRow(table, row, gone, at));
     const entries = books.transactions.flatMap((row) => {
         const taken = plan.transactions.has(row.localId);
@@ -268,6 +281,7 @@ export function deletedAccount(books: LedgerBooks, account: Account, at: number)
         }),
         ...tombstones("installments"),
         ...tombstones("outsidePayments"),
+        ...tombstones("installmentAllocations"),
         ...tombstones("installmentPlans"),
         ...tombstones("outsideMoves"),
         ...tombstones("savingsGoals"),

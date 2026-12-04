@@ -60,6 +60,7 @@ describe("deleting a category", () => {
             category("rent"),
             category("gone", { deletedAt: 5, parentId: "food" }),
         ],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         outsidePayments: [],
@@ -98,6 +99,7 @@ describe("deleting a category", () => {
         const financed = deletionOf(
             {
                 ...books,
+                installmentAllocations: [],
                 installmentPlans: [child("plan", { transactionId: "t1" })],
                 installments: [child("slot", { planId: "plan" })],
                 outsidePayments: [child("outside", { planId: "plan" })],

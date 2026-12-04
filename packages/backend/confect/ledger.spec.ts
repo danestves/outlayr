@@ -7,6 +7,7 @@ import budgetPlans from "./_generated/tables/budgetPlans";
 import budgets from "./_generated/tables/budgets";
 import categories from "./_generated/tables/categories";
 import exchangeRates from "./_generated/tables/exchangeRates";
+import installmentAllocations from "./_generated/tables/installmentAllocations";
 import installmentPlans from "./_generated/tables/installmentPlans";
 import installments from "./_generated/tables/installments";
 import mainBudget from "./_generated/tables/mainBudget";
@@ -24,6 +25,13 @@ export default GroupSpec.make()
             args: () => ({}),
             name: "installments",
             returns: () => Schema.Array(installments.Doc),
+        })
+    )
+    .addFunction(
+        FunctionSpec.publicQuery({
+            args: () => ({}),
+            name: "installmentAllocations",
+            returns: () => Schema.Array(installmentAllocations.Doc),
         })
     )
     .addFunction(

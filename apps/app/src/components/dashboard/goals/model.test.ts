@@ -127,6 +127,7 @@ function views(
         budgets: [],
         categories: [],
         exchangeRates: extra.rates ?? [],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         mainBudget: [],

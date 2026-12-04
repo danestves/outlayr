@@ -1,4 +1,5 @@
 import { decimalsFor } from "@outlayr/money/currency";
+import type { AppliedAllocation } from "@outlayr/money/installment-allocations";
 import { planStanding } from "@outlayr/money/installments";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { isoDay } from "@outlayr/money/ledger-zone";
@@ -6,6 +7,7 @@ import { roundMoney } from "@outlayr/money/round";
 
 import { inMain } from "@/components/dashboard/accounts/model";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
+import { effectiveAllocations } from "@/lib/installment-allocations";
 import { addDays, daysBetween } from "@/lib/ledger";
 
 type Books = Ledger["books"];
@@ -107,14 +109,17 @@ export function cadenceOf(days: readonly string[]): Cadence | null {
 
 export const isWeekly = (cadence: Cadence | null) => cadence?.kind === "days" && cadence.every === WEEK;
 
-function paymentsOf(books: Books, planId: string, accountId: string): Payment[] {
+function paymentsOf(books: Books, planId: string, accountId: string, applied: readonly AppliedAllocation[]): Payment[] {
     const moved = books.transfers
         .filter((row) => row.deletedAt === null && row.installmentPlanId === planId && row.toAccountId === accountId)
         .map((row) => ({ amount: row.toAmount, at: row.date, from: row.fromAccountId }));
     const outside = books.outsidePayments
         .filter((row) => row.deletedAt === null && row.planId === planId)
         .map((row) => ({ amount: row.amount, at: row.date, from: null }));
-    return [...moved, ...outside].toSorted((a, b) => a.at - b.at);
+    const allocated = applied
+        .filter((row) => row.planId === planId)
+        .map((row) => ({ amount: row.amount, at: row.date.getTime(), from: row.fromAccountId }));
+    return [...moved, ...outside, ...allocated].toSorted((a, b) => a.at - b.at);
 }
 
 function payers(owed: readonly number[], payments: readonly Payment[], currency: string) {
@@ -142,6 +147,7 @@ export function planViews(ledger: Ledger): PlanView[] {
     }
     const { books } = ledger;
     const dayOf = (at: number) => isoDay(at, ledger.offsetAt(at));
+    const { applied } = effectiveAllocations(books);
     const views = books.installmentPlans.flatMap((plan): PlanView[] => {
         const account = books.accounts.find((row) => row.localId === plan.accountId && row.deletedAt === null);
         if (plan.deletedAt !== null || !account) {
@@ -171,7 +177,7 @@ export function planViews(ledger: Ledger): PlanView[] {
                     sequence: row.sequence,
                 };
             });
-        const payments = paymentsOf(books, plan.localId, plan.accountId);
+        const payments = paymentsOf(books, plan.localId, plan.accountId, applied);
         const paid = payments.reduce((sum, row) => sum + row.amount, 0);
         const standing = planStanding(rows, paid, new Date(ledger.now), currency);
         const paidBy = payers(

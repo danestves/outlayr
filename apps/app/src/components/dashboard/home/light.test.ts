@@ -91,6 +91,7 @@ function books(budget: Partial<Doc<"budgets">> = {}): LedgerBooks {
                 doc<"exchangeRates">(`eur-${date}`, { date, quote: "EUR", rate: 0.9 + index * 0.0001 }),
             ];
         }).flat(),
+        installmentAllocations: [],
         installmentPlans: [doc<"installmentPlans">("plan", { accountId: "card" })],
         installments: [],
         mainBudget: [],
@@ -260,6 +261,7 @@ describe("Accounts on the rows since twelve months back", () => {
             accounts: all.accounts.map((row) =>
                 row.localId === "card" ? { ...row, creditLimit: 5000, paymentDay: 5, statementDay: 20 } : row
             ),
+            installmentAllocations: [],
             installmentPlans: [doc<"installmentPlans">("plan", { accountId: "card", transactionId: "purchase" })],
             installments: Array.from({ length: 6 }, (_, index) =>
                 doc<"installments">(`installment-${index}`, {

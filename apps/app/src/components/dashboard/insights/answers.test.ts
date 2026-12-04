@@ -85,6 +85,7 @@ const booksWith = (transactions: LedgerBooks["transactions"], fields: Partial<Le
     budgets: [],
     categories: [category("rent", "Rent", "#e2643f"), category("food", "Groceries", "#4f9d69")],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     savingsGoals: [],

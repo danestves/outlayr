@@ -80,6 +80,7 @@ const books = (transactions: LedgerBooks["transactions"]): LedgerBooks => ({
     ],
     categories: [category("rent", "Rent"), category("food", "Groceries")],
     exchangeRates: [],
+    installmentAllocations: [],
     installmentPlans: [],
     installments: [],
     savingsGoals: [],

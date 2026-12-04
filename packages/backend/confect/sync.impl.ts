@@ -207,6 +207,9 @@ const upsert = Effect.fn("Sync.upsert")(function* upsert(
         case "outsidePayments": {
             return yield* writeRow("outsidePayments", existing, { ...envelope, ...fields });
         }
+        case "installmentAllocations": {
+            return yield* writeRow("installmentAllocations", existing, { ...envelope, ...fields });
+        }
         case "outsideMoves": {
             return yield* writeRow("outsideMoves", existing, { ...envelope, ...fields });
         }

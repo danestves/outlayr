@@ -9,6 +9,7 @@ import {
     budgetPlanFields,
     categoryFields,
     FIELDS_BY_TABLE,
+    installmentAllocationFields,
     installmentFields,
     installmentPlanFields,
     outsideMoveFields,
@@ -72,6 +73,7 @@ export const PushRow = Schema.Union([
     pushArm("installmentPlans", installmentPlanFields),
     pushArm("installments", installmentFields),
     pushArm("outsidePayments", outsidePaymentFields),
+    pushArm("installmentAllocations", installmentAllocationFields),
     pushArm("outsideMoves", outsideMoveFields),
     pushArm("profiles", profileFields),
     Schema.Struct({

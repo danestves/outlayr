@@ -1,9 +1,18 @@
 import type { Database } from "@/db/client";
-import { installmentPlans, installments, outsidePayments, transactions, transfers } from "@/db/schema";
+import {
+    installmentAllocations,
+    installmentPlans,
+    installments,
+    outsidePayments,
+    transactions,
+    transfers,
+} from "@/db/schema";
 import { addLocalDays } from "@/domain/local-day";
 
 import {
+    allocationTransfersQuery,
     assemblePlans,
+    liveInstallmentAllocationsQuery,
     liveInstallmentsQuery,
     liveOutsidePaymentsQuery,
     livePlansQuery,
@@ -23,10 +32,24 @@ export function useInstallmentPlans(db: Database, nowMs: number, accountId?: str
     const plans = useLiveQuery(installmentPlans, () => livePlansQuery(db, accountId, pending), [accountId, pending]);
     const rows = useLiveQuery(installments, () => liveInstallmentsQuery(db));
     const payments = useLiveQuery(transfers, () => planPaymentsQuery(db, pending), [pending]);
+    const allocationTransfers = useLiveQuery(transfers, () => allocationTransfersQuery(db));
+    const allocations = useLiveQuery(installmentAllocations, () => liveInstallmentAllocationsQuery(db));
     const outside = useLiveQuery(outsidePayments, () => liveOutsidePaymentsQuery(db));
     const purchases = useLiveQuery(transactions, () => planPurchasesQuery(db));
     const fees = useLiveQuery(transactions, () => planFeesQuery(db));
-    return assemblePlans({ fees, installments: rows, outside, payments, plans, purchases }, new Date(nowMs));
+    return assemblePlans(
+        {
+            allocationTransfers,
+            allocations,
+            fees,
+            installments: rows,
+            outside,
+            payments,
+            plans,
+            purchases,
+        },
+        new Date(nowMs)
+    );
 }
 
 // Overdue installments are included.

@@ -22,6 +22,7 @@ import enrichmentJobs from "./tables/enrichmentJobs";
 import exchangeRates from "./tables/exchangeRates";
 import groundedSpend from "./tables/groundedSpend";
 import inboundWrites from "./tables/inboundWrites";
+import installmentAllocations from "./tables/installmentAllocations";
 import installmentPlans from "./tables/installmentPlans";
 import installments from "./tables/installments";
 import ledgerCells from "./tables/ledgerCells";
@@ -84,6 +85,7 @@ export default $defineSchema({
   exchangeRates: $Table.tableDefinition(exchangeRates),
   groundedSpend: $Table.tableDefinition(groundedSpend),
   inboundWrites: $Table.tableDefinition(inboundWrites),
+  installmentAllocations: $Table.tableDefinition(installmentAllocations),
   installmentPlans: $Table.tableDefinition(installmentPlans),
   installments: $Table.tableDefinition(installments),
   ledgerCells: $Table.tableDefinition(ledgerCells),

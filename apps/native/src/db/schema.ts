@@ -408,6 +408,31 @@ export const outsidePayments = sqliteTable(
     (table) => [index("outsidePayments_planId_idx").on(table.planId)]
 );
 
+/**
+ * Applies an existing transfer to an installment plan. It moves no money and never changes a balance; it counts
+ * only while its transfer is live and untagged.
+ */
+export const installmentAllocations = sqliteTable(
+    "installmentAllocations",
+    {
+        amount: real("amount").notNull(),
+        dateCreated: integer("dateCreated", { mode: "timestamp_ms" }).notNull(),
+        deletedAt: integer("deletedAt", { mode: "timestamp_ms" }),
+        id: text("id").primaryKey(),
+        planId: text("planId")
+            .notNull()
+            .references(() => installmentPlans.id, { onDelete: "cascade" }),
+        restoredAt: integer("restoredAt", { mode: "timestamp_ms" }),
+        /** No foreign key: restore and sync ordering, as `transfers.installmentPlanId` notes. */
+        transferId: text("transferId").notNull(),
+        updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).notNull(),
+    },
+    (table) => [
+        index("installmentAllocations_planId_idx").on(table.planId),
+        index("installmentAllocations_transferId_idx").on(table.transferId),
+    ]
+);
+
 export const outsideMoves = sqliteTable(
     "outsideMoves",
     {

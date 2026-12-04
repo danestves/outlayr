@@ -20,6 +20,7 @@ import { endOfDay, openAccounts, startOfDay } from "../../../lib/dashboard-serie
 import type { Ledger } from "../../../lib/dashboard-series-ledger";
 import { accountFlows, netWorthPoints, ownBalanceAt } from "../../../lib/dashboard-series-net-worth";
 import type { AccountFlow } from "../../../lib/dashboard-series-net-worth";
+import { effectiveAllocations } from "../../../lib/installment-allocations";
 import { addDays, daysBetween } from "../../../lib/ledger";
 import type { Overview } from "../../ledger/overview";
 
@@ -594,8 +595,21 @@ export function planRows(ledger: Ledger): PlanRow[] {
     if (kept) {
         return kept;
     }
-    const { accounts, installmentPlans, installments, outsidePayments, transactions, transfers } = ledger.books;
+    const {
+        accounts,
+        installmentAllocations,
+        installmentPlans,
+        installments,
+        outsidePayments,
+        transactions,
+        transfers,
+    } = ledger.books;
     const dayOf = (at: number) => isoDay(at, ledger.offsetAt(at));
+    const allocated = effectiveAllocations({
+        installmentAllocations,
+        installmentPlans,
+        transfers,
+    }).paidByPlan;
     const plans = installmentPlans.flatMap((plan): PlanRow[] => {
         const account = accounts.find((row) => row.localId === plan.accountId && row.deletedAt === null);
         if (plan.deletedAt !== null || !account) {
@@ -626,9 +640,10 @@ export function planRows(ledger: Ledger): PlanRow[] {
                     row.toAccountId === plan.accountId
             )
             .reduce((sum, row) => sum + row.toAmount, 0);
-        const paid = outsidePayments
-            .filter((row) => row.deletedAt === null && row.planId === plan.localId)
-            .reduce((sum, row) => sum + row.amount, moved);
+        const paid =
+            outsidePayments
+                .filter((row) => row.deletedAt === null && row.planId === plan.localId)
+                .reduce((sum, row) => sum + row.amount, moved) + (allocated.get(plan.localId) ?? 0);
         const standing = planStanding(rows, paid, new Date(ledger.now), account.currency);
         const purchase = transactions.find((row) => row.localId === plan.transactionId && row.deletedAt === null);
         return [

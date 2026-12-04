@@ -76,6 +76,17 @@ const installmentsQuery = FunctionImpl.make(databaseSchema, spec, "installments"
     }).pipe(Effect.orDie)
 );
 
+const installmentAllocationsQuery = FunctionImpl.make(databaseSchema, spec, "installmentAllocations", () =>
+    Effect.gen(function* installmentAllocations() {
+        const userId = yield* syncedUser();
+        const reader = yield* DatabaseReader;
+        return yield* reader
+            .table("installmentAllocations")
+            .index("by_user_and_seq", (q) => q.eq("userId", userId))
+            .collect();
+    }).pipe(Effect.orDie)
+);
+
 const savingsGoalsQuery = FunctionImpl.make(databaseSchema, spec, "savingsGoals", () =>
     Effect.gen(function* savingsGoals() {
         const userId = yield* syncedUser();
@@ -242,6 +253,7 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(categoriesQuery),
     Layer.provide(installmentPlansQuery),
     Layer.provide(installmentsQuery),
+    Layer.provide(installmentAllocationsQuery),
     Layer.provide(savingsGoalsQuery),
     Layer.provide(mainBudgetQuery),
     Layer.provide(outsideMovesQuery),

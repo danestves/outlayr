@@ -53,6 +53,7 @@ const booksWith = (patch: Partial<Record<keyof LedgerBooks, unknown[]>>) =>
     ({
         appMeta: [{ key: "currency", value: "USD" }],
         exchangeRates: [],
+        installmentAllocations: [],
         installmentPlans: [],
         installments: [],
         outsidePayments: [],
@@ -162,6 +163,7 @@ describe("deletionOf", () => {
     it("deletes a financed purchase with its plan, leaving the purchase for last", () => {
         const { rows } = deletionOf(
             booksWith({
+                installmentAllocations: [],
                 installmentPlans: [{ ...envelope("plan"), transactionId: "macbook" }],
                 installments: [{ ...envelope("i1"), planId: "plan" }],
                 outsidePayments: [{ ...envelope("out"), planId: "plan" }],
