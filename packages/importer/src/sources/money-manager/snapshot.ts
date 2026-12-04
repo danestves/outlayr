@@ -129,7 +129,8 @@ function dayOf(value: SqliteCell): string {
     if (!isString(value)) {
         return "";
     }
-    return /^(\d{4}-\d{2}-\d{2})/.exec(value.trim())?.[1] ?? "";
+    const day = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim())?.[1] ?? "";
+    return Number.isNaN(Date.parse(day)) ? "" : day;
 }
 
 function argbToHex(value: SqliteCell): string | null {
@@ -241,10 +242,16 @@ function readEntries(
     defaultCurrency: string
 ) {
     let removedEntryCount = 0;
+    let unreadRowCount = 0;
     const entries: SourceEntry[] = [];
     for (const row of entryRows) {
         if (removed(row.isRemoved)) {
             removedEntryCount += 1;
+            continue;
+        }
+        const day = dayOf(row.date);
+        if (day === "") {
+            unreadRowCount += 1;
             continue;
         }
         const uid = text(row.uid);
@@ -267,31 +274,33 @@ function readEntries(
             categoryUid: links.categoryOfEntry.get(uid) ?? null,
             createdAt: epoch(row.created),
             currency,
-            day: dayOf(row.date),
+            day,
             defaultAmount: majorOrNull(row.amountInDefaultCurrency),
             income: text(row.type) === "Income",
             note: text(row.comment).trim(),
             uid,
         });
     }
-    return { entries, removedEntryCount };
+    return { entries, removedEntryCount, unreadRowCount };
 }
 
-function readTransfers(
-    transferRows: SqliteRows,
-    links: ReturnType<typeof readLinks>,
-    defaultCurrency: string
-): SourceTransfer[] {
+function readTransfers(transferRows: SqliteRows, links: ReturnType<typeof readLinks>, defaultCurrency: string) {
+    let unreadRowCount = 0;
     const transfers: SourceTransfer[] = [];
     for (const row of transferRows) {
         if (removed(row.isRemoved)) {
+            continue;
+        }
+        const day = dayOf(row.date);
+        if (day === "") {
+            unreadRowCount += 1;
             continue;
         }
         const fromAmount = major(numberOrNull(row.fromAmount) ?? 0);
         const fromCurrency = code(row.fromCurrencyCode, defaultCurrency);
         transfers.push({
             createdAt: epoch(row.created),
-            day: dayOf(row.date),
+            day,
             fromAccountUid: links.fromOfTransfer.get(text(row.uid)) ?? null,
             fromAmount,
             fromCurrency,
@@ -302,7 +311,7 @@ function readTransfers(
             uid: text(row.uid),
         });
     }
-    return transfers;
+    return { transfers, unreadRowCount };
 }
 
 function readReminderCount(all: SqlAll): number {
@@ -328,7 +337,8 @@ export function readMoneyManagerSnapshot(all: SqlAll, version = 1): ImportSnapsh
     const accounts = readAccounts(accountRows, balanceRows, defaultCurrency);
     const accountByUid = new Map(accounts.map((account) => [account.uid, account]));
     const links = readLinks(linkRows);
-    const { entries, removedEntryCount } = readEntries(entryRows, links, accountByUid, defaultCurrency);
+    const { entries, removedEntryCount, unreadRowCount } = readEntries(entryRows, links, accountByUid, defaultCurrency);
+    const { transfers, unreadRowCount: unreadTransferCount } = readTransfers(transferRows, links, defaultCurrency);
     return {
         accounts,
         categories: readCategories(categoryRows),
@@ -336,8 +346,8 @@ export function readMoneyManagerSnapshot(all: SqlAll, version = 1): ImportSnapsh
         entries,
         reminderCount: readReminderCount(all),
         removedEntryCount,
-        transfers: readTransfers(transferRows, links, defaultCurrency),
-        unreadRowCount: 0,
+        transfers,
+        unreadRowCount: unreadRowCount + unreadTransferCount,
         version,
     };
 }

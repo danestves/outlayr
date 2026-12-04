@@ -1,4 +1,5 @@
 import { isUsdValued } from "@outlayr/money/currency";
+import { isoDay } from "@outlayr/money/ledger-zone";
 
 import { nearestPaletteColor, outlayrIconFor, suggestAccountKind } from "./matching";
 import type {
@@ -63,7 +64,7 @@ export function matchedEntryUids(
     }
     const held = new Map<string, Map<string, number>>();
     for (const entry of ledger.entries) {
-        const day = localDay(entry.date);
+        const day = isoDay(entry.date, ledger.offsetAt(entry.date));
         if (day < fromDay) {
             continue;
         }
@@ -367,13 +368,15 @@ export function analyzeSnapshot(snapshot: ImportSnapshot, ledger: OutlayrLedgerS
     let overlap: ImportAnalysis["overlap"] = null;
     if (firstDay != null && lastDay != null) {
         const inside = ledger.entries
-            .map((entry) => localDay(entry.date))
+            .map((entry) => isoDay(entry.date, ledger.offsetAt(entry.date)))
             .filter((day) => day >= firstDay && day <= lastDay)
             .sort();
         const [outlayrFirstDay] = inside;
         if (outlayrFirstDay != null) {
             const mmEntries = snapshot.entries.filter((entry) => entry.day >= outlayrFirstDay).length;
-            const outlayrEntries = ledger.entries.filter((entry) => localDay(entry.date) >= outlayrFirstDay).length;
+            const outlayrEntries = ledger.entries.filter(
+                (entry) => isoDay(entry.date, ledger.offsetAt(entry.date)) >= outlayrFirstDay
+            ).length;
             overlap = {
                 mmEntries,
                 outlayrEntries,

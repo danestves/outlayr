@@ -6,8 +6,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { buildMoneyManagerFixture } from "./fixture";
 
-function openFixture(): ReturnType<typeof readMoneyManagerSnapshot> {
-    const archive = readMoneyManagerArchive(buildMoneyManagerFixture());
+function openFixture(
+    options?: Parameters<typeof buildMoneyManagerFixture>[0]
+): ReturnType<typeof readMoneyManagerSnapshot> {
+    const archive = readMoneyManagerArchive(buildMoneyManagerFixture(options));
     if (!archive.ok) {
         throw new Error(archive.error.kind);
     }
@@ -55,5 +57,12 @@ describe("readMoneyManagerSnapshot", () => {
         expect(snapshot.entries.some((entry) => entry.uid === "e-removed")).toBe(false);
         expect(snapshot.accounts.find((account) => account.uid === "cash")?.mmColor).toBe("#FF0000");
         expect(snapshot.accounts.find((account) => account.uid === "visa")?.mmColor).toBe("#0000FF");
+    });
+
+    it("skips and counts rows whose date cannot be read", () => {
+        const snapshot = openFixture({ badDates: true });
+        expect(snapshot.entries.some((entry) => entry.uid === "e-bad-date")).toBe(false);
+        expect(snapshot.transfers.some((transfer) => transfer.uid === "t-bad-date")).toBe(false);
+        expect(snapshot.unreadRowCount).toBe(2);
     });
 });

@@ -10,6 +10,7 @@ import type {
 import { accountBalance } from "@outlayr/money/account-balance";
 import { toAccountKind } from "@outlayr/money/account-kind";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
@@ -145,6 +146,7 @@ export const readLedgerState = Effect.fn("AppImport.readLedgerState")(function* 
             date: row.date.getTime(),
             income: row.income,
         })),
+        offsetAt: deviceOffset,
         presetLabel: (preset) => presetLabel(preset),
     } satisfies OutlayrLedgerState;
 });

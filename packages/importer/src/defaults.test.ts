@@ -1,3 +1,4 @@
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
 import { analyzeSnapshot } from "./analysis";
@@ -33,6 +34,7 @@ const LEDGER: OutlayrLedgerState = {
     currency: "JPY",
     currencyChosen: true,
     entries: [],
+    offsetAt: deviceOffset,
     presetLabel: (preset) => preset,
 };
 

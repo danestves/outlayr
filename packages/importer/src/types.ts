@@ -1,5 +1,6 @@
 import type { AccountKind } from "@outlayr/money/account-kind";
 import type { CanonicalCategoryName } from "@outlayr/money/contract";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 
 import type { ImportApp } from "./import-app";
 
@@ -107,6 +108,8 @@ export interface OutlayrLedgerState {
         customName: boolean;
     }[];
     budgetCategoryIds: readonly string[];
+    /** Days are read and written on the ledger's wall clock, not the process clock. */
+    offsetAt: OffsetAt;
     /** Live entries; `date` is epoch ms. */
     entries: readonly {
         accountId: string | null;

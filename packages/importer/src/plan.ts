@@ -1,6 +1,8 @@
 import { CATEGORY_PALETTE, capitalizeCategoryName, SUGGESTED_CATEGORY_PRESETS } from "@outlayr/money/category-rules";
 import { CANONICAL_CATEGORY_NAMES } from "@outlayr/money/contract";
 import { isUsdValued } from "@outlayr/money/currency";
+import { DAY_MS, fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 
 import type { Face } from "./analysis";
 import { accountMovementBalance, balanceGaps, bookedFace, matchedEntryUids } from "./analysis";
@@ -43,24 +45,21 @@ function presetFor(name: string, income: boolean): CategoryPreset | null {
 
 const OTHER_ICON = "MoreHorizontalCircle01";
 
-export function entryDate(day: string, createdAt: number): Date {
+export function entryDate(day: string, createdAt: number, offsetAt: OffsetAt): Date {
     const created = new Date(createdAt);
-    if (!Number.isNaN(created.getTime()) && localDay(created) === day) {
+    if (!Number.isNaN(created.getTime()) && isoDay(createdAt, offsetAt(createdAt)) === day) {
         return created;
     }
-    const [year, month, date] = day.split("-").map(Number);
-    return new Date(year ?? 1970, (month ?? 1) - 1, date ?? 1, 12, 0, 0, 0);
+    return new Date(fromWall(wallNoon(day), offsetAt));
 }
 
-function localDay(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function localMidnight(day: string): Date {
-    const [year, month, date] = day.split("-").map(Number);
-    return new Date(year ?? 1970, (month ?? 1) - 1, date ?? 1);
+// Midnight can be skipped (Santiago) or repeat (Amman) at a DST change; the day starts at its earliest instant.
+function dayStart(day: string, offsetAt: OffsetAt): Date {
+    const wall = wallMidnight(day);
+    const before = wall - offsetAt(wall - DAY_MS);
+    const after = wall - offsetAt(wall + DAY_MS);
+    const valid = [before, after].filter((instant) => instant + offsetAt(instant) === wall);
+    return new Date(valid.length > 0 ? Math.min(...valid) : before);
 }
 
 // Official rates older than ~90 days are often missing, so the backup's own conversion is frozen.
@@ -542,7 +541,7 @@ function planAccounts(
             expectedBalance: hasStored && choice.kind !== "existing" ? storedCents / 100 : null,
             icon: view?.icon ?? outlayrIconFor(source.mmIcon),
             initialBalance: choice.kind === "existing" || !hasGap ? 0 : gapCents / 100,
-            initialBalanceDate: firstDay == null ? new Date() : localMidnight(firstDay),
+            initialBalanceDate: firstDay == null ? new Date() : dayStart(firstDay, ledger.offsetAt),
             key: uid,
             kind:
                 choice.kind === "new"
@@ -611,7 +610,8 @@ function planPairTransfers(
     snapshot: ImportSnapshot,
     analysis: ImportAnalysis,
     choices: ImportChoices,
-    matched: ReadonlySet<string>
+    matched: ReadonlySet<string>,
+    offsetAt: OffsetAt
 ) {
     const consumed = new Set<string>();
     const transfers: PlannedTransfer[] = [];
@@ -635,7 +635,7 @@ function planPairTransfers(
         consumed.add(outgoing.uid);
         consumed.add(incoming.uid);
         transfers.push({
-            date: entryDate(outgoing.day, outgoing.createdAt),
+            date: entryDate(outgoing.day, outgoing.createdAt, offsetAt),
             fromAccountKey: fromKey,
             fromAmount: outgoing.amount,
             fromCurrency: outgoing.currency,
@@ -654,7 +654,8 @@ function planPlainEntries(
     choices: ImportChoices,
     planned: PlannedCategories,
     matched: ReadonlySet<string>,
-    consumed: ReadonlySet<string>
+    consumed: ReadonlySet<string>,
+    offsetAt: OffsetAt
 ): PlannedEntry[] {
     const entries: PlannedEntry[] = [];
     // Merges and existing targets share the source account's currency, so the source's is the target's.
@@ -673,7 +674,7 @@ function planPlainEntries(
             amount: face.amount,
             categoryKey,
             currency: face.currency,
-            date: entryDate(entry.day, entry.createdAt),
+            date: entryDate(entry.day, entry.createdAt, offsetAt),
             exchangeRate: frozenRate(face, entry.defaultAmount, snapshot.defaultCurrency),
             income: entry.income,
             note: entry.note.trim(),
@@ -683,7 +684,12 @@ function planPlainEntries(
     return entries;
 }
 
-function planRecordedTransfers(snapshot: ImportSnapshot, analysis: ImportAnalysis, choices: ImportChoices) {
+function planRecordedTransfers(
+    snapshot: ImportSnapshot,
+    analysis: ImportAnalysis,
+    choices: ImportChoices,
+    offsetAt: OffsetAt
+) {
     const accountByUid = new Map(snapshot.accounts.map((account) => [account.uid, account]));
     const entries: PlannedEntry[] = [];
     const transfers: PlannedTransfer[] = [];
@@ -696,7 +702,7 @@ function planRecordedTransfers(snapshot: ImportSnapshot, analysis: ImportAnalysi
         const toKey = transfer.toAccountUid == null ? null : resolveAccount(transfer.toAccountUid, choices.accounts);
         if (fromKey != null && toKey != null && fromKey !== toKey && transfer.fromAmount > 0 && transfer.toAmount > 0) {
             transfers.push({
-                date: entryDate(transfer.day, transfer.createdAt),
+                date: entryDate(transfer.day, transfer.createdAt, offsetAt),
                 fromAccountKey: fromKey,
                 fromAmount: transfer.fromAmount,
                 fromCurrency: transfer.fromCurrency,
@@ -715,7 +721,8 @@ function planRecordedTransfers(snapshot: ImportSnapshot, analysis: ImportAnalysi
                     false,
                     transfer.fromAmount,
                     transfer.fromCurrency,
-                    accountByUid.get(transfer.toAccountUid ?? "")?.title
+                    accountByUid.get(transfer.toAccountUid ?? "")?.title,
+                    offsetAt
                 )
             );
         } else if (toKey != null && fromKey == null && transfer.toAmount > 0) {
@@ -726,7 +733,8 @@ function planRecordedTransfers(snapshot: ImportSnapshot, analysis: ImportAnalysi
                     true,
                     transfer.toAmount,
                     transfer.toCurrency,
-                    accountByUid.get(transfer.fromAccountUid ?? "")?.title
+                    accountByUid.get(transfer.fromAccountUid ?? "")?.title,
+                    offsetAt
                 )
             );
         }
@@ -777,9 +785,9 @@ export function buildImportPlan(
     );
     const planned = planCategories(snapshot, analysis, choices, ledger);
     const matched = overlapMatches(snapshot, analysis, choices, ledger);
-    const pairs = planPairTransfers(snapshot, analysis, choices, matched);
-    const entries = planPlainEntries(snapshot, analysis, choices, planned, matched, pairs.consumed);
-    const recorded = planRecordedTransfers(snapshot, analysis, choices);
+    const pairs = planPairTransfers(snapshot, analysis, choices, matched, ledger.offsetAt);
+    const entries = planPlainEntries(snapshot, analysis, choices, planned, matched, pairs.consumed, ledger.offsetAt);
+    const recorded = planRecordedTransfers(snapshot, analysis, choices, ledger.offsetAt);
     entries.push(...recorded.entries);
     const transfers = [...pairs.transfers, ...recorded.transfers];
     applyUncategorized(entries, choices.uncategorized, planned, ledger);
@@ -801,14 +809,15 @@ function transferEntry(
     income: boolean,
     amount: number,
     currency: string,
-    otherTitle: string | undefined
+    otherTitle: string | undefined,
+    offsetAt: OffsetAt
 ): PlannedEntry {
     return {
         accountKey,
         amount,
         categoryKey: null,
         currency,
-        date: entryDate(transfer.day, transfer.createdAt),
+        date: entryDate(transfer.day, transfer.createdAt, offsetAt),
         exchangeRate: null,
         income,
         note: transferNote(otherTitle),

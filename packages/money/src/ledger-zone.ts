@@ -11,6 +11,8 @@ export const fixedOffset =
     () =>
         offsetMs;
 
+export const deviceOffset: OffsetAt = (instant) => -new Date(instant).getTimezoneOffset() * 60_000;
+
 const OFFSET_BUCKET_MS = DAY_MS;
 const CACHED_RANGE_MS = 8_000_000_000_000_000;
 

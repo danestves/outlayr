@@ -1,4 +1,5 @@
 import type { ImportPlan, OutlayrLedgerState, PlannedAccount } from "@outlayr/importer/types";
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
 import { presetLabel } from "@/data/categories-core";
@@ -13,6 +14,7 @@ const EMPTY: OutlayrLedgerState = {
     currency: "USD",
     currencyChosen: false,
     entries: [],
+    offsetAt: deviceOffset,
 };
 
 function account(name: string, currency: string, existingId: string | null = null): PlannedAccount {
