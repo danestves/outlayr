@@ -108,14 +108,17 @@ const EXCHANGE_RATE = String.raw`(?<![A-Za-z])(?:tasa\s+(?:de\s+)?(?:compra|vent
 // balanceBefore to reach it without a native release.
 const BALANCE_BEFORE = new RegExp(`(?:${BALANCE})|(?:${EXCHANGE_RATE})`, "iu");
 
-// "on 12/03", "on Dec 3", "el 3 de diciembre" and "la 10:30" end a name; "Casa La Abuela" and "On The Way" keep it.
+const MONTH = String.raw`(?:${["january", "jan", "february", "feb", "march", "mar", "april", "apr", "may", "june", "jun", "july", "jul", "august", "aug", "september", "sept", "sep", "october", "oct", "november", "nov", "december", "dec", "enero", "ene", "febrero", "marzo", "abril", "abr", "mayo", "junio", "julio", "agosto", "ago", "septiembre", "setiembre", "set", "octubre", "noviembre", "diciembre", "dic", "janvier", "janv", "février", "févr", "fév", "mars", "avril", "avr", "mai", "juin", "juillet", "juil", "août", "septembre", "octobre", "novembre", "décembre", "déc", "janeiro", "fevereiro", "fev", "março", "maio", "junho", "julho", "setembro", "outubro", "out", "novembro", "dezembro", "dez", "januar", "februar", "märz", "juni", "juli", "oktober", "okt", "dezember"].join("|")})(?!\p{L})`;
+
+// "on 12/03", "on Dec 3", "on 3 PM", "el 3 de diciembre" and "la 10:30" end a name; "Casa La 14" and "On Route 66"
+// keep it.
 // "on card ending in 9340" is the card's own description, not the store.
-const DATE_OR_TIME = String.raw`(?:\d{1,4}-\d{1,2}-\d{1,2}|\d{1,2}:\d{2}|\d{1,2}/\d{1,2}|\p{L}+\.?\s+\d{1,2}(?!\d)|\d{1,2}\s+(?:de\s+)?\p{L}+|\d{1,2}(?!\d))`;
+const DATE_OR_TIME = String.raw`(?:\d{1,4}-\d{1,2}-\d{1,2}|\d{1,2}:\d{2}|\d{1,2}/\d{1,2}|${MONTH}\.?\s+\d{1,2}(?!\d)|\d{1,2}(?:-|\s+(?:de\s+)?)${MONTH}|\d{1,2}\s*[ap]\.?m\b\.?)`;
 
 // A period only ends the name before whitespace or the end, so "AMAZON.COM" survives but "Burger King. Questions"
 // stops; a period before a company suffix ("CHARGEPOINT. INC") is part of the name. "for" stops only before a
 // function word or a number, so "Transport for London" survives.
-const STOP = String.raw`(?=\s+(?:with|using|via|con|usando|por|desde|mediante)\b|\s+(?:on|el|la)\s+(?=${DATE_OR_TIME})|\s+on\s+card\b|\s+for\s+(?:(?:your|the|a|an|this|that|my|our|their|its|each|every|all|any|credit|debit|payment|purchase|more|less|info|details|delivery|shipping|order|merchant|store)\b|[^\p{L}])|\s+(?:was|has\s+been|is|exceeds|view\s+(?:recent|details|in|activity|your))\b|\s+a\s+été(?!\p{L})|\s+(?:balance|saldo|solde)\b|\s+(?:a|en)\s+(?:tu|your)\s+cuenta\b|\s+credited\b|\.?\s*avl\s+bal\b|\s+\d{1,2}:\d{2}|\s+\d{1,2}/\d{1,2}|[,;\n]|\.(?=\s|$)(?!\s+(?:inc|llc|ltd|corp|co|plc|gmbh|s\.?a|spa|ag|bv|a\.?s|oy|ab|pty)\b)|$)`;
+const STOP = String.raw`(?=\s+(?:with|using|via|con|usando|por|desde|mediante)\b|\s+(?:on|el|la)\s+(?=${DATE_OR_TIME})|\s+on\s+card\s+(?:ending\b|\d{4}(?!\d)|[x*•]+[\s-]?\d{2,4}(?!\d)|[*•]{2,})|\s+for\s+(?:(?:your|the|a|an|this|that|my|our|their|its|each|every|all|any|credit|debit|payment|purchase|more|less|info|details|delivery|shipping|order|merchant|store)\b|[^\p{L}])|\s+(?:was|has\s+been|is|exceeds|view\s+(?:recent|details|in|activity|your))\b|\s+a\s+été(?!\p{L})|\s+(?:balance|saldo|solde)\b|\s+(?:a|en)\s+(?:tu|your)\s+cuenta\b|\s+credited\b|\.?\s*avl\s+bal\b|\s+\d{1,2}:\d{2}|\s+\d{1,2}/\d{1,2}|[,;\n]|\.(?=\s|$)(?!\s+(?:inc|llc|ltd|corp|co|plc|gmbh|s\.?a|spa|ag|bv|a\.?s|oy|ab|pty)\b)|$)`;
 // An intro after a sentence end belongs to the bank's boilerplate ("Log in to view details"), not to the charge.
 const UNTIL_END = String.raw`(?:(?![!?]|\.(?:\s|$))[\s\S])*?`;
 // "Rs.500.00 in CHENNAI at VETRIVEL AGENCIES" names the city with "in" and the store with a later "at".

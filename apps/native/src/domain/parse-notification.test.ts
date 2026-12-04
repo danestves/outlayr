@@ -29,6 +29,18 @@ describe("parseNotification", () => {
         expect(parsed).toStrictEqual({ amount: 12.4, amountText: "$12.40", income: false, merchant: "STARBUCKS" });
     });
 
+    it("keeps a name with a number or card word, and still stops at a time or a masked card", () => {
+        const merchantOf = (text: string) => parseNotification(text)?.merchant;
+        expect(merchantOf("You spent $12.40 at Cafe on Route 66")).toBe("Cafe on Route 66");
+        expect(merchantOf("You spent $12.40 at Cafe on Card Xpress")).toBe("Cafe on Card Xpress");
+        expect(merchantOf("You spent $12.40 at Cafe on card x1234")).toBe("Cafe");
+        expect(merchantOf("You spent $12.40 at Cafe on card ****1234")).toBe("Cafe");
+        expect(merchantOf("You spent $12.40 at Cafe on card XXXX-3111")).toBe("Cafe");
+        expect(merchantOf("You spent $12.40 at Cafe on card XXXX 3111")).toBe("Cafe");
+        expect(merchantOf("You spent $12.40 at Cafe on 3 PM")).toBe("Cafe");
+        expect(merchantOf("You spent $12.40 at Cafe on 3pm")).toBe("Cafe");
+    });
+
     it("reads a bank push that names the merchant before the amount", () => {
         expect(
             parseNotification(
