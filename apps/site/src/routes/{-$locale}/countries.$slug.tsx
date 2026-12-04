@@ -184,7 +184,11 @@ function Country() {
                         const id = section.id.value;
                         const replica = hasKey(REPLICAS, id) ? REPLICAS[id] : null;
                         return (
-                            <section className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16" id={id} key={id}>
+                            <section
+                                className="grid scroll-mt-24 items-center gap-10 lg:grid-cols-12 lg:gap-16"
+                                id={id}
+                                key={id}
+                            >
                                 <div
                                     className={`${replica ? "lg:col-span-7" : "lg:col-span-9"} ${index % 2 === 1 ? "lg:order-2" : ""}`}
                                     data-reveal
@@ -206,14 +210,14 @@ function Country() {
                     })}
                 </div>
 
-                <section className="mt-24" id="questions">
+                <section className="mt-24 scroll-mt-24" id="questions">
                     <h2 className={H2} data-reveal>
                         {faqHeading}
                     </h2>
                     <Questions items={page.faq} />
                 </section>
 
-                <section className="mt-16" data-reveal id="keep-reading">
+                <section className="mt-16 scroll-mt-24" data-reveal id="keep-reading">
                     <h2 className={H2}>{linksHeading}</h2>
                     <ul className="border-border mt-6 border-t">
                         {links.map((item) => (
@@ -235,7 +239,7 @@ function Country() {
                 </section>
 
                 <section
-                    className="bg-surface mt-24 rounded-3xl px-6 py-16 md:px-16 md:py-20"
+                    className="bg-surface mt-24 scroll-mt-24 rounded-3xl px-6 py-16 md:px-16 md:py-20"
                     data-reveal
                     id="get-outlayr"
                 >
