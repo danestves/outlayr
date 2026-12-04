@@ -17,7 +17,7 @@ import { SegmentedControl } from "./pro-offer";
 type Prices = ReturnType<typeof import("@/lib/paywall-prices").paywallPrices>;
 
 export type CompareCell =
-    | { kind: "limit"; value: number; unit?: "mo" | "30d" | "each" }
+    | { kind: "limit"; value: number; unit?: "mo" | "30d" }
     | { kind: "pair"; values: readonly [number, number] }
     | "unlimited"
     | "none"
@@ -41,9 +41,6 @@ export interface CompareRow {
     readonly pro: CompareCell;
 }
 
-/**
- * One row list for every state. Limits arrive from FREE_LIMITS, so a change there reaches the table.
- */
 export function compareRows(limits: FreeLimits): readonly CompareRow[] {
     return [
         { banking: "tick", free: "none", key: "webSync", pro: "tick" },
@@ -206,9 +203,6 @@ function Cell({ cell }: { cell: CompareCell }) {
     if (cell.unit === "30d") {
         return <span className="font-mono tabular-nums">{copy.compare.per30Days({ n: cell.value })}</span>;
     }
-    if (cell.unit === "each") {
-        return <span className="font-mono tabular-nums">{copy.compare.each({ n: cell.value })}</span>;
-    }
     return <span className="font-mono tabular-nums">{cell.value}</span>;
 }
 
@@ -225,7 +219,7 @@ function RowLabel({ rowKey }: { rowKey: CompareRowKey }) {
     return (
         <th className="border-app-rule border-t text-start align-middle" scope="row">
             <div className="flex min-h-10 flex-col justify-center py-2 pr-3 @[640px]:min-h-9">
-                <span className="text-app-label">{label}</span>
+                <span className="text-app-label wrap-break-word hyphens-auto">{label}</span>
                 {sub ? <span className="text-app-caption text-muted-foreground">{sub}</span> : null}
             </div>
         </th>
@@ -478,8 +472,8 @@ export function CompareTable({
                 <table className={cn(TABLE, "mt-3")}>
                     <colgroup>
                         <col />
-                        <col className="w-[92px]" />
-                        <col className="w-[128px]" />
+                        <col className="w-[24%]" />
+                        <col className="w-[34%]" />
                     </colgroup>
                     <thead>
                         <tr>

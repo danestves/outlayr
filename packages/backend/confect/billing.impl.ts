@@ -1,4 +1,5 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
+import { isoDay } from "@outlayr/money/ledger-zone";
 import { offerPrice, planOfProduct, webPriceKey } from "@outlayr/money/pro-catalog";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -8,11 +9,12 @@ import * as Schema from "effect/Schema";
 
 import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
-import { ActionCtx, MutationRunner } from "./_generated/services";
+import { ActionCtx, MutationRunner, QueryRunner } from "./_generated/services";
 import spec from "./billing.spec";
 import { authComponent } from "./lib/betterAuth";
 import { revenueCatSecretKey, siteUrl } from "./lib/config";
 import { outboundHttp } from "./lib/http";
+import { zoneOffset } from "./mcpLedger.impl";
 import type { ProTerm } from "./proTerm";
 import { decodeProSubscriber, proTermOf } from "./proTerm";
 import { isPro, storeSubscriber, syncLimiter } from "./revenuecat";
@@ -72,6 +74,7 @@ const unbilledPlan = Effect.fn("Billing.unbilledPlan")(function* unbilledPlan(us
     return {
         addOn: null,
         expiresAtMs: null,
+        expiresDay: null,
         payments: [],
         plan: null,
         price: null,
@@ -250,9 +253,19 @@ const plan = FunctionImpl.make(
             const now = yield* Clock.currentTimeMillis;
             const term = proTermOf(subscriber, now);
             const catalog = yield* priced(term);
+            const { runQuery } = yield* QueryRunner;
+            const expiresDay =
+                term.expiresAtMs === null
+                    ? null
+                    : yield* runQuery(refs.internal.billing.ledgerDay, {
+                          atMs: term.expiresAtMs,
+                          nowMs: now,
+                          userId: user.id,
+                      });
             return {
                 addOn: yield* addOnOf(proTermOf(subscriber, now, "banking"), term),
                 expiresAtMs: term.expiresAtMs,
+                expiresDay,
                 payments: customerId === null ? [] : yield* recentPayments(customerId),
                 plan: catalog.plan?.period ?? null,
                 price: catalog.price,
@@ -269,11 +282,23 @@ const plan = FunctionImpl.make(
     )
 );
 
+// The paywall has no ledger to read, so the server names the day with the same zone rule Settings uses.
+const ledgerDay = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "ledgerDay",
+    Effect.fn("Billing.ledgerDay")(function* ledgerDay({ atMs, nowMs, userId }) {
+        const offsetAt = yield* zoneOffset(userId, nowMs);
+        return isoDay(atMs, offsetAt(atMs));
+    }, Effect.orDie)
+);
+
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(createCheckout),
     Layer.provide(confirmCheckout),
     Layer.provide(restore),
     Layer.provide(openPortal),
     Layer.provide(plan),
+    Layer.provide(ledgerDay),
     GroupImpl.finalize
 );
