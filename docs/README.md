@@ -32,6 +32,7 @@ Start with the [README](../README.md). Internal notes keep decisions, constraint
 - [Site app replicas](./internals/site-app-replicas.md)
 - [Doop sync: the web app's design contract](./design/doop-sync.md)
 - [Web taste: rules every apps/app screen follows](./internals/web-taste.md)
+- [Number locale in the web app](./internals/number-locale.md)
 - [Safari bar tint on the home page](./internals/safari-bar-tint.md)
 
 ### Runbooks
