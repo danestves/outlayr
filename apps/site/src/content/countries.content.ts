@@ -398,8 +398,8 @@ const countries = {
                     {
                         body: [
                             t({
-                                en: "Log a purchase in dollars in the currency you paid. Outlayr fills in the day's rate, or you choose My rate and type the one your card or exchange office gave you. Every total reads in pesos.",
-                                es: "Registra una compra en dólares en la moneda en que pagaste. Outlayr pone el tipo de cambio del día, o eliges Mi tasa y escribes el que te dio tu tarjeta o la casa de cambio. Todos los totales se leen en pesos.",
+                                en: "Log a purchase in dollars in the currency you paid. Outlayr fills in the day's rate, or you choose My rate and type the one your card or exchange office gave you. Every total reads in your main currency, pesos or dollars.",
+                                es: "Registra una compra en dólares en la moneda en que pagaste. Outlayr pone el tipo de cambio del día, o eliges Mi tasa y escribes el que te dio tu tarjeta o la casa de cambio. Todos los totales se leen en tu moneda principal, pesos o dólares.",
                             }),
                         ],
                         id: "two-currencies",
