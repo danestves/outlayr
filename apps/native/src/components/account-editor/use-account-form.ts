@@ -23,6 +23,8 @@ import { getAccountById } from "@/data/accounts-core";
 import type { Account } from "@/data/accounts-core";
 import { useGlobalCurrency } from "@/data/app-meta";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
+import { formatFeeRate } from "@/domain/card-fee";
+import { interestRateText, readInterestRate } from "@/domain/interest-rate";
 import { formatAmount, minorUnitsFor, roundToMinorUnits } from "@/domain/money";
 import { numberToNumpad, numpadToNumber } from "@/domain/numpad";
 import { FREE_ACCOUNTS } from "@/domain/pro-limits";
@@ -41,6 +43,7 @@ import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
 import { accountIdentityLookup, accountIdentitySeed, draftHasIdentity, logoMayReplaceIdentity } from "./identity-seed";
+import { useYieldRatePrompt } from "./yield-rate-prompt";
 
 export type AccountEditorProps = { mode: "create"; liability?: boolean } | { mode: "edit"; id: string };
 
@@ -79,6 +82,19 @@ export interface AccountFields {
     /** Omitted for a person, which hides the row. */
     onToggleLiability?: (next: boolean) => void;
     onToggleSign: () => void;
+    /** Only an asset carries a fixed yield; a liability and a person hide the rows. */
+    yieldFields: YieldFields | null;
+}
+
+export interface YieldFields {
+    interestLabel: string;
+    interestValue: string | null;
+    maturityDate: Date | null;
+    maturityLabel: string;
+    notSetLabel: string;
+    onInterestPress: () => void;
+    onMaturityChange: (date: Date) => void;
+    onMaturityClear: () => void;
 }
 
 type IdentitySource = "initial" | "suggested" | "user";
@@ -143,9 +159,11 @@ export function useAccountForm(props: AccountEditorProps) {
         return {
             balanceText: numberToNumpad(Math.abs(startingBalance), minorUnitsFor(startingCurrency)),
             currency: startingCurrency,
+            interestText: loaded?.interestRate == null ? "" : interestRateText(loaded.interestRate, language),
             liability: toAccountKind(loaded?.kind) === "liability" || newLiability,
             limitText:
                 loaded?.creditLimit == null ? "" : numberToNumpad(loaded.creditLimit, minorUnitsFor(startingCurrency)),
+            maturityDate: loaded?.maturityDate ?? null,
             name: loaded?.name ?? "",
             negative: startingBalance < 0 || newLiability,
             paymentDay: loaded?.paymentDay ?? null,
@@ -165,6 +183,11 @@ export function useAccountForm(props: AccountEditorProps) {
                 value.currency !== initialValues.currency;
             const limit = roundToMinorUnits(numpadToNumber(value.limitText), value.currency);
             const card = value.liability && !person;
+            const rate = readInterestRate(value.interestText);
+            if (rate === undefined) {
+                setFailure(t("debts.interest.invalid"));
+                return;
+            }
             const input = {
                 creditLimit: card && limit > 0 ? limit : null,
                 currency: value.currency,
@@ -173,7 +196,9 @@ export function useAccountForm(props: AccountEditorProps) {
                 icon: draft.icon ?? null,
                 imageColor: draft.photoColor ?? null,
                 imageUri: draft.photoUri ?? null,
+                interestRate: rate,
                 kind: formKind(person, value.liability),
+                maturityDate: value.maturityDate,
                 name: value.name.trim(),
                 paymentDay: card ? value.paymentDay : null,
                 statementDay: card ? value.statementDay : null,
@@ -231,10 +256,18 @@ export function useAccountForm(props: AccountEditorProps) {
             );
         },
     });
-    const { name, currency, balanceText, negative, liability, limitText, paymentDay, statementDay } = useSelector(
-        form.store,
-        (s) => s.values
-    );
+    const {
+        name,
+        currency,
+        balanceText,
+        negative,
+        liability,
+        limitText,
+        paymentDay,
+        statementDay,
+        interestText,
+        maturityDate,
+    } = useSelector(form.store, (s) => s.values);
     const isSubmitting = useSelector(form.store, (s) => s.isSubmitting);
 
     const [identitySource, setIdentitySource] = useState<IdentitySource>("initial");
@@ -271,6 +304,9 @@ export function useAccountForm(props: AccountEditorProps) {
     });
 
     const submit = () => pressSubmit(form);
+
+    const yieldRate = useYieldRatePrompt(interestText, (text) => form.setFieldValue("interestText", text));
+    const parsedRate = readInterestRate(interestText);
 
     const openPicker = () => {
         Keyboard.dismiss();
@@ -329,6 +365,19 @@ export function useAccountForm(props: AccountEditorProps) {
         onSubmitName: submit,
         onToggleLiability: loaded == null || person ? undefined : (next) => form.setFieldValue("liability", next),
         onToggleSign: () => form.setFieldValue("negative", !negative),
+        yieldFields:
+            liability || person
+                ? null
+                : {
+                      interestLabel: t("accounts.form.yearlyInterest"),
+                      interestValue: parsedRate == null ? null : formatFeeRate(parsedRate, language),
+                      maturityDate,
+                      maturityLabel: t("accounts.form.matures"),
+                      notSetLabel: t("accounts.field.notSet"),
+                      onInterestPress: yieldRate.open,
+                      onMaturityChange: (date) => form.setFieldValue("maturityDate", date),
+                      onMaturityClear: () => form.setFieldValue("maturityDate", null),
+                  },
     };
 
     // No confirmation: the write is held for the undo window by a toast mounted at the app root, outliving this sheet.
@@ -430,5 +479,6 @@ export function useAccountForm(props: AccountEditorProps) {
         },
         submit,
         tint: draft.photoColor ?? draft.color ?? colors.foreground,
+        yieldRateDialog: yieldRate.dialog,
     };
 }

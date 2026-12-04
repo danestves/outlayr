@@ -236,6 +236,16 @@ export const features = {
             { see: "Ana, By" },
         ],
     },
+    "fixed-interest-account": {
+        link: "/accounts/create",
+        proves: "The new account form offers a yearly interest and a maturity date for an asset.",
+        says: [
+            "set interest on my savings account",
+            "track a fixed deposit",
+            "my account earns interest until a maturity date",
+        ],
+        steps: [{ see: "Yearly interest" }, { see: "Matures" }],
+    },
     "new-owe": {
         link: "/debts/owe",
         proves: "The money-I-owe sheet opens with its title.",

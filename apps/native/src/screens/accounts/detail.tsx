@@ -75,6 +75,8 @@ import { CheckBalanceSheet } from "./components/check-balance-sheet";
 import { CheckMarker } from "./components/check-marker";
 import { InstallmentSections } from "./components/installment-sections";
 import { LiabilityToolbar } from "./components/liability-toolbar";
+import { YieldEntryRow } from "./components/yield-entry-row";
+import { YieldTerms } from "./components/yield-terms";
 
 export function AccountDetail({ id }: { id: string }) {
     const db = useDatabase();
@@ -100,6 +102,8 @@ interface DetailProps {
     db: Database;
     details: ReturnType<typeof useAccountBalanceDetails>;
     nowMs: number;
+    /** Only an asset's fixed yield projects on the chart. */
+    projection?: { rate: number | null; maturity: Date | null };
 }
 
 // What the sheet shows after a tap: the pair and names frozen then, plus the attempt that owns any completion.
@@ -124,8 +128,13 @@ function AccountDetailLoaded({ account, db }: { account: Account; db: Database }
             db={db}
             details={details}
             nowMs={nowMs}
+            projection={{ maturity: account.maturityDate ?? null, rate: account.interestRate ?? null }}
             summary={null}
-            terms={null}
+            terms={
+                account.interestRate != null && account.interestRate > 0 ? (
+                    <YieldTerms account={account} balance={details.balance.total} nowMs={nowMs} />
+                ) : null
+            }
             toolbar={
                 <Stack.Toolbar placement="right">
                     <Stack.Toolbar.Button
@@ -188,6 +197,7 @@ function DetailBody({
     db,
     details: { balance, cells, cleared, rates, rows: balanceRows },
     nowMs,
+    projection,
     summary,
     terms,
     toolbar,
@@ -550,7 +560,14 @@ function DetailBody({
                                     </Pressable>
                                 ) : null}
                             </View>
-                            <AccountBalanceChart account={account} cells={cells} rates={rates} showCents={showCents} />
+                            <AccountBalanceChart
+                                account={account}
+                                cells={cells}
+                                projection={projection}
+                                rates={rates}
+                                showCents={showCents}
+                            />
+                            <YieldEntryRow account={account} balance={balance.total} nowMs={nowMs} />
                             {liability ? <InstallmentSections account={account} db={db} nowMs={nowMs} /> : null}
                         </View>
                     )

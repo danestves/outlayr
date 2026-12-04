@@ -51,6 +51,7 @@ export default function AccountEditor(props: AccountEditorProps) {
         resetIdentity,
         submit,
         tint,
+        yieldRateDialog,
     } = useAccountForm(props);
     const nameRef = useRef<TextInputInstance>(null);
 
@@ -120,6 +121,8 @@ export default function AccountEditor(props: AccountEditorProps) {
 
             <AmountEntrySheet {...balanceSheet} />
             <AmountEntrySheet {...limitSheet} />
+
+            {yieldRateDialog}
         </View>
     );
 }

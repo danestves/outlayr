@@ -31,7 +31,7 @@ function makeDb(): Database {
 			kind text NOT NULL DEFAULT 'asset',
 			checkedAt integer,
 			archivedAt integer,
-			creditLimit real, paymentDay integer, statementDay integer, interestRate real,
+			creditLimit real, paymentDay integer, statementDay integer, interestRate real, maturityDate integer,
 			icon text, emoji text, customColor text, imageColor text, imageUri text, imageKey text,
 			sortOrder integer DEFAULT 0 NOT NULL,
 			dateCreated integer NOT NULL,
