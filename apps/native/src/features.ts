@@ -269,6 +269,21 @@ export const features = {
             { see: "Received" },
         ],
     },
+    "send-what-they-owe": {
+        link: "/debts/new?verb=lent",
+        proves: "Right after logging money lent, a notice offers to send the person what they owe, and it opens the share sheet.",
+        says: ["send someone what they owe", "remind a person about a debt", "share a debt on WhatsApp"],
+        steps: [
+            { fill: ['text="Name"', "Ana"] },
+            { press: 'label="Edit amount"' },
+            { press: 'label="4"' },
+            { press: 'label="Done"' },
+            { press: 'label="Save"' },
+            { see: "Send to Ana" },
+            { press: 'label="Send to Ana"' },
+            { see: "Copy" },
+        ],
+    },
     "new-owe": {
         link: "/debts/owe",
         proves: "The money-I-owe sheet opens with its title.",

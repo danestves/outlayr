@@ -10,6 +10,7 @@ export const TOOLBAR_SYMBOLS = {
     period: "period",
     reorder: "reorder",
     search: "search",
+    share: "share",
     showAll: "show-all",
     showCategory: "show-category",
     showDay: "show-day",

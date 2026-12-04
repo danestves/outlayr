@@ -49,6 +49,7 @@ export const SETS: IconSet[] = [
             { icon: "Delete02Icon", slug: "delete" },
             { icon: "Tick02Icon", slug: "done" },
             { icon: "Search01Icon", slug: "search" },
+            { icon: "Share01Icon", slug: "share" },
             { icon: "Calendar03Icon", slug: "period" },
             { icon: "ArrowUpDownIcon", slug: "reorder" },
             { icon: "MoreVerticalSquare01Icon", slug: "more" },

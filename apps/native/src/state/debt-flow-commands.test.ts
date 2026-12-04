@@ -27,7 +27,8 @@ describe("saveDebtCommand", () => {
         registry.dispose();
 
         expect(AsyncResult.isSuccess(result)).toBe(true);
-        const plan = AsyncResult.isSuccess(result) ? result.value : null;
-        expect(plan !== null && Result.isFailure(plan)).toBe(true);
+        const saved = AsyncResult.isSuccess(result) ? result.value : null;
+        expect(saved?.personId).toBe("person-1");
+        expect(saved?.plan !== null && saved?.plan !== undefined && Result.isFailure(saved.plan)).toBe(true);
     });
 });
