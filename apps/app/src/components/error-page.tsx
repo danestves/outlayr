@@ -1,18 +1,16 @@
-import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useOnMount } from "@outlayr/shared/lifecycle";
 import { Link, useLocation, useMatch, useRouter } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useContext, useState } from "react";
+import { useContext, useRef } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { SOLID_PILL } from "@/components/account/parts";
 import { BrandPage, Centered } from "@/components/brand-page";
 import { ShellReady } from "@/components/dashboard/shell/shell";
-import { SlotError } from "@/components/slot-error";
-import { errorRef } from "@/lib/error-ref";
+import { SlotError, useCanGoBack, useReference } from "@/components/slot-error";
 
 type Kind = "lost" | "crash";
 
@@ -29,22 +27,13 @@ function useInShell() {
 }
 
 function SectionReference({ error }: { error: Error }) {
-    const copy = useIntlayer("dashboard-shell");
-    const [copied, setCopied] = useState(false);
-    const ref = errorRef(error);
-    const write = async () => {
-        await navigator.clipboard.writeText(`Ref ${ref}\n${error.message}\n${error.stack ?? ""}`);
-        setCopied(true);
-    };
+    const reference = useReference(error);
     return (
         <>
             <div className="border-app-rule mt-6 border-t" />
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-muted-foreground text-app-caption font-mono">{copy.crash.ref({ id: ref })}</span>
-                <Button onClick={write} size="sm" variant="ghost">
-                    <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} strokeWidth={2} />
-                    {copied ? copy.crash.copied : copy.crash.copyRef}
-                </Button>
+                <span className="text-muted-foreground text-app-caption font-mono select-all">{reference.label}</span>
+                {reference.button}
             </div>
         </>
     );
@@ -53,17 +42,38 @@ function SectionReference({ error }: { error: Error }) {
 export function FullError({ error, kind, path }: { error?: Error; kind: Kind; path: string }) {
     const copy = useIntlayer("dashboard-shell");
     const router = useRouter();
+    const canGoBack = useCanGoBack();
+    const heading = useRef<HTMLHeadingElement>(null);
     const failure = error ?? new Error("Unknown error");
     const caption = kind === "crash" ? copy.crash.kindLine({ path }) : copy.lost.kindLine({ path });
     const title = kind === "crash" ? copy.crash.title : copy.lost.title;
     const body = kind === "crash" ? copy.crash.bodyPage : copy.lost.body;
+    const backButton = canGoBack ? (
+        <button className={SOLID_PILL} onClick={() => router.history.back()} type="button">
+            {copy.lost.back}
+        </button>
+    ) : null;
+    useOnMount(() => {
+        if (kind !== "crash") {
+            return undefined;
+        }
+        const active = document.activeElement;
+        if (active === null || active === document.body) {
+            heading.current?.focus();
+        }
+        return undefined;
+    });
     return (
         <BrandPage>
             <Centered>
                 <div className="app-rise-in w-full max-w-[400px] text-left">
                     <p className="text-muted-foreground text-app-caption truncate font-mono">{caption}</p>
-                    <h1 className="text-app-heading mt-3 font-semibold">{title}</h1>
-                    <p className="text-muted-foreground text-app-body mt-2">{body}</p>
+                    <div role={kind === "crash" ? "alert" : undefined}>
+                        <h1 className="text-app-heading mt-3 font-semibold outline-none" ref={heading} tabIndex={-1}>
+                            {title}
+                        </h1>
+                        <p className="text-muted-foreground text-app-body mt-2">{body}</p>
+                    </div>
                     <div className="mt-5 flex flex-col gap-2">
                         {kind === "crash" ? (
                             <button className={SOLID_PILL} onClick={reload} type="button">
@@ -71,9 +81,7 @@ export function FullError({ error, kind, path }: { error?: Error; kind: Kind; pa
                                 {copy.crash.reload}
                             </button>
                         ) : (
-                            <button className={SOLID_PILL} onClick={() => router.history.back()} type="button">
-                                {copy.lost.back}
-                            </button>
+                            backButton
                         )}
                         <Button
                             className="h-12 w-full rounded-full"
