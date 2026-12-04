@@ -1,0 +1,122 @@
+---
+title: "Planilha de controle financeiro pessoal grátis para Excel e Planilhas Google"
+metaTitle: "Planilha de controle financeiro pessoal grátis no Excel · Outlayr"
+description: "Planilha de controle financeiro pessoal grátis em Excel e CSV, em reais: resumo do mês, gasto por categoria e como lançar Pix, boleto e parcelado."
+lead: "A planilha de controle financeiro pessoal do Outlayr é grátis, em Excel e CSV, em reais. Anote cada gasto, e o resumo do mês e o gráfico por categoria se montam sozinhos."
+date: 2026-10-09
+updated: 2026-12-03
+faq:
+    - question: "A planilha de controle financeiro é grátis?"
+      answer: "Sim, tanto a planilha de Excel quanto o CSV. Use os dois em qualquer app de planilhas pelo tempo que quiser. Importar para o Outlayr também é grátis para cada linha cuja categoria tem o mesmo nome de uma das suas."
+    - question: "Funciona com Excel e Planilhas Google?"
+      answer: "Sim, e também com o Numbers. O Outlayr lê um CSV com vírgulas entre as colunas. Se o seu programa salvar com ponto e vírgula, como pode ocorrer no Brasil, baixe o CSV pelo Planilhas Google, que usa vírgulas."
+    - question: "Posso importar o arquivo do Excel direto no Outlayr?"
+      answer: "Não. O Outlayr só importa arquivos CSV. Abra a aba Lançamentos, salve só ela como CSV UTF-8 e importe esse arquivo. O resumo e o gráfico ficam na planilha e não vão para o app."
+    - question: "Como lançar Pix, boleto e compras parceladas na planilha?"
+      answer: "Mantenha as seis colunas e escreva a forma de pagamento no início da Nota, como Pix, Boleto ou Parcela 2/6. Pix e boleto entram no dia em que saíram da conta. Cada parcela do cartão entra na sua data, com o valor cheio."
+    - question: "Meus orçamentos da planilha também são importados?"
+      answer: "Não. Só entram as linhas da aba Lançamentos. Defina seus orçamentos de novo no Outlayr, em Saldos, em Categorias, onde ele também mostra aonde o seu ritmo do mês leva."
+---
+
+**A resposta curta:** esta planilha de controle financeiro pessoal é grátis, vem em Excel e em CSV, funciona em reais e abre no Excel, no Numbers e nas Planilhas Google. Para quem procurava uma planilha controle financeiro simples, ela tem três abas: Lançamentos, Resumo e Como importar. O Outlayr, o app de código aberto para iPhone e Android que fez a planilha, lê o mesmo arquivo quando você quiser passar do papel digital para o celular.
+
+Nós fazemos o Outlayr, então leve isso em conta. A planilha funciona sozinha, sem o app e sem cadastro. Conferimos o arquivo e os dados do Outlayr em 3 de dezembro de 2026.
+
+> **Preços do Outlayr (preços dos Estados Unidos)**
+>
+> - **Grátis:** US$ 0. Sem cartão e sem anúncios. A planilha também é grátis.
+> - **Pro:** US$ 4,99 por mês ou US$ 29,99 por ano.
+> - **Pro + Banking:** US$ 9,99 por mês ou US$ 59,99 por ano, para bancos ligados dos EUA e do Canadá. Não funciona com bancos brasileiros.
+>
+> O site não publica preços em reais. A loja de apps mostra o preço do seu país antes da compra. O detalhe está em [preços](/pricing).
+
+[Baixar para Excel (.xlsx)](/templates/planilha-controle-financeiro.xlsx) · [Baixar o CSV](/templates/planilha-controle-financeiro.csv)
+
+## Planilha controle financeiro: o que vem em cada aba
+
+O arquivo de Excel tem três abas, e o CSV é só a primeira.
+
+- **Lançamentos.** Uma tabela com seis colunas, nesta ordem: Data, Nota, Valor, Moeda, Categoria e Tipo (o nome em inglês vem entre parênteses no cabeçalho). Tipo é uma lista com Expense para despesa e Income para receita, e vale até a linha 200. A tabela tem filtro no cabeçalho.
+- **Resumo.** Escolha o mês e a moeda no alto. Ela mostra receitas, despesas e saldo, e o gasto de cada uma de sete categorias contra um orçamento que você escreve ao lado. A coluna Disponível se preenche sozinha. Um gráfico de barras, "Gasto por categoria", acompanha a lista.
+- **Como importar.** Os cinco passos para levar o CSV para o Outlayr.
+
+Os totais usam as funções SUMIFS e EDATE, que existem no Excel e nas Planilhas Google.
+
+As oito linhas de exemplo são de outubro de 2026, em reais, e são só um exemplo para você apagar: salário de R$ 6.500,00, aluguel de R$ 2.200,00, mercado de R$ 486,90, farmácia de R$ 89,70, conta de luz de R$ 214,35, delivery de R$ 72,40 e streaming de R$ 44,90. O Resumo desse exemplo dá R$ 6.500,00 de receitas, R$ 3.108,25 de despesas e R$ 3.391,75 de saldo. A oitava linha, um Uber em Buenos Aires de 9.500,00 pesos argentinos, fica de fora das somas porque os totais contam só a moeda escolhida no alto.
+
+A aba Resumo traz sete categorias: Aluguel, Mercado, Saúde, Contas da casa, Restaurantes, Lazer e Transporte. Para trocar uma, escreva outro nome na coluna A do Resumo. Se precisar de mais de sete, adicione linhas e estenda as fórmulas e o gráfico à mão.
+
+## Como lançar Pix, boleto e parcelado
+
+A planilha não tem uma coluna de forma de pagamento. Ela tem seis colunas, e o Outlayr espera exatamente essas seis na importação. O jeito de manter o controle por Pix, boleto e cartão sem quebrar a importação é escrever a forma de pagamento no começo da **Nota**, e usar o filtro do cabeçalho para ver só uma delas. O Resumo soma por categoria, e não por forma de pagamento.
+
+| Forma de pagamento | Quando lançar (Data) | O que escrever na Nota | Valor (R$) | Cuidado |
+| --- | --- | --- | --- | --- |
+| Pix | No dia em que saiu da conta | Pix aluguel | O que saiu | O Pix funciona 24 horas por dia, inclusive fins de semana |
+| Boleto | No dia em que você pagou, e não no vencimento | Boleto condomínio | O que saiu | Se pagou atrasado, some juros e multa ao valor |
+| Cartão à vista | No dia da compra | Cartão mercado | O valor da compra | Assim a planilha mostra quando você gastou, e não quando a fatura vence |
+| Cartão parcelado | Na data de cada parcela, uma linha por parcela | Parcela 2/6 geladeira | O valor cheio da parcela, com juros e IOF se houver | Escolha uma regra e mantenha em todos os meses |
+| Pix no crédito | No dia do Pix | Pix crédito conserto | O total que vai para a fatura | Gera juros e IOF; o app do banco mostra o total antes de confirmar |
+
+Sobre o Pix no crédito, o [blog do Nubank](https://blog.nubank.com.br/pix-no-credito-cartao-parcelado-diferencas/) explica que a operação usa o limite do cartão, pode ser parcelada em até 12 vezes no Nubank e mostra taxas, juros e valor total antes da confirmação. Registre esse total, e não só o que o destinatário recebeu. O [Pix](https://www.bcb.gov.br/estabilidadefinanceira/pix) é do Banco Central e, segundo ele, é gratuito para a pessoa física que paga.
+
+## Como usar a planilha em 7 passos
+
+### 1. Baixe e abra o arquivo
+
+Baixe o Excel pelo botão acima. Ele abre no Excel, no Numbers e nas Planilhas Google. Se preferir só a tabela, baixe o CSV.
+
+### 2. Apague as linhas de exemplo
+
+Na aba Lançamentos, apague as oito linhas de exemplo e deixe a linha de cabeçalhos como está, para o Outlayr encontrar cada coluna se você importar depois.
+
+### 3. Escolha as suas categorias
+
+Edite os sete nomes na coluna A da aba Resumo. Use nomes que também existam no Outlayr, como Mercado ou Aluguel, para a importação encaixar cada linha.
+
+### 4. Lance cada gasto e cada receita
+
+Uma linha por movimento: Data, Nota, Valor, Moeda, Categoria e Tipo. Use BRL na Moeda e Expense ou Income no Tipo. As datas aceitam o formato ano primeiro, como 2026-10-09, e também 09/10/2026.
+
+### 5. Escreva um orçamento para cada categoria
+
+No Resumo, escreva o orçamento ao lado de cada categoria. A coluna Disponível mostra quanto falta ou quanto passou.
+
+### 6. Escolha o mês e a moeda
+
+No alto do Resumo, mude o mês e a moeda para ver outro período. Se você lança um gasto em dólar ou em pesos, use a moeda certa na coluna Moeda e troque a moeda do Resumo para ver cada uma separada.
+
+### 7. Revise no fim do mês
+
+Compare o gasto de cada categoria com o orçamento e ajuste o do mês seguinte. Se a planilha começar a atrasar, é sinal de que o atrito do registro está pesando.
+
+## Excel, Planilhas Google e o CSV com ponto e vírgula
+
+Este é o ponto que mais trava quem usa a planilha no Brasil. O Outlayr lê um CSV com **vírgulas** entre as colunas. Alguns programas de planilha salvam o CSV com **ponto e vírgula** nos países onde os decimais levam vírgula, como o Brasil.
+
+- **Como conferir:** abra o CSV no Bloco de Notas ou em outro editor de texto. Se as colunas vêm separadas por ponto e vírgula, refaça o arquivo pelo Planilhas Google.
+- **Excel:** salve só a aba Lançamentos, em Arquivo, Salvar como, CSV UTF-8.
+- **Planilhas Google:** Arquivo, Fazer download, Valores separados por vírgula. Esse é o caminho que o site indica quando o seu programa usa ponto e vírgula.
+- **Numbers:** Arquivo, Exportar para, CSV.
+- **Valores:** o importador lê um número com ponto ou com vírgula nos decimais. O CSV de exemplo usa ponto, como 6500.00.
+
+## Checklist antes de importar para o app
+
+- [ ] Apaguei as linhas de exemplo e mantive o cabeçalho.
+- [ ] As seis colunas estão na ordem: Data, Nota, Valor, Moeda, Categoria e Tipo.
+- [ ] Tipo é Expense ou Income em todas as linhas.
+- [ ] Usei nomes de categoria que existem no Outlayr.
+- [ ] Salvei só a aba Lançamentos como CSV UTF-8.
+- [ ] Conferi em um editor de texto que as colunas vêm separadas por vírgula.
+- [ ] Guardei o arquivo em Arquivos, iCloud Drive, Downloads ou Google Drive.
+- [ ] Conferi o total do mês na planilha antes de abandoná-la.
+
+## Quando faz sentido passar para o app
+
+A planilha vence em controle total e em visão do ano. O app vence quando o registro vira o gargalo: no celular, na hora da compra. Se for o seu caso, leia a comparação entre planilha e app em [planilha ou app de controle financeiro](/blog/planilha-ou-app-de-controle-financeiro), que explica quando cada um funciona melhor.
+
+Para passar para o Outlayr: em Ajustes, toque em Importar dados, depois em Arquivo CSV, e escolha o arquivo. Revise as linhas e toque em Importar. Os duplicados são ignorados, então importar duas vezes não repete nada. As linhas cuja categoria tem o mesmo nome de uma das suas entram em qualquer plano. O Pro associa o resto com IA, até 5.000 linhas e 2 MB por arquivo. Uma linha ilegível aparece como ignorada, com o motivo, antes de qualquer coisa ser salva.
+
+No app, você escreve uma frase como "mercado 180" e o Outlayr preenche o resto. Escrever nunca gasta as 30 capturas por mês do plano grátis. O Outlayr não se conecta a bancos brasileiros: vincular o banco é opcional e só funciona nos Estados Unidos e no Canadá. Ele não faz Pix, não paga boleto nem parcela e não é um banco.
+
+Para comparar apps, veja o guia dos [melhores apps de controle financeiro no Brasil](/guides/best-expense-tracker-apps-brazil). Para simular parcelas antes de comprar, use a [calculadora de parcelas](/tools/installment-calculator).

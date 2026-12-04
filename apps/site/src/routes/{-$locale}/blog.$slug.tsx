@@ -1,14 +1,14 @@
 import { MDXContent } from "@content-collections/mdx/react";
-import { LANGUAGES, linkPrefix, localeFromParam } from "@outlayr/shared/i18n";
+import { LANGUAGES, localeFromParam } from "@outlayr/shared/i18n";
 import { Link, createFileRoute, notFound, rootRouteId } from "@tanstack/react-router";
 import type { Post } from "content-collections";
 import { getPrefix } from "intlayer";
-import type { ComponentProps } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { Citable } from "@/components/citable";
 import { HubTrail } from "@/components/hub-trail";
 import { Icon } from "@/components/icon";
+import { MDX_COMPONENTS } from "@/components/mdx";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
 import { getPost, postDay } from "@/lib/posts";
@@ -50,28 +50,6 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
         };
     },
 });
-
-function MdxLink({ children, href = "" }: ComponentProps<"a">) {
-    const { locale } = useLocale();
-    if (!href.startsWith("/") || href.startsWith("//")) {
-        return <a href={href}>{children}</a>;
-    }
-    const hashAt = href.indexOf("#");
-    const path = hashAt === -1 ? href : href.slice(0, hashAt);
-    const hash = hashAt === -1 ? "" : href.slice(hashAt);
-    const prefix = linkPrefix(path, locale);
-    return <Link to={`${prefix ? `/${prefix}` : ""}${path}${hash}`}>{children}</Link>;
-}
-
-function MdxTable(props: ComponentProps<"table">) {
-    return (
-        <div>
-            <table {...props} />
-        </div>
-    );
-}
-
-const COMPONENTS = { a: MdxLink, table: MdxTable };
 
 function Shift({ figure }: { figure: NonNullable<Post["figure"]> }) {
     return (
@@ -122,7 +100,7 @@ function BlogPost() {
                     {post.figure ? <Shift figure={post.figure} /> : null}
                 </header>
                 <div className="post-body mt-12">
-                    <MDXContent code={post.mdx} components={COMPONENTS} />
+                    <MDXContent code={post.mdx} components={MDX_COMPONENTS} />
                 </div>
                 {post.faq.length > 0 ? (
                     <section aria-labelledby="questions" className="border-foreground mt-16 border-t">

@@ -1,9 +1,11 @@
 import { pageUrl } from "@outlayr/shared/i18n";
 import { SITE_URL } from "@outlayr/shared/urls";
 import { createFileRoute } from "@tanstack/react-router";
+import { allGuides } from "content-collections";
 import type { Post } from "content-collections";
 import { getIntlayer } from "intlayer";
 
+import { docOnlyCards, guideCard } from "@/lib/guide-docs";
 import { postsIn } from "@/lib/posts";
 import { usPrices } from "@/lib/pro-prices";
 import { FOUNDER_NAME } from "@/lib/seo";
@@ -12,6 +14,12 @@ import { SOURCE_URL } from "@/lib/site";
 import llms from "../../public/llms.txt?raw";
 
 const POST_FILES = import.meta.glob<string>("../../content/posts/en/*.mdx", {
+    eager: true,
+    import: "default",
+    query: "?raw",
+});
+
+const GUIDE_FILES = import.meta.glob<string>("../../content/guides/en/*.mdx", {
     eager: true,
     import: "default",
     query: "?raw",
@@ -128,6 +136,18 @@ function compareText(slug: string, page: Comparison): string {
     ].join("\n\n");
 }
 
+function guideDocText(slug: string): string {
+    const doc = allGuides.find((guide) => guide.slug === slug && guide.locale === "en");
+    const body = (GUIDE_FILES[`../../content/guides/en/${slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
+    return [
+        `## ${doc?.title ?? slug}`,
+        pageUrl(`/guides/${slug}`, "en"),
+        doc?.lead ?? "",
+        body.replaceAll(SITE_LINK, `](${SITE_URL}/`),
+        ...questions(doc?.faq ?? []),
+    ].join("\n\n");
+}
+
 function postText(post: Post): string {
     const body = (POST_FILES[`../../content/posts/en/${post.slug}.mdx`] ?? "").replace(FRONTMATTER, "").trim();
     return [
@@ -161,7 +181,10 @@ function llmsFull(): string {
         "# Full text",
         citable(usPrices("en")),
         "# Guides",
-        ...Object.entries(guides).map(([slug, guide]) => guideText(`/guides/${slug}`, guide)),
+        ...Object.entries(guides).map(([slug, guide]) =>
+            guideCard(slug, "en") ? guideDocText(slug) : guideText(`/guides/${slug}`, guide)
+        ),
+        ...docOnlyCards("en", Object.keys(guides)).map((card) => guideDocText(card.slug)),
         "# Countries",
         ...Object.entries(countries).map(([slug, page]) =>
             guideText(`/countries/${slug}`, { ...page, more: page.sections })

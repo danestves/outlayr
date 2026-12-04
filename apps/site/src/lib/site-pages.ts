@@ -1,10 +1,10 @@
-import { allPosts } from "content-collections";
+import { allGuideCards, allPosts } from "content-collections";
 import { getIntlayer } from "intlayer";
 
 import { hasKey } from "./has-key";
 import { postDay } from "./posts";
 import { RATE_MARKETS } from "./rates";
-import { HELP_UPDATED, COUNTRIES_UPDATED, compareUpdated, guideUpdated, legalInForce } from "./site";
+import { HELP_UPDATED, COUNTRIES_UPDATED, compareUpdated, guideUpdated, lastRevised, legalInForce } from "./site";
 
 type SitePage = [path: string, updated: Date | null];
 
@@ -14,8 +14,21 @@ export function sitePages(): SitePage[] {
     const { pages: tools } = getIntlayer("tools");
     const { articles } = getIntlayer("help");
     const today = new Date();
-    const rivals = Object.keys(compare).map((slug): [string, Date] => [`/compare/${slug}`, compareUpdated(slug)]);
-    const answers = Object.keys(guides).map((slug): [string, Date] => [`/guides/${slug}`, guideUpdated(slug)]);
+    const rivals = Object.keys(compare).map((slug): [string, Date] => [
+        `/compare/${slug}`,
+        lastRevised(`/compare/${slug}`, compareUpdated(slug)),
+    ]);
+    // A guide's newest language decides its date, whether a dictionary entry or a document wrote it.
+    const guideDays = new Map(
+        Object.keys(guides).map((slug) => [`/guides/${slug}`, lastRevised(`/guides/${slug}`, guideUpdated(slug))])
+    );
+    for (const card of allGuideCards) {
+        const path = `/guides/${card.slug}`;
+        const day = new Date(`${card.updated}T00:00:00Z`);
+        const known = guideDays.get(path);
+        guideDays.set(path, known && known > day ? known : day);
+    }
+    const answers = [...guideDays.entries()];
     const countryPages = Object.keys(countries).map((slug): [string, Date] => [
         `/countries/${slug}`,
         COUNTRIES_UPDATED,

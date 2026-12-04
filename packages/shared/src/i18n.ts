@@ -140,9 +140,24 @@ const LOCAL_POSTS = {
     ],
 } as const satisfies Partial<Record<Locale, readonly string[]>>;
 
-const LOCAL_POST_LOCALE: ReadonlyMap<string, Locale> = new Map(
-    (["de", "fr", "pt"] as const).flatMap((locale) => LOCAL_POSTS[locale].map((path) => [path, locale] as const))
-);
+// Guides written for one market, served only in that market's language. apps/site/content/guides holds their text.
+export const LOCAL_GUIDES = {
+    en: ["/guides/income-and-expense-tracker"],
+    es: [
+        "/guides/app-para-controlar-gastos-argentina",
+        "/guides/cuotas-o-contado",
+        "/guides/fintonic-alternatives",
+        "/guides/meses-sin-intereses",
+    ],
+    pt: ["/guides/split-expenses"],
+} as const satisfies Partial<Record<Locale, readonly string[]>>;
+
+export type LocalGuidePath = (typeof LOCAL_GUIDES)[keyof typeof LOCAL_GUIDES][number];
+
+const LOCAL_PAGE_LOCALE: ReadonlyMap<string, Locale> = new Map([
+    ...(["de", "fr", "pt"] as const).flatMap((locale) => LOCAL_POSTS[locale].map((path) => [path, locale] as const)),
+    ...(["en", "es", "pt"] as const).flatMap((locale) => LOCAL_GUIDES[locale].map((path) => [path, locale] as const)),
+]);
 
 export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
     de: new Set([...PAGE_PATHS, ...BLOG_PATHS, ...LOCAL_POSTS.de]),
@@ -153,7 +168,14 @@ export const TRANSLATED: Partial<Record<Locale, ReadonlySet<string>>> = {
         ...BLOG_PATHS,
         ...LOCAL_POSTS.fr,
     ]),
-    pt: new Set([...PAGE_PATHS, "/guides/best-expense-tracker-apps-brazil", ...BLOG_PATHS, ...LOCAL_POSTS.pt]),
+    pt: new Set([
+        ...PAGE_PATHS,
+        "/guides/50-30-20-rule",
+        "/guides/best-expense-tracker-apps-brazil",
+        ...BLOG_PATHS,
+        ...LOCAL_POSTS.pt,
+        ...LOCAL_GUIDES.pt,
+    ]),
     it: new Set(),
     nl: new Set(),
     ja: new Set(),
@@ -164,7 +186,7 @@ const TRAILING_SLASH = /(?<=.)\/$/u;
 
 export function isPublished(path: string, locale: Locale): boolean {
     const clean = path.replace(TRAILING_SLASH, "");
-    const owner = LOCAL_POST_LOCALE.get(clean);
+    const owner = LOCAL_PAGE_LOCALE.get(clean);
     return owner === undefined ? (TRANSLATED[locale]?.has(clean) ?? true) : owner === locale;
 }
 
@@ -183,7 +205,7 @@ const SPANISH_FIRST: ReadonlySet<string> = new Set([
 
 export function fallbackLocale(path: string): Locale {
     const clean = path.replace(TRAILING_SLASH, "");
-    return LOCAL_POST_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
+    return LOCAL_PAGE_LOCALE.get(clean) ?? (SPANISH_FIRST.has(clean) ? "es" : defaultLocale);
 }
 
 // A page asked for in a language it isn't published in moves to the page hreflang x-default names.

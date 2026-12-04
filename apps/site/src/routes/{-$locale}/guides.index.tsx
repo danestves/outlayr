@@ -4,6 +4,7 @@ import { getIntlayer } from "intlayer";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { AnswerHub } from "@/components/answer-hub";
+import { docOnlyCards, guideCard } from "@/lib/guide-docs";
 import { hubTrail, itemList, ldJson, pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/{-$locale}/guides/")({
@@ -15,7 +16,14 @@ export const Route = createFileRoute("/{-$locale}/guides/")({
         const items = [
             ...Object.entries(guides)
                 .filter(([slug]) => isPublished(`/guides/${slug}`, locale))
-                .map(([slug, guide]) => ({ name: guide.title, url: pageUrl(`/guides/${slug}`, locale) })),
+                .map(([slug, guide]) => ({
+                    name: guideCard(slug, locale)?.title ?? guide.title,
+                    url: pageUrl(`/guides/${slug}`, locale),
+                })),
+            ...docOnlyCards(locale, Object.keys(guides)).map((card) => ({
+                name: card.title,
+                url: pageUrl(`/guides/${card.slug}`, locale),
+            })),
             ...Object.entries(countries)
                 .filter(([slug]) => isPublished(`/countries/${slug}`, locale))
                 .map(([slug, page]) => ({ name: page.title, url: pageUrl(`/countries/${slug}`, locale) })),
@@ -35,11 +43,21 @@ function Guides() {
     const { pages: countries } = useIntlayer("countries");
     const { locale } = useLocale();
     const pages = [
-        ...Object.entries(guides).map(([slug, guide]) => ({
-            path: `/guides/${slug}`,
-            slug,
-            text: guide.lead,
-            title: guide.title,
+        ...Object.entries(guides).map(([slug, guide]) => {
+            const card = guideCard(slug, locale);
+            return {
+                path: `/guides/${slug}`,
+                slug,
+                text: card?.lead ?? guide.lead,
+                title: card?.title ?? guide.title,
+                to: "/{-$locale}/guides/$slug" as const,
+            };
+        }),
+        ...docOnlyCards(locale, Object.keys(guides)).map((card) => ({
+            path: `/guides/${card.slug}`,
+            slug: card.slug,
+            text: card.lead,
+            title: card.title,
             to: "/{-$locale}/guides/$slug" as const,
         })),
         ...Object.entries(countries).map(([slug, page]) => ({

@@ -7,7 +7,7 @@
         "build": "vp build",
         "check-types": "content-collections build && intlayer build && tsc --noEmit",
         "dev": "vp dev",
-        "test": "vp test run",
+        "test": "content-collections build && vp test run",
         "start": "node .output/server/index.mjs"
     },
     "dependencies": {
