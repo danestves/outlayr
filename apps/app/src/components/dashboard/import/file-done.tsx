@@ -722,8 +722,10 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
         intoAccountId: draft.intoAccountId,
         madeAccounts,
     };
+    const accountCurrency = (id: string | null) =>
+        ledger.books.accounts.find((row) => row.localId === id)?.currency ?? ledger.currency;
     const currencyFor = (row: Pick<FaultyRow, "account" | "currency">) =>
-        row.currency ?? currencyOf(repairDestination(row.account, targets));
+        row.currency ?? accountCurrency(repairDestination(row.account, targets));
     const dateFormat = draft.dateFormat ?? "";
     const repaired = remaining.flatMap((row) => {
         const fix = fixes[row.index] ?? NO_FIX;

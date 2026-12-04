@@ -127,15 +127,12 @@ export function recoveredImport(
 }
 
 export interface RepairTargets {
-    /** Where the first write sent each account-column value, with "" for rows with no account text. */
     accountOf: ReadonlyMap<string, string | null>;
     accountChoices: ReadonlyMap<string, AccountChoice>;
     intoAccountId: string | null;
-    /** Accounts an earlier repair created, by the account-column value that made them. */
     madeAccounts: ReadonlyMap<string, string>;
 }
 
-/** The account a repaired row lands in, so it takes that account's currency as its siblings did. */
 export function repairDestination(account: string | null, targets: RepairTargets): string | null {
     if (account === null) {
         return targets.accountOf.get("") ?? targets.intoAccountId;
