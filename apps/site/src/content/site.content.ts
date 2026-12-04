@@ -456,6 +456,13 @@ const site = {
             fr: "Accueil Outlayr",
         }),
         nav: {
+            bankStrip: t({
+                en: "Link your US or Canadian bank and charges log themselves.",
+                de: "Verknüpfe deine Bank in den USA oder Kanada, und Abbuchungen tragen sich selbst ein.",
+                es: "Vincula tu banco de EE. UU. o Canadá y los cobros se registran solos.",
+                pt: "Vincule seu banco dos EUA ou Canadá e as cobranças se registram sozinhas.",
+                fr: "Liez votre banque aux États-Unis ou au Canada et vos débits s'enregistrent tout seuls.",
+            }),
             close: t({
                 en: "Close menu",
                 de: "Menü schließen",

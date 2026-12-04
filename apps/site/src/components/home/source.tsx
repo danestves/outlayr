@@ -1,10 +1,12 @@
+import "./pricing.css";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useLoaderData } from "@tanstack/react-router";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import { LICENSE, SOURCE_URL } from "@/lib/site";
+
+import { tokenize } from "./code-tokens";
 
 const CONSENT_PATH = "apps/native/src/lib/posthog-consent.ts";
 
@@ -17,13 +19,22 @@ const [consent = ""] = Object.values(
 );
 
 const LINT_DIRECTIVE = /^\s*\/\/ oxlint-disable/;
+const REPO_INDENT = /^(?: {4})+/;
+const REPO_INDENT_WIDTH = 4;
+const SHOWN_INDENT = "  ";
 
 const COUNT = "{{count}}";
 
 const consentLines = consent.trimEnd().split("\n");
 
+// The repo indents with 4 spaces; the card shows 2 so the hot line fits without scrolling.
 const lines = consentLines
-    .map((text, index) => ({ hot: text.includes("optOut("), number: index + 1, text }))
+    .map((text, index) => ({
+        hot: text.includes("optOut("),
+        number: index + 1,
+        tokens: tokenize(text.replace(REPO_INDENT, (indent) => SHOWN_INDENT.repeat(indent.length / REPO_INDENT_WIDTH))),
+        text,
+    }))
     .slice(
         Math.max(
             0,
@@ -34,19 +45,20 @@ const lines = consentLines
 
 export function Source() {
     const { source } = useIntlayer("horizon");
+    const { source: copy } = useIntlayer("landingPricing");
     const { locale } = useLocale();
     const merged = useLoaderData({ from: "/{-$locale}/" }).stats?.mergedPrs;
     return (
-        <section aria-labelledby="source-title" className="hz-section">
-            <div className="hz-container hz-source" data-reveal="group">
+        <section aria-labelledby="source-title" className="ld-sec ld-source-sec" id="code">
+            <div className="ld-wrap ld-source" data-reveal="group">
                 <div>
-                    <h2 className="hz-head hz-r" id="source-title">
-                        <span className="hz-lead-in">{source.lead}</span> {source.rest}
+                    <h2 className="ld-h2 ld-r" id="source-title">
+                        {copy.lead} {source.rest}
                     </h2>
-                    <p className="hz-line hz-r" style={{ "--i": "1" }}>
+                    <p className="ld-lead ld-r" style={{ "--i": "1" }}>
                         {source.text}
                     </p>
-                    <dl className="hz-source-facts hz-r" style={{ "--i": "2" }}>
+                    <dl className="ld-facts ld-r" style={{ "--i": "2" }}>
                         <div>
                             <dt>{source.license}</dt>
                             <dd>{LICENSE}</dd>
@@ -67,34 +79,48 @@ export function Source() {
                             </div>
                         ) : null}
                     </dl>
-                    <div className="hz-source-actions hz-r" style={{ "--i": "3" }}>
-                        <a className="hz-source-button" href={SOURCE_URL}>
-                            <Icon name="github-logo" />
+                    <div className="ld-buttons ld-r" style={{ "--i": "3" }}>
+                        <a className="ld-btn" data-tone="ink" href={SOURCE_URL}>
                             {source.code}
                         </a>
-                        <LocalizedLink className="hz-source-link" to="/open">
+                        <LocalizedLink className="ld-btn" to="/open">
                             {source.numbers}
                         </LocalizedLink>
                     </div>
                 </div>
-                <figure className="hz-source-window hz-r" style={{ "--i": "2" }}>
-                    <figcaption className="hz-source-bar">
-                        <span>{CONSENT_PATH}</span>
-                        <a href={`${SOURCE_URL}/blob/main/${CONSENT_PATH}`}>GitHub</a>
+                <figure className="ld-code ld-r" style={{ "--i": "2" }}>
+                    <figcaption className="ld-code-bar">
+                        <span className="ld-code-path">
+                            <span aria-hidden="true" className="ld-code-dots">
+                                <i />
+                                <i />
+                                <i />
+                            </span>
+                            <span>{CONSENT_PATH}</span>
+                        </span>
+                        <a href={`${SOURCE_URL}/blob/main/${CONSENT_PATH}`}>
+                            GitHub <span aria-hidden="true">↗</span>
+                        </a>
                     </figcaption>
-                    <pre className="hz-source-code">
+                    <pre>
                         <code>
-                            {lines.map(({ hot, number, text }) => (
-                                <span data-hot={hot ? "" : undefined} key={number}>
-                                    <span aria-hidden="true" className="hz-source-n">
+                            {lines.map(({ hot, number, tokens }) => (
+                                <span className="ld-code-line" data-hot={hot ? "" : undefined} key={number}>
+                                    <span aria-hidden="true" className="ld-code-n">
                                         {number}
                                     </span>
-                                    <span>{text}</span>
+                                    <span>
+                                        {tokens.map((token, index) => (
+                                            <span data-tok={token.kind ?? undefined} key={index}>
+                                                {token.text}
+                                            </span>
+                                        ))}
+                                    </span>
                                 </span>
                             ))}
                         </code>
                     </pre>
-                    <p className="hz-source-caption">{source.caption}</p>
+                    <p className="ld-code-caption">{source.caption}</p>
                 </figure>
             </div>
         </section>

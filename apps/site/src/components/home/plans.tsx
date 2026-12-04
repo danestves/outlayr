@@ -1,9 +1,9 @@
+import "./pricing.css";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useLoaderData } from "@tanstack/react-router";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { GetAppButton } from "@/components/get-app";
-import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 import { proPrices } from "@/lib/pro-prices";
 
@@ -12,6 +12,7 @@ const CADENCES = ["month", "year"] as const;
 export function Plans() {
     const { limits, plansCopy, proOnly } = useIntlayer("home");
     const { pricing: copy } = useIntlayer("horizon");
+    const { pricing: lines } = useIntlayer("landingPricing");
     const { pricing } = useIntlayer("story");
     const { more } = useIntlayer("pricing");
     const { colon, getApp } = useIntlayer("site");
@@ -28,20 +29,22 @@ export function Plans() {
         : null;
 
     return (
-        <section aria-labelledby="pricing-title" className="hz-section" id="pricing">
-            <div className="hz-container hz-pricing">
-                <div className="hz-price-top" data-reveal="group">
-                    <h2 className="hz-head hz-r" id="pricing-title">
-                        {copy.lead} <span className="hz-lead-in">{copy.rest}</span>
+        <section aria-labelledby="pricing-title" className="ld-sec" data-tone="soft" id="pricing">
+            <div className="ld-wrap ld-pricing">
+                <div className="ld-center" data-reveal="group">
+                    <h2 className="ld-h2 ld-r" id="pricing-title">
+                        {lines.lead} {lines.rest}
                     </h2>
+                    <p className="ld-pricing-line ld-r" style={{ "--i": "1" }}>
+                        {lines.line}
+                    </p>
                     <div
                         aria-label={copy.cadence.label.value}
-                        className="hz-cadence hz-r"
+                        className="ld-cadence ld-r"
                         data-fields
                         role="radiogroup"
-                        style={{ "--i": "1" }}
+                        style={{ "--i": "2" }}
                     >
-                        <span aria-hidden="true" className="hz-cadence-thumb" />
                         {CADENCES.map((cadence) => (
                             <label key={cadence}>
                                 <input
@@ -56,34 +59,43 @@ export function Plans() {
                         ))}
                     </div>
                 </div>
-                <div className="hz-plans" data-reveal="group">
-                    <article aria-labelledby="free-title" className="hz-plan hz-r" data-plan="free">
-                        <h3 className="hz-plan-name" id="free-title">
+                <div className="ld-plans" data-reveal="group">
+                    <article aria-labelledby="free-title" className="ld-plan ld-r" data-plan="free">
+                        <h3 className="ld-plan-name" id="free-title">
                             {copy.free}
                         </h3>
-                        <p className="hz-plan-price">{prices.zero}</p>
-                        <p className="hz-plan-unit">{copy.freeUnit}</p>
-                        <ul className="hz-plan-list">
+                        <p className="ld-plan-price">{prices.zero}</p>
+                        <p className="ld-plan-unit">{copy.freeUnit}</p>
+                        <ul className="ld-plan-rows">
                             {limits.map((limit) => (
                                 <li key={limit.label.value}>
-                                    <Icon name="check" />
-                                    {limit.label}
+                                    <span>{limit.label}</span>
                                     <span className="sr-only">{colon}</span>
-                                    <span className="hz-plan-value">{limit.free}</span>
+                                    <span className="ld-plan-value">{limit.free}</span>
                                 </li>
                             ))}
                         </ul>
-                        <GetAppButton className="hz-pill" placement="plan_free" tone="glass">
+                        <ul className="ld-plan-included">
+                            {lines.included.map((item) => (
+                                <li key={item.value}>
+                                    <span aria-hidden="true" className="ld-plan-check">
+                                        ✓
+                                    </span>
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                        <GetAppButton className="ld-plan-cta" placement="plan_free">
                             {getApp.title}
                         </GetAppButton>
                     </article>
                     <article
                         aria-labelledby="pro-title"
-                        className="hz-plan hz-r"
+                        className="ld-plan ld-r"
                         data-plan="pro"
                         style={{ "--i": "1" }}
                     >
-                        <h3 className="hz-plan-name" id="pro-title">
+                        <h3 className="ld-plan-name" id="pro-title">
                             Pro
                         </h3>
                         <ul className="sr-only">
@@ -93,46 +105,43 @@ export function Plans() {
                                 </li>
                             ))}
                         </ul>
-                        <p aria-hidden="true" className="hz-plan-price">
-                            <span className="hz-roll">
-                                {CADENCES.map((cadence) => (
-                                    <span data-roll={cadence} key={cadence}>
-                                        {price[cadence]}
-                                    </span>
-                                ))}
-                            </span>
+                        <p aria-hidden="true" className="ld-plan-price">
+                            {CADENCES.map((cadence) => (
+                                <span data-roll={cadence} key={cadence}>
+                                    {price[cadence]}
+                                </span>
+                            ))}
                         </p>
-                        <p aria-hidden="true" className="hz-plan-unit">
-                            <span className="hz-roll">
-                                {CADENCES.map((cadence) => (
-                                    <span data-roll={cadence} key={cadence}>
-                                        {unit[cadence]}
-                                    </span>
-                                ))}
-                            </span>
+                        <p aria-hidden="true" className="ld-plan-unit">
+                            {CADENCES.map((cadence) => (
+                                <span data-unit={cadence} key={cadence}>
+                                    {unit[cadence]}
+                                </span>
+                            ))}
                         </p>
-                        <ul className="hz-plan-list">
+                        <ul className="ld-plan-rows">
                             {limits.map((limit) => (
                                 <li key={limit.label.value}>
-                                    <Icon name="check" />
-                                    {limit.label}
+                                    <span>{limit.label}</span>
                                     <span className="sr-only">{colon}</span>
-                                    <span className="hz-plan-value">{limit.pro}</span>
+                                    <span className="ld-plan-value">{limit.pro}</span>
                                 </li>
                             ))}
                             {proOnly.map((feature) => (
-                                <li key={feature.value}>
-                                    <Icon name="check" />
-                                    {feature}
+                                <li data-extra key={feature.value}>
+                                    <span aria-hidden="true" className="ld-plan-check">
+                                        ✓
+                                    </span>
+                                    <span>{feature}</span>
                                 </li>
                             ))}
                         </ul>
-                        <GetAppButton className="hz-pill" placement="plan_pro">
+                        <GetAppButton className="ld-plan-cta" placement="plan_pro">
                             {getApp.title}
                         </GetAppButton>
                     </article>
                 </div>
-                <p className="hz-plan-note">
+                <p className="ld-plan-note">
                     {country ? pricing.localNote({ country }) : pricing.note} {plansCopy.footnote}{" "}
                     <LocalizedLink to="/pricing">{more}</LocalizedLink>
                 </p>

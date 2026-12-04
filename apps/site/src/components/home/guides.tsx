@@ -1,9 +1,9 @@
+import "./pricing.css";
 import { isPublished } from "@outlayr/shared/i18n";
 import { Link } from "@tanstack/react-router";
 import { getPrefix } from "intlayer";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { Icon } from "@/components/icon";
 import { LocalizedLink } from "@/components/localized-link";
 
 const PICKS = [
@@ -26,26 +26,30 @@ export function Guides() {
         return null;
     }
     return (
-        <section aria-labelledby="guides-title" className="hz-section" id="guides">
-            <div className="hz-container hz-faq">
-                <div className="hz-faq-head" data-reveal="group">
-                    <h2 className="hz-head hz-r" id="guides-title">
-                        {footer.guides}
+        <section aria-labelledby="guides-title" className="ld-sec ld-guides-sec" id="guides">
+            <div className="ld-wrap ld-twocol">
+                <div data-reveal="group">
+                    <h2 className="ld-h2 ld-r" id="guides-title">
+                        {footer.guides}.
                     </h2>
-                    <p className="hz-definition hz-r" style={{ "--i": 1 }}>
-                        <LocalizedLink to="/guides">{allGuides}</LocalizedLink>
+                    <p className="ld-side-line ld-r" style={{ "--i": 1 }}>
+                        <LocalizedLink to="/guides">
+                            {allGuides} <span aria-hidden="true">→</span>
+                        </LocalizedLink>
                     </p>
                 </div>
-                <ul className="hz-faq-list" data-reveal="group">
+                <ul data-reveal="group">
                     {picks.map((slug, index) => (
-                        <li className="hz-qa hz-r" key={slug} style={{ "--i": Math.min(index, STAGGER_CAP) }}>
+                        <li className="ld-guide-row ld-r" key={slug} style={{ "--i": Math.min(index, STAGGER_CAP) }}>
                             <Link
-                                className="hz-guide"
+                                className="ld-guide"
                                 params={{ locale: getPrefix(locale).localePrefix, slug }}
                                 to="/{-$locale}/guides/$slug"
                             >
-                                {answerLinks.guides[slug]}
-                                <Icon name="arrow-right" />
+                                <span>{answerLinks.guides[slug]}</span>
+                                <span aria-hidden="true" className="ld-guide-arrow">
+                                    →
+                                </span>
                             </Link>
                         </li>
                     ))}
