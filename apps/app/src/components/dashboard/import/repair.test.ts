@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { ImportPlan } from "@/lib/import-writes";
 
-import { attemptedRepair, reconciledRepair, reconciledUndo, recoveredImport } from "./repair";
+import { attemptedRepair, reconciledRepair, reconciledUndo, recoveredImport, repairDestination } from "./repair";
 import type { ImportRecord } from "./store";
 
 const plan: ImportPlan = {
@@ -124,5 +124,32 @@ describe("recoveredImport", () => {
             undoPending: false,
             undoneAt: null,
         });
+    });
+});
+
+describe("repairDestination", () => {
+    const targets = {
+        accountChoices: new Map([
+            ["Cash VND", { id: "vnd", kind: "existing" as const }],
+            ["Chase", { kind: "new" as const, type: "account" as const }],
+            ["Old card", { kind: "new" as const, type: "card" as const }],
+        ]),
+        accountOf: new Map([
+            ["", "into"],
+            ["Chase", "chase-made"],
+        ]),
+        intoAccountId: "into",
+        madeAccounts: new Map([["Old card", "card-made"]]),
+    };
+
+    it("sends a repaired row to its own account, not the file's", () => {
+        expect(repairDestination("Cash VND", targets)).toBe("vnd");
+        expect(repairDestination("Chase", targets)).toBe("chase-made");
+        expect(repairDestination("Old card", targets)).toBe("card-made");
+        expect(repairDestination(null, targets)).toBe("into");
+    });
+
+    it("leaves a new account no write has made yet without one", () => {
+        expect(repairDestination("Chase", { ...targets, accountOf: new Map(), madeAccounts: new Map() })).toBeNull();
     });
 });

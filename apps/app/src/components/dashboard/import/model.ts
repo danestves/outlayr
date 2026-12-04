@@ -129,7 +129,8 @@ export function useFileModel(draft: Draft, asked: readonly Suggestion[]): FileMo
 
         const open = openAccounts(ledger.books);
         const counts = new Map<string, number>();
-        for (const row of read.rows) {
+        // A row that failed to read still gets an account choice, so its repair lands where its siblings did.
+        for (const row of [...read.rows, ...read.faulty]) {
             if (row.account !== null) {
                 counts.set(row.account, (counts.get(row.account) ?? 0) + 1);
             }
