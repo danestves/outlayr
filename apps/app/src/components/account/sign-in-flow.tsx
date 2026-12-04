@@ -15,12 +15,14 @@ import type { SignInMethod } from "@/lib/launch-analytics";
 
 import { SiteLink } from "../site-link";
 import { TextField } from "../ui/text-field";
-import { AuthHead, AuthSplit, CODE_LENGTH, CodeField, Divider, PasswordField } from "./auth";
+import { AuthHead, AuthSplit, BackLink, CodeField, Divider, PasswordField } from "./auth";
+import { CODE_LENGTH } from "./code";
 import { AppleGlyph, GoogleGlyph } from "./provider-icons";
 
 const MIN_PASSWORD_LENGTH = 8;
 const SHOW_AFTER_MS = 400;
 const SHOW_AT_LEAST_MS = 300;
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 type Step = "create" | "reset" | "sign-in" | "verify";
 type Action = "create" | "other" | "reset" | "sign-in" | "verify";
@@ -81,6 +83,10 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
 
     const create = (event: FormEvent) => {
         event.preventDefault();
+        if (!EMAIL_ADDRESS.test(email)) {
+            setError("email");
+            return;
+        }
         run(
             Effect.gen(function* createProgram() {
                 yield* authRequest(() => authClient.signUp.email({ email, name: "", password }));
@@ -105,6 +111,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                 yield* authRequest(() =>
                     authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" })
                 );
+                setCode("");
                 setResent(true);
             })
         );
@@ -169,24 +176,71 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     };
 
     const newPasswordReady = password.length >= MIN_PASSWORD_LENGTH;
-    const failure = error === null ? null : copy.failures[error].value;
+    const genericOf = () => {
+        switch (step) {
+            case "create": {
+                return copy.unknownCreate;
+            }
+            case "reset": {
+                return copy.unknownReset;
+            }
+            case "verify": {
+                return copy.unknownVerify;
+            }
+            default: {
+                return copy.failures.unknown;
+            }
+        }
+    };
+    const shownFailure = error === null ? null : copy.failures[error].value;
+    const failure = error === "unknown" ? genericOf().value : shownFailure;
     const band =
-        error !== null && !FIELD_FAILURES.has(error) ? (
-            <FormError className="rounded-app-md mb-4 border px-3 py-2.5">{failure}</FormError>
-        ) : null;
+        error !== null && !FIELD_FAILURES.has(error) ? <FormError className="mb-1">{failure}</FormError> : null;
     const fieldFailure = (key: FailureKey) => (error === key ? failure : undefined);
     const label = (action: Action, idle: ReactNode, working: ReactNode) => (pending === action ? working : idle);
-    const changeEmail = (
-        <Button onClick={() => go("sign-in")} size="sm" variant="link" className="px-0">
-            {copy.otherEmail}
+    const passwordAction = sendingCode ? (
+        <output className="text-muted-foreground text-app-label">{copy.sendingCode}</output>
+    ) : (
+        <Button
+            className="text-muted-foreground h-auto px-0 font-normal"
+            disabled={busy}
+            onClick={requestReset}
+            size="sm"
+            type="button"
+            variant="link"
+        >
+            {copy.forgot}
         </Button>
+    );
+    const resendRow = (onResend: () => void) => (
+        <p className="text-muted-foreground text-app-label mt-3">
+            {copy.noCode}{" "}
+            <Button
+                className="h-auto px-0 align-baseline font-medium"
+                disabled={busy}
+                onClick={onResend}
+                size="sm"
+                type="button"
+                variant="link"
+            >
+                {resent ? copy.resent : copy.resend}
+            </Button>
+        </p>
     );
 
     if (step === "create") {
         return (
-            <AuthSplit footer={<Agreement />} step={step}>
+            <AuthSplit
+                actions={
+                    <Button disabled={busy} onClick={() => go("sign-in")} size="sm" type="button" variant="ghost">
+                        {copy.signIn}
+                    </Button>
+                }
+                footer={<Agreement />}
+                peek
+                step={step}
+            >
                 <AuthHead title={copy.createTitle} />
-                {band}
                 <form className="flex flex-col gap-4" onSubmit={create}>
                     <TextField
                         autoComplete="email"
@@ -194,6 +248,7 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                         inputMode="email"
                         label={copy.email}
                         onChange={(event) => setEmail(event.target.value.trim())}
+                        size="lg"
                         value={email}
                     />
                     <PasswordField
@@ -203,20 +258,17 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                         placeholder={copy.passwordHint.value}
                         value={password}
                     />
+                    {band}
                     <Button
                         aria-busy={pending === "create"}
                         className="w-full"
                         disabled={busy || !email || !newPasswordReady}
+                        size="lg"
                         type="submit"
                     >
                         {label("create", copy.createAccount, copy.creating)}
                     </Button>
                 </form>
-                <div className="mt-3 flex justify-center">
-                    <Button className="px-0" onClick={() => go("sign-in")} size="sm" variant="link">
-                        {copy.backToSignIn}
-                    </Button>
-                </div>
             </AuthSplit>
         );
     }
@@ -225,12 +277,20 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
         const locked = error === "attempts";
         return (
             <AuthSplit step={step}>
-                <AuthHead body={copy.codeSent({ email })} title={copy.verifyTitle} />
+                <BackLink disabled={busy} label={copy.back.value} onClick={() => go("sign-in")} />
+                <AuthHead
+                    body={copy.codeSent({ email: <span className="text-foreground font-medium">{email}</span> })}
+                    title={copy.verifyTitle}
+                />
                 <CodeField
                     disabled={locked}
                     error={fieldFailure("code")}
+                    label={copy.codeLabel}
                     onChange={(next) => {
                         setCode(next);
+                        if (error === "code") {
+                            setError(null);
+                        }
                         if (next.length === CODE_LENGTH && !busy) {
                             verify(next);
                         }
@@ -239,12 +299,9 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                 />
                 {band}
                 {locked ? (
-                    <>
-                        <Button className="w-full" disabled={busy} onClick={resendVerification}>
-                            {copy.resend}
-                        </Button>
-                        <div className="mt-3 flex justify-center">{changeEmail}</div>
-                    </>
+                    <Button className="w-full" disabled={busy} onClick={resendVerification} size="lg" type="button">
+                        {copy.resend}
+                    </Button>
                 ) : (
                     <>
                         <Button
@@ -252,21 +309,12 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                             className="w-full"
                             disabled={busy || code.length < CODE_LENGTH}
                             onClick={() => verify(code)}
+                            size="lg"
+                            type="button"
                         >
                             {label("verify", copy.verify, copy.verifying)}
                         </Button>
-                        <div className="mt-3 flex justify-between">
-                            <Button
-                                className="px-0"
-                                disabled={busy}
-                                onClick={resendVerification}
-                                size="sm"
-                                variant="link"
-                            >
-                                {resent ? copy.resent : copy.resend}
-                            </Button>
-                            {changeEmail}
-                        </div>
+                        {resendRow(resendVerification)}
                     </>
                 )}
             </AuthSplit>
@@ -276,52 +324,56 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
     if (step === "reset") {
         return (
             <AuthSplit step={step}>
+                <BackLink disabled={busy} label={copy.back.value} onClick={() => go("sign-in")} />
                 <AuthHead body={copy.resetBody({ email })} title={copy.resetTitle} />
-                <form onSubmit={reset}>
-                    <CodeField error={fieldFailure("code")} onChange={setCode} value={code} />
+                <form className="flex flex-col gap-4" onSubmit={reset}>
+                    <CodeField
+                        error={fieldFailure("code")}
+                        label={copy.codeLabel}
+                        onChange={(next) => {
+                            setCode(next);
+                            if (error === "code") {
+                                setError(null);
+                            }
+                        }}
+                        value={code}
+                    />
+                    <PasswordField
+                        autoComplete="new-password"
+                        label={copy.newPassword}
+                        onChange={(event) => setPassword(event.target.value)}
+                        placeholder={copy.passwordHint.value}
+                        value={password}
+                    />
                     {band}
-                    <div className="flex flex-col gap-4">
-                        <PasswordField
-                            autoComplete="new-password"
-                            label={copy.newPassword}
-                            onChange={(event) => setPassword(event.target.value)}
-                            placeholder={copy.passwordHint.value}
-                            value={password}
-                        />
-                        <Button
-                            aria-busy={pending === "reset"}
-                            className="w-full"
-                            disabled={busy || code.length < CODE_LENGTH || !newPasswordReady}
-                            type="submit"
-                        >
-                            {label("reset", copy.setPassword, copy.saving)}
-                        </Button>
-                    </div>
-                </form>
-                <div className="mt-3 flex justify-between">
-                    <Button className="px-0" disabled={busy} onClick={resendReset} size="sm" variant="link">
-                        {resent ? copy.resent : copy.resend}
+                    <Button
+                        aria-busy={pending === "reset"}
+                        className="w-full"
+                        disabled={busy || code.length < CODE_LENGTH || !newPasswordReady}
+                        size="lg"
+                        type="submit"
+                    >
+                        {label("reset", copy.setPassword, copy.saving)}
                     </Button>
-                    {changeEmail}
-                </div>
+                </form>
+                {resendRow(resendReset)}
             </AuthSplit>
         );
     }
 
     return (
-        <AuthSplit footer={<Agreement />} step={step}>
+        <AuthSplit
+            actions={
+                <Button disabled={busy} onClick={() => go("create")} size="sm" type="button" variant="ghost">
+                    {copy.createAccount}
+                </Button>
+            }
+            footer={<Agreement />}
+            peek
+            step={step}
+        >
             <AuthHead title={copy.title} />
-            {band}
-            <div className="flex flex-col gap-2.5">
-                <Button className="w-full" disabled={busy} onClick={() => social("apple")} variant="outline">
-                    <AppleGlyph />
-                    {copy.apple}
-                </Button>
-                <Button className="w-full" disabled={busy} onClick={() => social("google")} variant="outline">
-                    <GoogleGlyph />
-                    {copy.google}
-                </Button>
-            </div>
+            <SocialRow disabled={busy} onApple={() => social("apple")} onGoogle={() => social("google")} />
             <Divider>{copy.or}</Divider>
             <form className="flex flex-col gap-4" onSubmit={signIn}>
                 <TextField
@@ -330,37 +382,47 @@ export function SignInFlow({ onDone, target }: { onDone: (method: SignInMethod) 
                     inputMode="email"
                     label={copy.email}
                     onChange={(event) => setEmail(event.target.value.trim())}
+                    size="lg"
                     value={email}
                 />
                 <PasswordField
                     autoComplete="current-password"
                     error={fieldFailure("credentials")}
                     label={copy.password}
+                    labelAction={passwordAction}
                     onChange={(event) => setPassword(event.target.value)}
                     value={password}
                 />
+                {band}
                 <Button
                     aria-busy={pending === "sign-in"}
                     className="w-full"
                     disabled={busy || !email || !password}
+                    size="lg"
                     type="submit"
                 >
                     {label("sign-in", copy.signIn, copy.signingIn)}
                 </Button>
             </form>
-            <div className="mt-3 flex justify-between">
-                <Button className="px-0" disabled={busy} onClick={() => go("create")} size="sm" variant="link">
-                    {copy.createAccount}
-                </Button>
-                {sendingCode ? (
-                    <output className="text-muted-foreground text-app-label">{copy.sendingCode}</output>
-                ) : (
-                    <Button className="px-0" disabled={busy} onClick={requestReset} size="sm" variant="link">
-                        {copy.forgot}
-                    </Button>
-                )}
-            </div>
         </AuthSplit>
+    );
+}
+
+function SocialRow({ disabled, onApple, onGoogle }: { disabled: boolean; onApple: () => void; onGoogle: () => void }) {
+    const copy = useIntlayer("sign-in");
+    return (
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-1">
+            <Button className="w-full" disabled={disabled} onClick={onApple} size="lg" type="button" variant="outline">
+                <AppleGlyph />
+                <span className="sm:hidden">{copy.appleShort}</span>
+                <span className="max-sm:hidden">{copy.apple}</span>
+            </Button>
+            <Button className="w-full" disabled={disabled} onClick={onGoogle} size="lg" type="button" variant="outline">
+                <GoogleGlyph />
+                <span className="sm:hidden">{copy.googleShort}</span>
+                <span className="max-sm:hidden">{copy.google}</span>
+            </Button>
+        </div>
     );
 }
 

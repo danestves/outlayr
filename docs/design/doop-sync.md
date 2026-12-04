@@ -310,14 +310,14 @@ From the canvas page `Web · Paywall`, under `components/dashboard/paywall`:
 
 From the canvas page `Web · Auth`, under `components/account`:
 
-- **Chrome:** `AuthSplit` (`account/auth.tsx`) is the form on the left and `DashboardShot` on the right, as onboarding's welcome lays it out, with `app-shell` on its root. The connect page and the ledger gate are `BrandPage` with one card under the brand bar.
-- **Fields:** email is `TextField`. Password is `PasswordField`, a Field with an end addon that shows and hides it. The code is `CodeField`, six slots over one hidden input.
+- **Chrome:** `AuthSplit` (`account/auth.tsx`) is the form on the left and `LedgerPreview` on the right, with `app-shell` on its root. Sign in and create also draw `LedgerPreviewPeek` under the brand bar on phone. The ledger gate stays `BrandPage` with one card under the brand bar.
+- **Fields:** email is `TextField`. Password is `PasswordField`, a Field with an end addon that shows and hides it. The code is `CodeField`, three slots, a dash and three more over one hidden input.
 - **Errors:** an email, password or code error sits on its field. Rate limits, too many attempts and unknown failures are a `FormError`, which the guide keeps apart from Alert.
 - **Busy buttons:** disabled, `aria-busy` and the progress label ("Signing in…", "Creating account…", "Verifying…", "Saving…", "Checking…", "Approving…").
-- **Connect:** the consent loads into static bones, as the frame draws them, instead of the empty screen it showed before. A closed or expired request is an `ArtCard` with Enter a code. The copy stays English, as it was.
-- **Gates:** the ledger that did not sync is an `ArtCard` with Try again.
-- **Motion:** sign in, create, verify and reset swap inside one route, so they do not animate.
-- **Not built:** frames with no web code keep the current screens: adopt (two ledgers), the turn on sync gate, the invite landing and the full page claim (the claim stays the Settings dialog).
+- **Connect:** the consent loads into static bones, as the frame draws them, instead of the empty screen it showed before. A closed or expired request is an `AuthHead` and one Enter a code button. The copy stays English, as it was.
+- **Gates:** the ledger that did not sync is a card with Try again.
+- **Motion:** each step swaps under `data-motion="dissolve"`, connect and the invite included.
+- **Not built:** frames with no web code keep the current screens: adopt (two ledgers) and the turn on sync gate.
 
 ## Onboarding
 

@@ -1,28 +1,25 @@
-import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Link } from "@tanstack/react-router";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Frame } from "panelui-web/frame";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { ArtCard, SessionEmail } from "@/components/brand-page";
-import { SettingsCard } from "@/components/dashboard/settings/parts";
+import { FormError } from "@/components/ui/form-error";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/auth-client";
 import { authorize, findAuthRequest, getAuthRequest, redirectHost } from "@/lib/consent";
 import type { AuthRequest } from "@/lib/consent";
 
-import { AuthSplit } from "./auth";
+import { AuthHead, AuthSplit, HeaderWho } from "./auth";
 
 const SCOPE_ICONS = new Map([
     ["ledger:read", ViewIcon],
@@ -32,6 +29,7 @@ const SCOPE_ICONS = new Map([
 ]);
 
 const decodeMessage = Schema.decodeUnknownOption(Schema.String);
+const UNNAMED_CLIENT = "An agent";
 
 class ConnectFailure extends Schema.TaggedError<ConnectFailure>()("ConnectFailure", {
     cause: Schema.Defect(),
@@ -47,9 +45,26 @@ function failure(cause: unknown, fallback: string): string {
 }
 
 export function ConnectFlow({ requestId }: { requestId: string | undefined }) {
+    return requestId === undefined ? <FindRequest /> : <Consent requestId={requestId} />;
+}
+
+function ConnectShell({ children, step }: { children: ReactNode; step: string }) {
+    const copy = useIntlayer("connect");
+    const email = authClient.useSession().data?.user.email;
     return (
-        <AuthSplit actions={<SessionEmail />} wide>
-            {requestId === undefined ? <FindRequest /> : <Consent requestId={requestId} />}
+        <AuthSplit
+            actions={
+                email ? (
+                    <HeaderWho email={email}>
+                        {copy.signedInAs({
+                            email: <span className="text-foreground font-medium">{email}</span>,
+                        })}
+                    </HeaderWho>
+                ) : null
+            }
+            step={step}
+        >
+            {children}
         </AuthSplit>
     );
 }
@@ -84,31 +99,25 @@ function FindRequest() {
     };
 
     return (
-        <form onSubmit={submit}>
-            <SettingsCard
-                footer={
-                    <div className="flex w-full justify-end">
-                        <Button aria-busy={busy} disabled={busy || !code.trim()} type="submit">
-                            {busy ? copy.checking : copy.continueLabel}
-                        </Button>
-                    </div>
-                }
-                title={copy.connectAgentTitle}
-            >
-                <div className="p-4">
-                    <TextField
-                        autoCapitalize="characters"
-                        autoComplete="off"
-                        autoFocus
-                        className="font-mono"
-                        error={error}
-                        label={copy.codeLabel}
-                        onChange={(event) => setCode(event.target.value)}
-                        value={code}
-                    />
-                </div>
-            </SettingsCard>
-        </form>
+        <ConnectShell step="find">
+            <AuthHead title={copy.connectAgentTitle} />
+            <form className="flex flex-col gap-4" onSubmit={submit}>
+                <TextField
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    autoFocus
+                    className="font-mono uppercase"
+                    error={error}
+                    label={copy.codeLabel}
+                    onChange={(event) => setCode(event.target.value)}
+                    size="lg"
+                    value={code}
+                />
+                <Button aria-busy={busy} className="w-full" disabled={busy || !code.trim()} size="lg" type="submit">
+                    {busy ? copy.checking : copy.continueLabel}
+                </Button>
+            </form>
+        </ConnectShell>
     );
 }
 
@@ -117,17 +126,18 @@ function Consent({ requestId }: { requestId: string }) {
     const request = useQuery(getAuthRequest, { requestId });
     const [done, setDone] = useState(false);
     if (request === undefined) {
-        return <ConsentBones />;
+        return (
+            <ConnectShell step="loading">
+                <ConsentBones />
+            </ConnectShell>
+        );
     }
     if (request === null || (request.status !== "pending" && !done)) {
         return (
-            <ArtCard
-                action={
-                    <Button render={<a aria-label={copy.enterCode.value} href="/connect" />}>{copy.enterCode}</Button>
-                }
-                body={copy.expiredBody}
-                title={copy.closedTitle}
-            />
+            <ConnectShell step="closed">
+                <AuthHead body={copy.expiredBody} title={copy.closedTitle} />
+                <Button render={<Link to="/connect" />}>{copy.enterCode}</Button>
+            </ConnectShell>
         );
     }
     return <Decision done={done} onDone={() => setDone(true)} request={request} requestId={requestId} />;
@@ -137,26 +147,32 @@ const BONE = "bg-app-fill rounded-app-xs block";
 
 function ConsentBones() {
     return (
-        <Frame aria-hidden="true">
-            <Frame.Header>
-                <span className={`${BONE} h-4 w-40`} />
-            </Frame.Header>
-            <Frame.Panel>
-                <div className="flex flex-col gap-2 p-4">
-                    <span className={`${BONE} h-3 w-44`} />
-                    <span className={`${BONE} h-8 w-52`} />
-                </div>
+        <div aria-hidden="true">
+            <div className="mb-6">
+                <span className={`${BONE} h-6 w-52`} />
+                <span className={`${BONE} mt-2 h-3 w-24`} />
+            </div>
+            <div className="border-app-rule flex items-center justify-between gap-4 border-y py-3">
+                <span className={`${BONE} h-3 w-44`} />
+                <span className={`${BONE} h-5 w-24`} />
+            </div>
+            <span className={`${BONE} mt-5 h-3 w-40`} />
+            <div className="mt-2">
                 {[0, 1].map((row) => (
-                    <div className="border-border flex flex-col gap-2 border-t p-4" key={row}>
-                        <span className={`${BONE} h-3 w-24`} />
-                        <span className={`${BONE} h-3 w-64`} />
+                    <div className="border-app-rule flex gap-3 border-b py-3" key={row}>
+                        <span className={`${BONE} size-5 shrink-0`} />
+                        <div className="min-w-0 flex-1">
+                            <span className={`${BONE} h-3 w-32`} />
+                            <span className={`${BONE} mt-2 h-3 w-52`} />
+                        </div>
                     </div>
                 ))}
-            </Frame.Panel>
-            <Frame.Footer>
-                <span className="h-app-control block" />
-            </Frame.Footer>
-        </Frame>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+                <span className={`${BONE} h-11`} />
+                <span className={`${BONE} h-11`} />
+            </div>
+        </div>
     );
 }
 
@@ -170,15 +186,17 @@ function ScopeRows({ scopes }: { scopes: AuthRequest["scopes"] }) {
         const icon = SCOPE_ICONS.get(scope.name);
         const label = hasScopeLabel(labels, scope.name) ? labels[scope.name] : null;
         return (
-            <Frame.Row className="border-border border-t" key={scope.name}>
-                <Frame.Media className="text-muted-foreground size-5">
+            <div className="border-app-rule flex gap-3 border-b py-3 last:border-b-0" key={scope.name}>
+                <span className="text-muted-foreground mt-0.5 size-5 shrink-0">
                     {icon ? <HugeiconsIcon icon={icon} size={16} /> : null}
-                </Frame.Media>
-                <Frame.Content>
+                </span>
+                <div className="min-w-0">
                     <p className="text-app-body font-medium">{label?.title ?? scope.name}</p>
-                    <p className="text-muted-foreground text-app-label">{label?.description ?? scope.description}</p>
-                </Frame.Content>
-            </Frame.Row>
+                    <p className="text-muted-foreground text-app-label mt-0.5">
+                        {label?.description ?? scope.description}
+                    </p>
+                </div>
+            </div>
         );
     });
 }
@@ -196,11 +214,12 @@ function Decision({
 }) {
     const copy = useIntlayer("connect");
     const decide = useAction(authorize);
-    const email = authClient.useSession().data?.user.email;
     const [busy, setBusy] = useState<"approve" | "deny" | null>(null);
     const [error, setError] = useState<string | null>(null);
     const device = request.kind === "device";
-    const clientName = request.clientName ?? copy.anAgent.value;
+    // @convex-dev/mcp names a device client without client_name "An agent";
+    // treat it as unnamed so the localized copy shows.
+    const clientName = request.clientName === UNNAMED_CLIENT ? undefined : request.clientName;
 
     const answer = (approve: boolean) => {
         setError(null);
@@ -231,80 +250,66 @@ function Decision({
         );
     };
 
-    let intro: ReactNode = null;
-    if (device) {
-        intro = (
-            <div className="px-4 pt-3 pb-4">
-                <p className="text-muted-foreground text-app-label">{copy.showCode}</p>
-                <p className="text-app-figure mt-1 font-mono font-semibold tracking-widest">{request.userCode}</p>
-            </div>
-        );
-    } else if (request.redirectUri) {
-        intro = (
-            <p className="text-muted-foreground text-app-label px-4 py-3">
-                {copy.willBeAble({ client: redirectHost(request.redirectUri) })}
-            </p>
-        );
-    }
+    const target =
+        device || !request.redirectUri ? (clientName ?? copy.agentSubject.value) : redirectHost(request.redirectUri);
     const approveLabel = device ? copy.approve : copy.allow;
     const approvingLabel = device ? copy.approving : copy.allowing;
 
     return (
-        <SettingsCard
-            action={
-                done ? (
-                    <Badge dot variant="success">
-                        {copy.approved}
-                    </Badge>
-                ) : null
-            }
-            footer={
-                done ? (
-                    <p className="text-app-body flex items-center gap-2">
-                        <HugeiconsIcon className="text-app-income" icon={Tick02Icon} size={16} />
-                        {copy.done}
-                    </p>
-                ) : (
-                    <div className="flex w-full items-center gap-2">
-                        {email ? (
-                            <span className="text-muted-foreground ph-no-capture text-app-label mr-auto truncate">
-                                {copy.signedInAs({ email })}
-                            </span>
-                        ) : (
-                            <span className="mr-auto" />
-                        )}
+        <ConnectShell step={done ? "done" : "consent"}>
+            <AuthHead
+                title={
+                    <>
+                        {clientName === undefined ? copy.connectAgentTitle : copy.connectClient({ client: clientName })}{" "}
+                        <span className="text-muted-foreground text-app-label font-normal">{copy.unverified}</span>
+                    </>
+                }
+            />
+            {device && request.userCode ? (
+                <div className="border-app-rule flex items-center justify-between gap-4 border-b py-3">
+                    <span className="text-muted-foreground text-app-label">{copy.showCode}</span>
+                    <span className="dash-figure text-app-heading font-semibold tracking-[0.14em] whitespace-nowrap">
+                        {request.userCode}
+                    </span>
+                </div>
+            ) : null}
+            <p className="text-app-label mt-5 font-medium">{copy.willBeAble({ client: target })}</p>
+            <div className="mt-1">
+                <ScopeRows scopes={request.scopes} />
+            </div>
+            {done ? (
+                <div className="app-tint-flash rounded-app-sm -mx-2 mt-5 flex items-center gap-2 px-2 py-2">
+                    <HugeiconsIcon className="text-app-tint shrink-0" icon={Tick02Icon} size={16} />
+                    <p className="text-app-body">{copy.done}</p>
+                </div>
+            ) : (
+                <>
+                    {error ? <FormError className="mt-4">{error}</FormError> : null}
+                    <div className="mt-5 grid grid-cols-2 gap-2.5">
                         <Button
                             aria-busy={busy === "deny"}
+                            className="w-full"
                             disabled={busy !== null}
                             onClick={() => answer(false)}
-                            variant="ghost"
+                            size="lg"
+                            type="button"
+                            variant="outline"
                         >
                             {copy.deny}
                         </Button>
-                        <Button aria-busy={busy === "approve"} disabled={busy !== null} onClick={() => answer(true)}>
+                        <Button
+                            aria-busy={busy === "approve"}
+                            className="w-full"
+                            disabled={busy !== null}
+                            onClick={() => answer(true)}
+                            size="lg"
+                            type="button"
+                        >
                             {busy === "approve" ? approvingLabel : approveLabel}
                         </Button>
                     </div>
-                )
-            }
-            title={
-                <span className="flex items-center gap-2">
-                    {copy.connectClient({ client: clientName })}
-                    {done ? null : <Badge variant="outline">{copy.unverified}</Badge>}
-                </span>
-            }
-        >
-            {done ? null : intro}
-            <ScopeRows scopes={request.scopes} />
-            {error ? (
-                <p
-                    className="text-destructive text-app-label border-border flex items-center gap-2 border-t px-4 py-3"
-                    role="alert"
-                >
-                    <HugeiconsIcon className="shrink-0" icon={AlertCircleIcon} size={16} />
-                    {error}
-                </p>
-            ) : null}
-        </SettingsCard>
+                </>
+            )}
+        </ConnectShell>
     );
 }

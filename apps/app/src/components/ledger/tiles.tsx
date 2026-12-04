@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 export const NEUTRAL_TILE = "#767676";
 
 const SIZES = {
+    "2xl": { box: "size-14 rounded-app-xl", glyph: 26, initial: "text-app-title", emoji: "text-2xl" },
     xl: { box: "size-11 rounded-xl", glyph: 22, initial: "text-base", emoji: "text-xl" },
     logo: { box: "size-8.5 rounded-app-md border", glyph: 18, initial: "text-app-label", emoji: "text-base" },
     lg: { box: "size-[26px] rounded-lg", glyph: 14, initial: "text-app-micro", emoji: "text-sm" },

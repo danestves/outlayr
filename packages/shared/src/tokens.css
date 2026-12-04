@@ -67,6 +67,12 @@
     --text-app-figure: 24px;
     --text-app-figure--line-height: 32px;
     --text-app-figure--letter-spacing: -0.04em;
+    --text-app-hero: 22px;
+    --text-app-hero--line-height: 28px;
+    --text-app-hero-lg: 24px;
+    --text-app-hero-lg--line-height: 30px;
+    --text-app-field: 16px;
+    --text-app-field--line-height: 24px;
 
     --radius-app-xs: 6px;
     --radius-app-sm: 8px;
