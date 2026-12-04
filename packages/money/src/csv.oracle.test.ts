@@ -355,6 +355,7 @@ oracleProperty({
 
 interface GuardCell {
     lead: "" | "=" | "+" | "-" | "@" | "\t" | "\r";
+    quotes: number;
     text: string;
 }
 interface GuardRow {
@@ -367,19 +368,22 @@ interface GuardHistory {
 
 const guardCell = fc.record({
     lead: fc.constantFrom("", "=", "+", "-", "@", "\t", "\r"),
+    quotes: fc.integer({ max: 2, min: 0 }),
     text: text(6),
 });
 const guardHistory = fc.record({
     rows: fc.array(fc.record({ category: guardCell, note: guardCell }), { maxLength: 4, minLength: 1 }),
 });
 
-const guardText = ({ lead, text: body }: GuardCell) => `${lead}${body}`;
-const guardNeedsQuote = (cell: GuardCell) => FORMULA_LEAD.test(guardText(cell));
+const guardText = ({ lead, quotes, text: body }: GuardCell) => `${"'".repeat(quotes)}${lead}${body}`;
+const GUARDED_LEAD = /^'*[=+\-@\t\r]/;
+const guardNeedsQuote = (cell: GuardCell) => GUARDED_LEAD.test(guardText(cell));
+const guardedText = (cell: GuardCell) => (guardNeedsQuote(cell) ? `'${guardText(cell)}` : guardText(cell));
 
 oracleProperty({
     calibrations: [
         {
-            corrupt: corruptTo("text", [{ category: "=x", formula: false, note: "x" }]),
+            corrupt: corruptTo("text", [{ category: "=x", exported: ["=x", "x"], formula: false, note: "x" }]),
             history: { fixed: "a note and a category that start with leads" },
             law: "export formula guard",
             name: "an export that leaves a formula in a cell is rejected",
@@ -409,6 +413,7 @@ oracleProperty({
                 const note = cells[1] ?? "";
                 return {
                     category: stripFormulaGuard(category),
+                    exported: [category, note],
                     formula: FORMULA_LEAD.test(category) || FORMULA_LEAD.test(note),
                     note: stripFormulaGuard(note),
                 };
@@ -421,43 +426,60 @@ oracleProperty({
             {
                 build: (generated): GuardHistory => ({
                     ...generated,
-                    rows: [{ category: { lead: "+", text: "a" }, note: { lead: "=", text: "Z" } }],
+                    rows: [
+                        { category: { lead: "+", quotes: 0, text: "a" }, note: { lead: "=", quotes: 0, text: "Z" } },
+                    ],
                 }),
                 enters: ["text needs a guard"],
                 name: "a note and a category that start with leads",
+            },
+            {
+                build: (generated): GuardHistory => ({
+                    ...generated,
+                    rows: [{ category: { lead: "", quotes: 1, text: "a" }, note: { lead: "=", quotes: 1, text: "Z" } }],
+                }),
+                enters: ["text needs a guard", "text opens with a quote"],
+                name: "a plain leading quote and a quote before a lead",
             },
         ],
         fixed: [
             {
                 enters: ["text needs a guard"],
                 history: {
-                    rows: [{ category: { lead: "=", text: "a" }, note: { lead: "@", text: "Z" } }],
+                    rows: [
+                        { category: { lead: "=", quotes: 0, text: "a" }, note: { lead: "@", quotes: 0, text: "Z" } },
+                    ],
                 },
                 name: "a note and a category that start with leads",
             },
         ],
         fixedSeeds: [1],
         runs: 100,
-        states: ["text needs a guard"],
+        states: ["text needs a guard", "text opens with a quote"],
     },
     id: "csv export formula guard",
     law: {
         authority: "Decision by Daniel (GitHub danestves), 2026-12-04: design answer Q6.",
-        limits: "amounts export as a magnitude (the sign lives in the type column), so no amount cell is negative; account and tags are not columns of this export; the import-side strip lives in the archive importers, which this oracle does not own",
+        limits: "amounts export as a magnitude (the sign lives in the type column), so no amount cell is negative; account and tags are not columns of this export; the import-side strip runs in apps/app import-file.ts and apps/native transfer-core.ts, which this oracle does not own",
         statement:
-            "For every transaction, every exported text cell that opens with =, +, -, @, tab or CR gains one leading quote, no exported text cell opens with a formula lead, and stripping the guard when the next character is a lead or another quote returns the text the row carried.",
+            "For every transaction, every exported text cell that opens with =, +, -, @, tab or CR, behind any run of quotes, gains one leading quote and every other cell leaves unchanged, so no exported text cell opens with a formula lead, and stripping one quote from a cell that opens with quotes and then a lead returns the text the row carried.",
     },
     model: (plan) =>
         plan.rows.map((row) => ({
             category: guardText(row.category),
+            exported: [guardedText(row.category), guardedText(row.note)],
             formula: false,
             note: guardText(row.note),
         })),
     owns: ["src/transaction-csv.ts#transactionsToCsv"],
-    reached: (plan) =>
-        plan.rows.some((row) => guardNeedsQuote(row.category) || guardNeedsQuote(row.note))
+    reached: (plan) => [
+        ...(plan.rows.some((row) => guardNeedsQuote(row.category) || guardNeedsQuote(row.note))
             ? ["text needs a guard"]
-            : [],
+            : []),
+        ...(plan.rows.some((row) => guardText(row.category).startsWith("'") || guardText(row.note).startsWith("'"))
+            ? ["text opens with a quote"]
+            : []),
+    ],
 });
 
 // Decimal separator: a column written in one locale is read with the separator it is detected as.
