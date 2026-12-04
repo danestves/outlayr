@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 export type InstallmentFlow =
-    | { kind: "deletePending" | "pay" | "payAll"; planId: string }
+    | { fee?: boolean; installmentId?: string; kind: "deletePending" | "pay" | "payAll"; planId: string }
     | { installmentId: string; kind: "edit"; planId: string };
 
 export const InstallmentFlowsContext = createContext<{ open: (flow: InstallmentFlow) => void }>({

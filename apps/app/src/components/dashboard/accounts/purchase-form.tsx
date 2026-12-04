@@ -9,6 +9,7 @@ import { accountLook } from "@outlayr/money/ledger-log";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
+import { Chip } from "panelui-web/chip";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
@@ -40,7 +41,8 @@ import type { AccountFlow } from "./flows";
 import { Glyph } from "./glyph";
 import { logoIdentity } from "./identity-picker";
 
-const COUNTS = Array.from({ length: MAX_INSTALLMENT_COUNT }, (_, index) => String(index + 1));
+const PRESET_COUNTS = [3, 4, 6, 12, 18] as const;
+const CHIP = "dash-figure font-sans [&>[data-slot=chip-check]]:hidden";
 const OTHER_APP = "other";
 const CHEVRON = <Glyph icon={ArrowDown01Icon} size={16} />;
 
@@ -217,46 +219,44 @@ function AccountField({
 
 const SUMMARY_ROW = "text-app-label flex h-9 items-center";
 
-function Summary({
-    currency,
-    plan,
-    scanned,
-}: {
-    currency: string;
-    plan: ReturnType<typeof planPurchase>;
-    scanned: boolean;
-}) {
+function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof planPurchase> }) {
     const { purchase } = useIntlayer("dashboard-accounts");
     const { money } = useDisplayFormat();
     const date = useDateFormat();
-    const { ahead, over, paidNow, total, upfrontTooHigh } = plan;
+    const { ahead, over, total, upfrontTooHigh } = plan;
     const [first] = ahead;
     const last = ahead.at(-1);
+    // The future total is what is still owed after the upfront, so it sums the rows still ahead.
+    const future = roundMoney(
+        ahead.reduce((sum, row) => sum + row.amount, 0),
+        decimalsFor(currency)
+    );
+    const sameEach = first !== undefined && ahead.every((row) => row.amount === first.amount);
     const dates = () => {
         if (!first || !last) {
             return null;
         }
         const from = date.day(dayKey(first.dueDate));
-        return first === last ? from : purchase.range({ from, to: date.day(dayKey(last.dueDate)) });
+        return first === last ? from : purchase.range({ from, to: date.day(dayKey(last.dueDate)) }).value;
     };
     return (
         <div>
             <div className={`rounded-app-lg border px-3 ${over > 0 ? "border-destructive" : ""}`}>
-                <div className={`${SUMMARY_ROW} border-b`}>
-                    <span className="text-muted-foreground">{purchase.paidNow}</span>
-                    <span className="ml-auto font-mono tabular-nums">{money(paidNow, currency)}</span>
-                </div>
                 {first ? (
-                    <div className={`${SUMMARY_ROW} border-b`}>
-                        <span className="text-muted-foreground">
-                            {!scanned || ahead.every((row) => row.amount === first.amount)
-                                ? purchase.thenEach({ amount: money(first.amount, currency), count: ahead.length })
-                                : purchase.thenMixed({ count: ahead.length })}
-                        </span>
-                        <span className="ml-auto font-mono tabular-nums">
-                            {over > 0 ? money(total - paidNow, currency) : dates()}
-                        </span>
-                    </div>
+                    <>
+                        <div className={`${SUMMARY_ROW} border-b`}>
+                            <span className="text-muted-foreground">
+                                {sameEach
+                                    ? purchase.thenEach({ amount: money(first.amount, currency), count: ahead.length })
+                                    : purchase.thenMixed({ count: ahead.length })}
+                            </span>
+                            <span className="ml-auto font-mono tabular-nums">{money(future, currency)}</span>
+                        </div>
+                        <div className={`${SUMMARY_ROW} border-b`}>
+                            <span className="text-muted-foreground">{purchase.due}</span>
+                            <span className="ml-auto font-mono tabular-nums">{dates()}</span>
+                        </div>
+                    </>
                 ) : null}
                 <div className={SUMMARY_ROW}>
                     <span className="text-muted-foreground">{purchase.total}</span>
@@ -377,6 +377,32 @@ function stillScanned(
     return same ? seed : null;
 }
 
+/** The custom count's text while it is being typed; empty means no value yet, not zero. */
+function parseCount(text: string | null): number | null {
+    if (text === null || text.trim() === "") {
+        return null;
+    }
+    const value = Number(text);
+    return Number.isFinite(value) ? Math.min(MAX_INSTALLMENT_COUNT, Math.max(1, Math.round(value))) : null;
+}
+
+function useCountField(initial: number) {
+    const [count, setCount] = useState(initial);
+    const [draft, setDraft] = useState<string | null>(null);
+    const value = parseCount(draft) ?? count;
+    const commit = () => {
+        if (draft !== null) {
+            setCount(value);
+            setDraft(null);
+        }
+    };
+    const preset = (next: number) => {
+        setCount(next);
+        setDraft(null);
+    };
+    return { commit, draft, preset, setDraft, value };
+}
+
 /** Records a purchase on a card or an installment app. The upfront is paid from outside: no other account moves. */
 export function PurchaseForm({
     accountId,
@@ -407,7 +433,8 @@ export function PurchaseForm({
     const [totalAmount, setTotalAmount] = useState(start.total);
     const [picked, setPicked] = useState(start.picked);
     const [upfrontAmount, setUpfrontAmount] = useState(start.upfront);
-    const [count, setCount] = useState(start.count);
+    const countField = useCountField(start.count);
+    const [other, setOther] = useState(!PRESET_COUNTS.some((value) => value === start.count));
     const [eachAmount, setEachAmount] = useState(start.each);
     const [every, setEvery] = useState(start.every);
     const [firstDueKey, setFirstDueKey] = useState(start.firstDueKey);
@@ -438,9 +465,17 @@ export function PurchaseForm({
     const price = totalAmount ?? 0;
     const upfront = upfrontAmount ?? 0;
     const each = eachAmount ?? null;
-    const scanned = stillScanned(seed, { accountId: picked, count, each, every, firstDueKey, price, upfront });
+    const scanned = stillScanned(seed, {
+        accountId: picked,
+        count: countField.value,
+        each,
+        every,
+        firstDueKey,
+        price,
+        upfront,
+    });
     const plan = planPurchase({
-        count,
+        count: countField.value,
         currency,
         each,
         edits: scanned?.edits,
@@ -484,6 +519,7 @@ export function PurchaseForm({
     };
 
     const save = () => {
+        countField.commit();
         setAttempted(true);
         if (nameMissing || !account || !plan.schedule || blocked) {
             return;
@@ -513,7 +549,7 @@ export function PurchaseForm({
                     accountId,
                     draft: {
                         categoryId,
-                        count,
+                        count: countField.value,
                         each: eachAmount,
                         every,
                         firstDueKey,
@@ -534,7 +570,7 @@ export function PurchaseForm({
         <FlowDialog label={purchase.title}>
             <Dialog.Body>
                 <form
-                    className="flex flex-col gap-4"
+                    className="flex flex-col gap-3.5"
                     id={id}
                     noValidate
                     onSubmit={(event) => {
@@ -563,13 +599,38 @@ export function PurchaseForm({
                             onPick={setPicked}
                             value={picked}
                         />
-                        <ChoiceField
-                            figure
-                            label={purchase.count}
-                            onPick={(value) => setCount(Number(value))}
-                            options={COUNTS.map((value) => ({ label: value, value }))}
-                            value={String(count)}
-                        />
+                        <Field>
+                            <Field.Label>{purchase.count}</Field.Label>
+                            <div className="flex flex-wrap gap-1.5">
+                                {PRESET_COUNTS.map((value) => (
+                                    <Chip
+                                        className={CHIP}
+                                        key={value}
+                                        onClick={() => {
+                                            countField.preset(value);
+                                            setOther(false);
+                                        }}
+                                        pressed={!other && countField.value === value}
+                                    >
+                                        {value}
+                                    </Chip>
+                                ))}
+                                <Chip className={CHIP} onClick={() => setOther(true)} pressed={other}>
+                                    {purchase.other}
+                                </Chip>
+                            </div>
+                            {other ? (
+                                <Input
+                                    aria-label={purchase.count.value}
+                                    max={MAX_INSTALLMENT_COUNT}
+                                    min={1}
+                                    onBlur={countField.commit}
+                                    onChange={(event) => countField.setDraft(event.target.value)}
+                                    type="number"
+                                    value={countField.draft ?? String(countField.value)}
+                                />
+                            ) : null}
+                        </Field>
                     </div>
                     <Field invalid={attempted && price <= 0}>
                         <MoneyField
@@ -627,7 +688,7 @@ export function PurchaseForm({
                             />
                         </Field>
                     </div>
-                    {pending ? null : <Summary currency={currency} plan={plan} scanned={scanned !== null} />}
+                    {pending ? null : <Summary currency={currency} plan={plan} />}
                 </form>
             </Dialog.Body>
             <Dialog.Footer>

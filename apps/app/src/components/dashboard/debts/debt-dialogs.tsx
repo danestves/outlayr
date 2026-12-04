@@ -1,6 +1,7 @@
 import { decimalsFor, isUsdValued } from "@outlayr/money/currency";
+import { accountBalances } from "@outlayr/money/ledger-view";
 import { roundMoney } from "@outlayr/money/round";
-import { useOnChange } from "@outlayr/shared/lifecycle";
+import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -399,6 +400,8 @@ function AmountField({
     amount,
     autoFocus = true,
     currency,
+    detail,
+    error,
     invalid,
     onAmount,
     onDraft,
@@ -409,6 +412,8 @@ function AmountField({
     autoFocus?: boolean;
     children?: ReactNode;
     currency: string;
+    detail?: ReactNode;
+    error?: ReactNode;
     invalid: boolean;
     onAmount: (amount: number | null) => void;
     onDraft?: (pending: boolean) => void;
@@ -422,6 +427,7 @@ function AmountField({
                 className={invalid ? "border-destructive max-w-none" : "max-w-none"}
                 codes={[currency]}
                 describedBy={invalid ? errorId : undefined}
+                detail={detail}
                 invalid={invalid}
                 label={form.amount}
                 onDraft={onDraft}
@@ -432,7 +438,7 @@ function AmountField({
             />
             {invalid ? (
                 <Field.Error id={errorId} match role="alert">
-                    {form.amountRequired}
+                    {error ?? form.amountRequired}
                 </Field.Error>
             ) : null}
             {children}
@@ -516,11 +522,13 @@ function PlanDayField({
     day,
     invalid,
     label,
+    note,
     onDay,
 }: {
     day: string | null;
     invalid: boolean;
     label: string;
+    note?: ReactNode;
     onDay: (day: string | null) => void;
 }) {
     const { ledger } = useDashboard();
@@ -540,6 +548,7 @@ function PlanDayField({
             ) : (
                 <DayField day={day} invalid={invalid} label={label} min={addDays(ledger.today, 1)} onDay={onDay} />
             )}
+            {day !== null && note ? <span className="text-muted-foreground text-app-caption">{note}</span> : null}
             {invalid ? <Field.Error match>{plan.dateRequired}</Field.Error> : null}
         </Field>
     );
@@ -693,27 +702,42 @@ function CurrencyRow({
 /** Shown before an amount is typed too, with the label read from which way the verb moves the balance. */
 function PlanSection({
     after,
+    currency,
     day,
     invalid,
     onDay,
     verb,
 }: {
     after: number | null;
+    currency: string;
     day: string | null;
     invalid: boolean;
     onDay: (day: string | null) => void;
     verb: NewVerb;
 }) {
-    const { form } = useIntlayer("dashboard-debts");
+    const { ledger } = useDashboard();
+    const { form, plan } = useIntlayer("dashboard-debts");
+    const { money } = useDisplayFormat();
+    const date = useDateFormat();
     if (after === 0) {
         return null;
     }
     const owing = (after ?? signedBy(verb, 1)) < 0;
+    const pace = day !== null && after !== null && owing ? planAsk(Math.abs(after), ledger.today, day, currency) : null;
+    let note: ReactNode = null;
+    if (pace && day !== null) {
+        const amount = money(pace.perMonth, currency);
+        note =
+            pace.monthsLeft > 0
+                ? plan.perMonth({ amount, date: date.day(day) })
+                : plan.by({ amount, date: date.day(day) });
+    }
     return (
         <PlanDayField
             day={day}
             invalid={invalid}
             label={owing ? form.payBackBy.value : form.getBackBy.value}
+            note={note}
             onDay={onDay}
         />
     );
@@ -913,6 +937,7 @@ function NewDebt({
                             <NoteField onText={set.note} text={draft.note} />
                             <PlanSection
                                 after={amount > 0 ? after : null}
+                                currency={currency}
                                 day={planDay}
                                 invalid={shown?.plan ?? false}
                                 onDay={setPlanDay}
@@ -1128,29 +1153,49 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     );
 }
 
-function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
+function PlainRow({ children, label }: { children: ReactNode; label: ReactNode }) {
+    return (
+        <div className="text-app-label flex min-h-9 items-center gap-3 border-b last:border-0">
+            <span className="text-muted-foreground min-w-0 truncate">{label}</span>
+            <span className="dash-figure ml-auto">{children}</span>
+        </div>
+    );
+}
+
+function PayBack({ onClose, row, start }: { onClose: () => void; row: DebtRow; start: number | null }) {
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const { form, pay } = useIntlayer("dashboard-debts");
     const write = useWrite();
     const settledText = useSettledToast();
     const { money } = useDisplayFormat();
+    const date = useDateFormat();
     const formId = useId();
     const accounts = useMoneyAccounts();
     const { account: person, amount: balance } = row;
     const { currency } = person;
     const youOwe = row.standing === "youOwe";
     const verb: DebtVerb = youOwe ? "paidBack" : "gotPaidBack";
-    const [typed, setTyped] = useState<number | null>(null);
+    const [typed, setTyped] = useState<number | null>(start);
     const [replaced, setReplaced] = useState(0);
     const [note, setNote] = useState("");
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
+    const [touched, setTouched] = useState(false);
+    const [freshOver, setFreshOver] = useState(false);
     const amountDraft = useAmountDraft();
     const amount = typed ?? 0;
     const move = useMove(accounts, currency, amount);
     const decimals = decimalsFor(currency);
-    const after = roundMoney(balance - amount, decimals);
+    // A prefilled default follows the balance while nobody has typed; typing wins and is checked at submit.
+    useOnChange([balance], ([next]) => {
+        if (!touched && start !== null) {
+            setTyped(next);
+            setReplaced((count) => count + 1);
+            setFreshOver(false);
+        }
+        return undefined;
+    });
     const line = liveLine(row);
     const perMonth = line?.pace?.perMonth ?? null;
     const chips = [
@@ -1166,6 +1211,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     ].filter((chip) => chip !== null);
     const problems = {
         amount: !(amount > 0),
+        over: amount > balance || freshOver,
         ...moveProblems(move),
     };
     const shown = tried ? problems : null;
@@ -1175,15 +1221,30 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
         if (move.dateInvalid.current || Object.values(problems).some(Boolean)) {
             return;
         }
+        const books = ledgerBooks(db);
+        const balances = accountBalances(
+            books,
+            ledger.currency,
+            ledger.rates,
+            { now: ledger.now, offsetAt: ledger.offsetAt },
+            ledger.opening
+        );
+        const liveAccount = balances.accounts.find((each) => each.id === person.id);
+        const liveBalance = liveAccount ? Math.abs(liveAccount.balance) : balance;
+        // A sync can lower the balance while the dialog is open: never record more than it, or the side flips.
+        if (amount > liveBalance) {
+            setFreshOver(true);
+            return;
+        }
         const moved = movedRows(
-            { ...ledger, books: ledgerBooks(db) },
+            { ...ledger, books },
             { amount, at, move, note, person: { currency, id: person.id }, verb }
         );
         if ("problem" in moved) {
             setProblem(moved.problem);
             return;
         }
-        const settles = after === 0;
+        const settles = roundMoney(liveBalance - amount, decimals) === 0;
         write(
             moved.rows,
             settles
@@ -1198,33 +1259,48 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     if (amount > 0 && !amountDraft.pending) {
         label = (youOwe ? pay.submit : pay.record)({ amount: money(amount, currency) });
     }
+    const detail =
+        perMonth !== null && line !== null && line.behind !== null && line.behind > 0
+            ? pay.monthDetail({
+                  amount: money(perMonth, currency),
+                  behind: money(line.behind, currency),
+                  month: date.month(ledger.today.slice(0, 7)),
+              })
+            : undefined;
     return (
         <FlowDialog label={(youOwe ? pay.payTitle : pay.gotTitle)({ name: person.name })}>
             <Dialog.Body>
                 <DebtForm formId={formId} onSubmit={submit}>
+                    <Chips>
+                        {chips.map((chip) => (
+                            <Pick
+                                key={chip.id}
+                                onPress={() => {
+                                    setTouched(true);
+                                    setFreshOver(false);
+                                    setTyped(chip.amount);
+                                    setReplaced((count) => count + 1);
+                                }}
+                                pressed={amount === chip.amount}
+                            >
+                                {chip.label({ amount: money(chip.amount, currency) })}
+                            </Pick>
+                        ))}
+                    </Chips>
                     <AmountField
                         amount={typed}
                         currency={currency}
-                        invalid={shown?.amount ?? false}
-                        onAmount={setTyped}
+                        detail={detail}
+                        error={form.amountOver({ amount: money(balance, currency) })}
+                        invalid={shown !== null && (shown.amount || shown.over)}
+                        onAmount={(next) => {
+                            setTouched(true);
+                            setFreshOver(false);
+                            setTyped(next);
+                        }}
                         onDraft={amountDraft.report}
                         replaceKey={replaced}
-                    >
-                        <Chips>
-                            {chips.map((chip) => (
-                                <Pick
-                                    key={chip.id}
-                                    onPress={() => {
-                                        setTyped(chip.amount);
-                                        setReplaced((count) => count + 1);
-                                    }}
-                                    pressed={amount === chip.amount}
-                                >
-                                    {chip.label({ amount: money(chip.amount, currency) })}
-                                </Pick>
-                            ))}
-                        </Chips>
-                    </AmountField>
+                    />
                     <MoveFields
                         accountLabel={youOwe ? form.from.value : form.into.value}
                         move={move}
@@ -1232,11 +1308,25 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                         tried={tried}
                     />
                     <NoteField onText={setNote} text={note} />
-                    <div className="rounded-app-lg border px-3">
-                        <Fact label={youOwe ? pay.youOweNow : pay.owesYouNow}>{money(balance, currency)}</Fact>
-                        {amountDraft.pending ? null : (
-                            <Fact label={pay.afterThis}>{money(Math.abs(after), currency)}</Fact>
-                        )}
+                    <div>
+                        {move.account ? (
+                            <PlainRow label={pay.accountAfter({ account: move.account.name })}>
+                                {money(
+                                    roundMoney(
+                                        move.account.balance - (youOwe ? move.cross : -move.cross),
+                                        decimalsFor(move.account.currency)
+                                    ),
+                                    move.account.currency
+                                )}
+                            </PlainRow>
+                        ) : null}
+                        {perMonth !== null && line ? (
+                            <PlainRow label={pay.until({ date: date.day(line.targetDay) })}>
+                                {(line.pace?.monthsLeft ?? 0) <= 1
+                                    ? money(Math.min(perMonth, balance), currency)
+                                    : pay.perMonth({ amount: money(perMonth, currency) })}
+                            </PlainRow>
+                        ) : null}
                     </div>
                     <ProblemLine problem={problem} />
                 </DebtForm>
@@ -1249,7 +1339,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
 function Settle({ onClose, onSwitch, row }: { onClose: () => void; onSwitch: (flow: DebtFlow) => void; row: DebtRow }) {
     const { ledger } = useDashboard();
     const db = useLedgerDb();
-    const { form, settle } = useIntlayer("dashboard-debts");
+    const { detail, form, settle } = useIntlayer("dashboard-debts");
     const write = useWrite();
     const settledText = useSettledToast();
     const { money } = useDisplayFormat();
@@ -1261,8 +1351,14 @@ function Settle({ onClose, onSwitch, row }: { onClose: () => void; onSwitch: (fl
     const move = useMove(accounts, currency, amount);
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
-    const problems = moveProblems(move);
+    const settled = amount === 0;
+    // A synced repayment can clear the debt under the dialog: its hidden fields must not keep refusing.
+    const problems = settled ? { cross: false, date: false, usd: false } : moveProblems(move);
     const submit = (at: number) => {
+        if (settled) {
+            onClose();
+            return;
+        }
         setTried(true);
         setProblem(null);
         if (move.dateInvalid.current || Object.values(problems).some(Boolean)) {
@@ -1292,21 +1388,28 @@ function Settle({ onClose, onSwitch, row }: { onClose: () => void; onSwitch: (fl
             <Dialog.Body>
                 <DebtForm formId={formId} onSubmit={submit}>
                     <Dialog.Description className="text-foreground text-wrap">
-                        {(youOwe ? settle.bodyYouOwe : settle.bodyOwesYou)({ amount: figure, name: person.name })}
+                        {settled
+                            ? detail.settled
+                            : (youOwe ? settle.bodyYouOwe : settle.bodyOwesYou)({
+                                  amount: figure,
+                                  name: person.name,
+                              })}
                     </Dialog.Description>
-                    <MoveFields
-                        accountLabel={youOwe ? form.from.value : form.into.value}
-                        move={move}
-                        rows={accounts}
-                        tried={tried}
-                    />
+                    {settled ? null : (
+                        <MoveFields
+                            accountLabel={youOwe ? form.from.value : form.into.value}
+                            move={move}
+                            rows={accounts}
+                            tried={tried}
+                        />
+                    )}
                     <ProblemLine problem={problem} />
                 </DebtForm>
             </Dialog.Body>
             <Footer
-                dim={tried && Object.values(problems).some(Boolean)}
+                dim={settled || (tried && Object.values(problems).some(Boolean))}
                 formId={formId}
-                label={settle.submit({ amount: figure })}
+                label={settled ? detail.settled : settle.submit({ amount: figure })}
                 onClose={onClose}
             >
                 <Button
@@ -1509,6 +1612,14 @@ function DeleteDebt({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     );
 }
 
+/** A flow whose target is gone or is not a person closes itself: the dialog has nothing to ask. */
+function Refused({ onClose }: { onClose: () => void }) {
+    useOnMount(() => {
+        onClose();
+    });
+    return null;
+}
+
 export function DebtDialogs({
     flow,
     onClose,
@@ -1532,24 +1643,30 @@ export function DebtDialogs({
     if (flow.kind === "owe") {
         return <SomethingIOwe onClose={onClose} />;
     }
+    // Rename and delete belong to a person: a card or loan is renamed and removed from its account page.
+    if (flow.kind === "rename" || flow.kind === "delete") {
+        const person = peopleOf(model).find((each) => each.account.id === flow.accountId);
+        if (!person) {
+            return <Refused onClose={onClose} />;
+        }
+        return flow.kind === "delete" ? (
+            <DeleteDebt onClose={onClose} row={person} />
+        ) : (
+            <Rename onClose={onClose} row={person} />
+        );
+    }
     const row = [...peopleOf(model), ...model.cards].find((each) => each.account.id === flow.accountId);
     if (!row) {
-        return null;
+        return <Refused onClose={onClose} />;
     }
     switch (flow.kind) {
-        case "delete": {
-            return <DeleteDebt onClose={onClose} row={row} />;
-        }
         case "pay": {
             return standingOf(row.account.balance, row.account.currency) === "settled" ? null : (
-                <PayBack onClose={onClose} row={row} />
+                <PayBack onClose={onClose} row={row} start={flow.amount ?? null} />
             );
         }
         case "plan": {
             return takesPayoffPlan(row.account) ? <PlanDialog onClose={onClose} row={row} /> : null;
-        }
-        case "rename": {
-            return <Rename onClose={onClose} row={row} />;
         }
         default: {
             return <Settle onClose={onClose} onSwitch={onSwitch} row={row} />;

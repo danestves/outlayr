@@ -34,6 +34,8 @@ export interface GoalSpan {
     startAmount: number;
     startDate: Date;
     targetDate: Date;
+    /** Dates are ledger days held as UTC midnights, so whole days are measured in UTC rather than the process zone. */
+    utcDays?: boolean;
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -117,14 +119,15 @@ function normalisedStart(startAmount: number): number {
 function standingFor(
     held: number,
     target: number,
-    { now, startAmount, startDate, targetDate }: GoalSpan,
+    { now, startAmount, startDate, targetDate, utcDays }: GoalSpan,
     decimals: number
 ): GoalStanding | null {
-    // Whole local days: `useNow` restates at midnight, on writes, on resume and as dated rows land, so an
-    // instant-level standing would drift while the screen stays open.
-    const from = startOfLocalDay((now ?? new Date()).getTime());
-    const opened = startOfLocalDay(startDate.getTime());
-    const totalDays = daysBetween(opened, startOfLocalDay(targetDate.getTime()));
+    // Whole days: `useNow` restates at midnight, on writes, on resume and as dated rows land, so an
+    // instant-level standing would drift while the screen stays open. Ledger days are UTC midnights.
+    const floorDay = utcDays ? (ms: number) => Math.floor(ms / MS_PER_DAY) * MS_PER_DAY : startOfLocalDay;
+    const from = floorDay((now ?? new Date()).getTime());
+    const opened = floorDay(startDate.getTime());
+    const totalDays = daysBetween(opened, floorDay(targetDate.getTime()));
     if (totalDays <= 0) {
         return null;
     }

@@ -25,6 +25,8 @@ export interface InstallmentView {
     amount: number;
     covered: number;
     day: string;
+    /** The stored due instant, so a same-day preview orders rows as the ledger does. */
+    dueAt: number;
     fee: number;
     feeIds: readonly string[];
     id: string;
@@ -32,9 +34,20 @@ export interface InstallmentView {
     overdue: boolean;
     owed: number;
     paidFrom: string | null;
+    paidOn: string | null;
     remaining: number;
     sequence: number;
     status: RowStatus;
+}
+
+export interface PlanPayment {
+    amount: number;
+    /** The day the payment landed. */
+    day: string;
+    from: string | null;
+    id: string;
+    /** The installment the payment first pours into, so a partial still names its row. */
+    sequence: number;
 }
 
 export interface PlanView {
@@ -54,6 +67,7 @@ export interface PlanView {
     paid: number;
     paidCount: number;
     paidOff: string | null;
+    payments: readonly PlanPayment[];
     price: number;
     purchaseDay: string | null;
     rows: readonly InstallmentView[];
@@ -65,6 +79,7 @@ interface Payment {
     amount: number;
     at: number;
     from: string | null;
+    id: string;
 }
 
 const toMinor = (amount: number, currency: string) => Math.round(amount * 10 ** decimalsFor(currency));
@@ -109,17 +124,41 @@ export function cadenceOf(days: readonly string[]): Cadence | null {
 
 export const isWeekly = (cadence: Cadence | null) => cadence?.kind === "days" && cadence.every === WEEK;
 
-function paymentsOf(books: Books, planId: string, accountId: string, applied: readonly AppliedAllocation[]): Payment[] {
+function paymentsOf(
+    books: Books,
+    planId: string,
+    accountId: string,
+    applied: readonly AppliedAllocation[],
+    currency: string
+): Payment[] {
     const moved = books.transfers
         .filter((row) => row.deletedAt === null && row.installmentPlanId === planId && row.toAccountId === accountId)
-        .map((row) => ({ amount: row.toAmount, at: row.date, from: row.fromAccountId }));
+        .map((row) => ({ amount: row.toAmount, at: row.date, from: row.fromAccountId, id: row.localId }));
     const outside = books.outsidePayments
         .filter((row) => row.deletedAt === null && row.planId === planId)
-        .map((row) => ({ amount: row.amount, at: row.date, from: null }));
-    const allocated = applied
-        .filter((row) => row.planId === planId)
-        .map((row) => ({ amount: row.amount, at: row.date.getTime(), from: row.fromAccountId }));
-    return [...moved, ...outside, ...allocated].toSorted((a, b) => a.at - b.at);
+        .map((row) => ({ amount: row.amount, at: row.date, from: null, id: row.localId }));
+    // Two allocations can fund one plan from the same transfer: they are one payment, not two rows with one id.
+    const allocated = new Map<string, Payment>();
+    for (const row of applied) {
+        if (row.planId !== planId) {
+            continue;
+        }
+        const found = allocated.get(row.transferId);
+        if (found === undefined) {
+            allocated.set(row.transferId, {
+                amount: row.amount,
+                at: row.date.getTime(),
+                from: row.fromAccountId,
+                id: row.transferId,
+            });
+            continue;
+        }
+        found.amount = roundMoney(found.amount + row.amount, decimalsFor(currency));
+        found.at = Math.min(found.at, row.date.getTime());
+    }
+    return [...moved, ...outside, ...allocated.values()].toSorted(
+        (a, b) => a.at - b.at || a.id.localeCompare(b.id, "en")
+    );
 }
 
 function payers(owed: readonly number[], payments: readonly Payment[], currency: string) {
@@ -177,7 +216,7 @@ export function planViews(ledger: Ledger): PlanView[] {
                     sequence: row.sequence,
                 };
             });
-        const payments = paymentsOf(books, plan.localId, plan.accountId, applied);
+        const payments = paymentsOf(books, plan.localId, plan.accountId, applied, currency);
         const paid = payments.reduce((sum, row) => sum + row.amount, 0);
         const standing = planStanding(rows, paid, new Date(ledger.now), currency);
         const paidBy = payers(
@@ -193,6 +232,7 @@ export function planViews(ledger: Ledger): PlanView[] {
                 amount: each.row.amount,
                 covered: each.covered,
                 day,
+                dueAt: each.row.dueDate.getTime(),
                 fee: each.row.fee,
                 feeIds: each.row.feeIds,
                 id: each.row.id,
@@ -200,6 +240,7 @@ export function planViews(ledger: Ledger): PlanView[] {
                 overdue: each.status !== "paid" && day < ledger.today,
                 owed: each.owed,
                 paidFrom: each.status === "paid" ? (paidBy[index]?.from ?? null) : null,
+                paidOn: each.status === "paid" && paidBy[index] ? dayOf(paidBy[index].at) : null,
                 remaining: each.remaining,
                 sequence: each.row.sequence,
                 status: each.status,
@@ -212,6 +253,25 @@ export function planViews(ledger: Ledger): PlanView[] {
         const category = books.categories.find((row) => row.localId === purchase?.categoryId);
         const amounts = new Set(installments.map((row) => row.amount));
         const finisher = standing.finished ? paidBy.at(-1) : null;
+        const bounds: { sequence: number; until: number }[] = [];
+        let until = 0;
+        for (const each of standing.rows) {
+            until += toMinor(each.owed, currency);
+            bounds.push({ sequence: each.row.sequence, until });
+        }
+        let poured = 0;
+        const paymentViews = payments.map((payment) => {
+            const start = poured;
+            poured += toMinor(payment.amount, currency);
+            const landing = bounds.find((bound) => start < bound.until) ?? bounds.at(-1);
+            return {
+                amount: payment.amount,
+                day: dayOf(payment.at),
+                from: payment.from,
+                id: payment.id,
+                sequence: landing?.sequence ?? 0,
+            };
+        });
         return [
             {
                 account: { currency, id: account.localId, look: accountLook(account), name: account.name },
@@ -238,6 +298,7 @@ export function planViews(ledger: Ledger): PlanView[] {
                 paid: standing.paid,
                 paidCount: standing.installmentsPaid,
                 paidOff: finisher ? dayOf(finisher.at) : null,
+                payments: paymentViews,
                 price: purchase?.amount ?? standing.scheduled,
                 purchaseDay: purchase ? dayOf(purchase.date) : null,
                 rows: shown,
@@ -255,8 +316,16 @@ export interface ComingRow {
     row: InstallmentView;
 }
 
+export interface MonthTotal {
+    /** `YYYY-MM` of the month the payments land in. */
+    key: string;
+    late: number;
+    total: number;
+}
+
 export interface InstallmentsSummary {
     active: readonly PlanView[];
+    dueMonth: { count: number; late: number; total: number };
     left: number;
     overdue: { amount: number; plans: readonly PlanView[]; since: string } | null;
     paid: number;
@@ -265,7 +334,63 @@ export interface InstallmentsSummary {
     soon: { amount: number; rows: readonly ComingRow[] };
 }
 
-const byNext = (a: PlanView, b: PlanView) => (a.next?.day ?? "").localeCompare(b.next?.day ?? "");
+/** Every open row of an active plan, unbounded, soonest first. */
+export function comingRows(views: readonly PlanView[]): ComingRow[] {
+    return views
+        .filter((view) => !view.finished)
+        .flatMap((plan) => openRows(plan).map((row) => ({ plan, row })))
+        .toSorted(
+            (a, b) =>
+                a.row.day.localeCompare(b.row.day, "en") ||
+                a.plan.name.localeCompare(b.plan.name, "en") ||
+                a.plan.id.localeCompare(b.plan.id, "en") ||
+                a.row.id.localeCompare(b.row.id, "en")
+        );
+}
+
+const monthKeyAt = (today: string, offset: number) => {
+    const date = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + offset, 1));
+    return date.toISOString().slice(0, 7);
+};
+
+/** The rows the coming tab shows for a month: that month's open rows plus anything already overdue. */
+export function visibleRows(rows: readonly ComingRow[], month: string, today: string): ComingRow[] {
+    return rows.filter(({ row }) => row.day < today || row.day.slice(0, 7) === month);
+}
+
+/** Totals for each month the strip shows, each cell carrying the overdue rows the table also shows. */
+export function monthTotals(
+    rows: readonly ComingRow[],
+    today: string,
+    months: number,
+    value: (row: ComingRow) => number = ({ row }) => row.remaining,
+    decimals = 2
+): MonthTotal[] {
+    const keys = Array.from({ length: months }, (_, offset) => monthKeyAt(today, offset));
+    return keys.map((key) => {
+        const shown = visibleRows(rows, key, today);
+        const total = roundMoney(
+            shown.reduce((sum, each) => sum + value(each), 0),
+            decimals
+        );
+        const late = roundMoney(
+            shown.filter((each) => each.row.day < today).reduce((sum, each) => sum + value(each), 0),
+            decimals
+        );
+        return { key, late, total };
+    });
+}
+
+/** The last open day across every active plan, or null when nothing is left. */
+export function debtFree(rows: readonly ComingRow[]): string | null {
+    return rows.reduce<string | null>(
+        (last, each) => (last === null || each.row.day > last ? each.row.day : last),
+        null
+    );
+}
+
+const byNext = (a: PlanView, b: PlanView) =>
+    (a.next?.day ?? "").localeCompare(b.next?.day ?? "", "en") || a.id.localeCompare(b.id, "en");
 
 export function installmentsSummary(ledger: Ledger, views: readonly PlanView[]): InstallmentsSummary {
     const main = (amount: number, currency: string) => inMain(ledger, amount, currency).value;
@@ -277,29 +402,48 @@ export function installmentsSummary(ledger: Ledger, views: readonly PlanView[]):
     const active = views.filter((view) => !view.finished).toSorted(byNext);
     const paidOff = views
         .filter((view) => view.finished)
-        .toSorted((a, b) => (b.paidOff ?? "").localeCompare(a.paidOff ?? ""));
+        .toSorted((a, b) => (b.paidOff ?? "").localeCompare(a.paidOff ?? "", "en") || a.id.localeCompare(b.id, "en"));
     const through = addDays(ledger.today, SOON_DAYS);
     const soon = active
         .flatMap((plan) =>
             plan.rows.filter((row) => row.status !== "paid" && row.day <= through).map((row) => ({ plan, row }))
         )
-        .toSorted((a, b) => a.row.day.localeCompare(b.row.day) || a.plan.name.localeCompare(b.plan.name));
+        .toSorted(
+            (a, b) =>
+                a.row.day.localeCompare(b.row.day, "en") ||
+                a.plan.name.localeCompare(b.plan.name, "en") ||
+                a.row.id.localeCompare(b.row.id, "en")
+        );
     const late = active.filter((view) => view.overdue !== null);
-    const [since] = late.map((view) => view.overdue?.since ?? "").toSorted();
+    const [since] = late.map((view) => view.overdue?.since ?? "").toSorted((a, b) => a.localeCompare(b, "en"));
+    const currentKey = ledger.today.slice(0, 7);
+    const endOfMonth = `${currentKey}-${String(lastDayOf(`${currentKey}-01`)).padStart(2, "0")}`;
+    const currentRows = active
+        .flatMap((view) => openRows(view).map((row) => ({ plan: view, row })))
+        .filter(({ row }) => row.day <= endOfMonth);
     return {
         active,
+        dueMonth: {
+            count: currentRows.length,
+            late: currentRows.filter(({ row }) => row.day < ledger.today).length,
+            total: sum(currentRows.map(({ plan, row }) => main(row.remaining, plan.currency))),
+        },
         left: sum(active.map((view) => main(view.left, view.currency))),
         overdue:
             since === undefined
                 ? null
                 : {
                       amount: sum(late.map((view) => main(view.overdue?.amount ?? 0, view.currency))),
-                      plans: late.toSorted((a, b) => (a.overdue?.since ?? "").localeCompare(b.overdue?.since ?? "")),
+                      plans: late.toSorted(
+                          (a, b) =>
+                              (a.overdue?.since ?? "").localeCompare(b.overdue?.since ?? "", "en") ||
+                              a.id.localeCompare(b.id, "en")
+                      ),
                       since,
                   },
-        paid: sum(active.map((view) => main(view.paid, view.currency))),
+        paid: sum(views.map((view) => main(view.paid, view.currency))),
         paidOff,
-        scheduled: sum(active.map((view) => main(view.scheduled, view.currency))),
+        scheduled: sum(views.map((view) => main(view.scheduled, view.currency))),
         soon: { amount: sum(soon.map(({ plan, row }) => main(row.remaining, plan.currency))), rows: soon },
     };
 }
@@ -307,7 +451,47 @@ export function installmentsSummary(ledger: Ledger, views: readonly PlanView[]):
 export const leftAfterPaying = (view: Pick<PlanView, "currency" | "left">, amount: number) =>
     Math.max(0, roundMoney(view.left - amount, decimalsFor(view.currency)));
 
-export const openRows = (view: PlanView) => view.rows.filter((row) => row.status !== "paid");
+export const openRows = (view: Pick<PlanView, "rows">) => view.rows.filter((row) => row.status !== "paid");
+
+export interface LiveOrder {
+    /** The row's 1-based place among the rows still on the plan, by due date. */
+    index: number;
+    last: boolean;
+    total: number;
+}
+
+/** The rows still on the plan, numbered by due date so a deleted row never leaves "3 of 2" behind. */
+export function liveOrder(view: Pick<PlanView, "rows">): Map<string, LiveOrder> {
+    const ordered = view.rows.toSorted(
+        (a, b) => a.day.localeCompare(b.day, "en") || a.dueAt - b.dueAt || a.id.localeCompare(b.id, "en")
+    );
+    const total = ordered.length;
+    return new Map(ordered.map((row, index) => [row.id, { index: index + 1, last: index === total - 1, total }]));
+}
+
+/** Pours the plan's total paid, plus this payment, through the same oldest-first allocator the save path uses,
+ * with the fee as edited, and names the first row still owing. */
+export function owingAfter(
+    view: Pick<PlanView, "currency" | "paid" | "rows">,
+    amount: number,
+    extra: { add: number; id: string } | null = null
+): InstallmentView | null {
+    const { currency } = view;
+    const decimals = decimalsFor(currency);
+    const rows = view.rows.map((row) => ({
+        ...row,
+        dueDate: new Date(row.dueAt),
+        fee: roundMoney(row.fee + (row.id === extra?.id ? extra.add : 0), decimals),
+    }));
+    const standing = planStanding(rows, roundMoney(view.paid + amount, decimals), new Date(0), currency);
+    return standing.next ? { ...standing.next.row, remaining: standing.next.remaining } : null;
+}
 
 export const planById = (views: readonly PlanView[], planId: string) =>
     views.find((view) => view.id.toLowerCase() === planId.toLowerCase()) ?? null;
+
+/** The row a plan pays next, only while it is still the pinned one; a moved target reads null. */
+export function freshTarget(views: readonly PlanView[], planId: string, pinnedId: string): InstallmentView | null {
+    const view = planById(views, planId);
+    return view?.next?.id === pinnedId ? view.next : null;
+}

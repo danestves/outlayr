@@ -56,6 +56,25 @@ export function PersonTile({ row }: { row: DebtRow }) {
     );
 }
 
+/** The plan's paid money as one thin bar, the same in the list and the dock. */
+export function MoneyBar({
+    className = "",
+    progress,
+}: {
+    className?: string;
+    progress: { paid: number; start: number };
+}) {
+    const share = progress.start > 0 ? Math.min(1, progress.paid / progress.start) : 0;
+    return (
+        <span aria-hidden className={`bg-foreground/10 rounded-app-xs flex h-2 overflow-hidden ${className}`}>
+            <i
+                className="app-segment-in bg-foreground block h-full rounded-full"
+                style={{ width: `${share * 100}%` }}
+            />
+        </span>
+    );
+}
+
 export function BehindBadge({ amount, currency }: { amount: number; currency: string }) {
     const { kpi } = useIntlayer("dashboard-debts");
     const format = useGoalMoney();
@@ -120,6 +139,7 @@ export function useRemovePlan() {
 function PlanItems({ row }: { row: DebtRow }) {
     const { actions } = useIntlayer("dashboard-debts");
     const { open } = useDebtFlows();
+    const date = useDateFormat();
     const remove = useRemovePlan();
     if (!takesPayoffPlan(row.account)) {
         return null;
@@ -130,6 +150,11 @@ function PlanItems({ row }: { row: DebtRow }) {
             <Menu.Item onClick={() => open({ accountId: row.account.id, kind: "plan" })}>
                 <Glyph icon={Flag02Icon} size={16} />
                 {live ? actions.changePlan : actions.setPlan}
+                {live ? (
+                    <Menu.Description className="text-muted-foreground text-app-caption ms-auto tabular-nums">
+                        {date.day(live.targetDay)}
+                    </Menu.Description>
+                ) : null}
             </Menu.Item>
             {live ? (
                 <Menu.Item onClick={() => remove(row.account.id)}>
@@ -142,11 +167,16 @@ function PlanItems({ row }: { row: DebtRow }) {
 }
 
 /** The two moves a person takes from where the balance sits: settle it, or add to it. */
-export function useMoves(row: DebtRow) {
+export function useMoves(row: DebtRow, next = 0) {
     const { actions } = useIntlayer("dashboard-debts");
     const { open } = useDebtFlows();
     const personId = row.account.id;
-    const pay = () => open({ accountId: personId, kind: settlesAtOnce(row) ? "settle" : "pay" });
+    const pay = () =>
+        open({
+            accountId: personId,
+            amount: next > 0 ? next : undefined,
+            kind: settlesAtOnce(row) ? "settle" : "pay",
+        });
     switch (row.standing) {
         case "owesYou": {
             return [
@@ -187,23 +217,42 @@ export const settlesAtOnce = (row: DebtRow) => {
     return line !== null && line.pace !== null && line.pace.monthsLeft === 0;
 };
 
-function PersonItems({ row }: { row: DebtRow }) {
-    const moves = useMoves(row);
+function PersonItems({ next, row }: { next: number; row: DebtRow }) {
+    const { v2 } = useIntlayer("dashboard-debts");
     const { actions } = useIntlayer("dashboard-debts");
     const { open } = useDebtFlows();
+    const { money } = useDisplayFormat();
+    const moves = useMoves(row, next);
+    const [first, second] = moves;
+    const { currency } = row.account;
+    const firstLabel = (() => {
+        if (row.standing === "youOwe") {
+            return v2.payBackAmount({ amount: money(next, currency) });
+        }
+        if (row.standing === "owesYou") {
+            return v2.gotPaidBackAmount({ amount: money(next, currency) });
+        }
+        return first?.label ?? actions.payBack;
+    })();
     return (
         <>
-            {moves.map((move) => (
-                <Menu.Item key={move.label.value} onClick={move.run}>
-                    <Glyph icon={move.icon} size={16} />
-                    {move.label}
+            <Menu.Item className={row.standing === "youOwe" ? "bg-app-tint/10" : undefined} onClick={first?.run}>
+                <Glyph icon={first?.icon ?? ArrowUp02Icon} size={16} />
+                {firstLabel}
+            </Menu.Item>
+            {second ? (
+                <Menu.Item onClick={second.run}>
+                    <Glyph icon={second.icon} size={16} />
+                    {second.label}
                 </Menu.Item>
-            ))}
+            ) : null}
+            <Menu.Separator />
             <Menu.Item onClick={() => open({ accountId: row.account.id, kind: "rename" })}>
                 <Glyph icon={PencilEdit02Icon} size={16} />
                 {actions.rename}
             </Menu.Item>
             <PlanItems row={row} />
+            <DeleteItem row={row} />
         </>
     );
 }
@@ -222,7 +271,7 @@ export function DeleteItem({ row }: { row: DebtRow }) {
     );
 }
 
-export function DebtMenu({ row }: { row: DebtRow }) {
+export function DebtMenu({ next, row }: { next: number; row: DebtRow }) {
     const { actions } = useIntlayer("dashboard-debts");
     const navigate = useNavigate();
     return (
@@ -251,10 +300,7 @@ export function DebtMenu({ row }: { row: DebtRow }) {
                         <PlanItems row={row} />
                     </>
                 ) : (
-                    <>
-                        <PersonItems row={row} />
-                        <DeleteItem row={row} />
-                    </>
+                    <PersonItems next={next} row={row} />
                 )}
             </MenuContent>
         </Menu>
@@ -274,6 +320,43 @@ export function DetailMenuItems({ row }: { row: DebtRow }) {
             <PlanItems row={row} />
             <DeleteItem row={row} />
         </>
+    );
+}
+
+/** `PanelBar` draws its `more` slot bare, so the items need a trigger and content around them. */
+export function DetailMenu({ row }: { row: DebtRow }) {
+    const { actions } = useIntlayer("dashboard-debts");
+    const navigate = useNavigate();
+    return (
+        <Menu>
+            <Menu.Trigger
+                aria-label={actions.more({ name: row.account.name }).value}
+                render={<Button className="text-muted-foreground" size="icon-sm" variant="ghost" />}
+            >
+                <Glyph icon={MoreVerticalIcon} size={17} />
+            </Menu.Trigger>
+            <MenuContent align="end" alignOffset={-4} className="w-60" sideOffset={4}>
+                {row.card ? (
+                    <>
+                        <Menu.Item
+                            onClick={() =>
+                                navigate({
+                                    params: { accountId: row.account.id },
+                                    to: "/accounts/$accountId",
+                                    viewTransition: viewTransition("push-left"),
+                                })
+                            }
+                        >
+                            <Glyph icon={ArrowUpRight01Icon} size={16} />
+                            {actions.open}
+                        </Menu.Item>
+                        <PlanItems row={row} />
+                    </>
+                ) : (
+                    <DetailMenuItems row={row} />
+                )}
+            </MenuContent>
+        </Menu>
     );
 }
 

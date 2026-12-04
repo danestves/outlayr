@@ -111,7 +111,7 @@ export function KpiCell({
     quiet?: boolean;
     /** A text colour class for the figure. */
     tone?: string;
-    value: string;
+    value: ReactNode;
 }) {
     return (
         <Kpi className="gap-0">
@@ -121,7 +121,7 @@ export function KpiCell({
                         <Glyph icon={icon} size={16} />
                     </Kpi.Icon>
                 ) : null}
-                <Kpi.Title>{label}</Kpi.Title>
+                <Kpi.Title className="line-clamp-2 whitespace-normal">{label}</Kpi.Title>
             </Kpi.Header>
             <Kpi.Value
                 className={`text-app-figure ${icon || loose ? "mt-2" : "mt-1"} truncate font-mono font-semibold tabular-nums`}
@@ -137,10 +137,10 @@ export function KpiCell({
     );
 }
 
-export function KpiBand({ children }: { children: ReactNode }) {
+export function KpiBand({ children, stacked = true }: { children: ReactNode; stacked?: boolean }) {
     return (
         <Kpi.Group
-            className={`rounded-app-3xl lg:grid lg:auto-cols-fr lg:grid-flow-col lg:*:not-first:ps-4! ${TWO_BY_TWO} ${STACKED}`}
+            className={`rounded-app-3xl lg:grid lg:auto-cols-fr lg:grid-flow-col lg:*:not-first:ps-4! ${TWO_BY_TWO} ${stacked ? STACKED : ""}`}
             surface
         >
             {children}

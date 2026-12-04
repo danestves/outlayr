@@ -47,14 +47,20 @@ export function useDateFormat() {
             weekday: "long",
         });
         const month = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC" });
+        const monthShort = new Intl.DateTimeFormat(date, { month: "short", timeZone: "UTC" });
+        const dayNumber = new Intl.DateTimeFormat(date, { day: "numeric", timeZone: "UTC" });
+        const weekdayShort = new Intl.DateTimeFormat(date, { timeZone: "UTC", weekday: "short" });
         const monthYear = new Intl.DateTimeFormat(date, { month: "long", timeZone: "UTC", year: "numeric" });
         return {
             day: (day: string) => short.format(wallNoon(day)),
+            dayNumber: (day: string) => dayNumber.format(wallNoon(day)),
             full: (day: string) => withYear.format(wallNoon(day)),
             month: (key: string) => month.format(wallNoon(`${key}-15`)),
+            monthShort: (key: string) => monthShort.format(wallNoon(`${key}-15`)),
             monthYear: (key: string) => monthYear.format(wallNoon(`${key}-15`)),
             weekday: (day: string) => withWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
             weekdayLong: (day: string) => withLongWeekday.format(wallNoon(day)).replace(WEEKDAY_LEAD, "$1, "),
+            weekdayShort: (day: string) => weekdayShort.format(wallNoon(day)),
         };
     }, [date]);
 }
