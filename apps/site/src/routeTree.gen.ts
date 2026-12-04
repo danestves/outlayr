@@ -39,6 +39,7 @@ import { Route as Char123LocaleChar125BlogSlugRouteImport } from './routes/{-$lo
 import { Route as Char123LocaleChar125BlogRssDotxmlRouteImport } from './routes/{-$locale}/blog.rss[.]xml'
 import { Route as Char123LocaleChar125CompareIndexRouteImport } from './routes/{-$locale}/compare.index'
 import { Route as Char123LocaleChar125CompareSlugRouteImport } from './routes/{-$locale}/compare.$slug'
+import { Route as Char123LocaleChar125CountriesIndexRouteImport } from './routes/{-$locale}/countries.index'
 import { Route as Char123LocaleChar125CountriesSlugRouteImport } from './routes/{-$locale}/countries.$slug'
 import { Route as Char123LocaleChar125GuidesIndexRouteImport } from './routes/{-$locale}/guides.index'
 import { Route as Char123LocaleChar125GuidesSlugRouteImport } from './routes/{-$locale}/guides.$slug'
@@ -224,6 +225,12 @@ const Char123LocaleChar125CompareSlugRoute =
     path: '/compare/$slug',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125CountriesIndexRoute =
+  Char123LocaleChar125CountriesIndexRouteImport.update({
+    id: '/countries/',
+    path: '/countries/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125CountriesSlugRoute =
   Char123LocaleChar125CountriesSlugRouteImport.update({
     id: '/countries/$slug',
@@ -330,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/compare/': typeof Char123LocaleChar125CompareIndexRoute
+  '/{-$locale}/countries/': typeof Char123LocaleChar125CountriesIndexRoute
   '/{-$locale}/guides/': typeof Char123LocaleChar125GuidesIndexRoute
   '/{-$locale}/help/': typeof Char123LocaleChar125HelpIndexRoute
   '/{-$locale}/tools/': typeof Char123LocaleChar125ToolsIndexRoute
@@ -372,6 +380,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/compare': typeof Char123LocaleChar125CompareIndexRoute
+  '/{-$locale}/countries': typeof Char123LocaleChar125CountriesIndexRoute
   '/{-$locale}/guides': typeof Char123LocaleChar125GuidesIndexRoute
   '/{-$locale}/help': typeof Char123LocaleChar125HelpIndexRoute
   '/{-$locale}/tools': typeof Char123LocaleChar125ToolsIndexRoute
@@ -416,6 +425,7 @@ export interface FileRoutesById {
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125ToolsSlugRoute
   '/{-$locale}/blog/': typeof Char123LocaleChar125BlogIndexRoute
   '/{-$locale}/compare/': typeof Char123LocaleChar125CompareIndexRoute
+  '/{-$locale}/countries/': typeof Char123LocaleChar125CountriesIndexRoute
   '/{-$locale}/guides/': typeof Char123LocaleChar125GuidesIndexRoute
   '/{-$locale}/help/': typeof Char123LocaleChar125HelpIndexRoute
   '/{-$locale}/tools/': typeof Char123LocaleChar125ToolsIndexRoute
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog/'
     | '/{-$locale}/compare/'
+    | '/{-$locale}/countries/'
     | '/{-$locale}/guides/'
     | '/{-$locale}/help/'
     | '/{-$locale}/tools/'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog'
     | '/{-$locale}/compare'
+    | '/{-$locale}/countries'
     | '/{-$locale}/guides'
     | '/{-$locale}/help'
     | '/{-$locale}/tools'
@@ -546,6 +558,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/blog/'
     | '/{-$locale}/compare/'
+    | '/{-$locale}/countries/'
     | '/{-$locale}/guides/'
     | '/{-$locale}/help/'
     | '/{-$locale}/tools/'
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125CompareSlugRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/countries/': {
+      id: '/{-$locale}/countries/'
+      path: '/countries'
+      fullPath: '/{-$locale}/countries/'
+      preLoaderRoute: typeof Char123LocaleChar125CountriesIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/countries/$slug': {
       id: '/{-$locale}/countries/$slug'
       path: '/countries/$slug'
@@ -885,6 +905,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125ToolsSlugRoute: typeof Char123LocaleChar125ToolsSlugRoute
   Char123LocaleChar125BlogIndexRoute: typeof Char123LocaleChar125BlogIndexRoute
   Char123LocaleChar125CompareIndexRoute: typeof Char123LocaleChar125CompareIndexRoute
+  Char123LocaleChar125CountriesIndexRoute: typeof Char123LocaleChar125CountriesIndexRoute
   Char123LocaleChar125GuidesIndexRoute: typeof Char123LocaleChar125GuidesIndexRoute
   Char123LocaleChar125HelpIndexRoute: typeof Char123LocaleChar125HelpIndexRoute
   Char123LocaleChar125ToolsIndexRoute: typeof Char123LocaleChar125ToolsIndexRoute
@@ -920,6 +941,8 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125BlogIndexRoute: Char123LocaleChar125BlogIndexRoute,
     Char123LocaleChar125CompareIndexRoute:
       Char123LocaleChar125CompareIndexRoute,
+    Char123LocaleChar125CountriesIndexRoute:
+      Char123LocaleChar125CountriesIndexRoute,
     Char123LocaleChar125GuidesIndexRoute: Char123LocaleChar125GuidesIndexRoute,
     Char123LocaleChar125HelpIndexRoute: Char123LocaleChar125HelpIndexRoute,
     Char123LocaleChar125ToolsIndexRoute: Char123LocaleChar125ToolsIndexRoute,

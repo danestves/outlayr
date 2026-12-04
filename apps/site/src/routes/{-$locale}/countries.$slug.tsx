@@ -15,12 +15,32 @@ import { hasKey } from "@/lib/has-key";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
 import { formatRatePrice, formatRateWhen, rateLocales } from "@/lib/rates";
-import type { Rate, RateSlug } from "@/lib/rates";
+import type { RATE_MARKETS, Rate, RateSlug } from "@/lib/rates";
 import { faqPage, ldJson, pageMeta } from "@/lib/seo";
 
-const RATE_SLUG = "dolar-bcv-hoy" satisfies RateSlug;
-const RATE_KINDS = ["bcv", "bcvEur", "paralelo"] as const;
-const REPLICAS = { "two-currencies": "accounts", rates: "sentence" } as const;
+type CountryPages = ReturnType<typeof getIntlayer<"countries">>["pages"];
+
+type MarketRates = {
+    readonly [Slug in RateSlug]: {
+        readonly kinds: readonly (typeof RATE_MARKETS)[Slug]["kinds"][number]["kind"][];
+        readonly slug: Slug;
+    };
+}[RateSlug];
+
+interface Market {
+    readonly cast: string;
+    readonly rates?: MarketRates;
+}
+
+const MARKETS: Record<keyof CountryPages, Market> = {
+    argentina: { cast: "AR", rates: { kinds: ["blue", "oficial", "mep", "tarjeta"], slug: "dolar-hoy-argentina" } },
+    colombia: { cast: "CO" },
+    mexico: { cast: "MX" },
+    venezuela: { cast: "VE", rates: { kinds: ["bcv", "bcvEur", "paralelo"], slug: "dolar-bcv-hoy" } },
+};
+
+const REPLICAS = { "two-currencies": "accounts", accounts: "sentence", rates: "sentence" } as const;
+const HERO_REPLICA = "accounts";
 
 const LABEL = "text-muted font-mono text-xs";
 const H2 = "text-2xl font-semibold tracking-tight md:text-3xl";
@@ -35,9 +55,10 @@ export const Route = createFileRoute("/{-$locale}/countries/$slug")({
             throw notFound({ routeId: rootRouteId });
         }
         const locale = localeFromParam(params.locale);
-        const page = getIntlayer("countries", locale).pages[slug];
-        const { country } = getIntlayer("countries", locale);
-        const rates = await getRates({ data: RATE_SLUG });
+        const { hub, pages } = getIntlayer("countries", locale);
+        const page = pages[slug];
+        const market = MARKETS[slug];
+        const rates = market.rates ? await getRates({ data: market.rates.slug }) : null;
         const url = pageUrl(`/countries/${slug}`, locale);
         const head = {
             meta: pageMeta(page.meta.title, page.meta.description),
@@ -47,7 +68,8 @@ export const Route = createFileRoute("/{-$locale}/countries/$slug")({
                     "@type": "BreadcrumbList",
                     itemListElement: [
                         { "@type": "ListItem", item: pageUrl("/", locale), name: "Outlayr", position: 1 },
-                        { "@type": "ListItem", item: url, name: country, position: 2 },
+                        { "@type": "ListItem", item: pageUrl("/countries", locale), name: hub.name, position: 2 },
+                        { "@type": "ListItem", item: url, name: page.country, position: 3 },
                     ],
                 }),
                 ldJson(faqPage(page.faq, LANGUAGES[locale].lang)),
@@ -58,30 +80,34 @@ export const Route = createFileRoute("/{-$locale}/countries/$slug")({
     head: ({ loaderData }) => loaderData?.head ?? {},
 });
 
-function rateRows(rates: readonly Rate[] | null, locale: Locale) {
+function rateRows(rates: readonly Rate[] | null, locale: Locale, market: MarketRates) {
     if (!rates) {
         return [];
     }
-    const { dateLang, lang } = rateLocales(locale, RATE_SLUG);
-    return RATE_KINDS.flatMap((kind) => {
+    const { dateLang, lang } = rateLocales(locale, market.slug);
+    return market.kinds.flatMap((kind) => {
         const rate = rates.find((entry) => entry.kind === kind);
         return rate
             ? [
                   {
                       kind,
-                      value: formatRatePrice(RATE_SLUG, rate.rate, lang),
-                      when: formatRateWhen(RATE_SLUG, rate, dateLang),
+                      value: formatRatePrice(market.slug, rate.rate, lang),
+                      when: formatRateWhen(market.slug, rate, dateLang),
                   },
               ]
             : [];
     });
 }
 
-function Trail({ country }: { country: string }) {
+function Trail({ country, hub }: { country: string; hub: string }) {
     return (
         <p className={`${LABEL} flex items-center gap-2`}>
             <LocalizedLink className="fluid hover:text-foreground" to="/">
                 Outlayr
+            </LocalizedLink>
+            <span aria-hidden="true">›</span>
+            <LocalizedLink className="fluid hover:text-foreground" to="/countries">
+                {hub}
             </LocalizedLink>
             <span aria-hidden="true">›</span>
             <span>{country}</span>
@@ -109,20 +135,22 @@ function Crop({ kind }: { kind: (typeof REPLICAS)[keyof typeof REPLICAS] }) {
 
 function Country() {
     const { rates, slug } = Route.useLoaderData();
-    const { calculator, country, faqHeading, linksHeading, pages, ratesHeading } = useIntlayer("countries");
+    const { calculator, faqHeading, hub, linksHeading, pages, ratesHeading } = useIntlayer("countries");
     const { labels } = useIntlayer("tools");
     const { labels: answers } = useIntlayer("answers");
     const { locale } = useLocale();
     const page = pages[slug];
-    const rows = rateRows(rates, locale);
+    const market = MARKETS[slug];
+    const heroReplica = market.rates ? null : HERO_REPLICA;
+    const rows = market.rates ? rateRows(rates, locale, market.rates) : [];
     const links = usePageLinks(page.links);
-    const cast = demoCast("VE", locale);
+    const cast = demoCast(market.cast, locale);
     return (
         <CastContext value={cast}>
             <main className={`${CONTAINER} pt-24 pb-24`} id="main" ref={scanMotion}>
                 <header className="mt-16 grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
                     <div className="lg:col-span-7">
-                        <Trail country={country.value} />
+                        <Trail country={page.country.value} hub={hub.name.value} />
                         <h1
                             className="mt-6 max-w-[680px] pb-2 text-4xl font-semibold tracking-tighter md:text-6xl"
                             data-reveal
@@ -137,33 +165,39 @@ function Country() {
                         </div>
                     </div>
                     <aside className="lg:col-span-5 lg:pt-10" data-reveal>
-                        <h2 className={LABEL}>{ratesHeading}</h2>
-                        {rows.length > 0 ? (
-                            <dl className="border-foreground mt-2 border-t">
-                                {rows.map((row) => (
-                                    <div
-                                        className="border-border grid grid-cols-[1fr_auto] gap-x-4 border-b py-4"
-                                        key={row.kind}
-                                    >
-                                        <dt className="font-semibold">{labels.rates.kinds[row.kind]}</dt>
-                                        <dd className={`${LABEL} mt-1`}>{row.when}</dd>
-                                        <dd className="col-start-2 row-span-2 row-start-1 self-center font-mono text-2xl whitespace-nowrap tabular-nums md:text-3xl">
-                                            {row.value}
-                                        </dd>
-                                    </div>
-                                ))}
-                            </dl>
+                        {market.rates ? (
+                            <>
+                                <h2 className={LABEL}>{ratesHeading}</h2>
+                                {rows.length > 0 ? (
+                                    <dl className="border-foreground mt-2 border-t">
+                                        {rows.map((row) => (
+                                            <div
+                                                className="border-border grid grid-cols-[1fr_auto] gap-x-4 border-b py-4"
+                                                key={row.kind}
+                                            >
+                                                <dt className="font-semibold">{labels.rates.kinds[row.kind]}</dt>
+                                                <dd className={`${LABEL} mt-1`}>{row.when}</dd>
+                                                <dd className="col-start-2 row-span-2 row-start-1 self-center font-mono text-2xl whitespace-nowrap tabular-nums md:text-3xl">
+                                                    {row.value}
+                                                </dd>
+                                            </div>
+                                        ))}
+                                    </dl>
+                                ) : (
+                                    <p className="text-muted mt-4">{labels.rates.unavailable}</p>
+                                )}
+                                <Link
+                                    className={`${LINK} text-muted mt-4 inline-flex items-center gap-1.5 text-sm`}
+                                    params={{ locale: getPrefix(locale).localePrefix, slug: market.rates.slug }}
+                                    to="/{-$locale}/tools/$slug"
+                                >
+                                    {calculator}
+                                    <Icon name="arrow-right" />
+                                </Link>
+                            </>
                         ) : (
-                            <p className="text-muted mt-4">{labels.rates.unavailable}</p>
+                            <Crop kind={HERO_REPLICA} />
                         )}
-                        <Link
-                            className={`${LINK} text-muted mt-4 inline-flex items-center gap-1.5 text-sm`}
-                            params={{ locale: getPrefix(locale).localePrefix, slug: "dolar-bcv-hoy" }}
-                            to="/{-$locale}/tools/$slug"
-                        >
-                            {calculator}
-                            <Icon name="arrow-right" />
-                        </Link>
                     </aside>
                 </header>
 
@@ -182,7 +216,7 @@ function Country() {
                 <div className="mt-24 flex flex-col gap-20 md:gap-28">
                     {page.sections.map((section, index) => {
                         const id = section.id.value;
-                        const replica = hasKey(REPLICAS, id) ? REPLICAS[id] : null;
+                        const replica = hasKey(REPLICAS, id) && REPLICAS[id] !== heroReplica ? REPLICAS[id] : null;
                         return (
                             <section
                                 className="grid scroll-mt-24 items-center gap-10 lg:grid-cols-12 lg:gap-16"

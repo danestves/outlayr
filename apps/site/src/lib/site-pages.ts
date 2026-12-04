@@ -35,6 +35,7 @@ export function sitePages(): SitePage[] {
         ["/privacy", legalInForce("privacy")],
         ["/delete-account", legalInForce("delete-account")],
         ["/help", HELP_UPDATED],
+        ["/countries", COUNTRIES_UPDATED],
         ["/guides", new Date(Math.max(...answers.map(([, updated]) => updated.getTime())))],
         ["/compare", new Date(Math.max(...rivals.map(([, checked]) => checked.getTime())))],
         ["/tools", null],
