@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 import { Brand } from "./logo-mark";
 
@@ -21,10 +22,10 @@ export function SessionEmail() {
     return <span className="text-muted-foreground ph-no-capture text-app-label truncate">{session?.user.email}</span>;
 }
 
-export function Centered({ children }: { children: ReactNode }) {
+export function Centered({ children, className }: { children: ReactNode; className?: string }) {
     return (
         <main className="flex flex-1 items-center justify-center px-6 pt-8 pb-24 max-sm:px-4">
-            <div className="w-full max-w-130">{children}</div>
+            <div className={cn("w-full max-w-130", className)}>{children}</div>
         </main>
     );
 }

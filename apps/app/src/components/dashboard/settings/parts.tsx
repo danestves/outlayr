@@ -54,11 +54,13 @@ export function SettingsCard({
     action,
     children,
     footer,
+    footerClassName,
     title,
 }: {
     action?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
+    footerClassName?: string;
     title: ReactNode;
 }) {
     return (
@@ -68,7 +70,9 @@ export function SettingsCard({
                 {action ? <Frame.Action>{action}</Frame.Action> : null}
             </Frame.Header>
             <Frame.Panel>{children}</Frame.Panel>
-            {footer ? <Frame.Footer className="bg-app-group text-sm">{footer}</Frame.Footer> : null}
+            {footer ? (
+                <Frame.Footer className={cn("bg-app-group text-sm", footerClassName)}>{footer}</Frame.Footer>
+            ) : null}
         </Frame>
     );
 }

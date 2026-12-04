@@ -482,9 +482,11 @@ function NotSynced({ error }: ErrorComponentProps) {
     const failure = error instanceof Error ? error : new Error(String(error));
     if (proRequired(failure)) {
         return (
-            <Suspense fallback={null}>
-                <Paywall />
-            </Suspense>
+            <Toast.Provider position="bottom-right">
+                <Suspense fallback={null}>
+                    <Paywall />
+                </Suspense>
+            </Toast.Provider>
         );
     }
     return (

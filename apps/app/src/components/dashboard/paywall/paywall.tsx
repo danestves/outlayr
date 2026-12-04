@@ -6,7 +6,7 @@ import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMatch, useSearch } from "@tanstack/react-router";
+import { useLoaderData, useMatch, useSearch } from "@tanstack/react-router";
 import { Alert } from "panelui-web/alert";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -14,23 +14,42 @@ import { Frame } from "panelui-web/frame";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
+import { SkeletonBox } from "skullet/react";
 
-import { BrandPage, SessionEmail } from "@/components/brand-page";
+import { BrandPage, Centered, SessionEmail } from "@/components/brand-page";
 import { PERSONAL_LOOK, ProfileTile } from "@/components/dashboard/profile/tile";
 import { Row, SettingsCard } from "@/components/dashboard/settings/parts";
+import { usePortal } from "@/components/dashboard/settings/plan-parts";
 import { signOut } from "@/components/dashboard/shell/account-menu";
 import { SiteLink } from "@/components/site-link";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { CHECKOUT_CONFIRMED, HELD_STATES } from "@/lib/billing";
+import { billingDate } from "@/lib/billing-date";
 import { convexClient } from "@/lib/convex";
 import { track } from "@/lib/launch-analytics";
+import { heldViewOf } from "@/lib/paywall-held";
+import { paywallPrices } from "@/lib/paywall-prices";
 import { joinedLook, joinedProfileOf, useJoinedProfiles } from "@/lib/profile-sharing";
 import { switchToProfile } from "@/lib/profile-switch";
 
-import { Notice, OfferCta, offerOf, ProCard, ProOfferCard, useOfferCheckout } from "./pro-offer";
+import { CompareTable } from "./compare-table";
+import {
+    KeepLine,
+    Notice,
+    OfferCard,
+    OfferCta,
+    OfferFooter,
+    OfferLinks,
+    OfferPeriods,
+    PurchaseFailed,
+    offerOf,
+    useOfferCheckout,
+} from "./pro-offer";
 import type { ProOfferMode } from "./pro-offer";
 
 type BillingPlan = NonNullable<ReturnType<typeof usePlan>["data"]>;
+
+const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 const usePlan = () =>
     useQuery({
@@ -41,13 +60,12 @@ const usePlan = () =>
 
 const useDate = () => {
     const { locale } = useLocale();
-    return (ms: number) => new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+    return (ms: number) => billingDate(ms, locale, "UTC");
 };
 
 interface NoticeCopy {
     nothingRestored: ReactNode;
     plansUnavailable: ReactNode;
-    purchaseFailed: ReactNode;
     restoreFailed: ReactNode;
 }
 
@@ -62,19 +80,10 @@ function purchaseNotice(
     {
         buyError,
         buyKind,
-        confirmKind,
         restoreMessage,
-    }: {
-        buyError: boolean;
-        buyKind: string | undefined;
-        confirmKind: string | undefined;
-        restoreMessage: ReactNode;
-    },
+    }: { buyError: boolean; buyKind: string | undefined; restoreMessage: ReactNode },
     copy: NoticeCopy
 ) {
-    if (confirmKind === "unpaid") {
-        return copy.purchaseFailed;
-    }
     if (restoreMessage) {
         return restoreMessage;
     }
@@ -102,40 +111,6 @@ function GuestActions() {
     );
 }
 
-function Links({ onRestore, restoring = false }: { onRestore?: () => void; restoring?: boolean }) {
-    const copy = useIntlayer("paywall");
-    return (
-        <div className="text-muted-foreground mt-3.5 flex flex-wrap justify-center gap-5 pb-5 text-[12.5px]">
-            {onRestore ? (
-                <button
-                    className={`hover:text-foreground disabled:cursor-default ${restoring ? "text-foreground" : ""}`}
-                    disabled={restoring}
-                    onClick={onRestore}
-                    type="button"
-                >
-                    {restoring ? copy.restoring : copy.restore}
-                </button>
-            ) : null}
-            <SiteLink className="hover:text-foreground" to="/terms">
-                {copy.terms}
-            </SiteLink>
-            <SiteLink className="hover:text-foreground" to="/privacy">
-                {copy.privacy}
-            </SiteLink>
-        </div>
-    );
-}
-
-/** The framed Pro band the states that are not an offer share. */
-function ProStateCard({ children }: { children: ReactNode }) {
-    const copy = useIntlayer("paywall");
-    return (
-        <ProCard eyebrow={copy.eyebrowPro} heading={copy.headline} sticker="sync" sub={copy.subhead}>
-            <div className="mt-5 flex flex-col gap-3 px-7">{children}</div>
-        </ProCard>
-    );
-}
-
 function formatPrice(price: NonNullable<BillingPlan["price"]>, locale: string) {
     return new Intl.NumberFormat(locale, { currency: price.currency, style: "currency" }).format(price.amount);
 }
@@ -151,11 +126,34 @@ function PlanPending({
 }) {
     const copy = useIntlayer("paywall");
     return (
-        <ProStateCard>
+        <OfferCard sub={copy.sub} title={copy.title}>
             {restoreMessage ? <Notice text={restoreMessage} /> : null}
-            <output className="text-muted-foreground text-app-label block">{copy.loadingPlans}</output>
-            <Links onRestore={onRestore} restoring={restoring} />
-        </ProStateCard>
+            <output aria-live="polite" className="sr-only">
+                {copy.loadingPlans}
+            </output>
+            <div className="mt-5 flex flex-col">
+                {SKELETON_ROWS.map((row) => (
+                    <div className="border-app-rule flex h-9 items-center gap-3 border-t px-3" key={row}>
+                        <SkeletonBox className="flex-1" height={10} radius="6px" />
+                        <SkeletonBox height={10} radius="6px" width={48} />
+                        <SkeletonBox height={10} radius="6px" width={64} />
+                    </div>
+                ))}
+            </div>
+            <KeepLine />
+            <OfferFooter
+                cta={
+                    <OfferCta
+                        disabled
+                        mode={{ onTier: () => undefined, tier: "pro" }}
+                        onClick={() => undefined}
+                        period="annual"
+                    />
+                }
+                onRestore={onRestore}
+                restoring={restoring}
+            />
+        </OfferCard>
     );
 }
 
@@ -171,13 +169,17 @@ function PlanUnbilled({
     const copy = useIntlayer("paywall");
     const planCopy = useIntlayer("plan");
     return (
-        <ProStateCard>
-            <Notice text={restoreMessage ?? planCopy.unbilled.footer} />
-            <Button className="h-12 w-full rounded-full" onClick={() => window.location.reload()}>
+        <OfferCard sub={copy.sub} title={copy.title}>
+            <div className="mt-5">
+                <Notice text={restoreMessage ?? planCopy.unbilled.footer} />
+            </div>
+            <Button className="mt-3 h-11 w-full rounded-full" onClick={() => window.location.reload()}>
                 {copy.tryAgain}
             </Button>
-            <Links onRestore={onRestore} restoring={restoring} />
-        </ProStateCard>
+            <div className="border-app-rule mt-4 border-t pt-4">
+                <OfferLinks onRestore={onRestore} restoring={restoring} />
+            </div>
+        </OfferCard>
     );
 }
 
@@ -188,7 +190,61 @@ interface PlanStale {
     retrying: boolean;
 }
 
-function AlreadyPro({
+function FactCell({ children, label }: { children: ReactNode; label: ReactNode }) {
+    return (
+        <div className="min-w-0 px-4 py-3">
+            <p className="text-app-caption text-muted-foreground">{label}</p>
+            <div className="text-app-label mt-0.5 font-medium">{children}</div>
+        </div>
+    );
+}
+
+function FactsStrip({ plan, unconfirmed }: { plan: BillingPlan; unconfirmed: boolean }) {
+    const copy = useIntlayer("paywall");
+    const planCopy = useIntlayer("plan");
+    const { locale } = useLocale();
+    const format = useDate();
+    let renewLabel: ReactNode = copy.renews;
+    if (plan.state === "trial") {
+        renewLabel = planCopy.firstCharge;
+    } else if (plan.state === "ends") {
+        renewLabel = planCopy.proUntil;
+    }
+    const price = plan.price && !unconfirmed ? formatPrice(plan.price, locale) : null;
+    const renews = plan.expiresAtMs !== null && !unconfirmed ? format(plan.expiresAtMs) : null;
+    const cells: ReactNode[] = [
+        <FactCell key="plan" label={copy.plans.label}>
+            <span className="flex flex-wrap items-center gap-1.5">
+                <span className="bg-app-tint size-1.5 shrink-0 rounded-full" />
+                <span>{copy.proName}</span>
+                <span className="text-app-caption text-muted-foreground">
+                    {unconfirmed ? copy.notConfirmedBadge : copy.active}
+                </span>
+            </span>
+        </FactCell>,
+    ];
+    if (price) {
+        cells.push(
+            <FactCell key="price" label={copy.price}>
+                <span className="font-mono tabular-nums">{price}</span>
+            </FactCell>
+        );
+    }
+    if (renews) {
+        cells.push(
+            <FactCell key="renews" label={renewLabel}>
+                <span className="font-mono tabular-nums">{renews}</span>
+            </FactCell>
+        );
+    }
+    return (
+        <div className="border-app-rule rounded-app-lg divide-app-rule mt-5 grid grid-cols-1 divide-y border @[640px]:grid-cols-3 @[640px]:divide-x @[640px]:divide-y-0">
+            {cells}
+        </div>
+    );
+}
+
+function LifetimePro({
     plan,
     stale,
     unconfirmedAtStart,
@@ -199,10 +255,6 @@ function AlreadyPro({
 }) {
     const copy = useIntlayer("paywall");
     const { locale } = useLocale();
-    const format = useDate();
-    const joined = useJoinedProfiles();
-    const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
-    const onJoined = joinedProfileOf(joined, loaded?.profileId ?? null) !== null;
     const refresh = useMutation({
         mutationFn: () => convexClient().action(api.billing.restore, {}),
         onSuccess: (answer) => {
@@ -238,24 +290,14 @@ function AlreadyPro({
                   </span>,
               ] as const)
             : null,
-        !unconfirmed && plan.expiresAtMs !== null && plan.state === "renews"
-            ? ([
-                  copy.renews,
-                  <span className="font-mono" key="renews">
-                      {format(plan.expiresAtMs)}
-                  </span>,
-              ] as const)
-            : null,
     ].filter((row) => row !== null);
     return (
         <BrandPage actions={<SessionEmail />}>
-            <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 max-sm:px-4">
+            <Centered className="max-w-[780px]">
                 {stale ? (
-                    <div className="w-full max-w-140">
-                        <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
-                    </div>
+                    <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
                 ) : null}
-                <div className="w-full max-w-140">
+                <div className="mt-4">
                     <SettingsCard
                         action={
                             <Badge dot variant={unconfirmed ? "warning" : "success"}>
@@ -296,11 +338,104 @@ function AlreadyPro({
                             </Alert>
                         ) : null}
                     </SettingsCard>
+                </div>
+                <div className="mt-4">
+                    <JoinedProfiles personal />
+                </div>
+            </Centered>
+        </BrandPage>
+    );
+}
+
+function AlreadyPro({
+    plan,
+    stale,
+    unconfirmedAtStart,
+}: {
+    plan: BillingPlan;
+    stale: PlanStale | null;
+    unconfirmedAtStart: boolean;
+}) {
+    const copy = useIntlayer("paywall");
+    const { locale } = useLocale();
+    const { country } = useLoaderData({ from: "__root__" });
+    const prices = paywallPrices(country, locale);
+    const joined = useJoinedProfiles();
+    const loaded = useMatch({ from: "/_account/_app", select: (match) => match.loaderData, shouldThrow: false });
+    const onJoined = joinedProfileOf(joined, loaded?.profileId ?? null) !== null;
+    const refresh = useMutation({
+        mutationFn: () => convexClient().action(api.billing.restore, {}),
+        onSuccess: (answer) => {
+            if (answer === "restored") {
+                window.location.assign("/?restore=confirmed");
+            }
+        },
+    });
+    const manage = usePortal();
+    const switchPortal = usePortal({ country });
+    if (plan.state === "lifetime") {
+        return <LifetimePro plan={plan} stale={stale} unconfirmedAtStart={unconfirmedAtStart} />;
+    }
+    const unconfirmed =
+        refresh.isError || (refresh.isSuccess && refresh.data !== "restored") || (unconfirmedAtStart && refresh.isIdle);
+    const view = heldViewOf({ addOn: plan.addOn, period: plan.plan, store: plan.store, tier: plan.tier });
+    const heldPrice =
+        view.priceCoversColumn && plan.price ? { amount: plan.price.amount, currency: plan.price.currency } : null;
+    return (
+        <BrandPage actions={<SessionEmail />}>
+            <Centered className="max-w-[780px]">
+                {stale ? (
+                    <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+                ) : null}
+                <div className="mt-4">
+                    <OfferCard sub={copy.heldSub} title={copy.proIsOn}>
+                        <FactsStrip plan={plan} unconfirmed={unconfirmed} />
+                        <CompareTable
+                            heldPrice={heldPrice}
+                            mode="held"
+                            onSwitch={view.canSwitch ? () => switchPortal.mutate() : undefined}
+                            period={view.period}
+                            prices={prices}
+                            switching={switchPortal.isPending}
+                            tier={view.column}
+                        />
+                        {unconfirmed ? (
+                            <div className="mt-4">
+                                <Notice text={copy.alreadyNotConfirmed} />
+                            </div>
+                        ) : null}
+                        <div className="border-app-rule mt-4 flex flex-col gap-4 border-t pt-4 @[640px]:flex-row @[640px]:items-end">
+                            <div className="flex flex-col gap-1.5 @[640px]:mr-auto">
+                                <OfferLinks onRestore={() => refresh.mutate()} restoring={refresh.isPending} />
+                            </div>
+                            <div className="flex flex-col gap-2 @[640px]:flex-row">
+                                {plan.store === "stripe" ? (
+                                    <Button
+                                        className="rounded-full"
+                                        disabled={manage.isPending}
+                                        onClick={() => manage.mutate()}
+                                        size="lg"
+                                    >
+                                        {copy.managePlan}
+                                    </Button>
+                                ) : null}
+                                <Button
+                                    className="text-app-tint rounded-full"
+                                    disabled={refresh.isPending}
+                                    onClick={() => refresh.mutate()}
+                                    size="lg"
+                                    variant="outline"
+                                >
+                                    {unconfirmed ? copy.checkAgain : copy.openDashboard}
+                                </Button>
+                            </div>
+                        </div>
+                    </OfferCard>
                     <div className="mt-4">
                         <JoinedProfiles personal={onJoined} />
                     </div>
                 </div>
-            </main>
+            </Centered>
         </BrandPage>
     );
 }
@@ -351,6 +486,7 @@ function BuyOffer({
     busy,
     endedHeading,
     endedSub,
+    failed,
     message,
     mode,
     needsAccount,
@@ -363,6 +499,7 @@ function BuyOffer({
     busy: boolean;
     endedHeading: ReactNode;
     endedSub: ReactNode;
+    failed: boolean;
     message: ReactNode;
     mode: ProOfferMode;
     needsAccount: boolean;
@@ -373,37 +510,53 @@ function BuyOffer({
     restoring: boolean;
 }) {
     const copy = useIntlayer("paywall");
+    const { locale } = useLocale();
+    const { country } = useLoaderData({ from: "__root__" });
+    const prices = paywallPrices(country, locale);
+    const tier: SoldTier = mode.tier;
     return (
-        <ProOfferCard
-            className="app-rise-in"
-            heading={endedHeading}
-            mode={mode}
-            onPeriod={onPeriod}
-            onRestore={onRestore}
-            period={period}
-            restoring={restoring}
-            sub={endedSub}
+        <OfferCard
+            aside={<OfferPeriods onPeriod={onPeriod} period={period} prices={prices} tier={tier} />}
+            sub={endedSub ?? copy.sub}
+            title={endedHeading ?? copy.title}
         >
+            <CompareTable mode="offer" onTier={mode.onTier} period={period} prices={prices} tier={tier} />
+            <KeepLine />
             {needsAccount ? (
                 <>
-                    <p className="text-muted-foreground text-app-label text-center">{copy.needsAccount}</p>
+                    <p className="text-muted-foreground text-app-label mt-4">{copy.needsAccount}</p>
                     <Button
-                        className="h-12 w-full rounded-full"
+                        className="mt-3 h-11 w-full rounded-full"
                         render={<a aria-label={copy.signIn.value} href="/login" />}
                     >
                         {copy.signIn}
                     </Button>
+                    <div className="border-app-rule mt-4 border-t pt-4">
+                        <OfferLinks />
+                    </div>
                 </>
             ) : (
                 <>
-                    {message ? <Notice text={message} /> : null}
-                    <OfferCta busy={busy} disabled={restoring} mode={mode} onClick={onBuy} period={period} />
-                    {message ? null : (
-                        <p className="text-app-caption text-muted-foreground text-center">{copy.checkoutBy}</p>
-                    )}
+                    {failed ? <PurchaseFailed /> : null}
+                    {!failed && message ? <Notice text={message} /> : null}
+                    <OfferFooter
+                        cta={
+                            <OfferCta
+                                busy={busy}
+                                disabled={restoring}
+                                failed={failed}
+                                mode={mode}
+                                onClick={onBuy}
+                                period={period}
+                            />
+                        }
+                        emphasizeRestore={failed}
+                        onRestore={onRestore}
+                        restoring={restoring}
+                    />
                 </>
             )}
-        </ProOfferCard>
+        </OfferCard>
     );
 }
 
@@ -418,13 +571,15 @@ function PaywallFrame({
 }) {
     return (
         <BrandPage actions={needsAccount ? <GuestActions /> : <AccountActions />}>
-            <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-4 px-4 py-10 max-sm:py-6">
-                {stale ? (
-                    <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
-                ) : null}
-                {card}
-                <JoinedProfiles />
-            </main>
+            <Centered className="max-w-[780px]">
+                <div className="flex flex-col gap-4">
+                    {stale ? (
+                        <StaleLine at={stale.at} error={stale.error} onRetry={stale.retry} retrying={stale.retrying} />
+                    ) : null}
+                    {card}
+                    <JoinedProfiles />
+                </div>
+            </Centered>
         </BrandPage>
     );
 }
@@ -436,7 +591,7 @@ export function Paywall() {
     const plan = usePlan();
     const [tier, setTier] = useState<SoldTier>("pro");
     const [period, setPeriod] = useState<Period>("annual");
-    const mode: ProOfferMode = { kind: "buy", onTier: setTier, tier };
+    const mode: ProOfferMode = { onTier: setTier, tier };
     const buy = useOfferCheckout((offer) =>
         track({ event: "purchase_started", properties: { plan: OFFERS[offer].period, tier: OFFERS[offer].tier } })
     );
@@ -492,50 +647,62 @@ export function Paywall() {
     const frame = (card: ReactNode) => <PaywallFrame card={card} needsAccount={needsAccount} stale={stalePlan} />;
     const failureCard = (failure: Error, retrying: boolean) =>
         frame(
-            <ProStateCard>
+            <OfferCard sub={copy.sub} title={copy.title}>
                 {restoreMessage ? <Notice text={restoreMessage} /> : null}
-                <LoadError
-                    error={failure}
-                    kind="panel"
-                    onRetry={() => plan.refetch()}
-                    retrying={retrying}
-                    title={copy.plansUnavailable}
-                />
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
+                <div className="mt-5">
+                    <LoadError
+                        error={failure}
+                        kind="panel"
+                        onRetry={() => plan.refetch()}
+                        retrying={retrying}
+                        title={copy.plansUnavailable}
+                    />
+                </div>
+                <div className="border-app-rule mt-4 border-t pt-4">
+                    <OfferLinks onRestore={onRestore} restoring={restoring} />
+                </div>
+            </OfferCard>
         );
 
     if (checkout === CHECKOUT_CONFIRMED) {
         return frame(
-            <ProStateCard>
-                <Notice text={restoreMessage ?? copy.didNotUnlock} />
-                <Button className="h-12 w-full rounded-full" disabled={restoring} onClick={onRestore}>
+            <OfferCard sub={copy.sub} title={copy.title}>
+                <div className="mt-5">
+                    <Notice text={restoreMessage ?? copy.didNotUnlock} />
+                </div>
+                <Button className="mt-3 h-11 w-full rounded-full" disabled={restoring} onClick={onRestore}>
                     {restoring ? copy.restoring : copy.restore}
                 </Button>
                 <Button
-                    className="h-10"
+                    className="mt-2 h-10"
                     render={<a aria-label={copy.writeToSupport.value} href={`mailto:${SUPPORT_EMAIL}`} />}
                     variant="outline"
                 >
                     {copy.writeToSupport}
                 </Button>
-                <Links />
-            </ProStateCard>
+                <div className="border-app-rule mt-4 border-t pt-4">
+                    <OfferLinks />
+                </div>
+            </OfferCard>
         );
     }
     if (confirming && (confirm.isError || confirm.data === "unconfirmed")) {
         return frame(
-            <ProStateCard>
-                <Notice icon={restoreMessage ? "warning" : "time"} text={restoreMessage ?? copy.notConfirmed} />
+            <OfferCard sub={copy.sub} title={copy.title}>
+                <div className="mt-5">
+                    <Notice icon={restoreMessage ? "warning" : "time"} text={restoreMessage ?? copy.notConfirmed} />
+                </div>
                 <Button
-                    className="h-12 w-full rounded-full"
+                    className="mt-3 h-11 w-full rounded-full"
                     disabled={confirm.isFetching || restoring}
                     onClick={() => confirm.refetch()}
                 >
                     {copy.tryAgain}
                 </Button>
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
+                <div className="border-app-rule mt-4 border-t pt-4">
+                    <OfferLinks onRestore={onRestore} restoring={restoring} />
+                </div>
+            </OfferCard>
         );
     }
     if (planFailure.error && plan.data === undefined) {
@@ -555,24 +722,29 @@ export function Paywall() {
     }
     if (restored !== undefined) {
         return frame(
-            <ProStateCard>
-                <Notice icon={restoreMessage ? "warning" : "time"} text={restoreMessage ?? copy.restoreNotConfirmed} />
+            <OfferCard sub={copy.sub} title={copy.title}>
+                <div className="mt-5">
+                    <Notice
+                        icon={restoreMessage ? "warning" : "time"}
+                        text={restoreMessage ?? copy.restoreNotConfirmed}
+                    />
+                </div>
                 <Button
-                    className="h-12 w-full rounded-full"
+                    className="mt-3 h-11 w-full rounded-full"
                     disabled={restoring}
                     onClick={() => window.location.reload()}
                 >
                     {copy.tryAgain}
                 </Button>
-                <Links onRestore={onRestore} restoring={restoring} />
-            </ProStateCard>
+                <div className="border-app-rule mt-4 border-t pt-4">
+                    <OfferLinks onRestore={onRestore} restoring={restoring} />
+                </div>
+            </OfferCard>
         );
     }
     const unlocking = confirming && (confirm.isPending || confirm.data === "unlocked");
-    const message = purchaseNotice(
-        { buyError: buy.isError, buyKind: buy.data?.kind, confirmKind: confirm.data, restoreMessage },
-        copy
-    );
+    const message = purchaseNotice({ buyError: buy.isError, buyKind: buy.data?.kind, restoreMessage }, copy);
+    const failed = confirm.data === "unpaid";
     const buyNow = () => {
         const offer = offerOf(mode, period);
         if (offer) {
@@ -584,6 +756,7 @@ export function Paywall() {
             busy={unlocking || buy.isPending || buy.data?.kind === "redirect"}
             endedHeading={endedHeading}
             endedSub={endedNote}
+            failed={failed}
             message={message}
             mode={mode}
             needsAccount={needsAccount}

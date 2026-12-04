@@ -12,6 +12,7 @@ import { Skeleton } from "skullet/react";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { limitsQuery, referralsQuery } from "@/lib/account-state";
+import { FREE_AUTO_LOG, FREE_LIMITS } from "@/lib/free-limits";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +20,6 @@ import { SectionHead, SettingsCard, Tray } from "./parts";
 
 const MONTHS_A_YEAR = 12;
 const DAY_MS = 86_400_000;
-const FREE = {
-    accountsAndPeople: 4,
-    autoLog: 30,
-    budgets: 2,
-    currencies: 2,
-    installmentApps: 2,
-    payoffPlans: 2,
-};
 const SAMPLE_BUCKET = { capacity: 1, kind: "token bucket", period: 1, rate: 1, ts: 0, value: 1 } as const;
 const SAMPLE_LIMITS = {
     captures: SAMPLE_BUCKET,
@@ -103,12 +96,12 @@ export function Usage() {
         ...(limits.csvImport ? [{ bucket: limits.csvImport, label: text.imports }] : []),
     ];
     const rows: readonly { free: ReactNode; label: ReactNode; pro: ReactNode }[] = [
-        { free: String(FREE.accountsAndPeople), label: text.accounts, pro: text.unlimited },
-        { free: String(FREE.budgets), label: text.budgets, pro: text.unlimited },
-        { free: String(FREE.currencies), label: text.currencies, pro: text.everyOne },
-        { free: String(FREE.installmentApps), label: text.installmentApps, pro: text.unlimited },
-        { free: String(FREE.payoffPlans), label: text.payoffPlans, pro: text.unlimited },
-        { free: String(FREE.autoLog), label: text.autoLogMonth, pro: text.unlimited },
+        { free: String(FREE_LIMITS.accounts), label: text.accounts, pro: text.unlimited },
+        { free: String(FREE_LIMITS.budgets), label: text.budgets, pro: text.unlimited },
+        { free: String(FREE_LIMITS.currencies), label: text.currencies, pro: text.everyOne },
+        { free: String(FREE_LIMITS.installmentApps), label: text.installmentApps, pro: text.unlimited },
+        { free: String(FREE_LIMITS.payoffPlans), label: text.payoffPlans, pro: text.unlimited },
+        { free: String(FREE_AUTO_LOG), label: text.autoLogMonth, pro: text.unlimited },
         { free: text.no, label: text.syncBackup, pro: text.yes },
     ];
     const resetDay = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
@@ -153,7 +146,7 @@ export function Usage() {
                         <Stat
                             label={text.autoLog}
                             note={text.autoLogKinds}
-                            value={limits.pro ? text.unlimited : FREE.autoLog}
+                            value={limits.pro ? text.unlimited : FREE_AUTO_LOG}
                         />
                         <Stat
                             label={text.friends}

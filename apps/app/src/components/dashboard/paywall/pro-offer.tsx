@@ -1,54 +1,31 @@
 import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
-import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
+import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { OFFERS, OfferId } from "@outlayr/money/pro-catalog";
 import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
+import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
 import { useMutation } from "@tanstack/react-query";
 import { useLoaderData, useRouteContext } from "@tanstack/react-router";
 import { Alert } from "panelui-web/alert";
 import { Button } from "panelui-web/button";
-import { RollingNumber } from "panelui-web/rolling-number";
 import { useId } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { SiteLink } from "@/components/site-link";
 import { startCheckout } from "@/lib/billing";
 import { paywallPrices } from "@/lib/paywall-prices";
-import type { PaywallFigure } from "@/lib/paywall-prices";
 import { currentToken } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
-import { BandBolt, FeatureIcon, StickerCard, StickerSync } from "./paywall-icons";
-import type { FeatureIconName } from "./paywall-icons";
-
-export type ProOfferMode = { kind: "buy"; onTier: (tier: SoldTier) => void; tier: SoldTier } | { kind: "upgrade" };
+export interface ProOfferMode {
+    onTier: (tier: SoldTier) => void;
+    tier: SoldTier;
+}
 
 type Prices = ReturnType<typeof paywallPrices>;
-
-const FIGURE_FORMAT = { style: "currency", trailingZeroDisplay: "stripIfInteger" } as const;
-
-interface RowCopy {
-    detail: ReactNode;
-    icon: FeatureIconName;
-    title: ReactNode;
-}
-
-/** A row style that also carries the stagger index the motion classes read. */
-const stagger = (index: number): CSSProperties & { "--i": number } => ({ "--i": index });
-
-/** A price that rolls to its new value, with the positioned box its screen-reader text needs. */
-function PriceFigure({ figure }: { figure: PaywallFigure }) {
-    return (
-        <RollingNumber
-            className="relative"
-            format={{ ...FIGURE_FORMAT, currency: figure.currency }}
-            locales={figure.locale}
-            value={figure.amount}
-        />
-    );
-}
 
 /** A quiet line above a card's action: what went wrong, or what is still pending. */
 export function Notice({ icon = "warning", text }: { icon?: "time" | "warning"; text: ReactNode }) {
@@ -64,9 +41,6 @@ export function Notice({ icon = "warning", text }: { icon?: "time" | "warning"; 
 
 /** The offer a CTA for this mode and period starts, or null when only the portal can change it. */
 export function offerOf(mode: ProOfferMode, period: Period): OfferId | null {
-    if (mode.kind === "upgrade") {
-        return null;
-    }
     const found = OfferId.literals.find((offer) => OFFERS[offer].tier === mode.tier && OFFERS[offer].period === period);
     return found ?? null;
 }
@@ -89,443 +63,157 @@ export function useOfferCheckout(onStarted?: (offer: OfferId) => void) {
     });
 }
 
-function Band({
-    eyebrow,
-    heading,
-    onClose,
-    sticker,
-    sub,
-}: {
-    eyebrow: ReactNode;
-    heading: ReactNode;
-    onClose?: () => void;
-    sticker: "card" | "sync" | null;
-    sub: ReactNode;
-}) {
-    const copy = useIntlayer("paywall");
-    return (
-        <div className="bg-app-tint text-primary-foreground relative h-46 overflow-hidden">
-            <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-22.5 -right-15 size-75 rounded-full"
-                style={{
-                    background:
-                        "radial-gradient(circle, color-mix(in oklab, var(--color-app-tint), #fff 38%) 0, var(--color-app-tint) 68%)",
-                }}
-            />
-            <div className="relative z-2 flex flex-col pt-[22px] pr-[158px] pl-7 max-sm:pr-24">
-                <div className="flex items-center gap-2.25">
-                    <BandBolt />
-                    <span className="font-mono text-[10.5px] font-medium tracking-[0.1em] uppercase">{eyebrow}</span>
-                </div>
-                <h1 className="mt-3 text-[34px] leading-9 font-bold tracking-[-0.035em] max-sm:text-[28px] max-sm:leading-7">
-                    {heading}
-                </h1>
-                <p className="mt-3 text-sm font-semibold">{sub}</p>
-            </div>
-            <img
-                alt=""
-                className="pointer-events-none absolute top-2.5 right-[46px] size-35 max-sm:top-3 max-sm:right-3 max-sm:size-24"
-                height={140}
-                src="/ori-wave.webp"
-                width={140}
-            />
-            {sticker === "sync" ? (
-                <span className="absolute top-25 right-7.5">
-                    <StickerSync size={40} />
-                </span>
-            ) : null}
-            {sticker === "card" ? (
-                <span className="absolute top-24 right-[26px]">
-                    <StickerCard height={48} width={62} />
-                </span>
-            ) : null}
-            {onClose ? (
-                <button
-                    aria-label={copy.close.value}
-                    className="bg-primary-foreground/15 hover:bg-primary-foreground/25 absolute top-4 right-[18px] z-4 flex size-8 items-center justify-center rounded-full"
-                    onClick={onClose}
-                    type="button"
-                >
-                    <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={2.2} />
-                </button>
-            ) : null}
-        </div>
-    );
-}
-
-/** The card shell, so the states that only need a Pro band reuse the same frame. */
-export function ProCard({
+/** The card shell every paywall state shares, so a state swap never moves the frame. */
+export function OfferCard({
+    aside,
     children,
     className,
-    eyebrow,
-    heading,
-    onClose,
-    sticker = null,
     sub,
+    title,
 }: {
+    aside?: ReactNode;
     children: ReactNode;
     className?: string;
-    eyebrow: ReactNode;
-    heading: ReactNode;
-    onClose?: () => void;
-    sticker?: "card" | "sync" | null;
     sub: ReactNode;
+    title: ReactNode;
 }) {
     return (
+        // 38 and 30 are the card's own radii, outside the token scale by spec.
         <section
             className={cn(
-                "bg-app-group ring-app-ring relative overflow-hidden rounded-[28px] shadow-[0_40px_90px_color-mix(in_oklab,var(--color-app-bg)_80%,transparent)] ring-1",
+                "app-rise-in bg-app-band ring-app-ring w-full max-w-[780px] rounded-[38px] p-2 shadow-[0_24px_48px_-12px_var(--color-app-shadow-far)] ring-1 max-sm:rounded-[28px] max-sm:p-1.5",
                 className
             )}
         >
-            <Band eyebrow={eyebrow} heading={heading} onClose={onClose} sticker={sticker} sub={sub} />
-            {children}
+            <div className="bg-app-group @container rounded-[30px] px-6 pt-6 pb-2 max-sm:rounded-[22px] max-sm:px-4 max-sm:pt-5">
+                <div className="flex items-start gap-4 max-sm:flex-col max-sm:gap-3">
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-app-heading font-semibold">{title}</h1>
+                        <p className="text-app-body text-muted-foreground mt-1">{sub}</p>
+                    </div>
+                    {aside}
+                </div>
+                {children}
+            </div>
         </section>
     );
 }
 
-const TILE_CLASS =
-    "app-pick bg-app-group border-app-rule relative flex h-21 items-center gap-3 rounded-[18px] border-[1.5px] px-4 shadow-[0_10px_24px_color-mix(in_oklab,var(--color-app-bg)_60%,transparent)]";
-const TILE_SELECTED = "border-app-tint bg-app-fill";
-const DOT_FILL = "app-pick-dot bg-app-tint size-2 rounded-full";
-
-function SelectionDot({ selected }: { selected: boolean }) {
-    return (
-        <span
-            aria-hidden="true"
-            className={cn(
-                "absolute top-3.5 right-3.5 flex size-5 items-center justify-center rounded-full border-2",
-                selected ? "border-app-tint" : "border-app-strong"
-            )}
-        >
-            <span className={cn(DOT_FILL, selected ? "scale-100" : "scale-0")} />
-        </span>
-    );
-}
-
-function TierTile({
-    checked,
-    name,
+export function SegmentedControl<T extends string>({
+    label,
     onChange,
-    price,
-    radioName,
+    options,
     value,
 }: {
-    checked: boolean;
-    name: ReactNode;
-    onChange: () => void;
-    price: PaywallFigure;
-    radioName: string;
-    value: SoldTier;
+    label: string;
+    onChange: (value: T) => void;
+    options: readonly { label: ReactNode; note?: ReactNode; value: T }[];
+    value: T;
 }) {
-    const copy = useIntlayer("paywall");
-    return (
-        <label
-            className={cn(
-                TILE_CLASS,
-                "has-[:focus-visible]:ring-app-tint cursor-pointer has-[:focus-visible]:ring-2",
-                checked && TILE_SELECTED
-            )}
-        >
-            <input
-                checked={checked}
-                className="sr-only"
-                name={radioName}
-                onChange={onChange}
-                type="radio"
-                value={value}
-            />
-            <FeatureIcon name={value === "pro" ? "sync" : "bank"} size={48} />
-            <span className="min-w-0">
-                <span className="block text-base leading-5 font-bold tracking-[-0.02em]">{name}</span>
-                <span className="text-app-muted mt-0.5 block font-mono text-[10px] font-medium tracking-[0.1em] uppercase">
-                    {copy.tileFrom({ price: <PriceFigure figure={price} /> })}
-                </span>
-            </span>
-            <SelectionDot selected={checked} />
-        </label>
-    );
-}
-
-function StaticTile({
-    current,
-    name,
-    price,
-    selected,
-}: {
-    current: boolean;
-    name: ReactNode;
-    price: PaywallFigure;
-    selected: boolean;
-}) {
-    const copy = useIntlayer("paywall");
-    return (
-        <div className={cn(TILE_CLASS, selected && TILE_SELECTED)}>
-            <FeatureIcon name={selected ? "bank" : "sync"} size={48} />
-            <span className="min-w-0">
-                <span className="block text-base leading-5 font-bold tracking-[-0.02em]">{name}</span>
-                <span
-                    className={cn(
-                        "mt-0.5 block font-mono text-[10px] font-medium tracking-[0.1em] uppercase",
-                        current ? "text-app-income" : "text-app-muted"
-                    )}
-                >
-                    {current ? copy.yourPlan : copy.tileFrom({ price: <PriceFigure figure={price} /> })}
-                </span>
-            </span>
-            {current ? null : <SelectionDot selected={selected} />}
-        </div>
-    );
-}
-
-function OfferTiles({ mode, prices }: { mode: ProOfferMode; prices: Prices }) {
-    const copy = useIntlayer("paywall");
     const radioName = useId();
-    const banking = prices.proBanking;
-    if (mode.kind === "buy") {
-        return (
-            <div
-                aria-label={copy.plans.label.value}
-                className="relative z-3 mx-7 -mt-7 grid grid-cols-2 gap-3"
-                role="radiogroup"
-            >
-                <TierTile
-                    checked={mode.tier === "pro"}
-                    name={copy.tilePro}
-                    onChange={() => mode.onTier("pro")}
-                    price={prices.pro.figures.annualPerMonth}
-                    radioName={radioName}
-                    value="pro"
-                />
-                <TierTile
-                    checked={mode.tier === "pro_banking"}
-                    name={copy.tileBanking}
-                    onChange={() => mode.onTier("pro_banking")}
-                    price={banking.figures.annualPerMonth}
-                    radioName={radioName}
-                    value="pro_banking"
-                />
-            </div>
-        );
-    }
     return (
-        <div className="relative z-3 mx-7 -mt-7 grid grid-cols-2 gap-3">
-            <StaticTile current name={copy.tilePro} price={prices.pro.figures.annualPerMonth} selected={false} />
-            <StaticTile current={false} name={copy.tileBanking} price={banking.figures.annualPerMonth} selected />
+        <div aria-label={label} className="bg-app-fill rounded-app-sm inline-flex shrink-0 p-0.5" role="radiogroup">
+            {options.map((option) => {
+                const active = value === option.value;
+                return (
+                    <label
+                        className={cn(
+                            "text-app-label rounded-app-xs has-[:focus-visible]:ring-app-tint relative flex h-8 cursor-pointer items-center gap-1.5 px-3 font-medium has-[:focus-visible]:ring-2",
+                            active
+                                ? "bg-app-group text-foreground shadow-app-segment app-segment-in"
+                                : "text-muted-foreground hover:text-foreground"
+                        )}
+                        key={option.value}
+                    >
+                        <input
+                            checked={active}
+                            className="sr-only"
+                            name={radioName}
+                            onChange={() => onChange(option.value)}
+                            type="radio"
+                            value={option.value}
+                        />
+                        {option.label}
+                        {option.note ? (
+                            <span className="text-app-tint text-app-caption font-mono tabular-nums">{option.note}</span>
+                        ) : null}
+                    </label>
+                );
+            })}
         </div>
     );
 }
 
-function Rows({ rows }: { rows: readonly RowCopy[] }) {
-    return (
-        <div className="mx-7 mt-3 flex flex-col">
-            {rows.map(({ detail, icon, title }, index) => (
-                <div className="app-row-in flex h-12 items-center gap-3.5" key={icon} style={stagger(index)}>
-                    <FeatureIcon name={icon} size={36} />
-                    <div className="min-w-0">
-                        <p className="text-[14.5px] leading-[18px] font-semibold tracking-[-0.01em]">{title}</p>
-                        <p className="text-app-muted text-app-label leading-[17px]">{detail}</p>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function ProRows() {
-    const copy = useIntlayer("paywall");
-    return (
-        <Rows
-            rows={[
-                { detail: copy.rowEveryDeviceDetail, icon: "sync", title: copy.rowEveryDevice },
-                { detail: copy.rowAutologDetail, icon: "autolog", title: copy.rowAutolog },
-                { detail: copy.rowCapturesDetail, icon: "captures", title: copy.rowCaptures },
-                { detail: copy.rowAccountsDetail, icon: "currencies", title: copy.rowAccounts },
-            ]}
-        />
-    );
-}
-
-function BankingRows() {
-    const copy = useIntlayer("paywall");
-    return (
-        <Rows
-            rows={[
-                { detail: copy.rowBankDetail, icon: "bank", title: copy.rowBank },
-                { detail: copy.rowEveryDeviceDetail, icon: "sync", title: copy.rowEveryDevice },
-                { detail: copy.rowBankAllDetail, icon: "autolog", title: copy.rowBankAll },
-                { detail: copy.rowAccountsDetail, icon: "currencies", title: copy.rowAccounts },
-            ]}
-        />
-    );
-}
-
-function UpgradeRows() {
-    const copy = useIntlayer("paywall");
-    return (
-        <Rows
-            rows={[
-                { detail: copy.rowBankDetail, icon: "bank", title: copy.rowBank },
-                { detail: copy.rowKeepsDetail, icon: "keeps", title: copy.rowKeeps },
-            ]}
-        />
-    );
-}
-
-function PeriodRow({
-    checked,
-    enterKey,
-    figure,
-    index,
-    note,
-    onChange,
-    radioName,
-    title,
-    unit,
-    value,
-}: {
-    checked: boolean;
-    enterKey: string;
-    figure: PaywallFigure;
-    index: number;
-    note: ReactNode;
-    onChange: () => void;
-    radioName: string;
-    title: ReactNode;
-    unit: ReactNode;
-    value: Period;
-}) {
-    return (
-        <label
-            className={cn(
-                "app-pick has-[:focus-visible]:ring-app-tint relative flex h-13.5 cursor-pointer items-center gap-3.5 rounded-[14px] border px-4 has-[:focus-visible]:ring-2",
-                checked ? "border-app-tint bg-app-fill border-[1.5px]" : "border-app-rule bg-app-input"
-            )}
-        >
-            <input
-                checked={checked}
-                className="sr-only"
-                name={radioName}
-                onChange={onChange}
-                type="radio"
-                value={value}
-            />
-            {/* Keyed by tier so the row re-enters while the price stays put and rolls to its new amount. */}
-            <span className="app-row-in flex min-w-0 flex-1 items-center gap-3.5" key={enterKey} style={stagger(index)}>
-                <span
-                    aria-hidden="true"
-                    className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                        checked ? "border-app-tint" : "border-app-strong"
-                    )}
-                >
-                    <span className={cn(DOT_FILL, checked ? "scale-100" : "scale-0")} />
-                </span>
-                <span className="min-w-0">
-                    <span className="text-app-title block leading-[18px] font-semibold">{title}</span>
-                    {note ? (
-                        <span className="text-app-income mt-0.5 block font-mono text-[10px] font-medium tracking-[0.1em] uppercase">
-                            {note}
-                        </span>
-                    ) : null}
-                </span>
-            </span>
-            <span className="ml-auto flex items-baseline gap-1.5">
-                <strong
-                    className={cn(
-                        "font-semibold tracking-[-0.02em] tabular-nums",
-                        checked ? "text-[22px] font-bold" : "text-app-heading"
-                    )}
-                >
-                    <PriceFigure figure={figure} />
-                </strong>
-                <span className="text-app-muted font-mono text-[10px] font-medium tracking-[0.1em] uppercase">
-                    {unit}
-                </span>
-            </span>
-        </label>
-    );
-}
-
-function OfferPeriods({
-    mode,
+export function OfferPeriods({
     onPeriod,
     period,
     prices,
+    tier,
 }: {
-    mode: ProOfferMode;
     onPeriod: (period: Period) => void;
     period: Period;
     prices: Prices;
+    tier: SoldTier;
 }) {
     const copy = useIntlayer("paywall");
-    const radioName = useId();
-    // The portal's switch screen picks the period, so an upgrade shows no picker.
-    if (mode.kind === "upgrade") {
-        return null;
-    }
-    const proTier = mode.kind === "buy" && mode.tier === "pro";
-    const annual = proTier ? prices.pro : prices.proBanking;
-    const saving = copy.savePerMonth({ percent: annual.saving, price: annual.annualPerMonth });
-    const rows: { figure: PaywallFigure; note: ReactNode; offer: Period; unit: ReactNode }[] = [];
-    rows.push(
-        { figure: annual.figures.annual, note: saving, offer: "annual", unit: copy.perYear },
-        { figure: annual.figures.monthly, note: null, offer: "monthly", unit: copy.perMonth }
-    );
+    const price = tier === "pro_banking" ? prices.proBanking : prices.pro;
     return (
-        <div aria-label={copy.periodsLabel.value} className="mx-7 mt-3 flex flex-col gap-2" role="radiogroup">
-            {rows.map(({ figure, note, offer, unit }, index) => (
-                <PeriodRow
-                    checked={period === offer}
-                    enterKey={mode.tier}
-                    figure={figure}
-                    index={index}
-                    key={offer}
-                    note={note}
-                    onChange={() => onPeriod(offer)}
-                    radioName={radioName}
-                    title={copy.plans[offer]}
-                    unit={unit}
-                    value={offer}
-                />
-            ))}
-        </div>
+        <SegmentedControl
+            label={copy.periodsLabel.value}
+            onChange={onPeriod}
+            options={[
+                { label: copy.plans.annual, note: copy.compare.save({ percent: price.saving }), value: "annual" },
+                { label: copy.plans.monthly, value: "monthly" },
+            ]}
+            value={period}
+        />
     );
 }
 
-function KeepLine() {
+export function KeepLine() {
     const copy = useIntlayer("paywall");
     return (
-        <p className="text-app-muted text-app-label mt-2.5 flex items-center justify-center gap-1.75 px-3">
-            <svg
-                aria-hidden="true"
-                className="text-app-income size-3.5 shrink-0"
-                viewBox="0 0 14 14"
-                width={14}
-                height={14}
-            >
-                <path
-                    d="M2.5 7.5 5.7 10.5 11.5 3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                />
-            </svg>
+        <p className="text-muted-foreground text-app-caption mt-3 flex items-center gap-1.5">
+            <HugeiconsIcon className="text-app-tint shrink-0" icon={Tick02Icon} size={14} strokeWidth={2.2} />
             {copy.keep}
         </p>
     );
 }
 
-function OfferFooter({ onRestore, restoring }: { onRestore?: () => void; restoring: boolean }) {
+export function PurchaseFailed() {
     const copy = useIntlayer("paywall");
     return (
-        <div className="text-app-muted mt-3.5 flex flex-wrap justify-center gap-5 pb-5 text-[12.5px]">
+        <div className="app-rise-in border-app-rule mt-4 flex items-start gap-3 border-t pt-3" role="alert">
+            <HugeiconsIcon className="text-app-warn mt-0.5 shrink-0" icon={AlertCircleIcon} size={16} strokeWidth={2} />
+            <div className="min-w-0 flex-1">
+                <p className="text-app-label font-semibold">{copy.failed.title}</p>
+                <p className="text-app-caption text-muted-foreground">{copy.failed.body}</p>
+            </div>
+            <a
+                className="text-app-label text-foreground shrink-0 font-medium hover:underline"
+                href={`mailto:${SUPPORT_EMAIL}`}
+            >
+                {copy.writeToSupport}
+            </a>
+        </div>
+    );
+}
+
+export function OfferLinks({
+    emphasizeRestore = false,
+    onRestore,
+    restoring = false,
+}: {
+    emphasizeRestore?: boolean;
+    onRestore?: () => void;
+    restoring?: boolean;
+}) {
+    const copy = useIntlayer("paywall");
+    return (
+        <div className="text-muted-foreground text-app-caption flex flex-wrap gap-4">
             {onRestore ? (
                 <button
-                    className="hover:text-app-ink disabled:cursor-default"
+                    className={cn("hover:text-foreground disabled:cursor-default", emphasizeRestore && "font-semibold")}
                     disabled={restoring}
                     onClick={onRestore}
                     type="button"
@@ -533,27 +221,52 @@ function OfferFooter({ onRestore, restoring }: { onRestore?: () => void; restori
                     {restoring ? copy.restoring : copy.restore}
                 </button>
             ) : null}
-            <SiteLink className="hover:text-app-ink" to="/terms">
+            <SiteLink className="hover:text-foreground" to="/terms">
                 {copy.terms}
             </SiteLink>
-            <SiteLink className="hover:text-app-ink" to="/privacy">
+            <SiteLink className="hover:text-foreground" to="/privacy">
                 {copy.privacy}
             </SiteLink>
         </div>
     );
 }
 
+export function OfferFooter({
+    cta,
+    emphasizeRestore = false,
+    onRestore,
+    restoring = false,
+}: {
+    cta: ReactNode;
+    emphasizeRestore?: boolean;
+    onRestore?: () => void;
+    restoring?: boolean;
+}) {
+    const copy = useIntlayer("paywall");
+    return (
+        <div className="border-app-rule mt-4 flex flex-col gap-4 border-t pt-4 @[640px]:flex-row @[640px]:items-end">
+            <div className="flex flex-col gap-1.5 @[640px]:mr-auto">
+                <OfferLinks emphasizeRestore={emphasizeRestore} onRestore={onRestore} restoring={restoring} />
+                <p className="text-muted-foreground text-app-caption">{copy.checkoutBy}</p>
+            </div>
+            <div className="max-[639px]:bg-app-group max-[639px]:sticky max-[639px]:bottom-0 max-[639px]:pb-[env(safe-area-inset-bottom)]">
+                {cta}
+            </div>
+        </div>
+    );
+}
+
 export function OfferCta({
     busy = false,
-    busyLabel,
     disabled,
+    failed = false,
     mode,
     onClick,
     period,
 }: {
     busy?: boolean;
-    busyLabel?: ReactNode;
     disabled: boolean;
+    failed?: boolean;
     mode: ProOfferMode;
     onClick: () => void;
     period: Period;
@@ -563,101 +276,35 @@ export function OfferCta({
     const { country } = useLoaderData({ from: "__root__" });
     const prices = paywallPrices(country, locale);
     let label: ReactNode;
-    if (mode.kind === "upgrade") {
-        label = copy.ctaSwitch;
+    if (failed) {
+        label = copy.tryAgain;
     } else if (period === "monthly") {
-        label = copy.ctaSubscribeMonth({
-            price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.monthly : prices.pro.monthly,
-        });
+        label =
+            mode.tier === "pro_banking"
+                ? copy.ctaSubscribeMonth({ price: prices.proBanking.monthly })
+                : copy.ctaSubscribeMonth({ price: prices.pro.monthly });
     } else {
-        label = copy.ctaSubscribeYear({
-            price: mode.kind === "buy" && mode.tier === "pro_banking" ? prices.proBanking.annual : prices.pro.annual,
-        });
+        label =
+            mode.tier === "pro_banking"
+                ? copy.ctaSubscribeYear({ price: prices.proBanking.annual })
+                : copy.ctaSubscribeYear({ price: prices.pro.annual });
     }
     return (
         <Button
             aria-busy={busy}
-            className="h-12 w-full rounded-full text-[15.5px] font-bold"
+            className="w-full rounded-full @[640px]:w-auto @[640px]:min-w-[260px]"
             disabled={disabled || busy}
             onClick={onClick}
+            size="lg"
         >
-            {busy ? (busyLabel ?? copy.unlocking) : label}
+            {busy ? (
+                copy.unlocking
+            ) : (
+                <span className="inline-flex items-center gap-2">
+                    {failed ? <HugeiconsIcon icon={ReloadIcon} size={16} strokeWidth={2} /> : null}
+                    {label}
+                </span>
+            )}
         </Button>
-    );
-}
-
-export function ProOfferCard({
-    children,
-    className,
-    heading,
-    mode,
-    onClose,
-    onPeriod,
-    onRestore,
-    period,
-    restoring = false,
-    sub,
-}: {
-    children: ReactNode;
-    className?: string;
-    heading?: ReactNode;
-    mode: ProOfferMode;
-    onClose?: () => void;
-    onPeriod: (period: Period) => void;
-    onRestore?: () => void;
-    period: Period;
-    restoring?: boolean;
-    sub?: ReactNode;
-}) {
-    const copy = useIntlayer("paywall");
-    const { locale } = useLocale();
-    const { country } = useLoaderData({ from: "__root__" });
-    const prices = paywallPrices(country, locale);
-    const band = (() => {
-        if (mode.kind === "upgrade") {
-            return {
-                eyebrow: copy.eyebrowBanking,
-                heading: copy.title,
-                sticker: "card" as const,
-                sub: copy.bankingSub,
-            };
-        }
-        if (mode.tier === "pro_banking") {
-            return {
-                eyebrow: copy.eyebrowBanking,
-                heading: copy.title,
-                sticker: "card" as const,
-                sub: copy.bankingSub,
-            };
-        }
-        return { eyebrow: copy.eyebrowPro, heading: copy.title, sticker: "sync" as const, sub: copy.sub };
-    })();
-    let note: ReactNode = null;
-    let centered = false;
-    if (mode.kind === "upgrade") {
-        note = copy.noteProrated;
-        centered = true;
-    }
-    return (
-        <ProCard
-            className={className}
-            eyebrow={band.eyebrow}
-            heading={heading ?? band.heading}
-            onClose={onClose}
-            sticker={band.sticker}
-            sub={sub ?? band.sub}
-        >
-            <OfferTiles mode={mode} prices={prices} />
-            {mode.kind === "upgrade" ? <UpgradeRows key="upgrade" /> : null}
-            {mode.kind === "buy" && mode.tier === "pro" ? <ProRows key="pro" /> : null}
-            {mode.kind === "buy" && mode.tier === "pro_banking" ? <BankingRows key="pro_banking" /> : null}
-            <OfferPeriods mode={mode} onPeriod={onPeriod} period={period} prices={prices} />
-            {note ? (
-                <p className={cn("text-app-muted text-app-label mx-7 mt-3", centered && "text-center")}>{note}</p>
-            ) : null}
-            {mode.kind === "buy" ? <KeepLine /> : null}
-            <div className="mt-3.5 flex flex-col gap-3 px-7">{children}</div>
-            <OfferFooter onRestore={onRestore} restoring={restoring} />
-        </ProCard>
     );
 }

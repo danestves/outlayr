@@ -1,59 +1,36 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import CalendarCheckIn01Icon from "@hugeicons/core-free-icons/CalendarCheckIn01Icon";
 import FlashIcon from "@hugeicons/core-free-icons/FlashIcon";
-import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon";
 import LinkSquare02Icon from "@hugeicons/core-free-icons/LinkSquare02Icon";
 import MoneyExchange01Icon from "@hugeicons/core-free-icons/MoneyExchange01Icon";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
+import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
-import { FREE_CAPTURES } from "@outlayr/money/capture-allowance";
-import type { Period } from "@outlayr/money/pro-catalog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useSearch } from "@tanstack/react-router";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Dialog } from "panelui-web/dialog";
-import { Frame } from "panelui-web/frame";
-import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
-import { useState } from "react";
 import type { ReactNode } from "react";
-import { useIntlayer, useLocale } from "react-intlayer";
+import { useIntlayer } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
-import { OfferCta, ProOfferCard } from "@/components/dashboard/paywall/pro-offer";
-import type { ProOfferMode } from "@/components/dashboard/paywall/pro-offer";
 import { StatusBars } from "@/components/dashboard/shell/status";
-import { DialogContent } from "@/components/ui/dialog-content";
 import { IconButton } from "@/components/ui/icon-button";
-import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
-import { limitsQuery, notionQuery, planQuery } from "@/lib/account-state";
+import { planQuery } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";
 import { convexClient } from "@/lib/convex";
-import { useLedgerBooks } from "@/lib/ledger-db";
+import { FREE_LIMITS } from "@/lib/free-limits";
 
 import { SettingsCard } from "./parts";
-import { planUsage } from "./plan-usage";
-
-const FREE = {
-    accounts: 4,
-    budgets: 2,
-    captures: FREE_CAPTURES,
-    currencies: 2,
-    installmentApps: 2,
-    payoffPlans: 2,
-} as const;
-const FREE_AUTO_LOG = 30;
-const DAY_MS = 86_400_000;
-const STORE_URL = {
-    app_store: "https://apps.apple.com/account/subscriptions",
-    play_store: "https://play.google.com/store/account/subscriptions",
-} as const;
+import { STORE_URL, Fact, Figure, Footer, isManagedStore, useFormat, usePortal } from "./plan-parts";
+import type { Held } from "./plan-parts";
+import { Term } from "./plan-term";
+import { UsageTable } from "./plan-usage-table";
 
 export const usePlan = () => useQuery(planQuery);
-
-type Held = NonNullable<ReturnType<typeof usePlan>["data"]>;
 
 const SAMPLE_PLAN: Held = {
     addOn: null,
@@ -66,413 +43,17 @@ const SAMPLE_PLAN: Held = {
     tier: "pro_banking",
 };
 
-const isManagedStore = (store: string | null): store is keyof typeof STORE_URL =>
-    store === "app_store" || store === "play_store";
-
-function Figure({ children }: { children: ReactNode }) {
-    return <span className="text-app-label font-mono tabular-nums">{children}</span>;
-}
-
-function useFormat() {
-    const { locale } = useLocale();
-    return {
-        date: (ms: number) =>
-            new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }),
-        day: (ms: number) => new Date(ms).toLocaleDateString(locale, { day: "numeric", month: "short" }),
-        money: (amount: number, currency: string) =>
-            new Intl.NumberFormat(locale, { currency, style: "currency" }).format(amount),
-    };
-}
-
-function usePortal(upgrade?: { country: string | null }) {
-    const toast = useToast();
-    const { failed } = useIntlayer("plan");
-    return useMutation({
-        mutationFn: () =>
-            convexClient().action(api.billing.openPortal, upgrade ? { country: upgrade.country, flow: "upgrade" } : {}),
-        onError: () => toast.add({ title: failed.value, type: "destructive" }),
-        onSuccess: (url) => {
-            if (url) {
-                window.location.assign(url);
-            } else {
-                toast.add({ title: failed.value, type: "destructive" });
-            }
-        },
-    });
-}
-
-function ConfirmCancelBody({ expiresAtMs, onClose }: { expiresAtMs: number; onClose: () => void }) {
-    const { confirm, keepPro, opening } = useIntlayer("plan");
-    const { date } = useFormat();
-    const portal = usePortal();
-    return (
-        <>
-            <Dialog.Header className="gap-3 pr-5 pb-6">
-                <Dialog.Title>{confirm.title}</Dialog.Title>
-                <Dialog.Description>{confirm.body({ date: date(expiresAtMs) })}</Dialog.Description>
-            </Dialog.Header>
-            <Dialog.Body className="px-0 pb-1.5">
-                <Table density="compact" framed>
-                    <Table.Body>
-                        {[
-                            [confirm.sync, confirm.off],
-                            [confirm.autoLog, <Figure key="autoLog">{FREE_AUTO_LOG}</Figure>],
-                            [confirm.budgets, <Figure key="budgets">{FREE.budgets}</Figure>],
-                        ].map(([label, value], index) => (
-                            <Table.Row className="h-10" key={index}>
-                                <Table.Cell className="text-app-muted">{label}</Table.Cell>
-                                <Table.Cell align="end">{value}</Table.Cell>
-                            </Table.Row>
-                        ))}
-                    </Table.Body>
-                </Table>
-            </Dialog.Body>
-            <Dialog.Footer>
-                <Button onClick={onClose} variant="outline">
-                    {keepPro}
-                </Button>
-                <Button
-                    aria-busy={portal.isPending}
-                    disabled={portal.isPending}
-                    onClick={() => portal.mutate()}
-                    variant="destructive"
-                >
-                    {portal.isPending ? opening : confirm.toStripe}
-                    {portal.isPending ? null : <HugeiconsIcon icon={LinkSquare02Icon} size={16} />}
-                </Button>
-            </Dialog.Footer>
-        </>
-    );
-}
-
-function ConfirmCancel({
-    expiresAtMs,
-    onClose,
-    open,
-}: {
-    expiresAtMs: number | null;
-    onClose: () => void;
-    open: boolean;
-}) {
-    return (
-        <Dialog onOpenChange={(next) => next || onClose()} open={open && expiresAtMs !== null}>
-            <DialogContent>
-                {expiresAtMs === null ? null : <ConfirmCancelBody expiresAtMs={expiresAtMs} onClose={onClose} />}
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function Fact({ children, label }: { children?: ReactNode; label: ReactNode }) {
-    return (
-        <Frame.Row className="min-h-app-row text-app-label gap-3 px-4 py-3">
-            <Frame.Content className="text-app-muted">{label}</Frame.Content>
-            {children ? <Frame.Actions className="gap-2.5">{children}</Frame.Actions> : null}
-        </Frame.Row>
-    );
-}
-
-function Footer({ action, children }: { action?: ReactNode; children: ReactNode }) {
-    return (
-        <div className="flex w-full items-center gap-3 max-sm:flex-wrap">
-            <span className="text-app-muted text-app-label mr-auto">{children}</span>
-            {action}
-        </div>
-    );
-}
-
-function daysUntil(ms: number) {
-    return Math.max(0, Math.ceil((ms - Date.now()) / DAY_MS));
-}
-
-function Term({ plan }: { plan: Held }) {
-    const copy = useIntlayer("plan");
-    const { date, day, money } = useFormat();
-    const portal = usePortal();
-    const [confirming, setConfirming] = useState(false);
-    const expires = plan.expiresAtMs === null ? null : date(plan.expiresAtMs);
-    const stripe = plan.store === "stripe";
-    const [lastPayment] = plan.payments;
-    const shownPrice = plan.price ? money(plan.price.amount, plan.price.currency) : null;
-    const period = plan.plan === "monthly" ? copy.perMonth : copy.perYear;
-    const title = plan.tier === "pro_banking" ? copy.proBanking : copy.pro;
-    const nameRow = plan.plan ? <Fact label={copy.plan}>{copy.names[plan.plan]}</Fact> : null;
-    const priceRow = shownPrice ? (
-        <Fact label={copy.price}>
-            <Figure>
-                {shownPrice} {period}
-            </Figure>
-        </Fact>
-    ) : null;
-    const noCharge = <Fact label={copy.nextCharge}>{copy.none}</Fact>;
-
-    if (plan.state === "granted") {
-        return (
-            <SettingsCard
-                action={
-                    <Badge dot variant="success">
-                        {copy.granted.badge}
-                    </Badge>
-                }
-                title={title}
-            >
-                <Fact label={copy.plan}>{copy.granted.plan}</Fact>
-                <Fact label={copy.granted.givenBy}>{copy.granted.admin}</Fact>
-                <Fact label={copy.granted.lasts}>{copy.granted.whileListed}</Fact>
-            </SettingsCard>
-        );
-    }
-    if (plan.state === "unbilled") {
-        return (
-            <SettingsCard
-                action={<Badge variant="outline">{copy.unbilled.badge}</Badge>}
-                footer={<Footer>{copy.unbilled.footer}</Footer>}
-                title={title}
-            >
-                <Fact label={copy.plan}>{copy.none}</Fact>
-                <Fact label={copy.unbilled.billing}>{copy.unbilled.off}</Fact>
-            </SettingsCard>
-        );
-    }
-    if (plan.state === "lifetime") {
-        return (
-            <SettingsCard
-                action={
-                    <Badge dot variant="success">
-                        {copy.badge.lifetime}
-                    </Badge>
-                }
-                title={title}
-            >
-                {nameRow}
-                {lastPayment && plan.addOn === null ? (
-                    <>
-                        <Fact label={copy.paid}>
-                            <Figure>
-                                {money(lastPayment.amount, lastPayment.currency)} {copy.once}
-                            </Figure>
-                        </Fact>
-                        <Fact label={copy.bought}>
-                            <Figure>{date(lastPayment.atMs)}</Figure>
-                        </Fact>
-                    </>
-                ) : null}
-                {noCharge}
-            </SettingsCard>
-        );
-    }
-    if (plan.state === "ends") {
-        return (
-            <SettingsCard
-                action={
-                    <Badge dot variant="warning">
-                        {copy.badge.ends({ date: expires ?? "" })}
-                    </Badge>
-                }
-                footer={
-                    <Footer
-                        action={
-                            stripe ? (
-                                <Button
-                                    aria-busy={portal.isPending}
-                                    disabled={portal.isPending}
-                                    onClick={() => portal.mutate()}
-                                    size="sm"
-                                >
-                                    {portal.isPending ? copy.opening : copy.keepPro}
-                                </Button>
-                            ) : null
-                        }
-                    >
-                        {copy.endsFooter}
-                    </Footer>
-                }
-                title={title}
-            >
-                {nameRow}
-                {priceRow}
-                <Fact label={copy.proUntil}>
-                    <Figure>{expires}</Figure>
-                </Fact>
-                {noCharge}
-            </SettingsCard>
-        );
-    }
-    const trial = plan.state === "trial";
-    const store = isManagedStore(plan.store) ? plan.store : null;
-    const footerText = (() => {
-        if (store) {
-            return copy.store[store].footer;
-        }
-        if (trial) {
-            return copy.trialFooter;
-        }
-        return shownPrice && expires ? copy.renewsFooter({ date: expires, price: shownPrice }) : null;
-    })();
-    const left = plan.expiresAtMs === null ? 0 : daysUntil(plan.expiresAtMs);
-    const trialEnds = (() => {
-        if (left === 0) {
-            return copy.trialEnds.today;
-        }
-        return left === 1 ? copy.trialEnds.one : copy.trialEnds.other({ count: left });
-    })();
-    return (
-        <>
-            <SettingsCard
-                action={
-                    <Badge dot variant={trial ? "warning" : "success"}>
-                        {trial ? copy.badge.trial({ date: expires ?? "" }) : copy.badge.renews({ date: expires ?? "" })}
-                    </Badge>
-                }
-                footer={
-                    footerText ? (
-                        <Footer
-                            action={
-                                stripe && plan.expiresAtMs !== null ? (
-                                    <Button onClick={() => setConfirming(true)} size="sm" variant="outline">
-                                        {trial ? copy.cancelTrial : copy.cancelSubscription}
-                                    </Button>
-                                ) : null
-                            }
-                        >
-                            {footerText}
-                        </Footer>
-                    ) : null
-                }
-                title={title}
-            >
-                {trial && plan.expiresAtMs !== null ? (
-                    <div className="text-app-label px-4 py-3">
-                        <p className="font-medium">{trialEnds}</p>
-                        <p className="text-app-muted">{copy.trialBody({ date: day(plan.expiresAtMs) })}</p>
-                    </div>
-                ) : null}
-                {nameRow}
-                {trial ? (
-                    <Fact label={copy.firstCharge}>
-                        <Figure>{expires}</Figure>
-                    </Fact>
-                ) : null}
-                {priceRow}
-                {trial ? null : (
-                    <Fact label={copy.nextCharge}>
-                        <Figure>{expires}</Figure>
-                    </Fact>
-                )}
-                {store ? <Fact label={copy.billedBy}>{copy.store[store].name}</Fact> : null}
-                {stripe && !trial ? (
-                    <Fact label={copy.billedBy}>
-                        {copy.store.stripe}
-                        <Button
-                            className="text-app-tint h-auto p-0 font-medium"
-                            disabled={portal.isPending}
-                            onClick={() => portal.mutate()}
-                            variant="link"
-                        >
-                            {copy.manageBilling}
-                        </Button>
-                    </Fact>
-                ) : null}
-            </SettingsCard>
-            <ConfirmCancel expiresAtMs={plan.expiresAtMs} onClose={() => setConfirming(false)} open={confirming} />
-        </>
-    );
-}
-
-function Usage({ endsSoon }: { endsSoon: boolean }) {
-    const { use } = useIntlayer("plan");
-    const counts = planUsage(useLedgerBooks());
-    const { data: limits } = useQuery(limitsQuery);
-    const { data: notion } = useQuery(notionQuery);
-    const captures =
-        limits && !limits.pro ? Math.max(0, Math.round(limits.captures.capacity - limits.captures.value)) : null;
-    const counted = [
-        { free: FREE.captures, label: use.captures, using: captures },
-        { free: FREE.accounts, label: use.accounts, using: counts.accounts },
-        { free: FREE.budgets, label: use.budgets, using: counts.budgets },
-        { free: FREE.installmentApps, label: use.installmentApps, using: counts.installmentApps },
-        { free: FREE.payoffPlans, label: use.payoffPlans, using: counts.payoffPlans },
-        { free: FREE.currencies, label: use.currencies, using: counts.currencies },
-    ];
-    const switches = [
-        { label: use.sync, on: limits?.pro },
-        { label: use.ai, on: limits?.pro },
-        { label: use.notion, on: notion },
-    ];
-    return (
-        <SettingsCard title={endsSoon ? use.onFree : use.title}>
-            <Table framed>
-                <Table.Header>
-                    <Table.Row>
-                        <Table.Head aria-hidden="true" />
-                        <Table.Head align="end" className="w-30 max-sm:w-20">
-                            {use.using}
-                        </Table.Head>
-                        <Table.Head align="end" className="w-30 max-sm:w-20">
-                            {use.limit}
-                        </Table.Head>
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    <Table.Row>
-                        <Table.Cell>{use.autoLog}</Table.Cell>
-                        <Table.Cell align="end">
-                            <Tooltip>
-                                <Tooltip.Trigger
-                                    aria-label={use.autoLogOnPhone.value}
-                                    className="text-app-muted hover:text-app-ink rounded-app-xs inline-flex size-5 items-center justify-center align-middle"
-                                >
-                                    <HugeiconsIcon icon={InformationCircleIcon} size={14} />
-                                </Tooltip.Trigger>
-                                <TooltipContent className="max-w-60 whitespace-normal">
-                                    {use.autoLogOnPhone}
-                                </TooltipContent>
-                            </Tooltip>
-                        </Table.Cell>
-                        <Table.Cell align="end">
-                            <span className="text-app-muted text-app-label font-mono tabular-nums">
-                                {FREE_AUTO_LOG}
-                            </span>
-                        </Table.Cell>
-                    </Table.Row>
-                    {counted.map(({ free, label, using }) => (
-                        <Table.Row key={label.value}>
-                            <Table.Cell>{label}</Table.Cell>
-                            <Table.Cell align="end" className="font-mono tabular-nums">
-                                {using ?? ""}
-                            </Table.Cell>
-                            <Table.Cell align="end">
-                                {endsSoon && using !== null && using > free ? (
-                                    <Badge className="mr-2" variant="warning">
-                                        {use.over}
-                                    </Badge>
-                                ) : null}
-                                <span className="text-app-muted text-app-label font-mono tabular-nums">{free}</span>
-                            </Table.Cell>
-                        </Table.Row>
-                    ))}
-                    {switches.map(({ label, on }) => (
-                        <Table.Row key={label.value}>
-                            <Table.Cell>{label}</Table.Cell>
-                            <Table.Cell align="end">{on !== undefined && (on ? use.on : use.off)}</Table.Cell>
-                            <Table.Cell align="end" className="text-app-muted">
-                                {use.off}
-                            </Table.Cell>
-                        </Table.Row>
-                    ))}
-                </Table.Body>
-            </Table>
-        </SettingsCard>
-    );
-}
-
 function AlsoGives() {
     const { also } = useIntlayer("plan");
     return (
         <SettingsCard title={also.title}>
             {[
                 { hint: also.logsHint, icon: FlashIcon, label: also.logs },
-                { hint: also.currenciesHint, icon: MoneyExchange01Icon, label: also.currencies },
+                {
+                    hint: also.currenciesHint({ count: FREE_LIMITS.currencies }),
+                    icon: MoneyExchange01Icon,
+                    label: also.currencies,
+                },
                 { hint: also.installmentsHint, icon: CalendarCheckIn01Icon, label: also.installments },
                 { hint: also.syncHint, icon: RefreshIcon, label: also.sync },
             ].map(({ hint, icon, label }) => (
@@ -617,9 +198,8 @@ function BankSyncStore({ store }: { store: keyof typeof STORE_URL }) {
 
 function BankSync({ plan }: { plan: Held }) {
     const copy = useIntlayer("plan");
+    const paywallCopy = useIntlayer("paywall");
     const { country } = useLoaderData({ from: "__root__" });
-    const [open, setOpen] = useState(false);
-    const [period, setPeriod] = useState<Period>("annual");
     const lifetime = plan.state === "lifetime";
     const heldAddOn = plan.addOn !== null && HELD_STATES.has(plan.addOn.state) ? plan.addOn : null;
     const portal = usePortal({ country });
@@ -636,47 +216,27 @@ function BankSync({ plan }: { plan: Held }) {
     if (isManagedStore(plan.store)) {
         return <BankSyncStore store={plan.store} />;
     }
-    const mode: ProOfferMode = { kind: "upgrade" };
-    const title = copy.bankSync.add;
-    const onClick = () => portal.mutate();
     return (
-        <>
-            <SettingsCard
-                footer={
-                    <Button className="ml-auto" onClick={() => setOpen(true)}>
-                        {title}
-                    </Button>
-                }
-                title={copy.bankSync.title}
-            >
-                <p className="text-app-muted text-app-label px-4 py-3">{copy.bankSync.addBody}</p>
-            </SettingsCard>
-            <Dialog onOpenChange={(next) => next || setOpen(false)} open={open}>
-                <DialogContent
-                    className="max-w-[560px] border-0 bg-transparent p-0 shadow-none ring-0 max-sm:max-w-[calc(100dvw-1rem)]"
-                    showClose={false}
-                    variant="plain"
+        <SettingsCard
+            footer={
+                <Button
+                    aria-busy={portal.isPending}
+                    className="ml-auto"
+                    disabled={portal.isPending}
+                    onClick={() => portal.mutate()}
                 >
-                    <Dialog.Title className="sr-only">{copy.bankSync.title}</Dialog.Title>
-                    <ProOfferCard
-                        className="max-h-full overflow-y-auto"
-                        mode={mode}
-                        onClose={() => setOpen(false)}
-                        onPeriod={setPeriod}
-                        period={period}
-                    >
-                        <OfferCta
-                            busy={portal.isPending}
-                            busyLabel={copy.opening}
-                            disabled={false}
-                            mode={mode}
-                            onClick={onClick}
-                            period={period}
-                        />
-                    </ProOfferCard>
-                </DialogContent>
-            </Dialog>
-        </>
+                    {portal.isPending ? copy.opening : paywallCopy.ctaSwitch}
+                </Button>
+            }
+            title={copy.bankSync.title}
+        >
+            <div className="flex items-center gap-3 px-4 py-3">
+                <span className="bg-app-fill text-app-muted rounded-app-md flex size-9 shrink-0 items-center justify-center">
+                    <HugeiconsIcon icon={BankIcon} size={18} strokeWidth={1.8} />
+                </span>
+                <p className="text-app-muted text-app-label">{copy.bankSync.addBody}</p>
+            </div>
+        </SettingsCard>
     );
 }
 
@@ -712,6 +272,9 @@ function Payments({ plan }: { plan: Held }) {
                                 variant="outline"
                             >
                                 {restore.isPending ? copy.restoring : copy.restore}
+                                {restore.isPending ? null : (
+                                    <HugeiconsIcon icon={ReloadIcon} size={16} strokeWidth={2} />
+                                )}
                             </Button>
                         }
                     >
@@ -799,10 +362,10 @@ export function Plan() {
             ) : null}
             {held ? (
                 <Skeleton loading={!plan.data}>
-                    <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_400px]">
+                    <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_360px]">
                         <div className="flex flex-col gap-4">
                             <Term plan={held} />
-                            <Usage endsSoon={held.state === "ends"} />
+                            <UsageTable endsSoon={held.state === "ends"} />
                         </div>
                         <div className="flex flex-col gap-4">
                             <Aside plan={held} />

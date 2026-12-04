@@ -1087,6 +1087,18 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation-delay: calc(var(--i, 0) * 24ms);
 }
 
+/* The selected compare column: a 6% wash with the plan's top rule, fading on a tier change. */
+.app-compare-sel {
+    background-color: color-mix(in srgb, var(--color-app-tint) 6%, transparent);
+    transition:
+        background-color 160ms var(--ease-app-dissolve),
+        box-shadow 160ms var(--ease-app-dissolve);
+}
+
+.app-compare-sel-top {
+    box-shadow: inset 0 2px 0 var(--color-app-tint);
+}
+
 /* The title row's 64px already carries the gap under it; a first tray gap would double it. */
 .app-tray > :has(h1) + * {
     margin-top: -1rem;
