@@ -10,6 +10,7 @@ import bankHolders from "./tables/bankHolders";
 import bankInstitutionLogos from "./tables/bankInstitutionLogos";
 import bankInstitutionSyncs from "./tables/bankInstitutionSyncs";
 import bankInstitutions from "./tables/bankInstitutions";
+import binanceLinks from "./tables/binanceLinks";
 import budgetAlertChecks from "./tables/budgetAlertChecks";
 import budgetAlertMarks from "./tables/budgetAlertMarks";
 import budgetAlertTargets from "./tables/budgetAlertTargets";
@@ -73,6 +74,7 @@ export default $defineSchema({
   bankInstitutionLogos: $Table.tableDefinition(bankInstitutionLogos),
   bankInstitutionSyncs: $Table.tableDefinition(bankInstitutionSyncs),
   bankInstitutions: $Table.tableDefinition(bankInstitutions),
+  binanceLinks: $Table.tableDefinition(binanceLinks),
   budgetAlertChecks: $Table.tableDefinition(budgetAlertChecks),
   budgetAlertMarks: $Table.tableDefinition(budgetAlertMarks),
   budgetAlertTargets: $Table.tableDefinition(budgetAlertTargets),

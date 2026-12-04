@@ -32,6 +32,10 @@ const linkBank = Effect.fn("Banking.linkBank")(function* linkBank(
         return started;
     }
     switch (started.provider) {
+        case "binance": {
+            // Binance links from the settings screen in a later build; the banking flow never starts one.
+            return { kind: "failed" as const };
+        }
         case "plaid": {
             const link = yield* duringHandoff(Effect.promise(() => openPlaidLink(started.clientSecret)));
             if (link.kind !== "collected") {

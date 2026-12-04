@@ -1,3 +1,4 @@
+import { isPickableCurrency, isUsdPegged } from "@outlayr/money/currency";
 import * as Config from "effect/Config";
 import type * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
@@ -5,8 +6,15 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-export const BankingProviderName = Schema.Literals(["stripe", "plaid"]);
+export const BankingProviderName = Schema.Literals(["stripe", "plaid", "binance"]);
 export type BankingProviderName = typeof BankingProviderName.Type;
+
+// Provider feeds carry any ISO code, including historical ones the ledger cannot pick; only the account currency
+// decides what the ledger stores, so balances and transactions keep the old three-letter check.
+const FeedCurrencyCode = Schema.String.check(
+    Schema.makeFilter((code: string) => /^[A-Z]{3}$/.test(code) || isUsdPegged(code))
+);
+const AccountCurrencyCode = Schema.String.check(Schema.makeFilter((code: string) => isPickableCurrency(code)));
 
 export const BankAccountKind = Schema.Literals(["cash", "credit", "investment", "other"]);
 export type BankAccountKind = typeof BankAccountKind.Type;
@@ -22,7 +30,7 @@ export type BankLinkIntent = typeof BankLinkIntent.Type;
 // Minor units keep the bank's sign: positive means money the holder has, negative means debt the holder owes.
 export const BankBalance = Schema.Struct({
     asOf: Schema.Int,
-    currency: Schema.String.check(Schema.isPattern(/^[A-Z]{3}$/)),
+    currency: FeedCurrencyCode,
     currentMinor: Schema.Int,
 });
 export type BankBalance = typeof BankBalance.Type;
@@ -35,6 +43,8 @@ export const BankAccount = Schema.Struct({
     // Accounts from one bank sign-in share it. Where the provider can only end the whole sign-in (Plaid's Item),
     // disconnecting waits for the last account of it.
     connection: Schema.String,
+    // The account's own currency when it differs from the ledger's; absent for banks, which follow the ledger.
+    currency: Schema.optional(AccountCurrencyCode),
     id: Schema.String,
     institution: Schema.String,
     kind: BankAccountKind,
@@ -51,7 +61,7 @@ export const BankTransaction = Schema.Struct({
     accountId: Schema.String,
     // Smallest currency unit, negative when money leaves the account.
     amountMinor: Schema.Int,
-    currency: Schema.String.check(Schema.isPattern(/^[A-Z]{3}$/)),
+    currency: FeedCurrencyCode,
     description: Schema.String,
     // Stable from pending to posted to void, so a re-pull updates one entry instead of adding another.
     id: Schema.String,
