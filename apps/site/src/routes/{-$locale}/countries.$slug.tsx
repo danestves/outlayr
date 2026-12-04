@@ -142,14 +142,12 @@ function Country() {
                             <dl className="border-foreground mt-2 border-t">
                                 {rows.map((row) => (
                                     <div
-                                        className="border-border flex items-baseline justify-between gap-4 border-b py-4"
+                                        className="border-border grid grid-cols-[1fr_auto] gap-x-4 border-b py-4"
                                         key={row.kind}
                                     >
-                                        <div>
-                                            <dt className="font-semibold">{labels.rates.kinds[row.kind]}</dt>
-                                            <dd className={`${LABEL} mt-1`}>{row.when}</dd>
-                                        </div>
-                                        <dd className="font-mono text-2xl whitespace-nowrap tabular-nums md:text-3xl">
+                                        <dt className="font-semibold">{labels.rates.kinds[row.kind]}</dt>
+                                        <dd className={`${LABEL} mt-1`}>{row.when}</dd>
+                                        <dd className="col-start-2 row-span-2 row-start-1 self-center font-mono text-2xl whitespace-nowrap tabular-nums md:text-3xl">
                                             {row.value}
                                         </dd>
                                     </div>
@@ -208,14 +206,14 @@ function Country() {
                     })}
                 </div>
 
-                <section className="mt-24">
+                <section className="mt-24" id="questions">
                     <h2 className={H2} data-reveal>
                         {faqHeading}
                     </h2>
                     <Questions items={page.faq} />
                 </section>
 
-                <section className="mt-16" data-reveal>
+                <section className="mt-16" data-reveal id="keep-reading">
                     <h2 className={H2}>{linksHeading}</h2>
                     <ul className="border-border mt-6 border-t">
                         {links.map((item) => (
@@ -236,7 +234,11 @@ function Country() {
                     </ul>
                 </section>
 
-                <section className="bg-surface mt-24 rounded-3xl px-6 py-16 md:px-16 md:py-20" data-reveal>
+                <section
+                    className="bg-surface mt-24 rounded-3xl px-6 py-16 md:px-16 md:py-20"
+                    data-reveal
+                    id="get-outlayr"
+                >
                     <h2 className="max-w-[680px] pb-2 text-3xl font-semibold tracking-tighter md:text-5xl">
                         {answers.cta.title}
                     </h2>
