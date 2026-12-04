@@ -223,7 +223,7 @@ function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof
     const { purchase } = useIntlayer("dashboard-accounts");
     const { money } = useDisplayFormat();
     const date = useDateFormat();
-    const { ahead, over, total, upfrontTooHigh } = plan;
+    const { ahead, eachTooSmall, over, total, upfrontTooHigh } = plan;
     const [first] = ahead;
     const last = ahead.at(-1);
     // The future total is what is still owed after the upfront, so it sums the rows still ahead.
@@ -271,6 +271,11 @@ function Summary({ currency, plan }: { currency: string; plan: ReturnType<typeof
             {upfrontTooHigh ? (
                 <p className="text-destructive mt-1.5 text-xs" role="alert">
                     {purchase.upfrontTooHigh}
+                </p>
+            ) : null}
+            {eachTooSmall ? (
+                <p className="text-destructive mt-1.5 text-xs" role="alert">
+                    {purchase.eachTooSmall}
                 </p>
             ) : null}
         </div>
@@ -488,7 +493,6 @@ export function PurchaseForm({
         upfront,
     });
     const blocked = plan.over > 0 || plan.upfrontTooHigh;
-    // The red Each field says why Save is off, while the screenshot import stays open.
     const eachInvalid = plan.over > 0 || plan.eachTooSmall;
     const nameMissing = name.trim() === "";
 
@@ -664,6 +668,7 @@ export function PurchaseForm({
                             <MoneyField
                                 className={eachInvalid ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
+                                invalid={eachInvalid}
                                 label={purchase.each}
                                 onDraft={eachDraft.report}
                                 onValueChange={(next) =>

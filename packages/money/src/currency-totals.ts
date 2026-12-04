@@ -1,6 +1,6 @@
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded } from "./rates";
-import { convertUsdSum, MICROS } from "./valuation";
+import { convertUsdSum, microsOf, numberOfMicros } from "./valuation";
 import type { RateTable } from "./valuation";
 
 export interface CurrencyBucket {
@@ -55,12 +55,11 @@ export interface CurrencyCell {
     unconvertedCount: number;
 }
 
-const toMicros = (value: number) => Math.round(value * MICROS);
-
 export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
     const cells = new Map<string, CurrencyCell>();
-    const usdMicros = new Map<string, number>();
-    const unconvertedMicros = new Map<string, number>();
+    // Whole micro-units in bigint: a double sum drops small rows next to a huge one, where SQLite's `TOTAL` keeps them.
+    const usdMicros = new Map<string, bigint>();
+    const unconvertedMicros = new Map<string, bigint>();
     for (const entry of entries) {
         const currencyCode = entry.currency ?? null;
         const dateKey = entry.date ? utcDateString(entry.date.getTime()) : "";
@@ -84,19 +83,19 @@ export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
         cell.amount += entry.amount;
         cell.count += 1;
         if (entry.amountUsd == null) {
-            unconvertedMicros.set(key, (unconvertedMicros.get(key) ?? 0) + toMicros(entry.amount));
+            unconvertedMicros.set(key, (unconvertedMicros.get(key) ?? 0n) + microsOf(entry.amount));
             cell.unconvertedCount += 1;
             if (isTransactionRateNeeded(entry)) {
                 cell.rateNeededAmount = (cell.rateNeededAmount ?? 0) + entry.amount;
                 cell.rateNeededCount = (cell.rateNeededCount ?? 0) + 1;
             }
         } else {
-            usdMicros.set(key, (usdMicros.get(key) ?? 0) + toMicros(entry.amountUsd));
+            usdMicros.set(key, (usdMicros.get(key) ?? 0n) + microsOf(entry.amountUsd));
         }
     }
     for (const [key, cell] of cells) {
-        cell.amountUsd = (usdMicros.get(key) ?? 0) / MICROS;
-        cell.unconvertedAmount = (unconvertedMicros.get(key) ?? 0) / MICROS;
+        cell.amountUsd = numberOfMicros(usdMicros.get(key) ?? 0n);
+        cell.unconvertedAmount = numberOfMicros(unconvertedMicros.get(key) ?? 0n);
     }
     return [...cells.values()];
 }

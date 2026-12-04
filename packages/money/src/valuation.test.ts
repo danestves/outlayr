@@ -39,4 +39,10 @@ describe(valueExactIn, () => {
             valueExactIn({ amount: 12.4, amountUsd: 12.4, currency: "USD", dateKey: "2026-07-05" }, "USDT", rates)
         ).toBe(12.4);
     });
+
+    it("keeps a stored six-place dollar value as it is, even past four billion", () => {
+        const idr = buildRateTable([{ date: "2026-07-05", quote: "IDR", rate: 10_000 }]);
+        const row = { amount: 1, amountUsd: 4_294_967_296.000011, currency: "EUR", dateKey: "2026-07-05" };
+        expect(valueExactIn(row, "IDR", idr)).toBe(42_949_672_960_000.11);
+    });
 });

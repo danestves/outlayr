@@ -143,10 +143,24 @@ export function valueExactIn(row: Valuable, displayCurrency: string, rates: Rate
 
 /** `toCells` and the native SQLite reads sum money in whole micro-units, so a row counts at that grain too. */
 export const MICROS = 1_000_000;
+const MICRO_SCALE = 6;
+
+/** Read from the shortest decimal, so a value already at six places never moves; past it, halves round away from 0. */
+export function microsOf(value: number): bigint {
+    const { amount, scale } = exactDecimalOf(value);
+    if (scale <= MICRO_SCALE) {
+        return amount * 10n ** BigInt(MICRO_SCALE - scale);
+    }
+    const divisor = 10n ** BigInt(scale - MICRO_SCALE);
+    const magnitude = ((amount < 0n ? -amount : amount) + divisor / 2n) / divisor;
+    return amount < 0n ? -magnitude : magnitude;
+}
+
+export const numberOfMicros = (micros: bigint): number => numberOfExact({ amount: micros, scale: MICRO_SCALE });
 
 function canonicalOf(row: Valuable): number | null {
     const usd = isUsdValued(row.currency) ? row.amount : row.amountUsd;
-    return usd === null ? null : Math.round(usd * MICROS) / MICROS;
+    return usd === null || !Number.isFinite(usd) ? usd : numberOfMicros(microsOf(usd));
 }
 
 /** {@link valueExactIn}, with face-value fallback except for pending custom rates. */
