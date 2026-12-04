@@ -39,7 +39,7 @@ import { useNotionAllowed } from "./notion";
 import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 import { pendingOf } from "./pending";
 import type { Pending } from "./pending";
-import { attemptedRepair, syncedIds } from "./repair";
+import { attemptedRepair, reconciledRepair, syncedIds } from "./repair";
 import { useImportHistory, undoable } from "./store";
 import type { ImportRecord } from "./store";
 import { UndoDialog, useDraftStore, useImportStore } from "./undo";
@@ -768,12 +768,7 @@ export function DoneStep({ finished, onAnother }: { finished: Finished; onAnothe
                 }
                 const latest = store?.snapshot().find((row) => row.id === record.id) ?? current;
                 if (latest.repairPending) {
-                    const present = syncedIds(committer.current().books);
-                    store?.change(record.id, {
-                        createdCategoryIds: latest.createdCategoryIds.filter((id) => present.categoryIds.has(id)),
-                        entryIds: latest.entryIds.filter((id) => present.entryIds.has(id)),
-                        repairPending: false,
-                    });
+                    store?.change(record.id, reconciledRepair(latest, syncedIds(committer.current().books)));
                 }
                 return;
             }
