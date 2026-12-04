@@ -2,161 +2,110 @@ import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import ReloadIcon from "@hugeicons/core-free-icons/ReloadIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation, useMatch, useRouter } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useContext, useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { SOLID_PILL } from "@/components/account/parts";
+import { BrandPage, Centered } from "@/components/brand-page";
+import { ShellReady } from "@/components/dashboard/shell/shell";
+import { SlotError } from "@/components/slot-error";
 import { errorRef } from "@/lib/error-ref";
-import { stretch } from "@/lib/svg-stretch";
 
-const WIDTH = 1200;
-const LINES = 28;
-const STEP = 24;
-const FAULT = 600;
-const FAULT_DROP = 26;
-const FADE = 780;
-const TRAIL_LINE = 12;
-const TRAIL_START = 360;
-const MARK = 7;
+type Kind = "lost" | "crash";
 
-const waveY = (line: number, x: number) =>
-    24 + (line / LINES) * 200 + 14 * Math.sin(x / 140 + line * 0.35) + 9 * Math.sin(x / 61 + line * 0.9);
+const reload = () => window.location.reload();
 
-function wavePath(line: number, from: number, to: number, shift = 0) {
-    const points: string[] = [];
-    for (let x = from; x <= to; x += STEP) {
-        points.push(`${x},${(waveY(line, x) + shift).toFixed(1)}`);
-    }
-    return `M${points.join("L")}`;
+function useInShell() {
+    const synced = useMatch({
+        from: "/_account/_app",
+        select: (match) => match.loaderData?.synced === true,
+        shouldThrow: false,
+    });
+    const ready = useContext(ShellReady);
+    return ready && synced === true;
 }
 
-const lines = Array.from({ length: LINES }, (_, line) => ({
-    line,
-    opacity: (0.2 + 0.6 * Math.abs(Math.sin(line * 1.7))).toFixed(2),
-}));
-
-const trailEnd = waveY(TRAIL_LINE, FADE);
-
-function Waves({ kind }: { kind: "crash" | "lost" }) {
+function SectionReference({ error }: { error: Error }) {
+    const copy = useIntlayer("dashboard-shell");
+    const [copied, setCopied] = useState(false);
+    const ref = errorRef(error);
+    const write = async () => {
+        await navigator.clipboard.writeText(`Ref ${ref}\n${error.message}\n${error.stack ?? ""}`);
+        setCopied(true);
+    };
     return (
-        <svg
-            aria-hidden
-            className="stroke-app-tint h-48 w-full fill-none sm:h-64"
-            preserveAspectRatio="none"
-            ref={stretch}
-            viewBox={`0 0 ${WIDTH} 260`}
-        >
-            {lines.map(({ line, opacity }) =>
-                kind === "crash" ? (
-                    <g key={line} opacity={opacity}>
-                        <path d={wavePath(line, 0, FAULT)} vectorEffect="non-scaling-stroke" />
-                        <path d={wavePath(line, FAULT, WIDTH, FAULT_DROP)} vectorEffect="non-scaling-stroke" />
-                    </g>
-                ) : (
-                    <g key={line} opacity={opacity}>
-                        <path d={wavePath(line, 0, FADE)} vectorEffect="non-scaling-stroke" />
-                        <path
-                            d={wavePath(line, FADE, WIDTH)}
-                            strokeDasharray="1 5"
-                            strokeLinecap="round"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    </g>
-                )
-            )}
-            {kind === "crash" ? (
-                <path
-                    d={`M${FAULT},${waveY(0, FAULT).toFixed(1)}V${(waveY(LINES - 1, FAULT) + FAULT_DROP).toFixed(1)}`}
-                    strokeWidth={1.5}
-                    vectorEffect="non-scaling-stroke"
-                />
-            ) : (
-                <>
-                    <path
-                        className="stroke-foreground"
-                        d={wavePath(TRAIL_LINE, TRAIL_START, FADE)}
-                        strokeDasharray="3 4"
-                        strokeWidth={1.5}
-                        vectorEffect="non-scaling-stroke"
-                    />
-                    <path
-                        d={`M${FADE - MARK},${trailEnd - MARK}L${FADE + MARK},${trailEnd + MARK}M${FADE + MARK},${trailEnd - MARK}L${FADE - MARK},${trailEnd + MARK}`}
-                        strokeWidth={2}
-                        vectorEffect="non-scaling-stroke"
-                    />
-                </>
-            )}
-        </svg>
+        <>
+            <div className="border-app-rule mt-6 border-t" />
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-muted-foreground text-app-caption font-mono">{copy.crash.ref({ id: ref })}</span>
+                <Button onClick={write} size="sm" variant="ghost">
+                    <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} strokeWidth={2} />
+                    {copied ? copy.crash.copied : copy.crash.copyRef}
+                </Button>
+            </div>
+        </>
     );
 }
 
-function ErrorFrame({
-    body,
-    children,
-    kind,
-    title,
-}: {
-    body: ReactNode;
-    children: ReactNode;
-    kind: "crash" | "lost";
-    title: ReactNode;
-}) {
+export function FullError({ error, kind, path }: { error?: Error; kind: Kind; path: string }) {
+    const copy = useIntlayer("dashboard-shell");
+    const router = useRouter();
+    const failure = error ?? new Error("Unknown error");
+    const caption = kind === "crash" ? copy.crash.kindLine({ path }) : copy.lost.kindLine({ path });
+    const title = kind === "crash" ? copy.crash.title : copy.lost.title;
+    const body = kind === "crash" ? copy.crash.bodyPage : copy.lost.body;
     return (
-        <main className="app-shell flex min-h-dvh flex-col items-center pt-24 pb-12 text-center lg:min-h-full">
-            <Waves kind={kind} />
-            <h1 className="text-app-title mt-4 font-semibold">{title}</h1>
-            <p className="text-muted-foreground text-app-label mt-1.5 px-4">{body}</p>
-            {children}
-        </main>
+        <BrandPage>
+            <Centered>
+                <div className="app-rise-in w-full max-w-[400px] text-left">
+                    <p className="text-muted-foreground text-app-caption truncate font-mono">{caption}</p>
+                    <h1 className="text-app-heading mt-3 font-semibold">{title}</h1>
+                    <p className="text-muted-foreground text-app-body mt-2">{body}</p>
+                    <div className="mt-5 flex flex-col gap-2">
+                        {kind === "crash" ? (
+                            <button className={SOLID_PILL} onClick={reload} type="button">
+                                <HugeiconsIcon icon={ReloadIcon} strokeWidth={2} />
+                                {copy.crash.reload}
+                            </button>
+                        ) : (
+                            <button className={SOLID_PILL} onClick={() => router.history.back()} type="button">
+                                {copy.lost.back}
+                            </button>
+                        )}
+                        <Button
+                            className="h-12 w-full rounded-full"
+                            render={<Link to="/" />}
+                            size="lg"
+                            variant="default"
+                        >
+                            {copy.toDashboard}
+                        </Button>
+                    </div>
+                    {kind === "crash" ? <SectionReference error={failure} /> : null}
+                </div>
+            </Centered>
+        </BrandPage>
     );
 }
 
 export function LostPage() {
-    const copy = useIntlayer("dashboard-shell");
-    return (
-        <ErrorFrame body={copy.lost.body} kind="lost" title={copy.lost.title}>
-            <Button className="mt-5" render={<Link to="/" />}>
-                {copy.toDashboard}
-            </Button>
-            <span className="text-muted-foreground text-app-caption mt-4 font-mono">404</span>
-        </ErrorFrame>
-    );
+    const inShell = useInShell();
+    const path = useLocation({ select: (location) => location.pathname });
+    if (inShell) {
+        return <SlotError kind="lost" path={path} />;
+    }
+    return <FullError kind="lost" path={path} />;
 }
 
-const reload = () => window.location.reload();
-
 export function CrashPage({ error }: ErrorComponentProps) {
-    const copy = useIntlayer("dashboard-shell");
-    const [copied, setCopied] = useState(false);
+    const inShell = useInShell();
+    const path = useLocation({ select: (location) => location.pathname });
     const failure = error instanceof Error ? error : new Error(String(error));
-    const ref = errorRef(failure);
-    const copyRef = async () => {
-        await navigator.clipboard.writeText(`Ref ${ref}\n${failure.message}\n${failure.stack ?? ""}`);
-        setCopied(true);
-    };
-    return (
-        <ErrorFrame body={copy.crash.body} kind="crash" title={copy.crash.title}>
-            <div className="mt-5 flex gap-2">
-                <Button render={<Link to="/" />} variant="outline">
-                    {copy.toDashboard}
-                </Button>
-                <Button onClick={reload}>
-                    <HugeiconsIcon icon={ReloadIcon} strokeWidth={2} />
-                    {copy.crash.reload}
-                </Button>
-            </div>
-            <button
-                aria-label={copied ? copy.crash.copied.value : copy.crash.copyRef.value}
-                className="text-muted-foreground hover:text-foreground text-app-caption mt-4 flex items-center gap-1.5 font-mono"
-                onClick={copyRef}
-                type="button"
-            >
-                {copy.crash.ref({ id: ref })}
-                <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={12} strokeWidth={2} />
-            </button>
-        </ErrorFrame>
-    );
+    if (inShell) {
+        return <SlotError error={failure} kind="crash" path={path} />;
+    }
+    return <FullError error={failure} kind="crash" path={path} />;
 }

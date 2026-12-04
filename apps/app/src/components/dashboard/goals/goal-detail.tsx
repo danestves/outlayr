@@ -15,6 +15,7 @@ import { useMonthShort } from "@/components/dashboard/accounts/worth-chart";
 import { useDateFormat, useMonthYear } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
+import { SlotNotFound } from "@/components/slot-error";
 import { viewTransition } from "@/lib/motion";
 
 import { GOAL_CHART_RATIO, GoalChartLegend, GoalChartPlot } from "./chart";
@@ -251,16 +252,12 @@ function NotFound() {
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
             <PageBar title={title} />
-            <p className="text-muted-foreground text-app-body py-6">
-                {detail.notFound}{" "}
-                <Link
-                    className="text-foreground underline"
-                    to="/goals"
-                    viewTransition={viewTransition("push-left", { back: true })}
-                >
-                    {back}
-                </Link>
-            </p>
+            <SlotNotFound
+                back="/goals"
+                label={back}
+                title={detail.notFound}
+                viewTransition={viewTransition("push-left", { back: true })}
+            />
         </main>
     );
 }

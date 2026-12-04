@@ -131,12 +131,26 @@ export default {
         },
         crash: {
             body: t({
+                en: "This part of the page crashed. Your ledger is safe on this device.",
+                de: "Dieser Teil der Seite ist abgestürzt. Dein Haushaltsbuch ist auf diesem Gerät sicher.",
+                es: "Esta parte de la página falló. Tus movimientos están a salvo en este dispositivo.",
+                "es-ES": "Esta parte de la página ha fallado. Tus movimientos están a salvo en este dispositivo.",
+                fr: "Cette partie de la page a planté. Vos opérations sont en sécurité sur cet appareil.",
+                pt: "Esta parte da página travou. Seus lançamentos estão seguros neste dispositivo.",
+                "pt-PT": "Esta parte da página bloqueou. Os seus registos estão seguros neste dispositivo.",
+                it: "Questa parte della pagina si è bloccata. Il tuo registro è al sicuro su questo dispositivo.",
+                nl: "Dit deel van de pagina is gecrasht. Je huishoudboekje is veilig op dit apparaat.",
+                ja: "このページの一部でエラーが発生しました。家計簿はこのデバイスに安全に保存されています。",
+                ko: "이 페이지의 일부에서 오류가 발생했어요. 가계부는 이 기기에 안전하게 있어요.",
+            }),
+            bodyPage: t({
                 en: "This page crashed. Your ledger is safe on this device.",
                 de: "Diese Seite ist abgestürzt. Dein Haushaltsbuch ist auf diesem Gerät sicher.",
                 es: "Esta página falló. Tus movimientos están a salvo en este dispositivo.",
+                "es-ES": "Esta página ha fallado. Tus movimientos están a salvo en este dispositivo.",
                 fr: "Cette page a planté. Vos opérations sont en sécurité sur cet appareil.",
                 pt: "Esta página travou. Seus lançamentos estão seguros neste dispositivo.",
-                "pt-PT": "Esta página travou. Seus registos estão seguros neste dispositivo.",
+                "pt-PT": "Esta página bloqueou. Os seus registos estão seguros neste dispositivo.",
                 it: "Questa pagina si è bloccata. Il tuo registro è al sicuro su questo dispositivo.",
                 nl: "Deze pagina is gecrasht. Je huishoudboekje is veilig op dit apparaat.",
                 ja: "このページでエラーが発生しました。家計簿はこのデバイスに安全に保存されています。",
@@ -164,6 +178,21 @@ export default {
                 ja: "参照番号をコピー",
                 ko: "참조 번호 복사",
             }),
+            kindLine: insert(
+                t({
+                    en: "Crash · {{path}}",
+                    de: "Absturz · {{path}}",
+                    es: "Fallo · {{path}}",
+                    "es-ES": "Fallo · {{path}}",
+                    fr: "Panne · {{path}}",
+                    pt: "Falha · {{path}}",
+                    "pt-PT": "Falha · {{path}}",
+                    it: "Errore · {{path}}",
+                    nl: "Crash · {{path}}",
+                    ja: "エラー · {{path}}",
+                    ko: "오류 · {{path}}",
+                })
+            ),
             ref: insert(
                 t({
                     en: "Ref {{id}}",
@@ -469,6 +498,19 @@ export default {
             }),
         },
         lost: {
+            back: t({
+                en: "Back",
+                de: "Zurück",
+                es: "Volver",
+                "es-ES": "Volver",
+                fr: "Retour",
+                pt: "Voltar",
+                "pt-PT": "Voltar",
+                it: "Indietro",
+                nl: "Terug",
+                ja: "戻る",
+                ko: "뒤로",
+            }),
             body: t({
                 en: "This link moved or never existed.",
                 de: "Dieser Link wurde verschoben oder hat nie existiert.",
@@ -480,6 +522,21 @@ export default {
                 ja: "このリンクは移動したか、存在しません。",
                 ko: "이 링크는 옮겨졌거나 존재하지 않아요.",
             }),
+            kindLine: insert(
+                t({
+                    en: "404 · {{path}}",
+                    de: "404 · {{path}}",
+                    es: "404 · {{path}}",
+                    "es-ES": "404 · {{path}}",
+                    fr: "404 · {{path}}",
+                    pt: "404 · {{path}}",
+                    "pt-PT": "404 · {{path}}",
+                    it: "404 · {{path}}",
+                    nl: "404 · {{path}}",
+                    ja: "404 · {{path}}",
+                    ko: "404 · {{path}}",
+                })
+            ),
             title: t({
                 en: "Page not found",
                 de: "Seite nicht gefunden",

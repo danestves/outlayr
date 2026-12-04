@@ -6,7 +6,8 @@ const REF_LENGTH = 8;
 const TIMEOUT = /\b(?:timeout|timed out|408|504)\b/iu;
 
 export function errorRef(error: Error): string {
-    const text = `${error.name}:${error.message}:${error.stack ?? ""}`;
+    // The stack differs between the server error and the one SSR rehydrates, which would change the ref on screen.
+    const text = `${error.name}:${error.message}`;
     let hash = HASH_SEED;
     for (const char of text) {
         hash = (hash * HASH_FACTOR + (char.codePointAt(0) ?? 0)) % HASH_SPACE;
