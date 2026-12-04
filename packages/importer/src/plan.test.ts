@@ -1,3 +1,5 @@
+import { deviceOffset, fixedOffset, fromWall, isoDay, zoneOffsets } from "@outlayr/money/ledger-zone";
+import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
 import { analyzeSnapshot, balanceGaps } from "./analysis";
@@ -52,7 +54,8 @@ function signed(amount: number, income: boolean): number {
 
 function ledger(
     entries: OutlayrLedgerState["entries"],
-    accounts: OutlayrLedgerState["accounts"] = []
+    accounts: OutlayrLedgerState["accounts"] = [],
+    offsetAt: OffsetAt = deviceOffset
 ): OutlayrLedgerState {
     return {
         accounts,
@@ -61,6 +64,7 @@ function ledger(
         currency: "USD",
         currencyChosen: true,
         entries,
+        offsetAt,
         presetLabel: (preset) => preset,
     };
 }
@@ -274,5 +278,88 @@ describe(buildImportPlan, () => {
         expect(buildImportPlan(backup, analysis, choices, state).entries.map((item) => item.accountKey)).toStrictEqual([
             "b",
         ]);
+    });
+
+    it("reads and writes an entry day on the ledger's clock, not the device's", () => {
+        const day = "2024-03-10";
+        // Five hours west of the device, so a device-side 00:30 falls on the previous ledger day.
+        const offsetAt = fixedOffset(deviceOffset(new Date(2024, 2, 10, 0, 30).getTime()) - 5 * 3_600_000);
+        const backup = snapshot(
+            [account({ uid: "a", currency: "USD" })],
+            [
+                entry({
+                    amount: 10,
+                    createdAt: new Date(2024, 2, 10, 0, 30).getTime(),
+                    currency: "USD",
+                    day,
+                    income: false,
+                    uid: "spend",
+                }),
+            ],
+            "USD"
+        );
+        const state = ledger([], [], offsetAt);
+        const analysis = analyzeSnapshot(backup, state);
+        const plan = buildImportPlan(backup, analysis, defaultChoices(backup, analysis, state), state);
+        const [planned] = plan.entries;
+        const instant = planned?.date.getTime() ?? Number.NaN;
+        expect(isoDay(instant, offsetAt(instant))).toBe(day);
+
+        // 23:30 ledger wall time keeps its exact instant rather than moving to the device's day.
+        const late = fromWall(Date.parse(`${day}T23:30:00Z`), offsetAt);
+        const second = snapshot(
+            [account({ uid: "a", currency: "USD" })],
+            [entry({ amount: 20, createdAt: late, currency: "USD", day, income: false, uid: "late" })],
+            "USD"
+        );
+        const secondAnalysis = analyzeSnapshot(second, state);
+        const secondPlan = buildImportPlan(
+            second,
+            secondAnalysis,
+            defaultChoices(second, secondAnalysis, state),
+            state
+        );
+        expect(secondPlan.entries[0]?.date.getTime()).toBe(late);
+
+        const held = ledger(
+            [{ accountId: "o1", amount: 20, currency: "USD", date: late, income: false }],
+            [{ currency: "USD", id: "o1", kind: "asset", name: "Cash" }],
+            offsetAt
+        );
+        const heldAnalysis = analyzeSnapshot(second, held);
+        const skipping: ImportChoices = {
+            ...defaultChoices(second, heldAnalysis, held),
+            accounts: { a: { accountId: "o1", kind: "existing" } },
+            start: { kind: "skipMatches" },
+        };
+        expect(buildImportPlan(second, heldAnalysis, skipping, held).entries).toStrictEqual([]);
+    });
+
+    it("opens an account on its first day where DST skips that midnight", () => {
+        const offsetAt = zoneOffsets("America/Santiago") ?? deviceOffset;
+        const backup = snapshot(
+            [account({ storedBalance: 50, uid: "a", currency: "USD" })],
+            [entry({ amount: 10, currency: "USD", day: "2024-09-08", income: false, uid: "spend" })],
+            "USD"
+        );
+        const state = ledger([], [], offsetAt);
+        const analysis = analyzeSnapshot(backup, state);
+        const [opened] = buildImportPlan(backup, analysis, defaultChoices(backup, analysis, state), state).accounts;
+        const instant = opened?.initialBalanceDate.getTime() ?? Number.NaN;
+        expect(isoDay(instant, offsetAt(instant))).toBe("2024-09-08");
+        expect(opened?.initialBalanceDate.toISOString()).toBe("2024-09-08T04:00:00.000Z");
+    });
+
+    it("opens an account on its first day where DST repeats that midnight", () => {
+        const offsetAt = zoneOffsets("Asia/Amman") ?? deviceOffset;
+        const backup = snapshot(
+            [account({ storedBalance: 50, uid: "a", currency: "USD" })],
+            [entry({ amount: 10, currency: "USD", day: "2021-10-29", income: false, uid: "spend" })],
+            "USD"
+        );
+        const state = ledger([], [], offsetAt);
+        const analysis = analyzeSnapshot(backup, state);
+        const [opened] = buildImportPlan(backup, analysis, defaultChoices(backup, analysis, state), state).accounts;
+        expect(opened?.initialBalanceDate.toISOString()).toBe("2021-10-28T21:00:00.000Z");
     });
 });

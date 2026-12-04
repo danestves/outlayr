@@ -41,6 +41,7 @@ export function outlayrLedgerState(ledger: Ledger, presetLabel: OutlayrLedgerSta
                 date: row.date,
                 income: row.income,
             })),
+        offsetAt: ledger.offsetAt,
         presetLabel,
     };
 }

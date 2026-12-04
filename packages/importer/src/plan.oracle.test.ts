@@ -1,3 +1,4 @@
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 /**
  * Owns the plan an import writes: every kept source entry once with its booked amount, direction and day, each
@@ -241,6 +242,7 @@ function resolve(spec: Spec): Resolved {
                 date: localNoon(row.day),
                 income: row.income,
             })),
+            offsetAt: deviceOffset,
             presetLabel: (preset) => preset,
         },
         ledgerDays: ledgerRows.map((row) => dayString(row.day)),

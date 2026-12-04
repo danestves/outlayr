@@ -6,6 +6,7 @@ import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manage
 import type { SqlAll } from "@outlayr/importer/sources/money-manager/snapshot";
 import type { OutlayrLedgerState } from "@outlayr/importer/types";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import BetterSqlite3 from "better-sqlite3";
 import { and, eq, isNull } from "drizzle-orm";
 import * as Effect from "effect/Effect";
@@ -36,6 +37,7 @@ const EMPTY: OutlayrLedgerState = {
     currency: "USD",
     currencyChosen: false,
     entries: [],
+    offsetAt: deviceOffset,
 };
 
 function planFromFixture(ledger: OutlayrLedgerState = EMPTY) {

@@ -1,3 +1,4 @@
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -226,6 +227,7 @@ describe("withAccountTarget", () => {
         currency: "USD",
         currencyChosen: true,
         entries: [],
+        offsetAt: deviceOffset,
         presetLabel: (preset) => preset,
     };
 

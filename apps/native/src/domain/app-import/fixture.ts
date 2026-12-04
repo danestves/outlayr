@@ -8,7 +8,7 @@ function at(year: number, month: number, day: number): string {
     return new Date(year, month - 1, day, 15, 4, 0, 0).toISOString();
 }
 
-function buildDatabase(): Uint8Array {
+function buildDatabase(options?: { badDates?: boolean }): Uint8Array {
     const sqlite = new BetterSqlite3(":memory:");
     sqlite.exec(`
         CREATE TABLE account (
@@ -191,16 +191,18 @@ function buildDatabase(): Uint8Array {
         entry("e-pair-out", "Expense", 2000, "2024-03-10", "", "cash", null, 0),
         entry("e-pair-in", "Income", 2000, "2024-03-10", "", "visa", null, 0),
         entry("e-removed", "Expense", 100, "2024-03-02", "Gone row", "cash", null, 1),
+        ...(options?.badDates ? [entry("e-bad-date", "Expense", 900, "garbage", "Bad date", "cash", null, 0)] : []),
     ];
     for (const row of entries) {
         const [year, month, day] = row.date.split("-").map(Number);
+        const created = year == null || Number.isNaN(year) ? stamp : at(year, month ?? 1, day ?? 1);
         insertEntry.run({
             accountCurrencyCode: row.accountCurrencyCode ?? "USD",
             amountInAccountCurrency: row.amountInAccountCurrency ?? row.amountInDefaultCurrency,
             amountInDefaultCurrency: row.amountInDefaultCurrency,
             amountInRealCurrency: row.amountInRealCurrency ?? null,
             comment: row.comment,
-            created: at(year ?? 2024, month ?? 1, day ?? 1),
+            created,
             date: row.date,
             isRemoved: row.isRemoved,
             realCurrencyCode: row.realCurrencyCode ?? null,
@@ -229,6 +231,16 @@ function buildDatabase(): Uint8Array {
         toCurrencyCode: "USD",
         uid: "t-move",
     });
+    if (options?.badDates) {
+        insertTransfer.run({
+            created: stamp,
+            date: "2024-13-01",
+            fromAmount: 500,
+            toAmount: 500,
+            toCurrencyCode: "USD",
+            uid: "t-bad-date",
+        });
+    }
 
     const insertLink = sqlite.prepare(
         `INSERT INTO sync_link (entityType, entityUid, otherType, otherUid, modified, isRemoved)
@@ -299,10 +311,10 @@ function entry(
 }
 
 /** Synthetic `.mmbackup`. Tests only: never point this at a real backup. */
-export function buildMoneyManagerFixture(options?: { version?: number }): Uint8Array {
+export function buildMoneyManagerFixture(options?: { version?: number; badDates?: boolean }): Uint8Array {
     const version = options?.version ?? 1;
     const zipped = zipSync({
-        "MyFinance.db": buildDatabase(),
+        "MyFinance.db": buildDatabase({ badDates: options?.badDates }),
         backup_meta: strToU8(JSON.stringify({ hash: "fixture", version })),
     });
     const bytes = new Uint8Array(PADDING + zipped.length);

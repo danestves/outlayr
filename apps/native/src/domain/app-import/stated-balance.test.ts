@@ -5,6 +5,7 @@ import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
 import type { SqlAll } from "@outlayr/importer/sources/money-manager/snapshot";
 import type { OutlayrLedgerState } from "@outlayr/importer/types";
+import { deviceOffset } from "@outlayr/money/ledger-zone";
 import BetterSqlite3 from "better-sqlite3";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -22,6 +23,7 @@ const EMPTY: OutlayrLedgerState = {
     currency: "USD",
     currencyChosen: false,
     entries: [],
+    offsetAt: deviceOffset,
 };
 
 function opened() {
