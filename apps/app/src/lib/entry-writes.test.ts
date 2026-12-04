@@ -10,12 +10,13 @@ import {
     editedEntry,
     entryProblem,
     entryRateTypes,
+    feeTextOf,
     previewUsd,
     readFee,
     wallInstant,
     wallText,
 } from "./entry-writes";
-import type { EntryDraft } from "./entry-writes";
+import type { Doc, EntryDraft } from "./entry-writes";
 import type { LedgerBooks } from "./ledger-books";
 
 const NOW = Date.parse("2026-11-08T15:00:00Z");
@@ -247,6 +248,23 @@ describe("draftOf", () => {
         });
     });
 
+    it("keeps a half-typed custom per-USD rate from becoming a number", () => {
+        const ledger = ledgerWith([], [VES_ACCOUNT]);
+        const values = {
+            ...blankValues(ledger, "bolivares", NOW),
+            categoryId: "food",
+            rateType: "custom" as const,
+        };
+        expect(draftOf(ledger, { ...values, rateText: "3." }, null, "", "en-US").rate).toStrictEqual({
+            custom: null,
+            type: "custom",
+        });
+        expect(draftOf(ledger, { ...values, rateText: "3,5" }, null, "", "de-DE").rate).toStrictEqual({
+            custom: 3.5,
+            type: "custom",
+        });
+    });
+
     it("recharges a saved percent fee on the new amount and keeps it when only the note moved", () => {
         const entry = doc("a", { amount: 100, amountUsd: 100, currency: "USD", exchangeRate: 1 });
         const fee = doc("fee", { amount: 3.01, amountUsd: 3.01, currency: "USD", feeForId: "a", feeRate: 0.03 });
@@ -257,6 +275,24 @@ describe("draftOf", () => {
         expect(editedEntry(ledger, entry as never, noted, NOW)[1]?.fields).toMatchObject({ amount: 3.01 });
         const raised = draftOf(ledger, { ...base.start, amountText: "200" }, base, "");
         expect(editedEntry(ledger, entry as never, raised, NOW)[1]?.fields).toMatchObject({ amount: 6, feeRate: 0.03 });
+    });
+
+    it("keeps the stored fee while its text is still a draft or cannot be read", () => {
+        const entry = doc("a");
+        const saved = doc("fee", { amount: 3.72, amountUsd: 3.72, currency: "USD", feeForId: "a", feeRate: null });
+        const ledger = ledgerWith([entry, saved]);
+        const base = baseOf(ledger, entry as never);
+        expect(base.start.feeText).toBe("3.72");
+        for (const feeText of ["3,", "1,23,456"]) {
+            const draft = draftOf(ledger, { ...base.start, feeText }, base, "");
+            expect(draft.fee).toStrictEqual({ amount: 3.72, rate: null });
+            const [, kept] = editedEntry(ledger, entry as never, draft, NOW);
+            expect(kept).toMatchObject({ deletedAt: null, localId: "fee" });
+            expect(kept?.fields).toMatchObject({ amount: 3.72, amountUsd: 3.72 });
+        }
+        const cleared = draftOf(ledger, { ...base.start, feeText: "" }, base, "");
+        expect(cleared.fee).toBeNull();
+        expect(editedEntry(ledger, entry as never, cleared, NOW)[1]).toMatchObject({ deletedAt: NOW });
     });
 
     it("keeps a monthly anchor on the 31st when a charge clamped to the 28th gets a note", () => {
@@ -341,6 +377,37 @@ describe("readFee", () => {
         expect(readFee("12.", "USD", "en-US")).toStrictEqual({ fee: null, publish: false });
         expect(readFee("1,23,456", "USD", "en-US")).toBeNull();
         expect(readFee("12,3", "USD", "es-ES")).toStrictEqual({ fee: { amount: 12.3, rate: null }, publish: true });
+    });
+
+    it("publishes an apostrophe-grouped paste whose decimal mark is the other one", () => {
+        expect(readFee("1'250.50", "USD", "de-DE")).toStrictEqual({
+            fee: { amount: 1250.5, rate: null },
+            publish: true,
+        });
+    });
+});
+
+describe("a fee's field text", () => {
+    const feeDoc = (extra: Record<string, unknown>) =>
+        ({ amount: 0, currency: "USD", feeRate: null, ...extra }) as unknown as Doc;
+
+    it("seeds a saved amount in the number locale, ungrouped", () => {
+        const saved = feeDoc({ amount: 123.45 });
+        expect(feeTextOf(saved, "de-DE")).toBe("123,45");
+        expect(readFee(feeTextOf(saved, "de-DE"), "USD", "de-DE")).toStrictEqual({
+            fee: { amount: 123.45, rate: null },
+            publish: true,
+        });
+        expect(readFee(`${feeTextOf(saved, "de-DE")}0`, "USD", "de-DE")).toBeNull();
+    });
+
+    it("seeds a saved percent as a published rate, not a draft", () => {
+        const saved = feeDoc({ feeRate: 0.0372 });
+        expect(feeTextOf(saved, "de-DE")).toBe("3,72%");
+        expect(readFee(feeTextOf(saved, "de-DE"), "USD", "de-DE")).toStrictEqual({
+            fee: { amount: null, rate: 0.0372 },
+            publish: true,
+        });
     });
 });
 

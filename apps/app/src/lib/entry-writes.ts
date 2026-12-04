@@ -8,10 +8,11 @@ import { roundMoney } from "@outlayr/money/round";
 import * as Effect from "effect/Effect";
 
 import { nextRow, parseAmount, ratesLookup } from "./account-writes";
-import { readCurrencyAmount } from "./currency-amount";
+import { draftAmount, readPastedAmount } from "./currency-amount";
 import { openAccounts } from "./dashboard-series-ledger";
 import type { Ledger } from "./dashboard-series-ledger";
 import { entryPush } from "./delete-writes";
+import { rateDraft } from "./exchange-quote";
 import { carriesLabel, labelledFigure } from "./labelled-amount";
 import { money } from "./ledger";
 import type { CommitRow } from "./ledger-committer";
@@ -74,7 +75,7 @@ export function readFee(text: string, currency: string, locale: string): FeeRead
     if (figure === null) {
         return null;
     }
-    const read = percent ? readTyped(figure, RATE_DECIMALS, locale) : readCurrencyAmount(figure, currency, locale);
+    const read = percent ? readTyped(figure, RATE_DECIMALS, locale) : readPastedAmount(figure, currency, locale);
     if (read === null) {
         return null;
     }
@@ -87,6 +88,15 @@ export function readFee(text: string, currency: string, locale: string): FeeRead
     return percent
         ? { fee: { amount: null, rate: roundMoney(read.amount / PERCENT, RATE_DECIMALS) }, publish: true }
         : { fee: { amount: read.amount, rate: null }, publish: true };
+}
+
+/** The fee amount a text charges in `currency`: a percent is taken of `base`, the figure it applies to. */
+export function feeAmountIn(text: string, currency: string, base: number, locale: string): number | null {
+    const fee = readFee(text, currency, locale)?.fee;
+    if (fee === null || fee === undefined) {
+        return null;
+    }
+    return fee.rate === null ? fee.amount : roundMoney(fee.rate * base, decimalsFor(currency));
 }
 
 /** The wall clock of an instant in the ledger's zone, as a `datetime-local` value. */
@@ -126,16 +136,17 @@ export interface EntryBase {
 const liveFeeOf = (books: Ledger["books"], id: string) =>
     books.transactions.find((row) => row.deletedAt === null && row.feeForId === id);
 
-const feeTextOf = (fee: Doc | undefined) => {
+/** A saved fee as its field shows it: ungrouped, in the number locale, so typing over it reads the mark it shows. */
+export const feeTextOf = (fee: Doc | undefined, locale = "en-US") => {
     if (fee === undefined) {
         return "";
     }
     return fee.feeRate == null
-        ? money(fee.amount, fee.currency ?? "USD")
-        : `${roundMoney(fee.feeRate * PERCENT, RATE_DECIMALS - 2)}%`;
+        ? draftAmount(fee.amount, fee.currency ?? "USD", locale)
+        : `${rateDraft(roundMoney(fee.feeRate * PERCENT, RATE_DECIMALS - 2), locale)}%`;
 };
 
-export function valuesOf(ledger: Ledger, doc: Doc): EntryValues {
+export function valuesOf(ledger: Ledger, doc: Doc, locale = "en-US"): EntryValues {
     const currency = doc.currency ?? ledger.currency;
     const rateType =
         doc.exchangeRateType === "custom" || doc.exchangeRateType === "eur_reference"
@@ -149,10 +160,10 @@ export function valuesOf(ledger: Ledger, doc: Doc): EntryValues {
         currencyByHand: true,
         dateText: wallText(doc.date, ledger),
         details: doc.details ?? "",
-        feeText: feeTextOf(liveFeeOf(ledger.books, doc.localId)),
+        feeText: feeTextOf(liveFeeOf(ledger.books, doc.localId), locale),
         income: doc.income,
         note: doc.note,
-        rateText: rateType === "custom" && doc.exchangeRate !== null ? String(doc.exchangeRate) : "",
+        rateText: rateType === "custom" && doc.exchangeRate !== null ? rateDraft(doc.exchangeRate, locale) : "",
         rateType,
         recurringType: doc.recurringType,
     };
@@ -180,8 +191,8 @@ export function blankValues(ledger: Ledger, accountId: string | null, at: number
 }
 
 /** Log again copies the entry to now, as a one-off even when the original still repeats. */
-export const logAgainValues = (ledger: Ledger, doc: Doc, at: number): EntryValues => ({
-    ...valuesOf(ledger, doc),
+export const logAgainValues = (ledger: Ledger, doc: Doc, at: number, locale = "en-US"): EntryValues => ({
+    ...valuesOf(ledger, doc, locale),
     dateText: wallText(at, ledger),
     recurringType: RECURRING_TYPE.none,
 });
@@ -193,19 +204,23 @@ export const isPlanPurchase = (books: Ledger["books"], doc: Doc) =>
 /** A plan's purchase or one of its charges. Bulk changes and rules leave both alone. */
 export const isFinanced = (books: Ledger["books"], doc: Doc) => doc.installmentId != null || isPlanPurchase(books, doc);
 
-export const baseOf = (ledger: Ledger, doc: Doc): EntryBase => ({
+export const baseOf = (ledger: Ledger, doc: Doc, locale = "en-US"): EntryBase => ({
     doc,
     fee: liveFeeOf(ledger.books, doc.localId),
-    start: valuesOf(ledger, doc),
+    start: valuesOf(ledger, doc, locale),
 });
 
-const rateOf = (ledger: Ledger, values: EntryValues, base: EntryBase | null): EntryDraft["rate"] => {
+const rateOf = (ledger: Ledger, values: EntryValues, base: EntryBase | null, locale: string): EntryDraft["rate"] => {
     if (values.rateType === "custom") {
         const same = base?.start.rateType === "custom" && values.rateText === base.start.rateText;
-        return {
-            custom: same ? base.doc.exchangeRate : parseAmount(values.rateText, RATE_DECIMALS, false) || null,
-            type: "custom",
-        };
+        const read = readTyped(values.rateText, RATE_DECIMALS, locale);
+        let custom: number | null = null;
+        if (same) {
+            custom = base.doc.exchangeRate;
+        } else if (read !== null && read.publish) {
+            custom = read.amount;
+        }
+        return { custom, type: "custom" };
     }
     // The drawer saves as it goes, so "back to official" is judged against the row as it stands, not as it opened.
     const live = ledger.books.transactions.find((row) => row.localId === base?.doc.localId) ?? base?.doc;
@@ -235,6 +250,15 @@ export function draftOf(
                 typedAmount === parseAmount(startAmount, decimalsFor(values.currency))));
     const savedFee =
         fee && (fee.feeRate == null ? { amount: fee.amount, rate: null } : { amount: null, rate: fee.feeRate });
+    const typedFee = readFee(values.feeText, account?.currency ?? values.currency, locale);
+    const feePublishes = typedFee !== null && typedFee.publish;
+    // A fee text that does not publish keeps the stored row: an autosave or unmount can never delete or halve it.
+    let draftedFee: EntryDraft["fee"] = savedFee ?? null;
+    if (values.feeText === start?.feeText && savedFee) {
+        draftedFee = savedFee;
+    } else if (feePublishes) {
+        draftedFee = typedFee.fee;
+    }
     return {
         accountId: values.accountId,
         amount: sameAmount && doc ? doc.amount : typedAmount,
@@ -242,14 +266,11 @@ export function draftOf(
         currency: values.currency,
         date: values.dateText === start?.dateText && doc ? doc.date : wallInstant(values.dateText, ledger),
         details: values.details,
-        fee:
-            values.feeText === start?.feeText && savedFee
-                ? savedFee
-                : (readFee(values.feeText, account?.currency ?? values.currency, locale)?.fee ?? null),
+        fee: draftedFee,
         feeNote,
         income: values.income,
         note: values.note,
-        rate: rateOf(ledger, values, base),
+        rate: rateOf(ledger, values, base, locale),
         recurringCoefficient: values.recurringType === doc?.recurringType ? doc.recurringCoefficient : 1,
         recurringEndDate: values.recurringType === doc?.recurringType ? doc.recurringEndDate : null,
         recurringType: values.recurringType,

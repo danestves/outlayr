@@ -1,9 +1,9 @@
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
-import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
+import { useOnChange, useOnMount, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { useId, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, ClipboardEvent, ComponentProps, ReactNode } from "react";
+import type { ChangeEvent, ClipboardEvent, ComponentProps, FocusEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useSubmitGuard } from "@/components/ui/amount-draft";
@@ -32,8 +32,14 @@ export interface MoneyFieldProps extends Omit<ComponentProps<"div">, "defaultVal
     invalid?: boolean;
     /** The caller's error id, so the input still names the message that paints it. */
     describedBy?: string;
+    /** The draft the caller keeps, so a remount restores a half-typed figure and its submit guard. */
+    initialDraft?: string | null;
     onDraft?: (pending: boolean) => void;
+    /** Reports the text the field holds as a draft, or null while it shows the published figure. */
+    onDraftText?: (text: string | null) => void;
     onValueChange?: (value: MoneyFieldValue) => void;
+    /** A changed key replaces whatever draft the field holds, as a preset amount choice does. */
+    replaceKey?: number;
     value?: MoneyFieldValue;
     defaultValue?: MoneyFieldValue;
 }
@@ -45,12 +51,15 @@ export function MoneyField({
     describedBy,
     detail,
     disabled,
+    initialDraft,
     invalid = false,
     label,
     onDraft,
+    onDraftText,
     onValueChange,
     placeholder,
     ref,
+    replaceKey = 0,
     value,
     ...props
 }: MoneyFieldProps) {
@@ -63,15 +72,20 @@ export function MoneyField({
     const labelId = `${id}-label`;
     const warnId = `${id}-warning`;
     const input = useRef<HTMLInputElement>(null);
-    const held = useRef(false);
     const [warned, setWarned] = useState(false);
-    const [draft, setDraft] = useState<string | null>(null);
+    const [draft, setDraft] = useState<string | null>(initialDraft ?? null);
     const [uncontrolled, setUncontrolled] = useState(defaultValue);
     const current = value ?? uncontrolled;
     const code = current?.code ?? codes[0] ?? "";
     const amount = current?.amount ?? null;
     const shown = draft ?? (amount === null ? "" : figureText(amount, code, locale));
     const committed = useRef<MoneyFieldValue>({ amount, code });
+    const replace = useRef(replaceKey);
+    const restoredPending =
+        initialDraft !== null &&
+        initialDraft !== undefined &&
+        readCurrencyAmount(initialDraft, code, locale)?.publish === false;
+    const held = useRef(restoredPending);
     const options = useMemo(() => currencyOptionsFor(codes, uiLocale), [codes, uiLocale]);
     const ownDescription = warned ? warnId : undefined;
     const inputDescription = invalid ? describedBy : ownDescription;
@@ -82,18 +96,32 @@ export function MoneyField({
         held.current = pending;
         onDraft?.(pending);
     };
+    useOnMount(() => {
+        if (restoredPending) {
+            setWarned(true);
+            onDraft?.(true);
+        }
+    });
     useOnUnmount(() => report(false));
     useSubmitGuard(input, held, () => {
         setWarned(true);
         input.current?.focus();
     });
-    useOnChange([amount, code], ([nextAmount, nextCode]) => {
+    useOnChange([amount, code, replaceKey], ([nextAmount, nextCode, nextKey]) => {
+        const replaced = replace.current !== nextKey;
+        replace.current = nextKey;
         const last = committed.current;
-        if (last.amount === nextAmount && last.code === nextCode) {
+        if (!replaced && last.amount === nextAmount && last.code === nextCode) {
             return;
         }
+        const currencyChanged = last.code !== nextCode;
         committed.current = { amount: nextAmount, code: nextCode };
+        // A suggestion can move under a draft, as a fee change does in Pay; a preset or a new currency replaces it.
+        if (!replaced && !currencyChanged && held.current) {
+            return;
+        }
         setDraft(null);
+        onDraftText?.(null);
         setWarned(false);
         report(false);
     });
@@ -115,6 +143,7 @@ export function MoneyField({
             return;
         }
         setDraft(read.text);
+        onDraftText?.(read.text);
         report(!read.publish);
         if (read.publish) {
             setWarned(false);
@@ -127,7 +156,16 @@ export function MoneyField({
             return;
         }
         setDraft(null);
+        onDraftText?.(null);
         setWarned(false);
+    };
+    const focus = (event: FocusEvent<HTMLInputElement>) => {
+        event.currentTarget.select();
+        if (!held.current && draft === null && amount !== null) {
+            const text = draftAmount(amount, code, locale);
+            setDraft(text);
+            onDraftText?.(text);
+        }
     };
     const paste = (event: ClipboardEvent<HTMLInputElement>) => {
         const pasted = event.clipboardData.getData("text");
@@ -137,9 +175,12 @@ export function MoneyField({
         event.preventDefault();
         const pastedAmount = readPastedAmount(pasted, code, locale);
         if (pastedAmount === null) {
+            setWarned(true);
             return;
         }
-        setDraft(pastedAmount.publish ? draftAmount(pastedAmount.amount ?? 0, code, locale) : pastedAmount.text);
+        const text = pastedAmount.publish ? draftAmount(pastedAmount.amount ?? 0, code, locale) : pastedAmount.text;
+        setDraft(text);
+        onDraftText?.(text);
         report(!pastedAmount.publish);
         if (pastedAmount.publish) {
             setWarned(false);
@@ -148,6 +189,7 @@ export function MoneyField({
     };
     const pick = (next: string) => {
         setDraft(null);
+        onDraftText?.(null);
         setWarned(false);
         report(false);
         commit({ amount: amount === null ? null : roundMoney(amount, decimalsFor(next)), code: next });
@@ -191,6 +233,7 @@ export function MoneyField({
                     inputMode="decimal"
                     onBlur={blur}
                     onChange={typed}
+                    onFocus={focus}
                     onPaste={paste}
                     placeholder={placeholder ?? "0"}
                     ref={input}

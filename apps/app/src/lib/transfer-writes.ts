@@ -18,9 +18,10 @@ import type { TransferInput } from "@outlayr/money/transfer-row";
 import * as Effect from "effect/Effect";
 
 import { nextRow, parseAmount, ratesLookup } from "./account-writes";
+import { draftAmount } from "./currency-amount";
 import type { Ledger } from "./dashboard-series-ledger";
 import { entryPush } from "./delete-writes";
-import { wallInstant, wallText } from "./entry-writes";
+import { feeAmountIn, feeTextOf, readFee, wallInstant, wallText } from "./entry-writes";
 import { money } from "./ledger";
 import type { CommitRow } from "./ledger-committer";
 
@@ -57,11 +58,11 @@ const liveFeesOf = (books: Books, id: string) =>
         row.deletedAt === null && row.transferId === id ? [{ ...row, accountId: row.accountId ?? null }] : []
     );
 
-export function transferBaseOf(ledger: Ledger, doc: TransferDoc): TransferBase {
+export function transferBaseOf(ledger: Ledger, doc: TransferDoc, locale = "en-US"): TransferBase {
     const fees = new Map(liveFeesOf(ledger.books, doc.localId).map((fee) => [feeSideOf(doc, fee), fee]));
     const feeText = (side: FeeSide) => {
         const fee = fees.get(side);
-        return fee ? money(fee.amount, fee.currency ?? ledger.currency) : null;
+        return fee ? feeTextOf({ ...fee, currency: fee.currency ?? ledger.currency }, locale) : null;
     };
     return {
         doc,
@@ -225,12 +226,17 @@ export function withTypedArrived(
     };
 }
 
-const throughRate = (text: string | null, from: string, to: string, rate: number) =>
-    text === null || text.trim() === "" || !Number.isFinite(rate) || rate <= 0
-        ? text
-        : money(roundMoney(parseAmount(text, decimalsFor(from)) * rate, decimalsFor(to)), to);
+const throughRate = (text: string | null, from: string, to: string, rate: number, locale: string) => {
+    const fee = text === null ? null : readFee(text, from, locale)?.fee;
+    if (text === null || fee === null || fee === undefined || fee.rate !== null) {
+        return text;
+    }
+    return Number.isFinite(rate) && rate > 0
+        ? draftAmount(roundMoney(fee.amount * rate, decimalsFor(to)), to, locale)
+        : text;
+};
 
-function tradedLegs(books: Books, base: TransferBase, values: TransferValues): TransferValues {
+function tradedLegs(books: Books, base: TransferBase, values: TransferValues, locale: string): TransferValues {
     const traded = { ...values, fromId: values.toId, handRate: null, toId: values.fromId };
     const [from, to] = [currencyOf(books, base, values.fromId), currencyOf(books, base, values.toId)];
     if (from === to) {
@@ -241,18 +247,25 @@ function tradedLegs(books: Books, base: TransferBase, values: TransferValues): T
         ...traded,
         arrivedText: values.sentText,
         feeTexts: {
-            destination: throughRate(values.feeTexts.destination, to, from, 1 / rate),
-            source: throughRate(values.feeTexts.source, from, to, rate),
+            destination: throughRate(values.feeTexts.destination, to, from, 1 / rate, locale),
+            source: throughRate(values.feeTexts.source, from, to, rate, locale),
         },
         sentText: values.arrivedText,
     };
 }
 
 /** A new account on one leg. A pair that changes currency reprices, and without a published rate it reads as typed. */
-export function withAccounts(ledger: Ledger, base: TransferBase, values: TransferValues, fromId: string, toId: string) {
+export function withAccounts(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    fromId: string,
+    toId: string,
+    locale = "en-US"
+) {
     const { books } = ledger;
     if (fromId === toId) {
-        return tradedLegs(books, base, values);
+        return tradedLegs(books, base, values, locale);
     }
     const moved = { ...values, fromId, handRate: null, toId };
     const [from, to] = [currencyOf(books, base, fromId), currencyOf(books, base, toId)];
@@ -270,7 +283,12 @@ export function withAccounts(ledger: Ledger, base: TransferBase, values: Transfe
  * The transfer a form describes. What nobody touched keeps its stored number instead of a round trip through text,
  * and a changed crossing stores the rate its two amounts actually give.
  */
-export function transferInputOf(ledger: Ledger, base: TransferBase, values: TransferValues): TransferInput {
+export function transferInputOf(
+    ledger: Ledger,
+    base: TransferBase,
+    values: TransferValues,
+    locale = "en-US"
+): TransferInput {
     const { books } = ledger;
     const { doc, fees, start } = base;
     const fromCurrency = currencyOf(books, base, values.fromId);
@@ -297,9 +315,15 @@ export function transferInputOf(ledger: Ledger, base: TransferBase, values: Tran
         const currency = side === "destination" ? toCurrency : fromCurrency;
         const owner = [...fees.values()].find((row) => row.accountId === accountOf(side)) ?? fees.get(side);
         const ownerCurrency = owner?.currency ?? ledger.currency;
-        const same = owner && ownerCurrency === currency && text === money(owner.amount, currency);
-        const amount = same ? owner.amount : parseAmount(text, decimalsFor(currency));
-        return amount > 0 ? { [side]: { amount, note: owner?.note ?? "" } } : {};
+        const baseAmount = side === "destination" ? toAmount : fromAmount;
+        const read = readFee(text, currency, locale);
+        // A fee text that does not publish keeps the stored row: a blur or unmount can never turn it into no fee.
+        if (read === null || !read.publish) {
+            return owner ? { [side]: { amount: owner.amount, note: owner.note ?? "" } } : {};
+        }
+        const same = owner && ownerCurrency === currency && text === draftAmount(owner.amount, currency, locale);
+        const amount = same ? owner.amount : feeAmountIn(text, currency, baseAmount, locale);
+        return amount !== null && amount > 0 ? { [side]: { amount, note: owner?.note ?? "" } } : {};
     };
     return {
         date: new Date(values.dateText === start.dateText ? doc.date : wallInstant(values.dateText, ledger)),

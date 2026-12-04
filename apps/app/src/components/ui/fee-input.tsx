@@ -1,4 +1,4 @@
-import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
+import { useOnChange, useOnMount, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Input } from "panelui-web/input";
 import { useId, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
@@ -43,13 +43,18 @@ export function FeeInput({
     const held = useRef(false);
     const [warned, setWarned] = useState(false);
     const committed = useRef({ currency, value });
-    const report = (pending: boolean) => {
-        if (held.current === pending) {
-            return;
-        }
-        held.current = pending;
-        onDraft?.(pending);
+    const pendingOf = (text: string, code: string) => {
+        const read = readFee(text, code, locale);
+        return read === null || !read.publish;
     };
+    const pending = pendingOf(value, currency);
+    const report = (next: boolean) => {
+        held.current = next;
+        onDraft?.(next);
+    };
+    useOnMount(() => {
+        report(pendingOf(value, currency));
+    });
     useOnUnmount(() => report(false));
     useSubmitGuard(input, held, () => {
         setWarned(true);
@@ -62,9 +67,8 @@ export function FeeInput({
             return;
         }
         committed.current = { currency: nextCurrency, value: nextValue };
-        const read = readFee(nextValue, nextCurrency, locale);
         setWarned(false);
-        report(read !== null && !read.publish);
+        report(pendingOf(nextValue, nextCurrency));
     });
     const change = (event: ChangeEvent<HTMLInputElement>) => {
         const next = event.target.value;
@@ -88,7 +92,7 @@ export function FeeInput({
         setWarned(true);
         onWarn?.();
     };
-    const shown = invalid || warned;
+    const shown = (invalid && pending) || warned;
     return (
         <div className="flex min-w-0 flex-col gap-0.5">
             <Input

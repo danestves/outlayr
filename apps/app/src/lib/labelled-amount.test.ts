@@ -34,3 +34,19 @@ it("keeps a grouped figure and a bare decimal after a label", () => {
     expect(labelledFigure("Cg. 1 250,50")).toBe("1 250,50");
     expect(labelledFigure("Bs. .50")).toBe(".50");
 });
+
+it("keeps apostrophe grouping inside a figure", () => {
+    expect(labelledFigure("1'250.50")).toBe("1'250.50");
+    expect(labelledFigure("Bs. 1'250,50")).toBe("1'250,50");
+});
+
+it("sends an apostrophe-grouped paste through the paste reader", () => {
+    expect(carriesLabel("1'250.50")).toBe(true);
+});
+
+it("refuses a grouping mark hanging off either end of the figure", () => {
+    expect(labelledFigure("CHF '1'250.50")).toBeNull();
+    expect(labelledFigure("CHF 1'250.50'")).toBeNull();
+    expect(labelledFigure("CHF ,1'250.50")).toBeNull();
+    expect(labelledFigure("CHF 1'250.50.")).toBeNull();
+});

@@ -1,10 +1,13 @@
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
+import { decimalsFor } from "@outlayr/money/currency";
 import { EVERY_ORDER, MAX_INSTALLMENT_COUNT, newInstallmentDraft } from "@outlayr/money/installment-draft";
 import type { EveryOption } from "@outlayr/money/installment-draft";
 import { installmentAppsIn, installmentRegion } from "@outlayr/money/institution-map";
 import type { InstallmentApp } from "@outlayr/money/institution-map";
 import { accountLook } from "@outlayr/money/ledger-log";
+import { roundMoney } from "@outlayr/money/round";
+import { useOnChange } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
@@ -18,6 +21,7 @@ import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile } from "@/components/ledger/tiles";
+import { anyPendingDraft, useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
 import { createdAccount } from "@/lib/account-writes";
@@ -408,6 +412,10 @@ export function PurchaseForm({
     const [every, setEvery] = useState(start.every);
     const [firstDueKey, setFirstDueKey] = useState(start.firstDueKey);
     const [attempted, setAttempted] = useState(false);
+    const priceDraft = useAmountDraft();
+    const upfrontDraft = useAmountDraft();
+    const eachDraft = useAmountDraft();
+    const pending = anyPendingDraft(priceDraft, upfrontDraft, eachDraft);
 
     const everyLabels: Record<EveryOption, string> = {
         days14: purchase.everyDays14.value,
@@ -419,6 +427,14 @@ export function PurchaseForm({
     };
     const account = cards.find((row) => row.localId === picked) ?? null;
     const currency = account?.currency ?? ledger.currency;
+    // Every figure follows the card's currency, so a new card restates all three at its precision.
+    useOnChange([currency], () => {
+        const restated = (value: number | null) => (value === null ? null : roundMoney(value, decimalsFor(currency)));
+        const restatedEach = (value: number | null | undefined) => (value === undefined ? undefined : restated(value));
+        setTotalAmount((last) => restated(last));
+        setUpfrontAmount((last) => restated(last));
+        setEachAmount((last) => restatedEach(last));
+    });
     const price = totalAmount ?? 0;
     const upfront = upfrontAmount ?? 0;
     const each = eachAmount ?? null;
@@ -562,6 +578,7 @@ export function PurchaseForm({
                             describedBy={attempted && price <= 0 ? priceId : undefined}
                             invalid={attempted && price <= 0}
                             label={purchase.total}
+                            onDraft={priceDraft.report}
                             onValueChange={(next) => setTotalAmount(next.amount)}
                             value={{ amount: totalAmount, code: currency }}
                         />
@@ -576,6 +593,7 @@ export function PurchaseForm({
                             className="max-w-none"
                             codes={[currency]}
                             label={purchase.upfront}
+                            onDraft={upfrontDraft.report}
                             onValueChange={(next) => setUpfrontAmount(next.amount)}
                             value={{ amount: upfrontAmount, code: currency }}
                         />
@@ -584,6 +602,7 @@ export function PurchaseForm({
                                 className={plan.over > 0 ? "border-destructive max-w-none" : "max-w-none"}
                                 codes={[currency]}
                                 label={purchase.each}
+                                onDraft={eachDraft.report}
                                 onValueChange={(next) =>
                                     setEachAmount(next.amount === plan.split ? undefined : next.amount)
                                 }
@@ -608,7 +627,7 @@ export function PurchaseForm({
                             />
                         </Field>
                     </div>
-                    <Summary currency={currency} plan={plan} scanned={scanned !== null} />
+                    {pending ? null : <Summary currency={currency} plan={plan} scanned={scanned !== null} />}
                 </form>
             </Dialog.Body>
             <Dialog.Footer>
@@ -625,7 +644,7 @@ export function PurchaseForm({
                 <Button onClick={onClose} variant="secondary">
                     {flows.cancel}
                 </Button>
-                <Button disabled={blocked} form={id} type="submit">
+                <Button className={pending ? "opacity-50" : undefined} disabled={blocked} form={id} type="submit">
                     {purchase.save}
                 </Button>
             </Dialog.Footer>

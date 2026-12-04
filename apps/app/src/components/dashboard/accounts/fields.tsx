@@ -2,7 +2,6 @@ import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
 import { decimalsFor } from "@outlayr/money/currency";
 import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Dialog } from "panelui-web/dialog";
-import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
 import { useCallback, useId, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FocusEvent, ReactNode } from "react";
@@ -11,7 +10,6 @@ import { useIntlayer, useLocale } from "react-intlayer";
 import { useSubmitGuard } from "@/components/ui/amount-draft";
 import { DateField } from "@/components/ui/date-field";
 import { Pick } from "@/components/ui/pick";
-import { parseAmount } from "@/lib/account-writes";
 import { draftAmount, readCurrencyAmount, readPastedAmount } from "@/lib/currency-amount";
 import { currencyOptionsFor } from "@/lib/currency-pick";
 import { useNumberLocale } from "@/lib/exchange-locale";
@@ -30,104 +28,6 @@ export const focusNode = (node: HTMLInputElement | null) => {
     node?.focus();
     node?.select();
 };
-
-const selectOnFocus = (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select();
-
-/** Formats on blur and leaves typing alone, so a half-typed "12." is not rewritten under the caret. */
-export function AmountInput({
-    autoFocus = false,
-    currency,
-    label,
-    onDraft,
-    onText,
-    sign,
-    size,
-    text,
-    unit,
-}: {
-    autoFocus?: boolean;
-    currency: string;
-    label?: string;
-    onDraft?: (pending: boolean) => void;
-    onText: (text: string) => void;
-    sign?: string;
-    size?: "lg" | "md" | "sm";
-    text: string;
-    unit?: string;
-}) {
-    const numberLocale = useNumberLocale();
-    const { form } = useIntlayer("dashboard-transactions");
-    const input = useRef<HTMLInputElement>(null);
-    const held = useRef(false);
-    const [warned, setWarned] = useState(false);
-    const report = (pending: boolean) => {
-        if (held.current === pending) {
-            return;
-        }
-        held.current = pending;
-        onDraft?.(pending);
-    };
-    const setInput = useCallback(
-        (node: HTMLInputElement | null) => {
-            input.current = node;
-            if (autoFocus) {
-                focusNode(node);
-            }
-        },
-        [autoFocus]
-    );
-    useOnUnmount(() => report(false));
-    useSubmitGuard(input, held, () => {
-        setWarned(true);
-        input.current?.focus();
-    });
-    return (
-        <div className="flex flex-col gap-1">
-            <Input.Group size={size}>
-                {sign ? <Input.Addon className="dash-figure text-foreground pe-1.5!">{sign}</Input.Addon> : null}
-                <Input
-                    aria-invalid={warned || undefined}
-                    aria-label={label}
-                    className="dash-figure"
-                    inputMode="decimal"
-                    onBlur={() => {
-                        if (held.current) {
-                            setWarned(true);
-                            return;
-                        }
-                        if (text.trim() !== "") {
-                            onText(amountText(parseAmount(text, decimalsFor(currency)), currency, numberLocale));
-                        }
-                    }}
-                    onChange={(event) => {
-                        const read = readCurrencyAmount(event.target.value, currency, numberLocale);
-                        if (read === null) {
-                            // The state did not change, so React would not repaint the refused key away.
-                            event.target.value = text;
-                            return;
-                        }
-                        setWarned(false);
-                        report(!read.publish);
-                        onText(read.text);
-                    }}
-                    placeholder={amountText(0, currency, numberLocale)}
-                    ref={setInput}
-                    value={text}
-                />
-                {unit ? (
-                    <Input.Addon align="end" className="dash-figure text-xs">
-                        {unit}
-                    </Input.Addon>
-                ) : null}
-            </Input.Group>
-            {warned ? (
-                <span className="text-destructive text-app-label" role="alert">
-                    {form.amountRequired}
-                </span>
-            ) : null}
-        </div>
-    );
-}
 
 /** Every currency fits in a searchable Pick: the list runs past what a plain Select can show. */
 export function CurrencyField({
@@ -206,6 +106,7 @@ export function CurrencyAmountField({
     const id = useId();
     const labelId = `${id}-label`;
     const inputId = `${id}-amount`;
+    const warningId = `${id}-warning`;
     const input = useRef<HTMLInputElement>(null);
     const [draft, setDraft] = useState<string | null>(null);
     const [warned, setWarned] = useState(false);
@@ -266,6 +167,7 @@ export function CurrencyAmountField({
         event.preventDefault();
         const pastedAmount = readPastedAmount(pasted, currency, numberLocale);
         if (pastedAmount === null) {
+            setWarned(true);
             return;
         }
         setDraft(
@@ -293,6 +195,12 @@ export function CurrencyAmountField({
         report(false);
         onCurrency?.(code);
     };
+    const focus = (event: FocusEvent<HTMLInputElement>) => {
+        event.currentTarget.select();
+        if (!held.current && draft === null && amount !== null) {
+            setDraft(draftAmount(amount, currency, numberLocale));
+        }
+    };
     const warning = error ?? (warned ? form.amountRequired : null);
     return (
         <div className="flex w-full flex-col gap-1">
@@ -315,6 +223,7 @@ export function CurrencyAmountField({
                     <span className="text-app-body text-app-muted font-mono">{currency}</span>
                 )}
                 <input
+                    aria-describedby={warning ? warningId : undefined}
                     aria-invalid={invalid || warned || undefined}
                     autoComplete="off"
                     className="dash-figure text-app-figure focus-visible:ring-ring/30 rounded-app-sm aria-invalid:text-destructive min-w-0 flex-1 bg-transparent text-right font-semibold outline-none focus-visible:ring-3"
@@ -322,7 +231,7 @@ export function CurrencyAmountField({
                     inputMode="decimal"
                     onBlur={blur}
                     onChange={typed}
-                    onFocus={selectOnFocus}
+                    onFocus={focus}
                     onPaste={paste}
                     ref={setInput}
                     spellCheck={false}
@@ -331,7 +240,7 @@ export function CurrencyAmountField({
             </div>
             {detail}
             {warning ? (
-                <span className="text-destructive text-app-label" role="alert">
+                <span className="text-destructive text-app-label" id={warningId} role="alert">
                     {warning}
                 </span>
             ) : null}

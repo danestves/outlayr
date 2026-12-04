@@ -984,6 +984,7 @@ const dashboardTransactions = {
                 en: "3.72 or 3%",
                 de: "3,72 oder 3 %",
                 es: "3.72 o 3%",
+                "es-ES": "3,72 o 3 %",
                 fr: "3,72 ou 3 %",
                 pt: "3,72 ou 3%",
                 it: "3,72 o 3%",

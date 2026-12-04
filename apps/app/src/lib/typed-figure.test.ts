@@ -35,3 +35,10 @@ it("leaves ordinary typing alone", () => {
     expect(typeInto("12.50")).toBe(12.5);
     expect(typedFigure("1,5", false)).toStrictEqual({ figure: "1,5", labelled: false });
 });
+
+it("keeps an apostrophe so the grouping rule can read it", () => {
+    expect(typedFigure("1'25'000.50", false)).toStrictEqual({
+        figure: "1'25'000.50",
+        labelled: false,
+    });
+});

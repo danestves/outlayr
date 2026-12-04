@@ -23,7 +23,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
-import { useAmountDraft } from "@/components/ui/amount-draft";
+import { anyPendingDraft, useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
 import { parseAmount } from "@/lib/account-writes";
@@ -102,11 +102,13 @@ function FeeField({
     amount,
     currency,
     onAmount,
+    onDraft,
     onRemove,
 }: {
     amount: number | null;
     currency: string;
     onAmount: (amount: number | null) => void;
+    onDraft: (pending: boolean) => void;
     onRemove: () => void;
 }) {
     const { fee } = useIntlayer("dashboard-installments");
@@ -116,6 +118,7 @@ function FeeField({
                 className="max-w-none"
                 codes={[currency]}
                 label={fee.label}
+                onDraft={onDraft}
                 onValueChange={(next) => onAmount(next.amount)}
                 ref={focusAmount}
                 value={{ amount, code: currency }}
@@ -380,7 +383,10 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
     const [feeAmount, setFeeAmount] = useState<number | null>(targetFee > 0 ? targetFee : null);
     const [typed, setTyped] = useState<number | null | undefined>(undefined);
     const [typedLeaves, setTypedLeaves] = useState<number | null | undefined>(undefined);
+    const [leavesReplaced, setLeavesReplaced] = useState(0);
     const amountDraft = useAmountDraft();
+    const leavesDraft = useAmountDraft();
+    const feeDraft = useAmountDraft();
     const [day, setDay] = useState(ledger.today);
     const [problem, setProblem] = useState<PayProblem>(null);
     const dateInvalid = useRef(false);
@@ -442,7 +448,8 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
         });
         onClose();
     };
-    const dim = amountError !== null || !(amount > 0);
+    const pending = anyPendingDraft(amountDraft, leavesDraft, feeDraft);
+    const dim = amountError !== null || !(amount > 0) || pending;
     const dateField = (
         <Field invalid={problem === "rateMissing" || problem === "date"}>
             <Field.Label className={LABEL}>{pay.date}</Field.Label>
@@ -473,6 +480,7 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
                 onPick={(id) => {
                     setSourceId(id);
                     setTypedLeaves(undefined);
+                    setLeavesReplaced((count) => count + 1);
                     setProblem(null);
                 }}
                 sources={sources}
@@ -540,7 +548,9 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
                             className="max-w-none"
                             codes={[source.currency]}
                             label={pay.leaves({ account: source.name })}
+                            onDraft={leavesDraft.report}
                             onValueChange={(next) => change(setTypedLeaves)(next.amount)}
+                            replaceKey={leavesReplaced}
                             value={{ amount: leaves, code: source.currency }}
                         />
                     ) : null}
@@ -550,13 +560,14 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
                             amount={feeAmount}
                             currency={currency}
                             onAmount={change(setFeeAmount)}
+                            onDraft={feeDraft.report}
                             onRemove={() => {
                                 setFeeOpen(false);
                                 setFeeAmount(null);
                             }}
                         />
                     ) : null}
-                    {showPaySummary(amount, amountError, amountDraft.pending) ? (
+                    {showPaySummary(amount, amountError, pending) ? (
                         <PaySummary amount={amount} currency={currency} owed={owed} sent={sent} source={source} />
                     ) : null}
                 </form>
@@ -566,9 +577,7 @@ function PayDialog({ all, onClose, view }: { all: boolean; onClose: () => void; 
                     {cancel}
                 </Button>
                 <Button className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
-                    {amount > 0 && !amountDraft.pending
-                        ? pay.submit({ amount: format(amount, currency) })
-                        : pay.submitEmpty}
+                    {amount > 0 && !pending ? pay.submit({ amount: format(amount, currency) }) : pay.submitEmpty}
                 </Button>
             </Dialog.Footer>
         </FlowDialog>
@@ -592,6 +601,7 @@ function EditInstallment({ item, onClose, view }: { item: InstallmentView; onClo
     const [feeOpen, setFeeOpen] = useState(item.fee > 0);
     const [feeAmount, setFeeAmount] = useState<number | null>(item.fee > 0 ? item.fee : null);
     const amountDraft = useAmountDraft();
+    const feeDraft = useAmountDraft();
     const [tried, setTried] = useState(false);
     const amount = typed ?? 0;
     const fee = feeAmount ?? 0;
@@ -662,6 +672,7 @@ function EditInstallment({ item, onClose, view }: { item: InstallmentView; onClo
                             amount={feeAmount}
                             currency={currency}
                             onAmount={setFeeAmount}
+                            onDraft={feeDraft.report}
                             onRemove={() => {
                                 setFeeOpen(false);
                                 setFeeAmount(null);
@@ -670,7 +681,7 @@ function EditInstallment({ item, onClose, view }: { item: InstallmentView; onClo
                     ) : (
                         <FeeToggle onAdd={() => setFeeOpen(true)} />
                     )}
-                    {fee > 0 && amount > 0 && !amountDraft.pending ? (
+                    {fee > 0 && amount > 0 && !amountDraft.pending && !feeDraft.pending ? (
                         <div className={SUMMARY}>
                             <SummaryRow label={edit.installment}>{format(amount, currency)}</SummaryRow>
                             <SummaryRow label={feeCopy.label}>+ {format(fee, currency)}</SummaryRow>
@@ -697,7 +708,11 @@ function EditInstallment({ item, onClose, view }: { item: InstallmentView; onClo
                 <Button className={FOOTER_PILL} onClick={onClose} variant="secondary">
                     {cancel}
                 </Button>
-                <Button className={FOOTER_PILL} form={formId} type="submit">
+                <Button
+                    className={amountDraft.pending || feeDraft.pending ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL}
+                    form={formId}
+                    type="submit"
+                >
                     {edit.save}
                 </Button>
             </Dialog.Footer>

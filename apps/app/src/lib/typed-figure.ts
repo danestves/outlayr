@@ -1,4 +1,4 @@
-const NOT_A_FIGURE = /[^\d\s.,-]/gu;
+const NOT_A_FIGURE = /[^\d\s.,'-]/gu;
 const LEADING_MARKS = /^[\s.,]+/u;
 const TRAILING_MARKS = /[\s.,]+$/u;
 const DIGIT = /\d/u;

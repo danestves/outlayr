@@ -1,5 +1,6 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
+import { useOnChange } from "@outlayr/shared/lifecycle";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -201,6 +202,7 @@ function MoveFields({
     const { ledger } = useDashboard();
     const { form } = useIntlayer("dashboard-debts");
     const { account, state } = move;
+    const [crossReplaced, setCrossReplaced] = useState(0);
     return (
         <>
             <div className="grid grid-cols-2 items-start gap-3">
@@ -208,7 +210,10 @@ function MoveFields({
                     <Field.Label className={LABEL}>{accountLabel}</Field.Label>
                     <AccountPick
                         label={accountLabel}
-                        onPick={(accountId) => move.set({ accountId, cross: undefined })}
+                        onPick={(accountId) => {
+                            setCrossReplaced((count) => count + 1);
+                            move.set({ accountId, cross: undefined });
+                        }}
                         rows={rows}
                         value={move.account?.id ?? null}
                     />
@@ -232,6 +237,7 @@ function MoveFields({
                     currency={account.currency}
                     invalid={tried && !(move.cross > 0)}
                     onAmount={(cross) => move.set({ cross })}
+                    replaceKey={crossReplaced}
                 />
             ) : null}
             {move.needsUsd ? (
@@ -251,11 +257,13 @@ function CrossField({
     currency,
     invalid,
     onAmount,
+    replaceKey,
 }: {
     amount: number | null;
     currency: string;
     invalid: boolean;
     onAmount: (amount: number | null) => void;
+    replaceKey?: number;
 }) {
     const { form } = useIntlayer("dashboard-debts");
     const errorId = useId();
@@ -268,6 +276,7 @@ function CrossField({
                 invalid={invalid}
                 label={form.inCurrency({ currency })}
                 onValueChange={(next) => onAmount(next.amount)}
+                replaceKey={replaceKey}
                 value={{ amount, code: currency }}
             />
             {invalid ? (
@@ -393,6 +402,7 @@ function AmountField({
     invalid,
     onAmount,
     onDraft,
+    replaceKey,
     children,
 }: {
     amount: number | null;
@@ -402,6 +412,7 @@ function AmountField({
     invalid: boolean;
     onAmount: (amount: number | null) => void;
     onDraft?: (pending: boolean) => void;
+    replaceKey?: number;
 }) {
     const { form } = useIntlayer("dashboard-debts");
     const errorId = useId();
@@ -416,6 +427,7 @@ function AmountField({
                 onDraft={onDraft}
                 onValueChange={(next) => onAmount(next.amount)}
                 ref={autoFocus ? focusAmount : undefined}
+                replaceKey={replaceKey}
                 value={{ amount, code: currency }}
             />
             {invalid ? (
@@ -726,6 +738,10 @@ function useNewDebtDraft(personId: string | null, startVerb: NewVerb) {
     const picked = onCredit ? null : (accounts.find((row) => row.id === pickedId(state, fallback)) ?? null);
     const askCurrency = person === null && picked === null;
     const currency = person?.account.currency ?? picked?.currency ?? currencyPick;
+    // A figure entered in one currency is restated at the new currency's precision before it is saved.
+    useOnChange([currency], () => {
+        setTyped((last) => (last === null ? null : roundMoney(last, decimalsFor(currency))));
+    });
     const amount = typed ?? 0;
     const moved = moveOf(ledger, {
         amount,
@@ -975,6 +991,10 @@ function SomethingIOwe({ onClose }: { onClose: () => void }) {
     const matched = matchPerson(choices, name);
     const person = people.find((row) => row.account.id === matched?.id) ?? null;
     const currency = person?.account.currency ?? ledger.currency;
+    // A figure entered before the person is matched is restated at that person's currency precision.
+    useOnChange([currency], () => {
+        setTyped((last) => (last === null ? null : roundMoney(last, decimalsFor(currency))));
+    });
     const amount = typed ?? 0;
     const days = payDays(ledger.today);
     const move: Move = {
@@ -1122,6 +1142,7 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
     const youOwe = row.standing === "youOwe";
     const verb: DebtVerb = youOwe ? "paidBack" : "gotPaidBack";
     const [typed, setTyped] = useState<number | null>(null);
+    const [replaced, setReplaced] = useState(0);
     const [note, setNote] = useState("");
     const [tried, setTried] = useState(false);
     const [problem, setProblem] = useState<Problem>(null);
@@ -1187,12 +1208,16 @@ function PayBack({ onClose, row }: { onClose: () => void; row: DebtRow }) {
                         invalid={shown?.amount ?? false}
                         onAmount={setTyped}
                         onDraft={amountDraft.report}
+                        replaceKey={replaced}
                     >
                         <Chips>
                             {chips.map((chip) => (
                                 <Pick
                                     key={chip.id}
-                                    onPress={() => setTyped(chip.amount)}
+                                    onPress={() => {
+                                        setTyped(chip.amount);
+                                        setReplaced((count) => count + 1);
+                                    }}
                                     pressed={amount === chip.amount}
                                 >
                                     {chip.label({ amount: money(chip.amount, currency) })}

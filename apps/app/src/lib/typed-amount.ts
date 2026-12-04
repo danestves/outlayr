@@ -1,6 +1,6 @@
 import { decimalMarkOf } from "panelui-web/exchange";
 
-const SPACES = /[\s']/g;
+const SPACES = /\s/g;
 const DIGITS = /^\d*$/;
 const FIRST_GROUP = /^\d{1,3}$/;
 const FULL_GROUP = /^\d{3}$/;
@@ -49,7 +49,10 @@ const readWhole = (whole: string, mark: string): GroupRead => (whole === "" ? { 
  * takes the decimal mark only as a trailing draft.
  */
 export function readTyped(text: string, decimals: number, locale: string): TypedAmountRead | null {
-    const cleaned = text.replaceAll(SPACES, "");
+    const decimal = decimalMarkOf(locale);
+    const grouping = decimal === "." ? "," : ".";
+    // An apostrophe groups thousands in bank figures, so it answers to the same group-width rule.
+    const cleaned = text.replaceAll(SPACES, "").replaceAll("'", grouping);
     if (cleaned === "") {
         return { amount: null, publish: true };
     }
@@ -60,8 +63,6 @@ export function readTyped(text: string, decimals: number, locale: string): Typed
         return null;
     }
 
-    const decimal = decimalMarkOf(locale);
-    const grouping = decimal === "." ? "," : ".";
     const point = cleaned.indexOf(decimal);
 
     if (point !== -1) {

@@ -34,6 +34,8 @@ import { useAmountDraft } from "@/components/ui/amount-draft";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
 import { plannedMonths } from "@/lib/budget-writes";
+import { readCurrencyAmount } from "@/lib/currency-amount";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { ledgerBooks } from "@/lib/ledger-db";
 
 import type { BudgetFlow } from "./flow-context";
@@ -263,6 +265,7 @@ function PlanEditor({
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { dialog } = useIntlayer("dashboard-budgets-plan");
+    const locale = useNumberLocale();
     const money = useMoney();
     const months = usePlanMonths();
     const planName = usePlanName();
@@ -279,6 +282,8 @@ function PlanEditor({
         () => (editable.find((month) => month.key >= flow.month) ?? editable[0])?.key ?? null
     );
     const [typed, setTyped] = useState<number | null>(() => (selected === null ? null : (values.get(selected) ?? 0)));
+    const [drafts, setDrafts] = useState(() => new Map<MonthKey, string | null>());
+    const [replaced, setReplaced] = useState(0);
     const [same, setSame] = useState(false);
     const [amountTried, setAmountTried] = useState(false);
     const amountDraft = useAmountDraft();
@@ -329,8 +334,26 @@ function PlanEditor({
             }
             return next;
         });
+        // The copied months take this value, so a half-typed figure saved on one must not come back over it.
+        setDrafts((last) => {
+            const next = new Map(last);
+            for (const month of editable.slice(selectedIndex + 1)) {
+                next.set(month.key, null);
+            }
+            return next;
+        });
     };
     const save = () => {
+        // A month keeps its half-typed text while another is selected, so any pending month blocks the save.
+        const pending = editable.find((month) => {
+            const text = drafts.get(month.key) ?? null;
+            return text !== null && readCurrencyAmount(text, ledger.currency, locale)?.publish === false;
+        });
+        if (pending !== undefined) {
+            setAmountTried(true);
+            pick(pending.key);
+            return;
+        }
         if (amountDraft.held.current) {
             setAmountTried(true);
             return;
@@ -369,6 +392,8 @@ function PlanEditor({
                         onValue={(key, value) => {
                             write(key, value);
                             setTyped(value);
+                            setDrafts((last) => new Map(last).set(key, null));
+                            setReplaced((count) => count + 1);
                         }}
                         selected={selected}
                         step={step}
@@ -385,13 +410,16 @@ function PlanEditor({
                                     }
                                     codes={[ledger.currency]}
                                     describedBy={amountTried && amountDraft.pending ? amountId : undefined}
+                                    initialDraft={drafts.get(selected) ?? null}
                                     invalid={amountTried && amountDraft.pending}
                                     label={months.month(selected)}
                                     onDraft={amountDraft.report}
+                                    onDraftText={(text) => setDrafts((last) => new Map(last).set(selected, text))}
                                     onValueChange={(next) => {
                                         setTyped(next.amount);
                                         write(selected, next.amount ?? 0);
                                     }}
+                                    replaceKey={replaced}
                                     value={{ amount: typed, code: ledger.currency }}
                                 />
                                 {amountTried && amountDraft.pending ? (
@@ -434,6 +462,13 @@ function PlanEditor({
                             const value = values.get(selected) ?? 0;
                             setValues(
                                 (last) => new Map([...last, ...editable.map((month) => [month.key, value] as const)])
+                            );
+                            // Every other month takes this value, so its half-typed figure must not come back over it.
+                            setDrafts(
+                                (last) =>
+                                    new Map(
+                                        [...last].map(([key, text]) => [key, key === selected ? text : null] as const)
+                                    )
                             );
                         }
                     }}

@@ -300,6 +300,45 @@ describe("editedTransfer", () => {
         expect(fields.get("categoryId")).toBeNull();
     });
 
+    it("charges a percent fee on what the source sent", () => {
+        const { rows } = editOf([fee()], (values) => ({
+            ...values,
+            feeTexts: { destination: null, source: "3%" },
+        }));
+        expect(fieldsOf(rows, "f1").fields.get("amount")).toBe(3);
+        expect(fieldsOf(rows, "f1").fields.get("amountUsd")).toBe(3);
+    });
+
+    it("keeps a stored side fee when its text is still a draft or cannot be read", () => {
+        const { base, ledger } = baseFor([fee()], move(), []);
+        for (const source of ["12,3", "1,23,456"]) {
+            const input = transferInputOf(ledger, base, {
+                ...base.start,
+                feeTexts: { ...base.start.feeTexts, source },
+            });
+            expect(input.fees?.source).toStrictEqual({ amount: 2, note: "wire" });
+        }
+    });
+
+    it("reads a grouped KWD fee at the transfer's currency precision", () => {
+        const transfer = move({
+            exchangeRate: 1,
+            exchangeRateType: null,
+            fromAmount: 2000,
+            fromCurrency: "KWD",
+            toAmount: 2000,
+            toCurrency: "KWD",
+        });
+        const { base, ledger } = baseFor([fee()], transfer, []);
+        const input = transferInputOf(
+            ledger,
+            base,
+            { ...base.start, feeTexts: { destination: null, source: "1,234" } },
+            "en-US"
+        );
+        expect(input.fees?.source?.amount).toBe(1234);
+    });
+
     it("files a moved transfer and its fee on the ledger's day, not the browser's", () => {
         const { rows } = editOf([fee()], (values) => ({ ...values, dateText: "2026-11-07T22:30" }));
         for (const id of ["t1", "f1"]) {

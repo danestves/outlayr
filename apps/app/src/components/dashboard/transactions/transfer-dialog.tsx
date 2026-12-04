@@ -22,6 +22,7 @@ import { FeeInput } from "@/components/ui/fee-input";
 import { parseAmount } from "@/lib/account-writes";
 import type { Ledger } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { quoteDirection } from "@/lib/exchange-quote";
 import { wallTimeExists } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -125,13 +126,14 @@ export function useAddTransfer() {
     const committer = useLedgerCommitter();
     const { flows } = useIntlayer("dashboard-accounts");
     const { form } = useIntlayer("dashboard-transactions");
+    const locale = useNumberLocale();
     return (values: NewTransferValues): NewTransferProblem | null => {
         const at = Date.now();
         const current = committer.current();
-        const found = newTransferProblem(current, values);
+        const found = newTransferProblem(current, values, locale);
         const name = (id: string | null) => current.books.accounts.find((row) => row.localId === id)?.name ?? "";
         const feeNote = flows.transferFeeNote({ from: name(values.fromId), to: name(values.toId) }).value;
-        const draft = newTransferInput(current, values, feeNote);
+        const draft = newTransferInput(current, values, feeNote, locale);
         if (found !== null || draft === null) {
             return found ?? "amount";
         }
@@ -157,6 +159,7 @@ export function TransferDialog({
     const { flows } = useIntlayer("dashboard-accounts");
     const { detail, form } = useIntlayer("dashboard-transactions");
     const { money } = useDisplayFormat();
+    const locale = useNumberLocale();
     const rows = accountRows(ledger, overview);
     const [values, setValues] = useState<NewTransferValues>(() => {
         if (seed) {
@@ -170,6 +173,8 @@ export function TransferDialog({
     const dateInvalid = useRef(false);
     const timeInvalid = useRef(false);
     const [round, setRound] = useState(0);
+    const [replaced, setReplaced] = useState(0);
+    const [rateReplaced, setRateReplaced] = useState(0);
     const amountDraft = useAmountDraft();
     const rateDraft = useAmountDraft();
     const arrivedDraft = useAmountDraft();
@@ -194,7 +199,7 @@ export function TransferDialog({
     const card = rows.find((row) => row.id === values.toId && isCard(row)) ?? null;
     // A fee still being written publishes nothing, so previews do not price a half-typed figure.
     const pricedValues = feeDraft.pending ? { ...values, feeText: "" } : values;
-    const input = newTransferInput(ledger, pricedValues);
+    const input = newTransferInput(ledger, pricedValues, "", locale);
     const balanceLine = (id: string | null, delta: number) => {
         const held = rows.find((row) => row.id === id);
         if (!held) {
@@ -220,11 +225,21 @@ export function TransferDialog({
     const withFee = (feeText: string) => {
         const next = { ...values, feeText };
         // A hand rate still applies to what is left after the fee.
-        return values.arrivedByHand ? withSent(ledger, next, next.sentText) : repriced(ledger, next);
+        return values.arrivedByHand ? withSent(ledger, next, next.sentText, locale) : repriced(ledger, next, locale);
     };
     const cardPay =
         card === null ? null : (
-            <CardPayButtons card={card} copy={detail.card} ledger={ledger} onChange={change} values={values} />
+            <CardPayButtons
+                card={card}
+                copy={detail.card}
+                ledger={ledger}
+                onChange={(next) => {
+                    setReplaced((count) => count + 1);
+                    setRateReplaced((count) => count + 1);
+                    change(next);
+                }}
+                values={values}
+            />
         );
     let dateError: ReactNode = null;
     if (problem === "date") {
@@ -301,8 +316,9 @@ export function TransferDialog({
                             code: fromCurrency,
                             invalid: problem === "amount",
                             label: flows.youSend.value,
-                            onChange: (text) => change(withSent(ledger, values, text)),
+                            onChange: (text) => change(withSent(ledger, values, text, locale)),
                             onDraft: amountDraft.report,
+                            replaceKey: replaced,
                             text: values.sentText,
                         }}
                         error={problem === "amount" ? form.amountRequired : null}
@@ -326,14 +342,20 @@ export function TransferDialog({
                                       edited: values.arrivedByHand,
                                       officialAmount: amountDraft.pending
                                           ? null
-                                          : arrivalAmount(ledger, pricedValues, official),
+                                          : arrivalAmount(ledger, pricedValues, official, locale),
                                       officialPair: official,
                                       officialSource: "BCV",
                                       onDraft: rateDraft.report,
                                       onPickSource: () => undefined,
-                                      onRate: (pair) => change(withRate(ledger, values, pair)),
-                                      onReset: () => change(resetRate(ledger, values)),
+                                      onRate: (pair) => change(withRate(ledger, values, pair, locale)),
+                                      onReset: () => {
+                                          // The official rate replaces the typed draft, so Save must not stay refused.
+                                          rateDraft.report(false);
+                                          setRateReplaced((count) => count + 1);
+                                          change(resetRate(ledger, values, locale));
+                                      },
                                       pair: handPair ?? official,
+                                      replaceKey: rateReplaced,
                                       sourceCode: fromCurrency,
                                       sourceLabel: rateSourceName,
                                       sourceOptions: [{ label: rateSourceName, value: "official" }],
@@ -349,12 +371,23 @@ export function TransferDialog({
                             muted: !crossed,
                             onChange: crossed ? (text) => change(withArrived(ledger, values, text)) : undefined,
                             onDraft: arrivedDraft.report,
+                            replaceKey: replaced,
                             text: crossed ? values.arrivedText : undefined,
                             value: amountDraft.pending ? null : resultValue,
                         }}
-                        swap={{ label: flows.swap.value, onSwap: () => change(swapped(ledger, values)) }}
+                        swap={{
+                            label: flows.swap.value,
+                            onSwap: () => {
+                                setReplaced((count) => count + 1);
+                                setRateReplaced((count) => count + 1);
+                                change(swapped(ledger, values));
+                            },
+                        }}
                         to={{
-                            detail: amountDraft.pending ? undefined : balanceLine(values.toId, input?.toAmount ?? 0),
+                            detail:
+                                amountDraft.pending || arrivedDraft.pending
+                                    ? undefined
+                                    : balanceLine(values.toId, input?.toAmount ?? 0),
                             error: problem === "same-account" ? flows.transferSameAccount : null,
                             label: detail.to.value,
                             onPick: (id) => change(rewired(ledger, values, values.fromId, id)),
@@ -366,7 +399,7 @@ export function TransferDialog({
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[3fr_2fr]">
                         <Slot error={dateError} label={form.date} quiet={false}>
                             <DateRow
-                                onChange={(dateText) => change(repriced(ledger, { ...values, dateText }))}
+                                onChange={(dateText) => change(repriced(ledger, { ...values, dateText }, locale))}
                                 onDayInvalid={(invalid) => {
                                     dateInvalid.current = invalid;
                                 }}

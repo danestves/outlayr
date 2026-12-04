@@ -2,6 +2,9 @@ import { useEventListener } from "@outlayr/shared/lifecycle";
 import { useRef, useState } from "react";
 import type { RefObject } from "react";
 
+/** True while any of a form's amount fields still holds a draft. */
+export const anyPendingDraft = (...drafts: { pending: boolean }[]) => drafts.some((draft) => draft.pending);
+
 /** A form's amount field: the ref answers a submit, the state repaints the warn. */
 export function useAmountDraft() {
     const held = useRef(false);

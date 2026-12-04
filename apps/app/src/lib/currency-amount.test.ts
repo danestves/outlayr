@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { readCurrencyAmount, readPastedAmount } from "./currency-amount";
+import { draftAmount, readCurrencyAmount, readPastedAmount } from "./currency-amount";
 
 const ENGLISH = "en-US";
 const SPANISH = "es-419";
@@ -137,6 +137,50 @@ describe("reading a currency amount", () => {
             text: "1,234.50",
         });
         expect(readPastedAmount("USD 12.50", "USD", ENGLISH)?.amount).toBe(12.5);
+        expect(readPastedAmount("1'250.50", "USD", ENGLISH)).toStrictEqual({
+            amount: 1250.5,
+            publish: true,
+            text: "1'250.50",
+        });
+    });
+
+    it("refuses a labelled paste whose apostrophe groups are malformed", () => {
+        expect(readPastedAmount("CHF 1'250'000.50", "CHF", ENGLISH)?.amount).toBe(1_250_000.5);
+        expect(readPastedAmount("CHF 1'25'000.50", "CHF", ENGLISH)).toBeNull();
+        expect(readPastedAmount("CHF '1'250.50", "CHF", GERMAN)).toBeNull();
+        expect(readPastedAmount("CHF 1'250.50'", "CHF", GERMAN)).toBeNull();
+    });
+
+    it("reads a dot after an apostrophe group as the decimal in a comma locale", () => {
+        expect(readPastedAmount("CHF 1'250.50", "CHF", GERMAN)).toStrictEqual({
+            amount: 1250.5,
+            publish: true,
+            text: "1'250,50",
+        });
+        expect(readPastedAmount("1'250.50", "CHF", GERMAN)?.amount).toBe(1250.5);
+    });
+
+    it("reads a comma after an apostrophe group as the decimal in a dot locale", () => {
+        expect(readPastedAmount("CHF 1'250,50", "CHF", ENGLISH)).toStrictEqual({
+            amount: 1250.5,
+            publish: true,
+            text: "1'250.50",
+        });
+    });
+
+    it("reads a two-mark paste with the last mark as the decimal, whichever locale it came from", () => {
+        expect(readPastedAmount("Bs. 1.234,56", "USD", ENGLISH)).toStrictEqual({
+            amount: 1234.56,
+            publish: true,
+            text: "1,234.56",
+        });
+        expect(readPastedAmount("$1,234.56", "USD", GERMAN)).toStrictEqual({
+            amount: 1234.56,
+            publish: true,
+            text: "1.234,56",
+        });
+        expect(readPastedAmount("1.234,56", "USD", GERMAN)?.amount).toBe(1234.56);
+        expect(readPastedAmount("1,234.56", "USD", ENGLISH)?.amount).toBe(1234.56);
     });
 
     it("holds a labelled paste whose group is still open and refuses one that can never close", () => {
@@ -146,5 +190,24 @@ describe("reading a currency amount", () => {
             text: "12.",
         });
         expect(readPastedAmount("USD 1,23,456", "USD", ENGLISH)).toBeNull();
+    });
+});
+
+describe("the focused draft", () => {
+    it("round-trips a saved figure in the number locale's decimal mark", () => {
+        for (const [locale, code, amount] of [
+            [ENGLISH, "USD", 1234.56],
+            [GERMAN, "USD", 1234.56],
+            [ENGLISH, "XAU", 1.234],
+            [GERMAN, "XAU", 1.234],
+        ] as const) {
+            const text = draftAmount(amount, code, locale);
+            expect(readCurrencyAmount(text, code, locale)).toStrictEqual({ amount, publish: true, text });
+        }
+    });
+
+    it("keeps a digit after the decimal mark from reading back as thousands", () => {
+        expect(readCurrencyAmount(`${draftAmount(123.45, "USD", GERMAN)}0`, "USD", GERMAN)).toBeNull();
+        expect(readCurrencyAmount(`${draftAmount(123.45, "USD", ENGLISH)}0`, "USD", ENGLISH)).toBeNull();
     });
 });

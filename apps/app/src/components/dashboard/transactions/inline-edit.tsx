@@ -1,17 +1,18 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
-import { useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { useCallback, useRef, useState } from "react";
+import type { ClipboardEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { editableDoc, entryEdit, toAmount } from "@/lib/bulk-writes";
 import type { EditRefusal } from "@/lib/bulk-writes";
-import { readCurrencyAmount } from "@/lib/currency-amount";
+import { draftAmount, readCurrencyAmount, readPastedAmount } from "@/lib/currency-amount";
 import type { Ledger, LedgerRow } from "@/lib/dashboard-series-ledger";
 import { useNumberLocale } from "@/lib/exchange-locale";
+import { carriesLabel } from "@/lib/labelled-amount";
 import { recordBooks } from "@/lib/ledger-db";
 import { cn } from "@/lib/utils";
 
@@ -25,26 +26,14 @@ export interface Editing {
     id: string;
 }
 
-const NOT_FIGURE = /[^\d.,]/gu;
-
-// autoFocus only took on the first editor after a load, so the field focuses itself on mount.
-const focusOnMount = (node: HTMLInputElement | null) => {
-    node?.focus();
-    node?.select();
-};
-
 /** The entry an amount edit rewrites, with its figure as typed text, or null when the drawer's rules lock it. */
-export function amountDraft(ledger: Ledger, row: LedgerRow) {
+export function amountDraft(ledger: Ledger, row: LedgerRow, locale: string) {
     const doc = editableDoc(ledger.books, row.id);
     if (!doc) {
         return null;
     }
     const currency = doc.currency ?? ledger.currency;
-    const text = new Intl.NumberFormat("en-US", {
-        maximumFractionDigits: decimalsFor(currency),
-        minimumFractionDigits: decimalsFor(currency),
-    }).format(doc.amount);
-    return { amount: doc.amount, currency, text: text.replaceAll(NOT_FIGURE, "") };
+    return { amount: doc.amount, currency, text: draftAmount(doc.amount, currency, locale) };
 }
 
 /** Each write answers with the message to show in the cell, or null once it has gone through. */
@@ -65,7 +54,7 @@ export function useInlineWrites() {
     };
     const amount = (row: LedgerRow, text: string): string | null => {
         const current = committer.current();
-        const draft = amountDraft(current, row);
+        const draft = amountDraft(current, row, locale);
         if (draft === null) {
             return form.saveFailed.value;
         }
@@ -80,7 +69,8 @@ export function useInlineWrites() {
             current,
             recordBooks(db),
             row.id,
-            toAmount(String(read.amount)),
+            // Fixed decimals, or a metals figure's three-decimal tail would be read back as thousands.
+            toAmount(read.amount.toFixed(decimalsFor(draft.currency))),
             (values) => form.feeNote({ merchant: merchantOf(current, values) }).value
         );
         if ("refusal" in edit) {
@@ -112,6 +102,13 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
     const [text, setText] = useState(initial);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const field = useRef<HTMLInputElement>(null);
+    // autoFocus only took on the first editor after a load, so the field focuses itself on attach.
+    const attach = useCallback((node: HTMLInputElement | null) => {
+        field.current = node;
+        node?.focus();
+        node?.select();
+    }, []);
     // Enter and Escape unmount the field, and a blur on the way out must not write a second time.
     const settled = useRef(false);
     const commit = () => {
@@ -121,6 +118,7 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
         // A draft still missing its last group keeps the field open instead of saving a partial figure.
         if (pending) {
             setError(form.amountRequired.value);
+            field.current?.focus();
             return;
         }
         if (text === initial) {
@@ -131,6 +129,23 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
         const refused = onCommit(text);
         settled.current = refused === null;
         setError(refused);
+    };
+    const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+        const pasted = event.clipboardData.getData("text");
+        // An apostrophe groups thousands, so its paste takes the reader's last-mark rule too.
+        if (!carriesLabel(pasted)) {
+            return;
+        }
+        event.preventDefault();
+        const read = readPastedAmount(pasted, code, locale);
+        if (read === null) {
+            setError(form.amountRequired.value);
+            return;
+        }
+        const shown = read.amount === null ? "" : draftAmount(read.amount, code, locale);
+        setText(read.publish ? shown : read.text);
+        setPending(!read.publish);
+        setError(null);
     };
     const input = (
         <Input
@@ -161,8 +176,9 @@ function CellEditor({ addon, align, code, initial, label, numeric, onCancel, onC
                     onCancel();
                 }
             }}
+            onPaste={paste}
             placeholder={placeholder}
-            ref={focusOnMount}
+            ref={attach}
             size={addon === null ? "sm" : undefined}
             value={text}
         />

@@ -8,14 +8,14 @@ import { accountLook } from "@outlayr/money/ledger-log";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { roundMoney } from "@outlayr/money/round";
-import { useOnUnmount } from "@outlayr/shared/lifecycle";
+import { useOnChange, useOnMount, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Tabs } from "panelui-web/tabs";
 import { useId, useMemo, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { ChangeEvent, ReactNode, RefObject } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { FlowDialog, QUIET_ROW } from "@/components/dashboard/accounts/fields";
@@ -24,7 +24,7 @@ import type { AccountFlow } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { AccountTile, LookTile, MerchantTile } from "@/components/ledger/tiles";
-import { useAmountDraft } from "@/components/ui/amount-draft";
+import { useAmountDraft, useSubmitGuard } from "@/components/ui/amount-draft";
 import { DateTimeField } from "@/components/ui/date-time-field";
 import { ExchangeField } from "@/components/ui/exchange-field";
 import { FeeInput } from "@/components/ui/fee-input";
@@ -51,13 +51,14 @@ import {
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
 import { useNumberLocale } from "@/lib/exchange-locale";
-import { quoteDirection, RATE_DECIMALS } from "@/lib/exchange-quote";
+import { quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
 import { money, wallTimeExists } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
 import { splitProblem } from "@/lib/record-writes";
 import { newLink } from "@/lib/rule-writes";
 import { currencyPerUsd, newTransferValues, transferAccounts } from "@/lib/transfer-create";
+import { readTyped } from "@/lib/typed-amount";
 
 import { useCategoryName } from "../home/format";
 import { useIncomingRules } from "../rules/incoming";
@@ -215,6 +216,115 @@ const officialAmountOf = (pending: boolean, amount: number | null, pair: number 
     return amount * pair;
 };
 
+/**
+ * The same-currency custom per-USD rate: read at six places in the number locale, and held while half a figure is
+ * typed so the form and the drawer's autosave both wait for it.
+ */
+function PerUsdRateInput({
+    invalid,
+    onDraft,
+    onText,
+    text,
+}: {
+    invalid: boolean;
+    onDraft?: (pending: boolean) => void;
+    onText: (text: string) => void;
+    text: string;
+}) {
+    const { form } = useIntlayer("dashboard-transactions");
+    const locale = useNumberLocale();
+    const warnId = useId();
+    const input = useRef<HTMLInputElement>(null);
+    const held = useRef(false);
+    const [draft, setDraft] = useState<string | null>(null);
+    const [warned, setWarned] = useState(false);
+    const committed = useRef(text);
+    const pendingOf = (next: string) => {
+        const read = readTyped(next, RATE_DECIMALS, locale);
+        return read === null || !read.publish;
+    };
+    const settledText = (next: string) => {
+        const read = readTyped(next, RATE_DECIMALS, locale);
+        return read !== null && read.publish && read.amount !== null ? rateFigure(read.amount, locale) : next;
+    };
+    const report = (pending: boolean) => {
+        held.current = pending;
+        onDraft?.(pending);
+    };
+    const shown = draft ?? settledText(text);
+    useOnMount(() => {
+        report(pendingOf(text));
+    });
+    useOnUnmount(() => report(false));
+    useSubmitGuard(input, held, () => {
+        setWarned(true);
+        input.current?.focus();
+    });
+    useOnChange([text], ([next]) => {
+        if (committed.current === next) {
+            return;
+        }
+        committed.current = next;
+        setDraft(null);
+        setWarned(false);
+        report(pendingOf(next));
+    });
+    const change = (event: ChangeEvent<HTMLInputElement>) => {
+        const next = event.target.value;
+        const read = readTyped(next, RATE_DECIMALS, locale);
+        if (read === null) {
+            // The state did not change, so React would not repaint the refused key away.
+            event.target.value = shown;
+            return;
+        }
+        setDraft(next);
+        setWarned(false);
+        report(!read.publish);
+        if (read.publish) {
+            const emitted = read.amount === null ? "" : draftRate(read.amount, locale);
+            committed.current = emitted;
+            onText(emitted);
+        }
+    };
+    const blur = () => {
+        if (held.current) {
+            setWarned(true);
+            return;
+        }
+        setDraft(null);
+    };
+    return (
+        <div className="flex min-w-0 flex-col gap-0.5">
+            <Input
+                aria-describedby={invalid || warned ? warnId : undefined}
+                aria-invalid={invalid || warned || undefined}
+                aria-label={form.ratePerUsd.value}
+                className="w-24 font-mono tabular-nums"
+                inputMode="decimal"
+                onBlur={blur}
+                onChange={change}
+                onFocus={() => {
+                    if (held.current) {
+                        return;
+                    }
+                    const read = readTyped(text, RATE_DECIMALS, locale);
+                    setDraft(
+                        read !== null && read.publish && read.amount !== null ? draftRate(read.amount, locale) : text
+                    );
+                }}
+                ref={input}
+                spellCheck={false}
+                value={shown}
+            />
+            {invalid || warned ? (
+                <span className="text-destructive text-app-label text-right" id={warnId} role="alert">
+                    {form.rateRequired}
+                </span>
+            ) : null}
+        </div>
+    );
+}
+
 function EntryExchange({
     accountDisabled = false,
     accountTrigger,
@@ -252,6 +362,7 @@ function EntryExchange({
     const { form } = useIntlayer("dashboard-transactions");
     const { locale } = useLocale();
     const numberLocale = useNumberLocale();
+    const [rateReplaced, setRateReplaced] = useState(0);
     const account = accounts.find((row) => row.localId === values.accountId);
     const toCurrency = account?.currency ?? values.currency;
     const crossed = values.currency !== toCurrency;
@@ -263,7 +374,8 @@ function EntryExchange({
     const toPerUsd = currencyPerUsd(ledger, toCurrency, values.dateText);
     const officialPair = officialFrom !== null && toPerUsd !== null ? toPerUsd / officialFrom : null;
     const sourcePair = sourcePerUsd !== null && toPerUsd !== null ? toPerUsd / sourcePerUsd : null;
-    const customFrom = values.rateType === "custom" ? parseAmount(values.rateText, RATE_DECIMALS, false) : null;
+    const customRead = values.rateType === "custom" ? readTyped(values.rateText, RATE_DECIMALS, numberLocale) : null;
+    const customFrom = customRead !== null && customRead.publish ? customRead.amount : null;
     const customPair = customFrom !== null && customFrom > 0 && toPerUsd !== null ? toPerUsd / customFrom : null;
     // The writer keeps a frozen USD, so the tape previews that same value instead of today's lookup.
     const frozen = previewUsd(ledger, values, base ?? null, numberLocale);
@@ -298,6 +410,10 @@ function EntryExchange({
     const pickRateType = (next: string) => {
         const rateType = rateTypes.find((type) => type === next);
         if (rateType) {
+            // Leaving a same-currency custom rate discards its field, so a half-typed draft must not refuse the save.
+            if (!crossed && rateType !== "custom") {
+                onRateDraft?.(false);
+            }
             onPick({ rateType });
         }
     };
@@ -351,13 +467,19 @@ function EntryExchange({
                                       return;
                                   }
                                   onChange({
-                                      rateText: String(roundMoney(toPerUsd / next, RATE_DECIMALS)),
+                                      rateText: draftRate(roundMoney(toPerUsd / next, RATE_DECIMALS), numberLocale),
                                       rateType: "custom",
                                   });
                               },
-                              onReset: () => onPick({ rateText: "", rateType: "official" }),
+                              onReset: () => {
+                                  // The official rate replaces the typed draft, so Save must not stay refused.
+                                  onRateDraft?.(false);
+                                  setRateReplaced((count) => count + 1);
+                                  onPick({ rateText: "", rateType: "official" });
+                              },
                               pair: values.rateType === "custom" ? customPair : sourcePair,
                               readOnly: values.currency === "USD",
+                              replaceKey: rateReplaced,
                               sourceCode: values.currency,
                               sourceLabel: form.rate.value,
                               sourceOptions: rateTypes.map((type) => ({ label: rateNames[type], value: type })),
@@ -388,16 +510,15 @@ function EntryExchange({
                             value={values.rateType}
                         />
                         {values.rateType === "custom" ? (
-                            <Input
-                                aria-label={form.ratePerUsd.value}
-                                className="w-24 font-mono tabular-nums"
-                                inputMode="decimal"
-                                onChange={(event) => onChange({ rateText: event.target.value })}
-                                value={values.rateText}
+                            <PerUsdRateInput
+                                invalid={problem === "rate"}
+                                onDraft={onRateDraft}
+                                onText={(rateText) => onChange({ rateText })}
+                                text={values.rateText}
                             />
                         ) : null}
                     </div>
-                    {rateError ? (
+                    {rateError && values.rateType !== "custom" ? (
                         <span className="text-destructive text-app-label text-right" role="alert">
                             {rateError}
                         </span>
@@ -607,9 +728,13 @@ function EntryFields({
             values={values}
         />
     );
-    const feeRate = readFee(values.feeText, account?.currency ?? values.currency, numberLocale)?.fee?.rate;
+    const feeCurrency = account?.currency ?? values.currency;
+    const feeRate = readFee(values.feeText, feeCurrency, numberLocale)?.fee?.rate;
+    // The percent takes the fee's currency, so a crossed account's preview would name the wrong figure.
     const feeShown =
-        feeRate == null ? null : money(feeOfRate(values, feeRate), values.currency, "auto", true, numberLocale);
+        feeRate == null || feeCurrency !== values.currency
+            ? null
+            : money(feeOfRate(values, feeRate), values.currency, "auto", true, numberLocale);
     const name = <Input onChange={(event) => onChange({ note: event.target.value })} value={values.note} />;
     let dateError: ReactNode = null;
     if (problem === "date") {
@@ -813,6 +938,7 @@ export function EntryDialog({
     const { add } = useIntlayer("dashboard");
     const { flows } = useIntlayer("dashboard-accounts");
     const { form } = useIntlayer("dashboard-transactions");
+    const numberLocale = useNumberLocale();
     const [values, setValues] = useState(() => {
         if (flow.scanned) {
             return flow.scanned.values;
@@ -822,7 +948,7 @@ export function EntryDialog({
         }
         const source = ledger.books.transactions.find((row) => row.localId === flow.from);
         return source
-            ? logAgainValues(ledger, source, Date.now())
+            ? logAgainValues(ledger, source, Date.now(), numberLocale)
             : {
                   ...blankValues(ledger, flow.accountId ?? null, Date.now()),
                   income: flow.income ?? false,
@@ -985,7 +1111,8 @@ export function EntryEditor({
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
     const { bulk, form } = useIntlayer("dashboard-transactions");
-    const [base] = useState<EntryBase>(() => baseOf(ledger, doc));
+    const numberLocale = useNumberLocale();
+    const [base] = useState<EntryBase>(() => baseOf(ledger, doc, numberLocale));
     const [values, setValues] = useState(base.start);
     const latest = useRef(values);
     const [problem, setProblem] = useState<EntryProblem | null>(null);
@@ -994,7 +1121,6 @@ export function EntryEditor({
     const amountDraft = useAmountDraft();
     const rateDraft = useAmountDraft();
     const feeDraft = useAmountDraft();
-    const numberLocale = useNumberLocale();
     const saved = useRef(JSON.stringify(draftOf(ledger, base.start, base, "", numberLocale)));
     // A sync can move the draft key while nothing was typed, so closing checks the typed values before writing.
     const typed = useRef(JSON.stringify(base.start));

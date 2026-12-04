@@ -20,6 +20,8 @@ import { ExchangeField } from "@/components/ui/exchange-field";
 import { FeeInput } from "@/components/ui/fee-input";
 import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
+import { readFee } from "@/lib/entry-writes";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { quoteRate } from "@/lib/exchange-quote";
 import { money, wallTimeExists } from "@/lib/ledger";
 import {
@@ -57,17 +59,31 @@ export function TransferEditor({
     const { ledger } = useDashboard();
     const committer = useLedgerCommitter();
     const { bulk, detail, form } = useIntlayer("dashboard-transactions");
-    const [base] = useState(() => transferBaseOf(ledger, doc));
+    const locale = useNumberLocale();
+    const [base] = useState(() => transferBaseOf(ledger, doc, locale));
     const [values, setValues] = useState(base.start);
     const latest = useRef(values);
+    const [replaced, setReplaced] = useState(0);
+    const [rateReplaced, setRateReplaced] = useState(0);
     const [problem, setProblem] = useState<TransferProblem | null>(null);
     const dateInvalid = useRef(false);
     const timeInvalid = useRef(false);
     const amountDraft = useAmountDraft();
     const rateDraft = useAmountDraft();
     const arrivedDraft = useAmountDraft();
-    const feeDraft = useAmountDraft();
-    const saved = useRef(JSON.stringify(transferInputOf(ledger, base, base.start)));
+    const sourceFeeDraft = useAmountDraft();
+    const destinationFeeDraft = useAmountDraft();
+    const feeDraftOf = (side: FeeSide) => (side === "source" ? sourceFeeDraft : destinationFeeDraft);
+    // Each fee side reports its own text, so a published destination cannot clear a source still being typed.
+    const refreshFeeDrafts = (next: TransferValues) => {
+        for (const side of FEE_SIDES) {
+            const text = next.feeTexts[side];
+            const currency = currencyOf(ledger.books, base, side === "destination" ? next.toId : next.fromId);
+            const read = text === null ? null : readFee(text, currency, locale);
+            feeDraftOf(side).report(text !== null && (read === null || !read.publish));
+        }
+    };
+    const saved = useRef(JSON.stringify(transferInputOf(ledger, base, base.start, locale)));
     const save = (next: TransferValues) => {
         if (amountDraft.held.current || arrivedDraft.held.current) {
             setProblem("empty-leg");
@@ -77,7 +93,7 @@ export function TransferEditor({
             setProblem("rateMissing");
             return;
         }
-        if (feeDraft.held.current) {
+        if (FEE_SIDES.some((side) => feeDraftOf(side).held.current)) {
             setProblem("fee");
             return;
         }
@@ -86,7 +102,7 @@ export function TransferEditor({
         if (!live || live.deletedAt !== null) {
             return;
         }
-        const input = transferInputOf(current, base, next);
+        const input = transferInputOf(current, base, next, locale);
         const key = JSON.stringify(input);
         const missingTime = next.dateText !== "" && !wallTimeExists(next.dateText, current.offsetAt);
         let found: TransferProblem | null = null;
@@ -116,6 +132,7 @@ export function TransferEditor({
     const pick = (next: TransferValues) => {
         latest.current = next;
         setValues(next);
+        refreshFeeDrafts(next);
         save(next);
     };
     const change = (patch: Partial<TransferValues>) => {
@@ -142,8 +159,8 @@ export function TransferEditor({
     const startArrived = parseAmount(base.start.arrivedText, decimalsFor(arrivedCurrency));
     const settledPair = startSent > 0 && startArrived > 0 ? startArrived / startSent : null;
     const direction = quoteRate(officialPair ?? settledPair ?? 1).operator;
-    const pickFrom = (fromId: string) => pick(withAccounts(ledger, base, values, fromId, values.toId));
-    const pickTo = (toId: string) => pick(withAccounts(ledger, base, values, values.fromId, toId));
+    const pickFrom = (fromId: string) => pick(withAccounts(ledger, base, values, fromId, values.toId, locale));
+    const pickTo = (toId: string) => pick(withAccounts(ledger, base, values, values.fromId, toId, locale));
     const pickRate = (next: string) => {
         const market = MARKET_RATE_TYPES.find((type) => type === next);
         const priced = market ? repriced(ledger, base, values, market) : { ...values, rateType: next };
@@ -151,6 +168,9 @@ export function TransferEditor({
             setProblem("rateMissing");
             return;
         }
+        // A chosen rate replaces the half-typed one, so the save below must not refuse it.
+        rateDraft.report(false);
+        setRateReplaced((count) => count + 1);
         pick(priced);
     };
     const pickDate = (dateText: string) => {
@@ -200,6 +220,7 @@ export function TransferEditor({
                     label: detail.sent.value,
                     onChange: (text) => change(withTypedSent(ledger, base, values, text)),
                     onDraft: amountDraft.report,
+                    replaceKey: replaced,
                     text: values.sentText,
                 }}
                 error={problem === "empty-leg" ? form.amountRequired : null}
@@ -225,6 +246,7 @@ export function TransferEditor({
                               onRate: (next) => change(withTypedRate(ledger, base, values, next)),
                               onReset: () => pickRate("official"),
                               pair,
+                              replaceKey: rateReplaced,
                               sourceCode: sentCurrency,
                               sourceLabel: rateNames.get("official") ?? form.rateOfficial.value,
                               sourceOptions: sourceTypes.map((type) => ({
@@ -243,6 +265,7 @@ export function TransferEditor({
                     muted: !crossed,
                     onChange: (text) => change(withTypedArrived(ledger, base, values, text)),
                     onDraft: arrivedDraft.report,
+                    replaceKey: replaced,
                     text: values.arrivedText,
                     value: values.arrivedText.trim() === "" ? null : arrived,
                 }}
@@ -279,7 +302,7 @@ export function TransferEditor({
                                     currency={feeIn}
                                     invalid={problem === "fee"}
                                     onChange={(next) => change({ feeTexts: { ...values.feeTexts, [side]: next } })}
-                                    onDraft={feeDraft.report}
+                                    onDraft={feeDraftOf(side).report}
                                     onWarn={() => setProblem("fee")}
                                     placeholder={money(0, feeIn)}
                                     value={text}
@@ -293,7 +316,7 @@ export function TransferEditor({
                                     aria-label={form.removeFee.value}
                                     className="text-muted-foreground -me-2"
                                     onClick={() => {
-                                        feeDraft.report(false);
+                                        feeDraftOf(side).report(false);
                                         pick({
                                             ...values,
                                             feeTexts: { ...values.feeTexts, [side]: null },
@@ -326,7 +349,19 @@ export function TransferEditor({
             </div>
             {children}
             <div className="flex items-center gap-2 py-4">
-                <Button onClick={() => pick(swappedTransfer(values))} size="sm" variant="outline">
+                <Button
+                    onClick={() => {
+                        // The swap replaces every leg, so its drafts must clear before the save below reads them.
+                        amountDraft.report(false);
+                        arrivedDraft.report(false);
+                        rateDraft.report(false);
+                        setReplaced((count) => count + 1);
+                        setRateReplaced((count) => count + 1);
+                        pick(swappedTransfer(values));
+                    }}
+                    size="sm"
+                    variant="outline"
+                >
                     <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={14} />
                     {detail.swap}
                 </Button>

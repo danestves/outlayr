@@ -7,7 +7,9 @@ import { decimalsFor } from "@outlayr/money/currency";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { fromWall, wallDay, wallNoon } from "@outlayr/money/ledger-zone";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
+import { roundMoney } from "@outlayr/money/round";
 import { monthlyChargeCount } from "@outlayr/money/subscription-cost";
+import { useOnChange } from "@outlayr/shared/lifecycle";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
@@ -26,7 +28,6 @@ import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
 import { SelectContent } from "@/components/ui/select-content";
-import { parseAmount } from "@/lib/account-writes";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useNumberLocale } from "@/lib/exchange-locale";
 import { useDisplayFormat } from "@/lib/ledger-settings";
@@ -58,9 +59,13 @@ const PRESETS = [
     { key: "yearly", type: RECURRING_TYPE.yearly },
 ] as const;
 
+/** A half-typed figure has no price until it publishes, so the list stays unpriced rather than showing the prefix. */
+const previewAmount = (pending: boolean, amount: number, currency: string, locale: string) =>
+    pending || amount <= 0 ? "" : amountText(amount, currency, locale);
+
 interface Values {
     accountId: string | null;
-    amountText: string;
+    amount: number | null;
     categoryId: string | null;
     details: string;
     endDay: string | null;
@@ -388,7 +393,7 @@ function valuesOf(schedule: Schedule | null, today: string): Values {
     if (!schedule) {
         return {
             accountId: null,
-            amountText: "",
+            amount: null,
             categoryId: null,
             details: "",
             endDay: null,
@@ -403,7 +408,7 @@ function valuesOf(schedule: Schedule | null, today: string): Values {
     const next = schedule.next?.day ?? schedule.due.at(0)?.day ?? addDays(today, 1);
     return {
         accountId: seed.accountId,
-        amountText: amountText(seed.amount, seed.currency ?? "USD"),
+        amount: seed.amount,
         categoryId: seed.categoryId,
         details: schedule.carrier?.details ?? seed.details ?? "",
         endDay: chain.endDay,
@@ -439,7 +444,53 @@ export function AccountPick({ onPick, value }: { onPick: (id: string | null) => 
     );
 }
 
+function AmountSlot({
+    amount,
+    currency,
+    draftText,
+    error,
+    errorId,
+    onAmount,
+    onDraft,
+    onDraftText,
+}: {
+    amount: number | null;
+    currency: string;
+    draftText: string | null;
+    error: boolean;
+    errorId: string;
+    onAmount: (amount: number | null) => void;
+    onDraft: (pending: boolean) => void;
+    onDraftText: (text: string | null) => void;
+}) {
+    const copy = useIntlayer("dashboard-recurring");
+    const numberLocale = useNumberLocale();
+    return (
+        <Field className="min-w-0 sm:col-span-2" invalid={error}>
+            <MoneyField
+                className={error ? "border-destructive max-w-none" : "max-w-none"}
+                codes={[currency]}
+                describedBy={error ? errorId : undefined}
+                initialDraft={draftText}
+                invalid={error}
+                label={copy.fields.amount}
+                onDraft={onDraft}
+                onDraftText={onDraftText}
+                onValueChange={(next) => onAmount(next.amount)}
+                value={{ amount, code: currency }}
+            />
+            {error ? (
+                <Field.Error id={errorId} match role="alert">
+                    {copy.form.errors.amount({ zero: amountText(0, currency, numberLocale) })}
+                </Field.Error>
+            ) : null}
+        </Field>
+    );
+}
+
 function FormView({
+    amountDraftText,
+    onAmountDraftText,
     onClose,
     onCustom,
     onSave,
@@ -448,6 +499,8 @@ function FormView({
     setValues,
     values,
 }: {
+    amountDraftText: string | null;
+    onAmountDraftText: (text: string | null) => void;
     onClose: () => void;
     onCustom: () => void;
     onSave: (draft: ScheduleDraft) => void;
@@ -482,11 +535,18 @@ function FormView({
     const account = ledger.books.accounts.find((row) => row.localId === values.accountId);
     const kept = schedule && values.accountId === schedule.seed.accountId ? schedule.seed.currency : null;
     const currency = kept ?? account?.currency ?? ledger.currency;
-    const amount = parseAmount(values.amountText, decimalsFor(currency));
+    // A figure entered in the old account's currency must match the new currency's precision as shown.
+    useOnChange([currency], () => {
+        setValues({
+            ...values,
+            amount: values.amount === null ? null : roundMoney(values.amount, decimalsFor(currency)),
+        });
+    });
+    const { amount } = values;
     const { offsetAt } = ledger;
     const draft: ScheduleDraft = {
         accountId: values.accountId,
-        amount: Number.isFinite(amount) ? amount : 0,
+        amount: amount ?? 0,
         categoryId: values.categoryId,
         currency,
         date: fromWall(wallNoon(values.startDay), offsetAt),
@@ -503,7 +563,7 @@ function FormView({
     }
     const preset = values.every === 1 ? PRESETS.find((each) => each.type === values.type) : undefined;
     const perMonth = draft.amount * monthlyChargeCount(values.type, values.every);
-    const shownAmount = draft.amount > 0 ? amountText(draft.amount, currency, numberLocale) : "";
+    const shownAmount = previewAmount(amountDraft.pending, draft.amount, currency, numberLocale);
     const save = () => {
         setTried(true);
         if (amountDraft.held.current) {
@@ -561,25 +621,16 @@ function FormView({
                     </Slot>
                 </div>
                 <div className="grid gap-3 gap-y-3.5 sm:grid-cols-2">
-                    <Field className="min-w-0 sm:col-span-2" invalid={problems.has("amount")}>
-                        <MoneyField
-                            className={problems.has("amount") ? "border-destructive max-w-none" : "max-w-none"}
-                            codes={[currency]}
-                            describedBy={problems.has("amount") ? amountErrorId : undefined}
-                            invalid={problems.has("amount")}
-                            label={copy.fields.amount}
-                            onDraft={amountDraft.report}
-                            onValueChange={(next) =>
-                                set({ amountText: next.amount === null ? "" : String(next.amount) })
-                            }
-                            value={{ amount: Number.isFinite(amount) ? amount : null, code: currency }}
-                        />
-                        {problems.has("amount") ? (
-                            <Field.Error id={amountErrorId} match role="alert">
-                                {errors.amount({ zero: amountText(0, currency, numberLocale) })}
-                            </Field.Error>
-                        ) : null}
-                    </Field>
+                    <AmountSlot
+                        amount={amount}
+                        currency={currency}
+                        draftText={amountDraftText}
+                        error={problems.has("amount")}
+                        errorId={amountErrorId}
+                        onAmount={(next) => set({ amount: next })}
+                        onDraft={amountDraft.report}
+                        onDraftText={onAmountDraftText}
+                    />
                     <Slot label={copy.fields.account}>
                         <AccountPick onPick={(accountId) => set({ accountId })} value={values.accountId} />
                     </Slot>
@@ -710,6 +761,7 @@ function FormBody({
     const { ledger } = useDashboard();
     const { schedule } = target;
     const [values, setValues] = useState(() => valuesOf(schedule, ledger.today));
+    const [amountDraftText, setAmountDraftText] = useState<string | null>(null);
     const [custom, setCustom] = useState(false);
     if (custom) {
         return (
@@ -726,6 +778,8 @@ function FormBody({
     }
     return (
         <FormView
+            amountDraftText={amountDraftText}
+            onAmountDraftText={setAmountDraftText}
             onClose={onClose}
             onCustom={() => setCustom(true)}
             onSave={(draft) => onSave(schedule, draft)}

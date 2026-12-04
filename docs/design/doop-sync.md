@@ -352,12 +352,9 @@ From the canvas page `Web · Onboarding`, under `components/dashboard/onboarding
 
 The shell is on the primitives: the account menu and the period menu use `MenuContent`, the account sheet uses `SheetContent` and the mobile bar uses `IconButton`. The 46 routes are not migrated yet.
 
-### Amount fields that move onto MoneyField
+### Amount fields outside MoneyField
 
-These still use `AmountInput` (`components/dashboard/accounts/fields.tsx`) or a bare `inputMode="decimal"` input. Each one moves in its screen's phase:
-
-- `AmountInput`: `transactions/transfer-editor.tsx`
-- Not amount entry, or an inline slot, so they stay as they are: `onboarding/first-entry.tsx` (an amount slot inside the sentence), `transactions/filter-row.tsx` (the amount filter), `settings/currency-converter.tsx` (a converter, closer to Exchange) and the unreadable-amount fix in `import/file-done.tsx` (raw cell text the parser reads again, inside a 128 wide table cell). The transfer flow already uses Exchange.
+These use a bare `inputMode="decimal"` input and stay as they are: `onboarding/first-entry.tsx` (an amount slot inside the sentence), `transactions/filter-row.tsx` (the amount filter), `settings/currency-converter.tsx` (a converter, closer to Exchange) and the unreadable-amount fix in `import/file-done.tsx` (raw cell text the parser reads again, inside a 128 wide table cell). The transfer flow already uses Exchange.
 - `settings/plan.tsx` and `import/app/overview.tsx` had no decimal input left to move.
 
 ## Off contract

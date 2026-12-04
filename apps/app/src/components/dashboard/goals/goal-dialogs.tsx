@@ -26,7 +26,7 @@ import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committe
 import { focusAmount } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
 import { AlertDialogContent } from "@/components/ui/alert-dialog-content";
-import { useAmountDraft } from "@/components/ui/amount-draft";
+import { anyPendingDraft, useAmountDraft } from "@/components/ui/amount-draft";
 import { DateField } from "@/components/ui/date-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { MoneyField } from "@/components/ui/money-field";
@@ -480,6 +480,50 @@ function paceOf({
         : null;
 }
 
+function TargetField({
+    amount,
+    autoFocus,
+    currency,
+    error,
+    errorId,
+    errorText,
+    label,
+    onAmount,
+    onDraft,
+}: {
+    amount: number | null;
+    autoFocus: boolean;
+    currency: string;
+    error: boolean;
+    errorId: string;
+    errorText: ReactNode;
+    label: ReactNode;
+    onAmount: (amount: number | null) => void;
+    onDraft: (pending: boolean) => void;
+}) {
+    return (
+        <Field invalid={error}>
+            <MoneyField
+                className={error ? "border-destructive max-w-none" : "max-w-none"}
+                codes={[currency]}
+                describedBy={error ? errorId : undefined}
+                invalid={error}
+                label={label}
+                onBeforeInput={figuresOnly}
+                onDraft={onDraft}
+                onValueChange={(next) => onAmount(next.amount)}
+                ref={autoFocus ? focusAmount : undefined}
+                value={{ amount, code: currency }}
+            />
+            {error ? (
+                <Field.Error id={errorId} match role="alert">
+                    {errorText}
+                </Field.Error>
+            ) : null}
+        </Field>
+    );
+}
+
 function GoalForm({
     onClose,
     onSwitch,
@@ -513,30 +557,29 @@ function GoalForm({
     };
     const account = rows.find((row) => row.id === accountId) ?? view?.account ?? null;
     const currency = view?.goal.currency ?? ledger.currency;
-    const [amountText, setAmountText] = useState(view ? plainAmount(view.goal.targetAmount, currency) : "");
+    const [target, setTarget] = useState<number | null>(view?.goal.targetAmount ?? null);
     if (!view && rows.length === 0) {
         return <NoAccounts onClose={onClose} />;
     }
-    const target = parseAmount(amountText, decimalsFor(currency));
-    const problems = draftProblems(ledger, { accountId, amountText, currency, day, name }, view?.targetDay ?? null);
+    const problems = draftProblems(ledger, { accountId, amount: target, currency, day, name }, view?.targetDay ?? null);
     const shown = tried ? problems : [];
     const zero = format(0, currency);
     const saved = view ? view.saved : Math.max(0, account?.value ?? 0);
-    const pace = paceOf({ date, day, format, ledger, saved, target, view });
+    const pace = paceOf({ date, day, format, ledger, saved, target: target ?? 0, view });
     const submit = (at: number) => {
         setTried(true);
         if (problems.length === 0 && !dateInvalid.current && account) {
             if (!once.claim()) {
                 return;
             }
-            const done = save({ account, day, name, target }, at);
+            const done = save({ account, day, name, target: target ?? 0 }, at);
             setFailed(!done);
             if (!done) {
                 once.release();
             }
         }
     };
-    const dim = shown.length > 0 || amountText.trim() === "";
+    const dim = shown.length > 0 || target === null;
     const onSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         submit(nowMs());
@@ -562,28 +605,17 @@ function GoalForm({
                         />
                     </Field>
                     <div className="grid gap-3">
-                        <Field invalid={shown.includes("amount")}>
-                            <MoneyField
-                                className={shown.includes("amount") ? "border-destructive max-w-none" : "max-w-none"}
-                                codes={[currency]}
-                                describedBy={shown.includes("amount") ? amountErrorId : undefined}
-                                invalid={shown.includes("amount")}
-                                label={dialog.amount}
-                                onBeforeInput={figuresOnly}
-                                onDraft={amountDraft.report}
-                                onValueChange={(next) => setAmountText(next.amount === null ? "" : String(next.amount))}
-                                ref={view ? undefined : focusAmount}
-                                value={{
-                                    amount: amountText.trim() === "" ? null : target,
-                                    code: currency,
-                                }}
-                            />
-                            {shown.includes("amount") ? (
-                                <Field.Error id={amountErrorId} match role="alert">
-                                    {copy.amountRequired({ zero })}
-                                </Field.Error>
-                            ) : null}
-                        </Field>
+                        <TargetField
+                            amount={target}
+                            autoFocus={!view}
+                            currency={currency}
+                            error={shown.includes("amount")}
+                            errorId={amountErrorId}
+                            errorText={copy.amountRequired({ zero })}
+                            label={dialog.amount}
+                            onAmount={setTarget}
+                            onDraft={amountDraft.report}
+                        />
                         <GoalDateField
                             bad={dateShownInvalid || shown.includes("date")}
                             day={day}
@@ -595,13 +627,13 @@ function GoalForm({
                             onInvalid={onDateInvalid}
                         />
                     </div>
-                    {account && target > 0 && !amountDraft.pending ? (
+                    {account && (target ?? 0) > 0 && !amountDraft.pending ? (
                         <FormPreview
                             account={account}
                             datedWrong={problems.includes("date")}
                             day={day}
                             saved={saved}
-                            target={target}
+                            target={target ?? 0}
                             view={view}
                         />
                     ) : null}
@@ -760,6 +792,13 @@ function TransferPreview({ added, after, view }: { added: number; after: number;
 const showTransferPreview = (arriving: number, error: ReactNode, comparable: boolean, pending: boolean) =>
     !pending && arriving > 0 && error === null && comparable;
 
+const submitDimmed = (error: ReactNode, sent: number | null, pending: boolean) =>
+    error !== null || (sent ?? 0) <= 0 || pending;
+
+/** A transfer field's text as the number it holds; empty stays null. */
+const amountOfText = (text: string, currency: string) =>
+    text.trim() === "" ? null : parseAmount(text, decimalsFor(currency));
+
 function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const { ledger, overview } = useDashboard();
     const committer = useLedgerCommitter();
@@ -771,9 +810,12 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const once = useSubmitOnce();
     const rows = useMemo(() => accountRows(ledger, overview), [ledger, overview]);
     const amountDraft = useAmountDraft();
+    const arrivedDraft = useAmountDraft();
     const [values, setValues] = useState<NewTransferValues>(() =>
         newTransferValues(ledger, view.account.id, 0, nowMs())
     );
+    const [sent, setSent] = useState<number | null>(null);
+    const [arrived, setArrived] = useState<number | null>(null);
     const [problem, setProblem] = useState<NewTransferProblem | "overdrawn" | null>(null);
     const change = (next: NewTransferValues) => {
         setValues(next);
@@ -788,10 +830,31 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
     const from = rows.find((row) => row.id === values.fromId) ?? null;
     const fromCurrency = from?.currency ?? ledger.currency;
     const intoCurrency = view.account.currency;
-    const sent = parseAmount(values.sentText, decimalsFor(fromCurrency));
+    // The saved legs stay text, but the fields publish numbers; the text just carries them to the writers.
+    const commit = (next: NewTransferValues) => {
+        if (next.arrivedText !== values.arrivedText) {
+            setArrived(amountOfText(next.arrivedText, intoCurrency));
+        }
+        change(next);
+    };
+    const withSender = (amount: number | null) => {
+        setSent(amount);
+        commit(withSent(ledger, values, amount === null ? "" : plainAmount(amount, fromCurrency)));
+    };
+    const withReceiver = (amount: number | null) => {
+        setArrived(amount);
+        change(withArrived(ledger, values, amount === null ? "" : plainAmount(amount, intoCurrency)));
+    };
+    const rewire = (id: string) => {
+        const moved = rewired(ledger, values, id, view.account.id);
+        const nextCurrency = rows.find((row) => row.id === id)?.currency ?? ledger.currency;
+        setSent(amountOfText(moved.sentText, nextCurrency));
+        setArrived(amountOfText(moved.arrivedText, intoCurrency));
+        change(moved);
+    };
     const input = newTransferInput(ledger, values);
     const arriving = input?.toAmount ?? 0;
-    const overdrawn = from !== null && from.kind === "asset" && sent > Math.max(0, from.balance);
+    const overdrawn = from !== null && from.kind === "asset" && (sent ?? 0) > Math.max(0, from.balance);
     const { added, after } = afterDeposit(ledger, view, arriving);
     const [dayText = ledger.today, time = "00:00"] = values.dateText.split("T");
     const submit = () => {
@@ -814,7 +877,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
         const created = createdTransfer(current, crypto.randomUUID(), { ...draft, date: new Date(date) }, at);
         void committer.commit(created, {
             failed: dialog.saveFailed.value,
-            saved: add.saved({ amount: format(sent, fromCurrency), name: view.name }).value,
+            saved: add.saved({ amount: format(sent ?? 0, fromCurrency), name: view.name }).value,
         });
         onClose();
     };
@@ -824,9 +887,10 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
             from &&
             add.onlyHolds({ account: from.name, amount: format(from.balance, from.currency) })) ||
         null;
-    const dim = amountError !== null || sent <= 0;
+    const pending = anyPendingDraft(amountDraft, arrivedDraft);
+    const dim = submitDimmed(amountError, sent, pending);
     // A pending amount publishes nothing, so the preview and the button show their empty states.
-    const showPreview = showTransferPreview(arriving, amountError, view.comparable, amountDraft.pending);
+    const showPreview = showTransferPreview(arriving, amountError, view.comparable, pending);
     return (
         <FlowDialog label={add.submitEmpty}>
             <Dialog.Body>
@@ -844,9 +908,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                         <Field.Label className={LABEL}>{add.from}</Field.Label>
                         <Select
                             items={options.map((option) => ({ label: option.label, value: option.value }))}
-                            onValueChange={(next) =>
-                                next !== null && change(rewired(ledger, values, next, view.account.id))
-                            }
+                            onValueChange={(next) => next !== null && rewire(next)}
                             value={values.fromId}
                         >
                             <Select.Trigger aria-label={add.from.value}>
@@ -878,11 +940,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                                 label={add.amount}
                                 onBeforeInput={figuresOnly}
                                 onDraft={amountDraft.report}
-                                onValueChange={(next) =>
-                                    change(withSent(ledger, values, next.amount === null ? "" : String(next.amount)))
-                                }
+                                onValueChange={(next) => withSender(next.amount)}
                                 ref={focusAmount}
-                                value={{ amount: values.sentText.trim() === "" ? null : sent, code: fromCurrency }}
+                                value={{ amount: sent, code: fromCurrency }}
                             />
                             {amountError ? (
                                 <Field.Error id={amountErrorId} match role="alert">
@@ -895,7 +955,7 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                             <DayField
                                 day={dayText}
                                 label={add.date.value}
-                                onDay={(day) => change(repriced(ledger, { ...values, dateText: `${day}T${time}` }))}
+                                onDay={(day) => commit(repriced(ledger, { ...values, dateText: `${day}T${time}` }))}
                             />
                             {problem === "rateMissing" ? <Field.Error match>{add.noRate}</Field.Error> : null}
                         </Field>
@@ -907,16 +967,9 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                                 codes={[intoCurrency]}
                                 label={add.arrives}
                                 onBeforeInput={figuresOnly}
-                                onValueChange={(next) =>
-                                    change(withArrived(ledger, values, next.amount === null ? "" : String(next.amount)))
-                                }
-                                value={{
-                                    amount:
-                                        values.arrivedText.trim() === ""
-                                            ? null
-                                            : parseAmount(values.arrivedText, decimalsFor(intoCurrency)),
-                                    code: intoCurrency,
-                                }}
+                                onDraft={arrivedDraft.report}
+                                onValueChange={(next) => withReceiver(next.amount)}
+                                value={{ amount: arrived, code: intoCurrency }}
                             />
                         </Field>
                     )}
@@ -928,8 +981,8 @@ function AddMoney({ onClose, view }: { onClose: () => void; view: GoalView }) {
                     {cancel}
                 </Button>
                 <Button className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
-                    {sent > 0 && !amountDraft.pending
-                        ? add.submit({ amount: format(sent, fromCurrency) })
+                    {(sent ?? 0) > 0 && !pending
+                        ? add.submit({ amount: format(sent ?? 0, fromCurrency) })
                         : add.submitEmpty}
                 </Button>
             </Dialog.Footer>
