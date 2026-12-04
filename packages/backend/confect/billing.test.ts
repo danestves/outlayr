@@ -4,7 +4,7 @@ import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { seedAuthUser } from "./test.helpers";
 
@@ -50,5 +50,30 @@ describe("billing plan on a deployment without RevenueCat", () => {
         vi.stubEnv("PRO_ACCOUNTS", "ana@example.com");
 
         await expect(planFor("ana@example.com")).resolves.toBeNull();
+    });
+});
+
+describe("billing ledgerDay", () => {
+    const CHARGE_AT = Date.UTC(2026, 11, 4, 1, 30);
+
+    it("names the charge day in the ledger's zone, as Settings does", async () => {
+        const t = convexTest(schema, modules);
+        await t.run(async (ctx) => {
+            await ctx.db.insert("appMeta", {
+                deviceId: "device",
+                key: "timeZone",
+                seq: 1,
+                updatedAt: 0,
+                userId: "caracas",
+                value: "America/Caracas",
+            });
+        });
+
+        await expect(
+            t.query(internal.billing.ledgerDay, { atMs: CHARGE_AT, nowMs: CHARGE_AT, userId: "caracas" })
+        ).resolves.toBe("2026-12-03");
+        await expect(
+            t.query(internal.billing.ledgerDay, { atMs: CHARGE_AT, nowMs: CHARGE_AT, userId: "empty" })
+        ).resolves.toBe("2026-12-04");
     });
 });

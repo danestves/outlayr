@@ -2,6 +2,7 @@ import registeredFunctions from "../confect/_generated/registeredFunctions/billi
 
 export const confirmCheckout = registeredFunctions.confirmCheckout;
 export const createCheckout = registeredFunctions.createCheckout;
+export const ledgerDay = registeredFunctions.ledgerDay;
 export const openPortal = registeredFunctions.openPortal;
 export const plan = registeredFunctions.plan;
 export const restore = registeredFunctions.restore;

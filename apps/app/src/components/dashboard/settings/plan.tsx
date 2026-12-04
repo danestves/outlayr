@@ -35,6 +35,7 @@ export const usePlan = () => useQuery(planQuery);
 const SAMPLE_PLAN: Held = {
     addOn: null,
     expiresAtMs: 0,
+    expiresDay: null,
     payments: [{ amount: 0, atMs: 0, currency: "USD" }],
     plan: "annual",
     price: { amount: 0, currency: "USD" },

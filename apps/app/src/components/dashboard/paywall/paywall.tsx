@@ -1,6 +1,7 @@
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
+import { wallNoon } from "@outlayr/money/ledger-zone";
 import { OFFERS } from "@outlayr/money/pro-catalog";
 import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import { useOnMount } from "@outlayr/shared/lifecycle";
@@ -58,9 +59,11 @@ const usePlan = () =>
         retry: false,
     });
 
-const useDate = () => {
+const useExpiry = () => {
     const { locale } = useLocale();
-    return (ms: number) => billingDate(ms, locale, "UTC");
+    // The web app can deploy before the backend sends expiresDay, so the UTC day covers that window.
+    return ({ expiresAtMs, expiresDay }: Pick<BillingPlan, "expiresAtMs" | "expiresDay">) =>
+        expiresAtMs === null ? null : billingDate(expiresDay ? wallNoon(expiresDay) : expiresAtMs, locale, "UTC");
 };
 
 interface NoticeCopy {
@@ -203,7 +206,7 @@ function FactsStrip({ plan, unconfirmed }: { plan: BillingPlan; unconfirmed: boo
     const copy = useIntlayer("paywall");
     const planCopy = useIntlayer("plan");
     const { locale } = useLocale();
-    const format = useDate();
+    const expiry = useExpiry();
     let renewLabel: ReactNode = copy.renews;
     if (plan.state === "trial") {
         renewLabel = planCopy.firstCharge;
@@ -211,7 +214,7 @@ function FactsStrip({ plan, unconfirmed }: { plan: BillingPlan; unconfirmed: boo
         renewLabel = planCopy.proUntil;
     }
     const price = plan.price && !unconfirmed ? formatPrice(plan.price, locale) : null;
-    const renews = plan.expiresAtMs !== null && !unconfirmed ? format(plan.expiresAtMs) : null;
+    const renews = unconfirmed ? null : expiry(plan);
     const cells: ReactNode[] = [
         <FactCell key="plan" label={copy.plans.label}>
             <span className="flex flex-wrap items-center gap-1.5">
@@ -380,7 +383,9 @@ function AlreadyPro({
         refresh.isError || (refresh.isSuccess && refresh.data !== "restored") || (unconfirmedAtStart && refresh.isIdle);
     const view = heldViewOf({ addOn: plan.addOn, period: plan.plan, store: plan.store, tier: plan.tier });
     const heldPrice =
-        view.priceCoversColumn && plan.price ? { amount: plan.price.amount, currency: plan.price.currency } : null;
+        view.priceCoversColumn && plan.price && !unconfirmed
+            ? { amount: plan.price.amount, currency: plan.price.currency }
+            : null;
     return (
         <BrandPage actions={<SessionEmail />}>
             <Centered className="max-w-[780px]">
@@ -586,7 +591,7 @@ function PaywallFrame({
 
 export function Paywall() {
     const copy = useIntlayer("paywall");
-    const format = useDate();
+    const expiry = useExpiry();
     const { checkout, restore: restored } = useSearch({ from: "/_account/_app" });
     const plan = usePlan();
     const [tier, setTier] = useState<SoldTier>("pro");
@@ -631,7 +636,8 @@ export function Paywall() {
     let endedHeading: ReactNode;
     let endedNote: ReactNode;
     if (ended) {
-        endedHeading = ended.expiresAtMs ? copy.endedOn({ date: format(ended.expiresAtMs) }) : copy.headline;
+        const endedOn = expiry(ended);
+        endedHeading = endedOn ? copy.endedOn({ date: endedOn }) : copy.headline;
         endedNote = endedSub;
     }
     const planFailure = useKeptFailure(plan.error, plan.isFetching);

@@ -58,6 +58,7 @@ export default GroupSpec.make()
                             })
                         ),
                         expiresAtMs: Schema.NullOr(Schema.Number),
+                        expiresDay: Schema.NullOr(Schema.String),
                         payments: Schema.Array(
                             Schema.Struct({ amount: Schema.Number, atMs: Schema.Number, currency: Schema.String })
                         ),
@@ -68,5 +69,12 @@ export default GroupSpec.make()
                         tier: Schema.NullOr(Tier),
                     })
                 ),
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "ledgerDay",
+            args: () => ({ atMs: Schema.Number, nowMs: Schema.Number, userId: Schema.String }),
+            returns: () => Schema.String,
         })
     );
