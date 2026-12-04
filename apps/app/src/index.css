@@ -1076,6 +1076,12 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     animation: app-bar-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
 }
 
+/* A share bar grows along x once; the vertical bar above grows along y. */
+.app-bar-grow-in {
+    transform-origin: 0 50%;
+    animation: app-bar-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;
+}
+
 .app-segment-in {
     transform-origin: 0 50%;
     animation: app-grow-in var(--duration-app-dissolve) var(--ease-app-dissolve) both;

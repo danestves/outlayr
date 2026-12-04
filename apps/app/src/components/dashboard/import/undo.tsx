@@ -14,9 +14,10 @@ import { undoRows } from "@/lib/import-writes";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { draftStore } from "./draft";
-import { importStore } from "./store";
+import { importStore, undoable } from "./store";
 import type { ImportRecord } from "./store";
 import { importToasts } from "./toasts";
+import { balanceAfterRemoval, removedValue } from "./undo-value";
 
 export function useUserId() {
     return useMatch({ from: "/_account/_app", select: (match) => match.loaderData?.userId });
@@ -53,30 +54,40 @@ export function useUndoImport() {
         if (!store) {
             return;
         }
+        const latest = store.snapshot().find((row) => row.id === record.id) ?? record;
+        if (latest.repairPending) {
+            importToasts.add({ title: history.undoRepairPending.value, type: "destructive" });
+            return;
+        }
+        const target = undoable(store.snapshot());
+        if (target?.id !== latest.id) {
+            importToasts.add({ title: history.onlyLast.value, type: "destructive" });
+            return;
+        }
         const now = Date.now();
         const kept =
-            record.source === "moneyManager" || record.source === "tuCaja" || record.source === "bluecoins"
-                ? keptImported(record.id)
+            target.source === "moneyManager" || target.source === "tuCaja" || target.source === "bluecoins"
+                ? keptImported(target.id)
                 : null;
         const { rows } = kept
             ? undoAppImportRows(ledger, kept, now)
             : undoRows(
                   ledger.books,
                   {
-                      accountIds: record.createdAccountIds,
-                      categoryIds: record.createdCategoryIds,
-                      entryIds: record.entryIds,
+                      accountIds: target.createdAccountIds,
+                      categoryIds: target.createdCategoryIds,
+                      entryIds: target.entryIds,
                   },
                   now
               );
-        store.change(record.id, { undoneAt: now });
+        store.change(target.id, { undoneAt: now });
         const toastId = importToasts.add({
             actionProps: { children: history.dismiss.value, onClick: () => importToasts.close(toastId) },
             title: history.importUndone.value,
         });
         void committer.commit(rows).then((saved) => {
             if (!saved) {
-                store.change(record.id, { undoneAt: null });
+                store.change(target.id, { undoneAt: null });
                 importToasts.close(toastId);
                 importToasts.add({ title: history.undoFailed.value, type: "destructive" });
             }
@@ -85,27 +96,36 @@ export function useUndoImport() {
 }
 
 export function UndoDialog({ record, trigger }: { record: ImportRecord; trigger: ReactElement }) {
-    const { cancel, done, undoDialog } = useIntlayer("dashboard-import");
+    const { cancel, flow, undoDialog } = useIntlayer("dashboard-import");
     const undo = useUndoImport();
     const account = useImportAccount(record);
+    const { ledger } = useDashboard();
     const { money } = useDisplayFormat();
-    const net = record.in - record.out;
+    const kept = keptImported(record.id);
+    const entryIds = new Set(kept?.entryIds ?? record.entryIds);
+    const transferIds = new Set(kept?.transferIds);
+    const removed = account ? removedValue(ledger, account.id, new Set([...entryIds, ...transferIds])) : 0;
+    // Attempted repairs keep their ids, but only rows the ledger actually holds are removed.
+    const removedCount = ledger.books.transactions.filter(
+        (row) => row.deletedAt === null && entryIds.has(row.localId)
+    ).length;
     return (
         <AlertDialog>
             <AlertDialog.Trigger render={trigger} />
-            <AlertDialog.Content className="app-shell max-w-[422px]" tone="destructive">
+            <AlertDialog.Content className="app-shell max-w-[448px]" tone="destructive">
                 <AlertDialog.Title>{undoDialog.title}</AlertDialog.Title>
                 <AlertDialog.Description className="text-app-label! leading-5">
-                    {done.changeMindText}
+                    {flow.undoBody({ count: removedCount.toLocaleString(), file: record.name })}
                 </AlertDialog.Description>
                 <div className="border-t">
-                    <Fact label={undoDialog.entriesRemoved}>{record.entryIds.length.toLocaleString()}</Fact>
+                    <Fact label={undoDialog.entriesRemoved}>{removedCount.toLocaleString()}</Fact>
                     {account ? (
                         <Fact label={undoDialog.balanceAfter({ account: account.name })}>
-                            {money(account.balance - net, account.currency)}
+                            {money(balanceAfterRemoval(account.balance, removed), account.currency)}
                         </Fact>
                     ) : null}
                 </div>
+                <p className="text-muted-foreground text-app-label px-1 pt-3 leading-5">{flow.reimport}</p>
                 <AlertDialog.Footer>
                     <AlertDialog.Cancel>{cancel}</AlertDialog.Cancel>
                     <AlertDialog.Action onClick={() => undo(record)}>{undoDialog.confirm}</AlertDialog.Action>

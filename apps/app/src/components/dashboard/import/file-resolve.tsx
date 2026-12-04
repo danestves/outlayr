@@ -20,10 +20,11 @@ import type { AccountChoice } from "@/lib/import-plan";
 
 import type { AiRefusal } from "./ai";
 import type { Draft, DraftStore } from "./draft";
-import { AccountPick, CategoryChip } from "./file-parts";
+import { AccountPick, CategoryPick } from "./file-parts";
+import { fileLabel } from "./file-review";
 import { HEAD } from "./history";
 import type { FileModel, GroupView } from "./model";
-import { Banner, Card, Columns, ImportBar, ImportPage, NOTE } from "./parts";
+import { Banner, Card, ContextStrip, ImportBar, ImportPage, NOTE, SOURCE_ICON, StepLine } from "./parts";
 
 export type AiStatus = { kind: "answered"; sent: number } | { kind: "asking" } | { kind: "failed"; reason: AiRefusal };
 
@@ -52,7 +53,7 @@ function Step({ done, failed, label, value }: { done: boolean; failed: boolean; 
     let tone = "text-muted-foreground";
     if (failed) {
         icon = CancelCircleIcon;
-        tone = "text-destructive";
+        tone = "text-app-warn";
     } else if (done) {
         icon = CheckmarkCircle02Icon;
         tone = "text-app-income";
@@ -221,24 +222,47 @@ export function ResolveStep({
         { count: picks, label: resolve.pickCategory, value: "pick" },
     ];
     const review = () => store.change({ step: "review" });
+    let statusLine: ReactNode = resolve.asking;
+    if (ai.kind === "answered") {
+        statusLine = resolve.sent({ count: ai.sent });
+    } else if (ai.kind === "failed") {
+        statusLine = resolve.unavailable;
+    }
 
     return (
         <ImportPage>
-            <ImportBar step="match">
+            <ImportBar step="review" ticked="match">
                 <Button onClick={onCancel} variant="outline">
                     {copy.cancel}
                 </Button>
                 <Button onClick={review}>{resolve.reviewCount({ count: model.rows.length })}</Button>
             </ImportBar>
-            <Columns
-                rail={
-                    <>
-                        <Preparing ai={ai} model={model} />
-                        {model.accounts.length > 0 ? <FileAccounts draft={draft} model={model} store={store} /> : null}
-                        {failed ? <OtherReasons reason={failed.reason} /> : null}
-                    </>
+            <ContextStrip
+                leading={
+                    <Glyph className="text-muted-foreground flex-none" icon={SOURCE_ICON[draft.source]} size={16} />
+                }
+                trailing={
+                    failed ? null : (
+                        <span className="text-muted-foreground text-app-label flex items-center gap-1.5">
+                            <Glyph
+                                className={ai.kind === "failed" ? "text-app-warn" : "text-app-income"}
+                                icon={ai.kind === "failed" ? CircleIcon : CheckmarkCircle02Icon}
+                                size={15}
+                            />
+                            {statusLine}
+                        </span>
+                    )
                 }
             >
+                <span className="text-app-label flex flex-wrap items-baseline gap-x-2">
+                    <b className="min-w-0 truncate font-medium">{fileLabel(draft)}</b>
+                    <span className="text-muted-foreground dash-figure">
+                        {resolve.readRows({ count: model.rows.length + model.faulty.length })}
+                    </span>
+                </span>
+                <StepLine className="block pt-0.5" step="review" />
+            </ContextStrip>
+            <div className="mt-4 flex flex-col gap-4">
                 <Frame className="min-w-0">
                     <Frame.Header className="min-h-10 py-0 ps-0">
                         <Tabs
@@ -321,7 +345,7 @@ export function ResolveStep({
                                             {group.rows}
                                         </Table.Cell>
                                         <Table.Cell className={ROW}>
-                                            <CategoryChip
+                                            <CategoryPick
                                                 choice={group.choice}
                                                 income={group.income}
                                                 newName={group.fromCategory ? group.name : null}
@@ -365,7 +389,12 @@ export function ResolveStep({
                         </span>
                     </Frame.Footer>
                 </Frame>
-            </Columns>
+                <div className="flex flex-col gap-4">
+                    <Preparing ai={ai} model={model} />
+                    {model.accounts.length > 0 ? <FileAccounts draft={draft} model={model} store={store} /> : null}
+                    {failed ? <OtherReasons reason={failed.reason} /> : null}
+                </div>
+            </div>
         </ImportPage>
     );
 }

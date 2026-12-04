@@ -250,23 +250,15 @@ export function readDates(values: readonly string[]): DateRead {
         return { format, kind: "known" };
     }
     const dayFirst = swapDayMonth(format);
-    const both = values.every((value) => parseCsvDate(value, dayFirst) !== null);
-    const differ = values.some((value) => {
-        const a = parseCsvDate(value, format);
-        const b = parseCsvDate(value, dayFirst);
-        return a !== null && b !== null && a.getTime() !== b.getTime();
+    const monthReads = values.map((value) => parseCsvDate(value, format));
+    const dayReads = values.map((value) => parseCsvDate(value, dayFirst));
+    // A malformed cell that neither order reads must not settle the file on one order.
+    const sameRows = monthReads.every((date, at) => (date !== null) === (dayReads[at] !== null));
+    const differ = monthReads.some((date, at) => {
+        const other = dayReads[at] ?? null;
+        return date !== null && other !== null && date.getTime() !== other.getTime();
     });
-    return both && differ ? { dayFirst, kind: "ambiguous", monthFirst: format } : { format, kind: "known" };
-}
-
-export function dateOrder(format: string): "dayFirst" | "iso" | "monthFirst" | "other" {
-    if (format === "ISO" || format.startsWith("yyyy")) {
-        return "iso";
-    }
-    if (format.startsWith("MM")) {
-        return "monthFirst";
-    }
-    return format.startsWith("dd") || format.startsWith("d ") ? "dayFirst" : "other";
+    return sameRows && differ ? { dayFirst, kind: "ambiguous", monthFirst: format } : { format, kind: "known" };
 }
 
 export interface FileRow {
@@ -607,10 +599,12 @@ export function matchDuplicates<
         if (!candidates || candidates.length === 0) {
             continue;
         }
-        const at = Math.max(
-            0,
-            candidates.findIndex((entry) => entry.accountId === row.accountId)
-        );
+        // A row bound for an account can only duplicate an entry in that account. A row with no destination
+        // matches only entries with no account, never another account's.
+        const at = candidates.findIndex((entry) => entry.accountId === row.accountId);
+        if (at === -1) {
+            continue;
+        }
         const [hit] = candidates.splice(at, 1);
         if (hit) {
             matched.set(row.index, hit);
@@ -647,6 +641,13 @@ export function statementOf(rows: readonly FileRow[]): StatementCheck | null {
 
 export const net = (rows: readonly { amount: number; income: boolean }[]) =>
     rows.reduce((sum, row) => sum + (row.income ? row.amount : -row.amount), 0);
+
+/**
+ * A balance check compares one amount in the account's currency, so a single row in another currency makes the
+ * statement unreadable and the line has to stay hidden.
+ */
+export const balanceCheckable = (rows: readonly { currency: string | null }[], currency: string) =>
+    rows.every((row) => (row.currency ?? currency) === currency);
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 

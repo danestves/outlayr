@@ -34,13 +34,13 @@ function chipTone(on: boolean, done: boolean) {
     return done ? "bg-app-income/15 text-app-income" : "bg-app-fill text-muted-foreground";
 }
 
-export function Stepper({ step }: { step: Step }) {
+export function Stepper({ step, ticked }: { step: Step; ticked?: Step }) {
     const { steps } = useIntlayer("dashboard-import");
     const current = STEPS.indexOf(step);
     return (
         <ol className="flex min-w-0 items-center gap-2 max-lg:hidden">
             {STEPS.map((name, index) => {
-                const done = index < current;
+                const done = index < current || name === ticked;
                 const on = index === current;
                 return (
                     <li className="flex items-center gap-2" key={name}>
@@ -49,7 +49,7 @@ export function Stepper({ step }: { step: Step }) {
                             aria-current={on ? "step" : undefined}
                             className={`text-app-label flex items-center gap-1.75 font-medium whitespace-nowrap ${on ? "text-foreground" : "text-muted-foreground"}`}
                         >
-                            <span className={`${STEP_CHIP} ${chipTone(on, done)}`}>
+                            <span className={`${STEP_CHIP} ${chipTone(on, done)} ${on ? "app-tint-flash" : ""}`}>
                                 {done ? <Glyph icon={Tick02Icon} size={12} strokeWidth={2} /> : index + 1}
                             </span>
                             {steps[name]}
@@ -61,13 +61,31 @@ export function Stepper({ step }: { step: Step }) {
     );
 }
 
-export function ImportBar({ children, step }: { children?: ReactNode; step?: Step }) {
-    const { title } = useIntlayer("dashboard-import");
+export function ImportBar({
+    back,
+    children,
+    step,
+    tabs,
+    ticked,
+    title,
+}: {
+    back?: ReactNode;
+    children?: ReactNode;
+    step?: Step;
+    /** Sits beside the title, before the actions. */
+    tabs?: ReactNode;
+    /** A step already passed that the stepper should tick, such as match for a PDF. */
+    ticked?: Step;
+    title?: ReactNode;
+}) {
+    const copy = useIntlayer("dashboard-import");
     return (
         <div>
             <div className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 py-3">
-                <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
-                {step ? <Stepper step={step} /> : null}
+                {back}
+                <h1 className="text-app-heading leading-6 font-semibold">{title ?? copy.title}</h1>
+                {step ? <Stepper step={step} ticked={ticked} /> : null}
+                {tabs}
                 <div className="ml-auto flex items-center gap-2">{children}</div>
             </div>
             <StatusBars />
@@ -75,18 +93,43 @@ export function ImportBar({ children, step }: { children?: ReactNode; step?: Ste
     );
 }
 
-export function ImportPage({ children }: { children: ReactNode }) {
-    return <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">{children}</main>;
-}
-
-/** The main column and the 320px rail; the last card in each column runs to the bottom of the page. */
-export function Columns({ children, rail }: { children: ReactNode; rail: ReactNode }) {
+/** The 320px rail's one line, kept under the bar: what is being read and how it stands. */
+export function ContextStrip({
+    children,
+    leading,
+    trailing,
+}: {
+    children: ReactNode;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+}) {
     return (
-        <div className={`grid flex-1 grid-cols-1 gap-4 ${rail ? "@5xl:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
-            <div className="flex min-w-0 flex-col gap-4 @5xl:*:last:flex-1">{children}</div>
-            {rail ? <div className="flex min-w-0 flex-col gap-4 @5xl:*:last:flex-1">{rail}</div> : null}
+        <div className="text-app-label flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-b py-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+                {leading}
+                <div className="min-w-0 flex-1">{children}</div>
+            </div>
+            {trailing ? (
+                <div className="flex min-w-0 flex-wrap items-center gap-2 pb-0.5 max-sm:w-full sm:ms-auto sm:pb-0">
+                    {trailing}
+                </div>
+            ) : null}
         </div>
     );
+}
+
+/** The phone's stand-in for the Stepper. */
+export function StepLine({ className = "", step }: { className?: string; step: Step }) {
+    const { flow, steps } = useIntlayer("dashboard-import");
+    return (
+        <span className={`text-app-caption text-muted-foreground sm:hidden ${className}`}>
+            {flow.step({ n: STEPS.indexOf(step) + 1, step: steps[step].value })}
+        </span>
+    );
+}
+
+export function ImportPage({ children }: { children: ReactNode }) {
+    return <main className="@container flex min-h-full min-w-0 flex-col px-4 pb-5 sm:px-6">{children}</main>;
 }
 
 export function Card({
@@ -106,15 +149,17 @@ export function Card({
     title?: ReactNode;
 }) {
     return (
-        <Frame className={`min-w-0 ${className}`}>
-            <Frame.Header className={head ? "min-h-10 py-0 ps-0" : ""}>
-                {head ?? (
-                    <Frame.Title as="h2" className={action ? "row-span-2 self-center" : ""}>
-                        {title}
-                    </Frame.Title>
-                )}
-                {action ? <Frame.Action className="justify-self-end">{action}</Frame.Action> : null}
-            </Frame.Header>
+        <Frame className={`min-w-0 ${className}`} variant="plain">
+            {head || title || action ? (
+                <Frame.Header className={head ? "min-h-10 py-0 ps-0" : ""}>
+                    {head ?? (
+                        <Frame.Title as="h2" className={action ? "row-span-2 self-center" : ""}>
+                            {title}
+                        </Frame.Title>
+                    )}
+                    {action ? <Frame.Action className="justify-self-end">{action}</Frame.Action> : null}
+                </Frame.Header>
+            ) : null}
             {children ? <Frame.Panel className="relative flex flex-1 flex-col">{children}</Frame.Panel> : null}
             {footer ? (
                 <Frame.Footer className="text-app-label! flex flex-wrap items-center justify-between gap-2">
@@ -144,114 +189,12 @@ export function SourceTile({ size = "md", source }: { size?: "md" | "sm"; source
     );
 }
 
-const tileTone = (bad: boolean, source: ImportSource) => {
-    if (bad) {
-        return "text-destructive";
-    }
-    return source === "pdf" ? "text-primary" : "text-muted-foreground";
-};
-
-export function FileHead({
-    bad = false,
-    name,
-    note,
-    source,
-}: {
-    bad?: boolean;
-    name: ReactNode;
-    note: ReactNode;
-    source: ImportSource;
-}) {
-    return (
-        <div className="flex min-w-0 items-center gap-3 px-5 pb-4.5">
-            <span
-                className={`bg-app-fill rounded-app-sm flex h-12 w-10 flex-none items-center justify-center ${tileTone(bad, source)}`}
-            >
-                <Glyph icon={bad ? File01Icon : SOURCE_ICON[source]} size={20} />
-            </span>
-            <div className="min-w-0">
-                <b className="text-app-body block truncate leading-5 font-medium">{name}</b>
-                <small className="text-muted-foreground text-app-caption block truncate leading-4">{note}</small>
-            </div>
-        </div>
-    );
-}
-
-export function FileStats({
-    className = "mb-4",
-    columns,
-    dates,
-    rows,
-}: {
-    className?: string;
-    columns: ReactNode;
-    dates: ReactNode;
-    rows: ReactNode;
-}) {
-    const { upload } = useIntlayer("dashboard-import");
-    const cells = [
-        [upload.rows, rows],
-        [upload.columns, columns],
-        [upload.dates, dates],
-    ] as const;
-    return (
-        <dl className={`mx-4 grid grid-cols-3 border-t ${className}`}>
-            {cells.map(([label, value], index) => (
-                <div className="min-w-0 border-s ps-3 pt-3 first:border-s-0 first:ps-0" key={index}>
-                    <dt className="text-muted-foreground text-app-caption leading-4">{label}</dt>
-                    <dd className="dash-figure text-app-body mt-0.5 truncate font-medium">{value}</dd>
-                </div>
-            ))}
-        </dl>
-    );
-}
-
-export function Line({
-    children,
-    label,
-    plain = false,
-    tone = "",
-}: {
-    children: ReactNode;
-    label: ReactNode;
-    plain?: boolean;
-    tone?: string;
-}) {
-    return (
-        <div className="text-app-label flex min-h-9 items-center gap-3 border-b px-4 last:border-0">
-            <span className="text-muted-foreground min-w-0 truncate">{label}</span>
-            <span className={`${plain ? "" : "dash-figure "}ml-auto whitespace-nowrap ${tone}`}>{children}</span>
-        </div>
-    );
-}
-
 export const NOTE = "text-muted-foreground px-4 py-3 text-app-label leading-5";
 
-const WORKS_WITH = ["CSV", "PDF", "Money Manager", "Notion"] as const;
-
-export function WorksWith({ children }: { children?: ReactNode }) {
-    const { upload } = useIntlayer("dashboard-import");
-    return (
-        <Card title={upload.worksWith}>
-            <div className="flex flex-wrap gap-1.5 px-4 pt-4">
-                {WORKS_WITH.map((name) => (
-                    <span
-                        className="dash-figure rounded-app-xs text-app-caption inline-flex h-6 items-center border px-2 font-medium"
-                        key={name}
-                    >
-                        {name}
-                    </span>
-                ))}
-            </div>
-            {children ?? <p className={NOTE}>{upload.worksWithNote}</p>}
-        </Card>
-    );
-}
-
 const BANNER = {
-    bad: "border-destructive/25 bg-destructive/12 text-[color-mix(in_oklab,var(--color-destructive),var(--color-foreground)_30%)]",
-    ok: "border-app-income/25 bg-app-income/12 text-[color-mix(in_oklab,var(--color-app-income),var(--color-foreground)_30%)]",
-    warn: "border-app-warn/25 bg-app-warn/12 text-[color-mix(in_oklab,var(--color-app-warn),var(--color-foreground)_30%)]",
+    bad: "text-app-warn",
+    ok: "text-app-income",
+    warn: "text-app-warn",
 } as const;
 
 export function Banner({
@@ -267,10 +210,10 @@ export function Banner({
 }) {
     return (
         <output
-            className={`rounded-app-md text-app-label mx-5 my-4 flex gap-2.5 border p-3 leading-4.5 ${action ? "items-center" : "items-start"} ${BANNER[tone]}`}
+            className={`text-app-label mx-4 my-3 flex gap-2.5 border-b py-2.5 leading-4.5 ${action ? "items-center" : "items-start"}`}
         >
             <Glyph
-                className={action ? "flex-none" : "mt-px flex-none"}
+                className={`${action ? "flex-none" : "mt-px flex-none"} ${BANNER[tone]}`}
                 icon={tone === "ok" ? CheckmarkCircle02Icon : AlertCircleIcon}
                 size={17}
             />
@@ -368,7 +311,7 @@ export function DropTile({
         tone = "bg-primary/18 text-primary";
         shown = Download04Icon;
     } else if (bad) {
-        tone = "bg-app-fill text-destructive";
+        tone = "bg-app-fill text-app-warn";
         shown = File01Icon;
     }
     return (
@@ -385,6 +328,6 @@ const KILO = 1024;
 
 export function fileSize(bytes: number) {
     return bytes < KILO * KILO
-        ? `${Math.max(1, Math.round(bytes / KILO))} KB`
+        ? `${bytes === 0 ? 0 : Math.max(1, Math.round(bytes / KILO))} KB`
         : `${(bytes / KILO / KILO).toFixed(1)} MB`;
 }

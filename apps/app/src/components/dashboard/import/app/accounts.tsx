@@ -5,13 +5,14 @@ import { useIntlayer } from "react-intlayer";
 
 import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
 import { LookTile } from "@/components/ledger/tiles";
+import { Pick } from "@/components/ui/pick";
+import type { PickGroup } from "@/components/ui/pick";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 
 import { Card, ImportPage } from "../parts";
-import { accountOf, fill, IMPORT_APP_NAMES } from "./model";
+import { fill, IMPORT_APP_NAMES } from "./model";
 import type { Draft } from "./model";
-import { AppImportBar, Pick } from "./parts";
-import type { PickGroup } from "./parts";
+import { AppContextStrip, AppImportBar } from "./parts";
 
 const GROUPS: readonly AccountGroup[] = ["open", "hidden", "deleted"];
 
@@ -24,34 +25,138 @@ interface Props {
     onChoices: (choices: ImportChoices) => void;
 }
 
+const valueOf = (target: AccountTarget | undefined) => {
+    switch (target?.kind) {
+        case "existing": {
+            return target.accountId;
+        }
+        case "merge": {
+            return target.intoUid;
+        }
+        case "new": {
+            return target.accountKind === "liability" ? "liability" : "asset";
+        }
+        case "skip": {
+            return "skip";
+        }
+        default: {
+            return null;
+        }
+    }
+};
+
+/** Tu Caja's new accounts are offered by currency, so an asset target reads as the currency it resolved. */
+const tuCajaValueOf = (target: AccountTarget | undefined, view: AccountView) => {
+    switch (target?.kind) {
+        case "existing": {
+            return target.accountId;
+        }
+        case "merge": {
+            return target.intoUid;
+        }
+        case "new": {
+            return target.accountKind === "liability" ? "liability" : view.currency;
+        }
+        case "skip": {
+            return "skip";
+        }
+        default: {
+            return null;
+        }
+    }
+};
+
+const accountNameOf = (draft: Draft, id: string) =>
+    draft.analysis.accounts.find((account) => account.uid === id)?.title ??
+    draft.ledger.accounts.find((account) => account.id === id)?.name;
+
+/** A resolved value that its menu does not hold still shows where the row goes. */
+const accountFallback = (draft: Draft, target: AccountTarget | undefined, view: AccountView) => {
+    if (target?.kind === "merge") {
+        return accountNameOf(draft, target.intoUid);
+    }
+    if (target?.kind === "existing") {
+        return accountNameOf(draft, target.accountId);
+    }
+    if (target?.kind === "new" && target.accountKind !== "liability") {
+        return view.currency;
+    }
+    return undefined;
+};
+
+interface Choice {
+    actions: Readonly<Record<string, () => void>>;
+    fallbackLabel?: string;
+    groups: readonly PickGroup[];
+    value: string | null;
+}
+
 export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Props) {
     const { money } = useDisplayFormat();
     const { accounts: copy, bar } = useIntlayer("dashboard-import-app");
     const app = IMPORT_APP_NAMES[draft.app];
     const groupTitle = { deleted: copy.groupDeleted, hidden: copy.groupHidden, open: copy.groupOpen };
 
-    const labelOf = (target: AccountTarget | undefined) => {
-        switch (target?.kind) {
-            case "new": {
-                return target.accountKind === "liability" ? copy.newCard.value : copy.newAccount.value;
-            }
-            case "existing": {
-                const name = draft.ledger.accounts.find((account) => account.id === target.accountId)?.name ?? "";
-                return copy.into.value.replace("{name}", name);
-            }
-            case "merge": {
-                return copy.into.value.replace("{name}", accountOf(draft, target.intoUid)?.title ?? "");
-            }
-            default: {
-                return copy.left.value;
-            }
-        }
-    };
-
-    const accountGroups = (view: AccountView): PickGroup[] => {
+    const choiceOf = (view: AccountView): Choice => {
         const target = draft.choices.accounts[view.uid];
+        const actions: Record<string, () => void> = {};
         const set = (next: AccountTarget) =>
             onChoices({ ...draft.choices, accounts: { ...draft.choices.accounts, [view.uid]: next } });
+        if (draft.app === "tuCaja") {
+            const resolved = !draft.unresolvedAccounts.includes(view.uid);
+            const groups: PickGroup[] = [
+                ...(draft.ledger.accounts.length > 0
+                    ? [
+                          {
+                              label: copy.already.value,
+                              options: draft.ledger.accounts.map((account) => {
+                                  actions[account.id] = () =>
+                                      onAccountDestination(view.uid, account.currency, {
+                                          accountId: account.id,
+                                          kind: "existing",
+                                      });
+                                  return { label: account.name, secondary: account.currency, value: account.id };
+                              }),
+                          },
+                      ]
+                    : []),
+                {
+                    label: copy.newIn.value,
+                    options: TU_CAJA_CURRENCIES.map((currency) => {
+                        actions[currency] = () =>
+                            onAccountDestination(view.uid, currency, { accountKind: "asset", kind: "new" });
+                        return { label: copy.currency[currency].value, secondary: currency, value: currency };
+                    }),
+                },
+                // Left out, an account's entries still come in, so they need its currency first.
+                ...(resolved
+                    ? [
+                          {
+                              label: copy.other.value,
+                              options: [
+                                  {
+                                      label: copy.asCard.value,
+                                      value: "liability",
+                                  },
+                                  {
+                                      label: copy.leave.value,
+                                      value: "skip",
+                                  },
+                              ],
+                          },
+                      ]
+                    : []),
+            ];
+            actions.liability = () => onAccountDestination(view.uid, null, { accountKind: "liability", kind: "new" });
+            actions.skip = () => onAccountDestination(view.uid, null, { kind: "skip" });
+            const value = tuCajaValueOf(target, view);
+            return {
+                actions,
+                fallbackLabel: accountFallback(draft, target, view),
+                groups,
+                value,
+            };
+        }
         const sameCurrency = draft.ledger.accounts.filter((account) => account.currency === view.currency);
         const others = draft.analysis.accounts.filter(
             (other) =>
@@ -59,123 +164,50 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
                 other.currency === view.currency &&
                 draft.choices.accounts[other.uid]?.kind === "new"
         );
-        return [
+        const groups: PickGroup[] = [
             {
+                label: copy.bring.value,
                 options: [
-                    {
-                        current: target?.kind === "new" && target.accountKind !== "liability",
-                        key: "asset",
-                        label: copy.asNew,
-                        onPick: () => set({ accountKind: "asset", kind: "new" }),
-                    },
-                    {
-                        current: target?.kind === "new" && target.accountKind === "liability",
-                        key: "liability",
-                        label: copy.asCard,
-                        onPick: () => set({ accountKind: "liability", kind: "new" }),
-                    },
+                    { label: copy.asNew.value, value: "asset" },
+                    { label: copy.asCard.value, value: "liability" },
                 ],
-                title: copy.bring,
             },
             ...(sameCurrency.length > 0
                 ? [
                       {
-                          options: sameCurrency.map((account) => ({
-                              current: target?.kind === "existing" && target.accountId === account.id,
-                              key: account.id,
-                              label: account.name,
-                              onPick: () => set({ accountId: account.id, kind: "existing" }),
-                          })),
-                          title: copy.already,
+                          label: copy.already.value,
+                          options: sameCurrency.map((account) => {
+                              actions[account.id] = () => set({ accountId: account.id, kind: "existing" });
+                              return { label: account.name, value: account.id };
+                          }),
                       },
                   ]
                 : []),
             ...(others.length > 0
                 ? [
                       {
-                          options: others.map((other) => ({
-                              current: target?.kind === "merge" && target.intoUid === other.uid,
-                              key: other.uid,
-                              label: other.title,
-                              onPick: () => set({ intoUid: other.uid, kind: "merge" }),
-                          })),
-                          title: copy.join,
+                          label: copy.join.value,
+                          options: others.map((other) => {
+                              actions[other.uid] = () => set({ intoUid: other.uid, kind: "merge" });
+                              return { label: other.title, value: other.uid };
+                          }),
                       },
                   ]
                 : []),
             {
-                options: [
-                    {
-                        current: target?.kind === "skip",
-                        key: "skip",
-                        label: copy.leave,
-                        onPick: () => set({ kind: "skip" }),
-                    },
-                ],
+                label: copy.other.value,
+                options: [{ label: copy.leave.value, value: "skip" }],
             },
         ];
-    };
-
-    const tuCajaGroups = (view: AccountView): PickGroup[] => {
-        const target = draft.choices.accounts[view.uid];
-        const resolved = !draft.unresolvedAccounts.includes(view.uid);
-        return [
-            ...(draft.ledger.accounts.length > 0
-                ? [
-                      {
-                          options: draft.ledger.accounts.map((account) => ({
-                              current: resolved && target?.kind === "existing" && target.accountId === account.id,
-                              detail: account.currency,
-                              key: account.id,
-                              label: account.name,
-                              onPick: () =>
-                                  onAccountDestination(view.uid, account.currency, {
-                                      accountId: account.id,
-                                      kind: "existing",
-                                  }),
-                          })),
-                          title: copy.already,
-                      },
-                  ]
-                : []),
-            {
-                options: TU_CAJA_CURRENCIES.map((currency) => ({
-                    current:
-                        resolved &&
-                        target?.kind === "new" &&
-                        target.accountKind === "asset" &&
-                        view.currency === currency,
-                    detail: currency,
-                    key: currency,
-                    label: copy.currency[currency],
-                    onPick: () => onAccountDestination(view.uid, currency, { accountKind: "asset", kind: "new" }),
-                })),
-                title: copy.newIn,
-            },
-            // Left out, an account's entries still come in, so they need its currency first.
-            ...(resolved
-                ? [
-                      {
-                          options: [
-                              {
-                                  current: target?.kind === "new" && target.accountKind === "liability",
-                                  key: "liability",
-                                  label: copy.asCard,
-                                  onPick: () =>
-                                      onAccountDestination(view.uid, null, { accountKind: "liability", kind: "new" }),
-                              },
-                              {
-                                  current: target?.kind === "skip",
-                                  key: "skip",
-                                  label: copy.leave,
-                                  onPick: () => onAccountDestination(view.uid, null, { kind: "skip" }),
-                              },
-                          ],
-                          title: copy.other,
-                      },
-                  ]
-                : []),
-        ];
+        actions.asset = () => set({ accountKind: "asset", kind: "new" });
+        actions.liability = () => set({ accountKind: "liability", kind: "new" });
+        actions.skip = () => set({ kind: "skip" });
+        return {
+            actions,
+            fallbackLabel: accountFallback(draft, target, view),
+            groups,
+            value: valueOf(target),
+        };
     };
 
     return (
@@ -183,7 +215,12 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
             <AppImportBar onBack={onBack} title={copy.title}>
                 <Button onClick={onBack}>{bar.done}</Button>
             </AppImportBar>
-            <div className="flex flex-col gap-4">
+            <AppContextStrip
+                name={draft.name}
+                note={draft.unresolvedAccounts.length > 0 ? copy.chooseDestination.value : undefined}
+                source={draft.app}
+            />
+            <div className="mt-4 flex flex-col gap-4">
                 {GROUPS.map((group) => {
                     const rows = draft.analysis.accounts.filter((account) => account.group === group);
                     return rows.length === 0 ? null : (
@@ -194,6 +231,7 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
                             >
                                 {rows.map((view) => {
                                     const unresolved = draft.unresolvedAccounts.includes(view.uid);
+                                    const choice = choiceOf(view);
                                     return (
                                         <Table.Row key={view.uid}>
                                             <Cell className="w-full max-w-0">
@@ -214,20 +252,12 @@ export function Accounts({ draft, onAccountDestination, onBack, onChoices }: Pro
                                             </Cell>
                                             <Cell className="sm:w-56">
                                                 <Pick
-                                                    groups={
-                                                        draft.app === "tuCaja"
-                                                            ? tuCajaGroups(view)
-                                                            : accountGroups(view)
-                                                    }
-                                                    label={
-                                                        unresolved ? (
-                                                            <span className="text-app-warn">
-                                                                {copy.chooseDestination}
-                                                            </span>
-                                                        ) : (
-                                                            labelOf(draft.choices.accounts[view.uid])
-                                                        )
-                                                    }
+                                                    fallbackLabel={choice.fallbackLabel}
+                                                    groups={choice.groups}
+                                                    invalid={unresolved}
+                                                    onPick={(value) => choice.actions[value]?.()}
+                                                    placeholder={copy.chooseDestination.value}
+                                                    value={choice.value}
                                                 />
                                             </Cell>
                                         </Table.Row>

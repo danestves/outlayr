@@ -884,46 +884,12 @@ const dashboardImportApp = {
             ),
         },
         failed: {
-            back: text(
-                "Back to overview",
-                "Zurück zur Übersicht",
-                "Volver al resumen",
-                "Retour à l'aperçu",
-                "Voltar ao resumo",
-                { it: "Torna alla panoramica", nl: "Terug naar overzicht", ja: "概要に戻る", ko: "개요로 돌아가기" }
-            ),
-            body: text(
-                "The write failed, so your ledger is unchanged.",
-                "Das Schreiben ist fehlgeschlagen, dein Haushaltsbuch ist unverändert.",
-                "La escritura falló, así que tu libro no cambió.",
-                "L'écriture a échoué, votre registre n'a donc pas changé.",
-                "A gravação falhou, então seu livro não mudou.",
-                {
-                    it: "La scrittura non è riuscita, quindi il tuo registro è invariato.",
-                    nl: "Het schrijven mislukte, dus je huishoudboekje is ongewijzigd.",
-                    ja: "書き込みに失敗したため、家計簿は変更されていません。",
-                    ko: "저장에 실패해서 가계부는 그대로예요.",
-                }
-            ),
             retry: text("Try again", "Versuch es noch mal", "Intentar de nuevo", "Réessayer", "Tentar de novo", {
                 it: "Riprova",
                 nl: "Opnieuw proberen",
                 ja: "再試行",
                 ko: "다시 시도",
             }),
-            title: text(
-                "Nothing was imported",
-                "Es wurde nichts importiert",
-                "No se importó nada",
-                "Rien n'a été importé",
-                "Nada foi importado",
-                {
-                    it: "Non è stato importato nulla",
-                    nl: "Er is niets geïmporteerd",
-                    ja: "何もインポートされませんでした",
-                    ko: "가져온 항목이 없어요",
-                }
-            ),
         },
         importing: {
             accounts: text("Accounts", "Konten", "Cuentas", "Comptes", "Contas", {
@@ -2435,6 +2401,155 @@ const dashboardImportApp = {
                     nl: "Kan dit bestand niet lezen",
                     ja: "このファイルを読み取れません",
                     ko: "이 파일을 읽을 수 없어요",
+                }
+            ),
+        },
+        shell: {
+            skipped: text("Skipped", "Übersprungen", "Omitidos", "Ignorés", "Ignorados", {
+                it: "Saltati",
+                nl: "Overgeslagen",
+                ja: "スキップ",
+                ko: "건너뜀",
+            }),
+            importHome: text("Import", "Import", "Importar", "Import", "Importar", {
+                it: "Importa",
+                nl: "Import",
+                ja: "インポート",
+                ko: "가져오기",
+            }),
+            change: text("Change", "Ändern", "Cambiar", "Modifier", "Mudar", {
+                it: "Cambia",
+                nl: "Wijzigen",
+                ja: "変更",
+                ko: "변경",
+            }),
+            entriesTransfers: text(
+                "Entries and transfers",
+                "Einträge und Umbuchungen",
+                "Movimientos y transferencias",
+                "Opérations et virements",
+                "Lançamentos e transferências",
+                {
+                    it: "Movimenti e trasferimenti",
+                    nl: "Transacties en overboekingen",
+                    ja: "記録と振替",
+                    ko: "기록과 이체",
+                }
+            ),
+            accountsBalances: text(
+                "Accounts and balances",
+                "Konten und Salden",
+                "Cuentas y saldos",
+                "Comptes et soldes",
+                "Contas e saldos",
+                {
+                    it: "Conti e saldi",
+                    nl: "Rekeningen en saldo's",
+                    ja: "口座と残高",
+                    ko: "계좌와 잔액",
+                }
+            ),
+            noneStop: text(
+                "None of these stop the import",
+                "Nichts davon hält den Import auf",
+                "Nada de esto detiene la importación",
+                "Rien de cela n'arrête l'import",
+                "Nada disso impede a importação",
+                {
+                    it: "Niente di questo blocca l'importazione",
+                    nl: "Niets hiervan houdt de import tegen",
+                    ja: "どれもインポートを止めません",
+                    ko: "어느 것도 가져오기를 막지 않아요",
+                }
+            ),
+            overlapTitle: text(
+                "Both have entries from {day}",
+                "Beide haben Einträge ab {day}",
+                "Ambos tienen movimientos desde {day}",
+                "Les deux ont des opérations depuis {day}",
+                "Ambos têm lançamentos desde {day}",
+                {
+                    it: "Entrambi hanno movimenti dal {day}",
+                    nl: "Beide hebben transacties vanaf {day}",
+                    ja: "{day}以降の記録が両方にあります",
+                    ko: "{day}부터 기록이 양쪽에 있어요",
+                }
+            ),
+            railEntries: text("Entries", "Einträge", "Movimientos", "Opérations", "Lançamentos", {
+                it: "Movimenti",
+                nl: "Transacties",
+                ja: "記録",
+                ko: "기록",
+            }),
+            railFirst: text(
+                "First entry",
+                "Erster Eintrag",
+                "Primer movimiento",
+                "Première opération",
+                "Primeiro lançamento",
+                {
+                    it: "Primo movimento",
+                    nl: "Eerste transactie",
+                    ja: "最初の記録",
+                    ko: "첫 기록",
+                }
+            ),
+            railSkipped: text(
+                "Skipped after {day}",
+                "Ab {day} übersprungen",
+                "Omitidos desde {day}",
+                "Ignorés depuis {day}",
+                "Ignorados desde {day}",
+                {
+                    it: "Saltati dal {day}",
+                    nl: "Overgeslagen vanaf {day}",
+                    ja: "{day}以降はスキップ",
+                    ko: "{day} 이후 건너뜀",
+                }
+            ),
+            rowsInFile: text(
+                "Rows in file",
+                "Zeilen in der Datei",
+                "Filas en el archivo",
+                "Lignes du fichier",
+                "Linhas no arquivo",
+                {
+                    it: "Righe nel file",
+                    nl: "Rijen in bestand",
+                    ja: "ファイル内の行",
+                    ko: "파일의 행",
+                }
+            ),
+            thisImport: text("This import", "Dieser Import", "Esta importación", "Cet import", "Esta importação", {
+                it: "Questa importazione",
+                nl: "Deze import",
+                ja: "このインポート",
+                ko: "이번 가져오기",
+            }),
+            whyMatters: text(
+                "Why it matters",
+                "Warum das zählt",
+                "Por qué importa",
+                "Pourquoi c'est utile",
+                "Por que importa",
+                {
+                    it: "Perché conta",
+                    nl: "Waarom het telt",
+                    ja: "大切な理由",
+                    ko: "중요한 이유",
+                }
+            ),
+            whyMattersLine: text(
+                "Nothing is written until you bring them over, so you can look around first.",
+                "Nichts wird geschrieben, bis du es übernimmst. Du kannst dich erst umsehen.",
+                "No se escribe nada hasta que lo traigas, así que puedes mirar primero.",
+                "Rien n'est écrit tant que vous n'importez pas, vous pouvez d'abord regarder.",
+                "Nada é gravado até você trazer, então pode olhar primeiro.",
+                {
+                    it: "Nulla viene scritto finché non importi, puoi dare prima un'occhiata.",
+                    nl: "Er wordt niets geschreven tot je het overbrengt, dus je kunt eerst rondkijken.",
+                    ja: "取り込むまで何も書き込まれないので、先に中身を確認できます。",
+                    ko: "가져오기 전에는 아무것도 기록되지 않으니 먼저 둘러볼 수 있어요.",
                 }
             ),
         },

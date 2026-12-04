@@ -3,6 +3,7 @@ import { renamedMerchant } from "@outlayr/money/merchant-names";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    balanceCheckable,
     groupKey,
     matchDuplicates,
     readCsvText,
@@ -94,6 +95,10 @@ describe("readDates", () => {
     it("knows the order once a day goes past 12", () => {
         expect(readDates(["03/04/2026", "25/06/2026"])).toStrictEqual({ format: "dd/MM/yyyy", kind: "known" });
     });
+
+    it("still asks when one malformed cell stops both orders", () => {
+        expect(readDates(["03/04/2026", "05/06/2026", "31/02/2026"])).toMatchObject({ kind: "ambiguous" });
+    });
 });
 
 const existing = (id: string, accountId: string | null): ExistingEntry => ({
@@ -131,6 +136,18 @@ describe("matchDuplicates", () => {
         expect(matched.get(0)?.id).toBe("on-card");
     });
 
+    it("leaves a row unmatched when its account has no entry", () => {
+        const matched = matchDuplicates([fileRow(0, "card")], [existing("on-cash", "cash")], BOGOTA);
+
+        expect(matched.size).toBe(0);
+    });
+
+    it("never matches a row with no account to an entry in another account", () => {
+        const matched = matchDuplicates([fileRow(0, null)], [existing("on-cash", "cash")], BOGOTA);
+
+        expect(matched.size).toBe(0);
+    });
+
     it("compares days in the ledger's zone", () => {
         const lateNight = { ...fileRow(0, null), at: Date.UTC(2026, 6, 30, 3) };
 
@@ -147,6 +164,13 @@ describe("statementOf", () => {
         );
 
         expect(statementOf(rows)).toStrictEqual({ end: 2487.5, start: 100 });
+    });
+});
+
+describe("balanceCheckable", () => {
+    it("hides the balance check when a row is in another currency", () => {
+        expect(balanceCheckable([{ currency: "VES" }], "USD")).toBe(false);
+        expect(balanceCheckable([{ currency: "USD" }, { currency: null }], "USD")).toBe(true);
     });
 });
 

@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Tabs } from "panelui-web/tabs";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
@@ -13,17 +13,17 @@ import { SuggestDialog } from "@/components/dashboard/settings/about/suggest";
 import { viewTransition } from "@/lib/motion";
 
 import { handOff, kindOf, routeOf } from "./hand-off";
-import { HistoryKpis, HistoryTable, ImportTable, LastImportCard } from "./history";
+import { HistoryView, ImportTable, useRecordDay } from "./history";
 import { NotionDialog, useExportUpload, useNotion, useNotionAllowed } from "./notion";
-import { Card, Columns, DROPZONE, FilePicker, ImportBar, ImportPage, NOTE, SourceTile, useFileDrop } from "./parts";
+import { Card, DROPZONE, FilePicker, ImportBar, ImportPage, SourceTile, useFileDrop } from "./parts";
 import { useImportHistory } from "./store";
-import type { ImportSource } from "./store";
+import type { ImportRecord, ImportSource } from "./store";
 import { importToasts } from "./toasts";
 import { useImportStore } from "./undo";
 
 type Tab = "history" | "new";
 
-const RECENT = 6;
+const RECENT = 4;
 const READABLE = /\.(?:csv|tsv|txt|pdf|mmbackup|xlsx|fydb)$/i;
 const ZIP = /\.zip$/i;
 const ACCEPT = ".csv,.tsv,.txt,.pdf,.mmbackup,.xlsx,.fydb,text/csv,application/pdf";
@@ -57,14 +57,24 @@ function useOpenFile() {
     };
 }
 
-export function ImportTabs({ count, onTab, tab }: { count: number; onTab: (tab: Tab) => void; tab: Tab }) {
+export function ImportTabs({
+    count,
+    onTab,
+    tab,
+    variant = "underline",
+}: {
+    count: number;
+    onTab: (tab: Tab) => void;
+    tab: Tab;
+    variant?: "segmented" | "underline";
+}) {
     const { tabs } = useIntlayer("dashboard-import");
     return (
         <Tabs
-            className="min-w-0 flex-1"
+            className="min-w-0"
             onValueChange={(value) => onTab(value === "history" ? "history" : "new")}
             value={tab}
-            variant="underline"
+            variant={variant}
         >
             <Tabs.List aria-label={tabs.newImport.value}>
                 <Tabs.Trigger value="new">{tabs.newImport}</Tabs.Trigger>
@@ -77,145 +87,149 @@ export function ImportTabs({ count, onTab, tab }: { count: number; onTab: (tab: 
     );
 }
 
-export function SourceRow({
-    hint,
-    onClick,
-    source,
-    title,
-}: {
+const lastOf = (record: ImportRecord | undefined, short: (at: number) => string) =>
+    record ? `${short(record.at)} · ${record.entryIds.length.toLocaleString()}` : "–";
+
+const GRID =
+    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:grid-cols-[minmax(0,1fr)_132px_150px_16px]";
+const SOURCE_ROW =
+    "w-full min-w-0 text-start transition-colors hover:bg-app-fill/50 focus-visible:bg-app-fill/50 focus-visible:outline-none";
+
+interface Source {
     hint: ReactNode;
-    onClick: () => void;
+    run: () => void;
     source: ImportSource;
     title: ReactNode;
-}) {
-    return (
-        <button
-            className="hover:bg-app-fill/50 flex h-16 w-full min-w-0 items-center gap-3 border-b px-4 text-start transition-colors"
-            onClick={onClick}
-            type="button"
-        >
-            <SourceTile size="md" source={source} />
-            <span className="min-w-0 flex-1">
-                <b className="text-app-body block truncate leading-5 font-medium">{title}</b>
-                <small className="text-muted-foreground text-app-label block truncate leading-5">{hint}</small>
-            </span>
-            <Glyph className="text-muted-foreground flex-none" icon={ArrowRight01Icon} size={16} />
-        </button>
-    );
 }
 
-function Sources({ onNotion }: { onNotion: () => void }) {
-    const { sources } = useIntlayer("dashboard-import");
+function SourceTable({ onNotion }: { onNotion: () => void }) {
+    const { history, sources } = useIntlayer("dashboard-import");
     const navigate = useNavigate();
     const notionAllowed = useNotionAllowed();
     const notion = useNotion();
+    const records = useImportHistory(useImportStore());
+    const day = useRecordDay();
     const workspace = notion.sources.data?.workspaceName ?? null;
+    const last = new Map<ImportSource, ImportRecord>();
+    for (const record of records) {
+        if (record.undoneAt === null && !last.has(record.source)) {
+            last.set(record.source, record);
+        }
+    }
     let notionHint: ReactNode = sources.notionHint;
     if (notion.connected) {
         notionHint = workspace ? sources.notionConnected({ name: workspace }) : sources.notionConnectedPlain;
     }
-    const column = "min-w-0 [&>button:last-child]:border-b-0 @3xl:[&>button:last-child]:border-b";
+    const rows: Source[] = [
+        {
+            hint: sources.moneyManagerHint,
+            run: () => navigate({ to: "/import/money-manager", viewTransition: viewTransition("push-left") }),
+            source: "moneyManager",
+            title: sources.moneyManager,
+        },
+        ...(notionAllowed
+            ? [{ hint: notionHint, run: onNotion, source: "notion" as const, title: sources.notion }]
+            : []),
+        {
+            hint: sources.csvHint,
+            run: () =>
+                navigate({
+                    search: { kind: "csv" },
+                    to: "/import/file",
+                    viewTransition: viewTransition("push-left"),
+                }),
+            source: "csv",
+            title: sources.csv,
+        },
+        {
+            hint: sources.pdfHint,
+            run: () =>
+                navigate({
+                    search: { kind: "pdf" },
+                    to: "/import/file",
+                    viewTransition: viewTransition("push-left"),
+                }),
+            source: "pdf",
+            title: sources.pdf,
+        },
+        {
+            hint: sources.tuCajaHint,
+            run: () => navigate({ to: "/import/tu-caja", viewTransition: viewTransition("push-left") }),
+            source: "tuCaja",
+            title: sources.tuCaja,
+        },
+        {
+            hint: sources.bluecoinsHint,
+            run: () => navigate({ to: "/import/bluecoins", viewTransition: viewTransition("push-left") }),
+            source: "bluecoins",
+            title: sources.bluecoins,
+        },
+    ];
+    const readBy: Record<ImportSource, ReactNode> = {
+        bluecoins: history.readByDevice,
+        csv: history.readByDevice,
+        moneyManager: history.readByDevice,
+        notion: history.readByNotion,
+        pdf: history.readByAi,
+        tuCaja: history.readByDevice,
+    };
     return (
-        <div className="grid grid-cols-1 border-b @3xl:grid-cols-2 @3xl:divide-x">
-            <div className={column}>
-                <h3 className="text-muted-foreground text-app-label flex h-11 items-center border-b px-4 font-medium">
-                    {sources.fromApp}
-                </h3>
-                <SourceRow
-                    hint={sources.moneyManagerHint}
-                    onClick={() =>
-                        navigate({ to: "/import/money-manager", viewTransition: viewTransition("push-left") })
-                    }
-                    source="moneyManager"
-                    title={sources.moneyManager}
-                />
-                <SourceRow
-                    hint={sources.tuCajaHint}
-                    onClick={() => navigate({ to: "/import/tu-caja", viewTransition: viewTransition("push-left") })}
-                    source="tuCaja"
-                    title={sources.tuCaja}
-                />
-                <SourceRow
-                    hint={sources.bluecoinsHint}
-                    onClick={() => navigate({ to: "/import/bluecoins", viewTransition: viewTransition("push-left") })}
-                    source="bluecoins"
-                    title={sources.bluecoins}
-                />
-                {notionAllowed ? (
-                    <SourceRow hint={notionHint} onClick={onNotion} source="notion" title={sources.notion} />
-                ) : null}
+        <div data-rows-enter>
+            <div className={`${GRID} text-app-caption text-muted-foreground h-10 border-b font-medium`}>
+                <span>{history.source}</span>
+                <span className="max-sm:hidden">{history.readBy}</span>
+                <span className="max-sm:hidden">{history.lastImport}</span>
             </div>
-            <div className={`${column} @max-3xl:border-t`}>
-                <h3 className="text-muted-foreground text-app-label flex h-11 items-center border-b px-4 font-medium">
-                    {sources.fromFile}
-                </h3>
-                <SourceRow
-                    hint={sources.csvHint}
-                    onClick={() =>
-                        navigate({
-                            search: { kind: "csv" },
-                            to: "/import/file",
-                            viewTransition: viewTransition("push-left"),
-                        })
-                    }
-                    source="csv"
-                    title={sources.csv}
-                />
-                <SourceRow
-                    hint={sources.pdfHint}
-                    onClick={() =>
-                        navigate({
-                            search: { kind: "pdf" },
-                            to: "/import/file",
-                            viewTransition: viewTransition("push-left"),
-                        })
-                    }
-                    source="pdf"
-                    title={sources.pdf}
-                />
-            </div>
+            {rows.map((row, index) => (
+                <button
+                    className={`${GRID} ${SOURCE_ROW} app-row-in border-b last:border-b-0`}
+                    key={row.source}
+                    // SAFETY: CSS custom properties are legal inline styles, though CSSProperties does not list them.
+                    style={{ "--i": index } as CSSProperties}
+                    onClick={row.run}
+                    type="button"
+                >
+                    <span className="flex min-w-0 items-center gap-3">
+                        <SourceTile size="md" source={row.source} />
+                        <span className="min-w-0">
+                            <b className="text-app-body block truncate leading-5 font-medium">{row.title}</b>
+                            <small className="text-muted-foreground text-app-label block truncate leading-5">
+                                {row.hint}
+                            </small>
+                        </span>
+                    </span>
+                    <span className="text-muted-foreground text-app-label max-sm:hidden">{readBy[row.source]}</span>
+                    <span className="dash-figure text-app-label text-muted-foreground max-sm:hidden">
+                        {lastOf(last.get(row.source), day.short)}
+                    </span>
+                    <Glyph className="text-muted-foreground flex-none" icon={ArrowRight01Icon} size={16} />
+                </button>
+            ))}
         </div>
     );
 }
 
 export function DropAnywhere({ over, onFile }: { over: boolean; onFile: (file: File) => void }) {
-    const { home } = useIntlayer("dashboard-import");
+    const { flow, home } = useIntlayer("dashboard-import");
     const notionAllowed = useNotionAllowed();
     return (
-        <div className="p-5">
-            <div className={`${DROPZONE} h-32.75 ${over ? "border-primary bg-primary/6" : ""}`}>
-                <b className="text-app-title leading-5 font-semibold">{over ? home.dropHere : home.dropAnywhere}</b>
-                <p className="text-muted-foreground text-app-label mt-1 leading-5">{home.dropAnywhereHint}</p>
+        <div className="p-4">
+            <div
+                className={`${DROPZONE} rounded-app-sm min-h-24 gap-1 py-3 ${over ? "border-primary bg-primary/6" : ""}`}
+            >
+                <p className="text-app-label">
+                    <b className="font-medium">{over ? home.dropHere : flow.dropBackup}</b>{" "}
+                    <span className="text-muted-foreground">{flow.dropBackupHint}</span>
+                </p>
                 <FilePicker accept={notionAllowed ? NOTION_ACCEPT : ACCEPT} onFile={onFile}>
                     {(open) => (
-                        <Button className="mt-3" onClick={open} size="sm" variant="outline">
+                        <Button className="mt-2" onClick={open} size="sm" variant="outline">
                             {home.chooseFile}
                         </Button>
                     )}
                 </FilePicker>
             </div>
         </div>
-    );
-}
-
-function RailNotes() {
-    const { home } = useIntlayer("dashboard-import");
-    const [suggesting, setSuggesting] = useState(false);
-    return (
-        <>
-            <Card title={home.privacy}>
-                <p className={`${NOTE} py-4`}>{home.privacyText}</p>
-            </Card>
-            <Card title={home.anotherApp}>
-                <p className={`${NOTE} pt-4 pb-3`}>{home.anotherAppText}</p>
-                <div className="px-4 pb-4">
-                    <Button className="w-full" onClick={() => setSuggesting(true)} size="sm" variant="outline">
-                        {home.tellUs}
-                    </Button>
-                </div>
-            </Card>
-            <SuggestDialog onClose={() => setSuggesting(false)} open={suggesting} />
-        </>
     );
 }
 
@@ -239,37 +253,26 @@ export function ImportHome({
     onTab: (tab: Tab) => void;
     tab: Tab;
 }) {
-    const { history, home } = useIntlayer("dashboard-import");
+    const { flow, home } = useIntlayer("dashboard-import");
     const store = useImportStore();
     const records = useImportHistory(store);
     const notionAllowed = useNotionAllowed();
     const [notionOpen, setNotionOpen] = useState(notionReturn && notionAllowed);
+    const [suggesting, setSuggesting] = useState(false);
     const openFile = useOpenFile();
     const drop = useFileDrop(openFile);
-    const [latest] = records;
-    const tabs = <ImportTabs count={records.length} onTab={onTab} tab={tab} />;
 
     if (tab === "history") {
         return (
             <ImportPage>
-                <ImportBar>{records.length > 0 ? <NewImportButton onClick={() => onTab("new")} /> : null}</ImportBar>
-                {latest && store ? (
-                    <div className="flex flex-1 flex-col gap-4">
-                        <HistoryKpis records={records} />
-                        <Columns rail={latest.undoneAt === null ? <LastImportCard record={latest} rich /> : null}>
-                            <Card head={tabs}>
-                                <HistoryTable records={records} store={store} />
-                            </Card>
-                        </Columns>
-                    </div>
+                <ImportBar tabs={<ImportTabs count={records.length} onTab={onTab} tab={tab} variant="segmented" />}>
+                    <NewImportButton onClick={() => onTab("new")} />
+                </ImportBar>
+                {records.length > 0 && store ? (
+                    <HistoryView records={records} store={store} />
                 ) : (
-                    <Card className="flex-1" head={tabs}>
-                        <Empty
-                            action={<NewImportButton onClick={() => onTab("new")} />}
-                            body={history.noImportsHint}
-                            kind="dock"
-                            title={history.noImports}
-                        />
+                    <Card className="mt-4 flex-1">
+                        <EmptyHistory onNew={() => onTab("new")} />
                     </Card>
                 )}
             </ImportPage>
@@ -279,20 +282,20 @@ export function ImportHome({
     return (
         <div className="contents" {...drop.props}>
             <ImportPage>
-                <ImportBar />
-                <Columns
-                    rail={
-                        <>
-                            {latest ? <LastImportCard record={latest} rich={false} /> : null}
-                            <RailNotes />
-                        </>
-                    }
-                >
-                    <Card head={tabs}>
-                        <Sources onNotion={() => setNotionOpen(true)} />
+                <ImportBar>
+                    <Button onClick={() => setSuggesting(true)} variant="outline">
+                        {home.tellUs}
+                    </Button>
+                </ImportBar>
+                <div className="border-b">
+                    <ImportTabs count={records.length} onTab={onTab} tab={tab} />
+                </div>
+                <div className="mt-4 flex flex-col gap-4">
+                    <Card footer={home.privacyText} title={flow.bringIn}>
+                        <SourceTable onNotion={() => setNotionOpen(true)} />
                         <DropAnywhere onFile={openFile} over={drop.over} />
                     </Card>
-                    {latest && store ? (
+                    {records.length > 0 && store ? (
                         <Card
                             action={
                                 <Button onClick={() => onTab("history")} size="sm" variant="secondary">
@@ -304,9 +307,29 @@ export function ImportHome({
                             <ImportTable records={records.slice(0, RECENT)} store={store} />
                         </Card>
                     ) : null}
-                </Columns>
+                </div>
             </ImportPage>
             {notionAllowed ? <NotionDialog onClose={() => setNotionOpen(false)} open={notionOpen} /> : null}
+            <SuggestDialog onClose={() => setSuggesting(false)} open={suggesting} />
         </div>
     );
 }
+
+function EmptyHistory({ onNew }: { onNew: () => void }) {
+    const { history } = useIntlayer("dashboard-import");
+    return (
+        <Empty
+            action={
+                <Button className="gap-1.5" onClick={onNew}>
+                    <Glyph icon={Add01Icon} size={16} />
+                    {history.newImport}
+                </Button>
+            }
+            body={history.noImportsHint}
+            kind="dock"
+            title={history.noImports}
+        />
+    );
+}
+
+export type { Tab };

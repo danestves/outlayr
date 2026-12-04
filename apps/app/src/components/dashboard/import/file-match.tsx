@@ -1,19 +1,14 @@
-import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { useNavigate } from "@tanstack/react-router";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
-import { Frame } from "panelui-web/frame";
 import { Table } from "panelui-web/table";
-import { useState } from "react";
-import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { Pick } from "@/components/dashboard/transactions/entry-form";
-import { RadioGroup } from "@/components/ui/radio";
+import { MerchantTile } from "@/components/ledger/tiles";
+import { Pick } from "@/components/ui/pick";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { columnValues, FIELDS, missingNeeds, readRows, retargeted, tidyLabel } from "@/lib/import-file";
 import type { CsvFile, Target } from "@/lib/import-file";
@@ -22,162 +17,74 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import type { Draft, DraftStore } from "./draft";
 import { datesOf, knownFormat } from "./file-flow";
 import { AccountPick, NONE, useEntryDay } from "./file-parts";
+import { fileLabel } from "./file-review";
 import { HEAD } from "./history";
-import { Banner, Card, Columns, FileHead, FileStats, ImportBar, ImportPage, NOTE } from "./parts";
+import { Card, ContextStrip, ImportBar, ImportPage, SOURCE_ICON, StepLine } from "./parts";
 
-const ROW = "h-[61px] px-3 py-0 align-middle text-app-label! first:ps-4 last:pe-4";
+const ROW = "h-[52px] px-3 py-0 align-middle text-app-label! first:ps-4 last:pe-4";
 const PREVIEW_ROWS = 3;
 const SAMPLE = 3;
-const MONTHS_IN_YEAR = 12;
+type Order = "dayFirst" | "monthFirst";
 
-const NEEDS = ["date", "label", "amount"] as const;
-
-const FORMAT_LABEL: Record<string, string> = {};
-const formatLabel = (format: string) => FORMAT_LABEL[format] ?? format.replaceAll("d", "D").replaceAll("y", "Y");
-
-function DateChoice({
-    draft,
-    file,
-    format,
-    onFormat,
+function OrderPick({
+    chosen,
+    onPick,
     options,
 }: {
-    draft: Draft;
-    file: CsvFile;
-    format: string;
-    onFormat: (format: string) => void;
+    chosen: string | null;
+    onPick: (format: string) => void;
     options: { dayFirst: string; monthFirst: string };
 }) {
-    const { columns, match } = useIntlayer("dashboard-import");
-    const { ledger } = useDashboard();
-    const { money } = useDisplayFormat();
-    const day = useEntryDay();
-    const read = (dateFormat: string) => readRows(file, draft.targets, { dateFormat, offsetAt: ledger.offsetAt }).rows;
-    const monthRows = read(options.monthFirst);
-    const dayRows = read(options.dayFirst);
-    const dayOf = new Map(dayRows.map((row) => [row.index, row.at]));
-    const months = (rows: typeof monthRows) =>
-        new Set(rows.map((row) => Math.floor(row.at / 86_400_000 / (365.25 / MONTHS_IN_YEAR)))).size;
-    const picked = format === options.dayFirst ? "dayFirst" : "monthFirst";
-    const other = picked === "dayFirst" ? "monthFirst" : "dayFirst";
-    const otherRows = other === "dayFirst" ? dayRows : monthRows;
+    const { match } = useIntlayer("dashboard-import");
     return (
-        <Card
-            action={
-                <Badge className="rounded-app-xs text-app-caption! h-6 gap-1.5 px-2 font-medium" variant="warning">
-                    <i className="size-1.5 rounded-full bg-current" />
-                    {match.needsChoice}
-                </Badge>
-            }
-            footer={
-                <>
-                    <span className="text-muted-foreground">{match.bothWays({ count: monthRows.length })}</span>
-                    <span className="text-muted-foreground">
-                        {match.spreads({ count: months(otherRows), order: match[other].value })}
-                    </span>
-                </>
-            }
-            title={match.whichFirst}
+        <fieldset
+            aria-label={match.whichFirst.value}
+            className="bg-card rounded-app-sm m-0 inline-flex min-w-0 gap-0.5 border p-0.5"
         >
-            <RadioGroup
-                aria-label={match.whichFirst.value}
-                className="grid grid-cols-2 gap-3 px-5 pb-4"
-                onValueChange={(next) => onFormat(next === "dayFirst" ? options.dayFirst : options.monthFirst)}
-                value={picked}
-            >
-                {(["monthFirst", "dayFirst"] as const).map((order) => (
-                    <RadioGroup.Card className="py-2.75" key={order} value={order}>
-                        <RadioGroup.CardBody>
-                            <RadioGroup.CardTitle>{match[order]}</RadioGroup.CardTitle>
-                            <RadioGroup.CardDescription className="dash-figure text-app-caption! leading-4">
-                                {formatLabel(options[order])}
-                            </RadioGroup.CardDescription>
-                        </RadioGroup.CardBody>
-                    </RadioGroup.Card>
-                ))}
-            </RadioGroup>
-            <Table containerClassName="overflow-x-auto">
-                <Table.Header>
-                    <Table.Row className="border-b-0">
-                        <Table.Head className={`${HEAD} md:w-[187px]`}>{columns.inYourFile}</Table.Head>
-                        <Table.Head className={`${HEAD} md:w-[177px]`}>{match.field.merchant}</Table.Head>
-                        <Table.Head
-                            className={`${HEAD} md:w-[147px] ${picked === "monthFirst" ? "text-foreground" : ""}`}
-                        >
-                            {match.monthFirst}
-                        </Table.Head>
-                        <Table.Head className={`${HEAD} ${picked === "dayFirst" ? "text-foreground" : ""}`}>
-                            {match.dayFirst}
-                        </Table.Head>
-                        <Table.Head align="end" className={`${HEAD} md:w-40`}>
-                            {columns.amount}
-                        </Table.Head>
-                    </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                    {monthRows.map((row) => {
-                        const dayAt = dayOf.get(row.index);
-                        return (
-                            <Table.Row key={row.index}>
-                                <Table.Cell className="dash-figure text-muted-foreground text-app-label! h-[45px] px-3 py-0 first:ps-4">
-                                    {row.dateText}
-                                </Table.Cell>
-                                <Table.Cell className="text-app-label! h-[45px] px-3 py-0 font-medium">
-                                    {tidyLabel(row.label)}
-                                </Table.Cell>
-                                <Table.Cell
-                                    className={`dash-figure text-app-label! h-[45px] px-3 py-0 ${picked === "monthFirst" ? "" : "text-muted-foreground"}`}
-                                >
-                                    {day(row.at)}
-                                </Table.Cell>
-                                <Table.Cell
-                                    className={`dash-figure text-app-label! h-[45px] px-3 py-0 ${picked === "dayFirst" ? "" : "text-muted-foreground"}`}
-                                >
-                                    {dayAt === undefined ? "–" : day(dayAt)}
-                                </Table.Cell>
-                                <Table.Cell
-                                    align="end"
-                                    className={`dash-figure text-app-body! h-[45px] px-3 py-0 last:pe-4 ${row.income ? "text-app-income" : ""}`}
-                                >
-                                    {money(
-                                        row.income ? row.amount : -row.amount,
-                                        row.currency ?? ledger.currency,
-                                        "always"
-                                    )}
-                                </Table.Cell>
-                            </Table.Row>
-                        );
-                    })}
-                </Table.Body>
-            </Table>
-        </Card>
+            {(["monthFirst", "dayFirst"] as const).map((order: Order) => {
+                const on = chosen === options[order];
+                return (
+                    <button
+                        aria-pressed={on}
+                        className={`rounded-app-xs text-app-caption h-6 px-2 font-medium transition-colors ${on ? "bg-app-fill text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+                        key={order}
+                        onClick={() => onPick(options[order])}
+                        type="button"
+                    >
+                        {match[order]}
+                    </button>
+                );
+            })}
+        </fieldset>
     );
 }
 
 function Preview({ draft, file, format }: { draft: Draft; file: CsvFile; format: string | null }) {
-    const { columns, match } = useIntlayer("dashboard-import");
+    const { columns, match, resolve } = useIntlayer("dashboard-import");
     const { ledger } = useDashboard();
     const { money } = useDisplayFormat();
     const day = useEntryDay();
     const ready = format !== null && missingNeeds(draft.targets).length === 0;
     const rows = ready ? readRows(file, draft.targets, { dateFormat: format, offsetAt: ledger.offsetAt }).rows : [];
     return (
-        <>
-            <Frame.Header>
-                <Frame.Title as="h2">{match.preview}</Frame.Title>
-                {ready ? (
-                    <Frame.Action className="text-muted-foreground text-app-label! justify-self-end">
+        <Card
+            action={
+                ready ? (
+                    <span className="text-muted-foreground text-app-label">
                         {match.previewCount({ shown: Math.min(PREVIEW_ROWS, rows.length), total: file.rows.length })}
-                    </Frame.Action>
-                ) : null}
-            </Frame.Header>
-            <Frame.Panel className="flex flex-1 flex-col">
-                {ready ? (
-                    <Table>
+                    </span>
+                ) : null
+            }
+            title={match.preview}
+        >
+            {ready ? (
+                <div data-rows-enter>
+                    <Table density="compact" containerClassName="overflow-x-auto">
                         <Table.Header>
                             <Table.Row className="border-b-0">
-                                <Table.Head className={`${HEAD} md:w-64`}>{columns.date}</Table.Head>
+                                <Table.Head className={HEAD}>{columns.date}</Table.Head>
                                 <Table.Head className={HEAD}>{columns.merchant}</Table.Head>
+                                <Table.Head className={HEAD}>{columns.category}</Table.Head>
                                 <Table.Head align="end" className={HEAD}>
                                     {columns.amount}
                                 </Table.Head>
@@ -186,15 +93,19 @@ function Preview({ draft, file, format }: { draft: Draft; file: CsvFile; format:
                         <Table.Body>
                             {rows.slice(0, PREVIEW_ROWS).map((row) => (
                                 <Table.Row key={row.index}>
-                                    <Table.Cell className="dash-figure text-muted-foreground text-app-body! h-[45px] px-3 py-0 first:ps-4">
-                                        {day(row.at)}
+                                    <Table.Cell className={ROW}>{day(row.at)}</Table.Cell>
+                                    <Table.Cell className={ROW}>
+                                        <span className="flex min-w-0 items-center gap-2 font-medium">
+                                            <MerchantTile name={tidyLabel(row.label)} />
+                                            <span className="truncate">{tidyLabel(row.label)}</span>
+                                        </span>
                                     </Table.Cell>
-                                    <Table.Cell className="text-app-body! h-[45px] px-3 py-0">
-                                        {tidyLabel(row.label)}
+                                    <Table.Cell className={`${ROW} text-muted-foreground`}>
+                                        {row.category ?? resolve.noCategory}
                                     </Table.Cell>
                                     <Table.Cell
                                         align="end"
-                                        className={`dash-figure text-app-body! h-[45px] px-3 py-0 last:pe-4 ${row.income ? "text-app-income" : ""}`}
+                                        className={`${ROW} dash-figure text-app-body! ${row.income ? "text-app-income" : ""}`}
                                     >
                                         {money(
                                             row.income ? row.amount : -row.amount,
@@ -206,11 +117,11 @@ function Preview({ draft, file, format }: { draft: Draft; file: CsvFile; format:
                             ))}
                         </Table.Body>
                     </Table>
-                ) : (
-                    <Empty body={match.noPreviewHint} kind="panel" title={match.noPreview} />
-                )}
-            </Frame.Panel>
-        </>
+                </div>
+            ) : (
+                <Empty body={match.noPreviewHint} kind="panel" title={match.noPreview} />
+            )}
+        </Card>
     );
 }
 
@@ -233,18 +144,20 @@ export function MatchStep({
     store: DraftStore;
 }) {
     const copy = useIntlayer("dashboard-import");
-    const { columns, match, upload } = copy;
+    const { columns, flow, match, resolve, review, upload } = copy;
     const { ledger } = useDashboard();
     const navigate = useNavigate();
     const fieldOptions = useFieldOptions();
-    const [asking, setAsking] = useState(false);
     const file: CsvFile = { header: draft.header, rows: draft.rows, width: draft.header.length };
     const needs = missingNeeds(draft.targets);
     const dates = datesOf(file, draft.targets);
     const dateColumn = draft.targets.indexOf("date");
     const unreadable = dates?.kind === "unreadable";
     const ambiguous = dates?.kind === "ambiguous" ? dates : null;
-    const chosen = ambiguous && draft.dateFormat !== null ? draft.dateFormat : null;
+    const chosen =
+        ambiguous !== null && (draft.dateFormat === ambiguous.monthFirst || draft.dateFormat === ambiguous.dayFirst)
+            ? draft.dateFormat
+            : null;
     const previewFormat = ambiguous ? (chosen ?? ambiguous.monthFirst) : draft.dateFormat;
     const accounts = openAccounts(ledger.books);
     const hasAccountColumn = draft.targets.includes("account");
@@ -255,235 +168,270 @@ export function MatchStep({
 
     const retarget = (column: number, target: Target) => {
         const targets = retargeted(draft.targets, column, target);
-        store.change({ dateFormat: knownFormat(datesOf(file, targets)), targets });
+        const next = datesOf(file, targets);
+        let dateFormat = knownFormat(next);
+        if (next !== null && next.kind === "ambiguous") {
+            // A new date column is a new question; the old answer belongs to the old column.
+            const keptColumn = targets.indexOf("date") === dateColumn;
+            const keepsOrder =
+                keptColumn && (draft.dateFormat === next.monthFirst || draft.dateFormat === next.dayFirst);
+            dateFormat = keepsOrder ? draft.dateFormat : null;
+        }
+        store.change({ dateFormat, targets });
     };
 
     const proceed = () => {
-        if (ambiguous && !asking) {
-            setAsking(true);
-            store.change({ dateFormat: chosen ?? ambiguous.monthFirst });
-            return;
-        }
-        store.change({ step: "resolve" });
+        const resolveFirst = draft.source === "pdf" || hasAccountColumn;
+        store.change({ step: resolveFirst ? "resolve" : "review" });
     };
 
-    const bar = (
-        <ImportBar step="match">
-            <Button onClick={asking ? () => setAsking(false) : onCancel} variant="outline">
-                {asking ? copy.back : copy.cancel}
-            </Button>
-            <Button disabled={!ready} onClick={proceed}>
-                {copy.continue}
-            </Button>
-        </ImportBar>
-    );
-
-    let dateStat: ReactNode = "–";
-    if (ambiguous) {
-        dateStat = "?";
-    } else if (previewFormat !== null) {
-        dateStat = formatLabel(previewFormat).replace(/[^A-Z]*Y+[^A-Z]*/, "");
-    }
-    const fileCard = (
-        <Card title={upload.file}>
-            <FileHead
-                name={draft.name}
-                note={
-                    draft.source === "pdf"
-                        ? upload.readByAi({ seconds: Math.round((draft.readMs ?? 0) / 1000) })
-                        : upload.readOnDevice
-                }
-                source={draft.source === "notion" ? "notion" : "csv"}
-            />
-            <FileStats
-                className="mb-3.5"
-                columns={draft.header.length}
-                dates={dateStat}
-                rows={draft.rows.length.toLocaleString()}
-            />
-            {asking ? null : (
-                <div className="px-4 pb-4">
-                    <Button className="w-full" onClick={onDifferentFile} size="sm" variant="outline">
-                        {match.chooseDifferent}
-                    </Button>
-                </div>
-            )}
-        </Card>
-    );
-
-    if (asking && ambiguous) {
+    const status = (target: Target, bad: boolean) => {
+        if (bad) {
+            return <span className="text-app-warn ms-auto whitespace-nowrap">{match.needsChoice}</span>;
+        }
+        if (target === "skip") {
+            return <span className="text-muted-foreground ms-auto whitespace-nowrap">{flow.skipped}</span>;
+        }
+        if (target === "balance") {
+            return <span className="text-muted-foreground ms-auto whitespace-nowrap">{review.balanceCheck}</span>;
+        }
         return (
-            <ImportPage>
-                {bar}
-                <Columns
-                    rail={
-                        <>
-                            {fileCard}
-                            <Card title={match.whyAsk}>
-                                <p className={`${NOTE} py-4`}>{match.whyAskText}</p>
-                            </Card>
-                        </>
-                    }
-                >
-                    <DateChoice
-                        draft={draft}
-                        file={file}
-                        format={chosen ?? ambiguous.monthFirst}
-                        onFormat={(dateFormat) => store.change({ dateFormat })}
-                        options={ambiguous}
-                    />
-                </Columns>
-            </ImportPage>
+            <span className="ms-auto flex items-center gap-1.5 whitespace-nowrap">
+                <Glyph className="text-app-tint" icon={Tick02Icon} size={15} />
+                <span className="text-muted-foreground">{flow.matched}</span>
+            </span>
         );
-    }
+    };
+
+    const rows = draft.header.map((name, column) => {
+        const target = draft.targets[column] ?? "skip";
+        const bad = column === dateColumn && unreadable;
+        return {
+            bad,
+            unordered: column === dateColumn && ambiguous !== null && chosen === null,
+            column,
+            first: columnValues(file, column, SAMPLE).filter(Boolean).join(", "),
+            name,
+            target,
+        };
+    });
 
     return (
         <ImportPage>
-            {bar}
-            <Columns
-                rail={
-                    <>
-                        {fileCard}
-                        {needs.length > 0 ? (
-                            <Card title={match.needed}>
-                                <div className="pt-4 pb-2 [&>div:not(:first-child)]:border-t">
-                                    {NEEDS.map((need) => (
-                                        <div className="text-app-label flex min-h-9 items-center gap-3 px-4" key={need}>
-                                            <span className="text-muted-foreground">{match.need[need]}</span>
-                                            <Glyph
-                                                className={`ms-auto ${needs.includes(need) ? "text-destructive" : "text-app-income"}`}
-                                                icon={needs.includes(need) ? Cancel01Icon : Tick02Icon}
-                                                size={17}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                            </Card>
-                        ) : (
-                            <>
-                                {hasAccountColumn ? null : (
-                                    <Card title={match.intoAccount}>
-                                        <div className="p-4">
-                                            {accounts.length === 0 ? (
-                                                <>
-                                                    <p className="text-muted-foreground text-app-label leading-5">
-                                                        {match.noAccountNote}
-                                                    </p>
-                                                    <button
-                                                        className="text-primary text-app-label mt-1 cursor-pointer leading-5 font-medium hover:underline"
-                                                        onClick={() => navigate({ to: "/accounts" })}
-                                                        type="button"
-                                                    >
-                                                        {match.createAccount}
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <AccountPick
-                                                    extra={[{ label: match.none.value, value: NONE }]}
-                                                    onPick={(value) =>
-                                                        store.change({ intoAccountId: value === NONE ? null : value })
-                                                    }
-                                                    value={draft.intoAccountId ?? NONE}
-                                                />
-                                            )}
-                                        </div>
-                                    </Card>
-                                )}
-                                <Card title={match.categoryCard}>
-                                    <p className={`${NOTE} py-4`}>
-                                        {categoryColumn === -1
-                                            ? match.noCategoryColumn({
-                                                  column: draft.header[labelColumn] ?? match.field.merchant.value,
-                                              })
-                                            : match.categoryColumn({ column: draft.header[categoryColumn] ?? "" })}
-                                    </p>
-                                </Card>
-                            </>
-                        )}
-                    </>
+            <ImportBar step="match">
+                <Button onClick={onCancel} variant="outline">
+                    {copy.cancel}
+                </Button>
+                <Button disabled={!ready || (ambiguous !== null && chosen === null)} onClick={proceed}>
+                    {copy.continue}
+                </Button>
+            </ImportBar>
+            <ContextStrip
+                leading={
+                    <Glyph className="text-muted-foreground flex-none" icon={SOURCE_ICON[draft.source]} size={16} />
+                }
+                trailing={
+                    hasAccountColumn ? null : (
+                        <span className="flex min-w-0 items-center gap-2">
+                            <span className="text-muted-foreground text-app-label flex-none">{columns.into}</span>
+                            <span className="w-52 min-w-0">
+                                <AccountPick
+                                    extra={[{ label: match.none.value, value: NONE }]}
+                                    onPick={(value) => store.change({ intoAccountId: value === NONE ? null : value })}
+                                    placeholder={resolve.pickAccount.value}
+                                    value={draft.intoAccountId}
+                                    withCode
+                                />
+                            </span>
+                        </span>
+                    )
                 }
             >
-                <Frame className="min-w-0 flex-1">
-                    <Frame.Header>
-                        <Frame.Title as="h2">{match.title}</Frame.Title>
-                        <Frame.Action className="text-app-label! justify-self-end">
-                            {needs.length > 0 ? (
-                                <Badge
-                                    className="rounded-app-xs text-app-caption! h-6 gap-1.5 px-2 font-medium"
-                                    variant="destructive"
-                                >
-                                    <i className="size-1.5 rounded-full bg-current" />
-                                    {match.required({ count: required })}
-                                </Badge>
-                            ) : (
-                                <span className="text-muted-foreground">{match.required({ count: required })}</span>
-                            )}
-                        </Frame.Action>
-                    </Frame.Header>
-                    <Frame.Panel>
-                        {needs.length > 0 ? (
-                            <Banner
-                                title={match.missing({ gaps: needs.map((need) => match.gap[need].value).join(", ") })}
-                                tone="bad"
-                            />
-                        ) : null}
-                        {unreadable && dateColumn !== -1 ? (
-                            <Banner
-                                title={match.unreadableDates({ column: draft.header[dateColumn] ?? "" })}
-                                tone="bad"
-                            />
-                        ) : null}
+                <span className="text-app-label flex flex-wrap items-baseline gap-x-2">
+                    <b className="min-w-0 truncate font-medium">{fileLabel(draft)}</b>
+                    <span className="text-muted-foreground dash-figure">
+                        {flow.rowsColumns
+                            ? flow.rowsColumns({
+                                  columns: String(draft.header.length),
+                                  rows: draft.rows.length.toLocaleString(),
+                              })
+                            : null}
+                    </span>
+                </span>
+                <StepLine className="block pt-0.5" step="match" />
+            </ContextStrip>
+            <div className="mt-4 flex flex-col gap-4">
+                <Card
+                    action={
+                        <span
+                            className={`text-app-label ${needs.length > 0 ? "text-app-warn" : "text-muted-foreground"}`}
+                        >
+                            {match.required({ count: required })}
+                        </span>
+                    }
+                    title={match.title}
+                >
+                    <div className="max-sm:hidden">
                         <Table containerClassName="overflow-x-auto">
                             <Table.Header>
                                 <Table.Row className="border-b-0">
-                                    <Table.Head className={`${HEAD} md:w-40`}>{columns.inYourFile}</Table.Head>
-                                    <Table.Head className={`${HEAD} max-md:hidden`}>{columns.firstRows}</Table.Head>
+                                    <Table.Head className={HEAD}>{columns.inYourFile}</Table.Head>
+                                    <Table.Head className={HEAD}>{columns.firstRows}</Table.Head>
                                     <Table.Head className={HEAD}>{columns.goesTo}</Table.Head>
-                                    <Table.Head className={`${HEAD} w-[60px]`} />
+                                    <Table.Head align="end" className={HEAD}>
+                                        {columns.status}
+                                    </Table.Head>
                                 </Table.Row>
                             </Table.Header>
                             <Table.Body>
-                                {draft.header.map((name, column) => {
-                                    const target = draft.targets[column] ?? "skip";
-                                    const bad = column === dateColumn && unreadable;
-                                    return (
-                                        <Table.Row key={`${name}-${column}`}>
-                                            <Table.Cell className={`${ROW} text-app-body! font-medium`}>
-                                                {name}
-                                            </Table.Cell>
-                                            <Table.Cell
-                                                className={`${ROW} dash-figure text-muted-foreground max-w-0 truncate max-md:hidden`}
-                                            >
-                                                {columnValues(file, column, SAMPLE).filter(Boolean).join(", ")}
-                                            </Table.Cell>
-                                            <Table.Cell className={`${ROW} w-[210px]`}>
-                                                <Pick
-                                                    invalid={bad}
-                                                    onPick={(next) => isTarget(next) && retarget(column, next)}
-                                                    options={fieldOptions}
-                                                    placeholder={match.pickField.value}
-                                                    quiet={false}
-                                                    value={target}
+                                {rows.map((row) => (
+                                    <Table.Row key={`${row.name}-${row.column}`}>
+                                        <Table.Cell
+                                            className={`${ROW} text-app-body! max-w-0 align-top ${
+                                                row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""
+                                            }`}
+                                        >
+                                            <span className="block truncate font-medium">{row.name}</span>
+                                            {row.column === labelColumn && categoryColumn === -1 ? (
+                                                <small className="text-muted-foreground text-app-caption block font-normal">
+                                                    {match.noCategoryColumn({
+                                                        column: draft.header[labelColumn] ?? match.field.merchant.value,
+                                                    })}
+                                                </small>
+                                            ) : null}
+                                        </Table.Cell>
+                                        <Table.Cell
+                                            className={`${ROW} text-muted-foreground dash-figure max-w-0 truncate font-mono ${
+                                                row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""
+                                            }`}
+                                        >
+                                            {row.first}
+                                        </Table.Cell>
+                                        <Table.Cell
+                                            className={`${ROW} w-[210px] ${
+                                                row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""
+                                            }`}
+                                        >
+                                            <Pick
+                                                invalid={row.bad}
+                                                onPick={(next) => isTarget(next) && retarget(row.column, next)}
+                                                options={fieldOptions}
+                                                placeholder={match.pickField.value}
+                                                value={row.target}
+                                            />
+                                        </Table.Cell>
+                                        <Table.Cell
+                                            align="end"
+                                            className={`${ROW} ${row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""}`}
+                                        >
+                                            {status(row.target, row.bad || row.unordered)}
+                                        </Table.Cell>
+                                    </Table.Row>
+                                ))}
+                                {ambiguous ? (
+                                    <Table.Row className="bg-app-warn/8">
+                                        <Table.Cell className="px-4 py-2.5" colSpan={4}>
+                                            <p className="text-app-label leading-5">{match.whyAskText}</p>
+                                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                <OrderPick
+                                                    chosen={chosen}
+                                                    onPick={(dateFormat) => store.change({ dateFormat })}
+                                                    options={ambiguous}
                                                 />
-                                            </Table.Cell>
-                                            <Table.Cell align="end" className={ROW}>
-                                                {target === "skip" || bad ? null : (
-                                                    <Glyph
-                                                        className="text-app-income ms-auto"
-                                                        icon={Tick02Icon}
-                                                        size={16}
-                                                    />
-                                                )}
-                                            </Table.Cell>
-                                        </Table.Row>
-                                    );
-                                })}
+                                                {chosen === null ? (
+                                                    <span className="text-muted-foreground text-app-caption">
+                                                        {match.chooseOrder}
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                        </Table.Cell>
+                                    </Table.Row>
+                                ) : null}
+                                {unreadable && dateColumn !== -1 ? (
+                                    <Table.Row className="bg-app-warn/8">
+                                        <Table.Cell className="text-app-label text-app-warn px-4 py-2.5" colSpan={4}>
+                                            {match.unreadableDates({ column: draft.header[dateColumn] ?? "" })}
+                                        </Table.Cell>
+                                    </Table.Row>
+                                ) : null}
                             </Table.Body>
                         </Table>
-                    </Frame.Panel>
-                    <Preview draft={draft} file={file} format={previewFormat} />
-                </Frame>
-            </Columns>
+                    </div>
+                    <ul className="divide-border divide-y sm:hidden">
+                        {rows.map((row) => (
+                            <li
+                                className={`flex flex-col gap-2 px-4 py-3 ${row.column === dateColumn && ambiguous ? "bg-app-warn/8" : ""}`}
+                                key={`${row.name}-${row.column}`}
+                            >
+                                <div className="flex min-w-0 items-baseline gap-2">
+                                    <b className="text-app-body min-w-0 flex-1 truncate font-medium">{row.name}</b>
+                                    {status(row.target, row.bad || row.unordered)}
+                                </div>
+                                <span className="text-muted-foreground dash-figure text-app-caption truncate font-mono">
+                                    {row.first}
+                                </span>
+                                <Pick
+                                    invalid={row.bad}
+                                    onPick={(next) => isTarget(next) && retarget(row.column, next)}
+                                    options={fieldOptions}
+                                    placeholder={match.pickField.value}
+                                    value={row.target}
+                                />
+                                {row.column === labelColumn && categoryColumn === -1 ? (
+                                    <small className="text-muted-foreground text-app-caption">
+                                        {match.noCategoryColumn({
+                                            column: draft.header[labelColumn] ?? match.field.merchant.value,
+                                        })}
+                                    </small>
+                                ) : null}
+                                {row.column === dateColumn && ambiguous ? (
+                                    <div className="flex flex-col gap-2">
+                                        <span className="text-app-label leading-5">{match.whyAskText}</span>
+                                        <OrderPick
+                                            chosen={chosen}
+                                            onPick={(dateFormat) => store.change({ dateFormat })}
+                                            options={ambiguous}
+                                        />
+                                        {chosen === null ? (
+                                            <span className="text-muted-foreground text-app-caption">
+                                                {match.chooseOrder}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+                                {row.column === dateColumn && unreadable ? (
+                                    <span className="text-app-warn text-app-label leading-5">
+                                        {match.unreadableDates({ column: draft.header[dateColumn] ?? "" })}
+                                    </span>
+                                ) : null}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2">
+                        <span className="text-muted-foreground text-app-label">
+                            {draft.source === "pdf"
+                                ? upload.readByAi({ seconds: Math.round((draft.readMs ?? 0) / 1000) })
+                                : upload.readOnDevice}
+                        </span>
+                        <Button onClick={onDifferentFile} size="sm" variant="ghost">
+                            {match.chooseDifferent}
+                        </Button>
+                    </div>
+                </Card>
+                <Preview draft={draft} file={file} format={previewFormat} />
+                {accounts.length === 0 && !hasAccountColumn ? (
+                    <p className="text-muted-foreground text-app-label px-1 leading-5">
+                        {match.noAccountNote}{" "}
+                        <button
+                            className="text-primary cursor-pointer font-medium hover:underline"
+                            onClick={() => navigate({ to: "/accounts" })}
+                            type="button"
+                        >
+                            {match.createAccount}
+                        </button>
+                    </p>
+                ) : null}
+            </div>
         </ImportPage>
     );
 }

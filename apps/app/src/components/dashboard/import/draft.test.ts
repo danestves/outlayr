@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { planOf } from "@/lib/import-plan";
+
+import type { Draft } from "./draft";
+import { pendingOf } from "./pending";
+
+const PENDING_KEY = "outlayr.importPending.v1:user-1";
+
+const draft: Draft = {
+    accounts: {},
+    categories: {},
+    dateFormat: null,
+    forced: [],
+    header: [],
+    id: "draft-1",
+    intoAccountId: null,
+    leftForLater: false,
+    name: "statement.csv",
+    readMs: null,
+    rowCategories: {},
+    rows: [],
+    size: 0,
+    source: "csv",
+    step: "review",
+    suggestions: null,
+    targets: [],
+    unticked: [],
+    unreadPages: [],
+};
+
+/** The plan is the one write too big for storage, as a full browser would refuse it. */
+function fakeStorage() {
+    const items = new Map<string, string>();
+    return {
+        clear: () => items.clear(),
+        getItem: (key: string) => items.get(key) ?? null,
+        key: (index: number) => [...items.keys()][index] ?? null,
+        get length() {
+            return items.size;
+        },
+        removeItem: (key: string) => {
+            items.delete(key);
+        },
+        setItem: (key: string, value: string) => {
+            if (key === PENDING_KEY) {
+                throw new DOMException("Quota exceeded", "QuotaExceededError");
+            }
+            items.set(key, value);
+        },
+    };
+}
+
+const pendingOfDraft = () => {
+    const { entryOf, plan } = planOf({
+        accounts: new Map(),
+        intoAccountId: null,
+        newId: () => "entry-1",
+        rows: [
+            {
+                amount: 3,
+                at: Date.UTC(2026, 6, 29),
+                category: { kind: "none" },
+                currency: "USD",
+                fileAccount: null,
+                income: false,
+                index: 0,
+                label: "Coffee",
+                name: "Coffee",
+            },
+        ],
+    });
+    return pendingOf({
+        accountOf: new Map(),
+        at: 123,
+        balanceCheck: true,
+        categoryOf: new Map(),
+        draftId: draft.id,
+        duplicates: 0,
+        entryOf,
+        plan,
+    });
+};
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+});
+
+describe("commit started marker", () => {
+    it("knows after a reload that a commit began whose plan never reached storage", async () => {
+        vi.stubGlobal("localStorage", fakeStorage());
+        vi.resetModules();
+        const first = await import("./draft");
+        const store = first.draftStore("user-1");
+        store.start(draft);
+        store.holdPending(pendingOfDraft());
+        // This tab still holds the plan in memory, so its failed screen can retry.
+        expect(store.pendingLost(draft.id)).toBe(false);
+
+        vi.resetModules();
+        const second = await import("./draft");
+        const reloaded = second.draftStore("user-1");
+        expect(reloaded.pending(draft.id)).toBeNull();
+        expect(reloaded.pendingLost(draft.id)).toBe(true);
+    });
+});

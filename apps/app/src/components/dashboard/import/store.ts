@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { useCallback, useSyncExternalStore } from "react";
@@ -24,6 +25,8 @@ export const ImportRecord = Schema.Struct({
     name: Schema.String,
     out: Schema.Number,
     outCount: Schema.Number,
+    /** A repair commit that has not settled true: Undo cannot see the rows it may have landed. */
+    repairPending: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
     source: ImportSource,
     statement: Schema.NullOr(Statement),
     undoneAt: Schema.NullOr(Schema.Number),
@@ -102,6 +105,7 @@ export function useImportHistory(store: ImportStore | null) {
 
 /** Only the newest import that still stands can be undone: anything older may be built on by what came after. */
 export const undoable = (records: readonly ImportRecord[]) => {
-    const [latest] = records;
-    return latest?.undoneAt === null ? latest : null;
+    const latest = records.find((row) => row.undoneAt === null) ?? null;
+    // A repair that has not settled true may hold rows the browser has not synced yet, so Undo would miss them.
+    return latest !== null && !latest.repairPending ? latest : null;
 };

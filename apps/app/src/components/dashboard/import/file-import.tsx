@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { allowAi, hasAiConsent, useAiConsent } from "@/lib/ai-consent";
@@ -19,7 +20,7 @@ import type { Upload } from "./file-flow";
 import { MatchStep } from "./file-match";
 import { ResolveStep } from "./file-resolve";
 import type { AiStatus } from "./file-resolve";
-import { ReviewStep } from "./file-review";
+import { importable, ReviewStep } from "./file-review";
 import { UploadStep } from "./file-upload";
 import { peekHandOff, takeHandOff } from "./hand-off";
 import type { HandOff } from "./hand-off";
@@ -31,9 +32,9 @@ import { useDraftStore } from "./undo";
 type Kind = "csv" | "pdf";
 
 type Run =
-    | { draft: Draft; kind: "failed"; model: FileModel; retry: () => void }
+    | { count: number; kind: "failed" }
     | { kind: "idle" }
-    | { kind: "importing"; model: FileModel };
+    | { count: number; kind: "importing"; model: FileModel };
 
 const NO_ASKED = [] as const;
 
@@ -99,24 +100,33 @@ function useSuggestions(draft: Draft, model: FileModel, store: DraftStore) {
 
 function Wizard({
     draft,
+    failed,
+    failedCount,
+    lost,
     onCancel,
     onDifferentFile,
     onFinished,
     restored,
+    run,
+    setRun,
     store,
 }: {
     draft: Draft;
+    failed: boolean;
+    failedCount: number;
+    lost: boolean;
     onCancel: () => void;
     onDifferentFile: () => void;
     onFinished: (finished: Finished) => void;
     restored: boolean;
+    run: Run;
+    setRun: (run: Run) => void;
     store: DraftStore;
 }) {
     const model = useFileModel(draft, NO_ASKED);
     const ai = useSuggestions(draft, model, store);
     const runImport = useRunImport();
     const notionAllowed = useNotionAllowed();
-    const [run, setRun] = useState<Run>({ kind: "idle" });
 
     if (draft.step === "match") {
         return <MatchStep draft={draft} onCancel={onCancel} onDifferentFile={onDifferentFile} store={store} />;
@@ -135,38 +145,60 @@ function Wizard({
         );
     }
     if (run.kind === "importing") {
-        return <ImportingStep draft={draft} model={run.model} />;
+        return <ImportingStep count={run.count} draft={draft} />;
     }
+    const finish = (finished: Finished) => {
+        store.clear();
+        onFinished(finished);
+    };
     const start = () => {
         if (draft.source === "notion" && !notionAllowed) {
             onCancel();
             return;
         }
-        // The same rows go again unless review changed since, so batches that landed before the failure aren't doubled.
-        if (run.kind === "failed" && run.draft === draft) {
-            setRun({ kind: "importing", model: run.model });
-            run.retry();
+        // Its plan never reached storage, so a fresh write here could double a batch that already landed.
+        if (lost) {
             return;
         }
         store.settle();
-        setRun({ kind: "importing", model });
+        // A failed write, this tab or a reload, replays the plan it froze rather than reading the file again.
+        const held = failed ? store.pending(draft.id) : null;
+        if (held) {
+            const count = held.plan.entries.length;
+            setRun({ count, kind: "importing", model });
+            runImport(
+                draft,
+                model,
+                {
+                    failed: () => setRun({ count, kind: "failed" }),
+                    saved: finish,
+                },
+                held
+            );
+            return;
+        }
+        const count = importable(model).length;
+        setRun({ count, kind: "importing", model });
         runImport(draft, model, {
-            failed: (retry) => setRun({ draft, kind: "failed", model, retry }),
-            saved: (finished) => {
-                store.clear();
-                onFinished(finished);
-            },
+            failed: () => setRun({ count, kind: "failed" }),
+            saved: finish,
         });
     };
     return (
         <ReviewStep
             draft={draft}
-            failed={run.kind === "failed"}
+            failed={failed}
+            lost={lost}
             model={model}
-            onCancel={onCancel}
+            onBack={() =>
+                store.change({
+                    step: draft.source === "pdf" || draft.targets.includes("account") ? "resolve" : "match",
+                })
+            }
             onImport={start}
             onStartOver={onDifferentFile}
             restored={restored}
+            retryCount={failed ? failedCount : null}
             store={store}
         />
     );
@@ -181,8 +213,14 @@ export function FileImport({ kind }: { kind: Kind }) {
     const { draft, restored } = useDraft(store);
     const [upload, setUpload] = useState<Upload>({ kind: "idle" });
     const [finished, setFinished] = useState<Finished | null>(null);
+    // Kept above the keyed step: a failed batch keeps its rows and ids while review is left and reopened.
+    const [run, setRun] = useState<Run>({ kind: "idle" });
     const [handed] = useState(peekHandOff);
     const reading = useRef(0);
+    const pending = useMemo(() => (draft && store ? store.pending(draft.id) : null), [draft, store]);
+    const lost = useMemo(() => (draft && store ? store.pendingLost(draft.id) : false), [draft, store]);
+    const failed = run.kind === "failed" || (run.kind === "idle" && (pending !== null || lost));
+    const failedCount = run.kind === "failed" ? run.count : (pending?.plan.entries.length ?? 0);
 
     const toKind = (next: Kind) => navigate({ replace: true, search: { kind: next }, to: "/import/file" });
 
@@ -216,6 +254,7 @@ export function FileImport({ kind }: { kind: Kind }) {
         }
         setUpload({ kind: "idle" });
         setFinished(null);
+        setRun({ kind: "idle" });
         store.start(outcome.draft);
     };
 
@@ -235,9 +274,24 @@ export function FileImport({ kind }: { kind: Kind }) {
         staleTime: Number.POSITIVE_INFINITY,
     });
 
+    const order: readonly string[] = ["upload", "match", "resolve", "review", "done"];
+    const step = finished ? "done" : (draft?.step ?? "upload");
+    const [shownStep, setShownStep] = useState(step);
+    const [direction, setDirection] = useState<"next" | "prev">("next");
+    if (shownStep !== step) {
+        setDirection(order.indexOf(step) > order.indexOf(shownStep) ? "next" : "prev");
+        setShownStep(step);
+    }
+    const wrap = (view: ReactNode) => (
+        <div className="app-step-in flex min-h-full min-w-0 flex-1 flex-col" data-step={direction} key={step}>
+            {view}
+        </div>
+    );
+
     const reset = () => {
         reading.current += 1;
         setUpload({ kind: "idle" });
+        setRun({ kind: "idle" });
     };
     const cancel = () => {
         reset();
@@ -246,7 +300,7 @@ export function FileImport({ kind }: { kind: Kind }) {
     };
 
     if (finished) {
-        return (
+        return wrap(
             <DoneStep
                 finished={finished}
                 onAnother={() => {
@@ -257,9 +311,12 @@ export function FileImport({ kind }: { kind: Kind }) {
         );
     }
     if (draft && store) {
-        return (
+        return wrap(
             <Wizard
                 draft={draft}
+                failed={failed}
+                failedCount={failedCount}
+                lost={lost}
                 onCancel={cancel}
                 onDifferentFile={() => {
                     reset();
@@ -267,11 +324,13 @@ export function FileImport({ kind }: { kind: Kind }) {
                 }}
                 onFinished={setFinished}
                 restored={restored}
+                run={run}
+                setRun={setRun}
                 store={store}
             />
         );
     }
-    return (
+    return wrap(
         <UploadStep
             kind={kind}
             onCancel={cancel}
@@ -286,6 +345,7 @@ export function FileImport({ kind }: { kind: Kind }) {
                 reset();
                 void toKind(next);
             }}
+            onRemove={reset}
             onTurnOnAi={(file) => {
                 allowAi();
                 void read(file, "csv");

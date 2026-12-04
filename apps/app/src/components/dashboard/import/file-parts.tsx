@@ -1,20 +1,16 @@
-import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { accountLook } from "@outlayr/money/ledger-log";
 import { isoDay } from "@outlayr/money/ledger-zone";
-import { Menu } from "panelui-web/menu";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { useCategoryLook, useShortDay } from "@/components/dashboard/rules/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { Pick, SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { Pick, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
 import { AccountTile } from "@/components/ledger/tiles";
-import { MenuContent } from "@/components/ui/menu-content";
-import { openAccounts } from "@/lib/dashboard-series-ledger";
 import type { CategoryChoice } from "@/lib/import-plan";
+import { transferAccounts } from "@/lib/transfer-create";
 
 export const NONE = "none";
 
@@ -34,7 +30,8 @@ export function useEntryDay() {
 
 export function useAccountOptions() {
     const { ledger } = useDashboard();
-    return openAccounts(ledger.books).map((row) => ({
+    return transferAccounts(ledger.books).map((row) => ({
+        currency: row.currency,
         icon: <AccountTile account={accountLook(row)} size="sm" />,
         label: row.name,
         value: row.localId,
@@ -42,39 +39,45 @@ export function useAccountOptions() {
 }
 
 export function AccountPick({
+    disabled = false,
     extra = NO_EXTRA,
     onPick,
     placeholder,
     value,
+    withCode = false,
 }: {
+    disabled?: boolean;
     extra?: readonly PickOption[];
     onPick: (value: string) => void;
     placeholder?: string;
     value: string | null;
+    /** Names the currency after the account, for the line where the destination is chosen. */
+    withCode?: boolean;
 }) {
     const options = useAccountOptions();
+    const named = options.map((option) => ({
+        ...option,
+        label: withCode ? `${option.label} · ${option.currency}` : option.label,
+    }));
     return (
-        <Pick onPick={onPick} options={[...options, ...extra]} placeholder={placeholder} quiet={false} value={value} />
-    );
-}
-
-/** The account an import went into, shown as the field it was picked in but no longer a choice. */
-export function AccountShown({ id }: { id: string | null }) {
-    const { match } = useIntlayer("dashboard-import");
-    const options = useAccountOptions();
-    const option = options.find((each) => each.value === id);
-    return (
-        <span className="rounded-app-sm text-app-body flex h-9 items-center gap-2 border px-3 font-medium">
-            {option?.icon}
-            <span className="truncate">{option?.label ?? match.none}</span>
-        </span>
+        <Pick
+            disabled={disabled}
+            onPick={onPick}
+            options={[...named, ...extra]}
+            placeholder={placeholder}
+            quiet={false}
+            value={value}
+        />
     );
 }
 
 const CHIP =
     "inline-flex h-6 max-w-full items-center gap-1.5 rounded-app-xs border px-2 text-app-caption font-medium whitespace-nowrap";
 
-export function CategoryChip({
+const NEW = "new:";
+
+/** A category picker with search and groups, the same field review and resolve share. */
+export function CategoryPick({
     choice,
     disabled = false,
     income,
@@ -88,69 +91,40 @@ export function CategoryChip({
     newName: string | null;
     onPick: (choice: CategoryChoice) => void;
 }) {
-    const { resolve } = useIntlayer("dashboard-import");
+    const { flow, resolve } = useIntlayer("dashboard-import");
     const { ledger } = useDashboard();
-    const look = useCategoryLook();
     const options = useCategoryOptions(ledger, income);
-    const found = choice.kind === "existing" ? look(choice.id) : null;
-    let face: ReactNode = <span className="text-primary">{resolve.pickCategory}</span>;
-    if (found) {
-        face = (
-            <>
-                <i className="size-1.5 flex-none rounded-full" style={{ backgroundColor: found.color }} />
-                <span className="truncate">{found.name}</span>
-            </>
-        );
-    } else if (choice.kind === "new") {
-        face = (
-            <>
-                <i className="border-muted-foreground size-1.5 flex-none rounded-full border border-dashed" />
-                <span className="truncate">{choice.name}</span>
-            </>
-        );
-    }
     const offered = newName !== null && !options.some((option) => option.label.toLowerCase() === newName.toLowerCase());
+    const rows: typeof options = [...options];
+    if (offered) {
+        rows.unshift({ icon: undefined, label: `${flow.createCategory.value} ${newName}`, value: `${NEW}${newName}` });
+    }
+    rows.push({ icon: undefined, label: resolve.noCategory.value, value: NONE });
+    let value = NONE;
+    if (choice.kind === "existing") {
+        value = choice.id;
+    } else if (choice.kind === "new") {
+        value = `${NEW}${choice.name}`;
+    }
     return (
-        <Menu>
-            <Menu.Trigger
-                disabled={disabled}
-                render={
-                    <button
-                        aria-label={found?.name ?? (choice.kind === "new" ? choice.name : resolve.pickCategory.value)}
-                        className={`${CHIP} hover:bg-app-fill/60 disabled:opacity-50 ${choice.kind === "none" ? "border-primary/30" : ""}`}
-                        type="button"
-                    />
+        <Pick
+            className="h-7"
+            disabled={disabled}
+            onPick={(next) => {
+                if (next === NONE) {
+                    onPick({ kind: "none" });
+                    return;
                 }
-            >
-                {face}
-                <Glyph className="text-muted-foreground flex-none" icon={ArrowDown01Icon} size={12} />
-            </Menu.Trigger>
-            <MenuContent className="max-h-80 w-60 overflow-y-auto">
-                {options.map((option) => (
-                    <Menu.Item
-                        className={option.parent ? SUB_OPTION : undefined}
-                        key={option.value}
-                        onClick={() => onPick({ id: option.value, kind: "existing" })}
-                    >
-                        {option.icon}
-                        {option.label}
-                    </Menu.Item>
-                ))}
-                {offered || choice.kind !== "none" ? <Menu.Separator /> : null}
-                {offered ? (
-                    <Menu.Item onClick={() => onPick({ kind: "new", name: newName })}>
-                        <Glyph icon={Add01Icon} size={14} />
-                        {resolve.newCategory({ name: newName })}
-                    </Menu.Item>
-                ) : null}
-                {choice.kind === "none" ? null : (
-                    <Menu.Item onClick={() => onPick({ kind: "none" })}>
-                        <Glyph icon={Cancel01Icon} size={14} />
-                        {resolve.noCategory}
-                    </Menu.Item>
-                )}
-            </MenuContent>
-        </Menu>
+                if (next.startsWith(NEW)) {
+                    onPick({ kind: "new", name: next.slice(NEW.length) });
+                    return;
+                }
+                onPick({ id: next, kind: "existing" });
+            }}
+            options={rows}
+            placeholder={resolve.pickCategory.value}
+            value={value}
+        />
     );
 }
 

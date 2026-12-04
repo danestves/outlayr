@@ -6,6 +6,9 @@ import { useCallback, useSyncExternalStore } from "react";
 import { FIELDS } from "@/lib/import-file";
 import { scopedStorageKey } from "@/lib/profile";
 
+import { decodePending } from "./pending";
+import type { Pending } from "./pending";
+
 export const DraftSource = Schema.Literals(["csv", "pdf", "notion"]);
 export type DraftSource = typeof DraftSource.Type;
 
@@ -59,6 +62,8 @@ const Draft = Schema.Struct({
 export type Draft = typeof Draft.Type;
 
 const KEY = "outlayr.importDraft.v1";
+const PENDING_KEY = "outlayr.importPending.v1";
+const STARTED_KEY = "outlayr.importCommitStarted.v1";
 const decodeDraft = Schema.decodeUnknownOption(Schema.fromJsonString(Draft));
 
 interface Held {
@@ -71,8 +76,20 @@ const EMPTY: Held = { draft: null, restored: false };
 
 function storeFor(userId: string) {
     const key = scopedStorageKey(`${KEY}:${userId}`);
+    const pendingKey = scopedStorageKey(`${PENDING_KEY}:${userId}`);
+    const startedKey = scopedStorageKey(`${STARTED_KEY}:${userId}`);
     const listeners = new Set<() => void>();
     let held: Held | null = null;
+    let heldPending: Pending | null = null;
+    const forgetPending = () => {
+        heldPending = null;
+        try {
+            globalThis.localStorage?.removeItem(pendingKey);
+            globalThis.localStorage?.removeItem(startedKey);
+        } catch {
+            // Nothing stored is the same as cleared.
+        }
+    };
     const snapshot = (): Held => {
         if (held === null) {
             let raw: string | null = null;
@@ -91,6 +108,7 @@ function storeFor(userId: string) {
         try {
             if (next.draft === null) {
                 globalThis.localStorage?.removeItem(key);
+                forgetPending();
             } else {
                 globalThis.localStorage?.setItem(key, JSON.stringify(next.draft));
             }
@@ -110,7 +128,10 @@ function storeFor(userId: string) {
         },
         clear: () => set(EMPTY),
         snapshot,
-        start: (draft: Draft) => set({ draft, restored: false }),
+        start: (draft: Draft) => {
+            forgetPending();
+            set({ draft, restored: false });
+        },
         subscribe: (listener: () => void) => {
             listeners.add(listener);
             return () => {
@@ -127,6 +148,46 @@ function storeFor(userId: string) {
                 }
             }
         },
+        /** The write a commit started but never settled, so a reload can replay its exact ids. */
+        pending: (draftId: string): Pending | null => {
+            if (heldPending?.draftId === draftId) {
+                return heldPending;
+            }
+            try {
+                const raw = globalThis.localStorage?.getItem(pendingKey) ?? null;
+                const pending = raw === null ? null : decodePending(raw);
+                return pending?.draftId === draftId ? pending : null;
+            } catch {
+                return null;
+            }
+        },
+        holdPending: (pending: Pending) => {
+            heldPending = pending;
+            try {
+                // The marker is a few bytes, so it lands even when the plan does not: a reload then knows a
+                // commit began and refuses a fresh Import instead of minting new ids over rows that landed.
+                globalThis.localStorage?.setItem(startedKey, "1");
+                globalThis.localStorage?.setItem(pendingKey, JSON.stringify(pending));
+            } catch {
+                // Out of room means no replay after a reload; the failed screen still retries in this tab.
+            }
+        },
+        /** A commit began for this draft but its plan never reached storage, so a reload cannot replay it. */
+        pendingLost: (draftId: string): boolean => {
+            if (heldPending?.draftId === draftId) {
+                return false;
+            }
+            try {
+                if (globalThis.localStorage?.getItem(startedKey) === null) {
+                    return false;
+                }
+                const raw = globalThis.localStorage?.getItem(pendingKey) ?? null;
+                return (raw === null ? null : decodePending(raw))?.draftId !== draftId;
+            } catch {
+                return false;
+            }
+        },
+        forgetPending,
     };
 }
 

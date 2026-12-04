@@ -1,19 +1,16 @@
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { Button } from "panelui-web/button";
 import { Kpi } from "panelui-web/kpi";
-import { Menu } from "panelui-web/menu";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand } from "@/components/dashboard/accounts/parts";
-import { StatusBars } from "@/components/dashboard/shell/status";
-import { IconButton } from "@/components/ui/icon-button";
-import { MenuContent } from "@/components/ui/menu-content";
 import { Radio, RadioGroup } from "@/components/ui/radio";
+
+import { ContextStrip, ImportBar, SOURCE_ICON } from "../parts";
+import type { WebImportApp } from "./model";
 
 export function AppImportBar({
     children,
@@ -26,14 +23,44 @@ export function AppImportBar({
 }) {
     const { bar } = useIntlayer("dashboard-import-app");
     return (
-        <div>
-            <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 py-3">
-                {onBack ? <IconButton icon={ArrowLeft01Icon} label={bar.back.value} onClick={onBack} /> : null}
-                <h1 className="text-app-heading leading-6 font-semibold">{title}</h1>
-                <div className="ml-auto flex items-center gap-2">{children}</div>
-            </div>
-            <StatusBars />
-        </div>
+        <ImportBar
+            back={
+                onBack ? (
+                    <Button className="-ms-2 gap-1.5" onClick={onBack} size="sm" variant="ghost">
+                        <Glyph icon={ArrowLeft01Icon} size={15} />
+                        {bar.back}
+                    </Button>
+                ) : undefined
+            }
+            title={title}
+        >
+            {children}
+        </ImportBar>
+    );
+}
+
+export function AppContextStrip({
+    name,
+    note,
+    source,
+    trailing,
+}: {
+    name: ReactNode;
+    note?: ReactNode;
+    source: WebImportApp;
+    trailing?: ReactNode;
+}) {
+    const { upload } = useIntlayer("dashboard-import");
+    return (
+        <ContextStrip
+            leading={<Glyph className="text-muted-foreground flex-none" icon={SOURCE_ICON[source]} size={16} />}
+            trailing={trailing}
+        >
+            <span className="text-app-label flex flex-wrap items-baseline gap-x-2">
+                <b className="min-w-0 truncate font-medium">{name}</b>
+                <span className="text-muted-foreground">{note ?? upload.readOnDevice}</span>
+            </span>
+        </ContextStrip>
     );
 }
 
@@ -92,55 +119,6 @@ export function NavRow({
     );
 }
 
-export interface PickOption {
-    current?: boolean;
-    detail?: ReactNode;
-    key: string;
-    label: ReactNode;
-    onPick: () => void;
-}
-
-export interface PickGroup {
-    options: readonly PickOption[];
-    title?: ReactNode;
-}
-
-const CAPTION = "text-muted-foreground px-2 pt-1.5 pb-1 text-app-caption leading-4";
-
-export function Pick({ groups, label }: { groups: readonly PickGroup[]; label: ReactNode }) {
-    return (
-        <Menu>
-            <Menu.Trigger
-                render={
-                    <Button className="max-w-48 justify-between gap-2" size="sm" variant="outline">
-                        <span className="truncate">{label}</span>
-                        <Glyph className="flex-none" icon={ArrowDown01Icon} size={12} />
-                    </Button>
-                }
-            />
-            <MenuContent align="end" className="max-h-80 w-60 overflow-y-auto" sideOffset={6}>
-                {groups.map((group, index) => (
-                    <div key={index}>
-                        {index > 0 ? <Menu.Separator /> : null}
-                        {group.title ? <div className={CAPTION}>{group.title}</div> : null}
-                        {group.options.map((option) => (
-                            <Menu.Item key={option.key} onClick={option.onPick}>
-                                <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                                {option.detail ? (
-                                    <span className="text-muted-foreground text-app-caption flex-none">
-                                        {option.detail}
-                                    </span>
-                                ) : null}
-                                {option.current ? <Glyph icon={Tick02Icon} size={14} /> : null}
-                            </Menu.Item>
-                        ))}
-                    </div>
-                ))}
-            </MenuContent>
-        </Menu>
-    );
-}
-
 export function RadioQuestion({
     children,
     name,
@@ -161,7 +139,7 @@ export function RadioQuestion({
 
 export function RadioLine({ children, hint, value }: { children: ReactNode; hint?: ReactNode; value: string }) {
     return (
-        <label className="hover:bg-app-fill/60 flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors">
+        <label className="hover:bg-app-fill/60 has-data-checked:bg-app-fill/60 flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors">
             <Radio className="mt-1" value={value} />
             <span className="min-w-0 flex-1">
                 <b className="text-app-body block leading-5 font-medium">{children}</b>
