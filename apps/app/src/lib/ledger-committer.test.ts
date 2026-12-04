@@ -154,6 +154,35 @@ describe("ledger committer", () => {
         expect(committer.getSnapshot()).toStrictEqual({ failed: 1, held: 0, sending: 0 });
     });
 
+    it("reports a failed commit only once the batches the server took are in the ledger", async () => {
+        const server = fakeConvex();
+        let calls = 0;
+        const push: Push = (...args) => {
+            calls += 1;
+            if (calls > 1) {
+                return Promise.reject(new Error("refused"));
+            }
+            server.quiet();
+            return server.mutation(...args);
+        };
+        const db = new DbClient(ledgerDependencies({ ...server, mutation: push }, null));
+        await preloadLedger(db);
+        const commit = ledgerCommitter(db, "owner").commit(
+            Array.from({ length: 101 }, (_, index) => entry(`row-${index}`))
+        );
+        let reported = false;
+        void commit.settled.then(() => {
+            reported = true;
+        });
+
+        await turn();
+        expect(reported).toBe(false);
+
+        server.speak();
+        expect((await commit.settled).status).toBe("failed");
+        expect(shown(db)).toHaveLength(100);
+    });
+
     it("saves the same rows on a retry after a failure", async () => {
         const push = vi.fn<Push>(() => Promise.resolve(answered)).mockRejectedValueOnce(new Error("refused"));
         const committer = ledgerCommitter(await openTab(push), "owner");
