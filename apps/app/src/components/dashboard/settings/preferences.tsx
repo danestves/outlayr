@@ -5,11 +5,11 @@ import { ACCENT_PALETTE } from "@outlayr/money/accent";
 import { chooseConsent, readConsent, subscribeConsent } from "@outlayr/shared/analytics";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { chooseTheme, readTheme, subscribeTheme, THEMES } from "@outlayr/shared/theme";
-import { Select } from "panelui-web/select";
 import { useContext, useId, useState, useSyncExternalStore } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { SiteLink } from "@/components/site-link";
+import { Pick } from "@/components/ui/pick";
 import { chooseAiConsent, useAnyAiConsent } from "@/lib/ai-consent";
 import { DASHBOARD_LOCALES, chooseDashboardLocale } from "@/lib/dashboard-locale";
 import { LedgerSettingsContext, metaFlag, useDisplayFormat, useMeta } from "@/lib/ledger-settings";
@@ -138,22 +138,22 @@ function LanguageRow() {
     const id = useId();
     return (
         <Row label={language} labelFor={id}>
-            <Select
-                items={DASHBOARD_LOCALES.map((value) => ({ label: LANGUAGES[value].name, value }))}
-                onValueChange={(next) => next && chooseDashboardLocale(next)}
+            <Pick
+                className="w-auto max-w-full"
+                id={id}
+                onPick={(next) => {
+                    const picked = DASHBOARD_LOCALES.find((each) => each === next);
+                    if (picked) {
+                        chooseDashboardLocale(picked);
+                    }
+                }}
+                options={DASHBOARD_LOCALES.map((value) => ({
+                    label: LANGUAGES[value].name,
+                    lang: LANGUAGES[value].lang,
+                    value,
+                }))}
                 value={locale}
-            >
-                <Select.Trigger className="w-auto max-w-full shrink-0" id={id}>
-                    <Select.Value />
-                </Select.Trigger>
-                <Select.Content>
-                    {DASHBOARD_LOCALES.map((value) => (
-                        <Select.Item key={value} lang={LANGUAGES[value].lang} value={value}>
-                            {LANGUAGES[value].name}
-                        </Select.Item>
-                    ))}
-                </Select.Content>
-            </Select>
+            />
         </Row>
     );
 }

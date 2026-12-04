@@ -17,6 +17,8 @@ import type { Properties } from "posthog-js";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
+import { SelectContent } from "@/components/ui/select-content";
+
 const ICONS = {
     ai_assistant: AiChat02Icon,
     app_store: AppStoreIcon,
@@ -95,13 +97,13 @@ export function HeardFromRows({ onChange, value }: { onChange: (next: HeardFrom)
                             {value ? sourceIcon(value.source) : null}
                             <Select.Value placeholder={heardFrom.choose.value} />
                         </Select.Trigger>
-                        <Select.Content align="end" alignItemWithTrigger={false} className="app-shell z-60">
+                        <SelectContent align="end">
                             {order.map((source) => (
                                 <Select.Item icon={sourceIcon(source)} key={source} value={source}>
                                     {heardFrom.sources[source]}
                                 </Select.Item>
                             ))}
-                        </Select.Content>
+                        </SelectContent>
                     </Select>
                 </dd>
             </div>

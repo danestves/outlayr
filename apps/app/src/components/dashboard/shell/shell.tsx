@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { Sidebar, useSidebar } from "@/components/ui/sidebar";
+import { Tooltip } from "@/components/ui/tooltip";
 import { accentCss } from "@/lib/accent";
 import { useProfileMirror } from "@/lib/account-state";
 import { LedgerSettingsContext, useLedgerSettings } from "@/lib/ledger-settings";
@@ -42,56 +43,60 @@ export function DashboardShell({ bare = false, children }: { bare?: boolean; chi
     useProfileMirror();
     if (bare) {
         return (
-            <LedgerSettingsContext value={settings}>
-                <style>{accentCss(settings.accent)}</style>
-                <div className="app-shell ph-no-capture min-h-dvh text-sm">
-                    <StatusBars placement="bare" />
-                    <FlowRoot>{children}</FlowRoot>
-                </div>
-            </LedgerSettingsContext>
+            <Tooltip.Provider>
+                <LedgerSettingsContext value={settings}>
+                    <style>{accentCss(settings.accent)}</style>
+                    <div className="app-shell ph-no-capture min-h-dvh text-sm">
+                        <StatusBars placement="bare" />
+                        <FlowRoot>{children}</FlowRoot>
+                    </div>
+                </LedgerSettingsContext>
+            </Tooltip.Provider>
         );
     }
     return (
-        <LedgerSettingsContext value={settings}>
-            <style>{accentCss(settings.accent)}</style>
-            {/* Below 1280px the rail folds to icons so tables keep their columns; unfolding there lasts the visit and
-                leaves the saved wide-screen choice alone. */}
-            <Sidebar.Provider
-                className="app-shell ph-no-capture h-dvh min-h-0"
-                collapsed={roomy ? undefined : !unfolded}
-                defaultCollapsed={savedCollapsed ?? false}
-                mobileBreakpoint="64rem"
-                onCollapsedChange={(collapsed) => {
-                    if (roomy) {
-                        rememberSidebarCollapsed(collapsed);
-                        return;
-                    }
-                    setUnfolded(!collapsed);
-                }}
-            >
-                <a
-                    className="bg-foreground text-background focus:rounded-app-lg fixed top-3 left-3 z-50 -translate-y-24 px-3 py-2 text-sm font-semibold focus:translate-y-0"
-                    href="#main"
+        <Tooltip.Provider>
+            <LedgerSettingsContext value={settings}>
+                <style>{accentCss(settings.accent)}</style>
+                {/* Below 1280px the rail folds to icons so tables keep their columns.
+                    Unfolding there lasts the visit and leaves the saved wide-screen choice alone. */}
+                <Sidebar.Provider
+                    className="app-shell ph-no-capture h-dvh min-h-0"
+                    collapsed={roomy ? undefined : !unfolded}
+                    defaultCollapsed={savedCollapsed ?? false}
+                    mobileBreakpoint="64rem"
+                    onCollapsedChange={(collapsed) => {
+                        if (roomy) {
+                            rememberSidebarCollapsed(collapsed);
+                            return;
+                        }
+                        setUnfolded(!collapsed);
+                    }}
                 >
-                    {skip}
-                </a>
-                <SidebarMemory saved={savedCollapsed ?? null} />
-                <FlowRoot>
-                    <DashboardSidebar />
-                    <div
-                        className="group/main min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
-                        data-scroll-restoration-id="dashboard-content"
-                        id="main"
-                        ref={forwardScrollKeys}
-                        tabIndex={-1}
+                    <a
+                        className="bg-foreground text-background focus:rounded-app-lg fixed top-3 left-3 z-50 -translate-y-24 px-3 py-2 text-sm font-semibold focus:translate-y-0"
+                        href="#main"
                     >
-                        <MobileBar />
-                        <StatusBars placement="shell" />
-                        {children}
-                    </div>
-                </FlowRoot>
-            </Sidebar.Provider>
-        </LedgerSettingsContext>
+                        {skip}
+                    </a>
+                    <SidebarMemory saved={savedCollapsed ?? null} />
+                    <FlowRoot>
+                        <DashboardSidebar />
+                        <div
+                            className="group/main min-w-0 flex-1 [scrollbar-gutter:stable] overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+                            data-scroll-restoration-id="dashboard-content"
+                            id="main"
+                            ref={forwardScrollKeys}
+                            tabIndex={-1}
+                        >
+                            <MobileBar />
+                            <StatusBars placement="shell" />
+                            {children}
+                        </div>
+                    </FlowRoot>
+                </Sidebar.Provider>
+            </LedgerSettingsContext>
+        </Tooltip.Provider>
     );
 }
 

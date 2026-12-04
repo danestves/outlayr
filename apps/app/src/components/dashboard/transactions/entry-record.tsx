@@ -10,30 +10,34 @@ import { parseReceipt } from "@outlayr/money/receipt";
 import type { StoredReceipt } from "@outlayr/money/receipt";
 import { isBalanced, unallocated } from "@outlayr/money/split";
 import type { Allocation } from "@outlayr/money/split";
-import { addPart, openDraft, removePart, setPartAmount, setPartCategory } from "@outlayr/money/split-draft";
+import { addPart, openDraft, removePart, setPartAmount } from "@outlayr/money/split-draft";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Input } from "panelui-web/input";
 import { useId, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ClipboardEvent, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { DialogContent } from "@/components/ui/dialog-content";
-import { parseAmount } from "@/lib/account-writes";
+import { draftAmount, readCurrencyAmount, readPastedAmount } from "@/lib/currency-amount";
 import { entryFiles, FILE_TYPES, liveSplits, MAX_FILE_BYTES, MAX_FILES } from "@/lib/entry-record";
 import type { EntryFile } from "@/lib/entry-record";
 import type { Doc } from "@/lib/entry-writes";
+import { useNumberLocale } from "@/lib/exchange-locale";
+import { carriesLabel } from "@/lib/labelled-amount";
 import { recordBooks, useRecordBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { useUploadPhoto } from "@/lib/photo-upload";
 import { attachedFile, removedFile, splitRows } from "@/lib/record-writes";
+import { allocationsOf, partsFromAllocations, settleParts, withAllocations } from "@/lib/split-parts";
+import type { PartRow } from "@/lib/split-parts";
 
 import { useCategoryName } from "../home/format";
-import { Pick as CategoryPick, useCategoryOptions } from "./entry-form";
+import { Pick as CategoryPick, useCategoryNoun, useCategoryOptions } from "./entry-form";
 import { SavedReceipt } from "./receipt-card";
 import { TagPicker } from "./tag-picker";
 import { entryNotices } from "./use-delete";
@@ -150,11 +154,6 @@ function SplitSection({ editable, entry, parts }: { editable: boolean; entry: En
     );
 }
 
-interface PartText {
-    index: number;
-    text: string;
-}
-
 function SplitDialog({
     entry,
     onClose,
@@ -167,39 +166,120 @@ function SplitDialog({
     const { ledger } = useDashboard();
     const db = useLedgerDb();
     const committer = useLedgerCommitter();
-    const { record } = useIntlayer("dashboard-transactions");
+    const { form, record } = useIntlayer("dashboard-transactions");
     const { money } = useDisplayFormat();
+    const locale = useNumberLocale();
     const formId = useId();
+    const warnBase = useId();
     const options = useCategoryOptions(ledger, entry.income);
+    const categoryNoun = useCategoryNoun();
     const decimals = decimalsFor(entry.currency);
-    const [parts, setParts] = useState<Allocation[]>(() =>
-        saved.length > 1
-            ? saved.map(({ amount, categoryId }) => ({ amount, categoryId }))
-            : openDraft(entry.amount, entry.categoryId, decimals)
+    const [rows, setRows] = useState<PartRow[]>(() =>
+        partsFromAllocations(
+            saved.length > 1
+                ? saved.map(({ amount, categoryId }) => ({ amount, categoryId }))
+                : openDraft(entry.amount, entry.categoryId, decimals)
+        )
     );
-    const [typing, setTyping] = useState<PartText | null>(null);
-    const left = unallocated(entry.amount, parts, decimals);
-    const complete = parts.every((part) => part.categoryId !== null);
-    const balanced = isBalanced(entry.amount, parts, decimals);
-    const settled = (next: PartText | null) =>
-        next === null
-            ? parts
-            : setPartAmount(entry.amount, parts, next.index, parseAmount(next.text, decimals), decimals);
+    const [problems, setProblems] = useState<ReadonlySet<number>>(() => new Set<number>());
+    const settled = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+    const allocations = allocationsOf(settled.rows);
+    const left = unallocated(entry.amount, allocations, decimals);
+    const complete = rows.every((row) => row.categoryId !== null);
+    const balanced = isBalanced(entry.amount, allocations, decimals);
+    const pending = settled.pending.length > 0;
+    const warnIdOf = (index: number) => `${warnBase}-part-${index}`;
+    const mark = (index: number, shown: boolean) =>
+        setProblems((current) => {
+            if (current.has(index) === shown) {
+                return current;
+            }
+            const next = new Set(current);
+            if (shown) {
+                next.add(index);
+            } else {
+                next.delete(index);
+            }
+            return next;
+        });
     const commit = (next: readonly Allocation[]) => {
-        const rows = splitRows(
+        const writes = splitRows(
             recordBooks(db),
             { amount: entry.amount, id: entry.localId },
             next,
             decimals,
             Date.now()
         );
-        if (rows === null) {
+        if (writes === null) {
             return;
         }
         onClose();
-        if (rows.length > 0) {
-            void committer.commit(rows, { failed: record.splitFailed.value });
+        if (writes.length > 0) {
+            void committer.commit(writes, { failed: record.splitFailed.value });
         }
+    };
+    const shownOf = (row: PartRow) => row.text ?? draftAmount(row.amount, entry.currency, locale);
+    const settle = () => {
+        const final = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+        setRows(final.rows);
+        setProblems(new Set(final.pending));
+    };
+    const change = (index: number, text: string, input: HTMLInputElement) => {
+        const row = rows[index];
+        if (row === undefined) {
+            return;
+        }
+        if (readCurrencyAmount(text, entry.currency, locale) === null) {
+            // State unchanged, so React would not repaint the refused key.
+            input.value = shownOf(row);
+            return;
+        }
+        setRows(rows.map((each, at) => (at === index ? { ...each, text } : each)));
+        mark(index, false);
+    };
+    const paste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
+        const pasted = event.clipboardData.getData("text");
+        // An apostrophe groups thousands, so its paste takes the reader's last-mark rule too.
+        if (!carriesLabel(pasted)) {
+            return;
+        }
+        event.preventDefault();
+        const row = rows[index];
+        if (row === undefined) {
+            return;
+        }
+        const read = readPastedAmount(pasted, entry.currency, locale);
+        if (read === null) {
+            mark(index, true);
+            return;
+        }
+        let { text } = read;
+        if (read.publish) {
+            text = read.amount === null ? "" : draftAmount(read.amount, entry.currency, locale);
+        }
+        setRows(rows.map((each, at) => (at === index ? { ...each, text } : each)));
+        mark(index, false);
+    };
+    const remove = (index: number) => {
+        const final = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+        const kept = final.rows.filter((_, at) => at !== index);
+        setRows(withAllocations(kept, removePart(allocationsOf(final.rows), index, decimals)));
+        setProblems(new Set());
+    };
+    const add = () => {
+        const final = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+        setRows(withAllocations(final.rows, addPart(allocationsOf(final.rows), null)));
+        setProblems(new Set());
+    };
+    const fillRest = () => {
+        const final = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+        const before = allocationsOf(final.rows);
+        const last = before.length - 1;
+        const remaining = unallocated(entry.amount, before, decimals);
+        const filled = setPartAmount(entry.amount, before, last, (before[last]?.amount ?? 0) + remaining, decimals);
+        // The last row is the one the fill rewrote, so a draft there no longer describes it.
+        setRows(withAllocations(final.rows, filled).map((row, at) => (at === last ? { ...row, text: null } : row)));
+        setProblems(new Set());
     };
     return (
         <Dialog onOpenChange={(open) => !open && onClose()} open>
@@ -208,63 +288,80 @@ function SplitDialog({
                     id={formId}
                     onSubmit={(event) => {
                         event.preventDefault();
-                        const final = settled(typing);
-                        setParts(final);
-                        setTyping(null);
-                        if (complete && isBalanced(entry.amount, final, decimals)) {
-                            commit(final);
+                        const final = settleParts(rows, entry.amount, entry.currency, decimals, locale);
+                        if (final.pending.length > 0) {
+                            setRows(final.rows);
+                            setProblems(new Set(final.pending));
+                            return;
+                        }
+                        setRows(final.rows);
+                        setProblems(new Set());
+                        const parts = allocationsOf(final.rows);
+                        if (complete && isBalanced(entry.amount, parts, decimals)) {
+                            commit(parts);
                         }
                     }}
                 >
                     <Dialog.Header title={record.split.value} />
                     <Dialog.Body className="flex flex-col gap-2">
-                        {parts.map((part, index) => (
-                            <div className="flex items-center gap-2" key={index}>
-                                <div className="min-w-0 flex-1">
-                                    <CategoryPick
-                                        invalid={part.categoryId === null}
-                                        onPick={(categoryId) =>
-                                            setParts((current) => setPartCategory(current, index, categoryId))
-                                        }
-                                        options={options}
-                                        placeholder={record.chooseCategory.value}
-                                        quiet={false}
-                                        value={part.categoryId}
-                                    />
+                        {rows.map((row, index) => {
+                            const warned = problems.has(index);
+                            return (
+                                <div className="flex items-center gap-2" key={index}>
+                                    <div className="min-w-0 flex-1">
+                                        <CategoryPick
+                                            invalid={row.categoryId === null}
+                                            noun={categoryNoun}
+                                            onPick={(categoryId) =>
+                                                setRows((current) =>
+                                                    current.map((each, at) =>
+                                                        at === index ? { ...each, categoryId } : each
+                                                    )
+                                                )
+                                            }
+                                            options={options}
+                                            placeholder={record.chooseCategory.value}
+                                            quiet={false}
+                                            value={row.categoryId}
+                                        />
+                                    </div>
+                                    <div className="flex w-28 flex-col gap-0.5">
+                                        <Input
+                                            aria-describedby={warned ? warnIdOf(index) : undefined}
+                                            aria-invalid={warned || undefined}
+                                            aria-label={record.split.value}
+                                            className="w-full text-right font-mono tabular-nums"
+                                            inputMode="decimal"
+                                            onBlur={settle}
+                                            onChange={(event) => change(index, event.target.value, event.target)}
+                                            onFocus={(event) => event.target.select()}
+                                            onPaste={(event) => paste(index, event)}
+                                            value={shownOf(row)}
+                                        />
+                                        {warned ? (
+                                            <span
+                                                className="text-destructive text-app-label"
+                                                id={warnIdOf(index)}
+                                                role="alert"
+                                            >
+                                                {form.amountRequired}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <Button
+                                        aria-label={record.removePart.value}
+                                        disabled={rows.length < 2}
+                                        onClick={() => remove(index)}
+                                        size="icon-sm"
+                                        type="button"
+                                        variant="ghost"
+                                    >
+                                        <HugeiconsIcon icon={Cancel01Icon} size={14} />
+                                    </Button>
                                 </div>
-                                <Input
-                                    aria-label={record.split.value}
-                                    className="w-28 text-right font-mono tabular-nums"
-                                    inputMode="decimal"
-                                    onBlur={() => {
-                                        if (typing?.index === index) {
-                                            setParts(settled(typing));
-                                            setTyping(null);
-                                        }
-                                    }}
-                                    onChange={(event) => setTyping({ index, text: event.target.value })}
-                                    onFocus={(event) => event.target.select()}
-                                    value={typing?.index === index ? typing.text : part.amount.toFixed(decimals)}
-                                />
-                                <Button
-                                    aria-label={record.removePart.value}
-                                    disabled={parts.length < 2}
-                                    onClick={() => setParts((current) => removePart(current, index, decimals))}
-                                    size="icon-sm"
-                                    type="button"
-                                    variant="ghost"
-                                >
-                                    <HugeiconsIcon icon={Cancel01Icon} size={14} />
-                                </Button>
-                            </div>
-                        ))}
-                        <Button
-                            className="self-start"
-                            onClick={() => setParts((current) => addPart(current, null))}
-                            size="sm"
-                            type="button"
-                            variant="ghost"
-                        >
+                            );
+                        })}
+                        <Button className="self-start" onClick={add} size="sm" type="button" variant="ghost">
                             <HugeiconsIcon icon={Add01Icon} size={14} />
                             {record.addCategory}
                         </Button>
@@ -275,22 +372,7 @@ function SplitDialog({
                                     : record.left({ amount: money(left, entry.currency, "auto") })}
                             </span>
                             {balanced ? null : (
-                                <Button
-                                    onClick={() =>
-                                        setParts((current) =>
-                                            setPartAmount(
-                                                entry.amount,
-                                                current,
-                                                current.length - 1,
-                                                (current.at(-1)?.amount ?? 0) + left,
-                                                decimals
-                                            )
-                                        )
-                                    }
-                                    size="sm"
-                                    type="button"
-                                    variant="ghost"
-                                >
+                                <Button onClick={fillRest} size="sm" type="button" variant="ghost">
                                     {record.fillRest}
                                 </Button>
                             )}
@@ -305,7 +387,7 @@ function SplitDialog({
                         <Button onClick={onClose} type="button" variant="outline">
                             {record.cancel}
                         </Button>
-                        <Button disabled={!complete || (typing === null && !balanced)} form={formId} type="submit">
+                        <Button disabled={!complete || pending || !balanced} form={formId} type="submit">
                             {record.save}
                         </Button>
                     </Dialog.Footer>

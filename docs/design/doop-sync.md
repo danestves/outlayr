@@ -195,7 +195,7 @@ From the canvas page `Web · Goals`, under `components/dashboard/goals`:
 
 - **Amounts:** the goal form and add money use MoneyField, locked to the goal's currency. Add money keeps its sent and arrives pair when the account's currency differs.
 - **Motion:** a goal row, the road and Open push left, and every way back (the back button, the crumb, deleting from the detail page) reverses.
-- **Menus:** 240 wide on `MenuContent`. The form's own selects keep the shell scope at `z-60`, above the dialog.
+- **Menus:** 240 wide on `MenuContent`. The form's own selects open at `z-60` on `SelectContent`, above the dialog.
 - **Confirms:** delete stays a Dialog with an undo toast, as the guide draws it.
 - **Empty:** no goals and the detail's no-exchange-rate chart use the dashboard's one-icon `Empty`. The frames' terrain art is not drawn and its SVGs are gone.
 - **Charts:** inline `style` stays only for plot geometry and bar heights, which come from the data.
@@ -222,7 +222,7 @@ From the canvas page `Web · Debts`, under `components/dashboard/debts`:
 - **Amounts:** new debt, something I owe, pay back and the second leg (the account's currency, or USD when no rate covers the day) use MoneyField, each on its own row. Pay back's chips fill the amount. An on-credit entry still gets the amount as text, written by `plainAmount`.
 - **Due strip:** the next 14 days of installments, with Open installments on the right, as the frame draws it.
 - **Motion:** a name, a card's Open and the row link push left, and every way back (the back button, the crumb, deleting from the detail page) reverses. The table dissolves on a tab swap.
-- **Menus:** the row, the bar and the person picker are 240 wide on `MenuContent`. The form's selects keep the shell scope at `z-60`, above the dialog.
+- **Menus:** the row, the bar and the person picker are 240 wide on `MenuContent`. The form's selects open at `z-60` on `SelectContent`, above the dialog.
 - **Dialogs:** every flow is `md` (448) on `DialogContent`. Delete stays a dialog with an undo toast.
 - **Empty:** no debts and a detail with no movements use the dashboard's one-icon `Empty`. The frame's ghost rows are not drawn.
 - **Payoff bar:** the late share is `bg-app-warn/55`, where it mixed warn into the track by hand. Widths stay inline: they come from the data.
@@ -246,7 +246,7 @@ From the canvas page `Web · Insights`, under `components/dashboard/insights`:
 
 - **Tabs:** the bar is PanelUI Tabs (`underline`) whose triggers are router links, where it was hand-built links. A tab swap, a period step, a Breakdown view and a Reports choice dissolve.
 - **Motion:** a row, a card's onward link, a sankey node and a Year month push left, and the cash flow drill's back link reverses.
-- **Menus:** the Reports toolbar, saved and library menus are 240 wide on `MenuContent`. The toolbar's submenus keep the shell scope and open instant by hand.
+- **Menus:** the Reports toolbar, saved and library menus are 240 wide on `MenuContent`. The toolbar's submenus use `MenuSubContent`, so they open instant on the same surface.
 - **Dialogs:** save, rename, export and share a report are `md` (448) on `DialogContent`. The recap share dialog is 680, as the frame draws it. Deleting a report is a destructive `ConfirmDialog`.
 - **Empty:** a quiet cash flow, a quiet drill, a young year, nothing to break down, no recap, a quiet standout, no reports and a report with no data use the dashboard's one-icon `Empty`. The frames' ghost charts and tables are not drawn. The history card stays: it shows how far the ledger is from a usual, not an empty panel.
 - **Recap card:** the canvas card reads its colours from the shell's tokens when it is drawn, so it follows the theme it was opened in. A category with no colour gets `--color-app-muted`.
@@ -264,7 +264,7 @@ From the canvas page `Web · Settings`, under `components/dashboard/settings`:
 - **Busy buttons:** a server call keeps its button's variant, disables it, sets `aria-busy` and swaps the label for the progress copy ("Saving…", "Sending…", "Claiming…", "Opening…"), as the Data export frame draws "Preparing the file…". Button `loading` is gone from Settings.
 - **Dialogs:** the account, invite, suggest, currency picker, category editor, symbol picker, connect and erase dialogs are on `DialogContent`. Unlink a sign-in, delete the account, disconnect an agent and replace the ledger are destructive `ConfirmDialog`s. Deleting a category stays immediate with an undo toast.
 - **Sheets:** the license detail is a `SheetContent`.
-- **Menus:** the categories and connections row menus are 240 wide on `MenuContent`. Selects (language, month start, time, the category parent) stay PanelUI `Select`.
+- **Menus:** the categories and connections row menus are 240 wide on `MenuContent`. Selects (language, month start, time, the category parent) use `SelectContent`.
 - **Motion:** a category row and a subcategory push left and the detail's back reverses. The Expense and Income swap, the Data tabs and the About tabs dissolve.
 - **Empty:** no categories on a side, a category with no entries, no friends yet, no agents and nothing recently deleted use the dashboard's one-icon `Empty`. The frames' ghost rows are not drawn.
 - **Loading:** sections render inside the shell's `Sampled` skeleton, and live data sits in skullet `Skeleton`s.
@@ -324,7 +324,7 @@ From the canvas page `Web · Auth`, under `components/account`:
 From the canvas page `Web · Onboarding`, under `components/dashboard/onboarding`, in the shell's `bare` mode:
 
 - **Chrome:** `chrome.tsx` keeps the step rail, headline and plate on contract tokens. Welcome's right panel is `DashboardShot`, shared with sign in.
-- **Menus:** the currency picker opens instant at `rounded-app-lg` with the popover shadow. The Selects stay PanelUI `Select` and put `app-shell` on by hand.
+- **Menus:** the currency picker is a searchable `Pick` on the shared float surface, and the Selects use `SelectContent`. Both open instant.
 - **Errors:** a failed currency load is an `ErrorBand`.
 - **First entry:** the amount stays the inline slot inside the sentence the frame draws, not `MoneyField`.
 - **Raw controls:** the rail buttons, the rhythm time input and the first entry amount input.
@@ -341,7 +341,10 @@ From the canvas page `Web · Onboarding`, under `components/dashboard/onboarding
 | Card         | `panelui-web/frame`                                    | The canvas's Frame family: `default`, `plain`, `band` (CardFrame) and `inset`.                          |
 | Dialog       | `@/components/ui/dialog-content` inside `Dialog`       | Carries the shell's tokens into the portal. Create and edit open in a dialog.                           |
 | Sheet        | `@/components/ui/sheet-content` inside `Sheet`         | Carries the shell's tokens. Detail opens in a right sheet. PanelUI's slide is `slide-up` / `slide-down`. |
-| Menu         | `@/components/ui/menu-content` inside `Menu`           | Carries the shell's tokens and opens `instant`. Menus are 240 to 300px wide.                            |
+| Menu         | `@/components/ui/menu-content` inside `Menu`           | Carries the shell's tokens and opens `instant`. Menus are 224 to 288px wide.                            |
+| Select       | `@/components/ui/select-content` inside `Select`       | Anchored below the trigger on the same float surface, instant.                                          |
+| Popover      | `@/components/ui/popover`                              | The menu surface with an optional title row and footer.                                                 |
+| Tooltip      | `@/components/ui/tooltip` inside `Tooltip`             | Ink label, no arrow, with panelui's 500ms provider timing.                                              |
 | Confirm      | `@/components/ui/confirm-dialog`                       | PanelUI AlertDialog with the shell's tokens. Deleting an entry and the session expiry use it.           |
 | Tabs         | `panelui-web/tabs`                                     | A segment swap is `dissolve`.                                                                           |
 | Toast        | `panelui-web/toast`                                    | The viewport sits outside the shell and gets the same token scope.                                      |
@@ -349,24 +352,20 @@ From the canvas page `Web · Onboarding`, under `components/dashboard/onboarding
 
 The shell is on the primitives: the account menu and the period menu use `MenuContent`, the account sheet uses `SheetContent` and the mobile bar uses `IconButton`. The 46 routes are not migrated yet.
 
-### Amount fields that move onto MoneyField
+### Amount fields outside MoneyField
 
-These still use `AmountInput` (`components/dashboard/accounts/fields.tsx`) or a bare `inputMode="decimal"` input. Each one moves in its screen's phase:
-
-- `AmountInput`: `transactions/transfer-editor.tsx`
-- Not amount entry, or an inline slot, so they stay as they are: `onboarding/first-entry.tsx` (an amount slot inside the sentence), `transactions/filter-row.tsx` (the amount filter), `settings/currency-converter.tsx` (a converter, closer to Exchange) and the unreadable-amount fix in `import/file-done.tsx` (raw cell text the parser reads again, inside a 128 wide table cell). The transfer flow already uses Exchange.
+These use a bare `inputMode="decimal"` input and stay as they are: `onboarding/first-entry.tsx` (an amount slot inside the sentence), `transactions/filter-row.tsx` (the amount filter), `settings/currency-converter.tsx` (a converter, closer to Exchange) and the unreadable-amount fix in `import/file-done.tsx` (raw cell text the parser reads again, inside a 128 wide table cell). The transfer flow already uses Exchange.
 - `settings/plan.tsx` and `import/app/overview.tsx` had no decimal input left to move.
 
 ## Off contract
 
 These are known and left for the screen phases:
 
-- **Hand-drawn classes:** 17 `.dash-*` classes in `apps/app/src/index.css` (`dash-btn`, `dash-seg`, `dash-menu`, `dash-chip`, `dash-check` and others) redraw parts PanelUI has. Their shadows now read the tokens.
+- **Hand-drawn classes:** 15 `.dash-*` classes in `apps/app/src/index.css` (`dash-btn`, `dash-seg`, `dash-menu`, `dash-chip`, `dash-check` and others) redraw parts PanelUI has. Their shadows now read the tokens.
 - **Arbitrary values:** about 1,360 arbitrary Tailwind values and 245 inline `style={...}` props under `apps/app/src`.
 - **Hard-coded colours:** 19 hex colours in 10 non-test source files, such as the identity picker and the provider icons.
 - **Raw controls:** 35 files with a raw `<button>` and 14 with a raw `<input>`. The account sheet's sign-out row stays a raw `<button>` until there is a row part, because Button's ghost hover and weight would change the row.
-- **Menu timing:** every menu except the account, period, dashboard filter, Transactions, Accounts, Goals, Recurring, Debts, Installments, Insights, Settings, Import, Rules and onboarding currency menus still fades for 150ms. The canvas says menus are `instant`, and screens get it by moving to `MenuContent`.
-- **Hand-placed scope:** 29 files outside `components/ui` still put `app-shell` on by hand, on portaled content or, for `brand-page.tsx` and `account/auth.tsx`, on a page outside the shell. `DialogContent`, `SheetContent` and `MenuContent` replace that.
+- **Hand-placed scope:** 13 files outside `components/ui` still put `app-shell` on by hand, mostly on a page outside the shell or on a raw Dialog or Sheet. `DialogContent`, `SheetContent` and the overlay primitives replace that.
 - **Accent inside the shell:** `accentCss` (`lib/accent.ts`) writes the tint and on-tint on `:root`. The shell scope sets `--color-app-on-tint` again in both themes, and `--color-app-tint` again in dark, so inside the shell a non-default accent shows as vermilion in dark and keeps the default on-tint. This was already the case before this phase.
 - **Pages outside the shell:** `login`, `connect`, the paywall and the ledger gate carry `app-shell` on their root. Any portal without it reads the phone's dark palette from `:root`. So does `html` itself, whose background is `--color-app-bg`.
 - **What syncs:** `settings/sync.tsx` lists what syncs and what stays on each phone. No frame has it yet: it fills the Sync frames' right column, where the canvas draws a Devices table the app doesn't have.

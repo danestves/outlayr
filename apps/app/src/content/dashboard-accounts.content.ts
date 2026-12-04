@@ -1443,6 +1443,19 @@ const dashboardAccounts = {
             }),
         },
         flows: {
+            amountRequired: t({
+                en: "Finish the amount first",
+                de: "Schließe den Betrag zuerst ab",
+                es: "Termina el monto primero",
+                "es-ES": "Termina el importe primero",
+                fr: "Terminez d'abord le montant",
+                pt: "Termine o valor primeiro",
+                "pt-PT": "Termine primeiro o valor",
+                it: "Completa prima l'importo",
+                nl: "Maak het bedrag eerst af",
+                ja: "先に金額の入力を終えてください",
+                ko: "먼저 금액 입력을 마쳐 주세요",
+            }),
             archive: t({
                 en: "Archive",
                 de: "Archivieren",

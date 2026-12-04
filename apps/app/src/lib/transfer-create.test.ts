@@ -302,3 +302,30 @@ describe("what a transfer refuses", () => {
         expect(newTransferProblem(ledger, { ...values, feeText: "10", sentText: "10" })).toBe("amount");
     });
 });
+
+describe("a fee typed into the transfer", () => {
+    const kwdLedger = () =>
+        ledgerOf({ accounts: [account("bank", "KWD", "asset", 5000), account("wallet", "KWD", "asset", 0)] });
+
+    it("saves KWD 1,234 at the precision the field accepted", () => {
+        const ledger = kwdLedger();
+        const values = { ...newTransferValues(ledger, "wallet", null, NOW), feeText: "1,234", sentText: "2000" };
+        const input = newTransferInput(ledger, values, "", "en-US");
+        expect(input?.fees?.source?.amount).toBe(1234);
+        expect(input).toMatchObject({ fromAmount: 766, toAmount: 766 });
+    });
+
+    it("takes a percent of what was sent, the same amount the preview charges", () => {
+        const ledger = kwdLedger();
+        const values = { ...newTransferValues(ledger, "wallet", null, NOW), feeText: "3%", sentText: "100" };
+        const input = newTransferInput(ledger, values, "", "en-US");
+        if (!input) {
+            throw new Error("no input");
+        }
+        expect(input.fees?.source?.amount).toBe(3);
+        expect(input).toMatchObject({ fromAmount: 97, toAmount: 97 });
+        const [move, fee] = createdTransfer(ledger, "pay", input, NOW);
+        expect(fieldsOf(move)).toMatchObject({ fromAmount: 97, toAmount: 97 });
+        expect(fieldsOf(fee)).toMatchObject({ amount: 3 });
+    });
+});

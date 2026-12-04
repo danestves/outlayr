@@ -7,6 +7,7 @@ import { useContext, useId, useMemo } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { SelectContent } from "@/components/ui/select-content";
 import { LedgerSettingsContext, useDisplayFormat } from "@/lib/ledger-settings";
 
 import { Choice, Row, SectionHead, SettingsCard, useSaveSettings } from "./parts";
@@ -75,13 +76,13 @@ export function Time() {
                                 <Select.Trigger className="w-28" id={dayId}>
                                     <Select.Value />
                                 </Select.Trigger>
-                                <Select.Content>
+                                <SelectContent>
                                     {MONTH_DAYS.map((day) => (
                                         <Select.Item key={day} value={day}>
                                             {time.day({ day })}
                                         </Select.Item>
                                     ))}
-                                </Select.Content>
+                                </SelectContent>
                             </Select>
                         </Row>
                     </SettingsCard>

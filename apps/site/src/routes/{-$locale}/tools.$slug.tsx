@@ -16,7 +16,6 @@ import { hasKey } from "@/lib/has-key";
 import { RATE_MARKETS, headlineValues } from "@/lib/rates";
 import type { Rate, RateSlug } from "@/lib/rates";
 import { ORGANIZATION_ID, TITLE_LIMIT, answerTrail, faqPage, ldJson, pageMeta } from "@/lib/seo";
-import { UNINDEXED } from "@/lib/site";
 
 type ToolSlug = keyof ReturnType<typeof getIntlayer<"tools">>["pages"];
 
@@ -56,7 +55,6 @@ export const Route = createFileRoute("/{-$locale}/tools/$slug")({
                     live?.title ?? page.meta.title,
                     live?.description ?? ("description" in page.meta ? page.meta.description : page.lead)
                 ),
-                ...(UNINDEXED.has(`/tools/${slug}`) ? [{ content: "noindex", name: "robots" }] : []),
             ],
             scripts: [
                 ldJson({

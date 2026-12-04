@@ -125,7 +125,7 @@ export function CategoryChip({
                 {face}
                 <Glyph className="text-muted-foreground flex-none" icon={ArrowDown01Icon} size={12} />
             </Menu.Trigger>
-            <MenuContent className="z-60 max-h-80 w-60 overflow-y-auto">
+            <MenuContent className="max-h-80 w-60 overflow-y-auto">
                 {options.map((option) => (
                     <Menu.Item
                         className={option.parent ? SUB_OPTION : undefined}

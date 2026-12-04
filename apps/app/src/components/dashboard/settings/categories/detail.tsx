@@ -205,6 +205,7 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
                                 <BarChart.XAxis format={(datum) => date.month(String(datum.key)).slice(0, 3)} />
                                 <BarChart.YAxis format={(value) => money(value, ledger.currency)} ticks={3} />
                                 <BarChart.Tooltip
+                                    className="app-tip"
                                     formatValue={(value) => money(value, ledger.currency)}
                                     formatX={(datum) => date.month(String(datum.key))}
                                     labels={{ now: copy.spent.value, past: copy.spent.value }}

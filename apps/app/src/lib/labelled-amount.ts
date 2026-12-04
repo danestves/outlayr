@@ -1,9 +1,28 @@
-import { parseAmount } from "./account-writes";
-
-const LABELLED_FIGURE = /^[^\d\n\r]*\d[\d .,\u00A0\u202F]*[^\d\n\r]*$/u;
+const LABELLED_FIGURE = /^(?<lead>[^\d\n\r]*?)(?<figure>[.,]?\d[\d .,'\u00A0\u202F]*?)(?<trail>[^\d\n\r]*)$/u;
 const NOT_A_FIGURE = /[^\d\s.,-]/u;
+const ENDS_WITH_MARK = /[.,']$/u;
+const STARTS_WITH_MARKS = /^[.,']+/u;
+const STARTS_WITH_DECIMAL = /^[.,]/u;
+const ANY_MARK = /[.,']/u;
 
 export const carriesLabel = (text: string) => NOT_A_FIGURE.test(text);
 
-export const labelledAmount = (text: string, decimals: number): number | null =>
-    LABELLED_FIGURE.test(text.trim()) && carriesLabel(text) ? parseAmount(text, decimals) : null;
+/** The figure a bank-style label wraps, such as "$1,234.50" or "1.234,56 €", or null when there is none. */
+export const labelledFigure = (text: string): string | null => {
+    const match = LABELLED_FIGURE.exec(text.trim());
+    const figure = match?.groups?.figure?.trim();
+    if (match === null || figure === undefined || figure === "") {
+        return null;
+    }
+    const [lead, trail] = [match.groups?.lead ?? "", match.groups?.trail ?? ""];
+    // A grouping mark hanging off the figure is a broken number, not part of the label. A trailing mark is
+    // only kept as a decimal draft when the figure does not already hold it, as "12." does.
+    const trailing = STARTS_WITH_MARKS.exec(trail)?.[0] ?? "";
+    const brokenTrail = trailing !== "" && (trailing.length > 1 || trailing === "'" || figure.includes(trailing));
+    if (brokenTrail || ENDS_WITH_MARK.test(lead)) {
+        return null;
+    }
+    const whole = `${figure}${trailing}`;
+    // A leading mark is the decimal only when no other mark follows, as in ".50".
+    return STARTS_WITH_DECIMAL.test(whole) && ANY_MARK.test(whole.slice(1)) ? null : whole;
+};

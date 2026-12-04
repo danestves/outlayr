@@ -23,6 +23,7 @@ import { useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
+import { SelectContent } from "@/components/ui/select-content";
 import { viewTransition } from "@/lib/motion";
 
 import { InstallmentFlowsProvider } from "./installment-flows";
@@ -33,7 +34,6 @@ import { BADGE, OrderTile, OverdueBadge, PlanBar, PlanMenu, useDueText, usePlanT
 type Tab = "orders" | "paidOff";
 
 const ALL = "all";
-const POPUP = "app-shell z-60";
 
 function useModel() {
     const { ledger } = useDashboard();
@@ -219,7 +219,7 @@ function AccountFilter({
                 {picked ? <AccountTile account={picked.look} size="sm" /> : null}
                 <Select.Value />
             </Select.Trigger>
-            <Select.Content align="end" className={POPUP}>
+            <SelectContent align="end">
                 <Select.Item value={ALL}>{tabs.allAccounts}</Select.Item>
                 <Select.Separator />
                 {accounts.map((account) => (
@@ -231,7 +231,7 @@ function AccountFilter({
                         {account.name}
                     </Select.Item>
                 ))}
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }

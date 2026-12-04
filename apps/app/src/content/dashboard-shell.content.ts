@@ -941,6 +941,91 @@ export default {
                 ko: "기록에서 모두 보기",
             }),
         },
+        pick: {
+            count: insert(
+                t({
+                    en: "{{done}} of {{total}}",
+                    de: "{{done}} von {{total}}",
+                    es: "{{done}} de {{total}}",
+                    fr: "{{done}} sur {{total}}",
+                    pt: "{{done}} de {{total}}",
+                    "pt-PT": "{{done}} de {{total}}",
+                    it: "{{done}} su {{total}}",
+                    nl: "{{done}} van {{total}}",
+                    ja: "{{total}}件中{{done}}件",
+                    ko: "{{total}}개 중 {{done}}개",
+                })
+            ),
+            create: insert(
+                t({
+                    en: "Create “{{query}}”",
+                    de: "„{{query}}“ erstellen",
+                    es: "Crear “{{query}}”",
+                    fr: "Créer « {{query}} »",
+                    pt: "Criar “{{query}}”",
+                    "pt-PT": "Criar “{{query}}”",
+                    it: "Crea “{{query}}”",
+                    nl: "“{{query}}” aanmaken",
+                    ja: "「{{query}}」を作成",
+                    ko: "“{{query}}” 만들기",
+                })
+            ),
+            currencyCount: insert(
+                t({
+                    en: "{{done}} of {{total}} currencies",
+                    de: "{{done}} von {{total}} Währungen",
+                    es: "{{done}} de {{total}} monedas",
+                    fr: "{{done}} sur {{total}} devises",
+                    pt: "{{done}} de {{total}} moedas",
+                    "pt-PT": "{{done}} de {{total}} moedas",
+                    it: "{{done}} su {{total}} valute",
+                    nl: "{{done}} van {{total}} valuta's",
+                    ja: "{{total}}通貨中{{done}}件",
+                    ko: "{{total}}개 통화 중 {{done}}개",
+                })
+            ),
+            noneCalled: insert(
+                t({
+                    en: "Nothing called “{{query}}”",
+                    de: "Nichts heißt „{{query}}“",
+                    es: "Nada se llama “{{query}}”",
+                    fr: "Rien ne s'appelle « {{query}} »",
+                    pt: "Nada chamado “{{query}}”",
+                    "pt-PT": "Nada chamado “{{query}}”",
+                    it: "Niente si chiama “{{query}}”",
+                    nl: "Niets heet “{{query}}”",
+                    ja: "「{{query}}」というものはありません",
+                    ko: "“{{query}}”라는 항목이 없어요",
+                })
+            ),
+            noneNoun: insert(
+                t({
+                    en: "No {{noun}} called “{{query}}”",
+                    de: "Kein Eintrag für {{noun}} „{{query}}“",
+                    es: "No hay {{noun}} con el nombre “{{query}}”",
+                    "es-ES": "No hay {{noun}} con el nombre “{{query}}”",
+                    fr: "Aucun résultat pour {{noun}} « {{query}} »",
+                    pt: "Sem resultados para {{noun}} “{{query}}”",
+                    "pt-PT": "Sem resultados para {{noun}} “{{query}}”",
+                    it: "Nessun risultato per {{noun}} “{{query}}”",
+                    nl: "Geen resultaat voor {{noun}} “{{query}}”",
+                    ja: "{{noun}}「{{query}}」は見つかりません",
+                    ko: "{{noun}} “{{query}}” 검색 결과가 없어요",
+                })
+            ),
+            search: t({
+                en: "Search",
+                de: "Suchen",
+                es: "Buscar",
+                fr: "Rechercher",
+                pt: "Buscar",
+                "pt-PT": "Pesquisar",
+                it: "Cerca",
+                nl: "Zoeken",
+                ja: "検索",
+                ko: "검색",
+            }),
+        },
         session: {
             bar: t({
                 en: "Session expired.",

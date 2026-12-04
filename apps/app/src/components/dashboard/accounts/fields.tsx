@@ -1,87 +1,35 @@
-import { Popover } from "@base-ui/react/popover";
-import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
-import ArrowUp01Icon from "@hugeicons/core-free-icons/ArrowUp01Icon";
-import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import { PICKABLE_CURRENCY_CODES } from "@outlayr/money/catalog";
-import { currencyDisplayFor, decimalsFor } from "@outlayr/money/currency";
-import { Button } from "panelui-web/button";
+import { decimalsFor } from "@outlayr/money/currency";
+import { useOnChange, useOnUnmount } from "@outlayr/shared/lifecycle";
 import { Dialog } from "panelui-web/dialog";
-import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
-import { useId, useMemo, useState } from "react";
-import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useCallback, useId, useRef, useState } from "react";
+import type { ChangeEvent, ClipboardEvent, FocusEvent, ReactNode } from "react";
+import { useIntlayer, useLocale } from "react-intlayer";
 
+import { useSubmitGuard } from "@/components/ui/amount-draft";
 import { DateField } from "@/components/ui/date-field";
-import { parseAmount } from "@/lib/account-writes";
+import { Pick } from "@/components/ui/pick";
+import { draftAmount, readCurrencyAmount, readPastedAmount } from "@/lib/currency-amount";
+import { currencyOptionsFor } from "@/lib/currency-pick";
+import { useNumberLocale } from "@/lib/exchange-locale";
+import { figureText } from "@/lib/exchange-quote";
+import { carriesLabel } from "@/lib/labelled-amount";
 import { money } from "@/lib/ledger";
-
-import { Glyph } from "./glyph";
 
 export const amountText = (amount: number, currency: string, numberLocale?: string) =>
     money(amount, currency, "auto", true, numberLocale);
-
-// The catalog title-cases every name, and the picker reads as a sentence: "US dollar", "Hong Kong dollar".
-const currencyName = (code: string) => {
-    const { name } = currencyDisplayFor(code);
-    const last = name.lastIndexOf(" ") + 1;
-    return last === 0 ? name : name.slice(0, last) + name.slice(last).toLowerCase();
-};
 
 /** One line of a drawer: the label on the left and a control with no box on the right. */
 export const QUIET_ROW = "grid! min-h-11 grid-cols-[6rem_minmax(0,1fr)] items-center gap-x-3 border-b py-1";
 
 // Base UI's trap only places focus when the dialog opens, and the check dialog swaps this field in later.
-export const focusNode = (node: HTMLInputElement | null) => node?.select();
+export const focusNode = (node: HTMLInputElement | null) => {
+    node?.focus();
+    node?.select();
+};
 
-/** Formats on blur and leaves typing alone, so a half-typed "12." is not rewritten under the caret. */
-export function AmountInput({
-    autoFocus = false,
-    currency,
-    label,
-    onText,
-    sign,
-    size,
-    text,
-    unit,
-}: {
-    autoFocus?: boolean;
-    currency: string;
-    label?: string;
-    onText: (text: string) => void;
-    sign?: string;
-    size?: "lg" | "md" | "sm";
-    text: string;
-    unit?: string;
-}) {
-    return (
-        <Input.Group size={size}>
-            {sign ? <Input.Addon className="dash-figure text-foreground pe-1.5!">{sign}</Input.Addon> : null}
-            <Input
-                aria-label={label}
-                className="dash-figure"
-                inputMode="decimal"
-                onBlur={() => {
-                    if (text.trim() !== "") {
-                        onText(amountText(parseAmount(text, decimalsFor(currency)), currency));
-                    }
-                }}
-                onChange={(event) => onText(event.target.value)}
-                placeholder={amountText(0, currency)}
-                ref={autoFocus ? focusNode : undefined}
-                value={text}
-            />
-            {unit ? (
-                <Input.Addon align="end" className="dash-figure text-xs">
-                    {unit}
-                </Input.Addon>
-            ) : null}
-        </Input.Group>
-    );
-}
-
-/** A popover, not a Select: the list runs to every currency, so it needs the search Select does not have. */
+/** Every currency fits in a searchable Pick: the list runs past what a plain Select can show. */
 export function CurrencyField({
     inUse,
     label,
@@ -96,88 +44,207 @@ export function CurrencyField({
     value: string;
 }) {
     const { flows } = useIntlayer("dashboard-accounts");
+    const { locale } = useLocale();
     const id = useId();
-    const [open, setOpen] = useState(false);
-    const [query, setQuery] = useState("");
-    const groups = useMemo(() => {
-        const needle = query.trim().toLowerCase();
-        const matches = (code: string) =>
-            needle === "" || `${code} ${currencyName(code)}`.toLowerCase().includes(needle);
-        return {
-            all: PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code) && matches(code)),
-            yours: inUse.filter(matches),
-        };
-    }, [inUse, query]);
-    const row = (code: string) => (
-        <Button
-            aria-pressed={code === value}
-            className="dash-pr justify-start font-normal"
-            key={code}
-            onClick={() => {
-                onPick(code);
-                setOpen(false);
-                setQuery("");
-            }}
-            variant="ghost"
-        >
-            <span className="dash-figure">{code}</span>
-            <span className="truncate">{currencyName(code)}</span>
-            {code === value ? <Glyph icon={Tick02Icon} className="text-app-tint ml-auto flex-none" size={16} /> : null}
-        </Button>
+    const yours = currencyOptionsFor(inUse, locale);
+    const all = currencyOptionsFor(
+        PICKABLE_CURRENCY_CODES.filter((code) => !inUse.includes(code)),
+        locale
     );
-    const heading = "text-muted-foreground px-2 pt-2.5 pb-1 text-xs leading-4";
+    const groups = [
+        { label: flows.currencyYours.value, options: yours },
+        { label: flows.currencyAll.value, options: all },
+    ].filter((group) => group.options.length > 0);
     return (
-        <Popover.Root onOpenChange={setOpen} open={open}>
-            <div className={quiet ? QUIET_ROW : "flex flex-col gap-2"}>
-                <Label className={quiet ? "text-muted-foreground font-normal" : undefined} htmlFor={id}>
-                    {label}
-                </Label>
-                <Popover.Trigger
-                    id={id}
-                    render={
-                        <Button
-                            className={
-                                quiet
-                                    ? "-me-2 ml-auto px-2 font-normal"
-                                    : "data-popup-open:border-ring data-popup-open:ring-ring/30 w-full justify-start px-3 font-normal data-popup-open:ring-[3px]"
-                            }
-                            variant={quiet ? "ghost" : "outline"}
-                        />
-                    }
-                >
-                    <span className="dash-figure">{value}</span>
-                    {quiet ? null : <span className="text-muted-foreground truncate">{currencyName(value)}</span>}
-                    <Glyph
-                        icon={open ? ArrowUp01Icon : ArrowDown01Icon}
-                        className={`text-muted-foreground flex-none ${quiet ? "" : "ml-auto"}`}
-                        size={16}
+        <div className={quiet ? QUIET_ROW : "flex flex-col gap-2"}>
+            <Label className={quiet ? "text-muted-foreground font-normal" : undefined} id={`${id}-label`}>
+                {label}
+            </Label>
+            <Pick
+                align="start"
+                countUnit="currency"
+                groups={groups}
+                labelledBy={`${id}-label`}
+                onPick={onPick}
+                quiet={quiet}
+                searchLabel={flows.currencySearch.value}
+                value={value}
+            />
+        </div>
+    );
+}
+
+/** The account balance and limit: the amount on the right, the currency it is counted in on the left. */
+export function CurrencyAmountField({
+    amount,
+    autoFocus = false,
+    codes,
+    currency,
+    detail,
+    error,
+    invalid = false,
+    label,
+    onAmount,
+    onCurrency,
+    onDraft,
+}: {
+    amount: number | null;
+    autoFocus?: boolean;
+    codes: readonly string[];
+    currency: string;
+    detail?: ReactNode;
+    error?: ReactNode;
+    invalid?: boolean;
+    label: ReactNode;
+    onAmount: (amount: number | null) => void;
+    onCurrency?: (code: string) => void;
+    onDraft?: (pending: boolean) => void;
+}) {
+    const { locale } = useLocale();
+    const numberLocale = useNumberLocale();
+    const { form } = useIntlayer("dashboard-transactions");
+    const id = useId();
+    const labelId = `${id}-label`;
+    const inputId = `${id}-amount`;
+    const warningId = `${id}-warning`;
+    const input = useRef<HTMLInputElement>(null);
+    const [draft, setDraft] = useState<string | null>(null);
+    const [warned, setWarned] = useState(false);
+    const held = useRef(false);
+    const shown = draft ?? (amount === null ? "" : figureText(amount, currency, numberLocale));
+    const committed = useRef({ amount, currency });
+    const report = (pending: boolean) => {
+        if (held.current === pending) {
+            return;
+        }
+        held.current = pending;
+        onDraft?.(pending);
+    };
+    const setInput = useCallback(
+        (node: HTMLInputElement | null) => {
+            input.current = node;
+            if (autoFocus) {
+                focusNode(node);
+            }
+        },
+        [autoFocus]
+    );
+    useOnUnmount(() => report(false));
+    useSubmitGuard(input, held, () => {
+        setWarned(true);
+        input.current?.focus();
+    });
+    useOnChange([amount, currency], ([nextAmount, nextCurrency]) => {
+        if (committed.current.amount === nextAmount && committed.current.currency === nextCurrency) {
+            return;
+        }
+        committed.current = { amount: nextAmount, currency: nextCurrency };
+        setDraft(null);
+        setWarned(false);
+        report(false);
+    });
+    const options = currencyOptionsFor(codes, locale);
+    const typed = (event: ChangeEvent<HTMLInputElement>) => {
+        const read = readCurrencyAmount(event.target.value, currency, numberLocale);
+        if (read === null) {
+            // The state did not change, so React would not repaint the refused key away.
+            event.target.value = shown;
+            return;
+        }
+        setDraft(read.text);
+        report(!read.publish);
+        if (read.publish) {
+            setWarned(false);
+            committed.current = { amount: read.amount, currency };
+            onAmount(read.amount);
+        }
+    };
+    const paste = (event: ClipboardEvent<HTMLInputElement>) => {
+        const pasted = event.clipboardData.getData("text");
+        if (!carriesLabel(pasted)) {
+            return;
+        }
+        event.preventDefault();
+        const pastedAmount = readPastedAmount(pasted, currency, numberLocale);
+        if (pastedAmount === null) {
+            setWarned(true);
+            return;
+        }
+        setDraft(
+            pastedAmount.publish ? draftAmount(pastedAmount.amount ?? 0, currency, numberLocale) : pastedAmount.text
+        );
+        report(!pastedAmount.publish);
+        if (pastedAmount.publish) {
+            setWarned(false);
+            committed.current = { amount: pastedAmount.amount, currency };
+            onAmount(pastedAmount.amount);
+        }
+    };
+    // A figure nobody changed must not reach the writer as a new amount.
+    const blur = () => {
+        if (held.current) {
+            setWarned(true);
+            return;
+        }
+        setDraft(null);
+        setWarned(false);
+    };
+    const pick = (code: string) => {
+        setDraft(null);
+        setWarned(false);
+        report(false);
+        onCurrency?.(code);
+    };
+    const focus = (event: FocusEvent<HTMLInputElement>) => {
+        event.currentTarget.select();
+        if (!held.current && draft === null && amount !== null) {
+            setDraft(draftAmount(amount, currency, numberLocale));
+        }
+    };
+    const warning = error ?? (warned ? form.amountRequired : null);
+    return (
+        <div className="flex w-full flex-col gap-1">
+            <label className="text-app-label text-app-muted" htmlFor={inputId} id={labelId}>
+                {label}
+            </label>
+            <div className="flex items-end justify-between gap-3">
+                {onCurrency ? (
+                    <Pick
+                        align="start"
+                        className="w-auto max-w-full"
+                        countUnit="currency"
+                        labelledBy={labelId}
+                        onPick={pick}
+                        options={options}
+                        quiet
+                        value={currency}
                     />
-                </Popover.Trigger>
+                ) : (
+                    <span className="text-app-body text-app-muted font-mono">{currency}</span>
+                )}
+                <input
+                    aria-describedby={warning ? warningId : undefined}
+                    aria-invalid={invalid || warned || undefined}
+                    autoComplete="off"
+                    className="dash-figure text-app-figure focus-visible:ring-ring/30 rounded-app-sm aria-invalid:text-destructive min-w-0 flex-1 bg-transparent text-right font-semibold outline-none focus-visible:ring-3"
+                    id={inputId}
+                    inputMode="decimal"
+                    onBlur={blur}
+                    onChange={typed}
+                    onFocus={focus}
+                    onPaste={paste}
+                    ref={setInput}
+                    spellCheck={false}
+                    value={shown}
+                />
             </div>
-            <Popover.Portal>
-                <Popover.Positioner align="start" alignOffset={-8} className="z-60" sideOffset={6}>
-                    <Popover.Popup className="app-shell dash-po ph-no-capture flex max-h-[440px] w-[290px] flex-col">
-                        <Input.Group className="flex-none">
-                            <Input.Addon>
-                                <Glyph icon={Search01Icon} size={16} />
-                            </Input.Addon>
-                            <Input
-                                aria-label={flows.currencySearch.value}
-                                onChange={(event) => setQuery(event.target.value)}
-                                placeholder={flows.currencySearch.value}
-                                value={query}
-                            />
-                        </Input.Group>
-                        <div className="min-h-0 overflow-y-auto">
-                            {groups.yours.length > 0 ? <div className={heading}>{flows.currencyYours}</div> : null}
-                            {groups.yours.map(row)}
-                            {groups.all.length > 0 ? <div className={heading}>{flows.currencyAll}</div> : null}
-                            {groups.all.map(row)}
-                        </div>
-                    </Popover.Popup>
-                </Popover.Positioner>
-            </Popover.Portal>
-        </Popover.Root>
+            {detail}
+            {warning ? (
+                <span className="text-destructive text-app-label" id={warningId} role="alert">
+                    {warning}
+                </span>
+            ) : null}
+        </div>
     );
 }
 

@@ -15,6 +15,7 @@ import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { IconButton } from "@/components/ui/icon-button";
 import { editableDoc } from "@/lib/bulk-writes";
+import { useNumberLocale } from "@/lib/exchange-locale";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { photoSrc } from "@/lib/photo-src";
 import { authorBucket, FORMER_AUTHORS } from "@/lib/profile-authors";
@@ -133,6 +134,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
     const { open } = useAccountFlows();
     const { locale } = useLocale();
     const { money } = useDisplayFormat();
+    const numberLocale = useNumberLocale();
     const date = useDateFormat();
     const amountLabel = useAmountLabel();
     const searchField = useRef<HTMLInputElement>(null);
@@ -761,7 +763,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                             authors={authors}
                             empty={empty()}
                             renderAmount={(row, content) => {
-                                const draft = amountDraft(ledger, row);
+                                const draft = amountDraft(ledger, row, numberLocale);
                                 if (draft === null) {
                                     return content;
                                 }
@@ -769,6 +771,7 @@ export function TransactionsScreen({ search, setSearch }: TransactionsScreenProp
                                     <InlineCell
                                         addon={draft.currency === ledger.currency ? null : draft.currency}
                                         align="end"
+                                        code={draft.currency}
                                         editing={isEditing("amount", row.id)}
                                         initial={draft.text}
                                         label={words.inline.editAmount({ name: list.names.merchant(row) }).value}

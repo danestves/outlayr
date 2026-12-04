@@ -18,19 +18,20 @@ import { Field } from "panelui-web/field";
 import { Input } from "panelui-web/input";
 import { Label } from "panelui-web/label";
 import { Select } from "panelui-web/select";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
-import { MoneyField } from "@/components/ui/money-field";
+import { useAmountDraft } from "@/components/ui/amount-draft";
+import { SelectContent } from "@/components/ui/select-content";
 import { Switch } from "@/components/ui/switch";
 import { createdAccount, editedAccount } from "@/lib/account-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
 import { photoSrc } from "@/lib/photo-src";
 
-import { FlowDialog, focusNode } from "./fields";
+import { CurrencyAmountField, FlowDialog, focusNode } from "./fields";
 import { useAccountFlows } from "./flows";
 import type { AccountFlow, AccountType } from "./flows";
 import { Glyph } from "./glyph";
@@ -87,13 +88,13 @@ function DayField({ label, onChange, value }: { label: ReactNode; onChange: (day
                 <Select.Trigger icon={<Glyph icon={ArrowDown01Icon} size={16} />}>
                     <Select.Value className="font-mono tabular-nums" />
                 </Select.Trigger>
-                <Select.Content className="app-shell z-60">
+                <SelectContent>
                     {DAYS.map((day) => (
                         <Select.Item key={day} value={day}>
                             {flows.day({ day })}
                         </Select.Item>
                     ))}
-                </Select.Content>
+                </SelectContent>
             </Select>
         </Field>
     );
@@ -237,10 +238,17 @@ export function AccountForm({
     const editing = account !== null;
     const startBalance = account ? heldBalance(ledger, account.localId) : 0;
     const start = startValues(account, startType, startBalance, ledger.currency);
+    const balanceDraft = useAmountDraft();
+    const limitDraft = useAmountDraft();
+    const [amountTried, setAmountTried] = useState(false);
 
     const form = useForm({
         defaultValues: kept ?? start,
         onSubmit: ({ value }) => {
+            if (balanceDraft.held.current || limitDraft.held.current) {
+                setAmountTried(true);
+                return;
+            }
             const magnitude = value.balance ?? 0;
             const balance = value.negative ? -magnitude : magnitude;
             const draft = accountDraft(value, value.limit ?? 0);
@@ -365,10 +373,13 @@ export function AccountForm({
                                         amount={amount.state.value}
                                         codes={codes}
                                         currency={currency}
+                                        error={amountTried && balanceDraft.pending ? flows.amountRequired : undefined}
+                                        invalid={amountTried && balanceDraft.pending}
                                         label={flows.balance}
                                         negative={negative.state.value}
                                         onAmount={amount.handleChange}
                                         onCurrency={pickCurrency}
+                                        onDraft={balanceDraft.report}
                                         onNegative={negative.handleChange}
                                     />
                                 )}
@@ -398,16 +409,16 @@ export function AccountForm({
                         <>
                             <form.Field name="limit">
                                 {(field) => (
-                                    <MoneyField
-                                        className="max-w-none"
+                                    <CurrencyAmountField
+                                        amount={field.state.value}
                                         codes={codes}
+                                        currency={currency}
+                                        error={amountTried && limitDraft.pending ? flows.amountRequired : undefined}
+                                        invalid={amountTried && limitDraft.pending}
                                         label={flows.creditLimit}
-                                        onValueChange={(next) =>
-                                            next.code === currency
-                                                ? field.handleChange(next.amount)
-                                                : pickCurrency(next.code)
-                                        }
-                                        value={{ amount: field.state.value, code: currency }}
+                                        onAmount={field.handleChange}
+                                        onCurrency={pickCurrency}
+                                        onDraft={limitDraft.report}
                                     />
                                 )}
                             </form.Field>

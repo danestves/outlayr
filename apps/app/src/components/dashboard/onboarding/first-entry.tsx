@@ -13,6 +13,7 @@ import { SettingsCard } from "@/components/dashboard/settings/parts";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { SUB_OPTION, useCategoryOptions } from "@/components/dashboard/transactions/entry-form";
+import { SelectContent } from "@/components/ui/select-content";
 import { parseAmount } from "@/lib/account-writes";
 import { blankValues, createdEntry, draftOf, entryProblem, wallText } from "@/lib/entry-writes";
 import type { EntryProblem } from "@/lib/entry-writes";
@@ -147,7 +148,7 @@ export function FirstEntry({
                                         {picked?.icon}
                                         <Select.Value placeholder={firstEntry.category.value} />
                                     </Select.Trigger>
-                                    <Select.Content alignItemWithTrigger={false} className="app-shell z-60">
+                                    <SelectContent>
                                         {options.map((option) => (
                                             <Select.Item
                                                 className={option.parent ? SUB_OPTION : undefined}
@@ -158,7 +159,7 @@ export function FirstEntry({
                                                 {option.label}
                                             </Select.Item>
                                         ))}
-                                    </Select.Content>
+                                    </SelectContent>
                                 </Select>
                             ),
                         }).map((part) => (

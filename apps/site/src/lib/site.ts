@@ -30,10 +30,6 @@ export const FOUNDER = {
     x: "https://x.com/danestves",
 } as const;
 
-// Search Console impressions with no clicks, mostly one query from US desktops, drowned the site's real numbers.
-// These pages still serve and link; they only stay out of the index and the sitemap.
-export const UNINDEXED: ReadonlySet<string> = new Set(["/tools/dolar-hoy-bolivia"]);
-
 export const RIVALS_CHECKED = new Date(Date.UTC(2026, 9, 7));
 
 const RIVALS_RECHECKED = {

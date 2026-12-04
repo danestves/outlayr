@@ -24,6 +24,7 @@ import { useWide } from "@/components/dashboard/insights/use-wide";
 import { SiteLink } from "@/components/site-link";
 import { IconButton } from "@/components/ui/icon-button";
 import { MenuContent } from "@/components/ui/menu-content";
+import { PopoverContent } from "@/components/ui/popover";
 import { SheetContent } from "@/components/ui/sheet-content";
 import { Switch } from "@/components/ui/switch";
 import { useProfile } from "@/lib/account-state";
@@ -48,6 +49,9 @@ export async function signOut() {
 }
 
 type AvatarStyle = CSSProperties & { "--avatar-color": string; "--avatar-size": string };
+type SwitchVars = CSSProperties & { "--switch-h": string; "--switch-w": string };
+
+const MENU_SWITCH: SwitchVars = { "--switch-h": "16px", "--switch-w": "28px" };
 
 const avatarStyle = (size: number): AvatarStyle => ({
     "--avatar-color": "var(--color-app-tint)",
@@ -140,7 +144,14 @@ function DarkModeItem() {
         >
             <HugeiconsIcon icon={Moon02Icon} strokeWidth={2} />
             {account.darkMode}
-            <Switch aria-hidden checked={dark} className="pointer-events-none ml-auto" size="sm" tabIndex={-1} />
+            <Switch
+                aria-hidden
+                checked={dark}
+                className="pointer-events-none ml-auto"
+                size="sm"
+                style={MENU_SWITCH}
+                tabIndex={-1}
+            />
         </Menu.Item>
     );
 }
@@ -183,7 +194,7 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
                         </>
                     )}
                 </Menu.Trigger>
-                <MenuContent align="end" className="w-[300px]" side="right" sideOffset={25}>
+                <MenuContent align="end" className="w-72" side="right" sideOffset={25}>
                     <Menu.Item onClick={panel.open}>
                         <HugeiconsIcon icon={Notification03Icon} strokeWidth={2} />
                         {notifications.title}
@@ -206,31 +217,29 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
                         <HugeiconsIcon icon={Logout03Icon} strokeWidth={2} />
                         {account.signOut}
                     </Menu.Item>
-                    <div className="text-muted-foreground text-app-label p-2">
+                    <div className="text-app-label text-app-muted px-2 pt-1.5 pb-1">
                         {account.plan} · <SiteLink to="/terms">{account.terms}</SiteLink>
                     </div>
                 </MenuContent>
             </Menu>
             <Popover.Root onOpenChange={(next) => (next ? undefined : panel.close())} open={panel.opened !== null}>
-                <Popover.Portal>
-                    <Popover.Positioner align="end" anchor={card} className="z-50" side="right" sideOffset={25}>
-                        <Popover.Popup
-                            className="app-shell ph-no-capture bg-app-fill border-app-strong rounded-app-xl flex max-h-(--available-height) w-100 flex-col overflow-hidden border shadow-(--shadow-app-popover) outline-none"
-                            finalFocus={card}
-                        >
-                            <header className="h-app-header flex shrink-0 items-center gap-2 px-4">
-                                <Popover.Title className="text-app-title font-semibold">
-                                    {notifications.title}
-                                </Popover.Title>
-                                <UnreadChip count={panel.opened?.unread ?? 0} />
-                            </header>
-                            <div className="min-h-0 flex-1 overflow-y-auto">
-                                <NoticeList onNavigate={panel.close} seenAt={panel.opened?.seenAt ?? null} />
-                            </div>
-                            <SettingsLink onNavigate={panel.close} />
-                        </Popover.Popup>
-                    </Popover.Positioner>
-                </Popover.Portal>
+                <PopoverContent
+                    align="end"
+                    anchor={card}
+                    className="w-100 overflow-hidden"
+                    finalFocus={card}
+                    side="right"
+                    sideOffset={25}
+                >
+                    <header className="h-app-header flex shrink-0 items-center gap-2 px-4">
+                        <Popover.Title className="text-app-title font-semibold">{notifications.title}</Popover.Title>
+                        <UnreadChip count={panel.opened?.unread ?? 0} />
+                    </header>
+                    <div className="min-h-0 flex-1 overflow-y-auto">
+                        <NoticeList onNavigate={panel.close} seenAt={panel.opened?.seenAt ?? null} />
+                    </div>
+                    <SettingsLink onNavigate={panel.close} />
+                </PopoverContent>
             </Popover.Root>
         </>
     );

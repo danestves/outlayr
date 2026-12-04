@@ -17,7 +17,6 @@
 @source "../node_modules/panelui-web/dist/components/choice-cards/index.js";
 @source "../node_modules/panelui-web/dist/components/combobox/index.js";
 @source "../node_modules/panelui-web/dist/components/command/index.js";
-@source "../node_modules/panelui-web/dist/components/currency-input/index.js";
 @source "../node_modules/panelui-web/dist/components/day-grid/index.js";
 @source "../node_modules/panelui-web/dist/components/dialog/index.js";
 @source "../node_modules/panelui-web/dist/components/exchange/index.js";
@@ -126,6 +125,13 @@
     --color-warning: var(--color-app-warning-fill);
     --color-app-count: color-mix(in oklab, var(--color-app-tint) 18%, var(--color-app-bg));
     --color-app-on-count: color-mix(in oklab, var(--color-app-tint), var(--color-app-ink) 35%);
+    --color-app-highlight: color-mix(in oklab, var(--color-app-ink) 6%, transparent);
+    --color-app-highlight-spend: color-mix(in oklab, var(--color-app-spend) 9%, transparent);
+}
+
+:root[data-theme="dark"] :is(.app-shell, [data-slot="toast-viewport"]) {
+    --color-app-highlight: color-mix(in oklab, var(--color-app-ink) 8%, transparent);
+    --color-app-highlight-spend: color-mix(in oklab, var(--color-app-spend) 14%, transparent);
 }
 
 .app-shell,
@@ -427,37 +433,213 @@ html:has([role="dialog"][data-swipe-direction]) body::after {
     }
 }
 
-/* Outside the layer: panelui's Badge utilities would otherwise win over the frame's size. */
-/* Outside the layer: panelui's Menu.Item utilities would otherwise win over this spacing. */
-.dash-menu-item {
-    display: flex;
-    align-items: center;
+/* Outside the layer: panelui's Menu, Select and Popover utilities would otherwise win over the frame's parts. */
+.app-menu,
+.app-list,
+[data-slot="popover"] {
+    border-radius: var(--radius-app-lg);
+    background-color: var(--color-app-float);
+    border-color: var(--color-app-strong);
+    box-shadow: var(--shadow-app-popover);
+    transition: none;
+}
+
+.app-menu
+    :is(
+        [data-slot="menu-item"],
+        [data-slot="menu-checkbox-item"],
+        [data-slot="menu-radio-item"],
+        [data-slot="menu-sub-trigger"]
+    ) {
     gap: 8px;
-    height: 36px;
-    padding: 0 8px;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
+    min-height: var(--spacing-app-control-sm);
+    padding-block: 0;
+    border-radius: var(--radius-app-sm);
+    font-size: var(--text-app-body);
+    line-height: var(--text-app-body--line-height);
 }
 
-.dash-menu-item:hover,
-.dash-menu-item[data-highlighted] {
-    background: color-mix(in oklab, var(--color-app-ink) 5%, transparent);
+.app-menu
+    :is(
+        [data-slot="menu-item"],
+        [data-slot="menu-checkbox-item"],
+        [data-slot="menu-radio-item"],
+        [data-slot="menu-sub-trigger"]
+    ):is([data-highlighted], [data-popup-open]) {
+    background-color: var(--color-app-highlight);
+    color: var(--color-app-ink);
 }
 
-.dash-menu-item > svg {
+.app-menu
+    :is(
+        [data-slot="menu-item"],
+        [data-slot="menu-checkbox-item"],
+        [data-slot="menu-radio-item"],
+        [data-slot="menu-sub-trigger"]
+    )[data-disabled] {
+    opacity: 1;
+    align-items: flex-start;
+    padding-block: 6px;
     color: var(--color-app-muted);
 }
 
-.dash-po {
-    padding: 12px;
-    border: 1px solid var(--color-app-strong);
-    border-radius: 16px;
-    background: var(--color-app-fill);
-    box-shadow: var(--shadow-app-popover);
-    font-size: 14px;
-    line-height: 20px;
-    outline: none;
+.app-menu
+    :is(
+        [data-slot="menu-item"],
+        [data-slot="menu-checkbox-item"],
+        [data-slot="menu-radio-item"],
+        [data-slot="menu-sub-trigger"]
+    )[data-disabled]
+    > svg:first-child {
+    margin-top: 2px;
+    opacity: 0.6;
+}
+
+.app-menu :is([data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"]) > span:last-child {
+    order: -1;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: 0;
+    padding: 0;
+    color: var(--color-app-tint);
+}
+
+.app-menu :is([data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"])[data-checked] > svg:first-child {
+    display: none;
+}
+
+.app-menu [data-slot="menu-item"].text-destructive,
+.app-menu [data-slot="menu-item"].text-destructive > svg:first-child,
+.app-menu [data-slot="menu-item"].text-destructive [data-slot="menu-shortcut"] {
+    color: var(--color-app-spend);
+}
+
+.app-menu [data-slot="menu-item"].text-destructive[data-highlighted] {
+    background-color: var(--color-app-highlight-spend);
+}
+
+.app-menu [data-slot="menu-shortcut"] {
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: var(--color-app-muted);
+}
+
+.app-menu [data-slot="menu-sub-trigger"] > span:last-child {
+    gap: 0;
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
+}
+
+.app-menu [data-slot="menu-sub-trigger"] > span:last-child > svg {
+    width: 16px;
+    height: 16px;
+    margin-inline-start: -2px;
+    color: var(--color-app-muted);
+}
+
+.app-menu [data-slot="menu-description"] {
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    color: var(--color-app-muted);
+}
+
+.app-menu [data-slot="menu-group-label"] {
+    padding: 8px 8px 4px;
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-app-muted);
+}
+
+.app-menu [data-slot="menu-badge"] {
+    height: 18px;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-app-xs);
+    background-color: var(--color-app-count);
+    color: var(--color-app-on-count);
+    font-family: var(--font-mono);
+    font-size: var(--text-app-caption);
+    line-height: 18px;
+    text-align: center;
+}
+
+.app-menu [data-slot="menu-separator"],
+.app-list [data-slot="select-separator"] {
+    height: 1px;
+    margin: 4px -4px;
+    background-color: var(--color-app-rule);
+}
+
+.app-pick-trigger[data-popup-open],
+.app-shell [data-slot="select-trigger"][data-popup-open] {
+    border-color: var(--color-app-strong);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-app-tint) 22%, transparent);
+}
+
+.app-list [data-slot="select-item"] {
+    gap: 8px;
+    min-height: var(--spacing-app-control-sm);
+    padding-block: 0;
+    border-radius: var(--radius-app-sm);
+    font-size: var(--text-app-body);
+    line-height: var(--text-app-body--line-height);
+}
+
+.app-list [data-slot="select-item"][data-row="two"] {
+    min-height: var(--spacing-app-row);
+}
+
+.app-list [data-slot="select-item"][data-highlighted] {
+    background-color: var(--color-app-highlight);
+    color: var(--color-app-ink);
+}
+
+.app-list [data-slot="select-item"][data-disabled] {
+    opacity: 1;
+    color: var(--color-app-muted);
+}
+
+.app-list [data-slot="select-item"] > span:last-child {
+    color: var(--color-app-tint);
+}
+
+.app-list [data-slot="select-group-label"] {
+    height: 28px;
+    padding: 8px 8px 0;
+    font-size: var(--text-app-caption);
+    line-height: var(--text-app-caption--line-height);
+    font-weight: 500;
+    color: var(--color-app-ink);
+}
+
+.app-list[data-slot="select-content"] > div {
+    max-height: min(18rem, var(--available-height));
+    overflow-y: auto;
+}
+
+.app-tip {
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--radius-app-xs);
+    background-color: var(--color-app-ink);
+    color: var(--color-app-bg);
+    font-size: var(--text-app-caption);
+    line-height: 16px;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+.app-tip :is([data-slot="tooltip-description"], .text-muted-foreground) {
+    color: color-mix(in oklab, var(--color-app-bg) 66%, transparent);
 }
 
 .dash-pr {

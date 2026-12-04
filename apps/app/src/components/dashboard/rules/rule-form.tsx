@@ -13,7 +13,7 @@ import { TAG_NAME_LIMIT } from "@/lib/rule-writes";
 import type { Rule, ruleProblems } from "@/lib/rules";
 
 import { Glyph } from "../accounts/glyph";
-import { Pick, useCategoryOptions } from "../transactions/entry-form";
+import { Pick, useCategoryNoun, useCategoryOptions } from "../transactions/entry-form";
 import { FIELDS, blankAction, blankCondition, fieldChanged, opsOf } from "./draft";
 import type { Draft, DraftAction, DraftCondition } from "./draft";
 import { FIGURE, NOTE } from "./parts";
@@ -111,6 +111,7 @@ function ActionRow({
     const { ledger } = useDashboard();
     const spending = useCategoryOptions(ledger, false);
     const earning = useCategoryOptions(ledger, true);
+    const categoryNoun = useCategoryNoun();
     const kinds = [
         ...(canCategory ? [{ label: sheet.setCategory.value, value: "category" }] : []),
         { label: sheet.addTag.value, value: "tag" },
@@ -136,6 +137,7 @@ function ActionRow({
                 {row.type === "category" ? (
                     <Pick
                         invalid={problem}
+                        noun={categoryNoun}
                         onPick={(categoryId) => onChange({ ...row, categoryId })}
                         options={[...spending, ...earning]}
                         placeholder={sheet.pickCategory.value}

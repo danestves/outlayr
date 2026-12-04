@@ -31,6 +31,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { MenuContent } from "@/components/ui/menu-content";
+import { SelectContent } from "@/components/ui/select-content";
 import { bankOverviewQuery, bankSearchQuery } from "@/lib/account-state";
 import { BANKING_PROVIDERS, BANKING_READY } from "@/lib/banking-providers";
 import { convexClient } from "@/lib/convex";
@@ -41,7 +42,6 @@ import type { BankInstitution, BankLinkOutcome, InstitutionGroup, LinkedBankAcco
 
 import { Row, SettingsCard } from "./parts";
 
-const POPUP = "app-shell ph-no-capture z-60";
 const NOOP = () => undefined;
 const DIALOG_SIZE = { failed: "sm", link: "md", result: "lg" } as const;
 const SAMPLE_GROUP = {
@@ -131,13 +131,13 @@ function FilesInto({ account, onFile }: { account: Shown; onFile: (accountId: st
             >
                 <Select.Value placeholder={copy.chooseAccount.value} />
             </Select.Trigger>
-            <Select.Content className={POPUP}>
+            <SelectContent>
                 {targets.map((target) => (
                     <Select.Item key={target.value} value={target.value}>
                         {target.label}
                     </Select.Item>
                 ))}
-            </Select.Content>
+            </SelectContent>
         </Select>
     );
 }
