@@ -1,3 +1,4 @@
+import { wall } from "@outlayr/money/ledger-zone";
 import { formatWait, projectLimit } from "@outlayr/money/limit-projection";
 import { earnedThisYear } from "@outlayr/money/referrals";
 import { LANGUAGES } from "@outlayr/shared/i18n";
@@ -9,9 +10,12 @@ import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
+import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { limitsQuery, referralsQuery } from "@/lib/account-state";
+import { useDisplayFormat } from "@/lib/ledger-settings";
+import { cn } from "@/lib/utils";
 
-import { SectionHead, SettingsCard } from "./parts";
+import { SectionHead, SettingsCard, Tray } from "./parts";
 
 const MONTHS_A_YEAR = 12;
 const DAY_MS = 86_400_000;
@@ -48,7 +52,7 @@ export function Stat({
     return (
         <Kpi>
             <Kpi.Header>
-                <Kpi.Title>{label}</Kpi.Title>
+                <Kpi.Title className="text-app-caption @max-3xl:whitespace-normal">{label}</Kpi.Title>
             </Kpi.Header>
             <Kpi.Value className="dash-figure font-semibold">
                 {value}
@@ -66,15 +70,29 @@ const subscribeMinute = (notify: () => void) => {
     return () => clearInterval(timer);
 };
 const currentMinute = () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS;
-const serverMinute = () => 0;
+
+/** The server's instant is the first value, so the first paint and the browser agree until the next minute. */
+const useMinute = (seed: number) =>
+    useSyncExternalStore(
+        subscribeMinute,
+        () => Math.max(seed, currentMinute()),
+        () => seed
+    );
+
+const clockAt = (at: number, offsetAt: (instant: number) => number) => {
+    const date = wall(at, offsetAt(at));
+    return `${String(date.getUTCHours()).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")}`;
+};
 
 export function Usage() {
     const copy = useIntlayer("dashboard-settings");
     const { usage: text } = copy;
     const { locale } = useLocale();
+    const { clockTime } = useDisplayFormat();
     const { data } = useQuery(limitsQuery);
     const { data: referrals, isPending: countingFriends } = useQuery(referralsQuery);
-    const now = useSyncExternalStore(subscribeMinute, currentMinute, serverMinute);
+    const { ledger } = useDashboard();
+    const now = useMinute(ledger.now);
     const limits = data ?? SAMPLE_LIMITS;
     const captures = limits.pro ? null : projectLimit(limits.captures, now);
     const months = earnedThisYear(referrals?.friends ?? [], now);
@@ -84,27 +102,38 @@ export function Usage() {
         { bucket: limits.enrichment, label: text.suggestions },
         ...(limits.csvImport ? [{ bucket: limits.csvImport, label: text.imports }] : []),
     ];
-    const value = (free: number) => (limits.pro ? text.unlimited : String(free));
-    const rows: readonly [ReactNode, ReactNode][] = [
-        [text.accounts, value(FREE.accountsAndPeople)],
-        [text.budgets, value(FREE.budgets)],
-        [text.currencies, limits.pro ? text.everyOne : String(FREE.currencies)],
-        [text.installmentApps, value(FREE.installmentApps)],
-        [text.payoffPlans, value(FREE.payoffPlans)],
-        [text.autoLogMonth, value(FREE.autoLog)],
-        [text.syncBackup, limits.pro ? text.yes : text.no],
+    const rows: readonly { free: ReactNode; label: ReactNode; pro: ReactNode }[] = [
+        { free: String(FREE.accountsAndPeople), label: text.accounts, pro: text.unlimited },
+        { free: String(FREE.budgets), label: text.budgets, pro: text.unlimited },
+        { free: String(FREE.currencies), label: text.currencies, pro: text.everyOne },
+        { free: String(FREE.installmentApps), label: text.installmentApps, pro: text.unlimited },
+        { free: String(FREE.payoffPlans), label: text.payoffPlans, pro: text.unlimited },
+        { free: String(FREE.autoLog), label: text.autoLogMonth, pro: text.unlimited },
+        { free: text.no, label: text.syncBackup, pro: text.yes },
     ];
     const resetDay = new Intl.DateTimeFormat(LANGUAGES[locale].date, {
         day: "numeric",
         month: "short",
+        timeZone: "UTC",
     });
-    const resetsValue = captures === null || captures.fullAt === null ? text.full : resetDay.format(captures.fullAt);
+    const refillAt = buckets.reduce<number | null>((earliest, { bucket }) => {
+        const { nextAt } = projectLimit(bucket, now);
+        if (nextAt === null) {
+            return earliest;
+        }
+        return earliest === null || nextAt < earliest ? nextAt : earliest;
+    }, null);
+    const refill = refillAt === null ? null : clockTime(clockAt(refillAt, ledger.offsetAt));
+    let refillValue: ReactNode = text.noRefill;
+    if (captures !== null) {
+        refillValue = captures.fullAt === null ? text.refilled : Math.ceil((captures.fullAt - now) / DAY_MS);
+    }
     return (
-        <>
+        <Tray>
             <SectionHead title={copy.sections.usage} />
             <Skeleton loading={!data || countingFriends}>
                 <div className="flex flex-col gap-4">
-                    <Kpi.Group className="rounded-2xl max-lg:grid max-lg:grid-cols-2 max-lg:gap-y-5" surface>
+                    <div className="rounded-app-2xl border-app-rule bg-app-rule [&>*]:bg-app-group grid grid-cols-2 gap-px overflow-hidden border lg:grid-cols-4 [&>*]:p-5">
                         <Stat
                             label={text.capturesLeft}
                             note={text.capturesKinds}
@@ -116,13 +145,14 @@ export function Usage() {
                             note={
                                 captures === null || captures.fullAt === null
                                     ? null
-                                    : text.inDays({ count: Math.ceil((captures.fullAt - now) / DAY_MS) })
+                                    : resetDay.format(wall(captures.fullAt, ledger.offsetAt(captures.fullAt)))
                             }
-                            value={resetsValue}
+                            unit={captures === null || captures.fullAt === null ? undefined : text.days}
+                            value={refillValue}
                         />
                         <Stat
-                            label={text.autoLogMonth}
-                            note={limits.pro ? text.pro : text.free}
+                            label={text.autoLog}
+                            note={text.autoLogKinds}
                             value={limits.pro ? text.unlimited : FREE.autoLog}
                         />
                         <Stat
@@ -131,74 +161,120 @@ export function Usage() {
                             unit={text.ofCapacity({ count: MONTHS_A_YEAR })}
                             value={months}
                         />
-                    </Kpi.Group>
-                    <div className="grid items-start gap-4 @4xl:grid-cols-2">
-                        <SettingsCard title={text.thisHour}>
-                            <Table framed aria-label={text.thisHour.value} maxHeight="none">
-                                <Table.Header className="in-data-[sticky]:bg-card">
-                                    <Table.Row>
-                                        <Table.Head>{text.feature}</Table.Head>
-                                        <Table.Head>{text.left}</Table.Head>
-                                        <Table.Head align="end">{text.fullIn}</Table.Head>
-                                    </Table.Row>
-                                </Table.Header>
-                                <Table.Body>
-                                    {buckets.map(({ bucket, label }) => {
-                                        const projection = projectLimit(bucket, now);
-                                        return (
-                                            <Table.Row key={label.value}>
-                                                <Table.Cell className="font-medium whitespace-nowrap">
-                                                    {label}
-                                                </Table.Cell>
-                                                <Table.Cell>
-                                                    <span className="flex items-center gap-3">
-                                                        <span className="dash-figure whitespace-nowrap">
-                                                            {projection.left} / {projection.capacity}
-                                                        </span>
-                                                        <span className="bg-app-fill h-1 w-24 overflow-hidden rounded-full max-sm:hidden">
-                                                            <span
-                                                                className="bg-app-tint block h-full rounded-full"
-                                                                style={{
-                                                                    width: `${(projection.left / projection.capacity) * 100}%`,
-                                                                }}
-                                                            />
+                    </div>
+                    <SettingsCard
+                        action={
+                            refill === null ? null : (
+                                <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                    {text.refillsAt({ time: refill })}
+                                </span>
+                            )
+                        }
+                        title={text.thisHour}
+                    >
+                        <Table framed aria-label={text.thisHour.value} data-rows-enter maxHeight="none">
+                            <Table.Header className="in-data-[sticky]:bg-card">
+                                <Table.Row>
+                                    <Table.Head>{text.feature}</Table.Head>
+                                    <Table.Head>{text.left}</Table.Head>
+                                    <Table.Head align="end">{text.fullIn}</Table.Head>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {buckets.map(({ bucket, label }, index) => {
+                                    const projection = projectLimit(bucket, now);
+                                    const empty = projection.left === 0;
+                                    return (
+                                        <Table.Row className={empty ? "text-app-warn" : undefined} key={label.value}>
+                                            <Table.Cell className="font-medium whitespace-nowrap">{label}</Table.Cell>
+                                            <Table.Cell>
+                                                <span className="flex items-center gap-3">
+                                                    <span className="dash-figure whitespace-nowrap">
+                                                        {projection.left}{" "}
+                                                        <span className="text-app-muted">
+                                                            {text.ofCapacity({ count: projection.capacity })}
                                                         </span>
                                                     </span>
-                                                </Table.Cell>
-                                                <Table.Cell align="end" className="dash-figure text-app-muted">
+                                                    <span className="bg-app-fill h-1 w-16 overflow-hidden rounded-full max-sm:hidden">
+                                                        <span
+                                                            className="app-segment-in bg-app-ink block h-full rounded-full"
+                                                            style={{
+                                                                "--i": index,
+                                                                width: `${(projection.left / projection.capacity) * 100}%`,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                </span>
+                                            </Table.Cell>
+                                            <Table.Cell align="end">
+                                                <span
+                                                    className={cn(
+                                                        "whitespace-nowrap",
+                                                        projection.fullAt === null
+                                                            ? "text-app-muted"
+                                                            : "dash-figure text-app-muted"
+                                                    )}
+                                                >
                                                     {projection.fullAt === null
                                                         ? text.full
                                                         : formatWait(projection.fullAt - now)}
-                                                </Table.Cell>
-                                            </Table.Row>
-                                        );
-                                    })}
-                                </Table.Body>
-                            </Table>
-                        </SettingsCard>
-                        <SettingsCard title={text.yourLimits}>
-                            <Table framed aria-label={text.yourLimits.value} maxHeight="none">
-                                <Table.Header className="in-data-[sticky]:bg-card">
-                                    <Table.Row>
-                                        <Table.Head>{text.limit}</Table.Head>
-                                        <Table.Head align="end">{limits.pro ? text.pro : text.free}</Table.Head>
-                                    </Table.Row>
-                                </Table.Header>
-                                <Table.Body>
-                                    {rows.map(([label, cell], index) => (
-                                        <Table.Row key={index}>
-                                            <Table.Cell className="font-medium">{label}</Table.Cell>
-                                            <Table.Cell align="end" className="dash-figure">
-                                                {cell}
+                                                </span>
                                             </Table.Cell>
                                         </Table.Row>
-                                    ))}
-                                </Table.Body>
-                            </Table>
-                        </SettingsCard>
-                    </div>
+                                    );
+                                })}
+                            </Table.Body>
+                        </Table>
+                    </SettingsCard>
+                    <SettingsCard
+                        action={
+                            <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                {limits.pro ? text.onPro : text.onFree}
+                            </span>
+                        }
+                        title={text.yourLimits}
+                    >
+                        <Table framed aria-label={text.yourLimits.value} data-rows-enter maxHeight="none">
+                            <Table.Header className="in-data-[sticky]:bg-card">
+                                <Table.Row>
+                                    <Table.Head>{text.limit}</Table.Head>
+                                    <Table.Head align="end" className={limits.pro ? "text-app-muted" : "text-app-ink"}>
+                                        {text.free}
+                                    </Table.Head>
+                                    <Table.Head align="end" className={limits.pro ? "text-app-ink" : "text-app-muted"}>
+                                        {text.pro}
+                                    </Table.Head>
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {rows.map(({ free, label, pro }, index) => (
+                                    <Table.Row key={index}>
+                                        <Table.Cell className="font-medium">{label}</Table.Cell>
+                                        <Table.Cell
+                                            align="end"
+                                            className={cn(
+                                                "dash-figure",
+                                                limits.pro ? "text-app-muted" : "text-app-ink"
+                                            )}
+                                        >
+                                            {free}
+                                        </Table.Cell>
+                                        <Table.Cell
+                                            align="end"
+                                            className={cn(
+                                                "dash-figure",
+                                                limits.pro ? "text-app-ink" : "text-app-muted"
+                                            )}
+                                        >
+                                            {pro}
+                                        </Table.Cell>
+                                    </Table.Row>
+                                ))}
+                            </Table.Body>
+                        </Table>
+                    </SettingsCard>
                 </div>
             </Skeleton>
-        </>
+        </Tray>
     );
 }

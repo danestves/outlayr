@@ -10,7 +10,6 @@ import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
-import { Frame } from "panelui-web/frame";
 import { Input } from "panelui-web/input";
 import { Table } from "panelui-web/table";
 import { Tabs } from "panelui-web/tabs";
@@ -29,14 +28,14 @@ import { DateRangeField } from "@/components/ui/date-range-field";
 import type { DateRangePreset } from "@/components/ui/date-range-field";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
-import { Radio, RadioGroup } from "@/components/ui/radio";
+import { RadioGroup } from "@/components/ui/radio";
 import { shiftPeriodKey } from "@/lib/dashboard-series-period";
 import { addDays } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { pushRows } from "@/lib/ledger-write";
 
 import { settingsNotices, settingsToasts } from "../categories/write";
-import { Row, SectionHead, SettingsCard } from "../parts";
+import { ChoiceRow, Row, SectionHead, SettingsCard, Tray } from "../parts";
 import {
     archiveFileName,
     archivePushes,
@@ -46,7 +45,6 @@ import {
     deletedEntries,
     eraseRows,
     inRange,
-    localDay,
     parseArchive,
     restoreEntryRows,
     serializeArchive,
@@ -59,7 +57,6 @@ const DELETED_TABLES = ["transactions", "installmentPlans", "installments", "out
 const DELETED_KEY = ["settings.deletedEntries"];
 const CELL = "whitespace-nowrap";
 const WIDE = "max-md:hidden";
-const TWO_UP = "grid items-start gap-4 lg:grid-cols-2";
 const nowMs = () => Date.now();
 const monthLabel = (key: string) =>
     new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(wallNoon(`${key}-15`));
@@ -152,7 +149,6 @@ function ExportTab() {
             last: picked[0]?.date.getTime(),
         };
     }, [entries, names, ledger.currency, ledger.offsetAt, rangeValue.from, rangeValue.to, today]);
-    const [header, sample] = csv.body.split("\n").map((line) => line.split(","));
     const isArchive = format === "archive";
     const exportLabel = isArchive ? copy.exportArchive : copy.exportCsv;
     const save = async () => {
@@ -170,101 +166,87 @@ function ExportTab() {
             setBusy(false);
         }
     };
-    return (
-        <div className={TWO_UP}>
-            <div className="flex min-w-0 flex-col gap-4">
-                <SettingsCard title={copy.format}>
-                    <RadioGroup
-                        aria-label={copy.format.value}
-                        className="gap-0"
-                        onValueChange={setFormat}
-                        value={format}
-                    >
-                        <Row
-                            hint={copy.csvHint}
-                            label={copy.csv}
-                            leading={<Radio aria-label={copy.csv.value} value="csv" />}
-                        />
-                        <Row
-                            hint={copy.archiveHint}
-                            label={copy.archive}
-                            leading={<Radio aria-label={copy.archive.value} value="archive" />}
-                        />
-                    </RadioGroup>
-                </SettingsCard>
-                {isArchive ? null : (
-                    <SettingsCard
-                        action={
-                            csv.first === undefined || csv.last === undefined ? null : (
-                                <span className="dash-figure text-muted-foreground text-app-label">
-                                    {date.day(isoDay(csv.first, ledger.offsetAt(csv.first)))} -{" "}
-                                    {date.day(isoDay(csv.last, ledger.offsetAt(csv.last)))}
-                                </span>
-                            )
-                        }
-                        title={copy.range}
-                    >
-                        <div className="px-4 py-3">
-                            <DateRangeField
-                                max={ceiling}
-                                min={earliest}
-                                onValue={(next) =>
-                                    setRange(
-                                        next.key === "custom"
-                                            ? { from: next.from, key: next.key, to: next.to }
-                                            : { from: "", key: next.key, to: "" }
-                                    )
-                                }
-                                presets={presets}
-                                value={rangeValue}
-                            />
-                        </div>
-                    </SettingsCard>
+    const footer = (
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <span className="text-app-muted text-app-label">
+                {isArchive ? (
+                    <span className="font-app-mono">{archiveFileName(now)}</span>
+                ) : (
+                    copy.entries({ count: csv.count })
                 )}
-                <Frame className="min-w-0">
-                    <Frame.Panel>
-                        <Row
-                            hint={isArchive ? copy.wholeLedger : copy.leftOut}
-                            label={
-                                <span className="font-mono">
-                                    {isArchive ? archiveFileName(now) : copy.entries({ count: csv.count })}
-                                </span>
-                            }
-                        >
-                            <Button aria-busy={busy} disabled={busy} onClick={save} size="sm">
-                                <HugeiconsIcon icon={Download04Icon} size={16} />
-                                {busy ? copy.preparing : exportLabel}
-                            </Button>
-                        </Row>
-                    </Frame.Panel>
-                </Frame>
-            </div>
-            {isArchive ? null : (
-                <div className="flex min-w-0 flex-col gap-4">
-                    <SettingsCard
-                        action={
-                            <span className="dash-figure text-muted-foreground text-app-label">{header?.length}</span>
-                        }
-                        title={copy.columns}
-                    >
-                        {header?.map((name, index) => (
-                            <Row key={name} label={name}>
-                                <span className="dash-figure text-muted-foreground text-app-label max-w-1/2 truncate">
-                                    {sample?.[index]}
-                                </span>
-                            </Row>
-                        ))}
-                    </SettingsCard>
-                    <SettingsCard title={copy.notInFile}>
-                        {[copy.leftNotes, copy.leftPhotos, copy.leftLooks, copy.leftSchedules].map((line) => (
-                            <p className="text-muted-foreground text-app-label px-4 py-2.5" key={line.value}>
-                                {line}
-                            </p>
-                        ))}
-                    </SettingsCard>
-                </div>
-            )}
+            </span>
+            <Button aria-busy={busy} disabled={busy} onClick={save}>
+                <HugeiconsIcon icon={Download04Icon} size={16} />
+                {busy ? copy.preparing : exportLabel}
+            </Button>
         </div>
+    );
+    return (
+        <Tray>
+            <SettingsCard title={copy.format}>
+                <RadioGroup aria-label={copy.format.value} className="gap-0" onValueChange={setFormat} value={format}>
+                    <ChoiceRow hint={copy.csvHint} label={copy.csv} value="csv" />
+                    <ChoiceRow hint={copy.archiveHint} label={copy.archive} value="archive" />
+                </RadioGroup>
+            </SettingsCard>
+            <SettingsCard
+                action={
+                    isArchive || csv.first === undefined || csv.last === undefined ? null : (
+                        <span className="dash-figure text-app-muted text-app-label">
+                            {date.day(isoDay(csv.first, ledger.offsetAt(csv.first)))} -{" "}
+                            {date.day(isoDay(csv.last, ledger.offsetAt(csv.last)))}
+                        </span>
+                    )
+                }
+                footer={footer}
+                title={isArchive ? copy.archive : copy.range}
+            >
+                {isArchive ? (
+                    <Row
+                        hint={
+                            <>
+                                <span className="block">{copy.wholeLedger}</span>
+                                <span className="block">{copy.photosOut}</span>
+                            </>
+                        }
+                        label={copy.archive}
+                    />
+                ) : (
+                    <div className="px-4 py-3">
+                        <DateRangeField
+                            max={ceiling}
+                            min={earliest}
+                            onValue={(next) =>
+                                setRange(
+                                    next.key === "custom"
+                                        ? { from: next.from, key: next.key, to: next.to }
+                                        : { from: "", key: next.key, to: "" }
+                                )
+                            }
+                            presets={presets}
+                            value={rangeValue}
+                        />
+                    </div>
+                )}
+            </SettingsCard>
+            {isArchive ? null : (
+                <SettingsCard title={copy.notInFile}>
+                    <Row label={copy.leftOut} />
+                    {(
+                        [
+                            [copy.leftNotes, copy.inArchive],
+                            [copy.leftPhotos, copy.photosOut],
+                            [copy.leftLooks, copy.inArchive],
+                            [copy.leftSchedules, copy.inArchive],
+                        ] as const
+                    ).map(([label, note]) => (
+                        <Row key={label.value} label={label}>
+                            <span className="text-app-muted text-app-caption">{note}</span>
+                        </Row>
+                    ))}
+                </SettingsCard>
+            )}
+        </Tray>
     );
 }
 
@@ -351,96 +333,98 @@ function RestoreTab({ onExport }: { onExport: () => void }) {
     );
     const ledgerStatus = badName ? copy.notChanged : copy.replaced;
     return (
-        <div className={TWO_UP}>
-            <SettingsCard footer={restoreFooter} title={copy.title}>
-                <p className="text-muted-foreground text-app-label px-4 py-3">{copy.intro}</p>
-                {chooser}
-                {badName ? (
-                    <Row
-                        hint={copy.badBody}
-                        label={copy.badTitle}
-                        leading={
-                            <span className="bg-destructive/10 text-destructive rounded-app-sm flex size-7 shrink-0 items-center justify-center">
-                                <HugeiconsIcon icon={AlertCircleIcon} size={16} />
-                            </span>
-                        }
-                    />
-                ) : null}
-                {restoring ? (
-                    <Row
-                        hint={
-                            <>
-                                <span className="flex items-baseline justify-between gap-2">
-                                    <span className="min-w-0 truncate font-mono">{picked?.name}</span>
-                                    <span className="dash-figure">
-                                        {progress.done} / {progress.total}
+        <>
+            <Tray>
+                <SettingsCard footer={restoreFooter} title={copy.title}>
+                    <p className="text-muted-foreground text-app-label px-4 py-3">{copy.intro}</p>
+                    {chooser}
+                    {badName ? (
+                        <Row
+                            hint={copy.badBody}
+                            label={copy.badTitle}
+                            leading={
+                                <span className="bg-destructive/10 text-destructive rounded-app-sm flex size-7 shrink-0 items-center justify-center">
+                                    <HugeiconsIcon icon={AlertCircleIcon} size={16} />
+                                </span>
+                            }
+                        />
+                    ) : null}
+                    {restoring ? (
+                        <Row
+                            hint={
+                                <>
+                                    <span className="flex items-baseline justify-between gap-2">
+                                        <span className="min-w-0 truncate font-mono">{picked?.name}</span>
+                                        <span className="dash-figure">
+                                            {progress.done} / {progress.total}
+                                        </span>
                                     </span>
-                                </span>
-                                {/* PanelUI has no progress part. */}
-                                <span className="bg-muted mt-1.5 block h-1 overflow-hidden rounded-full">
-                                    <span
-                                        className="bg-primary block h-full rounded-full"
-                                        style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
-                                    />
-                                </span>
-                            </>
-                        }
-                        label={copy.restoringRows({ count: picked ? archiveRowCount(picked.document) : 0 })}
-                        leading={<FileTile />}
-                    />
-                ) : null}
-                {!badName && picked && !restoring ? (
-                    <Row
-                        hint={`${archiveRowCount(picked.document)} ${copy.rows.value}`}
-                        label={<span className="font-mono">{picked.name}</span>}
-                        leading={<FileTile />}
-                    >
-                        <Button onClick={() => input.current?.click()} size="sm" variant="outline">
-                            {copy.another}
-                        </Button>
-                    </Row>
-                ) : null}
-                {badName || picked || restoring ? null : (
-                    // PanelUI has no file drop target.
-                    <div
-                        className="border-border rounded-app-lg m-4 flex flex-col items-center gap-1 border border-dashed px-4 py-8 text-center"
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={onDrop}
-                    >
-                        <HugeiconsIcon className="text-muted-foreground mb-1" icon={FolderOpenIcon} size={20} />
-                        <b className="text-app-body font-medium">{copy.action}</b>
-                        <span className="text-muted-foreground text-app-label mb-3">{copy.drop}</span>
-                        <Button onClick={() => input.current?.click()} size="sm">
-                            {copy.choose}
-                        </Button>
-                    </div>
-                )}
-            </SettingsCard>
-            <SettingsCard
-                action={
-                    <span className="dash-figure text-muted-foreground text-app-label">
-                        {restoring ? copy.beingReplaced : ledgerStatus}
-                    </span>
-                }
-                footer={
-                    restoring || badName ? null : (
-                        <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                            <span className="text-muted-foreground text-app-label">{copy.exportFirst}</span>
-                            <Button onClick={onExport} size="sm" variant="outline">
-                                <HugeiconsIcon icon={Download04Icon} size={16} />
-                                {exportLabel}
+                                    {/* PanelUI has no progress part. */}
+                                    <span className="bg-muted mt-1.5 block h-1 overflow-hidden rounded-full">
+                                        <span
+                                            className="bg-primary block h-full rounded-full"
+                                            style={{ width: `${(progress.done / Math.max(progress.total, 1)) * 100}%` }}
+                                        />
+                                    </span>
+                                </>
+                            }
+                            label={copy.restoringRows({ count: picked ? archiveRowCount(picked.document) : 0 })}
+                            leading={<FileTile />}
+                        />
+                    ) : null}
+                    {!badName && picked && !restoring ? (
+                        <Row
+                            hint={`${archiveRowCount(picked.document)} ${copy.rows.value}`}
+                            label={<span className="font-mono">{picked.name}</span>}
+                            leading={<FileTile />}
+                        >
+                            <Button onClick={() => input.current?.click()} size="sm" variant="outline">
+                                {copy.another}
+                            </Button>
+                        </Row>
+                    ) : null}
+                    {badName || picked || restoring ? null : (
+                        // PanelUI has no file drop target.
+                        <div
+                            className="border-border rounded-app-lg m-4 flex flex-col items-center gap-1 border border-dashed px-4 py-8 text-center"
+                            onDragOver={(event) => event.preventDefault()}
+                            onDrop={onDrop}
+                        >
+                            <HugeiconsIcon className="text-muted-foreground mb-1" icon={FolderOpenIcon} size={20} />
+                            <b className="text-app-body font-medium">{copy.action}</b>
+                            <span className="text-muted-foreground text-app-label mb-3">{copy.drop}</span>
+                            <Button onClick={() => input.current?.click()} size="sm">
+                                {copy.choose}
                             </Button>
                         </div>
-                    )
-                }
-                title={copy.ledger}
-            >
-                {counts.map(([label, count]) => (
-                    <Row key={label.value} label={label}>
-                        <span className="dash-figure text-app-body">{count}</span>
-                    </Row>
-                ))}
-            </SettingsCard>
+                    )}
+                </SettingsCard>
+                <SettingsCard
+                    action={
+                        <span className="dash-figure text-muted-foreground text-app-label">
+                            {restoring ? copy.beingReplaced : ledgerStatus}
+                        </span>
+                    }
+                    footer={
+                        restoring || badName ? null : (
+                            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                                <span className="text-muted-foreground text-app-label">{copy.exportFirst}</span>
+                                <Button onClick={onExport} size="sm" variant="outline">
+                                    <HugeiconsIcon icon={Download04Icon} size={16} />
+                                    {exportLabel}
+                                </Button>
+                            </div>
+                        )
+                    }
+                    title={copy.ledger}
+                >
+                    {counts.map(([label, count]) => (
+                        <Row key={label.value} label={label}>
+                            <span className="dash-figure text-app-body">{count}</span>
+                        </Row>
+                    ))}
+                </SettingsCard>
+            </Tray>
             <ConfirmDialog
                 action={copy.replace}
                 body={copy.confirmBody({ count: picked ? archiveRowCount(picked.document) : 0 })}
@@ -451,7 +435,7 @@ function RestoreTab({ onExport }: { onExport: () => void }) {
                 title={copy.confirmTitle}
                 tone="destructive"
             />
-        </div>
+        </>
     );
 }
 
@@ -580,10 +564,17 @@ function DeletedTab() {
                                                 {ledger.accounts.get(String(row.fields.accountId))?.name}
                                             </Table.Cell>
                                             <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
-                                                {date.day(localDay(Number(row.fields.date)))}
+                                                {date.day(
+                                                    isoDay(
+                                                        Number(row.fields.date),
+                                                        ledger.offsetAt(Number(row.fields.date))
+                                                    )
+                                                )}
                                             </Table.Cell>
                                             <Table.Cell className={`${CELL} ${WIDE} dash-figure text-muted-foreground`}>
-                                                {date.day(localDay(row.deletedAt ?? 0))}
+                                                {date.day(
+                                                    isoDay(row.deletedAt ?? 0, ledger.offsetAt(row.deletedAt ?? 0))
+                                                )}
                                             </Table.Cell>
                                             <Table.Cell align="end" className={`${CELL} dash-figure font-medium`}>
                                                 <span className="text-app-body">
@@ -719,7 +710,7 @@ function EraseDialog({
 }
 
 function EraseTab({ onExport }: { onExport: () => void }) {
-    const copy = useIntlayer("dashboard-data").erase;
+    const { erase: copy, export: exportCopy } = useIntlayer("dashboard-data");
     const count = useLiveEntries().length;
     const [scope, setScope] = useState<EraseScope | null>(null);
     const [open, setOpen] = useState(false);
@@ -730,37 +721,48 @@ function EraseTab({ onExport }: { onExport: () => void }) {
         setOpen(true);
     };
     return (
-        <div className={TWO_UP}>
-            <SettingsCard
-                action={
-                    <span className="dash-figure text-muted-foreground text-app-label">
-                        {count} {copy.logged}
-                    </span>
-                }
-                footer={<span className="text-muted-foreground text-app-label">{copy.footer}</span>}
-                title={copy.title}
-            >
-                <Row hint={copy.transactionsOnlyHint} label={copy.transactionsOnly}>
-                    <Button onClick={() => show("transactions")} size="sm" variant="outline">
-                        <span className="text-destructive">{copy.action}</span>
-                    </Button>
-                </Row>
-                <Row hint={copy.everythingHint} label={copy.everything}>
-                    <Button onClick={() => show("everything")} size="sm" variant="outline">
-                        <span className="text-destructive">{copy.action}</span>
-                    </Button>
-                </Row>
-            </SettingsCard>
-            <SettingsCard title={copy.before}>
-                <Row hint={copy.archiveHint} label={copy.archive} leading={<FileTile />}>
-                    <Button onClick={onExport} size="sm" variant="outline">
-                        <HugeiconsIcon icon={Download04Icon} size={16} />
-                        {copy.export}
-                    </Button>
-                </Row>
-            </SettingsCard>
+        <>
+            <Tray>
+                <SettingsCard
+                    action={
+                        <span className="dash-figure text-app-muted text-app-label">
+                            {count} {copy.logged}
+                        </span>
+                    }
+                    footer={<span className="text-app-muted text-app-label">{copy.footer}</span>}
+                    title={copy.title}
+                >
+                    <Row hint={copy.transactionsOnlyHint} label={copy.transactionsOnly}>
+                        <Button onClick={() => show("transactions")} size="sm" variant="outline">
+                            <span className="text-destructive">{copy.action}</span>
+                        </Button>
+                    </Row>
+                    <Row hint={copy.everythingHint} label={copy.everything}>
+                        <Button onClick={() => show("everything")} size="sm" variant="outline">
+                            <span className="text-destructive">{copy.action}</span>
+                        </Button>
+                    </Row>
+                </SettingsCard>
+                <SettingsCard title={copy.before}>
+                    <Row
+                        hint={
+                            <>
+                                <span className="block">{copy.archiveHint}</span>
+                                <span className="block">{exportCopy.photosOut}</span>
+                            </>
+                        }
+                        label={copy.archive}
+                        leading={<FileTile />}
+                    >
+                        <Button onClick={onExport} size="sm" variant="outline">
+                            <HugeiconsIcon icon={Download04Icon} size={16} />
+                            {copy.export}
+                        </Button>
+                    </Row>
+                </SettingsCard>
+            </Tray>
             <EraseDialog busy={busy} onBusy={setBusy} onClose={() => setOpen(false)} open={open} scope={scope} />
-        </div>
+        </>
     );
 }
 
@@ -786,7 +788,7 @@ export function DataSettings() {
     const accounts = useDeletedAccounts();
     const held = useMemo(() => deletedEntries(deleted.data ?? [], accounts).length, [deleted.data, accounts]);
     return (
-        <>
+        <Tray>
             <SectionHead title={sections.data} />
             <Tabs onValueChange={(next) => open(next)} value={tab} variant="underline">
                 <div className="overflow-x-auto">
@@ -804,12 +806,12 @@ export function DataSettings() {
                     </Tabs.List>
                 </div>
             </Tabs>
-            <div className="pt-4 pb-5" data-motion="dissolve" key={tab}>
+            <div data-motion="dissolve" key={tab}>
                 {tab === "export" ? <ExportTab /> : null}
                 {tab === "restore" ? <RestoreTab onExport={() => open("export")} /> : null}
                 {tab === "deleted" ? <DeletedTab /> : null}
                 {tab === "erase" ? <EraseTab onExport={() => open("export")} /> : null}
             </div>
-        </>
+        </Tray>
     );
 }

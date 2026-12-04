@@ -16,7 +16,7 @@ import { useLedgerBooks } from "@/lib/ledger-db";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { INITIAL_SYNC, readSync, subscribeSync } from "@/lib/sync-status";
 
-import { Row, SectionHead, SettingsCard } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 import { Stat } from "./usage";
 
 const MINUTE_MS = 60_000;
@@ -88,7 +88,7 @@ export function Sync() {
     const showProgress = status === "syncing" && peak > 0;
 
     return (
-        <>
+        <Tray>
             <SectionHead
                 action={
                     status === "failed" ? null : (
@@ -100,72 +100,66 @@ export function Sync() {
                 }
                 title={sections.sync}
             />
-            <div className="@container flex flex-col gap-4 pb-8">
-                <Kpi.Group className="max-sm:flex-col max-sm:gap-y-5 max-sm:divide-x-0 max-sm:*:px-0" surface>
-                    <Stat
-                        label={copy.status}
-                        note={
-                            <Badge dot variant={variant}>
-                                {badge}
-                            </Badge>
-                        }
-                        value={<span className="font-sans">{title}</span>}
-                    />
-                    <Stat
-                        label={copy.waiting}
-                        note={showProgress ? copy.ofChanges({ count: peak }) : copy.changes}
-                        value={waiting}
-                    />
-                    <Stat label={copy.lastSynced} note={synced.note} value={synced.value} />
-                    <Stat label={copy.inLedger} note={copy.transactions} value={transactions.length} />
-                </Kpi.Group>
-                <div className="grid items-start gap-4 @4xl:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-4">
-                        <SettingsCard
-                            action={
-                                showProgress ? (
-                                    <span className="dash-figure text-app-muted text-app-label">
-                                        {copy.progress({ done: peak - waiting, total: peak })}
-                                    </span>
-                                ) : null
-                            }
-                            title={copy.replication}
-                        >
-                            {showProgress ? (
-                                <div className="border-app-rule border-b px-4 py-4">
-                                    <span className="bg-app-fill block h-1.5 overflow-hidden rounded-full">
-                                        <span
-                                            className="bg-app-tint block h-full rounded-full"
-                                            style={{ width: `${((peak - waiting) / peak) * 100}%` }}
-                                        />
-                                    </span>
-                                </div>
-                            ) : null}
-                            <Skeleton loading={user === undefined}>
-                                <Row
-                                    hint={<span className="ph-no-capture">{user?.email}</span>}
-                                    label={<span className="ph-no-capture">{user?.name}</span>}
-                                    leading={<Avatar name={user?.name ?? ""} size="sm" />}
-                                >
-                                    <Button render={<Link to="/settings/account" />} size="sm" variant="outline">
-                                        {copy.account}
-                                    </Button>
-                                </Row>
-                            </Skeleton>
-                        </SettingsCard>
-                        <SettingsCard footer={copy.local.footer} title={copy.local.title}>
-                            {LOCAL.map((key) => (
-                                <Row key={key} label={copy.local[key].label} />
-                            ))}
-                        </SettingsCard>
+            <Kpi.Group className="max-sm:flex-col max-sm:gap-y-5 max-sm:divide-x-0 max-sm:*:px-0" surface>
+                <Stat
+                    label={copy.status}
+                    note={
+                        <Badge dot variant={variant}>
+                            {badge}
+                        </Badge>
+                    }
+                    value={<span className="font-sans">{title}</span>}
+                />
+                <Stat
+                    label={copy.waiting}
+                    note={showProgress ? copy.ofChanges({ count: peak }) : copy.changes}
+                    value={waiting}
+                />
+                <Stat label={copy.lastSynced} note={synced.note} value={synced.value} />
+                <Stat label={copy.inLedger} note={copy.transactions} value={transactions.length} />
+            </Kpi.Group>
+            <SettingsCard
+                action={
+                    showProgress ? (
+                        <span className="dash-figure text-app-muted text-app-label">
+                            {copy.progress({ done: peak - waiting, total: peak })}
+                        </span>
+                    ) : null
+                }
+                title={copy.replication}
+            >
+                {showProgress ? (
+                    <div className="border-app-rule border-b px-4 py-4">
+                        <span className="bg-app-fill block h-1.5 overflow-hidden rounded-full">
+                            <span
+                                className="bg-app-tint app-segment-in block h-full rounded-full"
+                                style={{ width: `${((peak - waiting) / peak) * 100}%` }}
+                            />
+                        </span>
                     </div>
-                    <SettingsCard title={copy.synced.title}>
-                        {SYNCED.map((key) => (
-                            <Row hint={copy.synced[key].hint} key={key} label={copy.synced[key].label} />
-                        ))}
-                    </SettingsCard>
-                </div>
-            </div>
-        </>
+                ) : null}
+                <Skeleton loading={user === undefined}>
+                    <Row
+                        hint={<span className="ph-no-capture">{user?.email}</span>}
+                        label={<span className="ph-no-capture">{user?.name}</span>}
+                        leading={<Avatar name={user?.name ?? ""} size="sm" />}
+                    >
+                        <Button render={<Link to="/settings/account" />} size="sm" variant="outline">
+                            {copy.account}
+                        </Button>
+                    </Row>
+                </Skeleton>
+            </SettingsCard>
+            <SettingsCard footer={copy.local.footer} title={copy.local.title}>
+                {LOCAL.map((key) => (
+                    <Row key={key} label={copy.local[key].label} />
+                ))}
+            </SettingsCard>
+            <SettingsCard title={copy.synced.title}>
+                {SYNCED.map((key) => (
+                    <Row hint={copy.synced[key].hint} key={key} label={copy.synced[key].label} />
+                ))}
+            </SettingsCard>
+        </Tray>
     );
 }

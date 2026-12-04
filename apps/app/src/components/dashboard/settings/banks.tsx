@@ -1,4 +1,3 @@
-import AlertCircleIcon from "@hugeicons/core-free-icons/AlertCircleIcon";
 import BankIcon from "@hugeicons/core-free-icons/BankIcon";
 import Invoice01Icon from "@hugeicons/core-free-icons/Invoice01Icon";
 import LockIcon from "@hugeicons/core-free-icons/LockIcon";
@@ -8,9 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { isPerson } from "@outlayr/money/account-kind";
-import { isoDay } from "@outlayr/money/ledger-zone";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Combobox } from "panelui-web/combobox";
 import { Dialog } from "panelui-web/dialog";
@@ -19,7 +16,7 @@ import { Select } from "panelui-web/select";
 import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
@@ -37,10 +34,10 @@ import { BANKING_PROVIDERS, BANKING_READY } from "@/lib/banking-providers";
 import { convexClient } from "@/lib/convex";
 import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
-import { BANK_PROVIDER_NAMES, byInstitution, linkBank, needsSignIn } from "@/lib/linked-banks";
+import { BANK_PROVIDER_NAMES, byInstitution, linkBank } from "@/lib/linked-banks";
 import type { BankInstitution, BankLinkOutcome, InstitutionGroup, LinkedBankAccount } from "@/lib/linked-banks";
 
-import { Row, SettingsCard } from "./parts";
+import { Row, SettingsCard, Tray } from "./parts";
 
 const NOOP = () => undefined;
 const DIALOG_SIZE = { failed: "sm", link: "md", result: "lg" } as const;
@@ -82,7 +79,7 @@ type Step =
     | { kind: "result"; added: ReadonlySet<string>; bank: string };
 
 function Last4({ last4 }: { last4: string | null }) {
-    return last4 === null ? null : <span className="text-muted-foreground font-mono font-normal"> ••{last4}</span>;
+    return last4 === null ? null : <span className="text-app-muted font-app-mono font-normal"> ••{last4}</span>;
 }
 
 function usePulledAt() {
@@ -93,7 +90,7 @@ function usePulledAt() {
         day,
         when: (at: number) => {
             const offset = ledger.offsetAt(at);
-            return isoDay(at, offset) === ledger.today ? clockTime(timeOfDay(at, offset)) : day(at);
+            return `${day(at)}, ${clockTime(timeOfDay(at, offset))}`;
         },
     };
 }
@@ -143,85 +140,77 @@ function FilesInto({ account, onFile }: { account: Shown; onFile: (accountId: st
 }
 
 function BankGroup({
+    canSignIn,
     group,
     onFile,
     onSignIn,
     onUnlink,
 }: {
+    canSignIn: boolean;
     group: { readonly accounts: readonly Shown[]; readonly institution: string; readonly linkedAt: number };
     onFile: (account: Shown, accountId: string) => void;
-    onSignIn: (() => void) | null;
+    onSignIn: (account: Shown) => void;
     onUnlink: (account: Shown) => void;
 }) {
     const copy = useIntlayer("dashboard-banks");
-    const { bank, bankNoTime } = useIntlayer("dashboard-shell").loadError;
     const { day, when } = usePulledAt();
-    const status = {
-        active: { label: copy.statuses.active, variant: "success" },
-        disconnected: { label: copy.statuses.disconnected, variant: "secondary" },
-        relink: { label: copy.statuses.relink, variant: "warning" },
-    } as const;
-    const affectedPulledAt = group.accounts.find((account) => account.status === "relink")?.pulledAt ?? null;
+    const statusOf = (account: Shown) => {
+        if (account.status === "active") {
+            return (
+                <span className="flex items-center gap-2">
+                    <span className="bg-app-muted size-1.5 rounded-full" />
+                    {copy.statuses.active}
+                </span>
+            );
+        }
+        if (account.status === "relink") {
+            return (
+                <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-app-warn">{copy.statuses.relink}</span>
+                    {canSignIn ? (
+                        <Button onClick={() => onSignIn(account)} size="sm" variant="outline">
+                            {copy.signInAgain}
+                        </Button>
+                    ) : null}
+                </span>
+            );
+        }
+        return <span className="text-app-muted">{copy.statuses.disconnected}</span>;
+    };
     return (
         <>
-            <Table.Row className="bg-app-fill/40 hover:bg-app-fill/40">
-                <Table.Cell colSpan={6}>
-                    <span className="flex min-h-7 items-center gap-2.5">
-                        <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 shrink-0 place-items-center">
-                            <HugeiconsIcon icon={BankIcon} size={15} />
-                        </span>
-                        <span className="ph-no-capture truncate font-medium">{group.institution}</span>
-                        <span className="text-muted-foreground text-app-label shrink-0">
-                            {copy.linkedOn({ date: day(group.linkedAt) })}
-                        </span>
-                    </span>
-                </Table.Cell>
-            </Table.Row>
-            {onSignIn ? (
-                <Table.Row className="bg-app-warn/5 hover:bg-app-warn/5">
-                    <Table.Cell colSpan={6}>
-                        <span className="text-app-warn text-app-label flex flex-wrap items-center gap-2">
-                            <HugeiconsIcon className="shrink-0" icon={AlertCircleIcon} size={16} />
-                            <span className="min-w-0 flex-1">
-                                {affectedPulledAt === null
-                                    ? bankNoTime({
-                                          bank: <span className="ph-no-capture">{group.institution}</span>,
-                                      })
-                                    : bank({
-                                          bank: <span className="ph-no-capture">{group.institution}</span>,
-                                          when: <span className="font-mono">{when(affectedPulledAt)}</span>,
-                                      })}
-                            </span>
-                            <Button onClick={onSignIn} size="sm" variant="outline">
-                                {copy.reconnect}
-                            </Button>
-                        </span>
-                    </Table.Cell>
-                </Table.Row>
-            ) : null}
             {group.accounts.map((account) => {
                 const gone = account.status === "disconnected";
-                const title = account.last4 === null ? account.name : `${account.name} ••${account.last4}`;
                 return (
                     <Table.Row className={gone ? "text-muted-foreground" : undefined} key={account.id}>
-                        <Table.Cell className="ph-no-capture pl-13 font-medium max-sm:pl-4">
-                            {account.name}
-                            <Last4 last4={account.last4} />
+                        <Table.Cell className="ph-no-capture">
+                            <span className="flex min-w-0 items-center gap-2.5">
+                                <span className="bg-app-fill text-app-muted rounded-app-sm grid size-8 shrink-0 place-items-center">
+                                    <HugeiconsIcon icon={BankIcon} size={16} />
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="flex items-center gap-1 font-medium">
+                                        <span className="truncate">{account.name}</span>
+                                        <Last4 last4={account.last4} />
+                                    </span>
+                                    <span className="text-app-caption text-app-muted block truncate">
+                                        {group.institution} · {copy.linkedOn({ date: day(account.linkedAt) })}
+                                    </span>
+                                </span>
+                            </span>
                         </Table.Cell>
                         <Table.Cell className="max-sm:hidden">{copy.kinds[account.kind]}</Table.Cell>
                         <Table.Cell className="ph-no-capture max-w-56">
                             <FilesInto account={account} onFile={(accountId) => onFile(account, accountId)} />
                         </Table.Cell>
-                        <Table.Cell>
-                            <Badge variant={status[account.status].variant}>{status[account.status].label}</Badge>
-                        </Table.Cell>
-                        <Table.Cell className="font-mono max-sm:hidden">
+                        <Table.Cell>{statusOf(account)}</Table.Cell>
+                        <Table.Cell className="font-app-mono max-sm:hidden">
                             {account.pulledAt === null ? copy.notPulled : when(account.pulledAt)}
                         </Table.Cell>
                         <Table.Cell className="w-10 text-right">
                             <Menu>
                                 <Menu.Trigger
-                                    aria-label={copy.more({ name: title }).value}
+                                    aria-label={copy.more({ name: account.name }).value}
                                     render={
                                         <Button
                                             className="text-muted-foreground -mr-1"
@@ -250,7 +239,7 @@ function BankGroup({
 function BankTable({ children }: { children: ReactNode }) {
     const copy = useIntlayer("dashboard-banks");
     return (
-        <Table aria-label={copy.banks.value} framed maxHeight="none">
+        <Table aria-label={copy.banks.value} data-rows-enter framed maxHeight="none">
             <Table.Header className="in-data-[sticky]:bg-card">
                 <Table.Row>
                     <Table.Head>{copy.account}</Table.Head>
@@ -530,7 +519,7 @@ function useBankLink(accounts: readonly LinkedBankAccount[]) {
     };
 }
 
-export function Banks() {
+export function Banks({ children, header }: { children?: ReactNode; header?: ComponentType<{ action: ReactNode }> }) {
     const copy = useIntlayer("dashboard-banks");
     const toast = useToast();
     const query = useQuery(bankOverviewQuery);
@@ -544,9 +533,15 @@ export function Banks() {
     const [unlinkOpen, setUnlinkOpen] = useState(false);
     const accounts = (data?.accounts ?? []).filter(({ id }) => !gone.has(id));
     const link = useBankLink(accounts);
+    const Header = header;
 
     if (!BANKING_READY || data === null || data?.access === "unavailable") {
-        return null;
+        return (
+            <Tray wide>
+                {Header ? <Header action={null} /> : null}
+                {children}
+            </Tray>
+        );
     }
     const canLink = data?.access === "allowed";
     const groups: readonly InstitutionGroup[] = byInstitution(accounts);
@@ -609,104 +604,113 @@ export function Banks() {
     const fresh = step?.kind === "result" ? accounts.filter((account) => step.added.has(account.id)) : [];
     let headerAction: ReactNode = null;
     if (!firstLoadFailed && (accounts.length > 0 || data === undefined)) {
-        headerAction = linkButton("outline");
+        headerAction = linkButton("default");
     }
 
     return (
         <>
-            <Skeleton loading={data === undefined && !firstLoadFailed}>
-                <SettingsCard
-                    action={headerAction}
-                    footer={
-                        accounts.length > 0 ? (
-                            <span className="flex w-full flex-wrap items-center justify-between gap-2">
-                                <span className="text-muted-foreground">{copy.footer}</span>
-                                <SiteLink
-                                    className="text-foreground underline underline-offset-2"
-                                    target="_blank"
-                                    to="/privacy"
-                                >
-                                    {copy.privacy}
-                                </SiteLink>
-                            </span>
-                        ) : null
-                    }
-                    title={copy.banks}
-                >
-                    {firstLoadFailed ? (
-                        <LoadError
-                            error={failure}
-                            kind="dock"
-                            onRetry={() => query.refetch()}
-                            retrying={firstLoad.retrying}
-                            title={copy.searchFailed}
-                            works={copy.works}
-                        />
-                    ) : (
-                        <>
-                            {failed ? (
-                                <StaleLine
-                                    at={query.dataUpdatedAt}
-                                    error={failure}
-                                    onRetry={() => query.refetch()}
-                                    retrying={query.isFetching}
-                                    works={copy.works}
-                                />
-                            ) : null}
-                            <div>
-                                {data !== undefined && accounts.length === 0 ? (
-                                    <Row
-                                        hint={copy.emptyBody}
-                                        label={copy.emptyTitle}
-                                        leading={
-                                            <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-8 shrink-0 place-items-center">
-                                                <HugeiconsIcon icon={BankIcon} size={16} />
-                                            </span>
-                                        }
+            <Tray wide>
+                {Header ? <Header action={headerAction} /> : null}
+                <Skeleton loading={data === undefined && !firstLoadFailed}>
+                    <SettingsCard
+                        action={
+                            data === undefined ? null : (
+                                <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                    {copy.accountsCount({ count: accounts.length })}
+                                </span>
+                            )
+                        }
+                        footer={
+                            accounts.length > 0 ? (
+                                <span className="flex w-full flex-wrap items-center justify-between gap-2">
+                                    <span className="text-app-muted">{copy.footer}</span>
+                                    <SiteLink
+                                        className="text-foreground underline underline-offset-2"
+                                        target="_blank"
+                                        to="/privacy"
                                     >
-                                        {linkButton("default")}
-                                    </Row>
-                                ) : (
-                                    <BankTable>
-                                        {data === undefined ? (
-                                            <BankGroup
-                                                group={SAMPLE_GROUP}
-                                                onFile={NOOP}
-                                                onSignIn={null}
-                                                onUnlink={NOOP}
-                                            />
-                                        ) : (
-                                            groups.map((group) => {
-                                                const expired = needsSignIn(group);
-                                                return (
+                                        {copy.privacy}
+                                    </SiteLink>
+                                </span>
+                            ) : null
+                        }
+                        title={copy.banks}
+                    >
+                        {firstLoadFailed ? (
+                            <LoadError
+                                error={failure}
+                                kind="dock"
+                                onRetry={() => query.refetch()}
+                                retrying={firstLoad.retrying}
+                                title={copy.searchFailed}
+                                works={copy.works}
+                            />
+                        ) : (
+                            <>
+                                {failed ? (
+                                    <StaleLine
+                                        at={query.dataUpdatedAt}
+                                        error={failure}
+                                        onRetry={() => query.refetch()}
+                                        retrying={query.isFetching}
+                                        works={copy.works}
+                                    />
+                                ) : null}
+                                <div>
+                                    {data !== undefined && accounts.length === 0 ? (
+                                        <Row
+                                            hint={copy.emptyBody}
+                                            label={copy.emptyTitle}
+                                            leading={
+                                                <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-8 shrink-0 place-items-center">
+                                                    <HugeiconsIcon icon={BankIcon} size={16} />
+                                                </span>
+                                            }
+                                        >
+                                            {linkButton("default")}
+                                        </Row>
+                                    ) : (
+                                        <BankTable>
+                                            {data === undefined ? (
+                                                <BankGroup
+                                                    canSignIn={false}
+                                                    group={SAMPLE_GROUP}
+                                                    onFile={NOOP}
+                                                    onSignIn={NOOP}
+                                                    onUnlink={NOOP}
+                                                />
+                                            ) : (
+                                                groups.map((group) => (
                                                     <BankGroup
+                                                        canSignIn={canLink && !link.busy}
                                                         group={group}
                                                         key={group.institution}
                                                         onFile={file}
-                                                        onSignIn={
-                                                            expired && canLink && !link.busy
-                                                                ? () =>
-                                                                      link.open({
-                                                                          query: group.institution,
-                                                                          repair: expired.id,
-                                                                      })
-                                                                : null
-                                                        }
+                                                        onSignIn={(account) => {
+                                                            const target = real(account);
+                                                            if (target) {
+                                                                link.open({
+                                                                    query: group.institution,
+                                                                    repair: target.id,
+                                                                });
+                                                            }
+                                                        }}
                                                         onUnlink={(account) => {
                                                             setUnlinking(account);
                                                             setUnlinkOpen(true);
                                                         }}
                                                     />
-                                                );
-                                            })
-                                        )}
-                                    </BankTable>
-                                )}
-                            </div>
-                        </>
-                    )}
-                </SettingsCard>
-            </Skeleton>
+                                                ))
+                                            )}
+                                        </BankTable>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                    </SettingsCard>
+                </Skeleton>
+                {children}
+            </Tray>
             <Dialog onOpenChange={(next) => next || link.setStep(null)} open={step !== null}>
                 <DialogContent size={DIALOG_SIZE[step?.kind ?? "link"]}>
                     {step?.kind === "link" ? (

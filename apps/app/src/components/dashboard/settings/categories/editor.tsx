@@ -506,13 +506,13 @@ function CategoryEditorBody({ onClose, target }: { onClose: () => void; target: 
             <Dialog.Footer>
                 {doc ? (
                     <Button
-                        className="mr-auto"
+                        className="text-destructive mr-auto"
                         onClick={() => {
                             writes.remove(doc.localId);
                             onClose();
                         }}
                         type="button"
-                        variant="destructive"
+                        variant="ghost"
                     >
                         {copy.delete}
                     </Button>

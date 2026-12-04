@@ -1,8 +1,6 @@
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import BotIcon from "@hugeicons/core-free-icons/BotIcon";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
-import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
-import Unlink01Icon from "@hugeicons/core-free-icons/Unlink01Icon";
 import WebhookIcon from "@hugeicons/core-free-icons/WebhookIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@outlayr/backend/convex/_generated/api";
@@ -11,17 +9,17 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Menu } from "panelui-web/menu";
 import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
 import { Empty } from "@/components/dashboard/home/empty";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
-import { MenuContent } from "@/components/ui/menu-content";
+import { LoadError, StaleLine, useKeptFailure } from "@/components/ui/load-error";
 import { connectionsQuery } from "@/lib/account-state";
 import { convexClient } from "@/lib/convex";
 import { webhooksOpen } from "@/lib/webhooks";
@@ -58,7 +56,7 @@ function ServerLine() {
     return (
         <span className="flex min-w-0 items-center gap-2">
             <span className="text-muted-foreground">{copy.server}</span>
-            <span className="text-app-label min-w-0 truncate font-mono select-all">{SERVER}</span>
+            <span className="text-app-label font-app-mono min-w-0 truncate select-all">{SERVER}</span>
             <Button aria-label={copy.copyServer.value} onClick={write} size="icon-sm" variant="ghost">
                 <HugeiconsIcon icon={Copy01Icon} size={15} />
             </Button>
@@ -132,6 +130,11 @@ function DisconnectDialog({
     );
 }
 
+function ConnectionsHead({ action }: { action: ReactNode }) {
+    const { sections } = useIntlayer("dashboard-settings");
+    return <SectionHead action={action} title={sections.connections} />;
+}
+
 function useAccessLabel() {
     const copy = useIntlayer("dashboard-connections");
     const labels = useIntlayer("connect").scopes;
@@ -166,7 +169,6 @@ function useAccessLabel() {
 export function Connections() {
     const copy = useIntlayer("dashboard-connections");
     const webhooks = useIntlayer("dashboard-webhooks");
-    const { sections } = useIntlayer("dashboard-settings");
     const { locale } = useLocale();
     const toast = useToast();
     const access = useAccessLabel();
@@ -176,7 +178,11 @@ export function Connections() {
     const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
     const [thisYear] = useState(() => new Date().getFullYear());
     const [webhooksOn] = useState(() => webhooksOpen(Date.now()));
-    const { data } = useQuery(connectionsQuery);
+    const query = useQuery(connectionsQuery);
+    const { data } = query;
+    const firstLoad = useKeptFailure(query.error, query.isPending);
+    const failedFirstLoad = firstLoad.error !== null && data === undefined;
+    const failure = firstLoad.error ?? new Error("The agents did not load");
     const agents: readonly Agent[] = (data ?? []).filter(({ id }) => !gone.has(id));
 
     const day = (at: number) =>
@@ -204,17 +210,105 @@ export function Connections() {
 
     return (
         <>
-            <SectionHead
-                action={
-                    <Button onClick={() => setConnecting(true)} variant="outline">
-                        <HugeiconsIcon icon={BotIcon} size={16} />
-                        {copy.connect}
-                    </Button>
-                }
-                title={sections.connections}
-            />
-            <div className="@container flex flex-col gap-4 pb-8">
-                <Banks />
+            <Banks header={ConnectionsHead}>
+                <SettingsCard
+                    action={
+                        data === undefined ? null : (
+                            <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
+                                {copy.agentsCount({ count: agents.length })}
+                            </span>
+                        )
+                    }
+                    footer={
+                        <div className="flex w-full flex-wrap items-center gap-3">
+                            <ServerLine />
+                            <Button className="ms-auto" onClick={() => setConnecting(true)} size="sm" variant="outline">
+                                {copy.connect}
+                            </Button>
+                        </div>
+                    }
+                    title={copy.agents}
+                >
+                    <Skeleton loading={data === undefined && !failedFirstLoad}>
+                        {failedFirstLoad ? (
+                            <LoadError
+                                error={failure}
+                                kind="dock"
+                                onRetry={() => query.refetch()}
+                                retrying={firstLoad.retrying}
+                                title={copy.loadFailed}
+                                works={copy.works}
+                            />
+                        ) : (
+                            <>
+                                {query.isError ? (
+                                    <StaleLine
+                                        at={query.dataUpdatedAt}
+                                        error={failure}
+                                        onRetry={() => query.refetch()}
+                                        retrying={query.isFetching}
+                                        works={copy.works}
+                                    />
+                                ) : null}
+                                {agents.length === 0 ? (
+                                    <Empty body={copy.emptyBody} kind="dock" title={copy.emptyTitle} />
+                                ) : (
+                                    <Table aria-label={copy.agents.value} data-rows-enter framed maxHeight="none">
+                                        <Table.Header className="in-data-[sticky]:bg-card">
+                                            <Table.Row>
+                                                <Table.Head>{copy.agent}</Table.Head>
+                                                <Table.Head>{copy.access}</Table.Head>
+                                                <Table.Head className="max-sm:hidden">{copy.connected}</Table.Head>
+                                                <Table.Head className="max-sm:hidden">{copy.lastUsed}</Table.Head>
+                                                <Table.Head />
+                                            </Table.Row>
+                                        </Table.Header>
+                                        <Table.Body>
+                                            {agents.map((agent) => {
+                                                const name = agent.name ?? copy.agent.value;
+                                                return (
+                                                    <Table.Row key={agent.id}>
+                                                        <Table.Cell>
+                                                            <span className="flex items-center gap-2.5 font-medium">
+                                                                <span className="bg-app-fill text-app-muted rounded-app-sm grid size-8 shrink-0 place-items-center">
+                                                                    <HugeiconsIcon icon={BotIcon} size={16} />
+                                                                </span>
+                                                                <span className="ph-no-capture max-w-56 truncate">
+                                                                    {name}
+                                                                </span>
+                                                            </span>
+                                                        </Table.Cell>
+                                                        <Table.Cell>{access(agent.scopes)}</Table.Cell>
+                                                        <Table.Cell className="font-app-mono max-sm:hidden">
+                                                            {day(agent.createdAt)}
+                                                        </Table.Cell>
+                                                        <Table.Cell className="font-app-mono max-sm:hidden">
+                                                            {agent.lastUsedAt === undefined
+                                                                ? copy.neverUsed
+                                                                : day(agent.lastUsedAt)}
+                                                        </Table.Cell>
+                                                        <Table.Cell align="end" className="w-24">
+                                                            <Button
+                                                                onClick={() => {
+                                                                    setTarget(agent);
+                                                                    setDisconnecting(true);
+                                                                }}
+                                                                size="sm"
+                                                                variant="ghost"
+                                                            >
+                                                                {copy.disconnect}
+                                                            </Button>
+                                                        </Table.Cell>
+                                                    </Table.Row>
+                                                );
+                                            })}
+                                        </Table.Body>
+                                    </Table>
+                                )}
+                            </>
+                        )}
+                    </Skeleton>
+                </SettingsCard>
                 {webhooksOn ? (
                     <SettingsCard title={webhooks.webhooks}>
                         <Link
@@ -232,89 +326,7 @@ export function Connections() {
                         </Link>
                     </SettingsCard>
                 ) : null}
-                {agents.length === 0 ? (
-                    <Skeleton loading={data === undefined}>
-                        <SettingsCard title={copy.agents}>
-                            <Empty
-                                action={
-                                    <Button onClick={() => setConnecting(true)} size="sm">
-                                        {copy.connect}
-                                    </Button>
-                                }
-                                body={copy.emptyBody}
-                                kind="dock"
-                                title={copy.emptyTitle}
-                            />
-                        </SettingsCard>
-                    </Skeleton>
-                ) : (
-                    <SettingsCard footer={<ServerLine />} title={copy.agents}>
-                        <Table aria-label={copy.agents.value} framed maxHeight="none">
-                            <Table.Header className="in-data-[sticky]:bg-card">
-                                <Table.Row>
-                                    <Table.Head>{copy.agent}</Table.Head>
-                                    <Table.Head>{copy.access}</Table.Head>
-                                    <Table.Head className="max-sm:hidden">{copy.connected}</Table.Head>
-                                    <Table.Head className="max-sm:hidden">{copy.lastUsed}</Table.Head>
-                                    <Table.Head />
-                                </Table.Row>
-                            </Table.Header>
-                            <Table.Body>
-                                {agents.map((agent) => {
-                                    const name = agent.name ?? copy.agent.value;
-                                    return (
-                                        <Table.Row key={agent.id}>
-                                            <Table.Cell>
-                                                <span className="flex items-center gap-2.5 font-medium">
-                                                    <span className="bg-app-fill text-muted-foreground rounded-app-sm grid size-6.5 shrink-0 place-items-center">
-                                                        <HugeiconsIcon icon={BotIcon} size={15} />
-                                                    </span>
-                                                    <span className="ph-no-capture max-w-56 truncate">{name}</span>
-                                                </span>
-                                            </Table.Cell>
-                                            <Table.Cell>{access(agent.scopes)}</Table.Cell>
-                                            <Table.Cell className="max-sm:hidden">{day(agent.createdAt)}</Table.Cell>
-                                            <Table.Cell className="max-sm:hidden">
-                                                {agent.lastUsedAt === undefined
-                                                    ? copy.neverUsed
-                                                    : day(agent.lastUsedAt)}
-                                            </Table.Cell>
-                                            <Table.Cell className="w-10 text-right">
-                                                <Menu>
-                                                    <Menu.Trigger
-                                                        aria-label={copy.more({ name }).value}
-                                                        render={
-                                                            <Button
-                                                                className="text-muted-foreground -mr-1"
-                                                                size="icon-sm"
-                                                                variant="ghost"
-                                                            />
-                                                        }
-                                                    >
-                                                        <HugeiconsIcon icon={MoreVerticalIcon} size={17} />
-                                                    </Menu.Trigger>
-                                                    <MenuContent align="end" className="w-60" sideOffset={4}>
-                                                        <Menu.Item
-                                                            onClick={() => {
-                                                                setTarget(agent);
-                                                                setDisconnecting(true);
-                                                            }}
-                                                            variant="destructive"
-                                                        >
-                                                            <HugeiconsIcon icon={Unlink01Icon} size={16} />
-                                                            {copy.disconnect}
-                                                        </Menu.Item>
-                                                    </MenuContent>
-                                                </Menu>
-                                            </Table.Cell>
-                                        </Table.Row>
-                                    );
-                                })}
-                            </Table.Body>
-                        </Table>
-                    </SettingsCard>
-                )}
-            </div>
+            </Banks>
             <ConnectDialog onClose={() => setConnecting(false)} open={connecting} />
             <DisconnectDialog
                 agent={target}

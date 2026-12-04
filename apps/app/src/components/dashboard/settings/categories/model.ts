@@ -72,6 +72,19 @@ export interface CategoryFigures {
 const within = (rows: readonly LedgerRow[], from: Period) =>
     rows.filter((row) => row.day >= from.from && row.day <= from.to);
 
+const shareOf = (ledger: Pick<Ledger, "currency">, pool: readonly LedgerRow[], period: Period, spent: number) => {
+    const everything = total(ledger, within(pool, period));
+    return everything > 0 ? spent / everything : 0;
+};
+
+/** One share for the list and the detail: the period total includes uncategorized entries. */
+export const categoryShare = (
+    ledger: Pick<Ledger, "currency" | "rows">,
+    income: boolean,
+    period: Period,
+    spent: number
+) => shareOf(ledger, rowsOf(ledger, NO_SCOPE, income), period, spent);
+
 export function categoryFigures(ledger: Ledger, category: Category, period: Period): CategoryFigures {
     const pool = rowsOf(ledger, NO_SCOPE, category.income);
     const mine = pool.filter((row) =>
@@ -79,7 +92,6 @@ export function categoryFigures(ledger: Ledger, category: Category, period: Peri
     );
     const rows = within(mine, period);
     const spent = total(ledger, rows);
-    const everything = total(ledger, within(pool, period));
     const firstDay = mine.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
     const months = Array.from({ length: MONTHS_CHARTED }, (_, index) => {
         const each = periodOf(shiftPeriodKey(period.key, index + 1 - MONTHS_CHARTED), ledger.firstDayOfMonth);
@@ -91,7 +103,7 @@ export function categoryFigures(ledger: Ledger, category: Category, period: Peri
         count: rows.length,
         months,
         rows: rows.toSorted((a, b) => b.at - a.at),
-        share: everything > 0 ? spent / everything : 0,
+        share: shareOf(ledger, pool, period, spent),
         spent,
         typical:
             compared.length === 0 ? null : compared.reduce((sum, month) => sum + month.amount, 0) / compared.length,

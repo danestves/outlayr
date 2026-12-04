@@ -109,6 +109,30 @@ const dashboardInvite = {
             ja: "友だちにProを1か月プレゼントすると、自分にも1か月分が届きます。",
             ko: "친구에게 Pro 한 달을 선물하면 나도 한 달을 받아요.",
         }),
+        yourInvite: t({
+            en: "Your invite",
+            de: "Deine Einladung",
+            es: "Tu invitación",
+            fr: "Votre invitation",
+            pt: "Seu convite",
+            it: "Il tuo invito",
+            nl: "Jouw uitnodiging",
+            ja: "招待",
+            ko: "내 초대",
+        }),
+        joinedCount: insert(
+            t({
+                en: "{{count}} joined",
+                de: "{{count}} beigetreten",
+                es: "{{count}} se unieron",
+                fr: "{{count}} inscrits",
+                pt: "{{count}} entraram",
+                it: "{{count}} iscritti",
+                nl: "{{count}} lid geworden",
+                ja: "{{count}}人参加",
+                ko: "{{count}}명 참여",
+            })
+        ),
         yourLink: t({
             en: "Your link",
             de: "Dein Link",

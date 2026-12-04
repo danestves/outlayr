@@ -1,6 +1,3 @@
-import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { ACCENT_PALETTE } from "@outlayr/money/accent";
 import { chooseConsent, readConsent, subscribeConsent } from "@outlayr/shared/analytics";
 import { LANGUAGES } from "@outlayr/shared/i18n";
@@ -15,27 +12,21 @@ import { DASHBOARD_LOCALES, chooseDashboardLocale } from "@/lib/dashboard-locale
 import { LedgerSettingsContext, metaFlag, useDisplayFormat, useMeta } from "@/lib/ledger-settings";
 
 import { SuggestDialog } from "./about/suggest";
-import { Choice, Row, SectionHead, SettingsCard, Swatches, ToggleRow, useSaveSettings } from "./parts";
+import { Choice, Row, SectionHead, SettingsCard, Swatches, ToggleRow, Tray, useSaveSettings } from "./parts";
 
 const SAMPLE_AMOUNT = 1284;
 
 export function Preferences() {
     const copy = useIntlayer("dashboard-settings");
     return (
-        <>
+        <Tray>
             <SectionHead title={copy.sections.preferences} />
-            <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
-                <div className="grid gap-4">
-                    <MoneyCard />
-                    <UpcomingCard />
-                    <PrivacyCard />
-                </div>
-                <div className="grid gap-4">
-                    <AppearanceCard />
-                    <HelpCard />
-                </div>
-            </div>
-        </>
+            <MoneyCard />
+            <AppearanceCard />
+            <UpcomingCard />
+            <PrivacyCard />
+            <HelpCard />
+        </Tray>
     );
 }
 
@@ -46,7 +37,11 @@ function MoneyCard() {
     const save = useSaveSettings();
     return (
         <SettingsCard
-            action={<span className="text-app-muted text-app-label font-mono">{money(SAMPLE_AMOUNT, currency)}</span>}
+            action={
+                <span className="text-app-muted text-app-label font-app-mono tabular-nums">
+                    {money(SAMPLE_AMOUNT, currency)}
+                </span>
+            }
             title={copy.title}
         >
             <ToggleRow
@@ -70,7 +65,7 @@ function AppearanceCard() {
     const save = useSaveSettings();
     return (
         <SettingsCard title={copy.title}>
-            <Row label={copy.theme}>
+            <Row hint={copy.themeHint} label={copy.theme}>
                 <Choice
                     label={copy.theme.value}
                     onChange={chooseTheme}
@@ -139,7 +134,7 @@ function LanguageRow() {
     return (
         <Row label={language} labelFor={id}>
             <Pick
-                className="w-auto max-w-full"
+                className="w-42"
                 id={id}
                 onPick={(next) => {
                     const picked = DASHBOARD_LOCALES.find((each) => each === next);
@@ -193,12 +188,10 @@ function HelpCard() {
     return (
         <SettingsCard title={copy.title}>
             <SiteLink className={HELP_ROW} rel="noreferrer" target="_blank" to="/support">
-                <span className="min-w-0 flex-1">{copy.contact}</span>
-                <HugeiconsIcon icon={ArrowUpRight01Icon} className="text-app-muted size-4" />
+                {copy.contact}
             </SiteLink>
             <button className={HELP_ROW} onClick={() => setSuggesting(true)} type="button">
-                <span className="min-w-0 flex-1">{about.suggest}</span>
-                <HugeiconsIcon icon={ArrowRight01Icon} className="text-app-muted size-4.5" />
+                {about.suggest}
             </button>
             <SuggestDialog onClose={() => setSuggesting(false)} open={suggesting} />
         </SettingsCard>

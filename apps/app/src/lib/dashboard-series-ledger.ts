@@ -235,9 +235,9 @@ export const inScope = (scope: Scope) => {
     return (row: LedgerRow) => chosen.size === 0 || (row.accountId !== null && chosen.has(row.accountId));
 };
 
-const rowsMemo = new WeakMap<Ledger, Map<string, readonly LedgerRow[]>>();
+const rowsMemo = new WeakMap<Pick<Ledger, "rows">, Map<string, readonly LedgerRow[]>>();
 
-export const rowsOf = (ledger: Ledger, scope: Scope, income: boolean): readonly LedgerRow[] => {
+export const rowsOf = (ledger: Pick<Ledger, "rows">, scope: Scope, income: boolean): readonly LedgerRow[] => {
     const memo = rowsMemo.get(ledger) ?? new Map<string, readonly LedgerRow[]>();
     rowsMemo.set(ledger, memo);
     const key = `${income}|${scope.accounts.join(",")}`;

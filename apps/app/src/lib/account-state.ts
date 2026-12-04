@@ -190,9 +190,6 @@ export function warmSettingsState(client: QueryClient) {
     void client.prefetchQuery({ ...connectionsQuery, ...unlessKnown });
     void client.prefetchQuery({ ...bankOverviewQuery, ...unlessKnown });
     void client.prefetchQuery({ ...pushConfigQuery, ...unlessKnown });
-    if (webhooksOpen(Date.now())) {
-        void client.prefetchQuery({ ...webhooksQuery, ...unlessKnown });
-    }
     void client.prefetchQuery({ ...joinedProfilesQuery, ...unlessKnown });
     void client.prefetchQuery({ ...profileSharingEnabledQuery, ...unlessKnown });
     const profileId = currentProfileId();
@@ -207,4 +204,10 @@ export function warmSettingsState(client: QueryClient) {
         .fetchQuery({ ...pushEndpointQuery, ...unlessKnown })
         .then(({ endpoint }) => client.prefetchQuery({ ...reminderQuery(endpoint), ...unlessKnown }))
         .catch(() => undefined);
+}
+
+export function warmWebhooksState(client: QueryClient) {
+    if (webhooksOpen(Date.now())) {
+        void client.prefetchQuery({ ...webhooksQuery, ...unlessKnown });
+    }
 }

@@ -3,14 +3,15 @@ import { addDays } from "@outlayr/money/calendar";
 import { isoWeek, monthGrid, weekDays, weekdayOrder } from "@outlayr/money/time-grid";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { Select } from "panelui-web/select";
-import { useContext, useId, useMemo } from "react";
+import { useContext, useId, useMemo, useSyncExternalStore } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
+import { SkeletonBox } from "skullet/react";
 
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { SelectContent } from "@/components/ui/select-content";
 import { LedgerSettingsContext, useDisplayFormat } from "@/lib/ledger-settings";
 
-import { Choice, Row, SectionHead, SettingsCard, useSaveSettings } from "./parts";
+import { Choice, Row, SectionHead, SettingsCard, Tray, useSaveSettings } from "./parts";
 
 const SUNDAY = 1;
 const MONDAY = 2;
@@ -41,81 +42,79 @@ export function Time() {
     const dayId = useId();
     const { time } = copy;
     const { clockTime } = useDisplayFormat();
+    const clock = useSyncExternalStore<string | null>(subscribeMinute, nowClock, serverClock);
     const { today } = useDashboard().ledger;
     const zoneOffset = timeZone ? zoneLabel(timeZone) : null;
     return (
-        <>
+        <Tray>
             <SectionHead title={copy.sections.time} />
-            <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-4">
-                    <SettingsCard title={time.starts}>
-                        <Row
-                            hint={<span className="font-mono">{time.weekNote({ range: week })}</span>}
-                            label={time.week}
-                        >
-                            <Choice
-                                label={time.week.value}
-                                onChange={(next) => save({ firstWeekday: String(next) })}
-                                options={[
-                                    { label: time.sunday.value, value: SUNDAY },
-                                    { label: time.monday.value, value: MONDAY },
-                                ]}
-                                value={firstWeekday === MONDAY ? MONDAY : SUNDAY}
-                            />
-                        </Row>
-                        <Row
-                            hint={<span className="font-mono">{time.monthNote({ range: month })}</span>}
-                            label={time.month}
-                            labelFor={dayId}
-                        >
-                            <Select
-                                items={MONTH_DAYS.map((day) => ({ label: time.day({ day }).value, value: day }))}
-                                onValueChange={(day) => day && save({ firstDayOfMonth: day })}
-                                value={String(firstDayOfMonth)}
-                            >
-                                <Select.Trigger className="w-28" id={dayId}>
-                                    <Select.Value />
-                                </Select.Trigger>
-                                <SelectContent>
-                                    {MONTH_DAYS.map((day) => (
-                                        <Select.Item key={day} value={day}>
-                                            {time.day({ day })}
-                                        </Select.Item>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </Row>
-                    </SettingsCard>
-                    <SettingsCard title={time.format}>
-                        <Row
-                            hint={<span className="font-mono">{time.now({ time: clockTime(nowClock()) })}</span>}
-                            label={time.clock}
-                        >
-                            <Choice
-                                label={time.clock.value}
-                                onChange={(next) => save({ use24HourClock: String(next === "24") })}
-                                options={[
-                                    { label: time.twelveHour.value, value: "12" },
-                                    { label: time.twentyFourHour.value, value: "24" },
-                                ]}
-                                value={use24HourClock ? "24" : "12"}
-                            />
-                        </Row>
-                    </SettingsCard>
-                    <SettingsCard title={time.timeZone}>
-                        <Row
-                            hint={
-                                <span className="font-mono">
-                                    {timeZone ? `${timeZone}, ${zoneOffset}` : time.notSet}
-                                </span>
-                            }
-                            label={time.zone}
-                        />
-                    </SettingsCard>
-                </div>
-                <Calendar firstWeekday={firstWeekday === MONDAY ? MONDAY : SUNDAY} today={today} />
-            </div>
-        </>
+            <SettingsCard title={time.starts}>
+                <Row hint={<span className="font-app-mono">{time.weekNote({ range: week })}</span>} label={time.week}>
+                    <Choice
+                        label={time.week.value}
+                        onChange={(next) => save({ firstWeekday: String(next) })}
+                        options={[
+                            { label: time.sunday.value, value: SUNDAY },
+                            { label: time.monday.value, value: MONDAY },
+                        ]}
+                        value={firstWeekday === MONDAY ? MONDAY : SUNDAY}
+                    />
+                </Row>
+                <Row
+                    hint={<span className="font-app-mono">{time.monthNote({ range: month })}</span>}
+                    label={time.month}
+                    labelFor={dayId}
+                >
+                    <Select
+                        items={MONTH_DAYS.map((day) => ({ label: time.day({ day }).value, value: day }))}
+                        onValueChange={(day) => day && save({ firstDayOfMonth: day })}
+                        value={String(firstDayOfMonth)}
+                    >
+                        <Select.Trigger className="w-28" id={dayId}>
+                            <Select.Value />
+                        </Select.Trigger>
+                        <SelectContent>
+                            {MONTH_DAYS.map((day) => (
+                                <Select.Item key={day} value={day}>
+                                    {time.day({ day })}
+                                </Select.Item>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </Row>
+            </SettingsCard>
+            <SettingsCard title={time.format}>
+                <Row
+                    hint={
+                        clock === null ? (
+                            <SkeletonBox className="inline-block h-3.5 w-36 align-middle" />
+                        ) : (
+                            <span className="font-app-mono">{time.now({ time: clockTime(clock) })}</span>
+                        )
+                    }
+                    label={time.clock}
+                >
+                    <Choice
+                        label={time.clock.value}
+                        onChange={(next) => save({ use24HourClock: String(next === "24") })}
+                        options={[
+                            { label: time.twelveHour.value, value: "12" },
+                            { label: time.twentyFourHour.value, value: "24" },
+                        ]}
+                        value={use24HourClock ? "24" : "12"}
+                    />
+                </Row>
+            </SettingsCard>
+            <SettingsCard title={time.timeZone}>
+                <Row
+                    hint={
+                        <span className="font-app-mono">{timeZone ? `${timeZone}, ${zoneOffset}` : time.notSet}</span>
+                    }
+                    label={time.zone}
+                />
+            </SettingsCard>
+            <Calendar firstWeekday={firstWeekday === MONDAY ? MONDAY : SUNDAY} today={today} />
+        </Tray>
     );
 }
 
@@ -123,6 +122,15 @@ const nowClock = () => {
     const now = new Date();
     return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 };
+
+const MINUTE_MS = 60_000;
+
+const subscribeMinute = (notify: () => void) => {
+    const timer = setInterval(notify, MINUTE_MS);
+    return () => clearInterval(timer);
+};
+
+const serverClock = () => null;
 
 function zoneLabel(timeZone: string) {
     try {

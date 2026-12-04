@@ -8,7 +8,6 @@ import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { suggestionsNotAdded } from "@outlayr/money/category-rules";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Chip } from "panelui-web/chip";
 import { Frame } from "panelui-web/frame";
@@ -28,11 +27,12 @@ import { liveCategories } from "@/lib/category-writes";
 import { categoryBudgets } from "@/lib/dashboard-series";
 import { metaFlag, useDisplayFormat, useMeta } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-import { SectionHead, SettingsCard, useSaveSettings } from "../parts";
+import { SectionHead, SettingsCard, Tray, useSaveSettings } from "../parts";
 import { CategoryEditor } from "./editor";
 import type { EditorTarget } from "./editor";
-import { categoryLines, categoryTree, INCOME_COLOR, MAX_EXPENSE_CATEGORIES } from "./model";
+import { categoryLines, categoryShare, categoryTree, INCOME_COLOR, MAX_EXPENSE_CATEGORIES } from "./model";
 import type { Category } from "./model";
 import { usePresetLabel } from "./preset-label";
 import { ReorderList } from "./reorder";
@@ -41,7 +41,8 @@ import { useCategoryWrites } from "./write";
 const CELL = "whitespace-nowrap";
 const FIGURE = `${CELL} dash-figure text-muted-foreground`;
 const PUSH = viewTransition("push-left");
-const PHONE_COLUMNS = "max-sm:[&_tr>*:nth-child(2)]:hidden max-sm:[&_tr>*:nth-child(4)]:hidden";
+const PHONE_COLUMNS =
+    "max-sm:[&_tr>*:nth-child(2)]:hidden max-sm:[&_tr>*:nth-child(3)]:hidden max-sm:[&_tr>*:nth-child(4)]:hidden max-sm:[&_tr>*:nth-child(5)]:hidden";
 
 function RowActions({ onEdit, onSubcategory, row }: { onEdit: () => void; onSubcategory?: () => void; row: Category }) {
     const copy = useIntlayer("dashboard-categories");
@@ -51,7 +52,13 @@ function RowActions({ onEdit, onSubcategory, row }: { onEdit: () => void; onSubc
         <Menu>
             <Menu.Trigger
                 aria-label={copy.more({ name: row.name ?? "" }).value}
-                render={<Button className="text-muted-foreground -mr-1" size="icon-sm" variant="ghost" />}
+                render={
+                    <Button
+                        className="text-app-muted -mr-1 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+                        size="icon-sm"
+                        variant="ghost"
+                    />
+                }
             >
                 <HugeiconsIcon icon={MoreVerticalIcon} size={17} />
             </Menu.Trigger>
@@ -67,6 +74,7 @@ function RowActions({ onEdit, onSubcategory, row }: { onEdit: () => void; onSubc
                 >
                     <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} />
                     {copy.open}
+                    <Menu.Shortcut>Enter</Menu.Shortcut>
                 </Menu.Item>
                 <Menu.Item onClick={onEdit}>
                     <HugeiconsIcon icon={PencilEdit02Icon} size={16} />
@@ -88,22 +96,47 @@ function RowActions({ onEdit, onSubcategory, row }: { onEdit: () => void; onSubc
     );
 }
 
-function TabbedCard({ children, footer, tabs }: { children: ReactNode; footer?: ReactNode; tabs: ReactNode }) {
+function TabbedCard({ children, header }: { children: ReactNode; header?: ReactNode }) {
     return (
-        <Frame className="min-w-0">
-            <Frame.Header>{tabs}</Frame.Header>
+        <Frame className="app-row-in min-w-0">
+            {header ? <Frame.Header>{header}</Frame.Header> : null}
             <Frame.Panel>{children}</Frame.Panel>
-            {footer ? <Frame.Footer className="text-app-label flex-wrap">{footer}</Frame.Footer> : null}
         </Frame>
     );
 }
 
-function Left({ remaining, over, currency }: { currency: string; over: boolean; remaining: number }) {
+function Left({
+    currency,
+    index,
+    limit,
+    over,
+    remaining,
+}: {
+    currency: string;
+    index: number;
+    limit: number;
+    over: boolean;
+    remaining: number;
+}) {
     const { money } = useDisplayFormat();
+    let filled = 0;
+    if (over) {
+        filled = 100;
+    } else if (limit > 0) {
+        filled = Math.max(0, Math.min(100, (remaining / limit) * 100));
+    }
     return (
-        <Badge className="dash-figure" variant={over ? "destructive" : "success"}>
-            {money(remaining, currency)}
-        </Badge>
+        <span className="flex items-center justify-end gap-2">
+            <span className={cn("dash-figure text-app-label whitespace-nowrap", over && "text-app-spend")}>
+                {money(remaining, currency)}
+            </span>
+            <span className="bg-app-fill h-1 w-12 overflow-hidden rounded-full">
+                <span
+                    className={cn("app-segment-in block h-full rounded-full", over ? "bg-app-spend" : "bg-app-tint")}
+                    style={{ "--i": index, width: `${filled}%` }}
+                />
+            </span>
+        </span>
     );
 }
 
@@ -145,7 +178,6 @@ export function Categories() {
         labelOf
     );
     const children = tree.reduce((sum, node) => sum + node.children.length, 0);
-    const entries = tree.reduce((sum, node) => sum + (lines.get(node.localId)?.entries ?? 0), 0);
     const spent = tree.reduce((sum, node) => sum + (lines.get(node.localId)?.spent ?? 0), 0);
 
     const tabs = (
@@ -166,7 +198,7 @@ export function Categories() {
 
     if (reordering) {
         return (
-            <>
+            <Tray wide>
                 <SectionHead
                     action={
                         <Button onClick={() => setReordering(false)} size="sm">
@@ -175,30 +207,48 @@ export function Categories() {
                     }
                     title={copy.reorderTitle}
                 />
-                <TabbedCard tabs={tabs}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    {tabs}
+                    <span className="text-app-caption text-app-muted font-app-mono tabular-nums">
+                        {copy.census({ categories: tree.length, subcategories: children })}
+                    </span>
+                </div>
+                <TabbedCard>
                     <ReorderList tree={tree} />
                 </TabbedCard>
-            </>
+            </Tray>
         );
     }
 
-    const lineCells = (row: Category) => {
+    const lineCells = (row: Category, index: number, child = false) => {
         const line = lines.get(row.localId);
         const budget = budgets.get(row.localId);
+        let budgetText: ReactNode = child ? null : copy.noBudget;
+        if (budget) {
+            budgetText = money(budget.limit, ledger.currency);
+        }
         return (
             <>
                 <Table.Cell align="end" className={FIGURE}>
                     {line?.entries ?? 0}
                 </Table.Cell>
-                <Table.Cell align="end" className={`${CELL} dash-figure font-medium`}>
-                    <span className="text-app-body">{money(line?.spent ?? 0, ledger.currency)}</span>
+                <Table.Cell align="end" className={`${CELL} dash-figure font-medium max-sm:hidden`}>
+                    <span className={child ? "text-app-muted" : "text-app-body"}>
+                        {money(line?.spent ?? 0, ledger.currency)}
+                    </span>
                 </Table.Cell>
                 <Table.Cell align="end" className={FIGURE}>
-                    {budget ? money(budget.limit, ledger.currency) : null}
+                    {budgetText}
                 </Table.Cell>
                 <Table.Cell align="end" className={CELL}>
                     {budget ? (
-                        <Left currency={ledger.currency} over={budget.overBudget} remaining={budget.remaining} />
+                        <Left
+                            currency={ledger.currency}
+                            index={index}
+                            limit={budget.effectiveLimit}
+                            over={budget.overBudget}
+                            remaining={budget.remaining}
+                        />
                     ) : null}
                 </Table.Cell>
             </>
@@ -206,7 +256,7 @@ export function Categories() {
     };
 
     return (
-        <>
+        <Tray wide>
             <SectionHead
                 action={
                     <div className="flex items-center gap-2">
@@ -215,7 +265,7 @@ export function Categories() {
                             className="max-sm:hidden"
                             onClick={() => save({ categorySuggestions: String(!showSuggestions) })}
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
                         >
                             <HugeiconsIcon icon={Idea01Icon} size={16} />
                             {copy.suggestions}
@@ -234,61 +284,80 @@ export function Categories() {
                 }
                 title={copy.title}
             />
-            <div className="flex flex-col gap-4">
-                <TabbedCard
-                    footer={
-                        <div className="flex w-full flex-wrap justify-between gap-x-4 gap-y-1">
-                            <span>{copy.census({ categories: tree.length, subcategories: children })}</span>
-                            <span>
-                                {copy.entries} <span className="dash-figure">{entries}</span> ·{" "}
-                                <span className="dash-figure">{money(spent, ledger.currency)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                {tabs}
+                <span className="text-app-caption text-app-muted font-app-mono tabular-nums">
+                    {copy.census({ categories: tree.length, subcategories: children })}
+                </span>
+            </div>
+            <TabbedCard
+                header={
+                    <>
+                        <Frame.Title as="h2">{date.month(period.key)}</Frame.Title>
+                        <Frame.Action>
+                            <span className="dash-figure text-app-muted text-app-label">
+                                {income
+                                    ? copy.receivedOnCard({ amount: money(spent, ledger.currency) })
+                                    : copy.spentOnCard({ amount: money(spent, ledger.currency) })}
                             </span>
-                        </div>
-                    }
-                    tabs={tabs}
-                >
-                    <div data-motion="dissolve" key={income ? "income" : "expense"}>
-                        {tree.length === 0 ? (
-                            <Empty
-                                action={
-                                    <Button onClick={() => edit({ income, parentId: null })}>
-                                        <HugeiconsIcon icon={PlusSignIcon} size={16} />
-                                        {copy.newCategory}
-                                    </Button>
-                                }
-                                body={copy.emptyLine}
-                                columns={[
-                                    { bar: "w-32", lead: true },
-                                    { align: "end", bar: "w-16" },
-                                    { align: "end", bar: "w-20" },
-                                    { align: "end", bar: "w-20" },
-                                    { align: "end", bar: "w-20" },
-                                    { bar: "w-6" },
-                                ]}
-                                head={[copy.category, copy.entries, date.month(period.key), copy.budget, copy.left, ""]}
-                                kind="list"
-                                title={copy.emptyTitle}
-                            />
-                        ) : (
-                            <Table
-                                framed
-                                aria-label={copy.title.value}
-                                containerClassName={PHONE_COLUMNS}
-                                maxHeight="none"
-                            >
-                                <Table.Header className="in-data-[sticky]:bg-card">
-                                    <Table.Row>
-                                        <Table.Head>{copy.category}</Table.Head>
-                                        <Table.Head align="end">{copy.entries}</Table.Head>
-                                        <Table.Head align="end">{date.month(period.key)}</Table.Head>
-                                        <Table.Head align="end">{copy.budget}</Table.Head>
-                                        <Table.Head align="end">{copy.left}</Table.Head>
-                                        <Table.Head className="w-10" />
-                                    </Table.Row>
-                                </Table.Header>
-                                <Table.Body>
-                                    {tree.flatMap((node) => [
-                                        <Table.Row key={node.localId}>
+                        </Frame.Action>
+                    </>
+                }
+            >
+                <div data-motion="dissolve" key={income ? "income" : "expense"}>
+                    {tree.length === 0 ? (
+                        <Empty
+                            action={
+                                <Button onClick={() => edit({ income, parentId: null })}>
+                                    <HugeiconsIcon icon={PlusSignIcon} size={16} />
+                                    {copy.newCategory}
+                                </Button>
+                            }
+                            body={copy.emptyLine}
+                            columns={[
+                                { bar: "w-32", lead: true },
+                                { align: "end", bar: "w-16" },
+                                { align: "end", bar: "w-20" },
+                                { align: "end", bar: "w-20" },
+                                { align: "end", bar: "w-20" },
+                                { bar: "w-6" },
+                            ]}
+                            head={[copy.category, copy.entries, date.month(period.key), copy.budget, copy.left, ""]}
+                            kind="list"
+                            title={copy.emptyTitle}
+                        />
+                    ) : (
+                        <Table
+                            framed
+                            aria-label={copy.title.value}
+                            className="max-sm:table-fixed"
+                            containerClassName={PHONE_COLUMNS}
+                            data-rows-enter
+                            maxHeight="none"
+                        >
+                            <Table.Header className="in-data-[sticky]:bg-card">
+                                <Table.Row>
+                                    <Table.Head>{copy.category}</Table.Head>
+                                    <Table.Head align="end">{copy.entries}</Table.Head>
+                                    <Table.Head align="end" className="max-sm:hidden">
+                                        {date.month(period.key)}
+                                    </Table.Head>
+                                    <Table.Head align="end">{copy.budget}</Table.Head>
+                                    <Table.Head align="end">{copy.left}</Table.Head>
+                                    <Table.Head className="w-10" />
+                                </Table.Row>
+                            </Table.Header>
+                            <Table.Body>
+                                {tree.flatMap((node, index) => {
+                                    const line = lines.get(node.localId);
+                                    const share = Math.round(
+                                        categoryShare(ledger, income, period, line?.spent ?? 0) * 100
+                                    );
+                                    const shareLabel = income
+                                        ? copy.ofIncome({ percent: share })
+                                        : copy.ofSpending({ percent: share });
+                                    return [
+                                        <Table.Row className="group/row h-11 max-sm:h-auto" key={node.localId}>
                                             <Table.Cell className={CELL}>
                                                 <Link
                                                     className="flex min-w-0 items-center gap-2.5 font-medium"
@@ -296,11 +365,20 @@ export function Categories() {
                                                     to="/settings/categories/$categoryId"
                                                     viewTransition={PUSH}
                                                 >
-                                                    <LookTile look={node} size="lg" />
+                                                    <LookTile look={node} />
                                                     <span className="truncate">{node.name}</span>
+                                                    <span className="text-app-caption text-app-muted font-app-mono shrink-0 tabular-nums max-sm:hidden">
+                                                        {shareLabel}
+                                                    </span>
                                                 </Link>
+                                                <span className="text-app-caption text-app-muted font-app-mono mt-1 flex flex-wrap items-center gap-x-2 tabular-nums sm:hidden">
+                                                    <span className="text-app-body font-medium">
+                                                        {money(line?.spent ?? 0, ledger.currency)}
+                                                    </span>
+                                                    <span>{shareLabel}</span>
+                                                </span>
                                             </Table.Cell>
-                                            {lineCells(node)}
+                                            {lineCells(node, index)}
                                             <Table.Cell align="end" className={CELL}>
                                                 <RowActions
                                                     onEdit={() => edit({ doc: node })}
@@ -311,65 +389,67 @@ export function Categories() {
                                                 />
                                             </Table.Cell>
                                         </Table.Row>,
-                                        ...node.children.map((child) => (
-                                            <Table.Row key={child.localId}>
-                                                <Table.Cell className={CELL}>
-                                                    <Link
-                                                        className="before:border-border relative flex min-w-0 items-center gap-2.5 pl-8 before:absolute before:top-[-9px] before:left-3.5 before:h-[22px] before:w-3.5 before:rounded-bl-md before:border-b before:border-l"
-                                                        params={{ categoryId: child.localId }}
-                                                        to="/settings/categories/$categoryId"
-                                                        viewTransition={PUSH}
-                                                    >
-                                                        <LookTile look={child} />
-                                                        <span className="truncate">{child.name}</span>
-                                                    </Link>
-                                                </Table.Cell>
-                                                {lineCells(child)}
-                                                <Table.Cell align="end" className={CELL}>
-                                                    <RowActions onEdit={() => edit({ doc: child })} row={child} />
-                                                </Table.Cell>
-                                            </Table.Row>
-                                        )),
-                                    ])}
-                                </Table.Body>
-                            </Table>
-                        )}
+                                        ...node.children.map((child) => {
+                                            const childLine = lines.get(child.localId);
+                                            return (
+                                                <Table.Row className="group/row h-11 max-sm:h-auto" key={child.localId}>
+                                                    <Table.Cell className={CELL}>
+                                                        <Link
+                                                            className="before:border-border text-app-caption relative flex min-w-0 items-center gap-2.5 pl-8 before:absolute before:top-[-9px] before:left-3.5 before:h-[22px] before:w-3.5 before:rounded-bl-md before:border-b before:border-l"
+                                                            params={{ categoryId: child.localId }}
+                                                            to="/settings/categories/$categoryId"
+                                                            viewTransition={PUSH}
+                                                        >
+                                                            <LookTile look={child} />
+                                                            <span className="truncate">{child.name}</span>
+                                                        </Link>
+                                                        <span className="text-app-caption text-app-muted font-app-mono mt-1 block pl-8 tabular-nums sm:hidden">
+                                                            {money(childLine?.spent ?? 0, ledger.currency)}
+                                                        </span>
+                                                    </Table.Cell>
+                                                    {lineCells(child, index, true)}
+                                                    <Table.Cell align="end" className={CELL}>
+                                                        <RowActions onEdit={() => edit({ doc: child })} row={child} />
+                                                    </Table.Cell>
+                                                </Table.Row>
+                                            );
+                                        }),
+                                    ];
+                                })}
+                            </Table.Body>
+                        </Table>
+                    )}
+                </div>
+            </TabbedCard>
+            {showSuggestions && suggestions.length > 0 && !atExpenseCap ? (
+                <SettingsCard
+                    action={<span className="dash-figure text-app-muted text-app-label">{suggestions.length}</span>}
+                    title={copy.suggested}
+                >
+                    <div className="flex flex-wrap gap-2 p-4">
+                        {suggestions.map((preset) => (
+                            <Chip
+                                key={preset.name}
+                                onClick={() =>
+                                    writes.add({
+                                        color: income ? INCOME_COLOR : preset.color,
+                                        emoji: null,
+                                        icon: preset.icon,
+                                        income,
+                                        name: labelOf(preset.name),
+                                        parentId: null,
+                                        preset: preset.name,
+                                    })
+                                }
+                            >
+                                <HugeiconsIcon icon={PlusSignIcon} size={14} />
+                                {labelOf(preset.name)}
+                            </Chip>
+                        ))}
                     </div>
-                </TabbedCard>
-                {showSuggestions && suggestions.length > 0 && !atExpenseCap ? (
-                    <SettingsCard
-                        action={
-                            <span className="dash-figure text-muted-foreground text-app-label">
-                                {suggestions.length}
-                            </span>
-                        }
-                        title={copy.suggested}
-                    >
-                        <div className="flex flex-wrap gap-2 p-4">
-                            {suggestions.map((preset) => (
-                                <Chip
-                                    key={preset.name}
-                                    onClick={() =>
-                                        writes.add({
-                                            color: income ? INCOME_COLOR : preset.color,
-                                            emoji: null,
-                                            icon: preset.icon,
-                                            income,
-                                            name: labelOf(preset.name),
-                                            parentId: null,
-                                            preset: preset.name,
-                                        })
-                                    }
-                                >
-                                    <HugeiconsIcon icon={PlusSignIcon} size={14} />
-                                    {labelOf(preset.name)}
-                                </Chip>
-                            ))}
-                        </div>
-                    </SettingsCard>
-                ) : null}
-            </div>
+                </SettingsCard>
+            ) : null}
             <CategoryEditor onClose={() => setEditorOpen(false)} open={editorOpen} target={editing} />
-        </>
+        </Tray>
     );
 }

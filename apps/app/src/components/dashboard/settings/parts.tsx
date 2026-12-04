@@ -10,8 +10,11 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { IconButton } from "@/components/ui/icon-button";
+import { Radio } from "@/components/ui/radio";
 import { Switch } from "@/components/ui/switch";
 import { writeSettings } from "@/lib/ledger-settings";
+import { viewTransition } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 import { StatusBars } from "../shell/status";
 
@@ -32,7 +35,7 @@ export function SectionHead({
                     className="-ml-2.5 lg:hidden"
                     icon={ArrowLeft01Icon}
                     label={backTo === "/settings/connections" ? sections.connections.value : settings.value}
-                    render={<Link to={backTo} />}
+                    render={<Link to={backTo} viewTransition={viewTransition("push-left", { back: true })} />}
                 />
                 <h1 className="text-app-heading mr-auto shrink-0 font-semibold">{title}</h1>
                 {action}
@@ -40,6 +43,11 @@ export function SectionHead({
             <StatusBars />
         </div>
     );
+}
+
+/** One column per settings page. The tray is 720 wide; tables take the full content width. */
+export function Tray({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+    return <div className={cn("app-tray flex min-w-0 flex-col gap-4 pb-8", !wide && "max-w-180")}>{children}</div>;
 }
 
 export function SettingsCard({
@@ -54,13 +62,13 @@ export function SettingsCard({
     title: ReactNode;
 }) {
     return (
-        <Frame className="min-w-0">
+        <Frame className="app-row-in min-w-0">
             <Frame.Header>
                 <Frame.Title as="h2">{title}</Frame.Title>
                 {action ? <Frame.Action>{action}</Frame.Action> : null}
             </Frame.Header>
             <Frame.Panel>{children}</Frame.Panel>
-            {footer ? <Frame.Footer className="text-sm">{footer}</Frame.Footer> : null}
+            {footer ? <Frame.Footer className="bg-app-group text-sm">{footer}</Frame.Footer> : null}
         </Frame>
     );
 }
@@ -81,14 +89,39 @@ export function Row({
     return (
         <div className="border-app-rule min-h-app-row flex items-center gap-3 border-t px-4 py-2 first:border-t-0 max-sm:flex-wrap max-sm:gap-y-2">
             {leading}
-            <div className="min-w-0 flex-1">
-                <Label className="block" htmlFor={labelFor}>
-                    {label}
+            {labelFor ? (
+                <Label className="-my-2 block min-w-0 flex-1 cursor-pointer self-stretch py-2" htmlFor={labelFor}>
+                    <span className="block">{label}</span>
+                    {hint ? <span className="text-app-body text-app-muted block font-normal">{hint}</span> : null}
                 </Label>
-                {hint ? <p className="text-app-body text-app-muted">{hint}</p> : null}
-            </div>
+            ) : (
+                <div className="min-w-0 flex-1">
+                    <Label className="block">{label}</Label>
+                    {hint ? <p className="text-app-body text-app-muted">{hint}</p> : null}
+                </div>
+            )}
             {children}
         </div>
+    );
+}
+
+/** The label points at the radio, so the whole row picks the option while arrows still move the group. */
+export function ChoiceRow({
+    children,
+    hint,
+    label,
+    value,
+}: {
+    children?: ReactNode;
+    hint: ReactNode;
+    label: ReactNode;
+    value: string;
+}) {
+    const id = useId();
+    return (
+        <Row hint={hint} label={label} labelFor={id} leading={<Radio id={id} value={value} />}>
+            {children}
+        </Row>
     );
 }
 

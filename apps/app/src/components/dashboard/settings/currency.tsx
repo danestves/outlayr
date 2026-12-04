@@ -26,7 +26,7 @@ import { LedgerSettingsContext, useDisplayFormat, useMeta } from "@/lib/ledger-s
 
 import { CurrencyConverter } from "./currency-converter";
 import { crossRate, formatRate, usdRates } from "./currency-rates";
-import { Row, SectionHead, SettingsCard, useSaveSettings } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray, useSaveSettings } from "./parts";
 
 const SAMPLE_AMOUNT = 1284;
 
@@ -39,69 +39,65 @@ export function Currency() {
     const { currency: text } = copy;
     const main = currencyDisplayFor(currency);
     return (
-        <>
+        <Tray>
             <SectionHead title={copy.sections.currency} />
-            <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-4">
-                    <SettingsCard title={text.main}>
-                        <Row
-                            hint={main.name}
-                            label={currency}
-                            leading={
-                                <span className="bg-app-fill text-app-muted text-app-label rounded-app-sm flex size-8 shrink-0 items-center justify-center font-medium">
-                                    {main.symbol}
-                                </span>
-                            }
-                        >
-                            <MainPicker current={currency} />
-                        </Row>
-                        <Row label={text.format}>
-                            <span className="text-app-body font-mono tabular-nums">
-                                {money(SAMPLE_AMOUNT, currency)}
-                            </span>
-                        </Row>
-                        <Row hint={text.totalsHint} label={text.totals} />
-                    </SettingsCard>
-                    <SettingsCard
-                        action={<span className="text-app-muted text-app-label font-mono">{money(net, currency)}</span>}
-                        title={text.byCurrency}
-                    >
-                        {accounts.length === 0 ? (
-                            <p className="text-app-muted text-app-body px-4 py-4">{text.noAccounts}</p>
-                        ) : (
-                            <Table framed aria-label={text.byCurrency.value} maxHeight="none">
-                                <Table.Header className="in-data-[sticky]:bg-card">
-                                    <Table.Row>
-                                        <Table.Head>{text.account}</Table.Head>
-                                        <Table.Head>{text.currencyColumn}</Table.Head>
-                                        <Table.Head align="end">{text.balance}</Table.Head>
-                                    </Table.Row>
-                                </Table.Header>
-                                <Table.Body>
-                                    {accounts.map((account, index) => (
-                                        <Table.Row key={`${account.name}-${index}`}>
-                                            <Table.Cell className="max-w-50">
-                                                <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                                                    <AccountTile account={account.look} />
-                                                    <span className="truncate">{account.name}</span>
-                                                </span>
-                                            </Table.Cell>
-                                            <Table.Cell className="dash-figure text-app-muted">
-                                                {account.currency}
-                                            </Table.Cell>
-                                            <Table.Cell align="end" className="dash-figure">
-                                                {money(account.balance, account.currency)}
-                                            </Table.Cell>
-                                        </Table.Row>
-                                    ))}
-                                </Table.Body>
-                            </Table>
-                        )}
-                    </SettingsCard>
-                </div>
-                <Favourites books={ledger.books.exchangeRates} currency={currency} />
-            </div>
-        </>
+            <SettingsCard title={text.main}>
+                <Row
+                    hint={main.name}
+                    label={currency}
+                    leading={
+                        <span className="bg-app-fill text-app-muted text-app-label rounded-app-sm flex size-8 shrink-0 items-center justify-center font-medium">
+                            {main.symbol}
+                        </span>
+                    }
+                >
+                    <MainPicker current={currency} />
+                </Row>
+                <Row label={text.format}>
+                    <span className="text-app-body font-app-mono tabular-nums">{money(SAMPLE_AMOUNT, currency)}</span>
+                </Row>
+                <Row hint={text.totalsHint} label={text.totals} />
+            </SettingsCard>
+            <SettingsCard
+                action={
+                    <span className="text-app-muted text-app-label font-app-mono tabular-nums">
+                        {money(net, currency)}
+                    </span>
+                }
+                title={text.byCurrency}
+            >
+                {accounts.length === 0 ? (
+                    <p className="text-app-muted text-app-body px-4 py-4">{text.noAccounts}</p>
+                ) : (
+                    <Table framed aria-label={text.byCurrency.value} maxHeight="none">
+                        <Table.Header className="in-data-[sticky]:bg-card">
+                            <Table.Row>
+                                <Table.Head>{text.account}</Table.Head>
+                                <Table.Head>{text.currencyColumn}</Table.Head>
+                                <Table.Head align="end">{text.balance}</Table.Head>
+                            </Table.Row>
+                        </Table.Header>
+                        <Table.Body>
+                            {accounts.map((account, index) => (
+                                <Table.Row key={`${account.name}-${index}`}>
+                                    <Table.Cell className="max-w-50">
+                                        <span className="flex min-w-0 items-center gap-2.5 font-medium">
+                                            <AccountTile account={account.look} />
+                                            <span className="truncate">{account.name}</span>
+                                        </span>
+                                    </Table.Cell>
+                                    <Table.Cell className="dash-figure text-app-muted">{account.currency}</Table.Cell>
+                                    <Table.Cell align="end" className="dash-figure">
+                                        {money(account.balance, account.currency)}
+                                    </Table.Cell>
+                                </Table.Row>
+                            ))}
+                        </Table.Body>
+                    </Table>
+                )}
+            </SettingsCard>
+            <Favourites books={ledger.books.exchangeRates} currency={currency} />
+        </Tray>
     );
 }
 
@@ -115,7 +111,7 @@ function Favourites({ books, currency }: { books: Parameters<typeof usdRates>[0]
     const { latest, rate } = useMemo(() => usdRates(books), [books]);
     const toggle = (code: string) => save({ favouriteCurrencies: serialiseFavourites(toggleFavourite(stored, code)) });
     return (
-        <div className="flex min-w-0 flex-col gap-4">
+        <>
             <CurrencyConverter codes={[currency, ...favourites]} rate={rate} />
             <SettingsCard
                 action={
@@ -188,7 +184,7 @@ function Favourites({ books, currency }: { books: Parameters<typeof usdRates>[0]
                     </Table.Body>
                 </Table>
             </SettingsCard>
-        </div>
+        </>
     );
 }
 

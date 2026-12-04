@@ -3,6 +3,17 @@ import type { Dictionary } from "intlayer";
 
 const dashboardNotifications = {
     content: {
+        browser: t({
+            en: "This browser",
+            de: "Dieser Browser",
+            es: "Este navegador",
+            fr: "Ce navigateur",
+            pt: "Este navegador",
+            it: "Questo browser",
+            nl: "Deze browser",
+            ja: "このブラウザ",
+            ko: "이 브라우저",
+        }),
         allowed: t({
             en: "Allowed in this browser",
             de: "In diesem Browser erlaubt",
@@ -50,15 +61,15 @@ const dashboardNotifications = {
             ko: "한 번 거부하면 Outlayr에서 다시 물어볼 수 없어요. 브라우저의 사이트 설정에서 허용해 주세요.",
         }),
         unsupportedTitle: t({
-            en: "This browser can't show reminders",
-            de: "Dieser Browser kann keine Erinnerungen anzeigen",
-            es: "Este navegador no puede mostrar recordatorios",
-            fr: "Ce navigateur ne peut pas afficher de rappels",
-            pt: "Este navegador não pode mostrar lembretes",
-            it: "Questo browser non può mostrare promemoria",
-            nl: "Deze browser kan geen herinneringen tonen",
-            ja: "このブラウザではリマインダーを表示できません",
-            ko: "이 브라우저에서는 리마인더를 표시할 수 없어요",
+            en: "Not supported in this browser",
+            de: "In diesem Browser nicht unterstützt",
+            es: "No compatible con este navegador",
+            fr: "Non pris en charge dans ce navigateur",
+            pt: "Não compatível com este navegador",
+            it: "Non supportato in questo browser",
+            nl: "Niet ondersteund in deze browser",
+            ja: "このブラウザではサポートされていません",
+            ko: "이 브라우저에서는 지원하지 않아요",
         }),
         unsupportedBody: t({
             en: "Reminders on your phone are set in the Outlayr app.",
@@ -131,19 +142,17 @@ const dashboardNotifications = {
             ja: "毎朝",
             ko: "매일 아침",
         }),
-        morningHint: insert(
-            t({
-                en: "A nudge at {{time}}, before the day has spent anything.",
-                de: "Eine Erinnerung um {{time}}, bevor am Tag etwas ausgegeben wurde.",
-                es: "Un aviso a las {{time}}, antes de que el día gaste algo.",
-                fr: "Un rappel à {{time}}, avant les dépenses du jour.",
-                pt: "Um aviso às {{time}}, antes de o dia gastar algo.",
-                it: "Un promemoria alle {{time}}, prima che la giornata abbia speso qualcosa.",
-                nl: "Een herinnering om {{time}}, voordat er die dag iets is uitgegeven.",
-                ja: "{{time}}にお知らせします。まだ何も使っていない時間帯です。",
-                ko: "{{time}}에 알려드려요. 아직 하루가 시작되기 전이에요.",
-            })
-        ),
+        morningHint: t({
+            en: "Before the day has spent anything.",
+            de: "Bevor am Tag etwas ausgegeben wurde.",
+            es: "Antes de que el día gaste algo.",
+            fr: "Avant les dépenses du jour.",
+            pt: "Antes de o dia gastar algo.",
+            it: "Prima che la giornata abbia speso qualcosa.",
+            nl: "Voordat er die dag iets is uitgegeven.",
+            ja: "まだ何も使っていない時間帯です。",
+            ko: "아직 하루가 시작되기 전이에요.",
+        }),
         evening: t({
             en: "Every evening",
             de: "Jeden Abend",
@@ -156,19 +165,17 @@ const dashboardNotifications = {
             ja: "毎晩",
             ko: "매일 저녁",
         }),
-        eveningHint: insert(
-            t({
-                en: "A nudge at {{time}}, once the day is mostly done.",
-                de: "Eine Erinnerung um {{time}}, wenn der Tag fast vorbei ist.",
-                es: "Un aviso a las {{time}}, cuando el día casi termina.",
-                fr: "Un rappel à {{time}}, quand la journée touche à sa fin.",
-                pt: "Um aviso às {{time}}, quando o dia está quase no fim.",
-                it: "Un promemoria alle {{time}}, quando la giornata è quasi finita.",
-                nl: "Een herinnering om {{time}}, als de dag bijna voorbij is.",
-                ja: "{{time}}にお知らせします。一日の終わりごろです。",
-                ko: "{{time}}에 알려드려요. 하루가 거의 끝나는 시간이에요.",
-            })
-        ),
+        eveningHint: t({
+            en: "Once the day is mostly done.",
+            de: "Wenn der Tag fast vorbei ist.",
+            es: "Cuando el día casi termina.",
+            fr: "Quand la journée touche à sa fin.",
+            pt: "Quando o dia está quase no fim.",
+            it: "Quando la giornata è quasi finita.",
+            nl: "Als de dag bijna voorbij is.",
+            ja: "一日の終わりごろです。",
+            ko: "하루가 거의 끝나는 시간이에요.",
+        }),
         custom: t({
             en: "Custom time",
             de: "Eigene Uhrzeit",
@@ -179,6 +186,17 @@ const dashboardNotifications = {
             nl: "Eigen tijd",
             ja: "時刻を指定",
             ko: "시간 직접 설정",
+        }),
+        customHint: t({
+            en: "Any time you pick, in your time zone.",
+            de: "Jede Uhrzeit, in deiner Zeitzone.",
+            es: "La hora que elijas, en tu zona horaria.",
+            fr: "L'heure de votre choix, dans votre fuseau horaire.",
+            pt: "O horário que escolher, no seu fuso horário.",
+            it: "L'orario che preferisci, nel tuo fuso orario.",
+            nl: "Elk tijdstip, in je eigen tijdzone.",
+            ja: "好きな時刻を、あなたのタイムゾーンで。",
+            ko: "원하는 시간을, 내 시간대 기준으로.",
         }),
         next: insert(
             t({

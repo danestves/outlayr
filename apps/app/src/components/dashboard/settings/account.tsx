@@ -1,13 +1,11 @@
 import AppleIcon from "@hugeicons/core-free-icons/AppleIcon";
-import CheckmarkBadge01Icon from "@hugeicons/core-free-icons/CheckmarkBadge01Icon";
 import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import GoogleIcon from "@hugeicons/core-free-icons/GoogleIcon";
-import Logout03Icon from "@hugeicons/core-free-icons/Logout03Icon";
-import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon";
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon";
 import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { IconSvgElement } from "@hugeicons/react";
+import { wall } from "@outlayr/money/ledger-zone";
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -15,14 +13,14 @@ import { Avatar } from "panelui-web/avatar";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
-import { Table } from "panelui-web/table";
 import { useToast } from "panelui-web/toast";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
 import { signOut } from "@/components/dashboard/shell/account-menu";
+import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
 import { FormError } from "@/components/ui/form-error";
@@ -34,7 +32,7 @@ import { authClient } from "@/lib/auth-client";
 import { convexClient } from "@/lib/convex";
 import { sessionDevice } from "@/lib/session-device";
 
-import { Row, SectionHead, SettingsCard } from "./parts";
+import { Row, SectionHead, SettingsCard, Tray } from "./parts";
 
 const SAMPLE_SESSIONS = [{ id: "sample", updatedAt: 0, userAgent: null }];
 const LINK_RETURN = "/settings/account";
@@ -52,12 +50,19 @@ async function succeed(call: AuthResult) {
 function useDateText() {
     const { locale } = useLocale();
     const { date } = LANGUAGES[locale];
-    return (value: Date | string | number) =>
-        new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
+    const { ledger } = useDashboard();
+    return useMemo(() => {
+        const format = new Intl.DateTimeFormat(date === "en-GB" ? "en-US" : date, {
             day: "numeric",
             month: "short",
+            timeZone: "UTC",
             year: "numeric",
-        }).format(new Date(value));
+        });
+        return (value: Date | string | number) => {
+            const instant = new Date(value).getTime();
+            return format.format(wall(instant, ledger.offsetAt(instant)));
+        };
+    }, [date, ledger]);
 }
 
 function TextField(props: TextFieldProps) {
@@ -319,49 +324,32 @@ function Profile({ onOpen }: { onOpen: (dialog: OpenDialog) => void }) {
     const tier = limits?.pro ? account.pro : account.free;
     const tierKnown = Boolean(limits) && !(limits?.pro && plan.isPending);
     const renews = plan.data?.expiresAtMs && plan.data.state === "renews" ? dateText(plan.data.expiresAtMs) : null;
+    const named = user?.name.trim() ? user.name : null;
+    const shownName = named ?? user?.email ?? account.addName.value;
     return (
         <SettingsCard title={account.profile}>
             <Skeleton loading={user === undefined}>
                 <Row
-                    hint={<span>{user?.name}</span>}
-                    label={account.name}
-                    leading={<Avatar name={user?.name ?? ""} size="sm" src={user?.image ?? undefined} />}
+                    label={named || <span className="text-app-muted">{account.addName}</span>}
+                    leading={<Avatar name={shownName} size="sm" src={user?.image ?? undefined} />}
                 >
-                    <Button onClick={() => onOpen("name")} size="sm" variant="outline">
+                    <Button onClick={() => onOpen("name")} size="sm" variant="ghost">
                         {account.edit}
                     </Button>
                 </Row>
-                <Row
-                    hint={<span className="ph-no-capture break-all">{user?.email}</span>}
-                    label={account.email}
-                    leading={
-                        <Tile>
-                            <HugeiconsIcon icon={Mail01Icon} size={16} />
-                        </Tile>
-                    }
-                >
-                    {user?.emailVerified ? (
-                        <Badge dot variant="success">
-                            {account.verified}
-                        </Badge>
-                    ) : null}
-                    <Button onClick={() => onOpen("email")} size="sm" variant="outline">
+                <Row label={account.email}>
+                    <span className="ph-no-capture text-app-body min-w-0 break-all max-sm:w-full">{user?.email}</span>
+                    {user?.emailVerified ? <Badge variant="outline">{account.verified}</Badge> : null}
+                    <Button onClick={() => onOpen("email")} size="sm" variant="ghost">
                         {account.change}
                     </Button>
                 </Row>
             </Skeleton>
             <Skeleton className="border-app-rule border-t" loading={!tierKnown}>
-                <Row
-                    hint={renews ? account.renews({ date: renews }) : tier}
-                    label={account.plan}
-                    leading={
-                        <Tile>
-                            <HugeiconsIcon icon={CheckmarkBadge01Icon} size={16} />
-                        </Tile>
-                    }
-                >
-                    <Button render={<Link to="/settings/usage" />} size="sm" variant="outline">
-                        {account.usage}
+                <Row label={account.plan}>
+                    <span className="text-app-body">{renews ? account.renews({ date: renews }) : tier}</span>
+                    <Button render={<Link to="/settings/plan" />} size="sm" variant="ghost">
+                        {account.manage}
                     </Button>
                 </Row>
             </Skeleton>
@@ -389,7 +377,7 @@ function ProviderRow({
     const [unlinking, setUnlinking] = useState(false);
     return (
         <Row
-            hint={linked ? `${account.linkedOn.value} ${dateText(linked.linkedAt)}` : account.notLinked}
+            hint={linked ? `${account.linkedOn.value} ${dateText(linked.linkedAt)}` : undefined}
             label={label}
             leading={
                 <Tile>
@@ -397,9 +385,10 @@ function ProviderRow({
                 </Tile>
             }
         >
+            <span className="text-app-muted text-app-label">{linked ? account.linkedOn : account.notLinked}</span>
             {linked ? (
                 <>
-                    <Button disabled={lastMethod} onClick={() => setUnlinking(true)} size="sm" variant="outline">
+                    <Button disabled={lastMethod} onClick={() => setUnlinking(true)} size="sm" variant="ghost">
                         {account.unlink}
                     </Button>
                     <ConfirmDialog
@@ -445,12 +434,13 @@ function Methods({ onOpen }: { onOpen: (dialog: OpenDialog) => void }) {
     const accounts = data ?? [];
     const linked = (provider: string) => accounts.find((item) => item.providerId === provider);
     const signIns = accounts.filter((item) => item.providerId !== "notion");
-    const hasPassword = linked("credential") !== undefined;
+    const password = linked("credential");
+    const dateText = useDateText();
     return (
         <Skeleton loading={data === undefined}>
             <SettingsCard
                 action={
-                    <span className="text-app-muted text-app-label font-mono">
+                    <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
                         {account.of({ count: signIns.length, total: 3 })}
                     </span>
                 }
@@ -471,7 +461,9 @@ function Methods({ onOpen }: { onOpen: (dialog: OpenDialog) => void }) {
                     provider="google"
                 />
                 <Row
-                    hint={hasPassword ? account.passwordSet : account.passwordNone}
+                    hint={
+                        password ? `${account.passwordSet.value} ${dateText(password.linkedAt)}` : account.passwordNone
+                    }
                     label={account.password}
                     leading={
                         <Tile>
@@ -479,12 +471,11 @@ function Methods({ onOpen }: { onOpen: (dialog: OpenDialog) => void }) {
                         </Tile>
                     }
                 >
-                    <Button
-                        onClick={() => onOpen(hasPassword ? "password" : "addPassword")}
-                        size="sm"
-                        variant="outline"
-                    >
-                        {hasPassword ? account.change : account.add}
+                    <span className="text-app-muted text-app-label">
+                        {password ? account.linkedOn : account.notLinked}
+                    </span>
+                    <Button onClick={() => onOpen(password ? "password" : "addPassword")} size="sm" variant="ghost">
+                        {password ? account.change : account.add}
                     </Button>
                 </Row>
             </SettingsCard>
@@ -536,13 +527,13 @@ function Sessions() {
         <Skeleton loading={loading}>
             <SettingsCard
                 action={
-                    <span className="text-app-muted text-app-label font-mono">
+                    <span className="text-app-muted text-app-caption font-app-mono tabular-nums">
                         {sessions.length} {account.active}
                     </span>
                 }
                 footer={
                     others.length > 0 ? (
-                        <div className="flex items-center justify-between gap-3 max-sm:flex-wrap">
+                        <div className="flex w-full items-center justify-between gap-3 max-sm:flex-wrap">
                             <span className="text-app-muted text-app-label">{account.ledgerStays}</span>
                             <Button
                                 onClick={() => revoked(authClient.revokeOtherSessions())}
@@ -556,54 +547,43 @@ function Sessions() {
                 }
                 title={account.sessions}
             >
-                <Table framed aria-label={account.sessions.value} maxHeight="none">
-                    <Table.Header className="in-data-[sticky]:bg-card">
-                        <Table.Row>
-                            <Table.Head>{account.device}</Table.Head>
-                            <Table.Head>{account.lastActive}</Table.Head>
-                            <Table.Head />
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {sessions.map((item) => {
-                            const isCurrent = loading || item.id === current;
-                            const { browser } = sessionDevice(item.userAgent ?? "");
-                            const Icon = browser ? ComputerIcon : SmartPhone01Icon;
-                            return (
-                                <Table.Row key={item.id}>
-                                    <Table.Cell>
-                                        <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                                            <Tile>
-                                                <HugeiconsIcon icon={Icon} size={16} />
-                                            </Tile>
-                                            <span className="truncate">{deviceLabel(item.userAgent, copy)}</span>
-                                        </span>
-                                    </Table.Cell>
-                                    <Table.Cell className="text-app-muted whitespace-nowrap">
-                                        {isCurrent ? (
-                                            <Badge dot variant="success">
-                                                {account.thisBrowser}
-                                            </Badge>
-                                        ) : (
-                                            dateText(item.updatedAt)
-                                        )}
-                                    </Table.Cell>
-                                    <Table.Cell align="end">
-                                        {isCurrent ? null : (
-                                            <Button
-                                                onClick={() => revoked(revokeSession(item.id))}
-                                                size="sm"
-                                                variant="outline"
-                                            >
-                                                {account.signOut}
-                                            </Button>
-                                        )}
-                                    </Table.Cell>
-                                </Table.Row>
-                            );
-                        })}
-                    </Table.Body>
-                </Table>
+                {sessions.map((item) => {
+                    const isCurrent = loading || item.id === current;
+                    const { browser } = sessionDevice(item.userAgent ?? "");
+                    const Icon = browser ? ComputerIcon : SmartPhone01Icon;
+                    const label = deviceLabel(item.userAgent, copy);
+                    const lastActive = dateText(item.updatedAt);
+                    return (
+                        <Row
+                            key={item.id}
+                            label={label}
+                            leading={
+                                <Tile>
+                                    <HugeiconsIcon icon={Icon} size={16} />
+                                </Tile>
+                            }
+                        >
+                            {isCurrent ? (
+                                <span className="text-app-tint text-app-label">{account.thisBrowser}</span>
+                            ) : (
+                                <>
+                                    <span className="text-app-caption text-app-muted font-app-mono tabular-nums">
+                                        <span className="sr-only">{account.lastActive} </span>
+                                        {lastActive}
+                                    </span>
+                                    <Button
+                                        aria-label={account.signOutSession({ date: lastActive, device: label }).value}
+                                        onClick={() => revoked(revokeSession(item.id))}
+                                        size="sm"
+                                        variant="ghost"
+                                    >
+                                        {account.signOut}
+                                    </Button>
+                                </>
+                            )}
+                        </Row>
+                    );
+                })}
             </SettingsCard>
         </Skeleton>
     );
@@ -639,25 +619,22 @@ function DeleteCard() {
         }
     };
     return (
-        <SettingsCard title={account.deleteTitle}>
+        <SettingsCard title={account.deleteAccount}>
             <Row hint={resumable ? account.deleteResume : account.deleteHint} label={account.deleteAccount}>
-                <Button
-                    className="text-app-spend"
-                    disabled={accounts === undefined}
-                    onClick={() => setConfirming(true)}
-                    size="sm"
-                    variant="outline"
-                >
-                    {resumable ? account.deleteFinish : account.deleteTitle}
+                <Button disabled={accounts === undefined} onClick={() => setConfirming(true)} size="sm">
+                    {resumable ? account.deleteFinish : account.deleteAccount}
                 </Button>
                 <ConfirmDialog
                     action={account.deleteAccount}
+                    actionClassName="bg-app-tint text-app-on-tint hover:not-disabled:bg-app-tint/90"
                     body={account.deleteConfirmBody}
+                    bodyClassName="text-app-body"
                     cancel={account.cancel}
                     onAction={remove}
                     onOpenChange={setConfirming}
                     open={confirming}
                     title={account.deleteConfirmTitle}
+                    titleClassName="text-app-heading font-semibold"
                     tone="destructive"
                 />
             </Row>
@@ -677,25 +654,20 @@ export function Account() {
     };
     return (
         <>
-            <SectionHead
-                action={
-                    <Button onClick={signOut} variant="outline">
-                        <HugeiconsIcon icon={Logout03Icon} size={16} />
-                        {account.signOut}
-                    </Button>
-                }
-                title={sections.account}
-            />
-            <div className="grid items-start gap-4 @3xl:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-4">
-                    <Profile onOpen={setOpen} />
-                    <Methods onOpen={setOpen} />
-                </div>
-                <div className="flex min-w-0 flex-col gap-4">
-                    <Sessions />
-                    <DeleteCard />
-                </div>
-            </div>
+            <Tray>
+                <SectionHead
+                    action={
+                        <Button onClick={signOut} variant="outline">
+                            {account.signOut}
+                        </Button>
+                    }
+                    title={sections.account}
+                />
+                <Profile onOpen={setOpen} />
+                <Methods onOpen={setOpen} />
+                <Sessions />
+                <DeleteCard />
+            </Tray>
             <FormShell onClose={close} open={open === "name"}>
                 <NameBody name={profile?.name ?? ""} onClose={close} />
             </FormShell>
