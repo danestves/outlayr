@@ -47,7 +47,6 @@ export interface MoneyFieldProps extends Omit<ComponentProps<"div">, "defaultVal
 }
 
 export function MoneyField({
-    autoFocus,
     className,
     codes = PICKABLE_CURRENCY_CODES,
     defaultValue,
@@ -232,7 +231,6 @@ export function MoneyField({
                     aria-invalid={warned || invalid || undefined}
                     aria-label={label === undefined ? amountIn(currencyDisplayFor(code).name) : undefined}
                     autoComplete="off"
-                    autoFocus={autoFocus}
                     className="dash-figure text-app-figure focus-visible:ring-ring/30 rounded-app-sm aria-invalid:text-destructive w-full min-w-0 bg-transparent text-right font-semibold outline-none focus-visible:ring-3"
                     disabled={disabled}
                     id={inputId}

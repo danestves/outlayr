@@ -51,7 +51,8 @@ import {
 } from "@/lib/entry-writes";
 import type { Doc, EntryBase, EntryProblem, EntryValues } from "@/lib/entry-writes";
 import { useNumberLocale } from "@/lib/exchange-locale";
-import { quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure, storedPair } from "@/lib/exchange-quote";
+import { customPairOf, quoteDirection, RATE_DECIMALS, rateDraft as draftRate, rateFigure } from "@/lib/exchange-quote";
+import type { TypedRate } from "@/lib/exchange-quote";
 import { track } from "@/lib/launch-analytics";
 import { money, wallTimeExists } from "@/lib/ledger";
 import { recordBooks } from "@/lib/ledger-db";
@@ -208,22 +209,6 @@ const previewOf = (
     }
     return amount === null ? null : converted;
 };
-
-interface TypedRate {
-    pair: number;
-    /** The per-USD text the pair stored and the target rate it used, so a change to either drops it. */
-    text: string;
-    toPerUsd: number;
-}
-
-/** The pair typed this session stays as typed; only a reopened rate is rebuilt from its stored per-USD. */
-function customPairOf(perUsd: number | null, toPerUsd: number | null, typed: TypedRate | null, rateText: string) {
-    if (perUsd === null || !(perUsd > 0) || toPerUsd === null) {
-        return null;
-    }
-    const same = typed !== null && typed.text === rateText && typed.toPerUsd === toPerUsd;
-    return same ? typed.pair : storedPair(toPerUsd, perUsd);
-}
 
 const officialAmountOf = (pending: boolean, amount: number | null, pair: number | null): number | null => {
     if (pending || amount === null || pair === null) {

@@ -50,6 +50,9 @@ it("refuses a stray mark a space keeps apart from the figure", () => {
 it("refuses a sign or bracket it would otherwise drop from the amount", () => {
     expect(labelledFigure("CHF -1'250.50")).toBeNull();
     expect(labelledFigure("CHF (1'250.50)")).toBeNull();
+    expect(labelledFigure("CHF \u2013 1'250.50")).toBeNull();
+    expect(labelledFigure("CHF \uFF08 1'250.50\uFF09")).toBeNull();
+    expect(labelledFigure("CHF \u2019 1'250.50")).toBeNull();
     expect(labelledFigure("Fr. 1'250.50")).toBe("1'250.50");
 });
 

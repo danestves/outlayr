@@ -7,7 +7,7 @@ const ANY_MARK = /[.,']/u;
 const LONE_MARK_BEFORE = /(?:^|\s)[.,']+\s+$/u;
 const LONE_MARK_AFTER = /^\s+[.,']+(?:\s|$)/u;
 // No currency label holds these, and a sign or accounting bracket would flip the amount if dropped.
-const NOT_IN_LABEL = /['+\-\u2212()]/u;
+const NOT_IN_LABEL = /['\u2018\u2019+\-\u2010-\u2015\u2212\uFE63\uFF0B\uFF0D()[\]\uFF08\uFF09]/u;
 
 export const carriesLabel = (text: string) => NOT_A_FIGURE.test(text);
 

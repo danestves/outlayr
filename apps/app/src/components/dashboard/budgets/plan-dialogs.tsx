@@ -15,6 +15,7 @@ import {
     withPlannedMonths,
 } from "@outlayr/money/year-plan";
 import type { EditorMonth, MonthKey, MonthProjection } from "@outlayr/money/year-plan";
+import { useTimers } from "@outlayr/shared/lifecycle";
 import { Button } from "panelui-web/button";
 import { Dialog } from "panelui-web/dialog";
 import { Field } from "panelui-web/field";
@@ -288,6 +289,8 @@ function PlanEditor({
     const [amountTried, setAmountTried] = useState(false);
     const amountDraft = useAmountDraft();
     const amountId = useId();
+    const amountField = useRef<HTMLDivElement>(null);
+    const timers = useTimers();
     const [axisTop] = useState(() =>
         Math.max(
             10,
@@ -305,11 +308,9 @@ function PlanEditor({
             }
             return next;
         });
-    const [refocus, setRefocus] = useState(false);
-    const pick = (key: MonthKey, focus = false) => {
+    const pick = (key: MonthKey) => {
         setSelected(key);
         setTyped(values.get(key) ?? 0);
-        setRefocus(focus);
     };
     const changed = new Map<MonthKey, number>();
     for (const month of editable) {
@@ -355,8 +356,9 @@ function PlanEditor({
         setAmountTried(true);
         const pending = firstPending();
         if (pending !== undefined && pending.key !== selected) {
-            // The month's field remounts under its key, so it takes focus as it mounts.
-            pick(pending.key, true);
+            pick(pending.key);
+            // Removing the focused field sends focus to the dialog popup on the next frame, so focus a frame later.
+            timers.frame(() => timers.frame(() => amountField.current?.querySelector("input")?.focus()));
         }
     };
     const save = () => {
@@ -421,8 +423,8 @@ function PlanEditor({
                                     label={months.month(selected)}
                                     onDraft={amountDraft.report}
                                     onDraftText={(text) => setDrafts((last) => new Map(last).set(selected, text))}
-                                    autoFocus={refocus}
                                     onRefused={refuse}
+                                    ref={amountField}
                                     onValueChange={(next) => {
                                         setTyped(next.amount);
                                         write(selected, next.amount ?? 0);

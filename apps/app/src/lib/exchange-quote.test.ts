@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    customPairOf,
     figureText,
     pairOfDraft,
     quoteDirection,
@@ -74,6 +75,16 @@ describe("reopening a stored hand rate", () => {
         expect(typed(0.92, 3)).toBe(3);
         expect(typed(36.5, 39.67)).toBe(39.67);
         expect(quoteRate(typed(0.92, 1 / 39.67)).value).toBeCloseTo(39.67, 9);
+    });
+    it("stays at the pair the saved amounts used when the per-USD rate is coarse", () => {
+        // 0.00885 per USD also stores back from 113, but the amounts were priced at 1 / 0.00885.
+        expect(storedPair(1, 0.00885)).toBe(112.994);
+    });
+    it("shows the pair typed this session until its rate or target changes", () => {
+        const typed = { pair: 112.988, text: "0.00885", toPerUsd: 1 };
+        expect(customPairOf(0.00885, 1, typed, "0.00885")).toBe(112.988);
+        expect(customPairOf(0.00885, 2, typed, "0.00885")).toBe(storedPair(2, 0.00885));
+        expect(customPairOf(0.00886, 1, typed, "0.00886")).toBe(storedPair(1, 0.00886));
     });
     it("keeps the exact pair when no shorter quote stores back the same", () => {
         expect(storedPair(1, 3.123457)).toBe(1 / 3.123457);
