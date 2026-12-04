@@ -46,22 +46,55 @@ function normalizeAnchor(anchorDay: number | null | undefined, from: Date) {
     return Math.min(31, Math.max(1, Math.round(anchorDay)));
 }
 
+interface WallClock {
+    hours: number;
+    milliseconds: number;
+    minutes: number;
+    seconds: number;
+}
+
+const wallClockOf = (date: Date): WallClock => ({
+    hours: date.getHours(),
+    milliseconds: date.getMilliseconds(),
+    minutes: date.getMinutes(),
+    seconds: date.getSeconds(),
+});
+
+// A zone that skips a wall time moves that occurrence forward, and a chained step would keep the moved hour. The
+// map remembers the wall time the schedule asked for so the next step can put it back.
+const intendedClock = new WeakMap<Date, WallClock>();
+
+function atWallClock(day: Date, clock: WallClock): Date {
+    const dated = new Date(
+        day.getFullYear(),
+        day.getMonth(),
+        day.getDate(),
+        clock.hours,
+        clock.minutes,
+        clock.seconds,
+        clock.milliseconds
+    );
+    intendedClock.set(dated, clock);
+    return dated;
+}
+
 // `anchorDay` lets the 31st come back in March after February clamped it; omitted, it anchors to `from`'s own day.
 export function nextDate(from: Date, type: number, coefficient: number, anchorDay?: number | null): Date | null {
-    const n = Math.max(1, Math.round(coefficient));
+    const n = Number.isFinite(coefficient) ? Math.max(1, Math.round(coefficient)) : 1;
     const anchor = normalizeAnchor(anchorDay, from);
+    const clock = intendedClock.get(from) ?? wallClockOf(from);
     switch (type) {
         case RECURRING_TYPE.daily: {
-            return addDays(from, n);
+            return atWallClock(addDays(from, n), clock);
         }
         case RECURRING_TYPE.weekly: {
-            return addDays(from, 7 * n);
+            return atWallClock(addDays(from, 7 * n), clock);
         }
         case RECURRING_TYPE.monthly: {
-            return addMonths(from, n, anchor);
+            return atWallClock(addMonths(from, n, anchor), clock);
         }
         case RECURRING_TYPE.yearly: {
-            return addMonths(from, 12 * n, anchor);
+            return atWallClock(addMonths(from, 12 * n, anchor), clock);
         }
         default: {
             return null;

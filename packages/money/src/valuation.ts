@@ -2,7 +2,39 @@ import { decimalsFor, isUsdPegged, isUsdValued, USD_PEGGED_CODES } from "./curre
 import type { UsdPeggedCode } from "./currency";
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded, P2P_RATE_TYPES } from "./rates";
-import { convertFromUsd, roundMoney } from "./round";
+import { convertFromUsd } from "./round";
+import { toScaledInt } from "./scaled-int";
+
+/** A decimal as an integer count of `10^-scale`, read from the number's shortest round-trip string. */
+export interface ExactDecimal {
+    amount: bigint;
+    scale: number;
+}
+
+export function exactDecimalOf(value: number): ExactDecimal {
+    const { amount, scale } = toScaledInt(value);
+    return { amount, scale: Number(scale) };
+}
+
+/** Adds `value` without the binary error a double accumulation collects at a half-cent tie. */
+export function addExact(sum: ExactDecimal, value: number): ExactDecimal {
+    const addend = exactDecimalOf(value);
+    if (addend.scale > sum.scale) {
+        return {
+            amount: sum.amount * 10n ** BigInt(addend.scale - sum.scale) + addend.amount,
+            scale: addend.scale,
+        };
+    }
+    return {
+        amount: sum.amount + addend.amount * 10n ** BigInt(sum.scale - addend.scale),
+        scale: sum.scale,
+    };
+}
+
+/** The double nearest to the exact decimal, whose shortest string reproduces the same digits. */
+export function numberOfExact(sum: ExactDecimal): number {
+    return Number(`${sum.amount}e-${sum.scale}`);
+}
 
 export interface Valuable {
     amount: number;
@@ -153,12 +185,18 @@ export function valueRowsIn(rows: readonly DirectedValuable[], displayCurrency: 
     const decimals = decimalsFor(displayCurrency);
 
     for (const members of cells.values()) {
-        let runningUsd = 0;
-        let assigned = 0;
+        let runningUsd: ExactDecimal = { amount: 0n, scale: 0 };
+        let assigned = 0n;
         for (const { index, row } of members) {
             // SAFETY: rows `canonicalOf` answered null for were partitioned out before this loop.
-            runningUsd += canonicalOf(row) as number;
-            const converted = convertUsdSum(runningUsd, row.dateKey, displayCurrency, rates, row.currency);
+            runningUsd = addExact(runningUsd, canonicalOf(row) as number);
+            const converted = convertUsdSum(
+                numberOfExact(runningUsd),
+                row.dateKey,
+                displayCurrency,
+                rates,
+                row.currency
+            );
             if (converted === null) {
                 // One dateKey per cell, so no rate for it means no rate for any of them.
                 for (const other of members) {
@@ -166,8 +204,9 @@ export function valueRowsIn(rows: readonly DirectedValuable[], displayCurrency: 
                 }
                 break;
             }
-            values[index] = roundMoney(converted - assigned, decimals);
-            assigned = converted;
+            const convertedMinor = BigInt(Math.round(converted * 10 ** decimals));
+            values[index] = numberOfExact({ amount: convertedMinor - assigned, scale: decimals });
+            assigned = convertedMinor;
         }
     }
 

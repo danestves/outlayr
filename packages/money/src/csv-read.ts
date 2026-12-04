@@ -18,7 +18,7 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
     let dot = 0;
 
     for (const raw of values) {
-        const value = raw.trim();
+        const value = raw.trim().replaceAll(/[^\d.,]/g, "");
         const lastDot = value.lastIndexOf(".");
         const lastComma = value.lastIndexOf(",");
 
@@ -38,7 +38,15 @@ export function detectDecimalSeparator(values: readonly string[]): DecimalSepara
         const index = Math.max(lastDot, lastComma);
         const occurrences = value.split(separator).length - 1;
         const tail = value.length - index - 1;
-        if (occurrences > 1 || tail === 3) {
+        if (occurrences > 1) {
+            if (separator === ".") {
+                comma += 1;
+            } else {
+                dot += 1;
+            }
+            continue;
+        }
+        if (tail === 3) {
             continue;
         }
         if (separator === ".") {
@@ -241,8 +249,21 @@ export function parseCsvDate(value: string, format: string): Date | null {
     return localDate(parts.yyyy, parts.MM, parts.dd, parts.HH, parts.mm, parts.ss);
 }
 
-// `dd/MM` versus `MM/dd` is settled by a component above twelve anywhere in the column.
-export function deduceDateFormat(values: readonly string[]): string | null {
+// The US and the places that follow its calendar write month first; Canada writes both, so its language decides.
+const MONTH_FIRST_REGIONS = new Set(["US", "PR", "GU", "VI", "AS", "MP", "UM", "PH", "FM", "MH", "PW"]);
+
+/** Which order a person most likely means when a date column fits both. */
+export function prefersDayFirst(regionCode: string | undefined, language: string): boolean {
+    const region = regionCode?.toUpperCase();
+    if (region == null || region === "CA") {
+        return language !== "en";
+    }
+    return !MONTH_FIRST_REGIONS.has(region);
+}
+
+// `dd/MM` versus `MM/dd` is settled by a component above twelve anywhere in the column; a preference decides
+// only when the values fit both.
+export function deduceDateFormat(values: readonly string[], preference: { dayFirst?: boolean } = {}): string | null {
     const sample = values.map((value) => value.trim()).filter((v) => v !== "");
     if (sample.length === 0) {
         return null;
@@ -265,7 +286,10 @@ export function deduceDateFormat(values: readonly string[]): string | null {
                 (parseCsvDate(value, dayFirst) != null || parseCsvDate(value, monthFirst) != null) &&
                 Number.parseInt(value.slice(0, 2), 10) > 12
         );
-        return leadsAboveTwelve ? dayFirst : monthFirst;
+        if (leadsAboveTwelve) {
+            return dayFirst;
+        }
+        return preference.dayFirst === true ? dayFirst : monthFirst;
     }
 
     return viable[0] ?? null;
@@ -296,6 +320,13 @@ export function parseCsvType(value: string): boolean | null {
         return false;
     }
     return null;
+}
+
+const FORMULA_GUARD = /^'(?:[=+\-@\t\r]|')/;
+
+/** Takes back the one quote `transactionsToCsv` puts before a formula lead or a leading quote. */
+export function stripFormulaGuard(cell: string): string {
+    return FORMULA_GUARD.test(cell) ? cell.slice(1) : cell;
 }
 
 /** RFC 4180 plus what spreadsheets emit: bare `LF`, a trailing newline and a leading BOM. Blank rows are dropped. */

@@ -3,6 +3,8 @@ import { strFromU8, unzipSync } from "fflate";
 export interface XlsxSheet {
     name: string;
     rows: string[][];
+    /** Parallel to `rows`: true when the cell held an XML number, not text. */
+    numericRows: boolean[][];
 }
 
 export type XlsxReadResult = { ok: true; sheet: XlsxSheet } | { ok: false; reason: "notXlsx" | "damaged" | "tooLarge" };
@@ -121,7 +123,11 @@ function cellValue(type: string | undefined, body: string, shared: readonly stri
     return value;
 }
 
-function parseRows(xml: string, sharedStrings: string | null): string[][] | null {
+function isNumericCellType(type: string | undefined): boolean {
+    return type == null || type === "n";
+}
+
+function parseRows(xml: string, sharedStrings: string | null): { numericRows: boolean[][]; rows: string[][] } | null {
     if (!WORKSHEET_ROOT.test(xml)) {
         return null;
     }
@@ -138,6 +144,7 @@ function parseRows(xml: string, sharedStrings: string | null): string[][] | null
     }
 
     const rows: string[][] = [];
+    const numericRows: boolean[][] = [];
     for (const rowMatch of xml.matchAll(ROW_ELEMENT)) {
         const body = rowMatch.at(2);
         if (body == null) {
@@ -145,6 +152,7 @@ function parseRows(xml: string, sharedStrings: string | null): string[][] | null
         }
 
         const cells: string[] = [];
+        const numeric: boolean[] = [];
         let nextColumn = 0;
         for (const cellMatch of body.matchAll(CELL_ELEMENT)) {
             const attributes = readAttributes(cellMatch[1] ?? "");
@@ -155,7 +163,9 @@ function parseRows(xml: string, sharedStrings: string | null): string[][] | null
             while (cells.length < column) {
                 cells.push("");
             }
-            cells[column] = cellValue(attributes.get("t"), cellMatch[2] ?? "", shared);
+            const type = attributes.get("t");
+            cells[column] = cellValue(type, cellMatch[2] ?? "", shared);
+            numeric[column] = isNumericCellType(type);
             nextColumn = column + 1;
         }
 
@@ -164,9 +174,10 @@ function parseRows(xml: string, sharedStrings: string | null): string[][] | null
         }
         if (cells.length > 0) {
             rows.push(cells);
+            numericRows.push(cells.map((_, index) => numeric[index] === true));
         }
     }
-    return rows;
+    return { numericRows, rows };
 }
 
 interface SheetReference {
@@ -279,10 +290,10 @@ export function readFirstXlsxSheet(bytes: Uint8Array): XlsxReadResult {
     }
 
     const sharedBytes = entries[SHARED_STRINGS_PATH];
-    const rows = parseRows(strFromU8(sheetBytes), sharedBytes == null ? null : strFromU8(sharedBytes));
-    if (rows == null) {
+    const parsed = parseRows(strFromU8(sheetBytes), sharedBytes == null ? null : strFromU8(sharedBytes));
+    if (parsed == null) {
         return { ok: false, reason: "damaged" };
     }
 
-    return { ok: true, sheet: { name, rows } };
+    return { ok: true, sheet: { name, numericRows: parsed.numericRows, rows: parsed.rows } };
 }

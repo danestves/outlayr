@@ -148,7 +148,7 @@ function liveRow(overrides: Partial<CellRow & { plotDay: string }> = {}): CellRo
         plotDay: "2026-08-06",
         rows: 1,
         total: 4,
-        totalUsd: 4,
+        totalUsd: 4_000_000,
         unconverted: 0,
         unconvertedRows: 0,
         ...overrides,
@@ -168,7 +168,7 @@ describe("useSettledAccountCells", () => {
             income: false,
             plotDay: "2026-08-07",
             total: 35,
-            totalUsd: 40,
+            totalUsd: 40_000_000,
         });
         const inbound = liveRow({
             currency: "VES",
@@ -176,7 +176,7 @@ describe("useSettledAccountCells", () => {
             income: false,
             plotDay: "2026-08-08",
             total: 10,
-            totalUsd: 1,
+            totalUsd: 1_000_000,
         });
         mockUseLiveQuery
             .mockReturnValueOnce([transaction])
@@ -291,7 +291,7 @@ describe("useLogOverviewIn", () => {
         // `useAccounts`, then the transaction cells, then outbound and inbound transfers.
         mockUseLiveQuery
             .mockReturnValueOnce([account("keep", 100), account("going", 50)])
-            .mockReturnValueOnce([{ ...liveRow({ income: false, total: 5, totalUsd: 5 }), accountId: "going" }])
+            .mockReturnValueOnce([{ ...liveRow({ income: false, total: 5, totalUsd: 5_000_000 }), accountId: "going" }])
             .mockReturnValueOnce([])
             .mockReturnValueOnce([])
             .mockReturnValueOnce([]);

@@ -45,6 +45,10 @@ function assertTemplate(template: ScheduleTemplate): void {
     if (!(amount > 0)) {
         throw new Error("Installments must be positive");
     }
+    const minor = toMinor(amount, template.currency);
+    if ("each" in template.amount ? minor < 1 : minor < template.count) {
+        throw new Error("Installments must be positive");
+    }
     if ((template.upfront ?? 0) < 0) {
         throw new Error("The upfront payment cannot be negative");
     }
@@ -55,9 +59,9 @@ function clampedDay(year: number, month: number, day: MonthDay): Date {
     return new Date(year, month, day === "last" ? lastDay : Math.min(day, lastDay));
 }
 
+// A repeated slot is harmless: nextSemimonthly only takes the first one strictly after the previous day.
 function semimonthlySlots(year: number, month: number, days: readonly MonthDay[]): Date[] {
-    const slots = days.map((day) => clampedDay(year, month, day)).sort((a, b) => a.getTime() - b.getTime());
-    return slots.filter((slot, index) => index === 0 || slot.getTime() !== slots[index - 1]?.getTime());
+    return days.map((day) => clampedDay(year, month, day)).sort((a, b) => a.getTime() - b.getTime());
 }
 
 function nextSemimonthly(afterMs: number, days: readonly MonthDay[]): Date {

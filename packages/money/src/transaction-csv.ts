@@ -1,6 +1,10 @@
 import { decimalsFor, isUsdValued } from "./currency";
 
 const NEEDS_QUOTING = /[",\r\n]/;
+const FORMULA_LEAD = /^[=+\-@\t\r']/;
+
+/** A spreadsheet runs a formula lead as code, and our import strips a leading quote, so either gets one more. */
+const guardFormula = (value: string) => (FORMULA_LEAD.test(value) ? `'${value}` : value);
 
 function escapeField(value: string): string {
     if (!NEEDS_QUOTING.test(value)) {
@@ -68,12 +72,12 @@ export function transactionsToCsv(rows: readonly ExportableTransaction[], ledger
         lines.push(
             formatCsvRow([
                 formatCsvDate(row.date),
-                row.note,
+                guardFormula(row.note),
                 serializeCsvAmount(row.amount, currency),
-                currency,
-                row.categoryName ?? "",
+                guardFormula(currency),
+                guardFormula(row.categoryName ?? ""),
                 row.income ? CSV_TYPE_INCOME : CSV_TYPE_EXPENSE,
-                hasRateMetadata ? (row.exchangeRateType ?? "") : "",
+                guardFormula(hasRateMetadata ? (row.exchangeRateType ?? "") : ""),
                 hasRateMetadata && row.exchangeRate != null ? exactDecimal(row.exchangeRate) : "",
             ])
         );

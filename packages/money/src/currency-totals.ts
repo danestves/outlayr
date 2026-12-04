@@ -1,7 +1,7 @@
 import { utcDateString } from "./dates";
 import { isTransactionRateNeeded } from "./rates";
-import { convertUsdSum } from "./valuation";
-import type { RateTable } from "./valuation";
+import { addExact, convertUsdSum, exactDecimalOf, numberOfExact } from "./valuation";
+import type { ExactDecimal, RateTable } from "./valuation";
 
 export interface CurrencyBucket {
     /** Signed: income adds, expense subtracts. */
@@ -57,6 +57,7 @@ export interface CurrencyCell {
 
 export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
     const cells = new Map<string, CurrencyCell>();
+    const usdSums = new Map<string, ExactDecimal>();
     for (const entry of entries) {
         const currencyCode = entry.currency ?? null;
         const dateKey = entry.date ? utcDateString(entry.date.getTime()) : "";
@@ -87,7 +88,17 @@ export function toCells(entries: readonly CurrencyEntry[]): CurrencyCell[] {
                 cell.rateNeededCount = (cell.rateNeededCount ?? 0) + 1;
             }
         } else {
-            cell.amountUsd += entry.amountUsd;
+            const running = usdSums.get(key);
+            usdSums.set(
+                key,
+                running === undefined ? exactDecimalOf(entry.amountUsd) : addExact(running, entry.amountUsd)
+            );
+        }
+    }
+    for (const [key, sum] of usdSums) {
+        const cell = cells.get(key);
+        if (cell) {
+            cell.amountUsd = numberOfExact(sum);
         }
     }
     return [...cells.values()];
