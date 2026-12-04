@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
 import { AppConsentBanner } from "@/components/consent-banner";
-import { NotFound } from "@/components/not-found";
+import { LostPage } from "@/components/error-page";
 import { ENV } from "@/env";
 import { acceptedLanguageTags } from "@/lib/accept-language";
 import { convexUrlsScript } from "@/lib/convex";
@@ -77,7 +77,7 @@ export const Route = createRootRouteWithContext<{
         const { country, languages } = await visitorHints();
         return { country, languages, locale: requestDashboardLocale() };
     },
-    notFoundComponent: NotFound,
+    notFoundComponent: LostPage,
     shellComponent: RootDocument,
     staleTime: Number.POSITIVE_INFINITY,
 });

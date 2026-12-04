@@ -21,6 +21,7 @@ import { titled, useDateFormat } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { AccountTile } from "@/components/ledger/tiles";
+import { SlotNotFound } from "@/components/slot-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { daysBetween } from "@/lib/ledger";
 import { viewTransition } from "@/lib/motion";
@@ -336,12 +337,7 @@ function NotFound() {
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
             <PageBar title={title} />
-            <p className="text-muted-foreground text-app-body py-6">
-                {detail.notFound}{" "}
-                <Link className="text-foreground underline" to="/installments">
-                    {back}
-                </Link>
-            </p>
+            <SlotNotFound back="/installments" label={back} title={detail.notFound} />
         </main>
     );
 }

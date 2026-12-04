@@ -1272,6 +1272,10 @@ div:has(> * > .app-palette) > * {
     mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
 }
 
+@utility app-ghost-rows {
+    mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
 @keyframes app-badge-tick {
     from {
         opacity: 0;

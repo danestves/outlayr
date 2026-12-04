@@ -23,6 +23,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { useLedgerCommitter } from "@/components/dashboard/shell/ledger-committer";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
 import { LookTile, MerchantTile } from "@/components/ledger/tiles";
+import { SlotNotFound } from "@/components/slot-error";
 import { MenuContent } from "@/components/ui/menu-content";
 import { Switch } from "@/components/ui/switch";
 import { editedBudget } from "@/lib/budget-writes";
@@ -520,21 +521,17 @@ function HistoryCard({ detail }: { detail: BudgetDetail }) {
 }
 
 function NotFound() {
-    const copy = useIntlayer("dashboard-budgets");
+    const { back, detail, title } = useIntlayer("dashboard-budgets");
     return (
         <main className="min-w-0 px-4 pb-5 sm:px-6">
-            <PageBar title={copy.title} />
-            <p className="text-muted-foreground text-app-body py-6">
-                {copy.detail.notFound}{" "}
-                <Link
-                    className="text-foreground underline"
-                    search={(prev) => prev}
-                    to="/budgets"
-                    viewTransition={viewTransition("push-left", { back: true })}
-                >
-                    {copy.back}
-                </Link>
-            </p>
+            <PageBar title={title} />
+            <SlotNotFound
+                back="/budgets"
+                label={back}
+                search
+                title={detail.notFound}
+                viewTransition={viewTransition("push-left", { back: true })}
+            />
         </main>
     );
 }
