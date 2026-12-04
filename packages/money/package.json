@@ -37,6 +37,7 @@
         "./errors": "./src/errors.ts",
         "./favourite-currencies": "./src/favourite-currencies.ts",
         "./fixed-yield": "./src/fixed-yield.ts",
+        "./free-limits": "./src/free-limits.ts",
         "./installment-allocations": "./src/installment-allocations.ts",
         "./installment-draft": "./src/installment-draft.ts",
         "./installment-terms": "./src/installment-terms.ts",
