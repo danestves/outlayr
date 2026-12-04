@@ -130,6 +130,7 @@ const tools = {
                         fr: "CCL (contado con liquidación)",
                     }),
                     cripto: t({ en: "Crypto", de: "Krypto", es: "Cripto", pt: "Cripto", fr: "Crypto" }),
+                    paralelo: t({ en: "Parallel", de: "Parallel", es: "Paralelo", pt: "Paralelo", fr: "Parallèle" }),
                     mayorista: t({ en: "Wholesale", de: "Großhandel", es: "Mayorista", pt: "Atacado", fr: "De gros" }),
                     mep: t({
                         en: "MEP (bolsa)",
@@ -1152,8 +1153,15 @@ const tools = {
                     },
                     {
                         answer: t({
-                            en: "Yes. Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. For a purchase in bolívares it offers USD (BCV) and EUR (BCV), both from the central bank's published rates, and My rate when the one you got was different.",
-                            es: "Sí. Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Para una compra en bolívares te ofrece USD (BCV) y EUR (BCV), las dos de las tasas que publica el banco central, y Mi tasa cuando la que te dieron fue distinta.",
+                            en: "The price of the dollar outside the banks, in what people pay each other. This page shows the average DolarApi publishes. It is not an official rate, it moves during the day, and it is usually above the BCV one.",
+                            es: "Es el precio del dólar fuera de los bancos, en lo que la gente se paga entre sí. Esta página muestra el promedio que publica DolarApi. No es una tasa oficial, se mueve durante el día y suele estar por encima de la del BCV.",
+                        }),
+                        question: t({ en: "What is the parallel dollar?", es: "¿Qué es el dólar paralelo?" }),
+                    },
+                    {
+                        answer: t({
+                            en: "Yes. Outlayr is a multi-currency expense tracker that keeps the rate it used next to every entry. For a purchase in bolívares it offers USD (BCV) and EUR (BCV), both from the central bank's published rates, and My rate when the one you got was different, like the parallel one.",
+                            es: "Sí. Outlayr es una app para controlar gastos en varias monedas que guarda la tasa que usó junto a cada registro. Para una compra en bolívares te ofrece USD (BCV) y EUR (BCV), las dos de las tasas que publica el banco central, y Mi tasa cuando la que te dieron fue distinta, como la del paralelo.",
                         }),
                         question: t({
                             en: "Can Outlayr log my spending in bolívares and dollars?",
@@ -1163,37 +1171,37 @@ const tools = {
                     PRIVACY_FAQ,
                 ],
                 lead: t({
-                    en: "Today's official BCV rates for the dollar and the euro in Venezuela, with a calculator to turn dollars or euros into bolívares and back.",
-                    es: "La tasa oficial del BCV para el dólar y el euro en Venezuela hoy, con una calculadora para convertir bolívares a dólares o euros y al revés.",
+                    en: "Today's official BCV rates for the dollar and the euro in Venezuela, the parallel dollar, and a calculator to turn dollars or euros into bolívares and back.",
+                    es: "La tasa oficial del BCV para el dólar y el euro en Venezuela hoy, el dólar paralelo y una calculadora para convertir bolívares a dólares o euros y al revés.",
                 }),
                 live: {
                     description: insert(
                         t({
-                            en: "The official BCV dollar rate is {{rate}} for {{when}}. Also the BCV euro rate and a calculator for bolívares, dollars and euros.",
-                            es: "El dólar oficial del BCV está en {{rate}} para el {{when}}. También el euro BCV y una calculadora de bolívares a dólares o euros.",
+                            en: "The official BCV dollar rate is {{rate}} for {{when}}. Also the BCV euro, the parallel dollar and a calculator for bolívares, dollars and euros.",
+                            es: "La tasa BCV del dólar está en {{rate}} para el {{when}}. También el euro BCV, el paralelo y una calculadora de bolívares a dólares o euros.",
                         })
                     ),
                     title: insert(
                         t({
                             en: "BCV Dollar Rate Today: {{rate}} | Euro and Calculator",
-                            es: "Dólar BCV hoy: {{rate}} | Calculadora y euro BCV",
+                            es: "Dólar BCV hoy: {{rate}} | Tasa BCV, euro y calculadora",
                         })
                     ),
                 },
                 meta: {
                     description: t({
-                        en: "Today's official BCV dollar and euro rates in Venezuela, with a calculator to turn dollars or euros into bolívares and back.",
-                        es: "La tasa oficial del BCV para el dólar y el euro hoy en Venezuela, con una calculadora de bolívares a dólares o euros y al revés.",
+                        en: "Today's official BCV dollar and euro rates in Venezuela, the parallel dollar, and a calculator to turn dollars or euros into bolívares and back.",
+                        es: "La tasa BCV oficial del dólar y el euro hoy en Venezuela, el paralelo y una calculadora de bolívares a dólares o euros y al revés.",
                     }),
                     title: t({
                         en: "BCV Dollar and Euro Rate Today, Bolívar Calculator",
-                        es: "Calculadora dólar y euro BCV: bolívares a dólares hoy",
+                        es: "Dólar BCV hoy: tasa BCV oficial, euro y calculadora",
                     }),
                 },
                 method: [
                     t({
-                        en: "Both rates are the official ones the Banco Central de Venezuela publishes, one for the dollar and one for the euro. Each is published for a date, so its row shows that date and no time.",
-                        es: "Las dos tasas son las oficiales que publica el Banco Central de Venezuela, una para el dólar y otra para el euro. Cada una se publica para una fecha, así que su fila muestra esa fecha y no una hora.",
+                        en: "The dollar and euro rates are the official ones the Banco Central de Venezuela publishes. Each is published for a date, so its row shows that date and no time. The parallel row is the average of the market outside the banks that DolarApi publishes. It is not official and moves during the day, so its row shows a time.",
+                        es: "Las tasas del dólar y el euro son las oficiales que publica el Banco Central de Venezuela. Cada una se publica para una fecha, así que su fila muestra esa fecha y no una hora. La fila del paralelo es el promedio del mercado fuera de los bancos que publica DolarApi. No es oficial y se mueve durante el día, así que su fila muestra una hora.",
                     }),
                     t({
                         en: "The calculator multiplies dollars or euros by the rate you pick, or divides bolívares by it, and rounds to the cent. Banks and shops can give you a different rate, so use it as a reference.",
@@ -1211,7 +1219,7 @@ const tools = {
                 ] satisfies PageRef[],
                 title: t({
                     en: "BCV dollar and euro today: the official rates in Venezuela",
-                    es: "Calculadora dólar y euro BCV: la tasa oficial de hoy",
+                    es: "Dólar BCV hoy: tasa BCV oficial y calculadora",
                 }),
             },
             "dolar-hoy-argentina": {

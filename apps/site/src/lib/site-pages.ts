@@ -1,8 +1,10 @@
 import { allPosts } from "content-collections";
 import { getIntlayer } from "intlayer";
 
+import { hasKey } from "./has-key";
 import { postDay } from "./posts";
-import { HELP_UPDATED, UNINDEXED, compareUpdated, guideUpdated, legalInForce } from "./site";
+import { RATE_MARKETS } from "./rates";
+import { HELP_UPDATED, compareUpdated, guideUpdated, legalInForce } from "./site";
 
 type SitePage = [path: string, updated: Date | null];
 
@@ -10,13 +12,14 @@ export function sitePages(): SitePage[] {
     const { compare, guides } = getIntlayer("answers");
     const { pages: tools } = getIntlayer("tools");
     const { articles } = getIntlayer("help");
+    const today = new Date();
     const rivals = Object.keys(compare).map((slug): [string, Date] => [`/compare/${slug}`, compareUpdated(slug)]);
     const answers = Object.keys(guides).map((slug): [string, Date] => [`/guides/${slug}`, guideUpdated(slug)]);
     // Keyed by path, so a post in five languages is one sitemap entry with its alternates.
     const posts = [
         ...new Map(allPosts.map((post) => [`/blog/${post.slug}`, postDay(post.published ?? post.date)])).entries(),
     ];
-    const pages: SitePage[] = [
+    return [
         ["/", null],
         ["/pricing", null],
         ["/support", null],
@@ -34,8 +37,8 @@ export function sitePages(): SitePage[] {
         ...answers,
         ...Object.keys(articles).map((slug): [string, Date] => [`/help/${slug}`, HELP_UPDATED]),
         ...posts,
-        ...Object.keys(tools).map((slug): [string, null] => [`/tools/${slug}`, null]),
+        // Rate pages change every business day; a fresh lastmod is what gets them recrawled.
+        ...Object.keys(tools).map((slug): SitePage => [`/tools/${slug}`, hasKey(RATE_MARKETS, slug) ? today : null]),
         ...rivals,
     ];
-    return pages.filter(([path]) => !UNINDEXED.has(path));
 }
