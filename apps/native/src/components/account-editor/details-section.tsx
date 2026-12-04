@@ -1,5 +1,6 @@
 import {
     Button,
+    DatePicker,
     Divider,
     HStack,
     Image,
@@ -19,6 +20,7 @@ import {
     accessibilityLabel,
     accessibilityValue,
     buttonStyle,
+    datePickerStyle,
     font,
     foregroundStyle,
     frame,
@@ -35,12 +37,16 @@ import {
     tint,
 } from "@expo/ui/swift-ui/modifiers";
 import type { RefObject } from "react";
+import { useState } from "react";
 
 import { BODY, ROW, rowLabel } from "@/components/transaction-form/style";
+import { addLocalMonths, tomorrowLocal } from "@/domain/local-day";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
+import { useDatePickerLocale } from "@/screens/budgets/components/compact-date-picker";
 
-import type { AccountFields, CardFields } from "./use-account-form";
+import type { AccountFields, CardFields, YieldFields } from "./use-account-form";
 
 const SIGN_FONT = font({
     design: "rounded",
@@ -85,6 +91,7 @@ export function AccountEditorDetailsSection({
     onToggleLiability,
     onToggleSign,
     tintColor,
+    yieldFields,
 }: AccountEditorDetailsSectionProps) {
     const stacked = useAccessibilityTextSize();
     const balanceControls = (
@@ -115,7 +122,7 @@ export function AccountEditorDetailsSection({
             <Divider modifiers={hairline} />
 
             <HStack modifiers={ROW}>
-                <SwiftText modifiers={[BODY, rowLabel]}>{nameLabel}</SwiftText>
+                <SwiftText modifiers={[BODY, rowLabel, accessibilityHidden()]}>{nameLabel}</SwiftText>
                 <Spacer />
                 <TextField
                     modifiers={[
@@ -125,6 +132,7 @@ export function AccountEditorDetailsSection({
                         textInputAutocapitalization("words"),
                         submitLabel("done"),
                         onSubmit(onSubmitName),
+                        accessibilityLabel(nameLabel),
                     ]}
                     onTextChange={onNameChange}
                     placeholder={namePlaceholder}
@@ -199,6 +207,10 @@ export function AccountEditorDetailsSection({
             )}
 
             <Divider modifiers={hairline} />
+
+            {yieldFields ? (
+                <YieldRows fields={yieldFields} hairline={hairline} mutedColor={mutedColor} tintColor={tintColor} />
+            ) : null}
 
             {card ? <CardRows card={card} hairline={hairline} mutedColor={mutedColor} tintColor={tintColor} /> : null}
         </VStack>
@@ -286,5 +298,93 @@ function DayRow({ card, label, onChange, tintColor, value }: DayRowProps) {
                 ))}
             </Picker>
         </HStack>
+    );
+}
+
+interface YieldRowsProps {
+    fields: YieldFields;
+    hairline: ViewModifier[];
+    mutedColor: string;
+    tintColor: string;
+}
+
+/** A fixed yield is an asset's: the rows never show for a card or a person. */
+function YieldRows({ fields, hairline, mutedColor, tintColor }: YieldRowsProps) {
+    const t = useTranslation();
+    const dateLocale = useDatePickerLocale();
+    const [defaultMaturity] = useState(() => addLocalMonths(Date.now(), 12));
+    const interestValue = fields.interestValue ?? fields.notSetLabel;
+    return (
+        <>
+            <HStack
+                modifiers={[
+                    ...ROW,
+                    hitArea(outline.rectangle()),
+                    onTapGesture(fields.onInterestPress),
+                    accessibilityElement("combine"),
+                    accessibilityAddTraits(["isButton"]),
+                    accessibilityLabel(fields.interestLabel),
+                    accessibilityValue(interestValue),
+                ]}
+            >
+                <SwiftText modifiers={[BODY, rowLabel]}>{fields.interestLabel}</SwiftText>
+                <Spacer />
+                <SwiftText
+                    modifiers={[BODY, foregroundStyle(fields.interestValue ? tintColor : mutedColor), lineLimit(1)]}
+                >
+                    {interestValue}
+                </SwiftText>
+            </HStack>
+
+            <Divider modifiers={hairline} />
+
+            <HStack modifiers={ROW} spacing={10}>
+                <SwiftText modifiers={[BODY, rowLabel]}>{fields.maturityLabel}</SwiftText>
+                <Spacer />
+                {fields.maturityDate === null ? (
+                    <SwiftText
+                        modifiers={[
+                            BODY,
+                            lineLimit(1),
+                            foregroundStyle(mutedColor),
+                            hitArea(outline.rectangle()),
+                            onTapGesture(() => fields.onMaturityChange(defaultMaturity)),
+                            accessibilityAddTraits(["isButton"]),
+                            accessibilityLabel(fields.maturityLabel),
+                            accessibilityValue(fields.notSetLabel),
+                        ]}
+                    >
+                        {fields.notSetLabel}
+                    </SwiftText>
+                ) : (
+                    <>
+                        <DatePicker
+                            displayedComponents={["date"]}
+                            modifiers={[
+                                datePickerStyle("compact"),
+                                labelsHidden(),
+                                dateLocale,
+                                accessibilityLabel(fields.maturityLabel),
+                            ]}
+                            onDateChange={fields.onMaturityChange}
+                            range={{ start: tomorrowLocal() }}
+                            selection={fields.maturityDate}
+                        />
+                        <Image
+                            color={mutedColor}
+                            modifiers={[
+                                hitArea(outline.rectangle()),
+                                onTapGesture(fields.onMaturityClear),
+                                accessibilityLabel(t("accounts.yield.clearMaturity")),
+                                accessibilityAddTraits(["isButton"]),
+                            ]}
+                            systemName="xmark.circle.fill"
+                        />
+                    </>
+                )}
+            </HStack>
+
+            <Divider modifiers={hairline} />
+        </>
     );
 }

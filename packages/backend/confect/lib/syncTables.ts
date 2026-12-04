@@ -112,6 +112,8 @@ export const accountFields = {
     interestRate: Schema.optional(Schema.NullOr(Schema.Number)),
     /** Optional for older builds; absent reads as `asset` (`@outlayr/money/account-kind`). */
     kind: Schema.optional(Schema.NullOr(Schema.String)),
+    /** Epoch ms when an asset's fixed yield pays out. Optional so older builds still validate. */
+    maturityDate: Schema.optional(Schema.NullOr(Schema.Number)),
     name: Schema.String,
     paymentDay: Schema.optional(Schema.NullOr(Schema.Number)),
     sortOrder: Schema.Number,

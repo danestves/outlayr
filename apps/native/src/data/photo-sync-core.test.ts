@@ -78,7 +78,7 @@ function makeDb(): SpendDb {
 			kind text NOT NULL DEFAULT 'asset',
 			checkedAt integer,
 			archivedAt integer,
-			creditLimit real, paymentDay integer, statementDay integer, interestRate real,
+			creditLimit real, paymentDay integer, statementDay integer, interestRate real, maturityDate integer,
 			icon text,
 			emoji text,
 			customColor text,

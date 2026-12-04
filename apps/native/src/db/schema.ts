@@ -53,6 +53,8 @@ export const accounts = sqliteTable(
         /** Annual, stored as a fraction (0.18 = 18%). Display only: the balance never moves with it. */
         interestRate: real("interestRate"),
         kind: text("kind").notNull().default("asset"),
+        /** Epoch ms when an asset's fixed yield pays out; null when it never matures. */
+        maturityDate: integer("maturityDate", { mode: "timestamp_ms" }),
         name: text("name").notNull(),
         paymentDay: integer("paymentDay"),
         sortOrder: integer("sortOrder").notNull().default(0),

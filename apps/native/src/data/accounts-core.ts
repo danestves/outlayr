@@ -31,6 +31,7 @@ export interface AccountInput {
     initialBalanceDate?: Date;
     interestRate?: number | null;
     kind?: AccountKind;
+    maturityDate?: Date | null;
     name: string;
     paymentDay?: number | null;
     statementDay?: number | null;
@@ -149,6 +150,7 @@ export const accountsRepo = {
                 initialBalanceUsd,
                 interestRate: input.interestRate ?? null,
                 kind: input.kind ?? DEFAULT_ACCOUNT_KIND,
+                maturityDate: input.maturityDate ?? null,
                 name: input.name,
                 paymentDay: input.paymentDay ?? null,
                 sortOrder,
