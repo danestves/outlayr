@@ -184,12 +184,14 @@ const logEntry = FunctionImpl.make(
                 return {
                     amount,
                     currency,
+                    id: logged.localId,
                     kind: args.kind,
                     account: accounts.find((row) => row.localId === logged.accountId)?.name ?? null,
                     category: categories.find((row) => row.localId === logged.categoryId)?.name ?? null,
                     categoryId: logged.categoryId,
                     date: isoDay(logged.date, offsetAt(logged.date)),
                     note: logged.note,
+                    version: logged.seq,
                 };
             }
 
@@ -299,7 +301,7 @@ const logEntry = FunctionImpl.make(
                 now
             );
             yield* scheduleBudgetAlertCheck(userId);
-            return entry;
+            return { ...entry, id: localId, version: counter.nextSeq };
         },
         Effect.catchTags({
             AccountDeleting: dieAsConvexError,
