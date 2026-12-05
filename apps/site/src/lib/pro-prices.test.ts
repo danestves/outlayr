@@ -2,7 +2,7 @@ import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { describe, expect, it } from "vite-plus/test";
 
-import { proPrices } from "./pro-prices";
+import { formatLocalPrice, formatPrice, localCountry, proPrices } from "./pro-prices";
 
 const storeText = (country: string, offer: OfferId, locale: string) => {
     const price = offerPrice(country, offer, "store");
@@ -33,12 +33,38 @@ describe("proPrices", () => {
         expect(`${prices.monthly.whole}${prices.monthly.fraction}`).toBe("US$4.99");
     });
 
+    it("writes a local USD price with its code, not a bare dollar sign", () => {
+        expect(proPrices("EC", "es").monthly).toEqual({ fraction: ",49", whole: "US$3" });
+    });
+
+    it("formats a per-month slice of the yearly price like the yearly price", () => {
+        const us = offerPrice("US", "pro_annual", "store");
+        expect(formatPrice(us.amount / 12, us.currency, "es", null)).toBe("US$2.50");
+
+        const co = offerPrice("CO", "pro_annual", "store");
+        expect(formatPrice(co.amount / 12, co.currency, "es", "CO")).toBe("$\u00A06.908");
+    });
+
     it("quotes the US banking offers at the catalog prices", () => {
         for (const country of [null, "US"]) {
             const { banking } = proPrices(country, "en");
             expect(`${banking.monthly.whole}${banking.monthly.fraction}`).toBe("$9.99");
             expect(banking.yearly).toBe("$59.99");
         }
+    });
+
+    it("names the currency in the receipt prices", () => {
+        expect(formatLocalPrice(99, "MXN", "es", "MX")).toBe("MX$99");
+        expect(formatLocalPrice(4.99, "USD", "es", null)).toBe("US$4.99");
+        expect(formatLocalPrice(24.9, "BRL", "pt", "BR")).toBe("R$\u00A024,90");
+        expect(formatLocalPrice(13_900, "COP", "es", "CO", true)).toBe("COL$\u00A013.900,00");
+    });
+
+    it("resolves the display country with a US fallback", () => {
+        expect(localCountry("MX")).toBe("MX");
+        expect(localCountry("US")).toBe("US");
+        expect(localCountry(null)).toBeNull();
+        expect(localCountry("XX")).toBeNull();
     });
 
     it("quotes Canada from the catalog in CAD", () => {

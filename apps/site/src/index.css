@@ -1052,65 +1052,6 @@ html:has(.app-shell) {
     }
 }
 
-.site-nav[data-ground] {
-    isolation: isolate;
-    border-color: transparent;
-    background-color: transparent;
-    box-shadow: none;
-    color-scheme: light;
-    --color-foreground: #17150f;
-    --color-muted: #6b6557;
-    --color-background: #f1f0ea;
-}
-
-.site-nav[data-ground]::before,
-.site-nav[data-ground]::after {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border: 1px solid;
-    border-radius: inherit;
-    content: "";
-    pointer-events: none;
-}
-
-.site-nav[data-ground]::before {
-    border-color: rgb(23 21 15 / 0.07);
-    background: rgb(241 240 234 / 0.9);
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.6),
-        0 1px 2px rgb(84 38 14 / 0.05),
-        0 18px 40px -22px rgb(84 38 14 / 0.28);
-}
-
-.site-nav[data-ground]::after {
-    border-color: color-mix(in oklab, oklch(95.1% 0.008 73.7) 11%, transparent);
-    background: color-mix(in oklab, #1d1b12 85%, transparent);
-    opacity: 0;
-}
-
-.site-nav[data-ground="night"] {
-    color-scheme: dark;
-    --color-foreground: oklch(95.1% 0.008 73.7);
-    --color-muted: oklch(70.9% 0.021 80.1);
-    --color-background: #1d1b12;
-}
-
-.site-nav[data-ground="night"]::before {
-    opacity: 0;
-}
-
-.site-nav[data-ground="night"]::after {
-    opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .site-nav[data-ground]::before,
-    .site-nav[data-ground]::after {
-        transition: opacity 200ms ease;
-    }
-}
-
 .get-app {
     padding: 40px;
     border-radius: 32px;
@@ -1204,6 +1145,188 @@ html:has(.app-shell) {
     color: var(--color-muted);
     font-size: 1rem;
     line-height: 1.5;
+}
+
+.ld-powered {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+}
+
+.ld-stripe-mark {
+    width: 30px;
+    height: auto;
+}
+
+/* The strip scrolls away and the nav row stays pinned, so the header sticks 38px above the viewport. */
+.site-header {
+    position: relative;
+    z-index: 40;
+    background: var(--color-background);
+}
+
+.site-strip {
+    display: none;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 0.875rem;
+}
+
+.site-strip-new {
+    color: var(--color-tint);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.site-strip-powered {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 0 20px;
+    background: var(--color-background);
+}
+
+.site-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.site-brand-mark {
+    width: 22px;
+    height: 22px;
+}
+
+.site-links {
+    display: none;
+    gap: 28px;
+    font-size: 0.9375rem;
+}
+
+.site-link {
+    opacity: 0.72;
+    white-space: nowrap;
+    transition: opacity 200ms var(--ease-fluid);
+}
+
+.site-link:hover,
+.site-link[aria-current="page"],
+.site-link[data-current] {
+    opacity: 1;
+}
+
+.site-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9375rem;
+}
+
+.site-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    transition:
+        background-color 200ms var(--ease-fluid),
+        scale 160ms var(--ease-fluid);
+}
+
+.site-icon:hover {
+    background: color-mix(in oklab, var(--color-foreground) 5%, transparent);
+}
+
+.site-icon:active {
+    scale: 0.96;
+}
+
+.site-wide {
+    display: none;
+}
+
+.site-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.12),
+        0 10px 28px -6px rgb(0 0 0 / 0.32);
+    cursor: pointer;
+    transition: scale 160ms var(--ease-fluid);
+}
+
+.site-fab:active {
+    scale: 0.94;
+}
+
+/* The banner covers the bottom of the screen on phones, so the menu button moves below the header. */
+body:has([data-consent-banner]) .site-fab {
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    bottom: auto;
+}
+
+@media (min-width: 1024px) {
+    .site-header {
+        position: sticky;
+        top: -38px;
+    }
+
+    .site-strip,
+    .site-links {
+        display: flex;
+    }
+
+    .site-wide {
+        display: inline-flex;
+    }
+
+    a.site-icon.site-wide {
+        display: grid;
+    }
+
+    .site-nav {
+        padding: 18px max(40px, calc((100% - 1280px) / 2));
+    }
+
+    .site-brand {
+        gap: 10px;
+        font-size: 1.375rem;
+    }
+
+    .site-brand-mark {
+        width: 26px;
+        height: 26px;
+    }
+
+    .site-fab {
+        display: none;
+    }
 }
 
 .site-menu {

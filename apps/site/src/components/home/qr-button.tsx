@@ -8,14 +8,14 @@ export function QrButton({ placement }: { placement: string }) {
     return (
         <button
             aria-haspopup="dialog"
-            className="hz-qr"
+            className="ld-qr"
             data-fields
             onClick={() => showGetApp(placement)}
             onFocus={warmGetApp}
             onPointerEnter={warmGetApp}
             type="button"
         >
-            <span className="hz-qr-tile">
+            <span className="ld-qr-tile">
                 <DownloadQr />
             </span>
             {getApp.scan}

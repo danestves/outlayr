@@ -7,8 +7,11 @@ below comes from them or from the app's own palette. Do not invent new ones.
 ## Type
 
 - One family: Geist (`font-sans`). Geist Mono (`font-mono`) only for figures, labels and data.
+- Display: Fraunces (`Fraunces Variable`, optical size axis) only for the home page's headings, at
+  weight 400 and `-0.035em` tracking. A serif with optical sizing keeps the big sentence headlines
+  warm and readable at 100px, where Geist reads as a UI label. Body copy stays Geist.
 - Tailwind's default scale only (`text-xs` … `text-9xl`). No arbitrary sizes. The home page is the
-  exception: `horizon.css` sizes it from a 1440×900 frame through `--u`.
+  exception: `landing.css` sizes its headings with `clamp()` so they track the viewport.
 - Weights 400, 500, 600, 700. Never 800 or 900. No italics anywhere.
 - Page heroes: solid `text-foreground`, `max-w-[680px]`, `tracking-tighter`, meaningful line breaks.
 - Section headings: `text-4xl md:text-5xl font-semibold tracking-tight`.
@@ -17,8 +20,6 @@ below comes from them or from the app's own palette. Do not invent new ones.
 - Copy: sentence case, no hyphens inside sentences, no exclamation marks, no AI clichés.
 - Headings, labels and buttons end without a period. Multi-sentence paragraphs keep theirs. Home page
   section headings are sentences and keep their period.
-- Home headings are two-tone: `.hz-lead-in` sets the first words in `--hz-lead` (foreground mixed
-  56% into the ground), the rest stays foreground.
 
 ## Color
 
@@ -39,22 +40,18 @@ Tokens live in `packages/shared/src/tokens.css` and switch on `html[data-theme="
 `app-rule`, `app-fill`, `app-track`, `app-tint`, `app-income`, `app-spend`, `app-chip`). Use them
 only inside components that render the app.
 
-Backgrounds are flat, with no gradients and no texture layer. Gradients are allowed in three places
-only: the home sky, sun and horizon glow (`--sky-*`, `--paint-*`, `--glow-*` in `horizon.css`), the
-sunrise behind the home footer, and the wash at the top of the Get the app dialog.
+Backgrounds are flat, with no gradients and no texture layer. Gradients are allowed in four places
+only: the closing band of the home page (tint red down to warm sand), the home footer that continues
+it, the tiles behind the home capture films (the app's own new entry wash), and the wash at the top
+of the Get the app dialog.
 
-### Home page skies
+### Home page
 
-The home page is one day whatever the visitor's theme: day, sunset, night, then sunrise. Each band
-sets `data-sky="day" | "night" | "sunrise"`, which remaps the `--color-*` tokens inside it, plus
-`--hz-lead`, `--hz-glass`, `--hz-pill` and the shadows. Never force `html[data-theme]` for it. Fixed
-chrome over the page (nav, install bar) reads the ground under it from `[data-night-ground]` with
-`watchGround` and sets `data-ground`, never `data-sky`.
-
-Its palette lives on `.hz-page`: `--hz-sun-*`, `--hz-dawn*`, `--hz-ember*`, `--hz-night`, `--hz-paper`,
-and `--hz-hold-*`, the dark surfaces app replicas sit on at night. The scene tunables sit together
-there too: `--pin-len` (sunset pin length, in viewports), `--sun-*`, `--afterglow`, `--night-nav`,
-`--close-*`, `--rise-*` and `--scene-ms`.
+The home page follows the visitor's theme like every other page, on the site tokens. Only the
+closing band and the footer under it keep one warm ground in both themes: the footer paints its own
+warm gradient in `close.css`. Never force `html[data-theme]` for it. Its styles live in
+`src/components/home/landing.css`, loaded by the hero on the home route only, with every class
+prefixed `ld-`.
 
 ## Space and shape
 
@@ -66,9 +63,7 @@ there too: `--pin-len` (sunset pin length, in viewports), `--sun-*`, `--afterglo
   `inner = outer − gap` when that is above 2px (`rounded-3xl p-2` → `rounded-2xl`).
 - Cards are `bg-surface rounded-3xl` with no border and no shadow. Elevation is only for
   floating glass (`glass` utility). A card that is a link steps to `bg-border/50` on hover.
-- Glass: blur (`glass` utility) only on the floating nav. Cards on the home night sky are
-  translucent fills instead (`--hz-glass`, a `--hz-glass-rim` hairline and a `--hz-gleam` top
-  edge), never blurred.
+- Glass: blur (`glass` utility) only on the floating nav.
 
 ## Motion
 
@@ -84,11 +79,11 @@ there too: `--pin-len` (sunset pin length, in viewports), `--sun-*`, `--afterglo
 - One global `IntersectionObserver` (`src/lib/motion.ts`) drives all of it. Never listen to
   `scroll`. Animate only `opacity` and `transform`; blur is desktop only so phones hold 60fps.
 - Everything collapses to static under `prefers-reduced-motion`.
-- Home reveals: `data-reveal="group"` on a block and `.hz-r` on the children that move, with `--i`
+- Home reveals: `data-reveal="group"` on a block and `.ld-r` on the children that move, with `--i`
   as the stagger step.
-- Home scenes (hero sunrise, pinned sunset, closing sunrise) are CSS scroll-driven animations.
-  Without `animation-timeline`, `playScene` sets `data-scene="on"` once and the keyframes run over
-  `--scene-ms`. Pointer parallax (`sway`) only on fine pointers. Nothing animates continuously.
+- Home hero: the five phones fan out once on load and stay open. No scroll coupling.
+- The capture films in "ways to log" play when their card is in view, pause when it leaves or the
+  tab hides, and replay after a short rest. The headline caret blinks a few times, then stops.
 
 ## Components
 
@@ -99,7 +94,7 @@ there too: `--pin-len` (sunset pin length, in viewports), `--sun-*`, `--afterglo
   Category color belongs to charts and meters; a table row gets a small dot. Disabled actions stay `outline`, the accent
   never fills one. A change states what it compares to, on the line under its figure.
 - Nav: the floating glass island (`site-header.tsx`) with Get the app on every page, and a top
-  sheet menu on phones. On the home page it switches between a day and a night skin.
+  sheet menu on phones.
 - Get the app (`GetAppButton`): on iPhone and Android it links to `/download`, which picks the store;
   everywhere else it opens a dialog with a QR code drawn in code (`DownloadQr`, encodes `/download`)
   and the store badges. `/download` from any other device lands on the home page's `#get-app` with
@@ -111,7 +106,8 @@ there too: `--pin-len` (sunset pin length, in viewports), `--sun-*`, `--afterglo
 - Category tiles (home): a Hugeicons glyph on a flat wash of the category's preset color
   (`categoryTile`), one soft shadow, no ring. Never another brand's logo.
 - App replicas on the home page: one file per slot in `src/components/home/slots/`. The section
-  owns the box (size, position, rotation, depth, reveal); the slot owns only its body.
+  owns the box (size, position, rotation, reveal); the slot owns only its body.
 - Footer: logo, tagline and the directory listings as plain text links, three short link columns,
   language links, theme and cookie selects, and the owners line. No third-party badge images. On
-  the home page it sits on the sunrise (`data-sky="sunrise"`).
+  the home page it continues the closing gradient with its own warm background and ends with the
+  outlayr wordmark set in Fraunces.

@@ -1,0 +1,692 @@
+/* Sections between the hero and the code block: ways, insights, budgets, watch, chores, features. */
+.ld-page {
+    --ld-round: "Nunito Variable", ui-rounded, sans-serif;
+    --ld-sh: rgb(23 21 15 / 0.1);
+    --ld-sideframe: #2a2622;
+    --ld-paper: #f2f0ea;
+    --ld-paper-ink: #17150f;
+    --ld-paper-muted: #706a5c;
+    --ld-sun: #c2371b;
+}
+
+:root[data-theme="dark"] .ld-page {
+    --ld-sh: rgb(0 0 0 / 0.45);
+    --ld-sideframe: #34302a;
+}
+
+.ld-s2 .ld-h2 {
+    font-size: clamp(3rem, 5.2vw, 4.75rem);
+}
+
+.ld-s2-head .ld-h2 {
+    max-width: 14ch;
+}
+
+.ld-s2-head .ld-lead {
+    max-width: 30em;
+}
+
+.ld-eyebrow {
+    display: block;
+    color: var(--color-muted);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ld-eyebrow + .ld-h2 {
+    margin-top: 16px;
+}
+
+/* Shared motion, ported from the artboard. */
+@keyframes ld-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ld-prog {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.ld-pop {
+    animation: ld-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ld-flip {
+    animation: ld-pop 0.45s both;
+}
+
+/* Insights and budgets */
+.ld-split-sec {
+    padding-block: 104px;
+}
+
+.ld-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 72px;
+}
+
+.ld-split[data-flip] {
+    flex-wrap: wrap-reverse;
+}
+
+.ld-copy {
+    flex: 1 1 460px;
+    min-width: 0;
+}
+
+.ld-copy .ld-h2,
+.ld-watch-copy .ld-h2 {
+    max-width: 11ch;
+}
+
+.ld-copy .ld-lead {
+    max-width: 28em;
+}
+
+.ld-quote {
+    min-height: 96px;
+    margin: 36px 0 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--color-border);
+}
+
+.ld-quote p,
+p.ld-quote {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 2rem;
+    line-height: 1.15;
+    text-wrap: pretty;
+}
+
+p.ld-quote {
+    min-height: 0;
+    margin-top: 36px;
+}
+
+.ld-quote mark {
+    background: none;
+    color: var(--color-tint);
+}
+
+.ld-crop {
+    position: relative;
+    flex: 0 0 380px;
+    height: 640px;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 66%, transparent 94%);
+}
+
+/* Apple Watch */
+.ld-watch-sec {
+    margin-top: 24px;
+    padding-block: 112px;
+    background: var(--color-surface);
+}
+
+.ld-watch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 80px;
+}
+
+.ld-watch {
+    flex: 0 1 340px;
+    width: min(340px, 100%);
+    margin-inline: auto;
+}
+
+.ld-watch-device {
+    width: 100%;
+}
+
+.ld-watch-screen {
+    position: relative;
+    width: 248px;
+    height: 302px;
+    color: #f2efe8;
+    font-family: var(--ld-round);
+    transform-origin: 0 0;
+    scale: tan(atan2(100cqw, 248px));
+}
+
+.ld-watch-screen [data-mono] {
+    color: #a8a093;
+    font: 400 0.625rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ld-watch-glance {
+    padding: 22px 24px 0;
+}
+
+.ld-watch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 0.9375rem var(--font-sans);
+}
+
+.ld-watch-bar::before {
+    width: 32px;
+    content: "";
+}
+
+.ld-watch-plus {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f2efe8;
+    color: #000;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.ld-watch-big {
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.ld-watch-left {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+}
+
+.ld-watch-meter {
+    height: 5px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #2e2a25;
+}
+
+.ld-watch-meter i {
+    display: block;
+    width: 73%;
+    height: 100%;
+    background: #f2efe8;
+}
+
+.ld-watch-spent {
+    margin-top: 6px;
+    font-size: 0.5625rem !important;
+    letter-spacing: 0.06em !important;
+}
+
+.ld-watch-last {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #1a1816;
+    font-size: 0.875rem;
+}
+
+.ld-watch-new {
+    padding: 26px 24px 0;
+}
+
+.ld-watch-new .ld-watch-bar::before {
+    content: none;
+}
+
+.ld-watch-new .ld-watch-bar span:last-child {
+    color: #a8a093;
+}
+
+.ld-watch-typed {
+    min-height: 72px;
+    margin-top: 22px;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ld-watch-typed::after {
+    display: inline-block;
+    width: 2px;
+    height: 26px;
+    margin-left: 2px;
+    background: #e2563a;
+    vertical-align: -4px;
+    content: "";
+}
+
+.ld-watch-chips {
+    display: flex;
+    gap: 6px;
+    min-height: 24px;
+    margin-top: 8px;
+}
+
+.ld-watch-chips span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ld-sun);
+    color: var(--ld-paper);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ld-watch-add {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    margin-top: 16px;
+    border-radius: 14px;
+    background: var(--ld-sun);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.ld-watch-done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    text-align: center;
+}
+
+.ld-watch-check {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #286b45;
+}
+
+.ld-watch-done b {
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.ld-watch-done span:last-child {
+    color: #a8a093;
+    font-size: 0.875rem;
+}
+
+.ld-watch-copy {
+    flex: 1 1 440px;
+    min-width: 0;
+    max-width: 560px;
+}
+
+.ld-points {
+    margin: 32px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.ld-points li {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+}
+
+.ld-points li > span {
+    color: var(--color-tint);
+    font: 500 0.75rem var(--font-mono);
+}
+
+/* The artboard keeps these panels light in both themes, like printed paper. */
+.ld-panel {
+    box-sizing: border-box;
+    height: 304px;
+    padding: 20px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: var(--ld-paper);
+    color: var(--ld-paper-ink);
+    font-family: var(--ld-round);
+}
+
+.ld-panel[data-kind="bank"] {
+    display: flex;
+    flex-direction: column;
+}
+
+.ld-sheet {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #fff;
+}
+
+.ld-sheet-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.ld-sheet-head span:last-child {
+    color: #286b45;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ld-sheet-row {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 10px;
+    font-size: 0.875rem;
+}
+
+.ld-sheet-row:first-of-type {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #efebe3;
+}
+
+.ld-sheet-row small {
+    display: block;
+    font-size: 0.6875rem;
+}
+
+.ld-sheet-row [data-state="pending"] {
+    color: #8a5a10;
+}
+
+.ld-posts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: #fff;
+    font-size: 0.875rem;
+}
+
+.ld-posts > span:last-child {
+    text-align: right;
+}
+
+.ld-posts [data-mono] {
+    display: block;
+    font: 400 0.5625rem var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ld-posts b {
+    font-weight: 700;
+}
+
+/* Everything Outlayr can do */
+.ld-feats-sec {
+    padding-block: 120px 128px;
+    background: var(--color-surface);
+}
+
+.ld-feats-sec .ld-lead {
+    margin-top: 18px;
+}
+
+.ld-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 30px;
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-raised);
+}
+
+.ld-tab {
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-foreground);
+    font: 700 0.9375rem var(--ld-round);
+    cursor: pointer;
+}
+
+.ld-tab[aria-selected="true"] {
+    background: var(--color-foreground);
+    color: var(--color-background);
+}
+
+.ld-tab span {
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.ld-feats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 48px;
+}
+
+.ld-feat-list {
+    display: flex;
+    flex: 1 1 520px;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    max-width: 640px;
+}
+
+.ld-feat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 22px;
+    border: 1px solid transparent;
+    border-radius: 22px;
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 0.25s,
+        border-color 0.25s;
+}
+
+.ld-feat[aria-pressed="true"] {
+    border-color: var(--color-border);
+    background: var(--color-raised);
+    box-shadow: 0 10px 30px var(--ld-sh);
+}
+
+.ld-feat-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ld-feat-name b {
+    font-family: var(--serif);
+    font-size: 1.625rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.ld-pro {
+    padding: 3px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-muted);
+    font: 500 0.625rem var(--font-mono);
+    letter-spacing: 0.08em;
+}
+
+.ld-feat-desc {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.ld-feat-track {
+    display: block;
+    height: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--color-border);
+}
+
+.ld-feat-track span {
+    display: block;
+    height: 100%;
+    background: var(--color-tint);
+    transform-origin: left;
+    animation: ld-prog 4.2s linear both;
+}
+
+.ld-feat-track span[data-still] {
+    animation: none;
+    transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-pop,
+    .ld-flip,
+    .ld-feat-track span {
+        animation: none;
+    }
+
+    .ld-feat {
+        transition: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .ld-split,
+    .ld-split[data-flip] {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 48px;
+    }
+
+    .ld-split[data-flip] {
+        flex-direction: column-reverse;
+    }
+
+    .ld-copy {
+        flex-basis: auto;
+    }
+
+    .ld-crop {
+        flex-basis: auto;
+        width: min(380px, 100%);
+        height: 560px;
+        margin-inline: auto;
+    }
+
+    .ld-watch-row {
+        gap: 48px;
+    }
+
+    .ld-watch-copy {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .ld-split-sec {
+        padding-block: 80px;
+    }
+
+    .ld-watch-sec,
+    .ld-feats-sec {
+        padding-block: 88px;
+    }
+
+    .ld-quote p,
+    p.ld-quote {
+        font-size: 1.625rem;
+    }
+
+    .ld-watch {
+        flex-basis: 100%;
+        width: min(340px, 100%);
+    }
+
+    .ld-panel {
+        padding: 16px;
+    }
+
+    .ld-tabs {
+        border-radius: 28px;
+    }
+
+    .ld-tab {
+        padding-inline: 14px;
+    }
+
+    .ld-feat {
+        padding: 16px 18px;
+    }
+}
+
+/* Brand logos, drawn like the app replicas' logo tiles. */
+.ld-logo {
+    position: relative;
+    display: block;
+    flex: none;
+    overflow: hidden;
+}
+
+.ld-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ld-logo span {
+    position: absolute;
+    inset: 0;
+    border: 1px solid;
+}
+
+.ld-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.ld-watch-last .ld-brand {
+    gap: 8px;
+}

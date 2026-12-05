@@ -19,7 +19,7 @@ export const WIDGET_SIZE = {
     small: { height: NARROW, width: NARROW },
 } as const satisfies Record<WidgetFamily, { height: number; width: number }>;
 
-export const CONTENT_MARGIN = 18;
+export const CONTENT_MARGIN = 16;
 
 export const contentWidth = (family: WidgetFamily) => WIDGET_SIZE[family].width - CONTENT_MARGIN * 2;
 
@@ -173,10 +173,14 @@ interface FittedProps {
     text: string;
 }
 
+// The advance table is an estimate; keep a margin so the caption beside a hero
+// keeps its gap when the real font runs a little wide.
+const FIT_SAFETY = 0.92;
+
 export function Fitted({ available, color, minScale, size, text }: FittedProps) {
-    const natural = fittedSize(text, size, available);
+    const natural = fittedSize(text, size, available * FIT_SAFETY);
     const fitted = Math.max(natural, size * minScale);
-    const truncates = natural < fitted;
+    const truncates = roundedWidth(text, fitted) > available;
     return (
         <Rounded
             color={color}
@@ -204,24 +208,21 @@ export function Hairline({ color }: { color: string }) {
 
 interface HeroProps {
     available: number;
-    caption: string;
+    caption?: string;
     color: string;
     palette: WidgetPalette;
     size: number;
     value: string;
 }
 
+const HERO_GAP = 8;
+
 export function HeroLine({ available, caption, color, palette, size, value }: HeroProps) {
+    const reserved = caption === undefined ? 0 : HERO_GAP + monoWidth(caption, 10, SF_MONO_ADVANCE);
     return (
-        <div style={{ alignItems: "baseline", flexDirection: "row", gap: 5 }}>
-            <Fitted
-                available={available - 5 - monoWidth(caption, 10, SF_MONO_ADVANCE)}
-                color={color}
-                minScale={0.5}
-                size={size}
-                text={value}
-            />
-            <Eyebrow color={palette.muted}>{caption}</Eyebrow>
+        <div style={{ alignItems: "baseline", flexDirection: "row", gap: HERO_GAP }}>
+            <Fitted available={available - reserved} color={color} minScale={0.5} size={size} text={value} />
+            {caption === undefined ? null : <Eyebrow color={palette.muted}>{caption}</Eyebrow>}
         </div>
     );
 }
@@ -243,7 +244,7 @@ interface CellProps {
     width: number;
 }
 
-const CELL_INSET = 10;
+const CELL_INSET = 8;
 
 export function Cell({ label, leading, palette, value, width }: CellProps) {
     return (
@@ -253,13 +254,7 @@ export function Cell({ label, leading, palette, value, width }: CellProps) {
                 <Eyebrow color={palette.muted} truncate>
                     {label}
                 </Eyebrow>
-                <Fitted
-                    available={width - (leading ? 0 : CELL_INSET + 1)}
-                    color={palette.ink}
-                    minScale={0.7}
-                    size={13}
-                    text={value}
-                />
+                <Fitted available={width - CELL_INSET - 1} color={palette.ink} minScale={0.6} size={13} text={value} />
             </div>
         </div>
     );

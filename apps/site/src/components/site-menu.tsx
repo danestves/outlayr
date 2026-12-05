@@ -22,12 +22,12 @@ export function SiteMenu({
 }) {
     const { getApp, nav } = useIntlayer("site");
     return (
-        <Sheet onOpenChange={onOpenChange} open={open} side="top">
-            <Sheet.Content className="site-menu" showClose={false} showGrabber={false}>
+        <Sheet onOpenChange={onOpenChange} open={open} side="bottom">
+            <Sheet.Content className="site-menu" showClose={false}>
                 <div className="flex items-center justify-between pl-3">
                     <Sheet.Title className="flex items-center gap-2 text-[1.1875rem] font-semibold tracking-[-0.035em]">
                         <LogoMark className="size-7" />
-                        Outlayr
+                        outlayr
                     </Sheet.Title>
                     <Sheet.Close aria-label={nav.close.value} />
                 </div>
