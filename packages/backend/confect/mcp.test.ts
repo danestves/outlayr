@@ -52,6 +52,101 @@ async function connect(t: Client, userId: string, scopes?: string[]) {
     };
 }
 
+async function seedCategory(t: Client, owner: SeededIdentity, localId: string, name: string, income = false) {
+    await authenticatedAs(t, owner).mutation(api.sync.push, {
+        deviceId: "phone",
+        rows: [
+            {
+                deletedAt: null,
+                fields: {
+                    color: null,
+                    dateCreated: null,
+                    emoji: null,
+                    icon: null,
+                    income,
+                    name,
+                    parentId: null,
+                    sortOrder: 0,
+                },
+                localId,
+                table: "categories",
+                updatedAt: 1,
+            },
+        ],
+    });
+}
+
+async function seedTransfer(t: Client, owner: SeededIdentity) {
+    await authenticatedAs(t, owner).mutation(api.sync.push, {
+        deviceId: "phone",
+        rows: [
+            {
+                deletedAt: null,
+                fields: {
+                    date: Date.parse("2026-10-05T12:00:00Z"),
+                    dateCreated: 1,
+                    day: Date.parse("2026-10-05T04:00:00Z"),
+                    exchangeRate: 1,
+                    exchangeRateType: null,
+                    fromAccountId: "cash",
+                    fromAmount: 100,
+                    fromAmountUsd: 100,
+                    fromCurrency: "USD",
+                    installmentPlanId: null,
+                    month: Date.parse("2026-10-01T04:00:00Z"),
+                    note: "",
+                    toAccountId: "bank",
+                    toAmount: 100,
+                    toAmountUsd: 100,
+                    toCurrency: "USD",
+                },
+                localId: "move",
+                table: "transfers",
+                updatedAt: 1,
+            },
+            {
+                deletedAt: null,
+                fields: {
+                    accountId: "cash",
+                    amount: 100,
+                    amountUsd: 100,
+                    categoryId: null,
+                    currency: "USD",
+                    customColor: null,
+                    date: Date.parse("2026-10-05T12:00:00Z"),
+                    day: Date.parse("2026-10-05T04:00:00Z"),
+                    details: null,
+                    emoji: null,
+                    exchangeRate: null,
+                    exchangeRateType: null,
+                    icon: null,
+                    imageColor: null,
+                    imageKey: null,
+                    income: false,
+                    month: Date.parse("2026-10-01T04:00:00Z"),
+                    note: "Moved",
+                    onceRecurring: false,
+                    recurringCoefficient: 1,
+                    recurringEndDate: null,
+                    recurringType: 0,
+                    transferId: "move",
+                },
+                localId: "leg",
+                table: "transactions",
+                updatedAt: 1,
+            },
+        ],
+    });
+}
+
+const storedEntry = (t: Client, userId: string, localId: string) =>
+    t.run((ctx) =>
+        ctx.db
+            .query("transactions")
+            .withIndex("by_user_and_localId", (q) => q.eq("userId", userId).eq("localId", localId))
+            .unique()
+    );
+
 async function seedSavings(t: Client, owner: SeededIdentity, settings: readonly (readonly [string, string])[]) {
     await authenticatedAs(t, owner).mutation(api.sync.push, {
         deviceId: "phone",
@@ -969,7 +1064,7 @@ describe("the MCP server", () => {
         expect(refused.body.result?.content[0]?.text).toContain("toAmount is required");
     });
 
-    it("keeps a token without ledger:edit from account and transfer tools", async () => {
+    it("keeps a token without ledger:edit from entry, account and transfer tools", async () => {
         const t = setup();
         const owner = await seedProUser(t);
         const readOnly = await connect(t, owner.userId, ["ledger:read"]);
@@ -978,7 +1073,7 @@ describe("the MCP server", () => {
         const names = (listed.body.result as { tools?: { name: string }[] } | undefined)?.tools?.map(
             (tool) => tool.name
         );
-        for (const name of ["create_account", "update_account", "log_transfer"]) {
+        for (const name of ["create_account", "delete_entry", "log_transfer", "update_account", "update_entry"]) {
             expect(names).not.toContain(name);
         }
         const refused = await Promise.all([
@@ -994,9 +1089,355 @@ describe("the MCP server", () => {
                 arguments: { amount: 1, fromAccountId: "a", toAccountId: "b" },
                 name: "log_transfer",
             }),
+            readOnly("tools/call", {
+                arguments: { entryId: "missing", expectedVersion: 0, note: "Nope" },
+                name: "update_entry",
+            }),
+            readOnly("tools/call", {
+                arguments: { entryId: "missing", expectedVersion: 0 },
+                name: "delete_entry",
+            }),
         ]);
         for (const response of refused) {
             expect(response.status).toBeGreaterThanOrEqual(400);
         }
+    });
+
+    it("updates only the fields passed and bumps the entry's version", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "coffee", "Coffee");
+        await seedCategory(t, owner, "groceries", "Groceries");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+
+        const logged = await call("tools/call", {
+            arguments: { amount: 5, category: "Coffee", date: "2026-10-01", kind: "expense", note: "Blue Bottle" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        const before = await storedEntry(t, owner.userId, entry.id);
+
+        const updated = await call("tools/call", {
+            arguments: {
+                categoryId: "groceries",
+                entryId: entry.id,
+                expectedVersion: entry.version,
+                note: "Blue Bottle Roasters",
+            },
+            name: "update_entry",
+        });
+        expect(updated.body.result?.isError).toBeUndefined();
+        expect(JSON.parse(updated.body.result?.content[0]?.text ?? "{}")).toMatchObject({
+            amount: 5,
+            category: "Groceries",
+            categoryId: "groceries",
+            currency: "USD",
+            date: "2026-10-01",
+            id: entry.id,
+            kind: "expense",
+            note: "Blue Bottle Roasters",
+            version: entry.version + 1,
+        });
+
+        const after = await storedEntry(t, owner.userId, entry.id);
+        expect(after).toMatchObject({
+            categoryId: "groceries",
+            deviceId: "mcp",
+            note: "Blue Bottle Roasters",
+            seq: entry.version + 1,
+        });
+        expect({
+            amount: after?.amount,
+            amountUsd: after?.amountUsd,
+            currency: after?.currency,
+            date: after?.date,
+            day: after?.day,
+            exchangeRate: after?.exchangeRate,
+            exchangeRateType: after?.exchangeRateType,
+            income: after?.income,
+            month: after?.month,
+        }).toStrictEqual({
+            amount: before?.amount,
+            amountUsd: before?.amountUsd,
+            currency: before?.currency,
+            date: before?.date,
+            day: before?.day,
+            exchangeRate: before?.exchangeRate,
+            exchangeRateType: before?.exchangeRateType,
+            income: before?.income,
+            month: before?.month,
+        });
+    });
+
+    it("re-freezes the USD value when an entry's amount changes", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-10-15T12:00:00Z"));
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "coffee", "Coffee");
+        await t.run((ctx) =>
+            ctx.db.insert("exchangeRates", {
+                date: "2026-09-30",
+                fetchedAt: 0,
+                quote: "EUR",
+                rate: 0.9,
+                rateType: "official",
+                source: "openexchangerates",
+            })
+        );
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 100, category: "Coffee", currency: "EUR", date: "2026-10-02", kind: "expense" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({
+            amountUsd: 111.111111,
+            exchangeRate: 0.9,
+            exchangeRateType: "official",
+        });
+
+        const updated = await call("tools/call", {
+            arguments: { amount: 200, entryId: entry.id, expectedVersion: entry.version },
+            name: "update_entry",
+        });
+        expect(updated.body.result?.isError).toBeUndefined();
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({
+            amount: 200,
+            amountUsd: 222.222222,
+            exchangeRate: 0.9,
+            exchangeRateType: "official",
+            seq: entry.version + 1,
+        });
+    });
+
+    it("refuses a stale version for an update and a delete", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "coffee", "Coffee");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 5, category: "Coffee", kind: "expense", note: "Blue Bottle" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+
+        const first = await call("tools/call", {
+            arguments: { entryId: entry.id, expectedVersion: entry.version, note: "First" },
+            name: "update_entry",
+        });
+        expect(first.body.result?.isError).toBeUndefined();
+
+        const stale = await call("tools/call", {
+            arguments: { entryId: entry.id, expectedVersion: entry.version, note: "Second" },
+            name: "update_entry",
+        });
+        expect(stale.body.result?.isError).toBeTruthy();
+        expect(stale.body.result?.content[0]?.text).toContain("Entry changed. Read its current version and try again.");
+
+        const staleDelete = await call("tools/call", {
+            arguments: { entryId: entry.id, expectedVersion: entry.version },
+            name: "delete_entry",
+        });
+        expect(staleDelete.body.result?.isError).toBeTruthy();
+        expect(staleDelete.body.result?.content[0]?.text).toContain(
+            "Entry changed. Read its current version and try again."
+        );
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({ deletedAt: null, note: "First" });
+    });
+
+    it("refuses to edit a transfer's entry through update_entry", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedTransfer(t, owner);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const leg = await storedEntry(t, owner.userId, "leg");
+
+        const refused = await call("tools/call", {
+            arguments: { entryId: "leg", expectedVersion: leg?.seq ?? -1, note: "Changed" },
+            name: "update_entry",
+        });
+        expect(refused.body.result?.isError).toBeTruthy();
+        expect(refused.body.result?.content[0]?.text).toContain("Edit it in the Outlayr app");
+        await expect(storedEntry(t, owner.userId, "leg")).resolves.toMatchObject({ note: "Moved", seq: leg?.seq });
+    });
+
+    it("refuses to change or delete a repeating entry, which would rewrite every charge", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "fun", "Fun");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 15, category: "Fun", kind: "expense", note: "Streaming" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        await t.run(async (ctx) => {
+            const row = await ctx.db
+                .query("transactions")
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", entry.id))
+                .unique();
+            if (row) {
+                await ctx.db.patch(row._id, { recurringType: 3 });
+            }
+        });
+
+        for (const [name, extra] of [
+            ["update_entry", { amount: 20 }],
+            ["delete_entry", {}],
+        ] as const) {
+            const refused = await call("tools/call", {
+                arguments: { entryId: entry.id, expectedVersion: entry.version, ...extra },
+                name,
+            });
+            expect(refused.body.result?.isError).toBeTruthy();
+            expect(refused.body.result?.content[0]?.text).toContain("This entry repeats");
+        }
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({ amount: 15, deletedAt: null });
+    });
+
+    it("refuses to edit a purchase whose card fee the app would rewrite with it", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "fun", "Fun");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 100, category: "Fun", kind: "expense", note: "Concert" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        await t.run(async (ctx) => {
+            const row = await ctx.db
+                .query("transactions")
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", entry.id))
+                .unique();
+            if (row) {
+                const { _creationTime, _id, ...purchase } = row;
+                await ctx.db.insert("transactions", { ...purchase, amount: 3, feeForId: entry.id, localId: "fee" });
+            }
+        });
+
+        const refused = await call("tools/call", {
+            arguments: { amount: 200, entryId: entry.id, expectedVersion: entry.version },
+            name: "update_entry",
+        });
+        expect(refused.body.result?.isError).toBeTruthy();
+        expect(refused.body.result?.content[0]?.text).toContain("card fee");
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({ amount: 100 });
+    });
+
+    it("keeps a custom rate when the amount changes", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "fun", "Fun");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 100, category: "Fun", kind: "expense", note: "Arepas" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        await t.run(async (ctx) => {
+            const row = await ctx.db
+                .query("transactions")
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", entry.id))
+                .unique();
+            if (row) {
+                await ctx.db.patch(row._id, {
+                    amountUsd: 2.5,
+                    currency: "VES",
+                    exchangeRate: 40,
+                    exchangeRateType: "custom",
+                });
+            }
+        });
+
+        const updated = await call("tools/call", {
+            arguments: { amount: 200, entryId: entry.id, expectedVersion: entry.version },
+            name: "update_entry",
+        });
+        expect(updated.body.result?.isError).toBeUndefined();
+        await expect(storedEntry(t, owner.userId, entry.id)).resolves.toMatchObject({
+            amount: 200,
+            amountUsd: 5,
+            exchangeRate: 40,
+            exchangeRateType: "custom",
+        });
+    });
+
+    it("deletes an entry's linked transfer and its leg", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedTransfer(t, owner);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const leg = await storedEntry(t, owner.userId, "leg");
+
+        const deleted = await call("tools/call", {
+            arguments: { entryId: "leg", expectedVersion: leg?.seq ?? -1 },
+            name: "delete_entry",
+        });
+        expect(deleted.body.result?.isError).toBeUndefined();
+        expect(JSON.parse(deleted.body.result?.content[0]?.text ?? "{}")).toStrictEqual({
+            deleted: true,
+            removed: {
+                installmentAllocations: 0,
+                installmentPlans: 0,
+                installments: 0,
+                outsidePayments: 0,
+                transactions: 1,
+                transfers: 1,
+            },
+        });
+        const legAfter = await storedEntry(t, owner.userId, "leg");
+        expect(legAfter).toMatchObject({ deletedAt: expect.any(Number), deviceId: "mcp" });
+        expect(legAfter?.seq).toBeGreaterThan(leg?.seq ?? 0);
+        const transfer = await t.run((ctx) =>
+            ctx.db
+                .query("transfers")
+                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", "move"))
+                .unique()
+        );
+        expect(transfer).toMatchObject({ deletedAt: expect.any(Number), deviceId: "mcp" });
+        expect(transfer?.seq).toBeGreaterThan(leg?.seq ?? 0);
+        const recent = await call("tools/call", { arguments: {}, name: "recent_transactions" });
+        expect(recent.body.result?.content[0]?.text).not.toContain("Moved");
+    });
+
+    it("deletes an entry so it leaves recent transactions and spending", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        await seedCategory(t, owner, "coffee", "Coffee");
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:write", "ledger:edit"]);
+        const logged = await call("tools/call", {
+            arguments: { amount: 42, category: "Coffee", kind: "expense", note: "Bag of beans" },
+            name: "log_entry",
+        });
+        const entry = JSON.parse(logged.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+        const before = await call("tools/call", { arguments: {}, name: "spending_summary" });
+        expect(JSON.parse(before.body.result?.content[0]?.text ?? "{}")).toMatchObject({ spent: 42 });
+
+        const deleted = await call("tools/call", {
+            arguments: { entryId: entry.id, expectedVersion: entry.version },
+            name: "delete_entry",
+        });
+        expect(deleted.body.result?.isError).toBeUndefined();
+        expect(JSON.parse(deleted.body.result?.content[0]?.text ?? "{}")).toStrictEqual({
+            deleted: true,
+            removed: {
+                installmentAllocations: 0,
+                installmentPlans: 0,
+                installments: 0,
+                outsidePayments: 0,
+                transactions: 1,
+                transfers: 0,
+            },
+        });
+
+        const recent = await call("tools/call", { arguments: {}, name: "recent_transactions" });
+        expect(recent.body.result?.content[0]?.text).toBe("[]");
+        const after = await call("tools/call", { arguments: {}, name: "spending_summary" });
+        expect(JSON.parse(after.body.result?.content[0]?.text ?? "{}")).toMatchObject({ spent: 0 });
+        const deletedEntry = await storedEntry(t, owner.userId, entry.id);
+        expect(deletedEntry).toMatchObject({ deletedAt: expect.any(Number), deviceId: "mcp" });
+        expect(deletedEntry?.seq).toBeGreaterThan(entry.version);
     });
 });
