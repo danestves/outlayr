@@ -1324,6 +1324,26 @@ const tools = {
                 faq: [
                     {
                         answer: t({
+                            en: "At the top of this page: the parallel row shows the buy and sell price of the blue dollar on Binance P2P, and the official row shows the Banco Central de Bolivia rate. Each row says when its source last updated it.",
+                            es: "Arriba en esta página: la fila del paralelo muestra el precio de compra y de venta del dólar blue en Binance P2P, y la del oficial, la tasa del Banco Central de Bolivia. Cada fila dice cuándo la actualizó su fuente.",
+                        }),
+                        question: t({
+                            en: "How much is the dollar in Bolivia today?",
+                            es: "¿A cuánto está el dólar en Bolivia hoy?",
+                        }),
+                    },
+                    {
+                        answer: t({
+                            en: "The Binance P2P price moves all day, and this page fetches it from DolarApi every few hours, so it can be a few hours old. The official BCB rate changes once per business day. Each row shows its date, and the parallel row its time too.",
+                            es: "El precio de Binance P2P se mueve todo el día, y esta página lo trae de DolarApi cada pocas horas, así que puede tener unas horas. El oficial del BCB cambia una vez por día hábil. Cada fila muestra su fecha, y la del paralelo también la hora.",
+                        }),
+                        question: t({
+                            en: "How often is the blue dollar in Bolivia updated?",
+                            es: "¿Cada cuánto se actualiza el dólar blue en Bolivia?",
+                        }),
+                    },
+                    {
+                        answer: t({
                             en: "It is the price people pay each other for dollars outside the banks, also called the parallel dollar. This page shows the Binance P2P price, where people trade USDT, a stablecoin worth one dollar, for bolivianos. It is the closest public number to the blue dollar, so many people call it the Binance dollar.",
                             es: "Es el precio al que la gente se compra y se vende dólares fuera de los bancos, también llamado dólar paralelo. Esta página muestra el precio de Binance P2P, donde la gente cambia USDT, una stablecoin que vale un dólar, por bolivianos. Es el número público más cercano al dólar blue, por eso muchos le dicen dólar Binance.",
                         }),
@@ -1361,25 +1381,25 @@ const tools = {
                 live: {
                     description: insert(
                         t({
-                            en: "The blue dollar in Bolivia is at {{rate}} on Binance P2P ({{when}}). Also the official BCB rate and a dollar to boliviano calculator.",
-                            es: "El dólar blue en Bolivia está a {{rate}} en Binance P2P ({{when}}). También el oficial del BCB y una calculadora de dólares a bolivianos.",
+                            en: "How much is the dollar in Bolivia today? The blue dollar is {{rate}} on Binance P2P, updated {{when}}. Also the official BCB rate and a calculator.",
+                            es: "¿A cuánto está el dólar en Bolivia hoy? El blue está a {{rate}} en Binance P2P, actualizado el {{when}}. También el oficial del BCB y una calculadora.",
                         })
                     ),
                     title: insert(
                         t({
-                            en: "Bolivia Blue Dollar Today: {{rate}} | Official Rate",
-                            es: "Dólar blue Bolivia hoy: {{rate}} | Paralelo y oficial",
+                            en: "Dollar Today in Bolivia: {{rate}} | Blue and Official",
+                            es: "Dólar hoy Bolivia: {{rate}} | Blue, paralelo y oficial",
                         })
                     ),
                 },
                 meta: {
                     description: t({
-                        en: "Today's parallel (blue) dollar in Bolivia from Binance P2P and the official BCB rate, with a dollar to boliviano calculator.",
-                        es: "El dólar blue o paralelo de hoy en Bolivia, de Binance P2P, y el oficial del BCB, con una calculadora de dólares a bolivianos.",
+                        en: "How much is the dollar in Bolivia today? The blue or parallel dollar from Binance P2P and the official BCB rate, with the update time and a calculator.",
+                        es: "¿A cuánto está el dólar en Bolivia hoy? El dólar blue o paralelo de Binance P2P y el oficial del BCB, con la hora de actualización y una calculadora.",
                     }),
                     title: t({
-                        en: "Dollar Rate Today in Bolivia: Parallel (Blue) and Official",
-                        es: "Dólar blue Bolivia hoy: paralelo, oficial y calculadora",
+                        en: "Dollar Today in Bolivia: Blue, Parallel and Official",
+                        es: "Dólar hoy Bolivia: blue, paralelo, oficial y calculadora",
                     }),
                 },
                 method: [
@@ -1402,8 +1422,8 @@ const tools = {
                     "/tools/dolar-hoy-argentina",
                 ] satisfies PageRef[],
                 title: t({
-                    en: "Dollar today in Bolivia: parallel and official",
-                    es: "Dólar blue Bolivia hoy: paralelo y oficial",
+                    en: "Dollar today in Bolivia: blue, parallel and official",
+                    es: "Dólar hoy en Bolivia: blue, paralelo y oficial",
                 }),
             },
         },

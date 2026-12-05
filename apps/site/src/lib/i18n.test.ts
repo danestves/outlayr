@@ -11,6 +11,7 @@ import appUi from "../content/app-ui.content";
 import blog from "../content/blog.content";
 import brand from "../content/brand.content";
 import demo from "../content/demo.content";
+import faq from "../content/faq.content";
 import help from "../content/help.content";
 import home from "../content/home.content";
 import horizon from "../content/horizon.content";
@@ -80,6 +81,15 @@ const PAGE_CONTENT: Record<string, readonly unknown[]> = {
         ])
     ),
     "/delete-account": SHELL,
+    "/faq": [
+        ...SHELL,
+        faq.content,
+        home.content.faq,
+        help.content.articles,
+        help.content.hub,
+        answers.content.labels,
+        story.content,
+    ],
     "/help": [...SHELL, help.content.hub],
     ...Object.fromEntries(
         Object.entries(help.content.articles).map(([slug, page]) => [

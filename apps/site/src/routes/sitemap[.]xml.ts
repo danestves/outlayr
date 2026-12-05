@@ -1,10 +1,30 @@
 import { LANGUAGES, fallbackLocale, pageUrl, publishedLocales } from "@outlayr/shared/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { loadRates } from "@/lib/get-rates";
+import { hasKey } from "@/lib/has-key";
+import { RATE_MARKETS } from "@/lib/rates";
+import type { RateSlug } from "@/lib/rates";
 import { sitePages } from "@/lib/site-pages";
 
-function sitemap(): string {
-    const list = sitePages();
+async function rateDays(): Promise<ReadonlyMap<RateSlug, Date | null>> {
+    const now = Date.now();
+    const slugs = Object.keys(RATE_MARKETS).filter((slug) => hasKey(RATE_MARKETS, slug));
+    const loaded = await Promise.all(
+        slugs.map(async (slug): Promise<[RateSlug, Date | null]> => {
+            const rates = await loadRates(slug);
+            if (!rates) {
+                return [slug, null];
+            }
+            const newest = Math.max(...rates.map((rate) => Date.parse(rate.updatedAt)));
+            // BCV dates its rate for the next business day, so the feed can sit past now.
+            return [slug, Number.isNaN(newest) ? null : new Date(Math.min(newest, now))];
+        })
+    );
+    return new Map(loaded);
+}
+
+function sitemap(list: ReturnType<typeof sitePages>): string {
     const urls = list.flatMap(([path, updated]) => {
         const published = publishedLocales(path);
         return published.map((locale) => {
@@ -32,13 +52,15 @@ function sitemap(): string {
 export const Route = createFileRoute("/sitemap.xml")({
     server: {
         handlers: {
-            GET: () =>
-                new Response(sitemap(), {
+            GET: async () => {
+                const body = sitemap(sitePages(await rateDays()));
+                return new Response(body, {
                     headers: {
                         "cache-control": "public, max-age=3600",
                         "content-type": "application/xml; charset=utf-8",
                     },
-                }),
+                });
+            },
         },
     },
 });

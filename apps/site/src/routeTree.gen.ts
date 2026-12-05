@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as A2aRouteImport } from './routes/a2a'
+import { Route as AboutDotmdRouteImport } from './routes/about[.]md'
 import { Route as AuthDotmdRouteImport } from './routes/auth[.]md'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
@@ -30,6 +31,7 @@ import { Route as Char123LocaleChar125AboutRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125BrandRouteImport } from './routes/{-$locale}/brand'
 import { Route as Char123LocaleChar125DeleteAccountRouteImport } from './routes/{-$locale}/delete-account'
 import { Route as Char123LocaleChar125DownloadRouteImport } from './routes/{-$locale}/download'
+import { Route as Char123LocaleChar125FaqRouteImport } from './routes/{-$locale}/faq'
 import { Route as Char123LocaleChar125OpenRouteImport } from './routes/{-$locale}/open'
 import { Route as Char123LocaleChar125PricingRouteImport } from './routes/{-$locale}/pricing'
 import { Route as Char123LocaleChar125PrivacyRouteImport } from './routes/{-$locale}/privacy'
@@ -57,6 +59,11 @@ import { Route as Char123LocaleChar125ToolsSlugRouteImport } from './routes/{-$l
 const A2aRoute = A2aRouteImport.update({
   id: '/a2a',
   path: '/a2a',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutDotmdRoute = AboutDotmdRouteImport.update({
+  id: '/about.md',
+  path: '/about.md',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthDotmdRoute = AuthDotmdRouteImport.update({
@@ -171,6 +178,11 @@ const Char123LocaleChar125DownloadRoute =
     path: '/download',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125FaqRoute = Char123LocaleChar125FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => Char123LocaleChar125RouteRoute,
+} as any)
 const Char123LocaleChar125OpenRoute =
   Char123LocaleChar125OpenRouteImport.update({
     id: '/open',
@@ -313,6 +325,7 @@ const Char123LocaleChar125ToolsSlugRoute =
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/a2a': typeof A2aRoute
+  '/about.md': typeof AboutDotmdRoute
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -331,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/brand': typeof Char123LocaleChar125BrandRoute
   '/{-$locale}/delete-account': typeof Char123LocaleChar125DeleteAccountRoute
   '/{-$locale}/download': typeof Char123LocaleChar125DownloadRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/open': typeof Char123LocaleChar125OpenRoute
   '/{-$locale}/pricing': typeof Char123LocaleChar125PricingRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
@@ -358,6 +372,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/a2a': typeof A2aRoute
+  '/about.md': typeof AboutDotmdRoute
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -376,6 +391,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/brand': typeof Char123LocaleChar125BrandRoute
   '/{-$locale}/delete-account': typeof Char123LocaleChar125DeleteAccountRoute
   '/{-$locale}/download': typeof Char123LocaleChar125DownloadRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/open': typeof Char123LocaleChar125OpenRoute
   '/{-$locale}/pricing': typeof Char123LocaleChar125PricingRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
@@ -405,6 +421,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/a2a': typeof A2aRoute
+  '/about.md': typeof AboutDotmdRoute
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -423,6 +440,7 @@ export interface FileRoutesById {
   '/{-$locale}/brand': typeof Char123LocaleChar125BrandRoute
   '/{-$locale}/delete-account': typeof Char123LocaleChar125DeleteAccountRoute
   '/{-$locale}/download': typeof Char123LocaleChar125DownloadRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/open': typeof Char123LocaleChar125OpenRoute
   '/{-$locale}/pricing': typeof Char123LocaleChar125PricingRoute
   '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
@@ -453,6 +471,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/{-$locale}'
     | '/a2a'
+    | '/about.md'
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
@@ -471,6 +490,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/brand'
     | '/{-$locale}/delete-account'
     | '/{-$locale}/download'
+    | '/{-$locale}/faq'
     | '/{-$locale}/open'
     | '/{-$locale}/pricing'
     | '/{-$locale}/privacy'
@@ -498,6 +518,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/a2a'
+    | '/about.md'
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
@@ -516,6 +537,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/brand'
     | '/{-$locale}/delete-account'
     | '/{-$locale}/download'
+    | '/{-$locale}/faq'
     | '/{-$locale}/open'
     | '/{-$locale}/pricing'
     | '/{-$locale}/privacy'
@@ -544,6 +566,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/{-$locale}'
     | '/a2a'
+    | '/about.md'
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
@@ -562,6 +585,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/brand'
     | '/{-$locale}/delete-account'
     | '/{-$locale}/download'
+    | '/{-$locale}/faq'
     | '/{-$locale}/open'
     | '/{-$locale}/pricing'
     | '/{-$locale}/privacy'
@@ -591,6 +615,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   Char123LocaleChar125RouteRoute: typeof Char123LocaleChar125RouteRouteWithChildren
   A2aRoute: typeof A2aRoute
+  AboutDotmdRoute: typeof AboutDotmdRoute
   AuthDotmdRoute: typeof AuthDotmdRoute
   HealthRoute: typeof HealthRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
@@ -614,6 +639,13 @@ declare module '@tanstack/react-router' {
       path: '/a2a'
       fullPath: '/a2a'
       preLoaderRoute: typeof A2aRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about.md': {
+      id: '/about.md'
+      path: '/about.md'
+      fullPath: '/about.md'
+      preLoaderRoute: typeof AboutDotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth.md': {
@@ -754,6 +786,13 @@ declare module '@tanstack/react-router' {
       path: '/download'
       fullPath: '/{-$locale}/download'
       preLoaderRoute: typeof Char123LocaleChar125DownloadRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/faq': {
+      id: '/{-$locale}/faq'
+      path: '/faq'
+      fullPath: '/{-$locale}/faq'
+      preLoaderRoute: typeof Char123LocaleChar125FaqRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/open': {
@@ -926,6 +965,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125BrandRoute: typeof Char123LocaleChar125BrandRoute
   Char123LocaleChar125DeleteAccountRoute: typeof Char123LocaleChar125DeleteAccountRoute
   Char123LocaleChar125DownloadRoute: typeof Char123LocaleChar125DownloadRoute
+  Char123LocaleChar125FaqRoute: typeof Char123LocaleChar125FaqRoute
   Char123LocaleChar125OpenRoute: typeof Char123LocaleChar125OpenRoute
   Char123LocaleChar125PricingRoute: typeof Char123LocaleChar125PricingRoute
   Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute
@@ -959,6 +999,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125DeleteAccountRoute:
       Char123LocaleChar125DeleteAccountRoute,
     Char123LocaleChar125DownloadRoute: Char123LocaleChar125DownloadRoute,
+    Char123LocaleChar125FaqRoute: Char123LocaleChar125FaqRoute,
     Char123LocaleChar125OpenRoute: Char123LocaleChar125OpenRoute,
     Char123LocaleChar125PricingRoute: Char123LocaleChar125PricingRoute,
     Char123LocaleChar125PrivacyRoute: Char123LocaleChar125PrivacyRoute,
@@ -996,6 +1037,7 @@ const Char123LocaleChar125RouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   Char123LocaleChar125RouteRoute: Char123LocaleChar125RouteRouteWithChildren,
   A2aRoute: A2aRoute,
+  AboutDotmdRoute: AboutDotmdRoute,
   AuthDotmdRoute: AuthDotmdRoute,
   HealthRoute: HealthRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,

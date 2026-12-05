@@ -34,7 +34,7 @@ async function fetchRates(slug: RateSlug): Promise<{ complete: boolean; rates: R
     return { complete: quotes.every((list) => list.length > 0), rates: rates.length > 0 ? rates : null };
 }
 
-function loadRates(slug: RateSlug): Promise<Rate[] | null> {
+export function loadRates(slug: RateSlug): Promise<Rate[] | null> {
     const hit = cache.get(slug);
     if (hit && hit.expires > Date.now()) {
         return hit.rates;

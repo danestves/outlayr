@@ -4,16 +4,25 @@ import { getIntlayer } from "intlayer";
 import { hasKey } from "./has-key";
 import { postDay } from "./posts";
 import { RATE_MARKETS } from "./rates";
-import { HELP_UPDATED, COUNTRIES_UPDATED, compareUpdated, guideUpdated, lastRevised, legalInForce } from "./site";
+import type { RateSlug } from "./rates";
+import {
+    CALCULATORS_UPDATED,
+    COUNTRIES_UPDATED,
+    HELP_UPDATED,
+    PAGES_UPDATED,
+    compareUpdated,
+    guideUpdated,
+    lastRevised,
+    legalInForce,
+} from "./site";
 
 type SitePage = [path: string, updated: Date | null];
 
-export function sitePages(): SitePage[] {
+export function sitePages(rateDays: ReadonlyMap<RateSlug, Date | null>): SitePage[] {
     const { compare, guides } = getIntlayer("answers");
     const { pages: countries } = getIntlayer("countries");
     const { pages: tools } = getIntlayer("tools");
     const { articles } = getIntlayer("help");
-    const today = new Date();
     const rivals = Object.keys(compare).map((slug): [string, Date] => [
         `/compare/${slug}`,
         lastRevised(`/compare/${slug}`, compareUpdated(slug)),
@@ -38,12 +47,13 @@ export function sitePages(): SitePage[] {
         ...new Map(allPosts.map((post) => [`/blog/${post.slug}`, postDay(post.published ?? post.date)])).entries(),
     ];
     return [
-        ["/", null],
-        ["/pricing", null],
-        ["/support", null],
-        ["/about", null],
-        ["/brand", null],
-        ["/open", null],
+        ["/", PAGES_UPDATED["/"]],
+        ["/pricing", PAGES_UPDATED["/pricing"]],
+        ["/support", PAGES_UPDATED["/support"]],
+        ["/about", PAGES_UPDATED["/about"]],
+        ["/brand", PAGES_UPDATED["/brand"]],
+        ["/open", PAGES_UPDATED["/open"]],
+        ["/faq", PAGES_UPDATED["/faq"]],
         ["/terms", legalInForce("terms")],
         ["/privacy", legalInForce("privacy")],
         ["/delete-account", legalInForce("delete-account")],
@@ -51,14 +61,17 @@ export function sitePages(): SitePage[] {
         ["/countries", COUNTRIES_UPDATED],
         ["/guides", new Date(Math.max(...answers.map(([, updated]) => updated.getTime())))],
         ["/compare", new Date(Math.max(...rivals.map(([, checked]) => checked.getTime())))],
-        ["/tools", null],
+        ["/tools", PAGES_UPDATED["/tools"]],
         ["/blog", posts.length > 0 ? new Date(Math.max(...posts.map(([, updated]) => updated.getTime()))) : null],
         ...answers,
         ...countryPages,
         ...Object.keys(articles).map((slug): [string, Date] => [`/help/${slug}`, HELP_UPDATED]),
         ...posts,
-        // Rate pages change every business day; a fresh lastmod is what gets them recrawled.
-        ...Object.keys(tools).map((slug): SitePage => [`/tools/${slug}`, hasKey(RATE_MARKETS, slug) ? today : null]),
+        // Rate pages change every business day; the feed's own date is what gets them recrawled.
+        ...Object.keys(tools).map((slug): SitePage => [
+            `/tools/${slug}`,
+            hasKey(RATE_MARKETS, slug) ? (rateDays.get(slug) ?? null) : CALCULATORS_UPDATED,
+        ]),
         ...rivals,
     ];
 }

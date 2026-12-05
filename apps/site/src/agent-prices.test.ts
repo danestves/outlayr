@@ -1,12 +1,14 @@
 import { CATALOG_COUNTRIES, OFFERS, OfferId, offerPrice } from "@outlayr/money/pro-catalog";
 import { expect, test } from "vite-plus/test";
 
+import aboutTemplate from "../content/about.md?raw";
 import pricingTemplate from "../content/pricing.md?raw";
 import { llmsTxt as llms } from "./lib/llms-txt";
 import { fillPrices } from "./lib/price-text";
 import { PRICED_REGIONS } from "./lib/pro-prices";
 
 const pricing = fillPrices(pricingTemplate);
+const about = fillPrices(aboutTemplate);
 
 const MARKET_QUOTE = /\b([A-Z]{3}) ([\d,]+(?:\.\d{2})?) a (month|year)\b/gu;
 
@@ -47,6 +49,7 @@ const CONTENT_FILES = {
 test.each([
     ["llms.txt", llms],
     ["pricing.md", pricing],
+    ["about.md", about],
 ])("every US price quoted in %s is the catalog's for its billing period", (_, text) => {
     const allowed = {
         month: [usd("pro_monthly"), usd("pro_banking_monthly")],
@@ -107,7 +110,7 @@ test.each([
 
 test("every Canadian price is a catalog amount and no CA$ spelling ships", () => {
     expect(Object.keys(CONTENT_FILES).length).toBeGreaterThan(0);
-    const files = { "llms.txt": llms, "pricing.md": pricing, ...CONTENT_FILES };
+    const files = { "about.md": about, "llms.txt": llms, "pricing.md": pricing, ...CONTENT_FILES };
     for (const [name, text] of Object.entries(files)) {
         for (const [, amount = ""] of text.matchAll(CAD_PRICE)) {
             expect([...CAD_AMOUNTS], name).toContain(amount.replace(",", "."));

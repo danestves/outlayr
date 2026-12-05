@@ -66,7 +66,8 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, prices in the US, Canada, and Mexico, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
 - [Search](https://tryoutlayr.com/.well-known/search?q=budget): search every page on this site by keywords or a question, with results in Markdown
 - [Pricing](https://tryoutlayr.com/pricing.md): the free plan's limits and Outlayr Pro's prices in the US, Canada, and Mexico, and its features, in plain markdown
-- [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
+- [About in markdown](https://tryoutlayr.com/about.md): who makes Outlayr, what it does, prices, and where your data lives, in plain markdown
+- [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US and Canadian prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
 - [Support](https://tryoutlayr.com/support): restoring and cancelling Pro, refunds, exporting and deleting data
 - [Privacy Policy](https://tryoutlayr.com/privacy): what is collected, where it goes, and how long it is kept
 - [Terms of Use](https://tryoutlayr.com/terms): the terms for Outlayr and Outlayr Pro
@@ -151,6 +152,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 - [Inicio](https://tryoutlayr.com/es): the home page in Latin American Spanish
 - [Acerca de](https://tryoutlayr.com/es/about): the About page in Spanish
+- [Preguntas frecuentes](https://tryoutlayr.com/es/faq): the questions and answers page in Spanish
 - [Soporte](https://tryoutlayr.com/es/support): the support page in Spanish
 - [Política de privacidad](https://tryoutlayr.com/es/privacy): the Privacy Policy in Spanish
 - [Términos de uso](https://tryoutlayr.com/es/terms): the Terms of Use in Spanish
@@ -225,6 +227,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 One question per page, answered in the first sentence, with steps on iPhone and Android. Spanish versions are under <https://tryoutlayr.com/es/help>.
 
+- [Questions and answers](https://tryoutlayr.com/faq): common questions about Outlayr on one page, plus every help article with its one-line answer
 - [Help](https://tryoutlayr.com/help): every help article
 - [How does Apple Pay logging work?](https://tryoutlayr.com/help/how-does-apple-pay-logging-work): the Shortcuts automation on iPhone, Google Wallet and payment notifications on Android, and the free plan's 30 entries a month, shared with voice entries and receipt scans
 - [Can I track expenses in several currencies?](https://tryoutlayr.com/help/can-i-track-expenses-in-several-currencies): yes, 165 currencies, a currency per account, and totals at each purchase day's rate
