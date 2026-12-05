@@ -81,6 +81,8 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
 - `list_tags`: the person's tags, each with its ID and how many live entries carry it.
 - `log_entry`: adds one expense or income, optionally repeating (`repeat` with `every`, `interval` and `until`) and tagged with up to 10 `tags`.
+- `update_entry`: changes an entry's amount, currency, kind, note, category, account or date, and returns its new version.
+- `delete_entry`: deletes an entry and the rows that go with it, such as a linked transfer or an installment purchase.
 
 Reuse an idempotency key when retrying a create. Send the version from the latest read as `expectedVersion` when updating.
 

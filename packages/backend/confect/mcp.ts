@@ -11,7 +11,7 @@ import { mcpConsentUrl } from "./lib/config";
 import { withAnalytics } from "./lib/mcpAnalytics";
 import { proOnly } from "./lib/mcpProGate";
 import { runEdge, runEdgeSync } from "./lib/runEdge";
-import { LogEntryInput, LoggedEntry, Tags } from "./mcpEntries";
+import { DeleteEntryInput, DeletedEntry, LogEntryInput, LoggedEntry, Tags, UpdateEntryInput } from "./mcpEntries";
 import {
     AccountBalances,
     BudgetStatus,
@@ -78,7 +78,7 @@ function hasRunQuery(ctx: { auth: Auth }): ctx is ActionCtx | MutationCtx | Quer
 export const mcp: McpServer = new McpServer(components.mcp, {
     consentUrl: runEdgeSync(mcpConsentUrl),
     instructions:
-        "Read the signed-in user's Outlayr ledger, and, with permission, log entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced. Every tool except list_merchant_rules and remove_merchant_rule needs Outlayr Pro, a paid plan; when a tool says the account is on the free plan, tell the user they need Pro and where to upgrade instead of retrying.",
+        "Read the signed-in user's Outlayr ledger, and, with permission, log, change or delete entries or manage categories, budgets, goals, and merchant rules. Amounts are in each entry's own currency unless a tool says main currency. Everything reflects what the user's devices last synced. Every tool except list_merchant_rules and remove_merchant_rule needs Outlayr Pro, a paid plan; when a tool says the account is on the free plan, tell the user they need Pro and where to upgrade instead of retrying.",
     name: SERVER.name,
     scopes: {
         [READ]: "Read your accounts, balances, categories, budgets and entries",
@@ -284,6 +284,39 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.logEntry, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(LoggedEntry),
                     scope: WRITE,
+                }),
+                update_entry: tool({
+                    annotations: { openWorldHint: false },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(UpdateEntryInput)).fields,
+                    description: [
+                        "Changes one entry in the signed-in user's Outlayr ledger, as if they had edited it in the app. Only the fields you pass change. Returns the entry as saved, with its new version.",
+                        "`entryId` and `expectedVersion` come from recent_transactions or search_transactions. A stale version fails with a message to read the entry again.",
+                        "`amount` is positive; `kind` says which way the money moved.",
+                        "`currency` is an ISO 4217 code, or USDT or USDC.",
+                        "`categoryId` accepts a stable ID from list_categories; null clears it, and a category of the wrong kind for the entry is refused.",
+                        "`accountId` accepts a stable ID from account_balances; null clears it.",
+                        "`note` is the merchant or a short description; an empty note falls back to the category name.",
+                        "`date` is YYYY-MM-DD in the user's time zone.",
+                        "When `amount`, `currency` or `date` changes, the USD value and exchange rate are frozen again like a new entry.",
+                        "Transfer legs, card fees, installments, purchases with a card fee or an installment plan, and repeating entries must be edited in the Outlayr app.",
+                    ].join(" "),
+                    handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.updateEntry, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(LoggedEntry),
+                    scope: EDIT,
+                }),
+                delete_entry: tool({
+                    annotations: { destructiveHint: true, openWorldHint: false },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(DeleteEntryInput)).fields,
+                    description: [
+                        "Deletes one entry from the signed-in user's Outlayr ledger, as if they had deleted it in the app. Confirm with the user before deleting; this cannot be undone from here.",
+                        "`entryId` and `expectedVersion` come from recent_transactions or search_transactions. A stale version fails with a message to read the entry again.",
+                        "Deletion also removes the rows that go with the entry, as the app's delete does: a linked transfer with its entries and card fees, or an installment purchase's plan, installments, outside payments and allocations. Already-deleted rows are skipped.",
+                        "A repeating entry is refused; the user stops or changes its schedule in the Outlayr app.",
+                        "Returns `deleted: true` and the number of rows removed in each table.",
+                    ].join(" "),
+                    handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.deleteEntry, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(DeletedEntry),
+                    scope: EDIT,
                 }),
                 log_transfer: tool({
                     annotations: { destructiveHint: false },

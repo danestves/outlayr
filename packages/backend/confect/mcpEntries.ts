@@ -89,6 +89,37 @@ export const TagSummary = Schema.Struct({
 
 export const Tags = Schema.mutable(Schema.Array(TagSummary));
 
+export const UpdateEntryInput = {
+    accountId: Schema.optional(Schema.NullOr(Schema.String)),
+    amount: Schema.optional(Schema.Number),
+    categoryId: Schema.optional(Schema.NullOr(Schema.String)),
+    currency: Schema.optional(Schema.String),
+    date: Schema.optional(Schema.String),
+    entryId: Schema.String,
+    expectedVersion: Schema.Number,
+    kind: Schema.optional(EntryKind),
+    note: Schema.optional(Schema.String),
+};
+
+export const DeleteEntryInput = {
+    entryId: Schema.String,
+    expectedVersion: Schema.Number,
+};
+
+export const RemovedEntryRows = Schema.Struct({
+    installmentAllocations: Schema.Number,
+    installmentPlans: Schema.Number,
+    installments: Schema.Number,
+    outsidePayments: Schema.Number,
+    transactions: Schema.Number,
+    transfers: Schema.Number,
+});
+
+export const DeletedEntry = Schema.Struct({
+    deleted: Schema.Literal(true),
+    removed: RemovedEntryRows,
+});
+
 export const fold = (name: string) => name.trim().toLowerCase();
 
 export const normalizeTagName = (raw: string) =>

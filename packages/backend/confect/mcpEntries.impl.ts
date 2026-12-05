@@ -1,5 +1,6 @@
 import { FunctionImpl, GroupImpl } from "@confect/server";
 import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
+import { deletionPlan } from "@outlayr/money/entry-deletion";
 import { entryRow } from "@outlayr/money/entry-row";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { fixedOffset, isoDay, utcOffsetOf, zoneCalendar } from "@outlayr/money/ledger-zone";
@@ -13,12 +14,13 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
-import type { CategoriesDoc, TagsDoc, TransactionTagsDoc, TransactionsDoc } from "./_generated/docs";
+import type { AccountsDoc, CategoriesDoc, TagsDoc, TransactionTagsDoc, TransactionsDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx } from "./_generated/services";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { dieAsConvexError } from "./lib/convexError";
 import { scheduleCellRefresh } from "./lib/ledgerCells";
+import { handleErrors, managementError, requirePro, writeRates } from "./lib/mcpManagement";
 import { findMerchantRule } from "./lib/merchantRules";
 import { MAX_AMOUNT } from "./lib/sanitizeLimits";
 import { refuseWhileDeleting, seqCounter } from "./lib/syncGuards";
@@ -563,8 +565,466 @@ const logEntry = FunctionImpl.make(
     )
 );
 
+interface EntryEdit {
+    account: AccountsDoc | null;
+    accountId: string | null;
+    amount: number;
+    category: CategoriesDoc | null;
+    categoryId: string | null;
+    currency: string;
+    date: number;
+    income: boolean;
+    kind: "expense" | "income";
+    note: string;
+}
+
+interface EntryEditArgs {
+    accountId?: string | null | undefined;
+    amount?: number | undefined;
+    categoryId?: string | null | undefined;
+    currency?: string | undefined;
+    date?: string | undefined;
+    kind?: "expense" | "income" | undefined;
+    note?: string | undefined;
+}
+
+interface FrozenEdit {
+    amountUsd: number | null;
+    day: Date;
+    exchangeRate: number | null;
+    exchangeRateType: string | null;
+    month: Date;
+}
+
+function entryEditRefusal(row: TransactionsDoc, expectedVersion: number) {
+    if (row.deletedAt !== null) {
+        return "Entry not found.";
+    }
+    if (row.transferId != null) {
+        return "This entry is part of a transfer. Edit it in the Outlayr app.";
+    }
+    if (row.feeForId != null) {
+        return "This entry is a card fee. Edit it in the Outlayr app.";
+    }
+    if (row.installmentId != null) {
+        return "This entry is an installment. Edit it in the Outlayr app.";
+    }
+    // The app splits a schedule before changing one charge, so editing the carrier here would rewrite every charge.
+    if ((row.recurringType ?? 0) > 0) {
+        return "This entry repeats. Change or stop the schedule in the Outlayr app.";
+    }
+    if (row.seq !== expectedVersion) {
+        return "Entry changed. Read its current version and try again.";
+    }
+    return null;
+}
+
+// The app rewrites a purchase's fee and locks a plan purchase's account and currency, which this tool can't follow.
+const linkedRowRefusal = Effect.fn("McpEntries.linkedRowRefusal")(function* linkedRowRefusal(
+    userId: string,
+    row: TransactionsDoc
+) {
+    const reader = yield* DatabaseReader;
+    const [fees, plans] = yield* Effect.all(
+        [
+            reader
+                .table("transactions")
+                .index("by_user_and_feeForId", (q) => q.eq("userId", userId).eq("feeForId", row.localId))
+                .collect(),
+            reader
+                .table("installmentPlans")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .collect(),
+        ],
+        { concurrency: "unbounded" }
+    );
+    if (fees.some((fee) => fee.deletedAt === null)) {
+        return "This entry has a card fee. Edit it in the Outlayr app.";
+    }
+    if (plans.some((plan) => plan.deletedAt === null)) {
+        return "This entry is paid in installments. Edit it in the Outlayr app.";
+    }
+    return null;
+});
+
+// A custom or EUR reference rate is the user's choice, so a re-freeze keeps it while the currency stays.
+const keptRate = (row: TransactionsDoc, currency: string) => {
+    if (currency !== row.currency) {
+        return {};
+    }
+    if (row.exchangeRateType === "custom") {
+        return { exchangeRate: row.exchangeRate, exchangeRateType: "custom" as const };
+    }
+    return row.exchangeRateType === "eur_reference" ? { exchangeRateType: "eur_reference" as const } : {};
+};
+
+const editedCurrency = (row: TransactionsDoc, requested: string | undefined, mainCurrency: string) => {
+    const stored = row.currency?.trim().toUpperCase() || mainCurrency;
+    return requested === undefined ? stored : requested.trim().toUpperCase();
+};
+
+function editedAmount(
+    requested: number | undefined,
+    current: number,
+    currency: string,
+    currencyChanged: boolean
+): Effect.Effect<number, InvalidAmount> {
+    if (requested === undefined && !currencyChanged) {
+        return Effect.succeed(current);
+    }
+    if (requested !== undefined && !Number.isFinite(requested)) {
+        return Effect.fail(new InvalidAmount({ reason: "notANumber" }));
+    }
+    const amount = roundMoney(Math.abs(requested ?? current), decimalsFor(currency));
+    if (amount === 0) {
+        return Effect.fail(new InvalidAmount({ reason: "zero" }));
+    }
+    if (amount > MAX_AMOUNT) {
+        return Effect.fail(new InvalidAmount({ reason: "tooLarge" }));
+    }
+    return Effect.succeed(amount);
+}
+
+const editedDate = Effect.fn("McpEntries.editedDate")(function* editedDate(
+    requested: string | undefined,
+    current: number,
+    now: number,
+    offsetAt: OffsetAt
+) {
+    if (requested === undefined) {
+        return current;
+    }
+    const wanted = yield* entryInstant(requested, now, offsetAt);
+    // The agent names a day, so an unchanged local day keeps the entry's original instant.
+    return isoDay(wanted, offsetAt(wanted)) === isoDay(current, offsetAt(current)) ? current : wanted;
+});
+
+const resolveEntryEdit = Effect.fn("McpEntries.resolveEntryEdit")(function* resolveEntryEdit(
+    row: TransactionsDoc,
+    args: EntryEditArgs,
+    userId: string,
+    now: number,
+    offsetAt: OffsetAt
+) {
+    const reader = yield* DatabaseReader;
+    const mainCurrency = (yield* setting(userId, "currency")) ?? "USD";
+    const storedCurrency = editedCurrency(row, undefined, mainCurrency);
+    const currency = editedCurrency(row, args.currency, mainCurrency);
+    if (!isPickableCurrency(currency)) {
+        return yield* new UnknownCurrency({ currency });
+    }
+    const amount = yield* editedAmount(args.amount, row.amount, currency, currency !== storedCurrency);
+    const income = args.kind === undefined ? row.income : args.kind === "income";
+    const kind = income ? ("income" as const) : ("expense" as const);
+    const date = yield* editedDate(args.date, row.date, now, offsetAt);
+    const [categoryRows, accountRows] = yield* Effect.all(
+        [
+            reader
+                .table("categories")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("accounts")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const categories = categoryRows.filter((item) => item.deletedAt === null && item.income === income);
+    const accounts = accountRows.filter((item) => item.deletedAt === null);
+    const categoryId = args.categoryId === undefined ? row.categoryId : args.categoryId;
+    const category = categoryId === null ? null : (categoryRows.find((item) => item.localId === categoryId) ?? null);
+    const liveCategory = categoryId === null ? null : (categories.find((item) => item.localId === categoryId) ?? null);
+    if ((args.categoryId !== undefined || income !== row.income) && categoryId !== null && liveCategory === null) {
+        return yield* new UnknownName({
+            choices: choicesOf(categories),
+            label: `${kind} category`,
+            wanted: categoryId,
+        });
+    }
+    const accountId = args.accountId === undefined ? (row.accountId ?? null) : args.accountId;
+    const account = accountId === null ? null : (accounts.find((item) => item.localId === accountId) ?? null);
+    if (args.accountId != null && account === null) {
+        return yield* managementError("Account not found.");
+    }
+    if (account !== null && accountId !== (row.accountId ?? null) && (account.archivedAt ?? null) !== null) {
+        return yield* managementError(`${account.name} is archived. Unarchive it before moving entries to it.`);
+    }
+    const note = args.note === undefined ? row.note : args.note.trim() || (category?.name ?? "");
+    return { account, accountId, amount, category, categoryId, currency, date, income, kind, note };
+});
+
+const canonicalMoved = (row: TransactionsDoc, edit: EntryEdit) =>
+    edit.amount !== row.amount || edit.currency !== row.currency || edit.date !== row.date;
+
+const entryChanged = (row: TransactionsDoc, edit: EntryEdit) =>
+    canonicalMoved(row, edit) ||
+    edit.income !== row.income ||
+    edit.categoryId !== row.categoryId ||
+    edit.accountId !== (row.accountId ?? null) ||
+    edit.note !== row.note;
+
+const entryView = (row: TransactionsDoc, edit: EntryEdit, offsetAt: OffsetAt, version: number, tags: string[]) => ({
+    account: edit.account?.name ?? null,
+    amount: edit.amount,
+    category: edit.category?.deletedAt === null ? edit.category.name : null,
+    categoryId: edit.categoryId,
+    currency: edit.currency,
+    date: isoDay(edit.date, offsetAt(edit.date)),
+    id: row.localId,
+    kind: edit.kind,
+    note: edit.note,
+    // Repeating entries are refused before any edit.
+    repeat: null,
+    tags,
+    version,
+});
+
+const entryPatch = (row: TransactionsDoc, edit: EntryEdit, frozen: FrozenEdit | null, seq: number, now: number) => ({
+    accountId: edit.accountId,
+    amount: edit.amount,
+    amountUsd: frozen === null ? row.amountUsd : frozen.amountUsd,
+    categoryId: edit.categoryId,
+    currency: edit.currency,
+    date: edit.date,
+    day: frozen === null ? row.day : frozen.day.getTime(),
+    deviceId: MCP_DEVICE_ID,
+    exchangeRate: frozen === null ? row.exchangeRate : frozen.exchangeRate,
+    exchangeRateType: frozen === null ? row.exchangeRateType : frozen.exchangeRateType,
+    income: edit.income,
+    month: frozen === null ? row.month : frozen.month.getTime(),
+    note: edit.note,
+    seq,
+    updatedAt: Math.max(now, row.updatedAt + 1),
+});
+
+const updateEntry = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "updateEntry",
+    Effect.fn("McpEntries.updateEntry")(
+        function* updateEntry(args) {
+            const { userId } = args.user;
+            yield* requirePro(userId);
+            const reader = yield* DatabaseReader;
+            const writer = yield* DatabaseWriter;
+            const row = yield* reader
+                .table("transactions")
+                .get("by_user_and_localId", userId, args.entryId)
+                .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+            if (!row) {
+                return yield* managementError("Entry not found.");
+            }
+            const refusal = entryEditRefusal(row, args.expectedVersion) ?? (yield* linkedRowRefusal(userId, row));
+            if (refusal !== null) {
+                return yield* managementError(refusal);
+            }
+            const now = yield* Clock.currentTimeMillis;
+            const offsetAt = (yield* storedZone(userId)) ?? (yield* newestRowOffset(userId));
+            const edit = yield* resolveEntryEdit(row, args, userId, now, offsetAt);
+            const tagRows = yield* reader
+                .table("tags")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect();
+            const tags = yield* entryTagNames(userId, row.localId, tagRows);
+            if (!entryChanged(row, edit)) {
+                return entryView(row, edit, offsetAt, row.seq, tags);
+            }
+            let frozen: FrozenEdit | null = null;
+            if (canonicalMoved(row, edit)) {
+                const entry = yield* entryRow(
+                    yield* writeRates(),
+                    row.localId,
+                    {
+                        accountId: edit.accountId,
+                        amount: edit.amount,
+                        categoryId: edit.categoryId,
+                        currency: edit.currency,
+                        date: DateTime.toDate(DateTime.makeUnsafe(edit.date)),
+                        details: row.details,
+                        income: edit.income,
+                        note: edit.note,
+                        ...keptRate(row, edit.currency),
+                    },
+                    {
+                        calendar: zoneCalendar(offsetAt),
+                        categoryName: edit.category?.name ?? null,
+                        currency: edit.currency,
+                        now: DateTime.toDate(DateTime.makeUnsafe(now)),
+                    }
+                );
+                frozen = {
+                    amountUsd: entry.amountUsd,
+                    day: entry.day,
+                    exchangeRate: entry.exchangeRate,
+                    exchangeRateType: entry.exchangeRateType,
+                    month: entry.month,
+                };
+            }
+            const counter = yield* seqCounter(userId);
+            yield* writer.table("transactions").patch(row._id, entryPatch(row, edit, frozen, counter.nextSeq, now));
+            yield* counter.advanceTo(counter.nextSeq + 1);
+            yield* scheduleCellRefresh(userId, counter.cells, [row.date, edit.date]);
+            yield* scheduleBudgetAlertCheck(userId);
+            return entryView(row, edit, offsetAt, counter.nextSeq, tags);
+        },
+        handleErrors,
+        Effect.catchTags({
+            InvalidAmount: dieAsConvexError,
+            InvalidDate: dieAsConvexError,
+            UnknownCurrency: dieAsConvexError,
+            UnknownName: dieAsConvexError,
+        }),
+        Effect.orDie
+    )
+);
+
+const entryDeletionBooks = Effect.fn("McpEntries.deletionBooks")(function* entryDeletionBooks(userId: string) {
+    const reader = yield* DatabaseReader;
+    const [transactions, transfers, installmentPlans, installments, outsidePayments, installmentAllocations] =
+        yield* Effect.all(
+            [
+                reader
+                    .table("transactions")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+                reader
+                    .table("transfers")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+                reader
+                    .table("installmentPlans")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+                reader
+                    .table("installments")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+                reader
+                    .table("outsidePayments")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+                reader
+                    .table("installmentAllocations")
+                    .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                    .collect(),
+            ],
+            { concurrency: "unbounded" }
+        );
+    return {
+        books: {
+            installmentAllocations: installmentAllocations.map((item) => ({ ...item, id: item.localId })),
+            installmentPlans: installmentPlans.map((item) => ({ ...item, id: item.localId })),
+            installments: installments.map((item) => ({ ...item, id: item.localId })),
+            outsidePayments: outsidePayments.map((item) => ({ ...item, id: item.localId })),
+            transactions: transactions.map((item) => ({ ...item, id: item.localId })),
+            transfers: transfers.map((item) => ({ ...item, id: item.localId })),
+        },
+        documents: { installmentAllocations, installmentPlans, installments, outsidePayments, transactions, transfers },
+    };
+});
+
+const deleteEntry = FunctionImpl.make(
+    databaseSchema,
+    spec,
+    "deleteEntry",
+    Effect.fn("McpEntries.deleteEntry")(
+        function* deleteEntry(args) {
+            const { userId } = args.user;
+            yield* requirePro(userId);
+            const reader = yield* DatabaseReader;
+            const writer = yield* DatabaseWriter;
+            const row = yield* reader
+                .table("transactions")
+                .get("by_user_and_localId", userId, args.entryId)
+                .pipe(Effect.catchTags({ GetByIndexFailure: () => Effect.succeed(null) }));
+            if (!row || row.deletedAt !== null) {
+                return yield* managementError("Entry not found.");
+            }
+            if ((row.recurringType ?? 0) > 0) {
+                return yield* managementError("This entry repeats. Change or stop the schedule in the Outlayr app.");
+            }
+            if (row.seq !== args.expectedVersion) {
+                return yield* managementError("Entry changed. Read its current version and try again.");
+            }
+
+            const { books, documents } = yield* entryDeletionBooks(userId);
+            const gone = deletionPlan(books, [args.entryId]);
+            const now = yield* Clock.currentTimeMillis;
+            const counter = yield* seqCounter(userId);
+            let seq = counter.nextSeq;
+            const dates: number[] = [];
+            const removed = {
+                installmentAllocations: 0,
+                installmentPlans: 0,
+                installments: 0,
+                outsidePayments: 0,
+                transactions: 0,
+                transfers: 0,
+            };
+            const tombstone = (item: { updatedAt: number }) => {
+                const stamp = {
+                    deletedAt: now,
+                    deviceId: MCP_DEVICE_ID,
+                    seq,
+                    updatedAt: Math.max(now, item.updatedAt + 1),
+                };
+                seq += 1;
+                return stamp;
+            };
+            for (const item of documents.transactions) {
+                if (item.deletedAt === null && gone.transactions.has(item.localId)) {
+                    yield* writer.table("transactions").patch(item._id, tombstone(item));
+                    dates.push(item.date);
+                    removed.transactions += 1;
+                }
+            }
+            for (const item of documents.transfers) {
+                if (item.deletedAt === null && gone.transfers.has(item.localId)) {
+                    yield* writer.table("transfers").patch(item._id, tombstone(item));
+                    dates.push(item.date);
+                    removed.transfers += 1;
+                }
+            }
+            for (const item of documents.installments) {
+                if (item.deletedAt === null && gone.installments.has(item.localId)) {
+                    yield* writer.table("installments").patch(item._id, tombstone(item));
+                    removed.installments += 1;
+                }
+            }
+            for (const item of documents.outsidePayments) {
+                if (item.deletedAt === null && gone.outsidePayments.has(item.localId)) {
+                    yield* writer.table("outsidePayments").patch(item._id, tombstone(item));
+                    dates.push(item.date);
+                    removed.outsidePayments += 1;
+                }
+            }
+            for (const item of documents.installmentAllocations) {
+                if (item.deletedAt === null && gone.installmentAllocations.has(item.localId)) {
+                    yield* writer.table("installmentAllocations").patch(item._id, tombstone(item));
+                    removed.installmentAllocations += 1;
+                }
+            }
+            for (const item of documents.installmentPlans) {
+                if (item.deletedAt === null && gone.installmentPlans.has(item.localId)) {
+                    yield* writer.table("installmentPlans").patch(item._id, tombstone(item));
+                    removed.installmentPlans += 1;
+                }
+            }
+            yield* counter.advanceTo(seq);
+            yield* scheduleCellRefresh(userId, counter.cells, dates);
+            yield* scheduleBudgetAlertCheck(userId);
+            return { deleted: true as const, removed };
+        },
+        handleErrors,
+        Effect.orDie
+    )
+);
+
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(logEntry),
     Layer.provide(listTags),
+    Layer.provide(updateEntry),
+    Layer.provide(deleteEntry),
     GroupImpl.finalize
 );
