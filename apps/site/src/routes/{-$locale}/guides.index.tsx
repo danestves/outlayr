@@ -30,7 +30,7 @@ export const Route = createFileRoute("/{-$locale}/guides/")({
         ];
         return {
             head: {
-                meta: pageMeta(hubs.guides.meta.title, hubs.guides.lead),
+                meta: pageMeta(hubs.guides.meta.title, hubs.guides.lead, { kind: "guide", locale }),
                 scripts: [ldJson(itemList(items)), ldJson(hubTrail(locale, "guides"))],
             },
         };

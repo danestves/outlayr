@@ -17,7 +17,7 @@ export const Route = createFileRoute("/{-$locale}/compare/")({
         }));
         return {
             head: {
-                meta: pageMeta(hubs.compare.meta.title, hubs.compare.meta.description),
+                meta: pageMeta(hubs.compare.meta.title, hubs.compare.meta.description, { kind: "compare", locale }),
                 scripts: [ldJson(itemList(items)), ldJson(hubTrail(locale, "compare"))],
             },
         };

@@ -99,7 +99,7 @@ export default defineConfig({
     ssr: {
         // Redact can only swap the React imports of server dependencies Vite bundles.
         noExternal: true,
-        // CommonJS without React, which the dev SSR module runner cannot evaluate inline.
-        external: ["@opentelemetry/semantic-conventions", "partial-json"],
+        // CommonJS without React, which the dev SSR module runner cannot evaluate inline, and resvg's native binding.
+        external: ["@opentelemetry/semantic-conventions", "@resvg/resvg-js", "partial-json"],
     },
 });

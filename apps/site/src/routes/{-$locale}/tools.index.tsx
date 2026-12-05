@@ -16,7 +16,7 @@ export const Route = createFileRoute("/{-$locale}/tools/")({
             .map(([slug, page]) => ({ name: page.title, url: pageUrl(`/tools/${slug}`, locale) }));
         return {
             head: {
-                meta: pageMeta(hub.meta.title, hub.meta.description),
+                meta: pageMeta(hub.meta.title, hub.meta.description, { kind: "tool", locale }),
                 scripts: [ldJson(itemList(items)), ldJson(hubTrail(locale, "tools"))],
             },
         };

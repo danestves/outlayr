@@ -53,7 +53,7 @@ export const Route = createFileRoute("/{-$locale}/")({
                 rel: "preload",
                 type: "font/woff2",
             })),
-            meta: pageMeta(meta.title, meta.description),
+            meta: pageMeta(meta.title, meta.description, { kind: "home", locale }),
             scripts: [ldJson(faqPage(faq, LANGUAGES[locale].lang))],
         };
     },

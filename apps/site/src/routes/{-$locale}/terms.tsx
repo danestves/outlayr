@@ -9,7 +9,12 @@ export const Route = createFileRoute("/{-$locale}/terms")({
     component: Terms,
     loader: ({ params }) => getLegalDocument({ data: { locale: localeFromParam(params.locale), slug: "terms" } }),
     head: ({ loaderData, params }) => ({
-        meta: loaderData ? pageMeta(branded(loaderData.title), loaderData.description) : [],
+        meta: loaderData
+            ? pageMeta(branded(loaderData.title), loaderData.description, {
+                  kind: "legal",
+                  locale: localeFromParam(params.locale),
+              })
+            : [],
         scripts: loaderData ? [ldJson(legalPage(localeFromParam(params.locale), "terms", loaderData.title))] : [],
     }),
 });

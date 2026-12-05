@@ -6,6 +6,7 @@ import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/share
 import { getIntlayer } from "intlayer";
 import type { JSX } from "react";
 
+import { OG_HEIGHT, OG_WIDTH, ogCard, ogImagePath } from "./og";
 import { PRICED_REGIONS } from "./pro-prices";
 import { APP_LANGUAGES, SOURCE_URL, WIKIDATA_URL, X_URL, legalInForce } from "./site";
 import type { LEGAL_DAYS } from "./site";
@@ -19,13 +20,33 @@ export function branded(title: string): string {
     return full.length > TITLE_LIMIT ? title : full;
 }
 
-export function pageMeta(title: string, description: string): JSX.IntrinsicElements["meta"][] {
+export function imageMeta(url: string, alt: string): JSX.IntrinsicElements["meta"][] {
     return [
+        { content: url, property: "og:image" },
+        { content: String(OG_WIDTH), property: "og:image:width" },
+        { content: String(OG_HEIGHT), property: "og:image:height" },
+        { content: alt, property: "og:image:alt" },
+        { content: url, name: "twitter:image" },
+        { content: alt, name: "twitter:image:alt" },
+    ];
+}
+
+export function pageMeta(
+    title: string,
+    description: string,
+    card?: Parameters<typeof ogCard>[2]
+): JSX.IntrinsicElements["meta"][] {
+    const text = [
         { title },
         { content: description, name: "description" },
         { content: title, property: "og:title" },
         { content: description, property: "og:description" },
     ];
+    if (!card) {
+        return text;
+    }
+    const image = ogCard(title, description, card);
+    return [...text, ...imageMeta(`${SITE_URL}${ogImagePath(image)}`, image.title)];
 }
 
 export function faqPage(items: readonly { answer: string; question: string }[], inLanguage: string) {

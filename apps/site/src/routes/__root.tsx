@@ -19,7 +19,17 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ENV } from "@/env";
 import { startMotion } from "@/lib/motion";
-import { APP_ID, FOUNDER_ID, FOUNDER_NAME, ORGANIZATION_ID, WEBSITE_ID, ldJson, mobileApp, webApp } from "@/lib/seo";
+import {
+    APP_ID,
+    FOUNDER_ID,
+    FOUNDER_NAME,
+    ORGANIZATION_ID,
+    WEBSITE_ID,
+    imageMeta,
+    ldJson,
+    mobileApp,
+    webApp,
+} from "@/lib/seo";
 import { COMPANY, FOUNDER, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
 import appCss from "../index.css?url";
@@ -175,10 +185,7 @@ export const Route = createRootRoute({
                 { content: meta.title, property: "og:title" },
                 { content: meta.description, property: "og:description" },
                 { content: pageUrl(path, locale), property: "og:url" },
-                { content: `${SITE_URL}${LANGUAGES[locale].image}`, property: "og:image" },
-                { content: "1200", property: "og:image:width" },
-                { content: "630", property: "og:image:height" },
-                { content: `Outlayr. ${hero.title}`, property: "og:image:alt" },
+                ...imageMeta(`${SITE_URL}${LANGUAGES[locale].image}`, `Outlayr. ${hero.title}`),
                 { content: "summary_large_image", name: "twitter:card" },
                 { content: "@tryoutlayr", name: "twitter:site" },
                 { content: "app-id=6801652978", name: "apple-itunes-app" },

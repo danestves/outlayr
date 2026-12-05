@@ -10,7 +10,12 @@ export const Route = createFileRoute("/{-$locale}/delete-account")({
     loader: ({ params }) =>
         getLegalDocument({ data: { locale: localeFromParam(params.locale), slug: "delete-account" } }),
     head: ({ loaderData, params }) => ({
-        meta: loaderData ? pageMeta(branded(loaderData.title), loaderData.description) : [],
+        meta: loaderData
+            ? pageMeta(branded(loaderData.title), loaderData.description, {
+                  kind: "legal",
+                  locale: localeFromParam(params.locale),
+              })
+            : [],
         scripts: loaderData
             ? [ldJson(legalPage(localeFromParam(params.locale), "delete-account", loaderData.title))]
             : [],

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/{-$locale}/help/")({
         }));
         return {
             head: {
-                meta: pageMeta(hub.meta.title, hub.lead),
+                meta: pageMeta(hub.meta.title, hub.lead, { kind: "help", locale }),
                 scripts: [ldJson(itemList(items)), ldJson(hubTrail(locale, "help"))],
             },
         };

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/{-$locale}/pricing")({
         const { meta } = getIntlayer("pricing", locale);
         const description = meta.description(usPrices(locale));
         return {
-            meta: pageMeta(meta.title, description),
+            meta: pageMeta(meta.title, description, { kind: "pricing", locale }),
             scripts: [
                 ldJson(webPage(locale, "/pricing", { mainEntity: { "@id": APP_ID }, name: meta.title })),
                 ldJson(proProduct(locale, description)),

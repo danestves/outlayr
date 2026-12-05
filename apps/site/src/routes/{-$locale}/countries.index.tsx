@@ -27,7 +27,7 @@ export const Route = createFileRoute("/{-$locale}/countries/")({
         };
         return {
             head: {
-                meta: pageMeta(hub.meta.title, hub.meta.description),
+                meta: pageMeta(hub.meta.title, hub.meta.description, { kind: "country", locale }),
                 scripts: [ldJson(itemList(items)), ldJson(trail)],
             },
         };

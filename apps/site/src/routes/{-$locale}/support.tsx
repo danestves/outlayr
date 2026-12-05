@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$locale}/support")({
         const locale = localeFromParam(params.locale);
         const { answers, meta } = getIntlayer("support", locale);
         return {
-            meta: pageMeta(meta.title, meta.description),
+            meta: pageMeta(meta.title, meta.description, { kind: "page", locale }),
             scripts: [ldJson(faqPage(answers, LANGUAGES[locale].lang))],
         };
     },

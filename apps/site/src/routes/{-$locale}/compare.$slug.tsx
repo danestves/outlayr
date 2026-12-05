@@ -34,7 +34,7 @@ export const Route = createFileRoute("/{-$locale}/compare/$slug")({
         const locale = localeFromParam(params.locale);
         const rival = getIntlayer("answers", locale).compare[slug];
         const head = {
-            meta: pageMeta(rival.meta.title, rival.meta.description),
+            meta: pageMeta(rival.meta.title, rival.meta.description, { kind: "compare", locale }),
             scripts: [
                 ldJson(faqPage(rival.faq, LANGUAGES[locale].lang)),
                 ldJson(answerTrail(locale, "compare", slug, rival.title)),

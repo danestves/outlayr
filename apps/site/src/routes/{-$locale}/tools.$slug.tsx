@@ -53,7 +53,8 @@ export const Route = createFileRoute("/{-$locale}/tools/$slug")({
             meta: [
                 ...pageMeta(
                     live?.title ?? page.meta.title,
-                    live?.description ?? ("description" in page.meta ? page.meta.description : page.lead)
+                    live?.description ?? ("description" in page.meta ? page.meta.description : page.lead),
+                    { kind: "tool", locale }
                 ),
             ],
             scripts: [

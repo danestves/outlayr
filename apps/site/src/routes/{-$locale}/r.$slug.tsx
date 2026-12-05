@@ -16,7 +16,14 @@ export const Route = createFileRoute("/{-$locale}/r/$slug")({
             throw notFound();
         }
         const { meta } = getIntlayer("shared-report", localeFromParam(params.locale));
-        return { ...shared, meta: [...pageMeta(meta.title({ name: shared.report.name }), meta.description), NO_INDEX] };
+        return {
+            ...shared,
+            meta: [
+                // No card: its URL would keep the report's name public for a year after sharing stops.
+                ...pageMeta(meta.title({ name: shared.report.name }), meta.description),
+                NO_INDEX,
+            ],
+        };
     },
     head: ({ loaderData }) => ({ meta: loaderData?.meta ?? [NO_INDEX] }),
     notFoundComponent: SharedReportOff,

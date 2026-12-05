@@ -10,7 +10,12 @@ export const Route = createFileRoute("/{-$locale}/plaid/oauth")({
     component: PlaidOAuth,
     head: ({ params }) => {
         const { meta } = getIntlayer("plaid-return", localeFromParam(params.locale));
-        return { meta: [...pageMeta(meta.title, meta.description), { content: "noindex", name: "robots" }] };
+        return {
+            meta: [
+                ...pageMeta(meta.title, meta.description, { kind: "page", locale: localeFromParam(params.locale) }),
+                { content: "noindex", name: "robots" },
+            ],
+        };
     },
 });
 

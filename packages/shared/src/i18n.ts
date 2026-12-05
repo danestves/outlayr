@@ -23,10 +23,10 @@ const BASE_LANGUAGES = {
     es: { date: "es-419", hreflang: "es", image: "/og/es.png?v=2", lang: "es-419", name: "Español", og: "es_LA" },
     pt: { date: "pt-BR", hreflang: "pt", image: "/og/pt.png", lang: "pt-BR", name: "Português", og: "pt_BR" },
     fr: { date: "fr-FR", hreflang: "fr", image: "/og/fr.png", lang: "fr", name: "Français", og: "fr_FR" },
-    it: { date: "it-IT", hreflang: "it", image: "/og/it.png", lang: "it", name: "Italiano", og: "it_IT" },
-    nl: { date: "nl-NL", hreflang: "nl", image: "/og/nl.png", lang: "nl", name: "Nederlands", og: "nl_NL" },
-    ja: { date: "ja-JP", hreflang: "ja", image: "/og/ja.png", lang: "ja", name: "日本語", og: "ja_JP" },
-    ko: { date: "ko-KR", hreflang: "ko", image: "/og/ko.png", lang: "ko", name: "한국어", og: "ko_KR" },
+    it: { date: "it-IT", hreflang: "it", image: "/og/en.png", lang: "it", name: "Italiano", og: "it_IT" },
+    nl: { date: "nl-NL", hreflang: "nl", image: "/og/en.png", lang: "nl", name: "Nederlands", og: "nl_NL" },
+    ja: { date: "ja-JP", hreflang: "ja", image: "/og/en.png", lang: "ja", name: "日本語", og: "ja_JP" },
+    ko: { date: "ko-KR", hreflang: "ko", image: "/og/en.png", lang: "ko", name: "한국어", og: "ko_KR" },
 } as const satisfies Record<BaseLocale, LanguageMeta>;
 
 export const LANGUAGES = {

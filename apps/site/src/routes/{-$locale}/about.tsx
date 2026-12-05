@@ -31,7 +31,7 @@ export const Route = createFileRoute("/{-$locale}/about")({
         const locale = localeFromParam(params.locale);
         const { meta } = getIntlayer("about", locale);
         return {
-            meta: pageMeta(meta.title, meta.description),
+            meta: pageMeta(meta.title, meta.description, { kind: "page", locale }),
             scripts: [
                 ldJson(
                     webPage(locale, "/about", {
