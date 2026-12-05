@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { mcp } from "./mcp";
-import { authenticatedAs, revokePro, seedAuthUser, seedProUser } from "./test.helpers";
+import { authenticatedAs, revokePro, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
@@ -120,7 +120,7 @@ describe("the MCP server", () => {
     it("logs and reads one user's entries over /mcp without leaking them to another user", async () => {
         const t = setup();
         const owner = await seedProUser(t);
-        const stranger = await seedAuthUser(t);
+        const stranger = await seedProUser(t);
         await authenticatedAs(t, owner).mutation(api.sync.push, {
             deviceId: "phone",
             rows: [
@@ -155,6 +155,30 @@ describe("the MCP server", () => {
         expect(logged.body.result?.isError).toBeUndefined();
         expect(mine.body.result?.content[0]?.text).toContain("Blue Bottle");
         expect(theirs.body.result?.content[0]?.text).toBe("[]");
+    });
+
+    it("refuses every tool after Pro lapses except removing a merchant rule", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const call = await connect(t, owner.userId);
+        const created = await call("tools/call", {
+            arguments: { idempotencyKey: "coffee", kind: "expense", name: "Coffee" },
+            name: "create_category",
+        });
+        const { id: categoryId } = JSON.parse(created.body.result?.content[0]?.text ?? "{}") as { id: string };
+        const rule = await call("tools/call", {
+            arguments: { categoryId, descriptor: "SQ *BLUE BOTTLE", displayName: "Blue Bottle" },
+            name: "set_merchant_rule",
+        });
+        const { id: ruleId } = JSON.parse(rule.body.result?.content[0]?.text ?? "{}") as { id: string };
+        await revokePro(t, owner);
+
+        const read = await call("tools/call", { arguments: {}, name: "recent_transactions" });
+        const removed = await call("tools/call", { arguments: { ruleId }, name: "remove_merchant_rule" });
+
+        expect(read.body.result?.isError).toBeTruthy();
+        expect(read.body.result?.content[0]?.text).toContain("needs Outlayr Pro, a paid plan");
+        expect(removed.body.result?.isError).toBeUndefined();
     });
 
     it("keeps a read-only connection from writing", async () => {
