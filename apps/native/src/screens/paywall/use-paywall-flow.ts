@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
 import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
+import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useRef, useState } from "react";
@@ -12,10 +13,11 @@ import type { Plan, Plans } from "@/domain/pro-plans";
 import { proSellable } from "@/hooks/use-pro-locked";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useAuthSession } from "@/lib/auth-session";
-import { useOnUnmount } from "@/lib/lifecycle";
+import { useOnUnmount, useWhen } from "@/lib/lifecycle";
 import { paywallPlansAtom } from "@/lib/paywall-plans";
 import { posthog } from "@/lib/posthog";
 import { proTermAtom, UNKNOWN_PRO_TERM } from "@/lib/pro-status";
+import { trackPaywallImpression } from "@/lib/revenuecat";
 import { SILENT } from "@/state/atom-command";
 import { buyPlanCommand, confirmEntitlementCommand, restorePlanCommand } from "@/state/settings-flow-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -38,6 +40,17 @@ function purchaseProperties(plan: Plan | null, trigger: typeof PaywallTrigger.Ty
 const offeringIdOf = (plans: Plans | null) => {
     const first = plans?.pro[0] ?? plans?.pro_banking[0];
     return first?.offer.presentedOfferingContext?.offeringIdentifier ?? null;
+};
+
+const reportImpression = () => {
+    Effect.runFork(
+        trackPaywallImpression().pipe(
+            Effect.catchTags({
+                PurchasesError: (error) => Effect.logWarning("[outlayr] paywall impression failed", error),
+            })
+        )
+    );
+    return undefined;
 };
 
 // By tier and period, not list position: a guest made at checkout reloads the plans,
@@ -106,6 +119,7 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const openOffer = () => {
         setOfferOpen(true);
     };
+    useWhen(mode !== "pro" && plans !== null, reportImpression);
     const tiers = tiersOf(mode, plans);
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<SoldTier | null>(null);
