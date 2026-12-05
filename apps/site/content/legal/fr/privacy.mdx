@@ -63,7 +63,7 @@ Chaque type de données traité par Outlayr, au même endroit. Les sections ci-d
 | Nom du commerçant, une adresse web que vous ajoutez, une catégorie générale | Ajout d’un site web | Nos serveurs, partagés avec tout le monde | Actualisés après 90 jours. Non liés à vous |
 | Adresse web, adresse IP | Logos | Nos serveurs (Cloudflare) | Adresse web stockée avec le logo ; adresse IP non conservée |
 | Lien d’image, l’image | Sélecteur d’icône | Nos serveurs (Cloudflare), partagé avec tout le monde | Conservé avec l’image jusqu’à sa suppression ; adresse IP non conservée. Non lié à vous |
-| Historique des achats, identifiant utilisateur, nom, adresse e-mail | Ouverture de l’app, Pro | RevenueCat, Apple, Google ou Stripe, nos serveurs | Jusqu’à la suppression du compte |
+| Historique des achats, offres Pro affichées, identifiant utilisateur, nom, adresse e-mail | Ouverture de l’app, Pro | RevenueCat, Apple, Google ou Stripe, nos serveurs | Jusqu’à la suppression du compte |
 | Code d’invitation, qui a invité qui, prénoms, si l’ami a acheté Pro et quand, mois obtenus | Invitations | Nos serveurs, RevenueCat | Jusqu’à la suppression du compte |
 | Le journal et les photos d’un profil partagé, quel compte a saisi chaque opération | Profils partagés (Pro) | Nos serveurs, toutes les personnes du profil | Jusqu’à ce que le propriétaire supprime son compte. Photos ajoutées par un membre : jusqu’à ce que ce membre supprime son compte |
 | Identifiants de compte, prénoms et dates d’arrivée des membres | Profils partagés (Pro) | Nos serveurs, toutes les personnes du profil | Jusqu’à ce que ce membre quitte le profil, en soit retiré ou supprime son compte |
@@ -365,7 +365,7 @@ Open Exchange Rates, CotizaVE et Binance publient les taux de change que lit not
 
 ## Ni publicité ni pistage
 
-Outlayr ne contient aucun logiciel publicitaire. Ses seules statistiques sont les événements PostHog décrits [plus haut](#ce-que-lapp-envoie-même-sans-compte), les [enregistrements des requêtes d’IA](#enregistrements-des-requêtes-dia) et les [appels d’outils des assistants IA](#assistants-ia), que nous utilisons pour corriger les plantages, savoir quelles fonctionnalités améliorer et maîtriser les coûts de l’IA. Outlayr n’utilise pas l’identifiant publicitaire de votre appareil et ne vous suit pas à travers les apps ou sites web d’autres sociétés.
+Outlayr ne contient aucun logiciel publicitaire. Ses seules statistiques sont les événements PostHog décrits [plus haut](#ce-que-lapp-envoie-même-sans-compte), les [enregistrements des requêtes d’IA](#enregistrements-des-requêtes-dia), les [appels d’outils des assistants IA](#assistants-ia) et les [offres Pro](#outlayr-pro) que l’app signale à RevenueCat, que nous utilisons pour corriger les plantages, savoir quelles fonctionnalités améliorer, comparer les offres et maîtriser les coûts de l’IA. Outlayr n’utilise pas l’identifiant publicitaire de votre appareil et ne vous suit pas à travers les apps ou sites web d’autres sociétés.
 
 Nous publions des totaux issus de ces événements, de nos serveurs, de RevenueCat et de GitHub sur [tryoutlayr.com/open](https://tryoutlayr.com/open), comme le nombre d’installations qui ont ouvert l’app cette semaine, le nombre d’opérations enregistrées et le nombre de pays d’où elles proviennent. Ce sont des chiffres agrégés sur l’ensemble des utilisateurs, jamais des informations sur une personne.
 

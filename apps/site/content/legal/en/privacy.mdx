@@ -63,7 +63,7 @@ Every kind of data Outlayr handles, in one place. The sections below explain eac
 | Merchant name, a web address you add, a general category | Add website | Our servers, shared with everyone | Refreshed after 90 days. Not linked to you |
 | Web address, IP address | Logos | Our servers (Cloudflare) | Web address stored with the logo; IP address not kept |
 | Image link, the image | Icon picker | Our servers (Cloudflare), shared with everyone | Kept with the image until removed; IP address not kept. Not linked to you |
-| Purchase records, user ID, name, email | App opens, Pro | RevenueCat, Apple, Google, or Stripe, our servers | Until account deletion |
+| Purchase records, Pro offers shown, user ID, name, email | App opens, Pro | RevenueCat, Apple, Google, or Stripe, our servers | Until account deletion |
 | Invite code, who invited whom, first names, whether the friend bought Pro and when, months earned | Invites | Our servers, RevenueCat | Until account deletion |
 | A shared profile’s ledger and photos, which account logged each entry | Shared profiles (Pro) | Our servers, everyone in the profile | Until the owner deletes their account. Photos a member added: until that member deletes their account |
 | Members’ account IDs, first names, and join dates | Shared profiles (Pro) | Our servers, everyone in the profile | Until that member leaves, is removed, or deletes their account |
@@ -365,7 +365,7 @@ Open Exchange Rates, CotizaVE, and Binance publish the exchange rates our server
 
 ## No ads or tracking
 
-Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), and the [AI assistant tool calls](#ai-assistants), which we use to fix crashes, learn which features to improve, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites.
+Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), the [AI assistant tool calls](#ai-assistants), and the [Pro offers](#outlayr-pro) the app reports to RevenueCat, which we use to fix crashes, learn which features to improve, compare offers, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites.
 
 We publish totals from these events, our servers, RevenueCat, and GitHub on [tryoutlayr.com/open](https://tryoutlayr.com/open), such as how many installs opened the app this week, how many entries were saved, and from how many countries. They are counts across everyone, never anything about one person.
 
