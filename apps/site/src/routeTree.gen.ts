@@ -13,7 +13,9 @@ import { Route as A2aRouteImport } from './routes/a2a'
 import { Route as AuthDotmdRouteImport } from './routes/auth[.]md'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PricingDotmdRouteImport } from './routes/pricing[.]md'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as DotwellKnownAiCatalogDotjsonRouteImport } from './routes/[.]well-known.ai-catalog[.]json'
@@ -72,9 +74,19 @@ const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
   path: '/llms-full.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingDotmdRoute = PricingDotmdRouteImport.update({
+  id: '/pricing.md',
+  path: '/pricing.md',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -304,7 +316,9 @@ export interface FileRoutesByFullPath {
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/pricing.md': typeof PricingDotmdRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
@@ -347,7 +361,9 @@ export interface FileRoutesByTo {
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/pricing.md': typeof PricingDotmdRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
@@ -392,7 +408,9 @@ export interface FileRoutesById {
   '/auth.md': typeof AuthDotmdRoute
   '/health': typeof HealthRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/mcp': typeof McpRoute
+  '/pricing.md': typeof PricingDotmdRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/ai-catalog.json': typeof DotwellKnownAiCatalogDotjsonRoute
   '/.well-known/api-catalog': typeof DotwellKnownApiCatalogRoute
@@ -438,7 +456,9 @@ export interface FileRouteTypes {
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
+    | '/llms.txt'
     | '/mcp'
+    | '/pricing.md'
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
@@ -481,7 +501,9 @@ export interface FileRouteTypes {
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
+    | '/llms.txt'
     | '/mcp'
+    | '/pricing.md'
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
@@ -525,7 +547,9 @@ export interface FileRouteTypes {
     | '/auth.md'
     | '/health'
     | '/llms-full.txt'
+    | '/llms.txt'
     | '/mcp'
+    | '/pricing.md'
     | '/sitemap.xml'
     | '/.well-known/ai-catalog.json'
     | '/.well-known/api-catalog'
@@ -570,7 +594,9 @@ export interface RootRouteChildren {
   AuthDotmdRoute: typeof AuthDotmdRoute
   HealthRoute: typeof HealthRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   McpRoute: typeof McpRoute
+  PricingDotmdRoute: typeof PricingDotmdRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotwellKnownAiCatalogDotjsonRoute: typeof DotwellKnownAiCatalogDotjsonRoute
   DotwellKnownApiCatalogRoute: typeof DotwellKnownApiCatalogRoute
@@ -611,11 +637,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsFullDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing.md': {
+      id: '/pricing.md'
+      path: '/pricing.md'
+      fullPath: '/pricing.md'
+      preLoaderRoute: typeof PricingDotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -959,7 +999,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthDotmdRoute: AuthDotmdRoute,
   HealthRoute: HealthRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   McpRoute: McpRoute,
+  PricingDotmdRoute: PricingDotmdRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotwellKnownAiCatalogDotjsonRoute: DotwellKnownAiCatalogDotjsonRoute,
   DotwellKnownApiCatalogRoute: DotwellKnownApiCatalogRoute,

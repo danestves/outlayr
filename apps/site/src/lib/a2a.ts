@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import facts from "../../public/llms.txt?raw";
+import { llmsTxt } from "./llms-txt";
 import { readJsonBody } from "./request-body";
 
 const RpcCall = Schema.Struct({
@@ -64,7 +64,7 @@ export const answerA2a = Effect.fn("A2a.answer")(function* answerA2a(request: Re
             message: {
                 contextId: params.value.message.contextId ?? (yield* random.uuidV4()),
                 messageId: yield* random.uuidV4(),
-                parts: [{ mediaType: "text/markdown", text: facts }],
+                parts: [{ mediaType: "text/markdown", text: llmsTxt }],
                 role: "ROLE_AGENT",
             },
         },

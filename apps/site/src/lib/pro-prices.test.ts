@@ -4,15 +4,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { proPrices } from "./pro-prices";
 
-const storeText = (country: string, offer: OfferId, locale: string) => {
-    const price = offerPrice(country, offer, "store");
-    return new Intl.NumberFormat(locale, {
-        currency: price.currency,
-        style: "currency",
-        trailingZeroDisplay: "stripIfInteger",
-    }).format(price.amount);
-};
-
 describe("proPrices", () => {
     it("falls back to US prices for unknown or missing countries", () => {
         for (const country of [null, "US", "XX", "T1"]) {
@@ -64,13 +55,20 @@ describe("proPrices", () => {
         expect(proPrices("MX", "fr").banking.yearly).toBe("MXN\u00A01\u202F079");
     });
 
-    it("quotes Canada from the catalog in CAD", () => {
-        const prices = proPrices("CA", "en");
-        expect(prices.country).toBe("CA");
-        expect(prices.zero).toBe("$0");
-        expect(`${prices.banking.monthly.whole}${prices.banking.monthly.fraction}`).toBe(
-            storeText("CA", "pro_banking_monthly", "en-CA")
-        );
-        expect(prices.banking.yearly).toBe(storeText("CA", "pro_banking_annual", "en-CA"));
+    it("writes Canadian prices as CAD first in every language, never as a bare $", () => {
+        const yearly = offerPrice("CA", "pro_banking_annual", "store").amount;
+        const cases = [
+            ["de", ","],
+            ["en", "."],
+            ["es", ","],
+            ["fr", ","],
+            ["pt", ","],
+        ] as const;
+        for (const [language, decimal] of cases) {
+            const prices = proPrices("CA", language);
+            expect(prices.country).toBe("CA");
+            expect(prices.zero).toBe("CAD\u00A00");
+            expect(prices.banking.yearly, language).toBe(`CAD\u00A0${yearly.toFixed(2).replace(".", decimal)}`);
+        }
     });
 });

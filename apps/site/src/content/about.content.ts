@@ -136,11 +136,11 @@ const about = {
             {
                 label: t({ en: "Price", de: "Preis", es: "Precio", pt: "Preço", fr: "Prix" }),
                 text: t({
-                    en: "Free to start. In the United States, Pro is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CA$11.99 a month or CA$69.99 a year in Canada. Your app store shows the price for your country. There are no ads on any plan.",
-                    de: "Gratis zum Start. In den USA kostet Pro 4,99 $ im Monat oder 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada 11,99 CA$ im Monat oder 69,99 CA$ im Jahr. Dein App Store zeigt den Preis für dein Land. In keinem Plan gibt es Werbung.",
-                    es: "Gratis para empezar. En Estados Unidos, Pro cuesta US$4.99 al mes o US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CA$11.99 al mes o CA$69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país. No hay anuncios en ningún plan.",
-                    pt: "Grátis para começar. Nos Estados Unidos, o Pro custa US$ 4,99 por mês ou US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CA$ 11,99 por mês ou CA$ 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país. Não há anúncios em nenhum plano.",
-                    fr: "Gratuit pour commencer. Aux États-Unis, Pro coûte 4,99 $US par mois ou 29,99 $US par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et 11,99 $CA par mois ou 69,99 $CA par an au Canada. Votre boutique d'apps affiche le prix de votre pays. Aucune formule n'affiche de publicité.",
+                    en: "Free to start. In the United States, Pro is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. Your app store shows the price for your country. There are no ads on any plan.",
+                    de: "Gratis zum Start. In den USA kostet Pro 4,99 $ im Monat oder 29,99 $ im Jahr. Pro + Banking kostet in den USA 9,99 $ im Monat oder 59,99 $ im Jahr und in Kanada CAD 11,99 im Monat oder CAD 69,99 im Jahr. Dein App Store zeigt den Preis für dein Land. In keinem Plan gibt es Werbung.",
+                    es: "Gratis para empezar. En Estados Unidos, Pro cuesta US$4.99 al mes o US$29.99 al año. Pro + Banking cuesta US$9.99 al mes o US$59.99 al año en EE. UU., y CAD 11.99 al mes o CAD 69.99 al año en Canadá. Tu tienda de apps muestra el precio de tu país. No hay anuncios en ningún plan.",
+                    pt: "Grátis para começar. Nos Estados Unidos, o Pro custa US$ 4,99 por mês ou US$ 29,99 por ano. O Pro + Banking custa US$ 9,99 por mês ou US$ 59,99 por ano nos EUA, e CAD 11,99 por mês ou CAD 69,99 por ano no Canadá. Sua loja de apps mostra o preço do seu país. Não há anúncios em nenhum plano.",
+                    fr: "Gratuit pour commencer. Aux États-Unis, Pro coûte 4,99 $US par mois ou 29,99 $US par an. Pro + Banking coûte 9,99 $US par mois ou 59,99 $US par an aux États-Unis, et CAD 11,99 par mois ou CAD 69,99 par an au Canada. Votre boutique d'apps affiche le prix de votre pays. Aucune formule n'affiche de publicité.",
                 }),
             },
             {

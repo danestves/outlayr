@@ -2,15 +2,15 @@
 
 Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies. It is on the App Store for iPhone, on Google Play for Android, and on the web at https://app.tryoutlayr.com with Pro. It is free to start, with no ads on any plan. Outlayr Pro raises the limits and adds sync. Pro + Banking adds bank linking. Cancel anytime from your app store.
 
-| Plan | US price | Billing |
-|---|---|---|
-| Free | $0 | |
-| Outlayr Pro monthly | $4.99 | Every month |
-| Outlayr Pro yearly | $29.99 | Every year |
-| Pro + Banking monthly | $9.99 | Every month |
-| Pro + Banking yearly | $59.99 | Every year |
+| Plan | US price | Canada price | Mexico price | Billing |
+|---|---|---|---|---|
+| Free | $0 | CAD 0.00 | MXN 0 | |
+| Outlayr Pro monthly | {price:US:pro_monthly} | {price:CA:pro_monthly} | {price:MX:pro_monthly} | Every month |
+| Outlayr Pro yearly | {price:US:pro_annual} | {price:CA:pro_annual} | {price:MX:pro_annual} | Every year |
+| Pro + Banking monthly | {price:US:pro_banking_monthly} | {price:CA:pro_banking_monthly} | {price:MX:pro_banking_monthly} | Every month |
+| Pro + Banking yearly | {price:US:pro_banking_annual} | {price:CA:pro_banking_annual} | {price:MX:pro_banking_annual} | Every year |
 
-Prices vary by country. Google Play and the App Store show your price before you buy. In Canada, Pro + Banking is CAD 11.99 a month or CAD 69.99 a year. In Mexico, Outlayr Pro is MXN 89 a month or MXN 499 a year, and Pro + Banking is MXN 179 a month or MXN 1,079 a year.
+Prices vary by country. Google Play and the App Store show your price before you buy. In Canada, Pro is {price:CA:pro_monthly} a month or {price:CA:pro_annual} a year, and Pro + Banking is {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year. In Mexico, Outlayr Pro is {price:MX:pro_monthly} a month or {price:MX:pro_annual} a year, and Pro + Banking is {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year.
 
 ## Limits
 
@@ -48,7 +48,7 @@ Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscr
 
 - Everything in Pro
 - Bank sync: linked US and Canada accounts log themselves
-- $9.99 a month or $59.99 a year in the US, CAD 11.99 a month or CAD 69.99 a year in Canada, MXN 179 a month or MXN 1,079 a year in Mexico
+- {price:US:pro_banking_monthly} a month or {price:US:pro_banking_annual} a year in the US, {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year in Canada, {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year in Mexico
 - Linking a bank is optional, and Outlayr never sees your bank login
 
 ## Links

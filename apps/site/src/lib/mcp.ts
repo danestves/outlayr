@@ -4,9 +4,9 @@ import { createMCPServer, resourceDefinition } from "@tanstack/ai-mcp/server";
 import * as Schema from "effect/Schema";
 import * as SchemaRepresentation from "effect/SchemaRepresentation";
 
-import llms from "../../public/llms.txt?raw";
 import { CALCULATOR_SPECS } from "./calculator-specs";
 import { CALCULATORS } from "./calculator-tools";
+import { llmsTxt } from "./llms-txt";
 
 const PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"] as const;
 const LLMS_URI = `${SITE_URL}/llms.txt`;
@@ -16,7 +16,7 @@ const READ_ONLY = { openWorldHint: false, readOnlyHint: true } as const;
 const CAPABILITIES = { resources: {}, tools: {} };
 
 const SECTIONS = new Map(
-    llms
+    llmsTxt
         .split(/^(?=## )/mu)
         .slice(1)
         .map((block) => [block.slice("## ".length, block.indexOf("\n")), block.trim()])
@@ -38,7 +38,7 @@ const aboutOutlayr = toolDefinition({
     name: "about_outlayr",
 }).server((input) => {
     const { section } = decodeAbout(input);
-    return section ? (SECTIONS.get(section) ?? llms) : llms;
+    return section ? (SECTIONS.get(section) ?? llmsTxt) : llmsTxt;
 });
 
 const CALCULATOR_TOOLS = CALCULATOR_SPECS.map(({ title, ...tool }) =>
@@ -53,7 +53,7 @@ const llmsResource = resourceDefinition({
     name: "llms.txt",
     title: "About Outlayr",
     uri: LLMS_URI,
-}).read(() => ({ text: llms }));
+}).read(() => ({ text: llmsTxt }));
 
 export const SERVER_CARD_TYPE = "application/mcp-server-card+json";
 const CARD_SCHEMA = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";

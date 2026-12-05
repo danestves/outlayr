@@ -6,9 +6,9 @@ import type { Locale } from "@outlayr/shared/i18n";
 const US_DOLLAR = "US$";
 
 // These share the $ sign with US dollars, so the site writes the ISO code first.
-const CODE_CURRENCIES: ReadonlySet<string> = new Set(["MXN"]);
+const CODE_CURRENCIES: ReadonlySet<string> = new Set(["CAD", "MXN"]);
 
-export const PRICED_REGIONS = ["US", "MX"] as const;
+export const PRICED_REGIONS = ["US", "CA", "MX"] as const;
 export type PricedRegion = (typeof PRICED_REGIONS)[number];
 
 function codeFirst(parts: Intl.NumberFormatPart[], currency: string): Intl.NumberFormatPart[] {

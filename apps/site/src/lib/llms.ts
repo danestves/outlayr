@@ -4,8 +4,8 @@ import { allGuides } from "content-collections";
 import type { Post } from "content-collections";
 import { getIntlayer } from "intlayer";
 
-import llms from "../../public/llms.txt?raw";
 import { docOnlyCards, guideCard } from "./guide-docs";
+import { llmsTxt } from "./llms-txt";
 import { postsIn } from "./posts";
 import { usPrices } from "./pro-prices";
 import { FOUNDER_NAME } from "./seo";
@@ -177,7 +177,7 @@ export function llmsFull(): string {
     const { pages: countries } = getIntlayer("countries", "en");
     const { citable } = getIntlayer("site", "en");
     return [
-        llms.trim(),
+        llmsTxt.trim(),
         "# Full text",
         citable(usPrices("en")),
         "# Guides",
