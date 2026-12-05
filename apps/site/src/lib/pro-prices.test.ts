@@ -59,6 +59,11 @@ describe("proPrices", () => {
         });
     });
 
+    it("moves the MXN code first in locales that write the currency last", () => {
+        expect(proPrices("MX", "de").banking.yearly).toBe("MXN\u00A01.079");
+        expect(proPrices("MX", "fr").banking.yearly).toBe("MXN\u00A01\u202F079");
+    });
+
     it("quotes Canada from the catalog in CAD", () => {
         const prices = proPrices("CA", "en");
         expect(prices.country).toBe("CA");

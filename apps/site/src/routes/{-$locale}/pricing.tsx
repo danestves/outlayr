@@ -50,9 +50,9 @@ function PricingPage() {
                         {cancel} {bank}
                     </p>
                 </div>
-                <RegionalPrices />
             </header>
             <Pricing standalone />
+            <RegionalPrices />
         </main>
     );
 }

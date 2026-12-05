@@ -1,6 +1,7 @@
 import { LANGUAGES } from "@outlayr/shared/i18n";
 import { useIntlayer, useLocale } from "react-intlayer";
 
+import { CONTAINER } from "@/lib/layout";
 import { PRICED_REGIONS, proPrices } from "@/lib/pro-prices";
 
 const LABEL = "text-muted font-mono text-xs";
@@ -10,7 +11,7 @@ export function RegionalPrices() {
     const { locale } = useLocale();
     const { lang } = LANGUAGES[locale];
     return (
-        <section className="mt-16 delay-200" data-reveal>
+        <section className={`${CONTAINER} pb-24`} data-reveal>
             <h2 className="text-2xl font-semibold tracking-tight md:text-3xl" id="prices-by-country">
                 {regions.title}
             </h2>
@@ -32,12 +33,12 @@ export function RegionalPrices() {
                             </th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {PRICED_REGIONS.map((region) => {
-                            const prices = proPrices(region, locale);
-                            const country = new Intl.DisplayNames(lang, { type: "region" }).of(region) ?? region;
-                            return [
-                                <tr className="border-border border-b" key={`${region}-pro`}>
+                    {PRICED_REGIONS.map((region) => {
+                        const prices = proPrices(region, locale);
+                        const country = new Intl.DisplayNames(lang, { type: "region" }).of(region) ?? region;
+                        return (
+                            <tbody key={region}>
+                                <tr className="border-border border-b">
                                     <th
                                         className="border-border py-4 pr-6 text-left align-top font-semibold"
                                         rowSpan={2}
@@ -45,26 +46,30 @@ export function RegionalPrices() {
                                     >
                                         {country} ({prices.currency})
                                     </th>
-                                    <td className="py-4 pr-6">Pro</td>
+                                    <th className="py-4 pr-6 text-left font-normal" scope="row">
+                                        Pro
+                                    </th>
                                     <td className="py-4 pr-6 text-right font-mono tabular-nums">
                                         {prices.texts.pro_monthly}
                                     </td>
                                     <td className="py-4 text-right font-mono tabular-nums">
                                         {prices.texts.pro_annual}
                                     </td>
-                                </tr>,
-                                <tr className="border-border border-b" key={`${region}-banking`}>
-                                    <td className="py-4 pr-6">Pro + Banking</td>
+                                </tr>
+                                <tr className="border-border border-b">
+                                    <th className="py-4 pr-6 text-left font-normal" scope="row">
+                                        Pro + Banking
+                                    </th>
                                     <td className="py-4 pr-6 text-right font-mono tabular-nums">
                                         {prices.texts.pro_banking_monthly}
                                     </td>
                                     <td className="py-4 text-right font-mono tabular-nums">
                                         {prices.texts.pro_banking_annual}
                                     </td>
-                                </tr>,
-                            ];
-                        })}
-                    </tbody>
+                                </tr>
+                            </tbody>
+                        );
+                    })}
                 </table>
             </div>
         </section>
