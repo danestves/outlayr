@@ -75,7 +75,7 @@ export const SERVER_CARD = {
 export const LEDGER_SERVER_CARD = {
     $schema: CARD_SCHEMA,
     description:
-        "Read the signed-in user's Outlayr ledger. With permission, log entries and manage categories, budgets, goals, and merchant rules.",
+        "Read the signed-in user's Outlayr ledger with Outlayr Pro. With permission, log entries and manage categories, budgets, goals, and merchant rules.",
     icons: ICONS,
     name: "com.tryoutlayr/ledger",
     remotes: [{ type: "streamable-http", url: `${LEDGER_MCP_ORIGIN}/mcp` }],
