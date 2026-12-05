@@ -323,6 +323,7 @@ const site = {
             email: t({ en: "Email", de: "E-Mail", es: "Correo", pt: "E-mail", fr: "E-mail" }),
             guides: t({ en: "Guides", de: "Guides", es: "Guías", pt: "Guias", fr: "Guides" }),
             help: t({ en: "Help", de: "Hilfe", es: "Ayuda", pt: "Ajuda", fr: "Aide" }),
+            faq: t({ en: "FAQ", de: "FAQ", es: "Preguntas frecuentes", pt: "Perguntas frequentes", fr: "FAQ" }),
             language: t({ en: "Language", de: "Sprache", es: "Idioma", pt: "Idioma", fr: "Langue" }),
             listings: {
                 alternativeTo: t({

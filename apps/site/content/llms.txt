@@ -5,7 +5,7 @@
 ## Key facts
 
 - Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.
-- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. In Mexico, Outlayr Pro is MXN 89 a month or MXN 499 a year, and Pro + Banking is MXN 179 a month or MXN 1,079 a year.
+- Price: free to start, with no ads on any plan. Outlayr Pro is {price:US:pro_monthly} a month or {price:US:pro_annual} a year in the US, and {price:CA:pro_monthly} a month or {price:CA:pro_annual} a year in Canada. Pro + Banking is {price:US:pro_banking_monthly} a month or {price:US:pro_banking_annual} a year in the US, and {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year in Canada. In Mexico, Outlayr Pro is {price:MX:pro_monthly} a month or {price:MX:pro_annual} a year, and Pro + Banking is {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year.
 - Platforms: iPhone (iOS 18 or later) on the App Store, Android on Google Play, and the web at https://app.tryoutlayr.com with Pro.
 - Currencies: 165. Totals convert to your main currency at the rate from the day of each purchase.
 - Bank connection: optional, with Outlayr Pro + Banking (earlier Pro and bank sync add-on plans keep it), for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries.
@@ -42,7 +42,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - Free: logging, budgets, goals, insights, subscriptions, debts, installments, and widgets. 30 payment notifications, voice entries and receipt scans a month, 4 accounts and people, 2 installment apps, 2 payoff plans, 2 category budgets, and 2 account currencies.
 - Outlayr Pro: unlimited payment notifications, voice entries and receipt scans, accounts and people, installment apps, payoff plans, category budgets, and account currencies, sync across devices, receipt photo backup, AI matching on CSV import, bank statement PDF import, a Notion connection (the Notion export zip imports on any plan), profiles besides Personal, each with its own ledger and shareable with up to 5 people under the owner's Pro, web merchant lookup, and 5 app icons on iPhone.
 - Pro + Banking: everything in Pro plus bank sync, where linked accounts in the US and Canada log themselves.
-- Pro is billed monthly or yearly. US prices: $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year. Prices vary by country and the app store shows yours before purchase.
+- Pro is billed monthly or yearly. US prices: {price:US:pro_monthly} a month or {price:US:pro_annual} a year. Pro + Banking is {price:US:pro_banking_monthly} a month or {price:US:pro_banking_annual} a year. In Canada, Pro is {price:CA:pro_monthly} a month or {price:CA:pro_annual} a year, and Pro + Banking is {price:CA:pro_banking_monthly} a month or {price:CA:pro_banking_annual} a year. In Mexico, Pro is {price:MX:pro_monthly} a month or {price:MX:pro_annual} a year, and Pro + Banking is {price:MX:pro_banking_monthly} a month or {price:MX:pro_banking_annual} a year. Prices vary by country and the app store shows yours before purchase.
 
 ## Privacy
 
@@ -63,10 +63,11 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 ## Pages
 
 - [Home](https://tryoutlayr.com/): product overview, plans, and answers to common questions
-- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, prices in the US and Mexico, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
+- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, prices in the US, Canada, and Mexico, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
 - [Search](https://tryoutlayr.com/.well-known/search?q=budget): search every page on this site by keywords or a question, with results in Markdown
 - [Pricing](https://tryoutlayr.com/pricing.md): the free plan's limits and Outlayr Pro's prices in the US, Canada, and Mexico, and its features, in plain markdown
-- [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
+- [About in markdown](https://tryoutlayr.com/about.md): who makes Outlayr, what it does, prices, and where your data lives, in plain markdown
+- [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US and Canadian prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
 - [Support](https://tryoutlayr.com/support): restoring and cancelling Pro, refunds, exporting and deleting data
 - [Privacy Policy](https://tryoutlayr.com/privacy): what is collected, where it goes, and how long it is kept
 - [Terms of Use](https://tryoutlayr.com/terms): the terms for Outlayr and Outlayr Pro
@@ -93,7 +94,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 - [Budgeting as a couple](https://tryoutlayr.com/guides/budget-app-for-couples): three ways couples split money (all joint, split by income, or yours, mine, and ours), a worked example of splitting bills by income, and one shared profile in Outlayr: the owner shares it by link, both partners add and edit its entries and see each other's names on the entries they logged, the owner's Pro covers both, and each Personal profile stays private. In Spanish at https://tryoutlayr.com/es/guides/budget-app-for-couples
 - [Budget planner](https://tryoutlayr.com/guides/budget-planner): category or overall budgets by day, week, month, or year, carry-over, where the current pace ends, and a month that can start on payday
 - [Budget categories](https://tryoutlayr.com/guides/budget-categories): what budget categories are, the ten Outlayr creates on install (Groceries, Dining Out, Transport, Fuel, Rent, Home, Utilities, Phone & Internet, Healthcare, Entertainment) and the 13 it suggests, how to pick a limit for each from last month's spending, and a worked example on $3,000 and MX$20,000 a month. Also in Spanish at https://tryoutlayr.com/es/guides/budget-categories
-- [The 50/30/20 rule](https://tryoutlayr.com/guides/50-30-20-rule): what the 50/30/20 rule is (50% needs, 30% wants, 20% savings and debt, on take-home pay), what goes in each part, a worked table in dollars and pesos, when 60/20/20 or 70/20/10 fits better, and how to set it up in Outlayr with an overall budget, category budgets, and a savings goal. Outlayr has no 50/30/20 preset. Also in Spanish at https://tryoutlayr.com/es/guides/50-30-20-rule, and rewritten in reais for Brazil at https://tryoutlayr.com/pt/guides/50-30-20-rule
+- [The 50/30/20 rule](https://tryoutlayr.com/guides/50-30-20-rule): what the 50/30/20 rule is (50% needs, 30% wants, 20% savings and debt, on take-home pay), what goes in each part, a worked table in dollars and pesos, when 60/20/20 or 70/20/10 fits better, and how to set it up in Outlayr with an overall budget, category budgets, and a savings goal. Outlayr has no 50/30/20 preset. Also in Spanish at <https://tryoutlayr.com/es/guides/50-30-20-rule>, and rewritten in reais for Brazil at <https://tryoutlayr.com/pt/guides/50-30-20-rule>
 - [What is Rocket Money?](https://tryoutlayr.com/guides/what-is-rocket-money): a sourced review of Rocket Money, a US app that links bank accounts through Plaid: its features, the free plan, Premium (pay what you want, typically $7 to $14 a month) and Premium+ ($15 a month, with bill negotiation since November 2, 2026), complaints about charges and cancelling, and a table against Outlayr, checked November 17, 2026. Outlayr is ours and links a bank only if you choose to. Also in Spanish at https://tryoutlayr.com/es/guides/what-is-rocket-money
 - [Best subscription tracker apps in 2026](https://tryoutlayr.com/guides/best-subscription-tracker-apps): Outlayr, Bobby, Monarch, PocketGuard, Rocket Money, and Subcut, with an at-a-glance table of who each is best for, whether it needs a bank link, and price, then entries, subscriptions, privacy, and platforms, each detail linked to the page it was read on. Outlayr is ours and is best for tracking subscriptions without linking a bank. Rocket Money's team cancels subscriptions and negotiates bills; Outlayr does neither
 - [Best multi-currency budget apps in 2026](https://tryoutlayr.com/guides/best-multi-currency-budget-apps): Outlayr, Lunch Money, Monefy, PocketSmith, Spendee, Toshl Finance, and Wallet, with a table of who each is best for, currencies supported, how conversion works, bank link, and price, each detail linked to its source. Outlayr is ours: any of 165 currencies at the rate from the day you paid, and linking a bank is optional
@@ -151,6 +152,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 - [Inicio](https://tryoutlayr.com/es): the home page in Latin American Spanish
 - [Acerca de](https://tryoutlayr.com/es/about): the About page in Spanish
+- [Preguntas frecuentes](https://tryoutlayr.com/es/faq): the questions and answers page in Spanish
 - [Soporte](https://tryoutlayr.com/es/support): the support page in Spanish
 - [Política de privacidad](https://tryoutlayr.com/es/privacy): the Privacy Policy in Spanish
 - [Términos de uso](https://tryoutlayr.com/es/terms): the Terms of Use in Spanish
@@ -225,6 +227,7 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 
 One question per page, answered in the first sentence, with steps on iPhone and Android. Spanish versions are under <https://tryoutlayr.com/es/help>.
 
+- [Questions and answers](https://tryoutlayr.com/faq): common questions about Outlayr on one page, plus every help article with its one-line answer
 - [Help](https://tryoutlayr.com/help): every help article
 - [How does Apple Pay logging work?](https://tryoutlayr.com/help/how-does-apple-pay-logging-work): the Shortcuts automation on iPhone, Google Wallet and payment notifications on Android, and the free plan's 30 entries a month, shared with voice entries and receipt scans
 - [Can I track expenses in several currencies?](https://tryoutlayr.com/help/can-i-track-expenses-in-several-currencies): yes, 165 currencies, a currency per account, and totals at each purchase day's rate

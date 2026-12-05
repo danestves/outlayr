@@ -48,7 +48,6 @@ const PUBLIC_FILE_RULES = {
     "/favicon-light.png": A_DAY,
     "/favicon.ico": A_DAY,
     "/favicon.svg": A_DAY,
-    "/llms.txt": AN_HOUR,
     "/og/**": A_DAY,
     "/robots.txt": AN_HOUR,
     "/screens/**": A_DAY,

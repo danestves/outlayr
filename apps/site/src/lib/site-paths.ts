@@ -8,6 +8,7 @@ const SITE_PATHS = [
     "/about",
     "/brand",
     "/support",
+    "/faq",
     "/open",
     "/privacy",
     "/terms",

@@ -151,6 +151,20 @@ export const COUNTRIES_UPDATED = new Date(Date.UTC(2026, 11, 4));
 export const HELP_PUBLISHED = new Date(Date.UTC(2026, 10, 17));
 export const HELP_UPDATED = new Date(Date.UTC(2026, 10, 17));
 
+// Docker builds exclude .git, so these come from each route's and dictionary's last commit and are bumped by hand.
+export const PAGES_UPDATED = {
+    "/": new Date(Date.UTC(2026, 11, 2)),
+    "/about": new Date(Date.UTC(2026, 11, 5)),
+    "/brand": new Date(Date.UTC(2026, 11, 5)),
+    "/faq": new Date(Date.UTC(2026, 11, 5)),
+    "/open": new Date(Date.UTC(2026, 10, 19)),
+    "/pricing": new Date(Date.UTC(2026, 11, 5)),
+    "/support": new Date(Date.UTC(2026, 10, 21)),
+    "/tools": new Date(Date.UTC(2026, 11, 5)),
+} as const;
+
+export const CALCULATORS_UPDATED = new Date(Date.UTC(2026, 11, 3));
+
 export const LEGAL_DAYS = {
     "delete-account": new Date(Date.UTC(2026, 10, 28)),
     privacy: new Date(Date.UTC(2026, 11, 4)),

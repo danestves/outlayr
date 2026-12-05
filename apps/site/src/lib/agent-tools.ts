@@ -23,6 +23,7 @@ function sitePages(locale: Locale): SitePage[] {
     const about = getIntlayer("about", locale);
     const brand = getIntlayer("brand", locale);
     const support = getIntlayer("support", locale);
+    const faq = getIntlayer("faq", locale);
     const open = getIntlayer("open", locale);
     const { notFound } = getIntlayer("site", locale);
     const { compare, guides, hubs } = getIntlayer("answers", locale);
@@ -38,6 +39,7 @@ function sitePages(locale: Locale): SitePage[] {
         { description: about.meta.description, path: "/about", title: about.meta.title },
         { description: brand.meta.description, path: "/brand", title: brand.meta.title },
         { description: support.meta.description, path: "/support", title: support.meta.title },
+        { description: faq.lead, path: "/faq", title: faq.meta.title },
         { description: open.meta.description, path: "/open", title: open.meta.title },
         { path: "/privacy", title: notFound.pages.privacy },
         { path: "/terms", title: notFound.pages.terms },

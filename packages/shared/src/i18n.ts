@@ -115,6 +115,7 @@ const PAGE_PATHS = [
     ...COMPARE_PATHS,
     "/open",
     "/support",
+    "/faq",
     ...HELP_PATHS,
     "/privacy",
     "/terms",

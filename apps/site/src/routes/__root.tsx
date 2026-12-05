@@ -85,6 +85,15 @@ function siteGraph(locale: Locale) {
                 "@type": "WebSite",
                 inLanguage: publishedLocales("/").map((published) => LANGUAGES[published].lang),
                 name: "Outlayr",
+                potentialAction: {
+                    "@type": "SearchAction",
+                    "query-input": "required name=search_term_string",
+                    target: {
+                        "@type": "EntryPoint",
+                        contentType: "text/markdown",
+                        urlTemplate: `${SITE_URL}/.well-known/search?q={search_term_string}`,
+                    },
+                },
                 publisher: { "@id": ORGANIZATION_ID },
                 url: SITE_URL,
             },
