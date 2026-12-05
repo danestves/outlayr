@@ -330,7 +330,7 @@ export function NetWorthScreen() {
                     <KpiBand>
                         {[
                             kpi.netWorth,
-                            kpi.have,
+                            kpi.inAccounts,
                             kpi.owe,
                             net.keptIn({ period: date.month(ledger.today.slice(0, 7)) }),
                         ].map((label) => (
