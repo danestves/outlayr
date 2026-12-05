@@ -1832,6 +1832,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "An AI assistant connected to your account needs Outlayr Pro to read or change your ledger. After Pro ends, it can still list and remove your merchant rules.",
                     label: "AI assistants need Pro",
                 },
+                {
+                    detail: "With Outlayr Pro, an assistant you connect can also read your tags, log repeating or tagged entries, and export your entries as a CSV file. A separate permission you approve lets it change or delete entries, add transfers, and create, rename or archive accounts. These changes sync to your devices.",
+                    label: "AI assistants can edit your ledger",
+                },
             ],
             de: [
                 {
@@ -1845,6 +1849,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Ein mit deinem Konto verbundener KI-Assistent braucht Outlayr Pro, um dein Haushaltsbuch zu lesen oder zu ändern. Nach dem Ende von Pro kann er deine Händlerregeln weiterhin auflisten und entfernen.",
                     label: "KI-Assistenten brauchen Pro",
+                },
+                {
+                    detail: "Mit Outlayr Pro kann ein verbundener Assistent auch deine Tags lesen, wiederkehrende oder getaggte Einträge erfassen und deine Einträge als CSV-Datei exportieren. Eine separate Berechtigung, die du erteilst, erlaubt ihm, Einträge zu ändern oder zu löschen, Umbuchungen hinzuzufügen und Konten zu erstellen, umzubenennen oder zu archivieren. Diese Änderungen werden mit deinen Geräten synchronisiert.",
+                    label: "KI-Assistenten können dein Haushaltsbuch bearbeiten",
                 },
             ],
             es: [
@@ -1860,6 +1868,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Un asistente de IA conectado a tu cuenta necesita Outlayr Pro para leer o cambiar tu registro. Cuando termina Pro, todavía puede listar y eliminar tus reglas de comercios.",
                     label: "Los asistentes de IA necesitan Pro",
                 },
+                {
+                    detail: "Con Outlayr Pro, un asistente conectado también puede leer tus etiquetas, registrar entradas que se repiten o con etiquetas y exportar tus entradas como un archivo CSV. Un permiso aparte que apruebas le deja cambiar o eliminar entradas, agregar transferencias y crear, renombrar o archivar cuentas. Estos cambios se sincronizan con tus dispositivos.",
+                    label: "Los asistentes de IA pueden editar tu registro",
+                },
             ],
             fr: [
                 {
@@ -1874,6 +1886,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Un assistant IA connecté à votre compte a besoin d’Outlayr Pro pour lire ou modifier vos comptes. Après la fin de Pro, il peut toujours lister et supprimer vos règles de commerçants.",
                     label: "Les assistants IA nécessitent Pro",
                 },
+                {
+                    detail: "Avec Outlayr Pro, un assistant connecté peut aussi lire vos étiquettes, saisir des opérations récurrentes ou étiquetées et exporter vos opérations dans un fichier CSV. Une autorisation distincte que vous donnez lui permet de modifier ou supprimer des opérations, d’ajouter des virements et de créer, renommer ou archiver des comptes. Ces changements se synchronisent avec vos appareils.",
+                    label: "Les assistants IA peuvent modifier vos comptes",
+                },
             ],
             pt: [
                 {
@@ -1887,6 +1903,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Um assistente de IA conectado à sua conta precisa do Outlayr Pro para ler ou alterar seus lançamentos. Quando o Pro termina, ele ainda pode listar e remover suas regras de estabelecimentos.",
                     label: "Assistentes de IA precisam do Pro",
+                },
+                {
+                    detail: "Com o Outlayr Pro, um assistente conectado também pode ler suas tags, registrar lançamentos recorrentes ou com tags e exportar seus lançamentos como um arquivo CSV. Uma permissão separada que você aprova deixa ele alterar ou excluir lançamentos, adicionar transferências e criar, renomear ou arquivar contas. Essas alterações são sincronizadas com seus dispositivos.",
+                    label: "Assistentes de IA podem editar seus lançamentos",
                 },
             ],
         },
