@@ -2,15 +2,20 @@ import { FunctionSpec, GroupSpec } from "@confect/core";
 
 import { McpUser } from "./mcpLedger";
 import {
+    Account,
     Categories,
     Category,
+    CreateAccountInput,
     CreateBudgetInput,
     CreateCategoryInput,
     CreateGoalInput,
+    CreatedAccount,
     Goals,
     Goal,
     ListCategoriesInput,
     ListGoalsInput,
+    LoggedTransfer,
+    LogTransferInput,
     MerchantRule,
     MerchantRules,
     RemovedMerchantRule,
@@ -19,6 +24,7 @@ import {
     SavedBudget,
     SearchMerchantsInput,
     SetMerchantRuleInput,
+    UpdateAccountInput,
     UpdateBudgetInput,
     UpdateCategoryInput,
     UpdateGoalInput,
@@ -44,6 +50,27 @@ export default GroupSpec.make()
             name: "updateCategory",
             args: () => ({ ...UpdateCategoryInput, user: McpUser }),
             returns: () => Category,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            name: "createAccount",
+            args: () => ({ ...CreateAccountInput, user: McpUser }),
+            returns: () => CreatedAccount,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            name: "updateAccount",
+            args: () => ({ ...UpdateAccountInput, user: McpUser }),
+            returns: () => Account,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalMutation({
+            name: "logTransfer",
+            args: () => ({ ...LogTransferInput, user: McpUser }),
+            returns: () => LoggedTransfer,
         })
     )
     .addFunction(

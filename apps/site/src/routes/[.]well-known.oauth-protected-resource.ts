@@ -7,7 +7,7 @@ const metadata = {
     resource: SITE_URL,
     resource_documentation: `${SITE_URL}/auth.md`,
     resource_name: "Outlayr",
-    scopes_supported: ["ledger:read", "ledger:write", "ledger:manage", "ledger:goals:read"],
+    scopes_supported: ["ledger:read", "ledger:write", "ledger:manage", "ledger:edit", "ledger:goals:read"],
 };
 
 export const Route = createFileRoute("/.well-known/oauth-protected-resource")({

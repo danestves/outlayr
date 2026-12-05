@@ -28,15 +28,20 @@ import {
     UpcomingCharges,
 } from "./mcpLedger";
 import {
+    Account,
     Categories,
     Category,
+    CreateAccountInput,
     CreateBudgetInput,
     CreateCategoryInput,
     CreateGoalInput,
+    CreatedAccount,
     Goals,
     Goal,
     ListCategoriesInput,
     ListGoalsInput,
+    LoggedTransfer,
+    LogTransferInput,
     MerchantRule,
     MerchantRules,
     RemovedMerchantRule,
@@ -45,6 +50,7 @@ import {
     SavedBudget,
     SearchMerchantsInput,
     SetMerchantRuleInput,
+    UpdateAccountInput,
     UpdateBudgetInput,
     UpdateCategoryInput,
     UpdateGoalInput,
@@ -53,6 +59,7 @@ import {
 const READ = "ledger:read";
 const WRITE = "ledger:write";
 const MANAGE = "ledger:manage";
+const EDIT = "ledger:edit";
 const GOALS = "ledger:goals:read";
 const SERVER = { name: "com.tryoutlayr/ledger", version: "0.1.0" };
 
@@ -76,6 +83,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         [MANAGE]: "Create and change categories, budgets and goals, and manage merchant rules",
         [GOALS]: "Read your savings goals and debt payoff plans",
         [WRITE]: "Add expenses and income for you",
+        [EDIT]: "Change or delete your entries, add transfers, and create, rename or archive accounts",
     },
     title: "Outlayr ledger",
     tools: withAnalytics(
@@ -85,10 +93,30 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                 account_balances: tool({
                     annotations: { readOnlyHint: true },
                     description:
-                        "Every account's balance today, as on Outlayr's Accounts screen: in the account's own currency and in the user's main currency, with its kind and what the user owns, owes and is worth in total. A kind is `asset`, `liability`, or `person`: someone the user lent to or borrowed from, positive when they owe the user and negative when the user owes them, so it counts as owned or owed by its sign. People are listed here though the Accounts screen leaves them out. Entries and transfers dated later than now are not counted. `exact` is false when a rate was missing and part of a figure stayed at face value.",
+                        "Every account's balance today, as on Outlayr's Accounts screen: in the account's own currency and in the user's main currency, with its kind and what the user owns, owes and is worth in total. A kind is `asset`, `liability`, or `person`: someone the user lent to or borrowed from, positive when they owe the user and negative when the user owes them, so it counts as owned or owed by its sign. People are listed here though the Accounts screen leaves them out. Entries and transfers dated later than now are not counted. `exact` is false when a rate was missing and part of a figure stayed at face value. Pass an account's `version` as `expectedVersion` to update_account.",
                     handler: (ctx, _args, user) => ctx.runQuery(internal.mcpLedger.accountBalances, { user }),
                     returns: SchemaToValidator.compileSchema(AccountBalances),
                     scope: READ,
+                }),
+                create_account: tool({
+                    annotations: { destructiveHint: false, idempotentHint: true },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(CreateAccountInput)).fields,
+                    description:
+                        "Create an asset or liability account. `currency` is an ISO 4217 code, or USDT or USDC. `initialBalance` is the opening balance in that currency, default 0, and may be negative for an overdraft. A live account with the same name, any case, is refused. Reuse idempotencyKey on retry; a key stays matched to its request.",
+                    handler: (ctx, args, user) =>
+                        ctx.runMutation(internal.mcpManagement.createAccount, { ...args, user }),
+                    returns: SchemaToValidator.compileSchema(CreatedAccount),
+                    scope: EDIT,
+                }),
+                update_account: tool({
+                    annotations: { openWorldHint: false },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(UpdateAccountInput)).fields,
+                    description:
+                        "Rename an account or archive and restore it without changing its ID. Use accountId and expectedVersion from account_balances. `archived` true hides it from accounts and balances; false restores it. Person accounts cannot be changed here.",
+                    handler: (ctx, args, user) =>
+                        ctx.runMutation(internal.mcpManagement.updateAccount, { ...args, user }),
+                    returns: SchemaToValidator.compileSchema(Account),
+                    scope: EDIT,
                 }),
                 budget_status: tool({
                     annotations: { readOnlyHint: true },
@@ -244,6 +272,23 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.logEntry, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(LoggedEntry),
                     scope: WRITE,
+                }),
+                log_transfer: tool({
+                    annotations: { destructiveHint: false },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(LogTransferInput)).fields,
+                    description: [
+                        "Moves money between two of the signed-in user's Outlayr accounts. Their devices receive it on the next sync, as if they had logged it in the app. Returns the transfer as saved.",
+                        "`fromAccountId` and `toAccountId` come from account_balances; they must differ and neither may be archived or deleted.",
+                        "`amount` is positive and in the from account's currency.",
+                        "`toAmount` is the amount that arrives in the to account's currency, required when the currencies differ; with one currency omit it or repeat `amount`.",
+                        "`date` is YYYY-MM-DD in the user's time zone, default now.",
+                        "`note` is optional.",
+                        "`idempotencyKey` is any unique string for this transfer: send the same one on a retry so it is not logged twice.",
+                    ].join(" "),
+                    handler: (ctx, args, user) =>
+                        ctx.runMutation(internal.mcpManagement.logTransfer, { ...args, user }),
+                    returns: SchemaToValidator.compileSchema(LoggedTransfer),
+                    scope: EDIT,
                 }),
                 recent_transactions: tool({
                     annotations: { readOnlyHint: true },

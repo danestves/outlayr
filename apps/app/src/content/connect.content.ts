@@ -303,6 +303,30 @@ const connect = {
                     ko: "카테고리, 예산, 목표, 가맹점 규칙을 만들고 변경해요",
                 }),
             },
+            "ledger:edit": {
+                title: t({
+                    en: "Edit your ledger",
+                    de: "Dein Haushaltsbuch bearbeiten",
+                    es: "Editar tus finanzas",
+                    fr: "Modifier vos comptes",
+                    pt: "Editar suas finanças",
+                    it: "Modificare il tuo registro delle spese",
+                    nl: "Je huishoudboekje bewerken",
+                    ja: "家計簿を編集する",
+                    ko: "가계부 편집",
+                }),
+                description: t({
+                    en: "Change or delete your entries, add transfers, and create, rename or archive accounts",
+                    de: "Deine Einträge ändern oder löschen, Überweisungen hinzufügen und Konten erstellen, umbenennen oder archivieren",
+                    es: "Cambiar o eliminar tus movimientos, agregar transferencias y crear, renombrar o archivar cuentas",
+                    fr: "Modifier ou supprimer vos opérations, ajouter des virements et créer, renommer ou archiver des comptes",
+                    pt: "Alterar ou excluir seus lançamentos, adicionar transferências e criar, renomear ou arquivar contas",
+                    it: "Modificare o eliminare i tuoi movimenti, aggiungere trasferimenti e creare, rinominare o archiviare conti",
+                    nl: "Je transacties wijzigen of verwijderen, overschrijvingen toevoegen en rekeningen aanmaken, hernoemen of archiveren",
+                    ja: "記録の変更や削除、振替の追加、口座の作成、名前の変更、アーカイブを行います",
+                    ko: "기록을 변경하거나 삭제하고, 이체를 추가하고, 계좌를 만들거나 이름을 바꾸거나 보관해요",
+                }),
+            },
             "ledger:goals:read": {
                 title: t({
                     en: "Read goals",

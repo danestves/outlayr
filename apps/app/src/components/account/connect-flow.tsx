@@ -25,6 +25,7 @@ const SCOPE_ICONS = new Map([
     ["ledger:read", ViewIcon],
     ["ledger:goals:read", ViewIcon],
     ["ledger:manage", PencilEdit01Icon],
+    ["ledger:edit", PencilEdit01Icon],
     ["ledger:write", PencilEdit01Icon],
 ]);
 
