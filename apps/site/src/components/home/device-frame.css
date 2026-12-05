@@ -1,0 +1,45 @@
+/* Device frames use Apple Design Resources images as is: the bezel is never
+   transformed, and the screen hole is measured from the artwork. Content sits
+   under the bezel, clipped to the hole's rounded corners. */
+
+.ld-device {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 720 / 1469;
+}
+
+.ld-device[data-device="watch"] {
+    aspect-ratio: 480 / 728;
+}
+
+.ld-device__screen {
+    position: absolute;
+    top: 2.2%;
+    left: 5.102%;
+    width: 89.796%;
+    height: 95.6%;
+    overflow: hidden;
+    border-radius: 15.5% / 7.14%;
+    background: #000;
+    container-type: inline-size;
+    isolation: isolate;
+}
+
+.ld-device[data-device="watch"] .ld-device__screen {
+    top: 22.66%;
+    left: 15.968%;
+    width: 68.065%;
+    height: 54.681%;
+    border-radius: 26.8% / 22%;
+}
+
+.ld-device__bezel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}

@@ -1,0 +1,107 @@
+.ld-feat-phone {
+    position: sticky;
+    top: 110px;
+    flex: 0 0 300px;
+}
+
+/* The bezel stays still on tab change; only the screen content animates. */
+.ld-feat-pop [data-app-fit],
+.ld-feat-pop .ld-springboard,
+.ld-feat-pop .ld-feat-browser {
+    animation: ld-feat-pop-in 420ms ease-out both;
+}
+
+.ld-feat-browser {
+    width: 100%;
+}
+
+@keyframes ld-feat-pop-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.ld-springboard {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 18px;
+    width: 402px;
+    height: 874px;
+    padding: 80px 22px 0;
+    background: linear-gradient(160deg, #f3d9c4, #c9d6ee 55%, #d9e7d3);
+    color: #000;
+    transform-origin: 0 0;
+    scale: tan(atan2(100cqw, 402px));
+}
+
+.ld-springboard[data-theme="dark"] {
+    background: linear-gradient(160deg, #2b2035, #1b2a3a 55%, #1f2d24);
+    color: #fff;
+}
+
+.ld-springboard [data-app-fit] > [data-app-canvas] {
+    position: relative;
+    inset: auto;
+    width: var(--app-w);
+    height: var(--app-h);
+}
+
+.ld-spring-w {
+    min-width: 0;
+}
+
+.ld-spring-w-m {
+    grid-column: span 2;
+}
+
+.ld-feat-watch {
+    display: grid;
+    aspect-ratio: 428 / 900;
+    place-items: center;
+    border-radius: 48px;
+    background: radial-gradient(circle at 50% 45%, #e9e2d6, transparent 70%);
+}
+
+.ld-feat-watch[data-theme="dark"] {
+    background: radial-gradient(circle at 50% 45%, #2a2723, transparent 70%);
+}
+
+@media (max-width: 900px) {
+    .ld-feat-phone {
+        position: static;
+        flex-basis: 250px;
+    }
+
+    .ld-feats:has(.ld-feat-phone) {
+        gap: 24px;
+    }
+
+    .ld-feats:has(.ld-feat-phone) .ld-feat-list {
+        flex: 1 1 100%;
+        flex-direction: row;
+        gap: 10px;
+        margin-inline: -16px;
+        padding: 0 16px 4px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .ld-feats:has(.ld-feat-phone) .ld-feat {
+        flex: 0 0 76%;
+        scroll-snap-align: center;
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-feat-pop [data-app-fit],
+    .ld-feat-pop .ld-springboard,
+    .ld-feat-pop .ld-feat-browser {
+        animation: none;
+    }
+}

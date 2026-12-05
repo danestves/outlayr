@@ -49,12 +49,13 @@ export function BudgetWidgetView({ at, family, view }: BudgetViewArgs) {
             <FixedSpace height={6} />
             <HeroLine
                 available={width}
-                caption={view.remainingCaption}
+                caption={small ? undefined : view.remainingCaption}
                 color={accent}
                 palette={palette}
                 size={small ? 26 : 32}
                 value={view.remaining}
             />
+            {small ? <Eyebrow color={palette.muted}>{view.remainingCaption}</Eyebrow> : null}
             <FixedSpace height={10} />
             <Rail color={accent} fraction={view.spentFraction} />
             <Spacer grows={false} />

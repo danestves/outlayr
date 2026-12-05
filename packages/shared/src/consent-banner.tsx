@@ -19,6 +19,7 @@ export function ConsentBanner({ labels, privacyLink }: { labels: ConsentBannerLa
         <section
             aria-label={labels.label}
             className="glass fixed bottom-4 left-4 z-40 w-[min(24rem,calc(100vw-2rem))] rounded-3xl p-6 print:hidden"
+            data-consent-banner=""
         >
             <div className="flex items-baseline justify-between gap-4">
                 <h2 className="text-sm font-semibold">{labels.label}</h2>

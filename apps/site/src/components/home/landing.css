@@ -1,0 +1,193 @@
+@import "@fontsource-variable/fraunces/opsz.css";
+
+.ld-page {
+    --serif: "Fraunces Variable", Georgia, serif;
+    --rise: 28px;
+    --sun: #c2371b;
+    --sun-glow: #f9dc97;
+    --ink: #17150f;
+    --cream: #fff8ee;
+    overflow-x: clip;
+}
+
+.ld-wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 40px;
+}
+
+.ld-h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.75rem, 5.4vw, 5rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: wrap;
+}
+
+.ld-lead {
+    max-width: 32em;
+    margin: 22px 0 0;
+    color: var(--color-muted);
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.ld-center {
+    text-align: center;
+}
+
+.ld-center .ld-h2,
+.ld-center .ld-lead {
+    margin-inline: auto;
+}
+
+.ld-sec {
+    position: relative;
+    padding-block: 120px;
+}
+
+.ld-sec[data-tone="soft"] {
+    background: var(--color-surface);
+}
+
+.ld-page [data-reveal="group"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+}
+
+.ld-caret {
+    display: inline-block;
+    width: 0.05em;
+    height: 0.78em;
+    margin-left: 0.06em;
+    background: var(--color-tint);
+    vertical-align: -0.02em;
+}
+
+.ld-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.ld-qr {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px 0 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-raised);
+    color: var(--color-foreground);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 200ms var(--ease-fluid);
+}
+
+.ld-qr:hover {
+    transform: translateY(-1px);
+}
+
+.ld-qr-tile {
+    display: block;
+    width: 38px;
+    height: 38px;
+    padding: 3px;
+    border-radius: 7px;
+    background: #fff;
+    color: #000;
+}
+
+.ld-qr-tile svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ld-proof {
+    margin: 18px 0 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.ld-proof a:hover {
+    color: var(--color-foreground);
+}
+
+.ld-num {
+    color: var(--color-foreground);
+    font-weight: 700;
+}
+
+@keyframes ld-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ld-caret {
+        animation: ld-blink 1.05s steps(1) 5;
+    }
+
+    .js [data-reveal="group"] .ld-r {
+        opacity: 0;
+        transform: translate3d(0, var(--rise), 0);
+    }
+
+    .js [data-reveal="group"].is-in .ld-r {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 1000ms var(--ease-fluid),
+            transform 1000ms var(--ease-fluid);
+        transition-delay: calc(var(--i, 0) * 90ms);
+    }
+
+    .js:not([data-motion]) [data-reveal="group"]:not(.is-in) .ld-r {
+        animation: reveal-fallback 0s 3s forwards;
+    }
+}
+
+@media (max-width: 900px) {
+    .ld-wrap {
+        padding-inline: 22px;
+    }
+
+    .ld-sec {
+        padding-block: 88px;
+    }
+}
+
+@media (max-width: 640px) {
+    .ld-qr {
+        display: none;
+    }
+}
+
+/* Replicas render at the phone's 428px design width and scale to their slot. */
+.ld-phone-fit {
+    container-type: inline-size;
+    min-height: 0;
+    aspect-ratio: 428 / 900;
+}
+
+.ld-phone-fit > * {
+    transform-origin: 0 0;
+    scale: tan(atan2(100cqw, 428px));
+}
+
+.ld-actions > :first-child {
+    align-items: center;
+    justify-content: center;
+}

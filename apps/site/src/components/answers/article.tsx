@@ -327,7 +327,7 @@ export function Article({
     const { locale } = useLocale();
     const cards = usePageLinks(related);
     return (
-        <main className={`${CONTAINER} pt-24 pb-24`} id="main" ref={scanMotion}>
+        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main" ref={scanMotion}>
             <header className="mt-16 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
                 <div className={aside ? "lg:col-span-7" : "lg:col-span-12"}>
                     <p data-reveal>

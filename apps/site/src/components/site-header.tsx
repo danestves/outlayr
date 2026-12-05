@@ -11,13 +11,12 @@ import { GetAppButton, GetAppDialog } from "./get-app";
 import { Icon } from "./icon";
 import { LocalizedLink } from "./localized-link";
 import { LogoMark } from "./logo-mark";
+import { PoweredBy } from "./stripe-wordmark";
+import { ThemeToggle } from "./theme-switch";
 
 const SECTIONS = ["how", "features", "pricing"] as const;
 
 type Section = (typeof SECTIONS)[number];
-
-const PILL =
-    "fluid block rounded-full px-3 py-2 text-sm whitespace-nowrap text-muted hover:text-foreground aria-[current=page]:bg-foreground/5 aria-[current=page]:text-foreground data-[current]:bg-foreground/5 data-[current]:text-foreground";
 
 const SiteMenu = lazy(async () => {
     const module = await import("./site-menu");
@@ -54,6 +53,7 @@ export type NavLinks = ReturnType<typeof useNavLinks>;
 
 export function SiteHeader() {
     const { getApp, home, nav } = useIntlayer("site");
+    const { bank } = useIntlayer("horizon");
     const [menu, setMenu] = useState(false);
     const [open, setOpen] = useState(false);
     const path = getPathWithoutLocale(useLocation({ select: (location) => location.pathname }));
@@ -70,27 +70,24 @@ export function SiteHeader() {
             >
                 {nav.skip}
             </a>
-            <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] print:hidden">
-                <nav
-                    aria-label={nav.label.value}
-                    className="site-nav glass text-foreground pointer-events-auto relative mx-auto grid h-14 max-w-[1120px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-full pr-2 pl-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-                    data-ground={isHome ? "day" : undefined}
-                    data-site-nav
-                >
-                    <LocalizedLink
-                        aria-label={home.value}
-                        className="fluid flex items-center gap-2 justify-self-start rounded-xl text-[1.1875rem] font-semibold tracking-[-0.035em] hover:opacity-80"
-                        to="/"
-                    >
-                        <LogoMark className="size-7" />
-                        Outlayr
+            <header className="site-header print:hidden">
+                <LocalizedLink className="site-strip" hash="bank" to="/">
+                    <span className="site-strip-new">{bank.announce.new}</span>
+                    <span>{nav.bankStrip}</span>
+                    <PoweredBy className="site-strip-powered" />
+                    <span aria-hidden="true">→</span>
+                </LocalizedLink>
+                <nav aria-label={nav.label.value} className="site-nav" data-site-nav>
+                    <LocalizedLink aria-label={home.value} className="site-brand" to="/">
+                        <LogoMark className="site-brand-mark" />
+                        outlayr
                     </LocalizedLink>
-                    <ul className="hidden items-center gap-0.5 lg:flex">
+                    <ul className="site-links">
                         {links.map((link) => (
                             <li key={link.label.value}>
                                 <LocalizedLink
                                     activeOptions={{ exact: true, includeHash: true }}
-                                    className={PILL}
+                                    className="site-link"
                                     data-current={"hash" in link && current === link.hash ? "" : undefined}
                                     hash={"hash" in link ? link.hash : undefined}
                                     to={link.to}
@@ -100,49 +97,44 @@ export function SiteHeader() {
                             </li>
                         ))}
                     </ul>
-                    <div className="flex items-center gap-1 justify-self-end">
-                        <a
-                            aria-label={nav.github.value}
-                            className="fluid hover:bg-foreground/5 hidden size-10 place-items-center rounded-full active:scale-[0.96] lg:grid"
-                            href={SOURCE_URL}
-                        >
+                    <div className="site-actions">
+                        <a aria-label={nav.github.value} className="site-icon site-wide" href={SOURCE_URL}>
                             <Icon className="text-xl" name="github-logo" />
                         </a>
-                        <span className="hidden lg:block">
-                            <a className={PILL} href={`${APP_URL}/login`}>
-                                {nav.signIn}
-                            </a>
-                        </span>
+                        <ThemeToggle className="site-icon" />
+                        <a className="site-link site-wide px-2.5" href={`${APP_URL}/login`}>
+                            {nav.signIn}
+                        </a>
                         <GetAppButton
-                            className="bg-foreground text-background hover:not-disabled:bg-foreground/90 h-10 px-5 text-[0.9375rem]"
+                            className="site-wide bg-foreground text-background hover:not-disabled:bg-foreground/90 h-[46px] px-5 text-[0.9375rem] font-medium"
                             placement="nav"
                         >
                             {getApp.title}
                         </GetAppButton>
-                        <button
-                            aria-expanded={open}
-                            aria-haspopup="dialog"
-                            aria-label={nav.open.value}
-                            className="fluid hover:bg-foreground/5 grid size-10 place-items-center rounded-full active:scale-[0.96] lg:hidden"
-                            onClick={() => {
-                                setMenu(true);
-                                setOpen(true);
-                            }}
-                            onFocus={warmMenu}
-                            onPointerDown={warmMenu}
-                            onPointerEnter={warmMenu}
-                            type="button"
-                        >
-                            <Icon className="text-xl" name="menu" />
-                        </button>
-                        {menu ? (
-                            <Suspense fallback={null}>
-                                <SiteMenu links={links} onOpenChange={setOpen} open={open} />
-                            </Suspense>
-                        ) : null}
                     </div>
                 </nav>
             </header>
+            <button
+                aria-expanded={open}
+                aria-haspopup="dialog"
+                aria-label={nav.open.value}
+                className="site-fab print:hidden"
+                onClick={() => {
+                    setMenu(true);
+                    setOpen(true);
+                }}
+                onFocus={warmMenu}
+                onPointerDown={warmMenu}
+                onPointerEnter={warmMenu}
+                type="button"
+            >
+                <Icon className="text-2xl" name="menu" />
+            </button>
+            {menu ? (
+                <Suspense fallback={null}>
+                    <SiteMenu links={links} onOpenChange={setOpen} open={open} />
+                </Suspense>
+            ) : null}
             <GetAppDialog />
         </>
     );
