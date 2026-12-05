@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
+import { PAYWALL_IMPRESSIONS_AT_MS } from "@outlayr/backend/confect/legal";
 import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -43,6 +44,9 @@ const offeringIdOf = (plans: Plans | null) => {
 };
 
 const reportImpression = () => {
+    if (Date.now() < PAYWALL_IMPRESSIONS_AT_MS) {
+        return undefined;
+    }
     Effect.runFork(
         trackPaywallImpression().pipe(
             Effect.catchTags({
