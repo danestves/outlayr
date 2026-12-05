@@ -72,6 +72,43 @@ const pricing = {
                 fr: "Outlayr est gratuit et sans publicité, quelle que soit l'offre. Outlayr Pro coûte {{monthly}} par mois ou {{yearly}} par an.",
             })
         ),
+        regions: {
+            country: t({
+                en: "Country",
+                de: "Land",
+                es: "País",
+                pt: "País",
+                fr: "Pays",
+            }),
+            monthly: t({
+                en: "Monthly",
+                de: "Monatlich",
+                es: "Mensual",
+                pt: "Mensal",
+                fr: "Mensuel",
+            }),
+            plan: t({
+                en: "Plan",
+                de: "Plan",
+                es: "Plan",
+                pt: "Plano",
+                fr: "Formule",
+            }),
+            title: t({
+                en: "Prices by country",
+                de: "Preise nach Land",
+                es: "Precios por país",
+                pt: "Preços por país",
+                fr: "Prix par pays",
+            }),
+            yearly: t({
+                en: "Yearly",
+                de: "Jährlich",
+                es: "Anual",
+                pt: "Anual",
+                fr: "Annuel",
+            }),
+        },
         title: t({
             en: "Outlayr pricing",
             de: "Outlayr Preise",

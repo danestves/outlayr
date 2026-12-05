@@ -41,6 +41,29 @@ describe("proPrices", () => {
         }
     });
 
+    it("writes Mexican prices with the ISO code first and the locale's grouping", () => {
+        const prices = proPrices("MX", "es");
+        const amount = (offer: OfferId) => offerPrice("MX", offer, "store").amount;
+        expect(prices.country).toBe("MX");
+        expect(prices.currency).toBe("MXN");
+        expect(prices.monthly).toEqual({ fraction: "", whole: "MXN\u00A089" });
+        expect(prices.yearly).toBe("MXN\u00A0499");
+        expect(prices.zero).toBe("MXN\u00A00");
+        expect(prices.banking.monthly).toEqual({ fraction: "", whole: "MXN\u00A0179" });
+        expect(prices.banking.yearly).toBe("MXN\u00A01,079");
+        expect(prices.texts).toEqual({
+            pro_annual: `MXN\u00A0${amount("pro_annual")}`,
+            pro_banking_annual: "MXN\u00A01,079",
+            pro_banking_monthly: `MXN\u00A0${amount("pro_banking_monthly")}`,
+            pro_monthly: `MXN\u00A0${amount("pro_monthly")}`,
+        });
+    });
+
+    it("moves the MXN code first in locales that write the currency last", () => {
+        expect(proPrices("MX", "de").banking.yearly).toBe("MXN\u00A01.079");
+        expect(proPrices("MX", "fr").banking.yearly).toBe("MXN\u00A01\u202F079");
+    });
+
     it("quotes Canada from the catalog in CAD", () => {
         const prices = proPrices("CA", "en");
         expect(prices.country).toBe("CA");

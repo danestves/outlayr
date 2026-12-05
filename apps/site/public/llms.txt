@@ -5,7 +5,7 @@
 ## Key facts
 
 - Outlayr is the expense tracker that doesn't need your bank: log by sentence, voice, receipt or Apple Pay, in any of 165 currencies.
-- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada.
+- Price: free to start, with no ads on any plan. Outlayr Pro in the US is $4.99 a month or $29.99 a year. Pro + Banking is $9.99 a month or $59.99 a year in the US, and CAD 11.99 a month or CAD 69.99 a year in Canada. In Mexico, Outlayr Pro is MXN 89 a month or MXN 499 a year, and Pro + Banking is MXN 179 a month or MXN 1,079 a year.
 - Platforms: iPhone (iOS 18 or later) on the App Store, Android on Google Play, and the web at https://app.tryoutlayr.com with Pro.
 - Currencies: 165. Totals convert to your main currency at the rate from the day of each purchase.
 - Bank connection: optional, with Outlayr Pro + Banking (earlier Pro and bank sync add-on plans keep it), for banks in the US and Canada, through Stripe Financial Connections. Outlayr never sees your bank login, and files transactions into your synced ledger as entries.
@@ -63,9 +63,9 @@ Outlayr, the app by danestves LLC, is not affiliated with Outlayr, Inc. (outlayr
 ## Pages
 
 - [Home](https://tryoutlayr.com/): product overview, plans, and answers to common questions
-- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, US prices, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
+- [Pricing page](https://tryoutlayr.com/pricing): free and Pro side by side, prices in the US and Mexico, what counts as an entry, and cancelling. Also in Spanish at https://tryoutlayr.com/es/pricing
 - [Search](https://tryoutlayr.com/.well-known/search?q=budget): search every page on this site by keywords or a question, with results in Markdown
-- [Pricing](https://tryoutlayr.com/pricing.md): the free plan's limits and Outlayr Pro's US prices and features, in plain markdown
+- [Pricing](https://tryoutlayr.com/pricing.md): the free plan's limits and Outlayr Pro's prices in the US, Canada, and Mexico, and its features, in plain markdown
 - [About](https://tryoutlayr.com/about): Outlayr at a glance, with the maker, debts and installments, platforms, languages, plans, US prices and free-plan limits, where data lives, the source code, and what Outlayr does not do
 - [Support](https://tryoutlayr.com/support): restoring and cancelling Pro, refunds, exporting and deleting data
 - [Privacy Policy](https://tryoutlayr.com/privacy): what is collected, where it goes, and how long it is kept

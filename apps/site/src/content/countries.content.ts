@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import type { PageRef } from "@/lib/site";
@@ -778,6 +778,16 @@ const countries = {
                     es: "Controla tus gastos en Colombia, de Nequi a Addi",
                 }),
             },
+        },
+        prices: {
+            heading: insert(t({ en: "Prices in {{country}}", es: "Precios en {{country}}" })),
+            monthly: t({ en: "Monthly", es: "Al mes" }),
+            note: t({
+                en: "Free to start, with no ads on any plan. Pro + Banking links banks in the US and Canada. Your app store shows the final price before you buy.",
+                es: "Gratis para empezar, sin anuncios en ningún plan. Pro + Banking vincula bancos de EE. UU. y Canadá. Tu tienda de apps te muestra el precio final antes de comprar.",
+            }),
+            plan: t({ en: "Plan", es: "Plan" }),
+            yearly: t({ en: "Yearly", es: "Al año" }),
         },
         ratesHeading: t({ en: "Today's rates", es: "Tasas de hoy" }),
     },
