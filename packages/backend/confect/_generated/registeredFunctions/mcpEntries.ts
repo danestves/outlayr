@@ -8,4 +8,5 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../..
 
 export default {
 ["logEntry"]: RegisteredConvexFunction.register({ ...definitions["logEntry"], handler: forward(definitions["logEntry"].handler) }),
+["listTags"]: RegisteredConvexFunction.register({ ...definitions["listTags"], handler: forward(definitions["listTags"].handler) }),
 } as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../mcpEntries.spec")["default"]>;

@@ -61,7 +61,8 @@ Device tokens last 1 hour and have no refresh token.
 Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`. `tools/list` is the source of truth. Today it returns:
 
 - `recent_transactions`: the person's latest entries, newest first, 20 by default and 50 at most, each with the ID and version an update or delete takes.
-- `search_transactions`: entries matching text, category and its subcategories, account, kind, dates or amounts. Follow `nextCursor` until it is null.
+- `search_transactions`: entries matching text, category and its subcategories, account, kind, tag, dates or amounts. Each entry includes its tags. Follow `nextCursor` until it is null.
+- `export_csv`: the entries between two inclusive dates as the same CSV the app exports, newest first, up to 2000 rows.
 - `spending_summary`: what they spent and earned in one budgeting month, in their main currency, by category.
 - `spending_trend`: spending and income for each of the last months, oldest first, in their main currency.
 - `net_worth_history`: net worth at the end of each of the last months, and today for the current one, with what they owned and owed.
@@ -78,7 +79,8 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name. Set `icon` or an `imageKey` for a photo already uploaded and confirmed in your Outlayr account. Omit either field to keep it or pass null to clear it.
 - `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries. Listing needs `ledger:read` and `ledger:manage`; removing needs `ledger:manage`.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
-- `log_entry`: adds one expense or income.
+- `list_tags`: the person's tags, each with its ID and how many live entries carry it.
+- `log_entry`: adds one expense or income, optionally repeating (`repeat` with `every`, `interval` and `until`) and tagged with up to 10 `tags`.
 
 Reuse an idempotency key when retrying a create. Send the version from the latest read as `expectedVersion` when updating.
 

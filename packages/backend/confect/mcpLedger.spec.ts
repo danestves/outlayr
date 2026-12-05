@@ -3,6 +3,8 @@ import { FunctionSpec, GroupSpec } from "@confect/core";
 import {
     AccountBalances,
     BudgetStatus,
+    ExportCsv,
+    ExportCsvInput,
     McpUser,
     NetWorthHistory,
     NetWorthHistoryInput,
@@ -58,6 +60,13 @@ export default GroupSpec.make()
             name: "searchTransactions",
             args: () => ({ ...SearchTransactionsInput, user: McpUser }),
             returns: () => SearchTransactions,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "exportCsv",
+            args: () => ({ ...ExportCsvInput, user: McpUser }),
+            returns: () => ExportCsv,
         })
     )
     .addFunction(

@@ -1,12 +1,13 @@
 /// <reference types="vite/client" />
 
 import { canonicalUsd } from "@outlayr/money/canonical-usd";
+import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import revenuecatTest from "convex-revenuecat/test";
 import { convexTest } from "convex-test";
 import type { TestConvex } from "convex-test";
 import type { FunctionArgs } from "convex/server";
 import * as Effect from "effect/Effect";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
@@ -15,6 +16,10 @@ import { authenticatedAs, seedAuthUser, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 type TestClient = TestConvex<typeof schema>;
 type PushRows = FunctionArgs<typeof api.sync.push>["rows"];
@@ -119,6 +124,8 @@ describe("log_entry", () => {
             id: expect.any(String),
             kind: "expense",
             note: "Groceries",
+            repeat: null,
+            tags: [],
             version: before,
         });
         const page = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: before - 1 });
@@ -292,5 +299,124 @@ describe("log_entry", () => {
             await ctx.db.patch(entry._id, { deletedAt: Date.now() });
         });
         await expect(log(t, owner, args)).rejects.toThrow("The entry saved with this idempotency key was deleted.");
+    });
+
+    it("puts a monthly repeat in upcoming_charges on the entry's day", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-10-09T15:00:00Z"));
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+
+        const entry = await log(t, owner, {
+            amount: 15.99,
+            category: "Groceries",
+            date: "2026-10-09",
+            kind: "expense",
+            repeat: { every: "month" },
+        });
+
+        expect(entry.repeat).toStrictEqual({ every: "month", interval: 1, until: null });
+        const user = { connectionId: "test", scopes: ["ledger:read"], userId: owner.userId };
+        const { charges } = await t.query(internal.mcpLedger.upcomingCharges, { user });
+        expect(charges.find((charge) => charge.note === "Groceries")).toMatchObject({
+            nextCharge: "2026-11-09",
+            repeats: { cadence: "monthly", every: 1 },
+        });
+        const stored = await t.run((ctx) =>
+            ctx.db
+                .query("transactions")
+                .filter((q) => q.eq(q.field("localId"), entry.id))
+                .unique()
+        );
+        expect(stored).toMatchObject({
+            onceRecurring: true,
+            recurringAnchorDay: 9,
+            recurringCoefficient: 1,
+            recurringType: RECURRING_TYPE.monthly,
+        });
+    });
+
+    it("steps a repeat forward by its interval, two weeks at a time", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-10-09T15:00:00Z"));
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+
+        const entry = await log(t, owner, {
+            amount: 9,
+            category: "Coffee",
+            date: "2026-10-01",
+            kind: "expense",
+            repeat: { every: "week", interval: 2 },
+        });
+
+        expect(entry.repeat).toStrictEqual({ every: "week", interval: 2, until: null });
+        const user = { connectionId: "test", scopes: ["ledger:read"], userId: owner.userId };
+        const { charges } = await t.query(internal.mcpLedger.upcomingCharges, { user });
+        expect(charges.find((charge) => charge.note === "Coffee")).toMatchObject({
+            nextCharge: "2026-10-15",
+            repeats: { cadence: "weekly", every: 2 },
+        });
+    });
+
+    it("refuses a repeat that ends before the entry", async () => {
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+
+        await expect(
+            log(t, owner, {
+                amount: 9,
+                category: "Coffee",
+                date: "2026-10-09",
+                kind: "expense",
+                repeat: { every: "month", until: "2026-10-08" },
+            })
+        ).rejects.toThrow("until must not be before the entry's date");
+    });
+
+    it("creates a tag once and reuses it case-insensitively across entries", async () => {
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+
+        const first = await log(t, owner, {
+            amount: 5,
+            category: "Coffee",
+            kind: "expense",
+            tags: ["#Food", "food"],
+        });
+        const second = await log(t, owner, {
+            amount: 6,
+            category: "Coffee",
+            kind: "expense",
+            tags: ["FOOD"],
+        });
+
+        expect(first.tags).toStrictEqual(["Food"]);
+        expect(second.tags).toStrictEqual(["Food"]);
+        const tags = await t.run((ctx) => ctx.db.query("tags").collect());
+        expect(tags.map((tag) => tag.name)).toStrictEqual(["Food"]);
+        const links = await t.run((ctx) => ctx.db.query("transactionTags").collect());
+        expect(links).toHaveLength(2);
+        expect(new Set(links.map((link) => link.tagId))).toStrictEqual(new Set([tags[0]?.localId]));
+        const user = { connectionId: "test", scopes: ["ledger:read"], userId: owner.userId };
+        await expect(t.query(internal.mcpEntries.listTags, { user })).resolves.toStrictEqual([
+            { entries: 2, id: tags[0]?.localId, name: "Food" },
+        ]);
+    });
+
+    it("treats a different repeat on a retried key as a different request", async () => {
+        const t = convexTest(schema, modules);
+        const owner = await ledger(t);
+        const args = {
+            amount: 7,
+            category: "Coffee",
+            idempotencyKey: "repeat-one",
+            kind: "expense",
+            repeat: { every: "month" },
+        } as const;
+
+        const first = await log(t, owner, args);
+        await expect(log(t, owner, { ...args, repeat: { every: "week" } })).rejects.toThrow(/already used/);
+        await expect(log(t, owner, args)).resolves.toStrictEqual(first);
     });
 });
