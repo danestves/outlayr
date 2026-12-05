@@ -4,6 +4,7 @@ import { getIntlayer } from "intlayer";
 import { useIntlayer, useLocale } from "react-intlayer";
 
 import { Pricing } from "@/components/home/pricing";
+import { RegionalPrices } from "@/components/regional-prices";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
 import { usPrices } from "@/lib/pro-prices";
@@ -49,6 +50,7 @@ function PricingPage() {
                         {cancel} {bank}
                     </p>
                 </div>
+                <RegionalPrices />
             </header>
             <Pricing standalone />
         </main>

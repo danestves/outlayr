@@ -6,6 +6,7 @@ import { APP_STORE_URL, APP_URL, PLAY_STORE_URL, SITE_URL } from "@outlayr/share
 import { getIntlayer } from "intlayer";
 import type { JSX } from "react";
 
+import { PRICED_REGIONS } from "./pro-prices";
 import { APP_LANGUAGES, SOURCE_URL, WIKIDATA_URL, X_URL, legalInForce } from "./site";
 import type { LEGAL_DAYS } from "./site";
 
@@ -91,13 +92,11 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const FOUNDER_ID = `${SITE_URL}/about#daniel-esteves`;
 export const FOUNDER_NAME = "Daniel Esteves";
 
-function billed(price: string, billingDuration: string) {
-    return { "@type": "UnitPriceSpecification", billingDuration, price, priceCurrency: "USD" };
+function billed(price: string, billingDuration: string, currency: string) {
+    return { "@type": "UnitPriceSpecification", billingDuration, price, priceCurrency: currency };
 }
 
 const IN_STOCK = "https://schema.org/InStock";
-
-const storePrice = (offer: OfferId) => offerPrice(null, offer, "store").amount.toFixed(2);
 
 const PLANS = [
     { name: "Outlayr Pro, monthly", offer: "pro_monthly", period: "P1M" },
@@ -108,19 +107,22 @@ const PLANS = [
 
 function proOffers(locale: Locale) {
     const url = pageUrl("/pricing", locale);
-    return PLANS.map(({ name, offer, period }) => {
-        const price = storePrice(offer);
-        return {
-            "@type": "Offer",
-            availability: IN_STOCK,
-            eligibleRegion: "US",
-            name,
-            price,
-            priceCurrency: "USD",
-            priceSpecification: billed(price, period),
-            url,
-        };
-    });
+    return PRICED_REGIONS.flatMap((region) =>
+        PLANS.map(({ name, offer, period }) => {
+            const { amount, currency } = offerPrice(region, offer, "store");
+            const price = amount.toFixed(2);
+            return {
+                "@type": "Offer",
+                availability: IN_STOCK,
+                eligibleRegion: region,
+                name: region === "US" ? name : `${name} (${region})`,
+                price,
+                priceCurrency: currency,
+                priceSpecification: billed(price, period, currency),
+                url,
+            };
+        })
+    );
 }
 
 function offers(locale: Locale) {

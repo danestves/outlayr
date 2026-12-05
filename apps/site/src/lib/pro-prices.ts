@@ -5,6 +5,27 @@ import type { Locale } from "@outlayr/shared/i18n";
 
 const US_DOLLAR = "US$";
 
+// These share the $ sign with US dollars, so the site writes the ISO code first.
+const CODE_CURRENCIES: ReadonlySet<string> = new Set(["MXN"]);
+
+export const PRICED_REGIONS = ["US", "MX"] as const;
+export type PricedRegion = (typeof PRICED_REGIONS)[number];
+
+function codeFirst(parts: Intl.NumberFormatPart[], currency: string): Intl.NumberFormatPart[] {
+    const at = parts.findIndex((part) => part.type === "currency");
+    if (at === -1) {
+        return parts;
+    }
+    const start = parts[at - 1]?.type === "literal" ? at - 1 : at;
+    const end = parts[at + 1]?.type === "literal" ? at + 2 : at + 1;
+    return [
+        { type: "currency", value: currency },
+        { type: "literal", value: "\u00A0" },
+        ...parts.slice(0, start),
+        ...parts.slice(end),
+    ];
+}
+
 function dollarSign(parts: Intl.NumberFormatPart[]): Intl.NumberFormatPart[] {
     const code = parts.findIndex((part) => part.type === "currency" && part.value === "USD");
     if (code === -1) {
@@ -40,6 +61,7 @@ export function proPrices(country: string | null, language: Locale) {
         }
         const format = new Intl.NumberFormat(numberLocale, {
             currency,
+            currencyDisplay: CODE_CURRENCIES.has(currency) ? "code" : "symbol",
             style: "currency",
             trailingZeroDisplay: "stripIfInteger",
         });
@@ -47,9 +69,13 @@ export function proPrices(country: string | null, language: Locale) {
         return format;
     };
     const storePrice = (offer: OfferId) => offerPrice(region, offer, "store");
+    const partsAt = (amount: number, currency: string) => {
+        const parts = formatFor(currency).formatToParts(amount);
+        return CODE_CURRENCIES.has(currency) ? codeFirst(parts, currency) : dollarSign(parts);
+    };
     const partsOf = (offer: OfferId) => {
         const { amount, currency } = storePrice(offer);
-        return dollarSign(formatFor(currency).formatToParts(amount));
+        return partsAt(amount, currency);
     };
     const text = (offer: OfferId) => joined(partsOf(offer));
 
@@ -58,13 +84,21 @@ export function proPrices(country: string | null, language: Locale) {
         monthly: splitCents(partsOf("pro_banking_monthly")),
         yearly: text("pro_banking_annual"),
     };
+    const texts: Record<OfferId, string> = {
+        pro_annual: text("pro_annual"),
+        pro_banking_annual: text("pro_banking_annual"),
+        pro_banking_monthly: text("pro_banking_monthly"),
+        pro_monthly: text("pro_monthly"),
+    };
 
     return {
         banking,
         country: local ? country : null,
+        currency: proCurrency,
         monthly: splitCents(partsOf("pro_monthly")),
+        texts,
         yearly: text("pro_annual"),
-        zero: joined(dollarSign(formatFor(proCurrency).formatToParts(0))),
+        zero: joined(partsAt(0, proCurrency)),
     };
 }
 

@@ -14,6 +14,7 @@ import { getRates } from "@/lib/get-rates";
 import { hasKey } from "@/lib/has-key";
 import { CONTAINER } from "@/lib/layout";
 import { scanMotion } from "@/lib/motion";
+import { proPrices } from "@/lib/pro-prices";
 import { formatRatePrice, formatRateWhen, rateLocales } from "@/lib/rates";
 import type { RATE_MARKETS, Rate, RateSlug } from "@/lib/rates";
 import { faqPage, ldJson, pageMeta } from "@/lib/seo";
@@ -29,13 +30,14 @@ type MarketRates = {
 
 interface Market {
     readonly cast: string;
+    readonly prices?: true;
     readonly rates?: MarketRates;
 }
 
 const MARKETS: Record<keyof CountryPages, Market> = {
     argentina: { cast: "AR", rates: { kinds: ["blue", "oficial", "mep", "tarjeta"], slug: "dolar-hoy-argentina" } },
     colombia: { cast: "CO" },
-    mexico: { cast: "MX" },
+    mexico: { cast: "MX", prices: true },
     venezuela: { cast: "VE", rates: { kinds: ["bcv", "bcvEur", "paralelo"], slug: "dolar-bcv-hoy" } },
 };
 
@@ -135,14 +137,36 @@ function Crop({ kind }: { kind: (typeof REPLICAS)[keyof typeof REPLICAS] }) {
 
 function Country() {
     const { rates, slug } = Route.useLoaderData();
-    const { calculator, faqHeading, hub, linksHeading, pages, ratesHeading } = useIntlayer("countries");
+    const {
+        calculator,
+        faqHeading,
+        hub,
+        linksHeading,
+        pages,
+        prices: pricesCopy,
+        ratesHeading,
+    } = useIntlayer("countries");
     const { labels } = useIntlayer("tools");
     const { labels: answers } = useIntlayer("answers");
+    const { more } = useIntlayer("pricing");
+    const { pricing: horizon } = useIntlayer("horizon");
     const { locale } = useLocale();
     const page = pages[slug];
     const market = MARKETS[slug];
     const heroReplica = market.rates ? null : HERO_REPLICA;
     const rows = market.rates ? rateRows(rates, locale, market.rates) : [];
+    const marketPrices = market.prices ? proPrices(market.cast, locale) : null;
+    const priceRows = marketPrices
+        ? [
+              { monthly: marketPrices.zero, plan: horizon.free.value, yearly: marketPrices.zero },
+              { monthly: marketPrices.texts.pro_monthly, plan: "Pro", yearly: marketPrices.texts.pro_annual },
+              {
+                  monthly: marketPrices.texts.pro_banking_monthly,
+                  plan: "Pro + Banking",
+                  yearly: marketPrices.texts.pro_banking_annual,
+              },
+          ]
+        : [];
     const links = usePageLinks(page.links);
     const cast = demoCast(market.cast, locale);
     return (
@@ -243,6 +267,51 @@ function Country() {
                         );
                     })}
                 </div>
+
+                {priceRows.length > 0 ? (
+                    <section className="mt-24 scroll-mt-24" data-reveal id="prices">
+                        <h2 className={H2}>{pricesCopy.heading({ country: page.country.value })}</h2>
+                        <div className="mt-6 overflow-x-auto">
+                            <table className="w-full border-collapse text-left">
+                                <thead>
+                                    <tr className="border-border border-b">
+                                        <th className={`${LABEL} py-3 pr-6 font-normal`} scope="col">
+                                            {pricesCopy.plan}
+                                        </th>
+                                        <th className={`${LABEL} py-3 pr-6 text-right font-normal`} scope="col">
+                                            {pricesCopy.monthly}
+                                        </th>
+                                        <th className={`${LABEL} py-3 text-right font-normal`} scope="col">
+                                            {pricesCopy.yearly}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {priceRows.map((row) => (
+                                        <tr className="border-border border-b" key={row.plan}>
+                                            <th className="py-4 pr-6 text-left font-semibold" scope="row">
+                                                {row.plan}
+                                            </th>
+                                            <td className="py-4 pr-6 text-right font-mono tabular-nums">
+                                                {row.monthly}
+                                            </td>
+                                            <td className="py-4 text-right font-mono tabular-nums">{row.yearly}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p className="text-muted mt-6 text-sm">
+                            {pricesCopy.note}{" "}
+                            <LocalizedLink
+                                className="fluid hover:text-foreground underline decoration-current/30 underline-offset-4"
+                                to="/pricing"
+                            >
+                                {more}
+                            </LocalizedLink>
+                        </p>
+                    </section>
+                ) : null}
 
                 <section className="mt-24 scroll-mt-24" id="questions">
                     <h2 className={H2} data-reveal>

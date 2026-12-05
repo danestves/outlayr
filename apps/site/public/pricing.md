@@ -10,7 +10,7 @@ Outlayr is the expense tracker that doesn't need your bank: log by sentence, voi
 | Pro + Banking monthly | $9.99 | Every month |
 | Pro + Banking yearly | $59.99 | Every year |
 
-Prices vary by country. Google Play and the App Store show your price before you buy. In Canada, Pro + Banking is CAD 11.99 a month or CAD 69.99 a year.
+Prices vary by country. Google Play and the App Store show your price before you buy. In Canada, Pro + Banking is CAD 11.99 a month or CAD 69.99 a year. In Mexico, Outlayr Pro is MXN 89 a month or MXN 499 a year, and Pro + Banking is MXN 179 a month or MXN 1,079 a year.
 
 ## Limits
 
@@ -48,7 +48,7 @@ Logging by sentence, voice, or receipt, budgets, savings goals, insights, subscr
 
 - Everything in Pro
 - Bank sync: linked US and Canada accounts log themselves
-- $9.99 a month or $59.99 a year in the US, CAD 11.99 a month or CAD 69.99 a year in Canada
+- $9.99 a month or $59.99 a year in the US, CAD 11.99 a month or CAD 69.99 a year in Canada, MXN 179 a month or MXN 1,079 a year in Mexico
 - Linking a bank is optional, and Outlayr never sees your bank login
 
 ## Links
