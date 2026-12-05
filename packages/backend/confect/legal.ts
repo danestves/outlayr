@@ -1824,11 +1824,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "You can link many US banks through Plaid as well as Stripe. Plaid receives your bank login, unless your bank’s own page takes it, the data your bank shares, and your account ID. Our server keeps the access key Plaid issues for each bank sign-in until you unlink its last account or delete your account, and the key never reaches your devices.",
                     label: "Linking US banks through Plaid",
                 },
+                {
+                    detail: "When the app shows you a Pro offer, it tells RevenueCat which one, so we can compare offers, such as free trials of different lengths.",
+                    label: "Pro offer views sent to RevenueCat",
+                },
             ],
             de: [
                 {
                     detail: "Du kannst viele US-Banken über Plaid und auch über Stripe verknüpfen. Plaid erhält deine Bank-Zugangsdaten, außer die Seite deiner Bank nimmt sie entgegen, die Daten, die deine Bank teilt, und deine Konto-ID. Unser Server speichert den Zugriffsschlüssel, den Plaid für jede Bankanmeldung ausstellt, bis du die Verknüpfung seines letzten Kontos aufhebst oder dein Konto löschst, und der Schlüssel erreicht deine Geräte nie.",
                     label: "US-Banken über Plaid verknüpfen",
+                },
+                {
+                    detail: "Wenn die App dir ein Pro-Angebot zeigt, teilt sie RevenueCat mit, welches, damit wir Angebote vergleichen können, etwa kostenlose Testphasen unterschiedlicher Länge.",
+                    label: "Aufrufe von Pro-Angeboten an RevenueCat",
                 },
             ],
             es: [
@@ -1836,11 +1844,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Puedes vincular muchos bancos de Estados Unidos a través de Plaid y también de Stripe. Plaid recibe tus datos de acceso al banco, salvo que la página de tu propio banco los reciba, los datos que tu banco comparte y tu ID de cuenta. Nuestro servidor guarda la clave de acceso que Plaid emite para cada inicio de sesión bancario hasta que desvincules su última cuenta o elimines tu cuenta, y la clave nunca llega a tus dispositivos.",
                     label: "Vincular bancos de Estados Unidos con Plaid",
                 },
+                {
+                    detail: "Cuando la app te muestra una oferta de Pro, le indica a RevenueCat cuál, para que podamos comparar ofertas, como pruebas gratis de distinta duración.",
+                    label: "Vistas de ofertas de Pro enviadas a RevenueCat",
+                },
             ],
             fr: [
                 {
                     detail: "Vous pouvez lier de nombreuses banques américaines via Plaid ainsi que via Stripe. Plaid reçoit vos identifiants bancaires, sauf si la page de votre banque elle-même les prend, les données que votre banque partage et votre identifiant de compte. Notre serveur conserve la clé d’accès que Plaid délivre pour chaque connexion bancaire jusqu’à ce que vous retiriez le lien de son dernier compte ou supprimiez votre compte, et la clé ne parvient jamais à vos appareils.",
                     label: "Lier des banques américaines via Plaid",
+                },
+                {
+                    detail: "Lorsque l’app vous présente une offre Pro, elle indique à RevenueCat laquelle, afin que nous puissions comparer les offres, par exemple des essais gratuits de durées différentes.",
+                    label: "Affichages des offres Pro envoyés à RevenueCat",
                 },
             ],
             pt: [
@@ -1848,11 +1864,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Você pode vincular muitos bancos dos EUA pela Plaid e também pela Stripe. A Plaid recebe seus dados de acesso ao banco, a menos que a página do seu próprio banco os receba, os dados que o seu banco compartilha e seu ID de conta. Nosso servidor guarda a chave de acesso que a Plaid emite para cada login bancário até você desvincular a última conta dele ou apagar sua conta, e a chave nunca chega aos seus dispositivos.",
                     label: "Vincular bancos dos EUA pela Plaid",
                 },
+                {
+                    detail: "Quando o app mostra uma oferta do Pro, ele informa à RevenueCat qual, para que possamos comparar ofertas, como testes grátis de durações diferentes.",
+                    label: "Visualizações de ofertas do Pro enviadas à RevenueCat",
+                },
             ],
         },
         document: "privacy",
         effectiveAtMs: PLAID_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 5),
+        postedAtMs: Date.UTC(2026, 11, 6),
     },
     {
         changes: {

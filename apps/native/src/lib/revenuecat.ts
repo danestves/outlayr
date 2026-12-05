@@ -185,6 +185,14 @@ export const getPackages = Effect.fn("RevenueCat.getPackages")(function* getPack
     return packages;
 });
 
+// A custom paywall's views reach RevenueCat (and its experiment results) only when reported;
+// with no offering passed, the SDK names the cached current one, which is what getPackages shows.
+export const trackPaywallImpression = Effect.fn("RevenueCat.trackPaywallImpression")(
+    function* trackPaywallImpression() {
+        yield* sdkCall(() => Purchases.trackCustomPaywallImpression());
+    }
+);
+
 const INTRO_RULED_OUT = new Set([
     INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE,
     INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS,
