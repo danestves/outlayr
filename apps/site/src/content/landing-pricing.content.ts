@@ -6,106 +6,46 @@ const same = (text: string) => t({ en: text, de: text, es: text, pt: text, fr: t
 const landingPricing = {
     content: {
         pricing: {
-            included: [
-                t({
-                    en: "Logging by sentence, voice and receipt",
-                    de: "Erfassen per Satz, Sprache und Beleg",
-                    es: "Registro con frase, voz y recibo",
-                    pt: "Registro por frase, voz e recibo",
-                    fr: "Saisie par phrase, voix et ticket",
-                }),
-                t({
-                    en: "Budgets and savings goals",
-                    de: "Budgets und Sparziele",
-                    es: "Presupuestos y metas de ahorro",
-                    pt: "Orçamentos e metas de economia",
-                    fr: "Budgets et objectifs d'épargne",
-                }),
-                t({
-                    en: "Weekly insights",
-                    de: "Wöchentliche Auswertungen",
-                    es: "Estadísticas semanales",
-                    pt: "Estatísticas semanais",
-                    fr: "Analyses hebdomadaires",
-                }),
-                t({
-                    en: "Subscriptions and reminders",
-                    de: "Abos und Erinnerungen",
-                    es: "Suscripciones y recordatorios",
-                    pt: "Assinaturas e lembretes",
-                    fr: "Abonnements et rappels",
-                }),
-                t({
-                    en: "Widgets on iPhone and Android",
-                    de: "Widgets auf iPhone und Android",
-                    es: "Widgets en iPhone y Android",
-                    pt: "Widgets no iPhone e no Android",
-                    fr: "Widgets sur iPhone et Android",
-                }),
-                t({
-                    en: "No ads, ever",
-                    de: "Niemals Werbung",
-                    es: "Sin anuncios, nunca",
-                    pt: "Sem anúncios, nunca",
-                    fr: "Jamais de publicité",
-                }),
-            ],
-            lead: t({
-                en: "Free to use.",
-                de: "Kostenlos nutzen.",
-                es: "Úsala gratis.",
-                pt: "Use grátis.",
-                fr: "Gratuite à l'usage.",
-            }),
-            line: t({
-                en: "Logging, budgets, goals, insights, subscriptions and widgets are free. Pro raises the limits and keeps your devices in sync.",
-                de: "Erfassen, Budgets, Ziele, Auswertungen, Abos und Widgets sind kostenlos. Pro hebt die Limits an und hält deine Geräte synchron.",
-                es: "Registrar, presupuestos, metas, estadísticas, suscripciones y widgets son gratis. Pro sube los límites y mantiene tus dispositivos sincronizados.",
-                pt: "Registrar, orçamentos, metas, estatísticas, assinaturas e widgets são grátis. O Pro aumenta os limites e mantém seus dispositivos sincronizados.",
-                fr: "La saisie, les budgets, les objectifs, les analyses, les abonnements et les widgets sont gratuits. Pro relève les limites et synchronise vos appareils.",
-            }),
-            rest: t({
-                en: "Pro if you want more.",
-                de: "Pro, wenn du mehr willst.",
-                es: "Pro si quieres más.",
-                pt: "Pro se quiser mais.",
-                fr: "Pro si vous voulez plus.",
-            }),
-            eyebrow: same("Outlayr Pro"),
-            title: t({
-                en: "Everything, no limits.",
-                de: "Alles, ohne Grenzen.",
-                es: "Todo, sin límites.",
-                pt: "Tudo, sem limites.",
-                fr: "Tout, sans limites.",
-            }),
-            free: t({ en: "Free", de: "Kostenlos", es: "Gratis", pt: "Grátis", fr: "Gratuit" }),
-            freeNote: t({
-                en: "Free forever, no card. Pro when you need it.",
-                de: "Für immer kostenlos, ohne Karte. Pro, wenn du es brauchst.",
-                es: "Gratis para siempre, sin tarjeta. Pro cuando lo necesites.",
-                pt: "Grátis para sempre, sem cartão. Pro quando precisar.",
-                fr: "Gratuit pour toujours, sans carte. Pro quand vous en avez besoin.",
-            }),
             annual: t({ en: "Annual", de: "Jährlich", es: "Anual", pt: "Anual", fr: "Annuel" }),
-            monthly: t({ en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", fr: "Mensuel" }),
-            saveLine: insert(
+            bankingLine: insert(
                 t({
-                    en: "Save {{n}}% · {{price}}",
-                    de: "{{n}} % sparen · {{price}}",
-                    es: "Ahorra {{n}}% · {{price}}",
-                    pt: "Economize {{n}}% · {{price}}",
-                    fr: "Économisez {{n}} % · {{price}}",
+                    en: "Pro + Banking adds {{price}} a month, for banks in the US and Canada.",
+                    de: "Pro + Banking kostet {{price}} im Monat, für Banken in den USA und Kanada.",
+                    es: "Pro + Banca suma {{price}} al mes, para bancos de EE. UU. y Canadá.",
+                    pt: "Pro + Banking adiciona {{price}} por mês, para bancos dos EUA e do Canadá.",
+                    fr: "Pro + Banking ajoute {{price}} par mois, pour les banques aux États-Unis et au Canada.",
                 })
             ),
-            perMonthUnit: t({ en: "/ month", de: "/ Monat", es: "/ mes", pt: "/ mês", fr: "/ mois" }),
-            perYearUnit: t({ en: "/ year", de: "/ Jahr", es: "/ año", pt: "/ ano", fr: "/ an" }),
-            localNote: t({
-                en: "Prices in dollars. If your country has a local price, you'll see it here.",
-                de: "Preise in Dollar. Hat dein Land einen lokalen Preis, siehst du ihn hier.",
-                es: "Precios en dólares. Si tu país tiene precio local, lo verás aquí.",
-                pt: "Preços em dólares. Se o seu país tem preço local, você o verá aqui.",
-                fr: "Prix en dollars. Si votre pays a un prix local, vous le verrez ici.",
+            cadence: t({
+                en: "Pro billing",
+                de: "Pro-Abrechnung",
+                es: "Facturación de Pro",
+                pt: "Cobrança do Pro",
+                fr: "Facturation de Pro",
+            }),
+            discount: t({
+                en: "Annual discount",
+                de: "Jahresrabatt",
+                es: "Descuento anual",
+                pt: "Desconto anual",
+                fr: "Remise annuelle",
+            }),
+            eyebrow: same("Outlayr Pro"),
+            freeLine: insert(
+                t({
+                    en: "Free includes {{captures}} payment notifications, voice entries or receipt scans a month, {{accounts}} accounts and {{budgets}} category budgets.",
+                    de: "Kostenlos sind {{captures}} Zahlungsbenachrichtigungen, Spracheingaben oder Belegscans im Monat, {{accounts}} Konten und {{budgets}} Kategorie-Budgets.",
+                    es: "El plan gratis incluye {{captures}} notificaciones de pago, notas de voz o recibos al mes, {{accounts}} cuentas y {{budgets}} presupuestos por categoría.",
+                    pt: "O plano grátis inclui {{captures}} notificações de pagamento, notas de voz ou recibos por mês, {{accounts}} contas e {{budgets}} orçamentos por categoria.",
+                    fr: "La formule gratuite comprend {{captures}} notifications de paiement, saisies vocales ou scans de tickets par mois, {{accounts}} comptes et {{budgets}} budgets par catégorie.",
+                })
+            ),
+            lead: t({
+                en: "Free to start.",
+                de: "Kostenlos starten.",
+                es: "Gratis para empezar.",
+                pt: "Grátis para começar.",
+                fr: "Gratuit pour commencer.",
             }),
             localCountry: insert(
                 t({
@@ -116,73 +56,54 @@ const landingPricing = {
                     fr: "Prix pour {{country}}. Le même que dans l'App Store et sur Google Play.",
                 })
             ),
-            plan: t({ en: "Plan", de: "Tarif", es: "Plan", pt: "Plano", fr: "Formule" }),
-            rows: [
-                {
-                    title: t({
-                        en: "On every phone",
-                        de: "Auf jedem Handy",
-                        es: "En todos tus teléfonos",
-                        pt: "Em todos os celulares",
-                        fr: "Sur chaque téléphone",
-                    }),
-                    detail: t({
-                        en: "Sign in anywhere and it's all there",
-                        de: "Melde dich überall an, alles ist da",
-                        es: "Inicia sesión donde sea y todo está ahí",
-                        pt: "Entre em qualquer lugar e está tudo lá",
-                        fr: "Connectez-vous partout, tout est là",
-                    }),
-                },
-                {
-                    title: t({
-                        en: "Unlimited auto-log",
-                        de: "Unbegrenzt automatisch erfassen",
-                        es: "Registro automático sin límite",
-                        pt: "Registro automático ilimitado",
-                        fr: "Saisie auto illimitée",
-                    }),
-                    detail: t({
-                        en: "Every bank alert becomes an entry",
-                        de: "Jede Bank-Mitteilung wird ein Eintrag",
-                        es: "Cada alerta del banco es un movimiento",
-                        pt: "Cada alerta do banco vira um lançamento",
-                        fr: "Chaque alerte bancaire devient une ligne",
-                    }),
-                },
-                {
-                    title: t({
-                        en: "Unlimited captures",
-                        de: "Unbegrenzt Belege erfassen",
-                        es: "Capturas sin límite",
-                        pt: "Capturas ilimitadas",
-                        fr: "Captures illimitées",
-                    }),
-                    detail: t({
-                        en: "Snap a receipt or just say it",
-                        de: "Beleg scannen oder einfach sagen",
-                        es: "Escanea un recibo o solo dilo",
-                        pt: "Escaneie um recibo ou só fale",
-                        fr: "Scannez un ticket ou dites-le",
-                    }),
-                },
-                {
-                    title: t({
-                        en: "Every account, person and currency",
-                        de: "Jedes Konto, jede Person, jede Währung",
-                        es: "Cada cuenta, persona y moneda",
-                        pt: "Cada conta, pessoa e moeda",
-                        fr: "Chaque compte, personne et devise",
-                    }),
-                    detail: t({
-                        en: "One total, whatever you spend in",
-                        de: "Eine Summe, egal in welcher Währung du zahlst",
-                        es: "Un total, gastes en lo que gastes",
-                        pt: "Um total, gaste no que gastar",
-                        fr: "Un total, quelle que soit la devise",
-                    }),
-                },
-            ],
+            localNote: t({
+                en: "Prices in dollars. If your country has a local price, you'll see it here.",
+                de: "Preise in Dollar. Hat dein Land einen lokalen Preis, siehst du ihn hier.",
+                es: "Precios en dólares. Si tu país tiene precio local, lo verás aquí.",
+                pt: "Preços em dólares. Se o seu país tem preço local, você o verá aqui.",
+                fr: "Prix en dollars. Si votre pays a un prix local, vous le verrez ici.",
+            }),
+            monthly: t({ en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", fr: "Mensuel" }),
+            perYearUnit: t({ en: "/ year", de: "/ Jahr", es: "/ año", pt: "/ ano", fr: "/ an" }),
+            receiptFallback: t({
+                en: "US dollars · same as App Store and Google Play",
+                de: "US-Dollar · derselbe wie im App Store und bei Google Play",
+                es: "Dólares · el mismo de App Store y Google Play",
+                pt: "Dólares · o mesmo da App Store e do Google Play",
+                fr: "Dollars · le même que dans l'App Store et sur Google Play",
+            }),
+            receiptFooter: insert(
+                t({
+                    en: "Price for {{country}} · same as App Store and Google Play",
+                    de: "Preis für {{country}} · derselbe wie im App Store und bei Google Play",
+                    es: "Precio para {{country}} · el mismo de App Store y Google Play",
+                    pt: "Preço para {{country}} · o mesmo da App Store e do Google Play",
+                    fr: "Prix pour {{country}} · le même que dans l'App Store et sur Google Play",
+                })
+            ),
+            rest: t({
+                en: "Pro for everything.",
+                de: "Pro für alles.",
+                es: "Pro para todo.",
+                pt: "Pro para tudo.",
+                fr: "Pro pour tout.",
+            }),
+            save: insert(
+                t({
+                    en: "−{{n}}%",
+                    de: "−{{n}} %",
+                    es: "−{{n}} %",
+                    pt: "−{{n}} %",
+                    fr: "−{{n}} %",
+                })
+            ),
+            total: t({
+                en: "Total a month",
+                de: "Summe pro Monat",
+                es: "Total al mes",
+                pt: "Total por mês",
+                fr: "Total par mois",
+            }),
         },
         source: {
             lead: t({

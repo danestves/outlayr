@@ -6,8 +6,13 @@
 
 /* The bezel stays still on tab change; only the screen content animates. */
 .ld-feat-pop [data-app-fit],
-.ld-feat-pop .ld-springboard {
+.ld-feat-pop .ld-springboard,
+.ld-feat-pop .ld-feat-browser {
     animation: ld-feat-pop-in 420ms ease-out both;
+}
+
+.ld-feat-browser {
+    width: 100%;
 }
 
 @keyframes ld-feat-pop-in {
@@ -95,7 +100,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ld-feat-pop [data-app-fit],
-    .ld-feat-pop .ld-springboard {
+    .ld-feat-pop .ld-springboard,
+    .ld-feat-pop .ld-feat-browser {
         animation: none;
     }
 }

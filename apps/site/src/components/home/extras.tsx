@@ -5,6 +5,8 @@ import { useIntlayer } from "react-intlayer";
 import { FILM_SECONDS } from "@/components/app-ui/capture-timing";
 
 import { FeaturePhone } from "./feature-phone";
+import { FEATURE_STEP_MS } from "./feature-screens/timing";
+import type { ItemId } from "./feature-screens/timing";
 
 import "./sections.css";
 import { useClock, useSeen } from "./use-clock";
@@ -54,32 +56,8 @@ const GROUPS: readonly Group[] = [
     },
 ];
 
-type ItemId =
-    | "accounts"
-    | "appearance"
-    | "applePay"
-    | "bank"
-    | "budgets"
-    | "currencies"
-    | "export"
-    | "goals"
-    | "import"
-    | "insights"
-    | "languages"
-    | "notion"
-    | "offline"
-    | "privacy"
-    | "profiles"
-    | "say"
-    | "snap"
-    | "split"
-    | "subscriptions"
-    | "type"
-    | "watch"
-    | "web"
-    | "widgets";
-
 const FILM_STEP_MS: Partial<Record<ItemId, number>> = {
+    ...FEATURE_STEP_MS,
     say: FILM_SECONDS.say * 1000 + 1000,
     snap: FILM_SECONDS.snap * 1000 + 1000,
     type: FILM_SECONDS.type * 1000 + 1000,
@@ -230,7 +208,7 @@ export function Features() {
                         })}
                     </div>
                     <div aria-hidden="true" className="ld-feat-phone ld-r" style={{ "--i": "1" }}>
-                        <div className="ld-feat-pop" key={step}>
+                        <div className="ld-feat-pop" key={`${step}-${current.item.id}`}>
                             <FeaturePhone id={current.item.id} />
                         </div>
                     </div>

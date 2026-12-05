@@ -301,6 +301,7 @@ const site = {
         },
         footer: {
             about: t({ en: "About", de: "Über uns", es: "Acerca de", pt: "Sobre", fr: "À propos" }),
+            all: t({ en: "All", de: "Alle", es: "Todos", pt: "Todos", fr: "Tous" }),
             brand: t({
                 en: "Brand kit",
                 de: "Markenpaket",
@@ -320,9 +321,19 @@ const site = {
                 fr: "L'app de dépenses qu'on remplit en une seule phrase.",
             }),
             compare: t({ en: "Compare", de: "Vergleichen", es: "Comparar", pt: "Comparar", fr: "Comparer" }),
+            countries: t({ en: "Countries", de: "Länder", es: "Países", pt: "Países", fr: "Pays" }),
+            deleteAccount: t({
+                en: "Delete account",
+                de: "Konto löschen",
+                es: "Eliminar cuenta",
+                pt: "Excluir conta",
+                fr: "Supprimer le compte",
+            }),
+            download: t({ en: "Download", de: "Herunterladen", es: "Descargar", pt: "Baixar", fr: "Télécharger" }),
             email: t({ en: "Email", de: "E-Mail", es: "Correo", pt: "E-mail", fr: "E-mail" }),
             guides: t({ en: "Guides", de: "Guides", es: "Guías", pt: "Guias", fr: "Guides" }),
             help: t({ en: "Help", de: "Hilfe", es: "Ayuda", pt: "Ajuda", fr: "Aide" }),
+            legal: t({ en: "Legal", de: "Rechtliches", es: "Legal", pt: "Legal", fr: "Mentions légales" }),
             language: t({ en: "Language", de: "Sprache", es: "Idioma", pt: "Idioma", fr: "Langue" }),
             listings: {
                 alternativeTo: t({
@@ -416,6 +427,14 @@ const site = {
                     fr: "Mis à jour le {{date}}",
                 })
             ),
+            watch: t({
+                en: "Apple Watch and widgets",
+                de: "Apple Watch und Widgets",
+                es: "Apple Watch y widgets",
+                pt: "Apple Watch e widgets",
+                fr: "Apple Watch et widgets",
+            }),
+            webApp: t({ en: "Web app", de: "Web-App", es: "App web", pt: "App web", fr: "App web" }),
         },
         getApp: {
             close: t({ en: "Close", de: "Schließen", es: "Cerrar", pt: "Fechar", fr: "Fermer" }),

@@ -10,6 +10,7 @@ import { useDarkTheme } from "./use-dark-theme";
 import { WatchMini } from "./watch-mini";
 
 import "./feature-phone.css";
+import "./feature-screens/feature-screens.css";
 
 type Theme = "dark" | "light";
 
@@ -26,33 +27,47 @@ type Draw = (replicas: Replicas, canvas: Canvas) => ReactNode;
 
 const log: Draw = ({ LogScreen }, canvas) => <LogScreen {...canvas} />;
 const accounts: Draw = ({ AccountsScreen }, canvas) => <AccountsScreen {...canvas} />;
-const budgets: Draw = ({ BudgetsScreen }, canvas) => <BudgetsScreen {...canvas} slot="feat" />;
+
+const applePay: Draw = ({ ApplePayScreen }, canvas) => <ApplePayScreen locale={canvas.locale} theme={canvas.theme} />;
+const appearance: Draw = ({ AppearanceScreen }, canvas) => (
+    <AppearanceScreen locale={canvas.locale} theme={canvas.theme} />
+);
+const budgets: Draw = ({ FeatureBudgetsScreen }, canvas) => (
+    <FeatureBudgetsScreen locale={canvas.locale} theme={canvas.theme} />
+);
+const exportScreen: Draw = ({ ExportScreen }, canvas) => <ExportScreen locale={canvas.locale} theme={canvas.theme} />;
+const goals: Draw = ({ GoalsScreen }, canvas) => <GoalsScreen locale={canvas.locale} theme={canvas.theme} />;
+const importScreen: Draw = ({ ImportScreen }, canvas) => <ImportScreen locale={canvas.locale} theme={canvas.theme} />;
+const languages: Draw = ({ LanguagesScreen }, canvas) => (
+    <LanguagesScreen locale={canvas.locale} theme={canvas.theme} />
+);
+const notion: Draw = ({ NotionScreen }, canvas) => <NotionScreen locale={canvas.locale} theme={canvas.theme} />;
+const offline: Draw = ({ OfflineScreen }, canvas) => <OfflineScreen locale={canvas.locale} theme={canvas.theme} />;
+const privacy: Draw = ({ PrivacyScreen }, canvas) => <PrivacyScreen locale={canvas.locale} theme={canvas.theme} />;
+const profiles: Draw = ({ ProfilesScreen }, canvas) => <ProfilesScreen locale={canvas.locale} theme={canvas.theme} />;
+const split: Draw = ({ SplitScreen }, canvas) => <SplitScreen locale={canvas.locale} theme={canvas.theme} />;
 
 const SCREENS = new Map<string, Draw>([
     ["accounts", accounts],
-    [
-        "appearance",
-        ({ LogScreen }, canvas) => <LogScreen {...canvas} theme={canvas.theme === "dark" ? "light" : "dark"} />,
-    ],
-    ["applePay", log],
+    ["appearance", appearance],
+    ["applePay", applePay],
     ["bank", accounts],
     ["budgets", budgets],
     ["currencies", accounts],
-    ["export", log],
-    ["goals", budgets],
-    ["import", log],
+    ["export", exportScreen],
+    ["goals", goals],
+    ["import", importScreen],
     ["insights", ({ InsightsScreen }, canvas) => <InsightsScreen {...canvas} />],
-    ["languages", ({ LogScreen }, canvas) => <LogScreen {...canvas} locale="ja" />],
-    ["notion", log],
-    ["offline", log],
-    ["privacy", log],
-    ["profiles", accounts],
+    ["languages", languages],
+    ["notion", notion],
+    ["offline", offline],
+    ["privacy", privacy],
+    ["profiles", profiles],
     ["say", ({ SayFilm }, canvas) => <SayFilm {...canvas} />],
     ["snap", ({ SnapFilm }, canvas) => <SnapFilm {...canvas} />],
-    ["split", log],
+    ["split", split],
     ["subscriptions", ({ UpcomingScreen }, canvas) => <UpcomingScreen {...canvas} />],
     ["type", ({ TypeFilm }, canvas) => <TypeFilm {...canvas} />],
-    ["web", log],
 ]);
 
 export function FeaturePhone({ id }: { id: string }) {
@@ -91,6 +106,13 @@ export function FeaturePhone({ id }: { id: string }) {
                     </Replica>
                 </div>
             </DeviceFrame>
+        );
+    }
+    if (id === "web") {
+        return (
+            <div className="ld-feat-browser" data-theme={theme}>
+                <Replica>{({ WebScreen }, locale) => <WebScreen locale={locale} theme={theme} />}</Replica>
+            </div>
         );
     }
     const draw = SCREENS.get(id) ?? log;

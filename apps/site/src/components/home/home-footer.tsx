@@ -3,14 +3,16 @@ import Linkedin01Icon from "@hugeicons/core-free-icons/Linkedin01Icon";
 import NewTwitterIcon from "@hugeicons/core-free-icons/NewTwitterIcon";
 import TiktokIcon from "@hugeicons/core-free-icons/TiktokIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
+import { APP_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
+import { getLocalizedUrl } from "intlayer";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 
 import { ConsentSwitch } from "@/components/consent-switch";
 import { LanguageSwitch } from "@/components/language-switch";
 import { LocalizedLink } from "@/components/localized-link";
 import type { LocalizedTo } from "@/components/localized-link";
+import { LogoMark } from "@/components/logo-mark";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
@@ -34,43 +36,115 @@ const SOCIALS = [
     { href: X_URL, icon: NewTwitterIcon, name: "X" },
 ] as const;
 
-function Column({ children, step, title }: { children: ReactNode; step: number; title: ReactNode }) {
+interface FootLink {
+    hash?: string;
+    href?: string;
+    id: string;
+    label: ReactNode;
+    to?: LocalizedTo;
+}
+
+function FootItem({ link }: { link: FootLink }) {
+    if (link.href) {
+        return <a href={link.href}>{link.label}</a>;
+    }
+    return (
+        <LocalizedLink hash={link.hash} to={link.to ?? "/"}>
+            {link.label}
+        </LocalizedLink>
+    );
+}
+
+function Column({
+    children,
+    links,
+    step,
+    title,
+}: {
+    children?: ReactNode;
+    links: FootLink[];
+    step: number;
+    title: ReactNode;
+}) {
     return (
         <div className="ld-foot-col ld-r" style={{ "--i": `${step}` }}>
             <h2>{title}</h2>
-            <ul>{children}</ul>
+            <ul>
+                {links.map((link) => (
+                    <li key={link.id}>
+                        <FootItem link={link} />
+                    </li>
+                ))}
+                {children}
+            </ul>
         </div>
     );
 }
 
-function Item({ children, hash, to }: { children: ReactNode; hash?: string; to: LocalizedTo }) {
-    return (
-        <li>
-            <LocalizedLink hash={hash} to={to}>
-                {children}
-            </LocalizedLink>
-        </li>
-    );
-}
-
 export function HomeFooter() {
-    const { footer, nav } = useIntlayer("site");
+    const { answerLinks, footer, nav } = useIntlayer("site");
+    const { locale } = useLocale();
+    const product: FootLink[] = [
+        { hash: "how", id: "how", label: nav.how, to: "/" },
+        { hash: "features", id: "features", label: nav.features, to: "/" },
+        { hash: "pricing", id: "pricing", label: nav.pricing, to: "/" },
+        { href: APP_URL, id: "web-app", label: footer.webApp },
+        { hash: "features", id: "watch", label: footer.watch, to: "/" },
+        { href: getLocalizedUrl("/download", locale), id: "download", label: footer.download },
+    ];
+    const resources: FootLink[] = [
+        { id: "guides", label: footer.guides, to: "/guides" },
+        { id: "blog", label: footer.blog, to: "/blog" },
+        { id: "tools", label: footer.tools, to: "/tools" },
+        { id: "countries", label: footer.countries, to: "/countries" },
+        { id: "help", label: footer.help, to: "/help" },
+    ];
+    const compare: FootLink[] = [
+        { href: getLocalizedUrl("/compare/ynab", locale), id: "ynab", label: answerLinks.compare.ynab },
+        { href: getLocalizedUrl("/compare/monarch", locale), id: "monarch", label: answerLinks.compare.monarch },
+        { href: getLocalizedUrl("/compare/copilot", locale), id: "copilot", label: answerLinks.compare.copilot },
+        {
+            href: getLocalizedUrl("/compare/everydollar", locale),
+            id: "everydollar",
+            label: answerLinks.compare.everydollar,
+        },
+        { href: getLocalizedUrl("/compare/spendee", locale), id: "spendee", label: answerLinks.compare.spendee },
+        { id: "all", label: footer.all, to: "/compare" },
+    ];
+    const company: FootLink[] = [
+        { id: "about", label: footer.about, to: "/about" },
+        { id: "brand", label: footer.brand, to: "/brand" },
+        { id: "open", label: footer.open, to: "/open" },
+        { href: SOURCE_URL, id: "source", label: footer.source },
+        { id: "support", label: footer.support, to: "/support" },
+        { href: `mailto:${SUPPORT_EMAIL}`, id: "email", label: footer.email },
+    ];
+    const legal: FootLink[] = [
+        { id: "privacy", label: footer.privacy, to: "/privacy" },
+        { id: "terms", label: footer.terms, to: "/terms" },
+        { id: "delete-account", label: footer.deleteAccount, to: "/delete-account" },
+    ];
+
     return (
         <footer className="ld-foot print:hidden">
             <div className="ld-wrap">
                 <div className="ld-foot-top" data-reveal="group">
-                    <div className="ld-foot-about ld-r">
-                        <p>{footer.tagline}</p>
+                    <div className="ld-foot-brand ld-r">
+                        <p className="ld-foot-brand-name">
+                            <LogoMark className="ld-foot-brand-mark" />
+                            Outlayr
+                        </p>
+                        <p className="ld-foot-brand-line">{footer.tagline}</p>
                         <ul className="ld-foot-social">
                             {SOCIALS.map(({ href, icon, name }) => (
                                 <li key={name}>
                                     <a aria-label={name} href={href}>
-                                        <HugeiconsIcon icon={icon} size={20} />
+                                        <HugeiconsIcon icon={icon} size={17} strokeWidth={1.8} />
                                     </a>
                                 </li>
                             ))}
                         </ul>
-                        <ul className="ld-foot-badges">
+                        <ul className="ld-foot-find">
                             {LISTINGS.map(({ href, key }) => (
                                 <li key={key}>
                                     <a href={href}>{footer.listings[key]}</a>
@@ -82,64 +156,40 @@ export function HomeFooter() {
                         </ul>
                     </div>
                     <nav aria-label={footer.nav.value} className="ld-foot-cols">
-                        <Column step={1} title={footer.product}>
-                            <Item hash="how" to="/">
-                                {nav.how}
-                            </Item>
-                            <Item hash="features" to="/">
-                                {nav.features}
-                            </Item>
-                            <Item hash="pricing" to="/">
-                                {nav.pricing}
-                            </Item>
-                        </Column>
-                        <Column step={2} title={footer.resources}>
-                            <Item to="/guides">{footer.guides}</Item>
-                            <Item to="/blog">{footer.blog}</Item>
-                            <Item to="/compare">{footer.compare}</Item>
-                            <Item to="/tools">{footer.tools}</Item>
-                            <Item to="/help">{footer.help}</Item>
-                        </Column>
-                        <Column step={3} title={footer.help}>
-                            <Item to="/support">{footer.support}</Item>
-                            <li>
-                                <a href={SOURCE_URL}>{footer.source}</a>
-                            </li>
-                        </Column>
-                        <Column step={4} title={footer.company}>
-                            <Item to="/about">{footer.about}</Item>
-                            <Item to="/brand">{footer.brand}</Item>
-                            <Item to="/open">{footer.open}</Item>
-                            <Item to="/privacy">{footer.privacy}</Item>
-                            <Item to="/terms">{footer.terms}</Item>
-                            <li>
-                                <a href={`mailto:${SUPPORT_EMAIL}`}>{footer.email}</a>
+                        <Column links={product} step={1} title={footer.product} />
+                        <Column links={resources} step={2} title={footer.resources} />
+                        <Column links={compare} step={3} title={footer.compare} />
+                        <Column links={company} step={4} title={footer.company} />
+                        <Column links={legal} step={5} title={footer.legal}>
+                            <li className="ld-foot-select">
+                                <ConsentSwitch />
                             </li>
                         </Column>
                     </nav>
                 </div>
                 <div data-reveal="group">
                     <div className="ld-foot-bar ld-r">
-                        <p>
+                        <p className="ld-foot-copy">
                             © {YEAR} <a href={COMPANY_URL}>{COMPANY}</a>
                         </p>
                         <div className="ld-foot-controls">
                             <LanguageSwitch />
                             <ThemeSwitch />
-                            <ConsentSwitch />
                         </div>
                     </div>
+                    <p className="ld-foot-legal ld-r" style={{ "--i": "1" }}>
+                        {footer.trademarks}
+                    </p>
                     <p className="ld-foot-legal ld-r" style={{ "--i": "2" }}>
-                        {footer.trademarks} {footer.owners}
+                        {footer.owners}
                     </p>
                 </div>
             </div>
-            <p aria-hidden="true" className="ld-wordmark" data-reveal="group">
-                <span className="ld-r ld-wordmark-in">
+            <div className="ld-wrap ld-wordmark-wrap" data-reveal="group">
+                <p aria-hidden="true" className="ld-wordmark ld-r">
                     outlayr
-                    <span className="ld-caret" />
-                </span>
-            </p>
+                </p>
+            </div>
         </footer>
     );
 }

@@ -66,8 +66,7 @@
     margin-top: 28px;
 }
 
-.ld-btn,
-.ld-plan-cta {
+.ld-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -82,8 +81,7 @@
     transition: transform 200ms var(--ease-fluid);
 }
 
-.ld-btn:hover,
-.ld-plan-cta:hover {
+.ld-btn:hover {
     transform: translateY(-1px);
 }
 
@@ -215,287 +213,293 @@
     line-height: 1.5;
 }
 
-/* Pricing */
+/* Pricing receipt */
 
-.ld-plans-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-.ld-plans-head .ld-h2 {
-    font-size: clamp(3rem, 5.4vw, 5rem);
-}
-
-.ld-plans-b-grid {
+.ld-receipt-grid {
     display: grid;
-    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-    align-items: stretch;
-    gap: 28px;
-    max-width: 960px;
-    margin: 40px auto 0;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 430px);
+    align-items: start;
+    gap: clamp(40px, 7vw, 96px);
 }
 
-.ld-plans-sheet {
-    display: flex;
-    flex-direction: column;
-    padding: 14px 22px 22px;
-    border-radius: 36px;
-    background: #f9f8ff;
-    box-shadow: 0 24px 60px #17150f26;
-    color: #17150f;
+.ld-receipt-left {
+    max-width: 560px;
 }
 
-.ld-plans-grab {
-    width: 38px;
-    height: 5px;
-    margin: 0 auto 18px;
-    border-radius: 3px;
-    background: #dad8ea;
-}
-
-.ld-plans-eyebrow {
-    margin: 0;
-    color: #5b63cf;
+.ld-receipt-tag {
+    margin: 0 0 28px;
+    color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
+    font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
-.ld-plans-sheet h3 {
-    margin: 6px 0 16px;
-    font-size: 1.625rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+.ld-receipt-left .ld-h2 {
+    font-size: clamp(2.5rem, 4.8vw, 4.4rem);
 }
 
-.ld-plans-feats {
+.ld-receipt-copy {
+    max-width: 27em;
+    margin: 20px 0 0;
+    color: var(--color-muted);
+    font-size: 1rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+}
+
+.ld-receipt-cta {
+    margin-top: 28px;
+}
+
+.ld-receipt-local,
+.ld-receipt-banking {
+    max-width: 34em;
+    margin: 18px 0 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.ld-receipt-banking {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+}
+
+.ld-receipt-local span[aria-hidden="true"] {
+    font-size: 1.1em;
+}
+
+.ld-receipt-paper {
+    --zz: 14px;
+    --zd: 7px;
+    padding: 26px 26px 46px;
+    background: #fffdf6;
+    color: #17150f;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    filter: drop-shadow(0 12px 22px rgb(23 21 15 / 0.1));
+    -webkit-mask: conic-gradient(
+            from 0deg at 50% calc(100% - var(--zd)),
+            #000 0 135deg,
+            #0000 135deg 225deg,
+            #000 225deg
+        )
+        0 0 / var(--zz) 100% repeat-x;
+    mask: conic-gradient(from 0deg at 50% calc(100% - var(--zd)), #000 0 135deg, #0000 135deg 225deg, #000 225deg) 0 0 /
+        var(--zz) 100% repeat-x;
+}
+
+:root[data-theme="dark"] .ld-receipt-paper {
+    background: var(--color-raised);
+    color: var(--color-foreground);
+    filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.45));
+}
+
+.ld-receipt-brand {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.ld-receipt-place {
+    margin: 6px 0 0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.03em;
+    opacity: 0.7;
+}
+
+.ld-receipt-rule {
+    margin: 16px 0;
+    border-top: 1px dashed currentColor;
+    opacity: 0.35;
+}
+
+.ld-receipt-items {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin: 0 0 18px;
+    gap: 7px;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.ld-plans-feats li {
+.ld-receipt-line {
     display: flex;
-    gap: 12px;
-}
-
-.ld-plans-feats b {
-    display: block;
-    font-size: 0.96875rem;
-}
-
-.ld-plans-feats small {
-    color: #5c5a6b;
-    font-size: 0.8125rem;
-}
-
-.ld-plans-ico {
-    display: grid;
-    flex: 0 0 34px;
-    height: 34px;
-    place-items: center;
-    border-radius: 10px;
-    background: #eceefe;
-    color: #5b63cf;
-}
-
-.ld-plans-choices {
-    display: flex;
-    flex-direction: column;
+    align-items: baseline;
     gap: 8px;
-}
-
-.ld-plans-choices label {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
-    border: 1.5px solid #e6e4f4;
-    border-radius: 18px;
-    background: #ffffff;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 160ms ease-out;
-}
-
-.ld-plans-choices label:has(input:checked) {
-    border-color: #5b63cf;
-}
-
-.ld-plans-choices input {
-    position: absolute;
-    inset: 0;
+    width: 100%;
     margin: 0;
-    opacity: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.ld-receipt-line > span:first-child {
+    min-width: 0;
+}
+
+button.ld-receipt-line {
     cursor: pointer;
 }
 
-.ld-plans-radio {
-    flex: 0 0 20px;
-    height: 20px;
-    border: 2px solid #b3b5cc;
-    border-radius: 50%;
+button.ld-receipt-line:hover {
+    color: var(--color-tint);
 }
 
-label:has(input:checked) > .ld-plans-radio {
-    border: 6px solid #5b63cf;
+.ld-receipt-dots {
+    flex: 1 1 auto;
+    min-width: 12px;
+    border-bottom: 1px dotted currentColor;
+    opacity: 0.4;
+    transform: translateY(-3px);
 }
 
-.ld-plans-choice-name {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-}
-
-.ld-plans-choice-name small {
-    color: #0f7a52;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.ld-plans-choice-price {
-    font-size: 1.1875rem;
-    font-weight: 700;
+.ld-receipt-val {
+    flex: none;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.ld-plans-choice-price small {
-    color: #6b6980;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 400;
-}
-
-.ld-plans-cta {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    height: auto;
-    margin-top: 14px;
-    padding: 16px;
-    border: 0;
-    border-radius: 999px;
-    background: #d4421f;
-    box-shadow: none;
-    color: #ffffff;
-    font-weight: 700;
-}
-
-.ld-plans-local {
-    margin: 12px 0 0;
-    color: inherit;
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    opacity: 0.65;
-    text-align: center;
-}
-
-.ld-plans-compare {
+.ld-receipt-switch {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    gap: 6px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
-.ld-plans-compare table {
-    flex: 1;
-    width: 100%;
-    height: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 0.9375rem;
-}
-
-.ld-plans-col-label {
-    width: 44%;
-}
-
-.ld-plans-compare th,
-.ld-plans-compare td {
-    padding: 11px 8px;
-    border-bottom: 1px solid var(--color-border);
-    text-align: left;
-}
-
-.ld-plans-compare thead th {
-    vertical-align: bottom;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.ld-plans-compare thead small {
-    display: block;
-    margin-top: 4px;
-    font-family: var(--serif);
-    font-size: 1.25rem;
-    letter-spacing: -0.03em;
-    text-transform: none;
-    white-space: nowrap;
-}
-
-.ld-plans-compare-unit {
-    margin-left: 4px;
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    font-weight: 400;
-    letter-spacing: 0.04em;
-}
-
-.ld-plans-compare tbody th {
-    color: var(--color-muted);
-    font-weight: 400;
-}
-
-.ld-plans-compare td {
+.ld-receipt-switch button[aria-pressed="true"] {
     font-weight: 600;
 }
 
-.ld-plans-free-note {
-    margin: 14px 8px 0;
-    color: var(--color-muted);
-    font-size: 0.875rem;
+.ld-receipt-mark {
+    flex: none;
+    font-size: 0.75rem;
 }
 
-.ld-plans-note {
-    margin: 10px 8px 0;
+.ld-receipt-discount {
+    margin-top: 10px;
+    color: var(--color-income);
+}
+
+.ld-receipt-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid currentColor;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ld-receipt-total-value {
+    display: inline-block;
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.ld-receipt-annual {
+    margin: 2px 0 0;
+    font-size: 0.6875rem;
+    text-align: right;
+    opacity: 0.65;
+}
+
+.ld-receipt-footer {
+    margin: 14px 0 0;
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.ld-receipt-barcode {
+    height: 34px;
+    margin-top: 16px;
+    background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 2px,
+        transparent 2px 4px,
+        currentColor 4px 5px,
+        transparent 5px 8px,
+        currentColor 8px 10px,
+        transparent 10px 14px
+    );
+    opacity: 0.72;
+}
+
+.ld-receipt-digits {
+    margin: 8px 0 0;
+    font-size: 0.625rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+    opacity: 0.65;
+}
+
+.ld-receipt-note {
+    max-width: 72em;
+    margin: 24px 0 0;
     color: var(--color-muted);
     font-size: 0.75rem;
     line-height: 1.55;
 }
 
-.ld-plans-note a {
+.ld-receipt-note a {
     color: var(--color-tint);
 }
 
-@media (max-width: 900px) {
-    .ld-plans-b-grid {
+@keyframes ld-receipt-roll {
+    from {
+        opacity: 0;
+        transform: translateY(0.3em);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ld-receipt-total-value {
+        animation: ld-receipt-roll 420ms var(--ease-fluid) both;
+    }
+}
+
+@media (max-width: 960px) {
+    .ld-receipt-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .ld-plans-col-label {
-        width: 40%;
+    .ld-receipt-paper {
+        max-width: 460px;
+    }
+}
+
+@media (max-width: 640px) {
+    .ld-receipt-paper {
+        padding: 22px 18px 42px;
+        font-size: 0.75rem;
     }
 
-    .ld-plans-compare thead th {
-        vertical-align: top;
+    .ld-receipt-total-value {
+        font-size: 1.05rem;
     }
 
-    .ld-plans-compare thead small {
-        font-size: 0.9375rem;
-        white-space: nowrap;
+    .ld-receipt-note {
+        font-size: 0.6875rem;
     }
 }
 

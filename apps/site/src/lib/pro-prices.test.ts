@@ -2,7 +2,7 @@ import { offerPrice } from "@outlayr/money/pro-catalog";
 import type { OfferId } from "@outlayr/money/pro-catalog";
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatPrice, proPrices } from "./pro-prices";
+import { formatLocalPrice, formatPrice, localCountry, proPrices } from "./pro-prices";
 
 const storeText = (country: string, offer: OfferId, locale: string) => {
     const price = offerPrice(country, offer, "store");
@@ -51,6 +51,20 @@ describe("proPrices", () => {
             expect(`${banking.monthly.whole}${banking.monthly.fraction}`).toBe("$9.99");
             expect(banking.yearly).toBe("$59.99");
         }
+    });
+
+    it("names the currency in the receipt prices", () => {
+        expect(formatLocalPrice(99, "MXN", "es", "MX")).toBe("MX$99");
+        expect(formatLocalPrice(4.99, "USD", "es", null)).toBe("US$4.99");
+        expect(formatLocalPrice(24.9, "BRL", "pt", "BR")).toBe("R$\u00A024,90");
+        expect(formatLocalPrice(13_900, "COP", "es", "CO", true)).toBe("COL$\u00A013.900,00");
+    });
+
+    it("resolves the display country with a US fallback", () => {
+        expect(localCountry("MX")).toBe("MX");
+        expect(localCountry("US")).toBe("US");
+        expect(localCountry(null)).toBeNull();
+        expect(localCountry("XX")).toBeNull();
     });
 
     it("quotes Canada from the catalog in CAD", () => {
