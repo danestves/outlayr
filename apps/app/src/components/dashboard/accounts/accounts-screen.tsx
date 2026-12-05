@@ -120,7 +120,7 @@ function Kpis({ model }: { model: AccountsModel }) {
             <div className={CELL}>
                 <span className={LABEL}>{kpi.assets}</span>
                 <span className={VALUE}>
-                    <RollingMoney currency={ledger.currency} value={model.now?.own ?? 0} />
+                    <RollingMoney currency={ledger.currency} value={model.now?.held ?? 0} />
                 </span>
                 <span className="text-muted-foreground text-app-caption truncate">
                     {assets === 1 ? list.oneAccount : kpi.accounts({ count: assets })}

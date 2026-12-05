@@ -816,13 +816,13 @@ const accounts = {
             fr: "Comptes",
             pt: "Contas",
         }),
-        "accounts.totals.have": t({
-            en: "Have",
-            de: "Du hast",
-            es: "Tienes",
-            fr: "Vous avez",
-            pt: "Você tem",
-            "pt-PT": "Tem",
+        "accounts.totals.inAccounts": t({
+            en: "In accounts",
+            de: "Auf Konten",
+            es: "En cuentas",
+            fr: "Sur vos comptes",
+            pt: "Nas contas",
+            "pt-PT": "Nas contas",
         }),
         "accounts.totals.owe": t({
             en: "Owe",
@@ -831,6 +831,14 @@ const accounts = {
             fr: "Vous devez",
             pt: "Você deve",
             "pt-PT": "Deve",
+        }),
+        "accounts.totals.owedToYou": t({
+            en: "Owed to you",
+            de: "Dir geschuldet",
+            es: "Te deben",
+            fr: "On vous doit",
+            pt: "Devem a você",
+            "pt-PT": "Devem-lhe",
         }),
         "accounts.archive": t({
             en: "Archive",

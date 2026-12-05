@@ -18,7 +18,7 @@ export type DebtRow<Row extends DebtsInputRow = DebtsInputRow> = Row & {
 export interface DebtsOverview<Row extends DebtsInputRow = DebtsInputRow> {
     assetsExact: boolean;
     exact: boolean;
-    haveTotal: number;
+    inAccounts: number;
     owedToYou: DebtRow<Row>[];
     owedToYouTotal: number;
     settled: DebtRow<Row>[];
@@ -67,7 +67,8 @@ export function debtsOverview<Row extends DebtsInputRow>(
             list.reduce((sum, row) => sum + part(row.amount), 0),
             displayCurrency
         ) || 0;
-    // An overpaid card's credit is owed to you, so neither total goes negative and Have minus Owe stays net worth.
+    // An overpaid card's credit is owed to you, so neither total goes negative and
+    // In accounts plus owed minus owe stays net worth.
     const owedToYouTotal =
         roundToMinorUnits(
             total(owedToYou, (amount) => amount) + total(youOwe, (amount) => Math.max(-amount, 0)),
@@ -76,7 +77,7 @@ export function debtsOverview<Row extends DebtsInputRow>(
     return {
         assetsExact,
         exact,
-        haveTotal: roundToMinorUnits(assets + owedToYouTotal, displayCurrency) || 0,
+        inAccounts: roundToMinorUnits(assets, displayCurrency) || 0,
         owedToYou,
         owedToYouTotal,
         settled,

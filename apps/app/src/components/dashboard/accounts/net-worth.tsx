@@ -84,7 +84,7 @@ function Kpis({ model }: { model: NetWorthModel }) {
     const { before, changes, figures, points, rows } = model;
     const { income, kept } = figures;
     const now = points.at(-1);
-    const delta = (key: "net" | "owe" | "own") => (now?.[key] ?? 0) - (before?.[key] ?? 0);
+    const delta = (key: "held" | "net" | "owe" | "own") => (now?.[key] ?? 0) - (before?.[key] ?? 0);
     const growth = before && before.net !== 0 ? delta("net") / Math.abs(before.net) : null;
     const period = date.month(ledger.today.slice(0, 7));
     const signed = (value: number) => money(value, ledger.currency, "always");
@@ -104,11 +104,11 @@ function Kpis({ model }: { model: NetWorthModel }) {
                     {net.inMonth({ period })}
                 </Note>
             </KpiCell>
-            <KpiCell color={INCOME} label={kpi.have} value={money(now?.own ?? 0, ledger.currency)}>
+            <KpiCell color={INCOME} label={kpi.inAccounts} value={money(now?.held ?? 0, ledger.currency)}>
                 <Note
                     pill={
-                        <Trend className={BARE} value={delta("own")}>
-                            {signed(delta("own"))}
+                        <Trend className={BARE} value={delta("held")}>
+                            {signed(delta("held"))}
                         </Trend>
                     }
                 >

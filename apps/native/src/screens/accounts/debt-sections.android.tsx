@@ -51,8 +51,13 @@ export function LedgerTotals({ currency, debts }: SectionsProps) {
     return (
         <>
             <View className="flex-row gap-4 px-4 pt-2 pb-2">
-                <Total amount={format(debts.haveTotal)} label={t("accounts.totals.have")} />
-                <Total amount={format(debts.youOweTotal)} end label={t("accounts.totals.owe")} />
+                <Total amount={format(debts.inAccounts)} label={t("accounts.totals.inAccounts")} />
+                <View className="items-end gap-0.5">
+                    {debts.owedToYouTotal > 0 ? (
+                        <Compact amount={format(debts.owedToYouTotal)} label={t("accounts.totals.owedToYou")} />
+                    ) : null}
+                    <Compact amount={format(debts.youOweTotal)} label={t("accounts.totals.owe")} />
+                </View>
             </View>
             {debts.exact && debts.assetsExact ? null : (
                 <Text className="font-sans-semibold text-label text-m3-on-surface-variant px-4">{`${currency}?`}</Text>
@@ -180,16 +185,27 @@ function AddDebtRow() {
     );
 }
 
-function Total({ amount, end = false, label }: { amount: string; end?: boolean; label: string }) {
+function Total({ amount, label }: { amount: string; label: string }) {
+    return (
+        <View accessibilityLabel={label} accessibilityValue={{ text: amount }} accessible className="flex-1">
+            <Text className="text-caption text-m3-on-surface-variant">{label}</Text>
+            <Text className="font-sans-semibold text-title text-m3-on-surface tabular-nums" numberOfLines={1}>
+                {amount}
+            </Text>
+        </View>
+    );
+}
+
+function Compact({ amount, label }: { amount: string; label: string }) {
     return (
         <View
             accessibilityLabel={label}
             accessibilityValue={{ text: amount }}
             accessible
-            className={end ? "flex-1 items-end" : "flex-1"}
+            className="flex-row items-center gap-1"
         >
-            <Text className="text-caption text-m3-on-surface-variant">{label}</Text>
-            <Text className="font-sans-semibold text-title text-m3-on-surface tabular-nums" numberOfLines={1}>
+            <Text className="text-body text-m3-on-surface-variant">{label}</Text>
+            <Text className="font-sans-medium text-body text-m3-on-surface tabular-nums" numberOfLines={1}>
                 {amount}
             </Text>
         </View>

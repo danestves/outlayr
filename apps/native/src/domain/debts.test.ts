@@ -34,7 +34,7 @@ describe("the debts overview", () => {
         ]);
         expect(debts.youOweTotal).toBe(870);
         expect(debts.owedToYouTotal).toBe(95);
-        expect(debts.haveTotal).toBe(3507.4);
+        expect(debts.inAccounts).toBe(3412.4);
     });
 
     it("keeps a person whose float residue rounds to zero as settled", () => {
@@ -57,7 +57,7 @@ describe("the debts overview", () => {
         );
         expect(debts.youOweTotal).toBe(40);
         expect(debts.owedToYouTotal).toBe(25);
-        expect(debts.haveTotal).toBe(125);
+        expect(debts.inAccounts).toBe(100);
     });
 
     it("holds an overdrawn account against what you have", () => {
@@ -65,7 +65,7 @@ describe("the debts overview", () => {
             [row("zinli", "asset", 120), row("bdv", "asset", -20.5), row("ana", "person", 5)],
             "USD"
         );
-        expect(debts.haveTotal).toBe(104.5);
+        expect(debts.inAccounts).toBe(99.5);
     });
 
     it("is approximate when any debt is, but not when only an asset is", () => {

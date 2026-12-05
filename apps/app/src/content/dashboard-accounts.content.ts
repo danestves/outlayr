@@ -2559,6 +2559,17 @@ const dashboardAccounts = {
                 ja: "資産",
                 ko: "보유",
             }),
+            inAccounts: t({
+                en: "In accounts",
+                de: "Auf Konten",
+                es: "En cuentas",
+                fr: "Sur les comptes",
+                pt: "Nas contas",
+                it: "Sui conti",
+                nl: "Op rekeningen",
+                ja: "口座残高",
+                ko: "계좌 잔액",
+            }),
             netWorth: t({
                 en: "Net worth",
                 de: "Nettovermögen",
