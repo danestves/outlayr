@@ -485,12 +485,17 @@ export const accountBalancesOf = Effect.fn("McpLedger.accountBalances")(function
         currency,
         ...accounts.filter((row) => row.deletedAt === null).map((row) => row.currency)
     );
-    return accountBalancesFrom(
+    const balances = accountBalancesFrom(
         { accounts, installmentPlans, outsideMoves, outsidePayments, transactions, transfers },
         currency,
         rates,
         clock
     );
+    const versions = new Map(accounts.map((row) => [row.localId, row.seq]));
+    return {
+        ...balances,
+        accounts: balances.accounts.map((account) => ({ ...account, version: versions.get(account.id) ?? 0 })),
+    };
 }, Effect.orDie);
 
 export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budgetStatus(

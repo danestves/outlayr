@@ -286,6 +286,7 @@ describe("account_balances", () => {
                     id: "checking",
                     kind: "asset",
                     name: "checking",
+                    version: checking.seq,
                 },
                 {
                     balance: roundMoney(accountBalance(card, cardCells, eur).total, 2),
@@ -295,6 +296,7 @@ describe("account_balances", () => {
                     id: "card",
                     kind: "liability",
                     name: "card",
+                    version: card.seq,
                 },
             ],
             currency: "EUR",

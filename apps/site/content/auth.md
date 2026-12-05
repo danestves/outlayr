@@ -38,9 +38,10 @@ Request the scopes the assistant needs. The consent screen shows each requested 
 - `ledger:read` reads the synced ledger, including categories and budget status.
 - `ledger:write` adds expenses and income.
 - `ledger:manage` creates and updates categories, budgets, goals, and merchant rules.
+- `ledger:edit` changes or deletes entries, adds transfers, and creates, renames or archives accounts.
 - `ledger:goals:read` reads savings goals and debt payoff plans.
 
-With no `scope`, the request asks for all four. Budget writes also require `ledger:read`. Goal writes require both read scopes. A connection keeps the scopes it was approved with, including across refreshes. To add a scope, sign in again and approve the new request.
+With no `scope`, the request asks for all five. Budget writes also require `ledger:read`. Goal writes require both read scopes. A connection keeps the scopes it was approved with, including across refreshes. To add a scope, sign in again and approve the new request.
 
 Access tokens last 1 hour. The token response also has a refresh token that lasts 30 days and rotates on every use. Send it with `grant_type=refresh_token`. A token can be revoked at the `revocation_endpoint` (RFC 7009).
 
@@ -64,7 +65,9 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `spending_summary`: what they spent and earned in one budgeting month, in their main currency, by category.
 - `spending_trend`: spending and income for each of the last months, oldest first, in their main currency.
 - `net_worth_history`: net worth at the end of each of the last months, and today for the current one, with what they owned and owed.
-- `account_balances`: each account's balance in its own currency and in their main currency.
+- `account_balances`: each account's balance in its own currency and in their main currency, with the version `update_account` takes.
+- `create_account` and `update_account`: create asset or liability accounts with an opening balance, rename them, or archive and restore them.
+- `log_transfer`: move money between two accounts, in one currency or across currencies with an explicit arriving amount.
 - `budget_status`: the overall and category budgets for the current period, with IDs, versions, spending and amounts remaining.
 - `list_categories`: categories with stable IDs, kind, parents and versions.
 - `create_category` and `update_category`: create, rename or move categories. Set a color with `color` (#RRGGBB), or choose an `icon` or `emoji`. Pass null to clear an artwork field.

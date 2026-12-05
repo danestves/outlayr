@@ -68,6 +68,62 @@ export const SavedBudget = Schema.Struct({
     name: Schema.NullOr(Name),
 });
 
+const AccountKind = Schema.Literals(["asset", "liability", "person"]);
+const CreatedAccountKind = Schema.Literals(["asset", "liability"]);
+
+export const CreateAccountInput = {
+    currency: Schema.String,
+    idempotencyKey: Schema.optional(Schema.String),
+    initialBalance: Schema.optional(Schema.Number),
+    kind: CreatedAccountKind,
+    name: Name,
+};
+export const UpdateAccountInput = {
+    accountId: Id,
+    archived: Schema.optional(Schema.Boolean),
+    expectedVersion: Version,
+    name: Schema.optional(Name),
+};
+export const Account = Schema.Struct({
+    archived: Schema.Boolean,
+    currency: Schema.String,
+    id: Id,
+    initialBalance: Schema.Number,
+    kind: AccountKind,
+    name: Name,
+    version: Version,
+});
+export const CreatedAccount = Schema.Struct({
+    currency: Schema.String,
+    id: Id,
+    initialBalance: Schema.Number,
+    kind: AccountKind,
+    name: Name,
+    version: Version,
+});
+
+export const LogTransferInput = {
+    amount: Schema.Number,
+    date: Schema.optional(Schema.String),
+    fromAccountId: Id,
+    idempotencyKey: Schema.optional(Schema.String),
+    note: Schema.optional(Schema.String),
+    toAccountId: Id,
+    toAmount: Schema.optional(Schema.Number),
+};
+export const LoggedTransfer = Schema.Struct({
+    amount: Schema.Number,
+    currency: Schema.String,
+    date: Schema.String,
+    from: Name,
+    id: Id,
+    note: Schema.String,
+    to: Name,
+    toAmount: Schema.Number,
+    toCurrency: Schema.String,
+    version: Version,
+});
+
 const GoalKind = Schema.Literals(["savings", "payoff"]);
 export const CreateGoalInput = {
     accountId: Id,

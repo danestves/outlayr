@@ -102,6 +102,7 @@ export const AccountBalance = Schema.Struct({
     id: Schema.String,
     kind: Schema.String,
     name: Schema.String,
+    version: Schema.Number,
 });
 
 export const AccountBalances = Schema.Struct({

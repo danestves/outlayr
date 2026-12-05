@@ -110,6 +110,7 @@ describe("the MCP server", () => {
         const requestId = new URL(result.verification_uri_complete).searchParams.get("request");
         const request = await t.query(api.mcp.getAuthRequest, { requestId: requestId ?? "" });
         expect(request?.scopes.map(({ name }) => name).toSorted()).toStrictEqual([
+            "ledger:edit",
             "ledger:goals:read",
             "ledger:manage",
             "ledger:read",
@@ -795,5 +796,207 @@ describe("the MCP server", () => {
             });
         await expect(update({ icon: "ShoppingCartPro" })).rejects.toThrow("Outlayr icon names");
         await expect(update({ color: "#AE703A" })).resolves.toMatchObject({ color: "#AE703A", name: "Food" });
+    });
+
+    it("creates an account whose opening balance shows in account_balances and retries idempotently", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const create = {
+            arguments: {
+                currency: "USD",
+                idempotencyKey: "cash",
+                initialBalance: 250.5,
+                kind: "asset",
+                name: "Cash",
+            },
+            name: "create_account",
+        };
+
+        const created = await call("tools/call", create);
+        expect(created.body.result?.isError).toBeUndefined();
+        const account = JSON.parse(created.body.result?.content[0]?.text ?? "{}") as {
+            currency: string;
+            id: string;
+            initialBalance: number;
+            kind: string;
+            version: number;
+        };
+        expect(account).toMatchObject({
+            currency: "USD",
+            initialBalance: 250.5,
+            kind: "asset",
+        });
+
+        const retry = await call("tools/call", create);
+        expect(retry.body).toStrictEqual(created.body);
+        const mismatch = await call("tools/call", {
+            arguments: { ...create.arguments, name: "Wallet" },
+            name: "create_account",
+        });
+        expect(mismatch.body.result?.isError).toBeTruthy();
+
+        const balances = await call("tools/call", { arguments: {}, name: "account_balances" });
+        const { accounts } = JSON.parse(balances.body.result?.content[0]?.text ?? "{}") as {
+            accounts: { balance: number; currency: string; id: string; version: number }[];
+        };
+        expect(accounts.find((row) => row.id === account.id)).toMatchObject({
+            balance: 250.5,
+            currency: "USD",
+            version: account.version,
+        });
+    });
+
+    it("refuses a stale account update and hides an archived account from account_balances", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const created = await call("tools/call", {
+            arguments: { currency: "USD", initialBalance: 100, kind: "asset", name: "Checking" },
+            name: "create_account",
+        });
+        const account = JSON.parse(created.body.result?.content[0]?.text ?? "{}") as { id: string; version: number };
+
+        const renamed = await call("tools/call", {
+            arguments: { accountId: account.id, expectedVersion: account.version, name: "Main checking" },
+            name: "update_account",
+        });
+        expect(renamed.body.result?.isError).toBeUndefined();
+        const renamedAccount = JSON.parse(renamed.body.result?.content[0]?.text ?? "{}") as {
+            archived: boolean;
+            name: string;
+            version: number;
+        };
+        expect(renamedAccount).toMatchObject({ archived: false, name: "Main checking" });
+
+        const stale = await call("tools/call", {
+            arguments: { accountId: account.id, expectedVersion: account.version, name: "Old checking" },
+            name: "update_account",
+        });
+        expect(stale.body.result?.isError).toBeTruthy();
+        expect(stale.body.result?.content[0]?.text).toContain("Account changed");
+
+        const archived = await call("tools/call", {
+            arguments: { accountId: account.id, archived: true, expectedVersion: renamedAccount.version },
+            name: "update_account",
+        });
+        expect(archived.body.result?.isError).toBeUndefined();
+        const archivedAccount = JSON.parse(archived.body.result?.content[0]?.text ?? "{}") as {
+            archived: boolean;
+            version: number;
+        };
+        expect(archivedAccount.archived).toBeTruthy();
+
+        const hidden = await call("tools/call", { arguments: {}, name: "account_balances" });
+        const hiddenView = JSON.parse(hidden.body.result?.content[0]?.text ?? "{}") as {
+            accounts: { id: string }[];
+        };
+        expect(hiddenView.accounts.some((row) => row.id === account.id)).toBeFalsy();
+
+        const restored = await call("tools/call", {
+            arguments: { accountId: account.id, archived: false, expectedVersion: archivedAccount.version },
+            name: "update_account",
+        });
+        expect(restored.body.result?.isError).toBeUndefined();
+        const restoredAccount = JSON.parse(restored.body.result?.content[0]?.text ?? "{}") as { archived: boolean };
+        expect(restoredAccount.archived).toBeFalsy();
+        const shown = await call("tools/call", { arguments: {}, name: "account_balances" });
+        const shownView = JSON.parse(shown.body.result?.content[0]?.text ?? "{}") as { accounts: { id: string }[] };
+        expect(shownView.accounts.some((row) => row.id === account.id)).toBeTruthy();
+    });
+
+    it("moves both balances by the right amounts in a cross-currency transfer", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const create = async (name: string, currency: string, initialBalance: number) => {
+            const created = await call("tools/call", {
+                arguments: { currency, idempotencyKey: name, initialBalance, kind: "asset", name },
+                name: "create_account",
+            });
+            return JSON.parse(created.body.result?.content[0]?.text ?? "{}") as { id: string };
+        };
+        const dollars = await create("Dollars", "USD", 100);
+        const euros = await create("Euros", "EUR", 0);
+
+        const moved = await call("tools/call", {
+            arguments: {
+                amount: 100,
+                fromAccountId: dollars.id,
+                idempotencyKey: "move",
+                toAccountId: euros.id,
+                toAmount: 90,
+            },
+            name: "log_transfer",
+        });
+        expect(moved.body.result?.isError).toBeUndefined();
+        expect(JSON.parse(moved.body.result?.content[0]?.text ?? "{}")).toMatchObject({
+            amount: 100,
+            currency: "USD",
+            from: "Dollars",
+            to: "Euros",
+            toAmount: 90,
+            toCurrency: "EUR",
+        });
+
+        const balances = await call("tools/call", { arguments: {}, name: "account_balances" });
+        const { accounts } = JSON.parse(balances.body.result?.content[0]?.text ?? "{}") as {
+            accounts: { balance: number; currency: string; id: string }[];
+        };
+        expect(accounts.find((row) => row.id === dollars.id)).toMatchObject({ balance: 0, currency: "USD" });
+        expect(accounts.find((row) => row.id === euros.id)).toMatchObject({ balance: 90, currency: "EUR" });
+    });
+
+    it("refuses a cross-currency transfer without toAmount", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const call = await connect(t, owner.userId, ["ledger:read", "ledger:edit"]);
+        const create = async (name: string, currency: string) => {
+            const created = await call("tools/call", {
+                arguments: { currency, idempotencyKey: name, kind: "asset", name },
+                name: "create_account",
+            });
+            return JSON.parse(created.body.result?.content[0]?.text ?? "{}") as { id: string };
+        };
+        const dollars = await create("Dollars", "USD");
+        const euros = await create("Euros", "EUR");
+
+        const refused = await call("tools/call", {
+            arguments: { amount: 10, fromAccountId: dollars.id, toAccountId: euros.id },
+            name: "log_transfer",
+        });
+        expect(refused.body.result?.isError).toBeTruthy();
+        expect(refused.body.result?.content[0]?.text).toContain("toAmount is required");
+    });
+
+    it("keeps a token without ledger:edit from account and transfer tools", async () => {
+        const t = setup();
+        const owner = await seedProUser(t);
+        const readOnly = await connect(t, owner.userId, ["ledger:read"]);
+
+        const listed = await readOnly("tools/list");
+        const names = (listed.body.result as { tools?: { name: string }[] } | undefined)?.tools?.map(
+            (tool) => tool.name
+        );
+        for (const name of ["create_account", "update_account", "log_transfer"]) {
+            expect(names).not.toContain(name);
+        }
+        const refused = await Promise.all([
+            readOnly("tools/call", {
+                arguments: { currency: "USD", kind: "asset", name: "Cash" },
+                name: "create_account",
+            }),
+            readOnly("tools/call", {
+                arguments: { accountId: "missing", expectedVersion: 0, name: "Cash" },
+                name: "update_account",
+            }),
+            readOnly("tools/call", {
+                arguments: { amount: 1, fromAccountId: "a", toAccountId: "b" },
+                name: "log_transfer",
+            }),
+        ]);
+        for (const response of refused) {
+            expect(response.status).toBeGreaterThanOrEqual(400);
+        }
     });
 });

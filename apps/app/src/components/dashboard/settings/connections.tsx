@@ -155,6 +155,9 @@ function useAccessLabel() {
         if (scopes.includes("ledger:manage")) {
             access.push(labels["ledger:manage"].title);
         }
+        if (scopes.includes("ledger:edit")) {
+            access.push(labels["ledger:edit"].title);
+        }
         if (access.length === 0) {
             access.push(copy.read);
         }
