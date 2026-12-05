@@ -1,5 +1,4 @@
 import { useAtomValue } from "@effect/atom-react/Hooks";
-import { PAYWALL_IMPRESSIONS_AT_MS } from "@outlayr/backend/confect/legal";
 import type { Period, SoldTier } from "@outlayr/money/pro-catalog";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -44,9 +43,6 @@ const offeringIdOf = (plans: Plans | null) => {
 };
 
 const reportImpression = () => {
-    if (Date.now() < PAYWALL_IMPRESSIONS_AT_MS) {
-        return undefined;
-    }
     Effect.runFork(
         trackPaywallImpression().pipe(
             Effect.catchTags({
@@ -123,7 +119,6 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
     const openOffer = () => {
         setOfferOpen(true);
     };
-    useWhen(mode !== "pro" && plans !== null, reportImpression);
     const tiers = tiersOf(mode, plans);
     const buyable = buyableTiers(mode, plans);
     const [tierPick, setTierPick] = useState<SoldTier | null>(null);
@@ -250,6 +245,15 @@ export function usePaywallFlow(options: PaywallFlowOptions = {}) {
 
     const saleState = saleStateOf({ failed, mode, noCloud, plans });
     const canBuy = mode !== "pro" && !noCloud;
+    // A guest made at checkout reloads the plans, which must not count the same presentation twice.
+    const impressionReported = useRef(false);
+    useWhen(saleState === "ready", () => {
+        if (!impressionReported.current) {
+            impressionReported.current = true;
+            reportImpression();
+        }
+        return undefined;
+    });
 
     useOnUnmount(() => {
         if (saleState !== "pro") {

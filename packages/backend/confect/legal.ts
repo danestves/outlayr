@@ -34,8 +34,6 @@ export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
 export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 
 const PLAID_NOTICE_AT_MS = Date.UTC(2026, 11, 4);
-// Tied to the notice that names it, so moving that notice to its send day moves this gate too.
-export const PAYWALL_IMPRESSIONS_AT_MS = PLAID_NOTICE_AT_MS;
 
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
@@ -1827,8 +1825,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Linking US banks through Plaid",
                 },
                 {
-                    detail: "When the Pro screen opens, the app tells RevenueCat which offer it showed, so we can compare offers, such as free trials of different lengths.",
-                    label: "Pro screen views sent to RevenueCat",
+                    detail: "When the app shows you a Pro offer, it tells RevenueCat which one, so we can compare offers, such as free trials of different lengths.",
+                    label: "Pro offer views sent to RevenueCat",
                 },
             ],
             de: [
@@ -1837,8 +1835,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "US-Banken über Plaid verknüpfen",
                 },
                 {
-                    detail: "Wenn sich der Pro-Bildschirm öffnet, teilt die App RevenueCat mit, welches Angebot sie gezeigt hat, damit wir Angebote vergleichen können, etwa kostenlose Testphasen unterschiedlicher Länge.",
-                    label: "Aufrufe des Pro-Bildschirms an RevenueCat",
+                    detail: "Wenn die App dir ein Pro-Angebot zeigt, teilt sie RevenueCat mit, welches, damit wir Angebote vergleichen können, etwa kostenlose Testphasen unterschiedlicher Länge.",
+                    label: "Aufrufe von Pro-Angeboten an RevenueCat",
                 },
             ],
             es: [
@@ -1847,8 +1845,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Vincular bancos de Estados Unidos con Plaid",
                 },
                 {
-                    detail: "Cuando se abre la pantalla de Pro, la app le indica a RevenueCat qué oferta mostró, para que podamos comparar ofertas, como pruebas gratis de distinta duración.",
-                    label: "Vistas de la pantalla de Pro enviadas a RevenueCat",
+                    detail: "Cuando la app te muestra una oferta de Pro, le indica a RevenueCat cuál, para que podamos comparar ofertas, como pruebas gratis de distinta duración.",
+                    label: "Vistas de ofertas de Pro enviadas a RevenueCat",
                 },
             ],
             fr: [
@@ -1857,8 +1855,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Lier des banques américaines via Plaid",
                 },
                 {
-                    detail: "Lorsque l’écran Pro s’ouvre, l’app indique à RevenueCat quelle offre elle a affichée, afin que nous puissions comparer les offres, par exemple des essais gratuits de durées différentes.",
-                    label: "Affichages de l’écran Pro envoyés à RevenueCat",
+                    detail: "Lorsque l’app vous présente une offre Pro, elle indique à RevenueCat laquelle, afin que nous puissions comparer les offres, par exemple des essais gratuits de durées différentes.",
+                    label: "Affichages des offres Pro envoyés à RevenueCat",
                 },
             ],
             pt: [
@@ -1867,8 +1865,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Vincular bancos dos EUA pela Plaid",
                 },
                 {
-                    detail: "Quando a tela do Pro abre, o app informa à RevenueCat qual oferta mostrou, para que possamos comparar ofertas, como testes grátis de durações diferentes.",
-                    label: "Visualizações da tela do Pro enviadas à RevenueCat",
+                    detail: "Quando o app mostra uma oferta do Pro, ele informa à RevenueCat qual, para que possamos comparar ofertas, como testes grátis de durações diferentes.",
+                    label: "Visualizações de ofertas do Pro enviadas à RevenueCat",
                 },
             ],
         },
