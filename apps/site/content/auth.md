@@ -37,7 +37,7 @@ Request the scopes the assistant needs. The consent screen shows each requested 
 
 - `ledger:read` reads the synced ledger, including categories and budget status.
 - `ledger:write` adds expenses and income.
-- `ledger:manage` creates and updates categories, budgets, goals, and merchant rules. These writes require Outlayr Pro.
+- `ledger:manage` creates and updates categories, budgets, goals, and merchant rules.
 - `ledger:goals:read` reads savings goals and debt payoff plans.
 
 With no `scope`, the request asks for all four. Budget writes also require `ledger:read`. Goal writes require both read scopes. A connection keeps the scopes it was approved with, including across refreshes. To add a scope, sign in again and approve the new request.
@@ -70,13 +70,13 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `create_goal` and `update_goal`: create a savings goal or payoff plan, or change its name, target or deadline.
 - `search_merchants`: find descriptions in synced entry history. Management access also shows matching personal rules. Follow `nextCursor` until it is null.
 - `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name. Set `icon` or an `imageKey` for a photo already uploaded and confirmed in your Outlayr account. Omit either field to keep it or pass null to clear it.
-- `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries.
+- `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries. Listing needs `ledger:read` and `ledger:manage`; removing needs `ledger:manage`.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
-- `log_entry`: adds one expense or income. It needs Outlayr Pro, because only Pro syncs the entry to their devices.
+- `log_entry`: adds one expense or income.
 
 Reuse an idempotency key when retrying a create. Send the version from the latest read as `expectedVersion` when updating.
 
-The read tools see what the person's devices last synced. Syncing is part of Outlayr Pro, so someone who has never synced has no entries here.
+Every tool needs Outlayr Pro except `list_merchant_rules` and `remove_merchant_rule`, so people keep control of their rules after Pro ends. On the free plan a tool returns an error saying so, with where to upgrade. The read tools see what the person's devices last synced.
 
 ## Not supported
 

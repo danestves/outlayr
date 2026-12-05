@@ -1828,6 +1828,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "When the app shows you a Pro offer, it tells RevenueCat which one, so we can compare offers, such as free trials of different lengths.",
                     label: "Pro offer views sent to RevenueCat",
                 },
+                {
+                    detail: "An AI assistant connected to your account needs Outlayr Pro to read or change your ledger. After Pro ends, it can still list and remove your merchant rules.",
+                    label: "AI assistants need Pro",
+                },
             ],
             de: [
                 {
@@ -1837,6 +1841,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Wenn die App dir ein Pro-Angebot zeigt, teilt sie RevenueCat mit, welches, damit wir Angebote vergleichen können, etwa kostenlose Testphasen unterschiedlicher Länge.",
                     label: "Aufrufe von Pro-Angeboten an RevenueCat",
+                },
+                {
+                    detail: "Ein mit deinem Konto verbundener KI-Assistent braucht Outlayr Pro, um dein Haushaltsbuch zu lesen oder zu ändern. Nach dem Ende von Pro kann er deine Händlerregeln weiterhin auflisten und entfernen.",
+                    label: "KI-Assistenten brauchen Pro",
                 },
             ],
             es: [
@@ -1848,6 +1856,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Cuando la app te muestra una oferta de Pro, le indica a RevenueCat cuál, para que podamos comparar ofertas, como pruebas gratis de distinta duración.",
                     label: "Vistas de ofertas de Pro enviadas a RevenueCat",
                 },
+                {
+                    detail: "Un asistente de IA conectado a tu cuenta necesita Outlayr Pro para leer o cambiar tu registro. Cuando termina Pro, todavía puede listar y eliminar tus reglas de comercios.",
+                    label: "Los asistentes de IA necesitan Pro",
+                },
             ],
             fr: [
                 {
@@ -1857,6 +1869,10 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Lorsque l’app vous présente une offre Pro, elle indique à RevenueCat laquelle, afin que nous puissions comparer les offres, par exemple des essais gratuits de durées différentes.",
                     label: "Affichages des offres Pro envoyés à RevenueCat",
+                },
+                {
+                    detail: "Un assistant IA connecté à votre compte a besoin d’Outlayr Pro pour lire ou modifier vos comptes. Après la fin de Pro, il peut toujours lister et supprimer vos règles de commerçants.",
+                    label: "Les assistants IA nécessitent Pro",
                 },
             ],
             pt: [
@@ -1868,11 +1884,15 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     detail: "Quando o app mostra uma oferta do Pro, ele informa à RevenueCat qual, para que possamos comparar ofertas, como testes grátis de durações diferentes.",
                     label: "Visualizações de ofertas do Pro enviadas à RevenueCat",
                 },
+                {
+                    detail: "Um assistente de IA conectado à sua conta precisa do Outlayr Pro para ler ou alterar seus lançamentos. Quando o Pro termina, ele ainda pode listar e remover suas regras de estabelecimentos.",
+                    label: "Assistentes de IA precisam do Pro",
+                },
             ],
         },
         document: "privacy",
         effectiveAtMs: PLAID_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 6),
+        postedAtMs: Date.UTC(2026, 11, 7),
     },
     {
         changes: {
