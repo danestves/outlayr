@@ -4,10 +4,16 @@ import {
     AccountBalances,
     BudgetStatus,
     McpUser,
+    NetWorthHistory,
+    NetWorthHistoryInput,
     RecentTransactions,
     RecentTransactionsInput,
+    SearchTransactions,
+    SearchTransactionsInput,
     SpendingSummary,
     SpendingSummaryInput,
+    SpendingTrend,
+    SpendingTrendInput,
     UpcomingCharges,
 } from "./mcpLedger";
 
@@ -45,5 +51,26 @@ export default GroupSpec.make()
             name: "upcomingCharges",
             args: () => ({ user: McpUser }),
             returns: () => UpcomingCharges,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "searchTransactions",
+            args: () => ({ ...SearchTransactionsInput, user: McpUser }),
+            returns: () => SearchTransactions,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "spendingTrend",
+            args: () => ({ ...SpendingTrendInput, user: McpUser }),
+            returns: () => SpendingTrend,
+        })
+    )
+    .addFunction(
+        FunctionSpec.internalQuery({
+            name: "netWorthHistory",
+            args: () => ({ ...NetWorthHistoryInput, user: McpUser }),
+            returns: () => NetWorthHistory,
         })
     );

@@ -7,7 +7,15 @@ import {
     spendingSummary as spendingSummaryFrom,
     upcomingCharges as upcomingChargesFrom,
 } from "@outlayr/money/ledger-view";
-import { DAY_MS, fixedOffset, monthWindow, utcDayStart, utcOffsetOf, zoneOffsets } from "@outlayr/money/ledger-zone";
+import {
+    DAY_MS,
+    fixedOffset,
+    isoDay,
+    monthWindow,
+    utcDayStart,
+    utcOffsetOf,
+    zoneOffsets,
+} from "@outlayr/money/ledger-zone";
 import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { buildRateTable } from "@outlayr/money/valuation";
@@ -132,7 +140,137 @@ export const recentTransactionsOf = Effect.fn("McpLedger.recentTransactions")(fu
         ],
         { concurrency: "unbounded" }
     );
-    return recentTransactionsFrom({ accounts, categories, transactions: picked }, { limit, now, timeZone });
+    const rows = recentTransactionsFrom({ accounts, categories, transactions: picked }, { limit, now, timeZone });
+    const seqById = new Map(picked.map((row) => [row.localId, row.seq]));
+    return rows.map((row) => ({ ...row, version: seqById.get(row.id) ?? 0 }));
+}, Effect.orDie);
+
+const MAX_SEARCH_LIMIT = 200;
+const DEFAULT_SEARCH_LIMIT = 50;
+
+const categoryScope = (categories: readonly { localId: string; parentId: string | null }[], root: string) => {
+    const ids = new Set([root]);
+    let grew = true;
+    while (grew) {
+        grew = false;
+        for (const row of categories) {
+            if (row.parentId !== null && ids.has(row.parentId) && !ids.has(row.localId)) {
+                ids.add(row.localId);
+                grew = true;
+            }
+        }
+    }
+    return ids;
+};
+
+export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(function* searchTransactions(
+    userId: string,
+    {
+        accountId,
+        categoryId,
+        cursor,
+        from,
+        kind,
+        limit,
+        maxAmount,
+        minAmount,
+        query,
+        to,
+    }: {
+        readonly accountId?: string | undefined;
+        readonly categoryId?: string | undefined;
+        readonly cursor?: string | undefined;
+        readonly from?: string | undefined;
+        readonly kind?: "expense" | "income" | undefined;
+        readonly limit?: number | undefined;
+        readonly maxAmount?: number | undefined;
+        readonly minAmount?: number | undefined;
+        readonly query?: string | undefined;
+        readonly to?: string | undefined;
+    } = {}
+) {
+    const reader = yield* DatabaseReader;
+    const timeZone = yield* setting(userId, "timeZone");
+    const zone = timeZone === null ? null : zoneOffsets(timeZone);
+    const numItems = Number.isFinite(limit)
+        ? Math.max(1, Math.min(MAX_SEARCH_LIMIT, Math.trunc(limit ?? DEFAULT_SEARCH_LIMIT)))
+        : DEFAULT_SEARCH_LIMIT;
+    const [categories, accounts] = yield* Effect.all(
+        [
+            reader
+                .table("categories")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("accounts")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const categoryIds = categoryId === undefined ? null : categoryScope(categories, categoryId);
+    const categoryNames = new Map(categories.map((row) => [row.localId, row.name]));
+    const accountNames = new Map(accounts.map((row) => [row.localId, row.name]));
+    const term = query?.trim().toLowerCase() ?? "";
+    const fromMs = from === undefined ? Number.NaN : Date.parse(from);
+    const toMs = to === undefined ? Number.NaN : Date.parse(to);
+    const { page, isDone, continueCursor } = yield* reader
+        .table("transactions")
+        .index(
+            "by_user_and_deletedAt_and_date",
+            (q) => {
+                const live = q.eq("userId", userId).eq("deletedAt", null);
+                // A day slack either side covers any zone offset; the exact day check runs per row below.
+                const after = Number.isNaN(fromMs) ? live : live.gte("date", fromMs - DAY_MS);
+                return Number.isNaN(toMs) ? after : after.lt("date", toMs + 2 * DAY_MS);
+            },
+            "desc"
+        )
+        .paginate({ cursor: cursor ?? null, numItems });
+    const entries = page.flatMap((row) => {
+        const date = isoDay(row.day, utcOffsetOf(row.day, zone?.(row.day)));
+        if (term !== "" && !row.note.toLowerCase().includes(term)) {
+            return [];
+        }
+        if (categoryIds !== null && (row.categoryId === null || !categoryIds.has(row.categoryId))) {
+            return [];
+        }
+        if (accountId !== undefined && row.accountId !== accountId) {
+            return [];
+        }
+        if (from !== undefined && date < from) {
+            return [];
+        }
+        if (to !== undefined && date > to) {
+            return [];
+        }
+        const amount = Math.abs(row.amount);
+        if (minAmount !== undefined && amount < minAmount) {
+            return [];
+        }
+        if (maxAmount !== undefined && amount > maxAmount) {
+            return [];
+        }
+        if (kind !== undefined && row.income !== (kind === "income")) {
+            return [];
+        }
+        return [
+            {
+                account: row.accountId ? (accountNames.get(row.accountId) ?? null) : null,
+                accountId: row.accountId ?? null,
+                amount: row.amount,
+                category: row.categoryId ? (categoryNames.get(row.categoryId) ?? null) : null,
+                categoryId: row.categoryId,
+                currency: row.currency,
+                date,
+                id: row.localId,
+                kind: row.income ? ("income" as const) : ("expense" as const),
+                note: row.note,
+                version: row.seq,
+            },
+        ];
+    });
+    return { entries, nextCursor: isDone ? null : continueCursor };
 }, Effect.orDie);
 
 const ledgerClock = Effect.fn("McpLedger.ledgerClock")(function* ledgerClock(userId: string) {
@@ -176,6 +314,134 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
         clock,
         monthsAgo
     );
+}, Effect.orDie);
+
+const trendMonths = (months: number | undefined) =>
+    Number.isFinite(months) ? Math.max(1, Math.min(24, Math.trunc(months ?? 6))) : 6;
+
+export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* spendingTrend(
+    userId: string,
+    { categoryId, months }: { readonly categoryId?: string | undefined; readonly months?: number | undefined } = {}
+) {
+    const reader = yield* DatabaseReader;
+    const currency = (yield* setting(userId, "currency")) ?? "USD";
+    const firstDayOfMonth = Number(yield* setting(userId, "firstDayOfMonth")) || 1;
+    const clock = yield* ledgerClock(userId);
+    const count = trendMonths(months);
+    const oldest = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, count - 1);
+    const newest = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, 0);
+    const [transactions, categories, rates] = yield* Effect.all(
+        [
+            reader
+                .table("transactions")
+                .index("by_user_and_deletedAt_and_date", (q) =>
+                    q
+                        .eq("userId", userId)
+                        .eq("deletedAt", null)
+                        .gte("date", utcDayStart(oldest.start))
+                        .lt("date", utcDayStart(newest.end - 1) + DAY_MS)
+                )
+                .collect(),
+            reader
+                .table("categories")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            ratesIn(currency),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const scope = categoryId === undefined ? null : categoryScope(categories, categoryId);
+    const scoped =
+        scope === null
+            ? transactions
+            : transactions.filter((row) => row.categoryId !== null && scope.has(row.categoryId));
+    const monthsOf = [];
+    for (let monthsAgo = count - 1; monthsAgo >= 0; monthsAgo -= 1) {
+        const view = spendingSummaryFrom(
+            { categories, transactions: scoped },
+            { currency, firstDayOfMonth, timeZone: null },
+            rates,
+            clock,
+            monthsAgo
+        );
+        monthsOf.push({ earned: view.income, month: view.from.slice(0, 7), spent: view.spent });
+    }
+    return { currency, months: monthsOf };
+}, Effect.orDie);
+
+const historyMonths = (months: number | undefined) =>
+    Number.isFinite(months) ? Math.max(1, Math.min(24, Math.trunc(months ?? 12))) : 12;
+
+export const netWorthHistoryOf = Effect.fn("McpLedger.netWorthHistory")(function* netWorthHistory(
+    userId: string,
+    { months }: { readonly months?: number | undefined } = {}
+) {
+    const reader = yield* DatabaseReader;
+    const currency = (yield* setting(userId, "currency")) ?? "USD";
+    const firstDayOfMonth = Number(yield* setting(userId, "firstDayOfMonth")) || 1;
+    const clock = yield* ledgerClock(userId);
+    const count = historyMonths(months);
+    const [accounts, transactions, transfers, installmentPlans, outsidePayments, outsideMoves] = yield* Effect.all(
+        [
+            reader
+                .table("accounts")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("transactions")
+                .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
+                .collect(),
+            reader
+                .table("transfers")
+                .index("by_user_and_deletedAt_and_date", (q) => q.eq("userId", userId).eq("deletedAt", null))
+                .collect(),
+            reader
+                .table("installmentPlans")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("outsidePayments")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("outsideMoves")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const rates = yield* ratesIn(
+        currency,
+        ...accounts.filter((row) => row.deletedAt === null).map((row) => row.currency)
+    );
+    const books = { accounts, installmentPlans, outsideMoves, outsidePayments, transactions, transfers };
+    const monthsOf = [];
+    for (let monthsAgo = count - 1; monthsAgo >= 0; monthsAgo -= 1) {
+        const window = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, monthsAgo);
+        const now = monthsAgo === 0 ? clock.now : window.end - 1;
+        const day = isoDay(now, clock.offsetAt(now));
+        // Like the app's net worth chart, a past month leaves out an account opened after it.
+        const opened =
+            monthsAgo === 0
+                ? accounts
+                : accounts.filter(
+                      (row) =>
+                          row.initialBalance === 0 ||
+                          isoDay(row.initialBalanceDate, clock.offsetAt(row.initialBalanceDate)) <= day
+                  );
+        const view = accountBalancesFrom({ ...books, accounts: opened }, currency, rates, {
+            now,
+            offsetAt: clock.offsetAt,
+        });
+        monthsOf.push({
+            exact: view.accounts.every((row) => row.exact),
+            month: window.from.slice(0, 7),
+            net: view.net,
+            owed: view.owed,
+            owned: view.owned,
+        });
+    }
+    return { currency, months: monthsOf };
 }, Effect.orDie);
 
 export const accountBalancesOf = Effect.fn("McpLedger.accountBalances")(function* accountBalances(userId: string) {
@@ -325,11 +591,26 @@ const upcomingCharges = FunctionImpl.make(databaseSchema, spec, "upcomingCharges
     upcomingChargesOf(user.userId)
 );
 
+const searchTransactions = FunctionImpl.make(databaseSchema, spec, "searchTransactions", ({ user, ...args }) =>
+    searchTransactionsOf(user.userId, args)
+);
+
+const spendingTrend = FunctionImpl.make(databaseSchema, spec, "spendingTrend", ({ user, ...args }) =>
+    spendingTrendOf(user.userId, args)
+);
+
+const netWorthHistory = FunctionImpl.make(databaseSchema, spec, "netWorthHistory", ({ user, ...args }) =>
+    netWorthHistoryOf(user.userId, args)
+);
+
 export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(recentTransactions),
     Layer.provide(spendingSummary),
     Layer.provide(accountBalances),
     Layer.provide(budgetStatus),
     Layer.provide(upcomingCharges),
+    Layer.provide(searchTransactions),
+    Layer.provide(spendingTrend),
+    Layer.provide(netWorthHistory),
     GroupImpl.finalize
 );

@@ -59,8 +59,11 @@ Device tokens last 1 hour and have no refresh token.
 
 Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`. `tools/list` is the source of truth. Today it returns:
 
-- `recent_transactions`: the person's latest entries, newest first, 20 by default and 50 at most.
+- `recent_transactions`: the person's latest entries, newest first, 20 by default and 50 at most, each with the ID and version an update or delete takes.
+- `search_transactions`: entries matching text, category and its subcategories, account, kind, dates or amounts. Follow `nextCursor` until it is null.
 - `spending_summary`: what they spent and earned in one budgeting month, in their main currency, by category.
+- `spending_trend`: spending and income for each of the last months, oldest first, in their main currency.
+- `net_worth_history`: net worth at the end of each of the last months, and today for the current one, with what they owned and owed.
 - `account_balances`: each account's balance in its own currency and in their main currency.
 - `budget_status`: the overall and category budgets for the current period, with IDs, versions, spending and amounts remaining.
 - `list_categories`: categories with stable IDs, kind, parents and versions.

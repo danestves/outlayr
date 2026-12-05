@@ -116,8 +116,10 @@ describe("log_entry", () => {
             categoryId: "groceries",
             currency: "USD",
             date: "2026-10-01",
+            id: expect.any(String),
             kind: "expense",
             note: "Groceries",
+            version: before,
         });
         const page = await authenticatedAs(t, owner).query(api.sync.pullSince, { cursor: before - 1 });
         expect(page.rows).toHaveLength(1);

@@ -70,6 +70,40 @@ function entry(localId: string, fields: Partial<Row<"transactions">> & { amount:
     } satisfies Row<"transactions">;
 }
 
+function categoryRow(localId: string, parentId: string | null = null) {
+    return {
+        ...envelope(localId),
+        color: null,
+        dateCreated: null,
+        emoji: null,
+        icon: null,
+        income: false,
+        name: localId,
+        parentId,
+        sortOrder: 0,
+    } satisfies Row<"categories">;
+}
+
+function accountRow(localId: string, fields: Partial<Row<"accounts">> = {}) {
+    return {
+        ...envelope(localId),
+        currency: "USD",
+        customColor: null,
+        dateCreated: 0,
+        emoji: null,
+        icon: null,
+        imageColor: null,
+        imageKey: null,
+        initialBalance: 0,
+        initialBalanceDate: at("2026-09-01T12:00:00Z"),
+        initialBalanceUsd: 0,
+        kind: "asset",
+        name: localId,
+        sortOrder: 0,
+        ...fields,
+    } satisfies Row<"accounts">;
+}
+
 const RATES = [
     { date: "2026-09-01", quote: "EUR", rate: 0.9 },
     { date: "2026-10-01", quote: "EUR", rate: 0.92 },
@@ -622,6 +656,156 @@ describe("recent_transactions", () => {
         await expect(t.query(internal.mcpLedger.recentTransactions, { user })).resolves.toMatchObject([
             { date: "2026-04-05" },
         ]);
+    });
+});
+
+describe("search_transactions", () => {
+    const seedRows = () => [
+        entry("groceries", {
+            amount: 40,
+            categoryId: "groceries",
+            date: at("2026-10-02T12:00:00Z"),
+            note: "Weekly Groceries",
+        }),
+        entry("restaurant", { amount: 60, categoryId: "food", date: at("2026-10-05T12:00:00Z"), note: "Dinner out" }),
+        entry("salary", { amount: 1000, date: at("2026-10-03T12:00:00Z"), income: true, note: "October salary" }),
+        entry("rent", { amount: 700, categoryId: "rent", date: at("2026-09-15T12:00:00Z"), note: "September rent" }),
+        {
+            ...entry("deleted", {
+                amount: 55,
+                categoryId: "food",
+                date: at("2026-10-04T12:00:00Z"),
+                note: "Deleted dinner",
+            }),
+            deletedAt: 1,
+        },
+        entry("theirs", {
+            amount: 60,
+            categoryId: "food",
+            date: at("2026-10-05T12:00:00Z"),
+            note: "Dinner out",
+            userId: "someone-else",
+        }),
+        entry("coffee", { amount: 5, categoryId: "food", date: at("2026-10-06T12:00:00Z"), note: "Morning coffee" }),
+    ];
+
+    async function searched(args: Record<string, unknown> = {}) {
+        const t = await seeded({
+            accounts: [accountRow("checking")],
+            categories: [categoryRow("food"), categoryRow("groceries", "food"), categoryRow("rent")],
+            transactions: seedRows(),
+        });
+        return t.query(internal.mcpLedger.searchTransactions, { ...args, user });
+    }
+
+    it("filters by note, category with its subcategories, date, amount and kind", async () => {
+        const ids = (result: Awaited<ReturnType<typeof searched>>) => result.entries.map((row) => row.id);
+
+        await expect(searched({ query: "GROCERIES" })).resolves.toMatchObject({ entries: [{ id: "groceries" }] });
+        expect(ids(await searched({ categoryId: "food" }))).toStrictEqual(["coffee", "restaurant", "groceries"]);
+        expect(ids(await searched({ from: "2026-10-02", to: "2026-10-05" }))).toStrictEqual([
+            "restaurant",
+            "salary",
+            "groceries",
+        ]);
+        expect(ids(await searched({ maxAmount: 100, minAmount: 50 }))).toStrictEqual(["restaurant"]);
+        expect(ids(await searched({ kind: "income" }))).toStrictEqual(["salary"]);
+        expect(ids(await searched()).toSorted()).toStrictEqual(["coffee", "groceries", "rent", "restaurant", "salary"]);
+    });
+
+    it("follows nextCursor across pages until it is null", async () => {
+        const rows = Array.from({ length: 9 }, (_, index) => {
+            const day = String(index + 1).padStart(2, "0");
+            const date = at(`2026-09-${day}T12:00:00Z`);
+            return index % 2 === 0
+                ? entry(`match-${index}`, { amount: 10, date, note: "Match this" })
+                : entry(`other-${index}`, { amount: 10, date, note: "Something else" });
+        });
+        const t = await seeded({ transactions: rows });
+        const found: string[] = [];
+        let cursor: string | null = null;
+        do {
+            const page: { entries: { id: string }[]; nextCursor: string | null } = await t.query(
+                internal.mcpLedger.searchTransactions,
+                { cursor: cursor ?? undefined, limit: 2, query: "match", user }
+            );
+            found.push(...page.entries.map((row) => row.id));
+            cursor = page.nextCursor;
+        } while (cursor !== null);
+
+        expect(found).toStrictEqual(["match-8", "match-6", "match-4", "match-2", "match-0"]);
+    });
+});
+
+describe("spending_trend", () => {
+    it("splits spending and income by month and converts to the main currency", async () => {
+        const t = await seeded({
+            currency: "EUR",
+            transactions: [
+                entry("aug", { amount: 500, currency: "EUR", date: at("2026-08-20T12:00:00Z") }),
+                entry("sep-usd", { amount: 10, currency: "USD", date: at("2026-09-20T12:00:00Z") }),
+                entry("oct-usd", { amount: 100, currency: "USD", date: at("2026-10-03T12:00:00Z") }),
+                entry("oct-eur", { amount: 50, currency: "EUR", date: at("2026-10-04T12:00:00Z") }),
+                entry("oct-pay", {
+                    amount: 1000,
+                    currency: "USD",
+                    date: at("2026-10-05T12:00:00Z"),
+                    income: true,
+                }),
+                entry("future", { amount: 999, currency: "EUR", date: at("2026-10-20T12:00:00Z") }),
+            ],
+        });
+
+        const result = await t.query(internal.mcpLedger.spendingTrend, { months: 2, user });
+
+        expect(result).toStrictEqual({
+            currency: "EUR",
+            months: [
+                { earned: 0, month: "2026-09", spent: 9 },
+                { earned: 920, month: "2026-10", spent: 142 },
+            ],
+        });
+    });
+});
+
+describe("net_worth_history", () => {
+    it("counts an entry only from its month on, and an account only from the month it opened", async () => {
+        const t = await seeded({
+            accounts: [
+                accountRow("checking", {
+                    initialBalance: 500,
+                    initialBalanceDate: at("2026-07-01T12:00:00Z"),
+                    initialBalanceUsd: 500,
+                }),
+                accountRow("savings", {
+                    initialBalance: 1000,
+                    initialBalanceDate: at("2026-10-01T12:00:00Z"),
+                    initialBalanceUsd: 1000,
+                }),
+            ],
+            transactions: [
+                entry("aug", { accountId: "checking", amount: 100, date: at("2026-08-15T12:00:00Z") }),
+                entry("sep", {
+                    accountId: "checking",
+                    amount: 50,
+                    date: at("2026-09-10T12:00:00Z"),
+                    income: true,
+                }),
+                entry("oct", { accountId: "checking", amount: 20, date: at("2026-10-05T12:00:00Z") }),
+                entry("later", { accountId: "checking", amount: 999, date: at("2026-10-20T12:00:00Z") }),
+            ],
+        });
+
+        const result = await t.query(internal.mcpLedger.netWorthHistory, { months: 3, user });
+
+        expect(result).toStrictEqual({
+            currency: "USD",
+            months: [
+                { exact: true, month: "2026-08", net: 400, owed: 0, owned: 400 },
+                { exact: true, month: "2026-09", net: 450, owed: 0, owned: 450 },
+                { exact: true, month: "2026-10", net: 1430, owed: 0, owned: 1430 },
+            ],
+        });
     });
 });
 

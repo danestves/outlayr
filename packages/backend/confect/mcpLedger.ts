@@ -10,18 +10,80 @@ export const McpUser = Schema.Struct({
 
 export const RecentTransactionsInput = { limit: Schema.optional(Schema.Number) };
 
-export const RecentTransaction = Schema.Struct({
+const RecentTransactionFields = {
     amount: Schema.Number,
     category: Schema.NullOr(Schema.String),
     currency: Schema.NullOr(Schema.String),
     date: Schema.String,
     kind: EntryKind,
     note: Schema.String,
+};
+
+export const RecentTransaction = Schema.Struct({
+    ...RecentTransactionFields,
+    id: Schema.String,
+    version: Schema.Number,
 });
 
 export const RecentTransactions = Schema.mutable(Schema.Array(RecentTransaction));
 
+export const SearchTransactionsInput = {
+    accountId: Schema.optional(Schema.String),
+    categoryId: Schema.optional(Schema.String),
+    cursor: Schema.optional(Schema.String),
+    from: Schema.optional(Schema.String),
+    kind: Schema.optional(EntryKind),
+    limit: Schema.optional(Schema.Number),
+    maxAmount: Schema.optional(Schema.Number),
+    minAmount: Schema.optional(Schema.Number),
+    query: Schema.optional(Schema.String),
+    to: Schema.optional(Schema.String),
+};
+
+export const SearchTransaction = Schema.Struct({
+    ...RecentTransactionFields,
+    account: Schema.NullOr(Schema.String),
+    accountId: Schema.NullOr(Schema.String),
+    categoryId: Schema.NullOr(Schema.String),
+    id: Schema.String,
+    version: Schema.Number,
+});
+
+export const SearchTransactions = Schema.Struct({
+    entries: Schema.mutable(Schema.Array(SearchTransaction)),
+    nextCursor: Schema.NullOr(Schema.String),
+});
+
 export const SpendingSummaryInput = { monthsAgo: Schema.optional(Schema.Number) };
+
+export const SpendingTrendInput = {
+    categoryId: Schema.optional(Schema.String),
+    months: Schema.optional(Schema.Number),
+};
+
+export const SpendingTrend = Schema.Struct({
+    currency: Schema.String,
+    months: Schema.mutable(
+        Schema.Array(Schema.Struct({ earned: Schema.Number, month: Schema.String, spent: Schema.Number }))
+    ),
+});
+
+export const NetWorthHistoryInput = { months: Schema.optional(Schema.Number) };
+
+export const NetWorthHistory = Schema.Struct({
+    currency: Schema.String,
+    months: Schema.mutable(
+        Schema.Array(
+            Schema.Struct({
+                exact: Schema.Boolean,
+                month: Schema.String,
+                net: Schema.Number,
+                owed: Schema.Number,
+                owned: Schema.Number,
+            })
+        )
+    ),
+});
 
 export const SpendingSummary = Schema.Struct({
     currency: Schema.String,

@@ -31,8 +31,10 @@ export const LoggedEntry = Schema.Struct({
     categoryId: Schema.NullOr(Schema.String),
     currency: Schema.String,
     date: Schema.String,
+    id: Schema.String,
     kind: EntryKind,
     note: Schema.String,
+    version: Schema.Number,
 });
 
 export const fold = (name: string) => name.trim().toLowerCase();

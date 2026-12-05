@@ -15,10 +15,16 @@ import { LogEntryInput, LoggedEntry } from "./mcpEntries";
 import {
     AccountBalances,
     BudgetStatus,
+    NetWorthHistory,
+    NetWorthHistoryInput,
     RecentTransactions,
     RecentTransactionsInput,
+    SearchTransactions,
+    SearchTransactionsInput,
     SpendingSummary,
     SpendingSummaryInput,
+    SpendingTrend,
+    SpendingTrendInput,
     UpcomingCharges,
 } from "./mcpLedger";
 import {
@@ -233,6 +239,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                         "`date` is YYYY-MM-DD in the user's time zone, default now.",
                         "`account` is an account name, optional.",
                         "`idempotencyKey` is any unique string for this entry: send the same one on a retry so it is not logged twice.",
+                        "`id` and `version` identify the saved entry for the update and delete tools.",
                     ].join(" "),
                     handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.logEntry, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(LoggedEntry),
@@ -242,10 +249,20 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     annotations: { readOnlyHint: true },
                     args: SchemaToValidator.compileSchema(Schema.Struct(RecentTransactionsInput)).fields,
                     description:
-                        "The signed-in user's most recent Outlayr entries, newest first: date, amount, currency, category, note, and whether each is an expense or income. Reads what the user's devices last synced; scheduled entries that have not happened yet are in upcoming_charges instead. `limit` defaults to 20, at most 50.",
+                        "The signed-in user's most recent Outlayr entries, newest first: date, amount, currency, category, note, and whether each is an expense or income. `id` and `version` identify the entry for the update and delete tools. Reads what the user's devices last synced; scheduled entries that have not happened yet are in upcoming_charges instead. `limit` defaults to 20, at most 50.",
                     handler: (ctx, args, user) =>
                         ctx.runQuery(internal.mcpLedger.recentTransactions, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(RecentTransactions),
+                    scope: READ,
+                }),
+                search_transactions: tool({
+                    annotations: { readOnlyHint: true },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(SearchTransactionsInput)).fields,
+                    description:
+                        "Search the signed-in user's entries, newest first, with their IDs and versions. `query` matches the note, ignoring case. `categoryId` includes that category and its subcategories. `accountId` and `kind` narrow to one account or to expense or income. `from` and `to` are YYYY-MM-DD in the user's time zone and inclusive. `minAmount` and `maxAmount` compare the absolute amount in the entry's own currency. `limit` is 1 to 200, default 50, and counts the rows examined per page, so a page can return fewer entries than that or none. Pass `nextCursor` as `cursor` and follow it until it is null.",
+                    handler: (ctx, args, user) =>
+                        ctx.runQuery(internal.mcpLedger.searchTransactions, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(SearchTransactions),
                     scope: READ,
                 }),
                 spending_summary: tool({
@@ -255,6 +272,24 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                         "What the signed-in user spent and earned in one budgeting month, in their main currency, with spending by category: the same figures as Outlayr's Insights screen. A month starts on the user's payday setting. `monthsAgo` is 0 for the current month (default), 1 for the previous one, and so on. Reads what the user's devices last synced.",
                     handler: (ctx, args, user) => ctx.runQuery(internal.mcpLedger.spendingSummary, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(SpendingSummary),
+                    scope: READ,
+                }),
+                spending_trend: tool({
+                    annotations: { readOnlyHint: true },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(SpendingTrendInput)).fields,
+                    description:
+                        "What the signed-in user spent and earned in each of the last `months` budgeting months, oldest first and the current month last, in their main currency. `months` is 1 to 24, default 6. A month starts on the user's payday setting. `categoryId` narrows to that category and its subcategories. Figures convert like spending_summary. Reads what the user's devices last synced.",
+                    handler: (ctx, args, user) => ctx.runQuery(internal.mcpLedger.spendingTrend, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(SpendingTrend),
+                    scope: READ,
+                }),
+                net_worth_history: tool({
+                    annotations: { readOnlyHint: true },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(NetWorthHistoryInput)).fields,
+                    description:
+                        "The signed-in user's net worth at the end of each of the last `months` budgeting months, oldest first and the current month last, in their main currency: `net`, what they `owned`, what they `owed`, and whether `exact` (false when a rate was missing). `months` is 1 to 24, default 12. The current month uses now. Entries and transfers dated after each moment are not counted.",
+                    handler: (ctx, args, user) => ctx.runQuery(internal.mcpLedger.netWorthHistory, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(NetWorthHistory),
                     scope: READ,
                 }),
                 upcoming_charges: tool({
