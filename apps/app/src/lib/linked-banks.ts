@@ -12,6 +12,7 @@ export type LinkedBankAccount = typeof BankAccountView.Type;
 export type BankInstitution = typeof InstitutionView.Type;
 
 export const BANK_PROVIDER_NAMES = {
+    binance: "Binance",
     plaid: "Plaid",
     stripe: "Stripe",
 } as const satisfies Record<BankInstitution["provider"], string>;
@@ -103,6 +104,10 @@ async function attemptLink(
             return started;
         }
         switch (started.provider) {
+            case "binance": {
+                // Binance links from a later settings build; the bank picker never starts one.
+                return { kind: "failed" as const };
+            }
             case "plaid": {
                 const link = await openPlaidLink(started.clientSecret);
                 if (link.kind !== "collected") {

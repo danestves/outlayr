@@ -1089,6 +1089,9 @@ importers:
 
   packages/banking:
     dependencies:
+      '@outlayr/money':
+        specifier: workspace:*
+        version: link:../money
       effect:
         specifier: 'catalog:'
         version: 4.1.4
