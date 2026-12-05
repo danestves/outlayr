@@ -1,6 +1,7 @@
 import { EntryKind } from "@outlayr/money/ledger-view";
 import { fromWall, isoDay, wallNoon } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
+import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -10,7 +11,46 @@ import { sha256Hex } from "./lib/sha256Hex";
 export const MCP_DEVICE_ID = "mcp";
 
 export const MEMORY_WINDOW = 500;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const TAG_NAME_LIMIT = 24;
+export const MAX_TAGS = 10;
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const RepeatEvery = Schema.Literals(["day", "week", "month", "year"]);
+
+export const REPEAT_TYPE: Record<typeof RepeatEvery.Type, number> = {
+    day: RECURRING_TYPE.daily,
+    month: RECURRING_TYPE.monthly,
+    week: RECURRING_TYPE.weekly,
+    year: RECURRING_TYPE.yearly,
+};
+
+export const repeatEvery = (type: number): typeof RepeatEvery.Type | undefined => {
+    if (type === RECURRING_TYPE.daily) {
+        return "day";
+    }
+    if (type === RECURRING_TYPE.weekly) {
+        return "week";
+    }
+    if (type === RECURRING_TYPE.monthly) {
+        return "month";
+    }
+    if (type === RECURRING_TYPE.yearly) {
+        return "year";
+    }
+    return undefined;
+};
+
+export const RepeatInput = Schema.Struct({
+    every: RepeatEvery,
+    interval: Schema.optional(Schema.Int.check(Schema.isBetween({ maximum: 365, minimum: 1 }))),
+    until: Schema.optional(Schema.String),
+});
+
+export const LoggedRepeat = Schema.Struct({
+    every: RepeatEvery,
+    interval: Schema.Number,
+    until: Schema.NullOr(Schema.String),
+});
 
 export const LogEntryInput = {
     account: Schema.optional(Schema.String),
@@ -22,6 +62,8 @@ export const LogEntryInput = {
     idempotencyKey: Schema.optional(Schema.String),
     kind: EntryKind,
     note: Schema.optional(Schema.String),
+    repeat: Schema.optional(RepeatInput),
+    tags: Schema.optional(Schema.Array(Schema.String)),
 };
 
 export const LoggedEntry = Schema.Struct({
@@ -34,10 +76,43 @@ export const LoggedEntry = Schema.Struct({
     id: Schema.String,
     kind: EntryKind,
     note: Schema.String,
+    repeat: Schema.NullOr(LoggedRepeat),
+    tags: Schema.mutable(Schema.Array(Schema.String)),
     version: Schema.Number,
 });
 
+export const TagSummary = Schema.Struct({
+    entries: Schema.Number,
+    id: Schema.String,
+    name: Schema.String,
+});
+
+export const Tags = Schema.mutable(Schema.Array(TagSummary));
+
 export const fold = (name: string) => name.trim().toLowerCase();
+
+export const normalizeTagName = (raw: string) =>
+    raw.replace(/^#+/, "").trim().replaceAll(/\s+/g, " ").slice(0, TAG_NAME_LIMIT);
+
+export const tagKey = (name: string) => normalizeTagName(name).toLocaleLowerCase();
+
+/** The live tag names on one entry, each once, in the order `liveTags` sorts them. */
+export const linkedTagNames = (
+    tags: readonly { deletedAt: number | null; localId: string; name: string }[],
+    links: readonly { deletedAt: number | null; tagId: string }[]
+) => {
+    const live = new Map(
+        tags.filter((tag) => tag.deletedAt === null && tag.name !== "").map((tag) => [tag.localId, tag.name])
+    );
+    const names = new Set<string>();
+    for (const link of links) {
+        const name = link.deletedAt === null ? live.get(link.tagId) : undefined;
+        if (name !== undefined) {
+            names.add(name);
+        }
+    }
+    return [...names].toSorted((a, b) => tagKey(a).localeCompare(tagKey(b)));
+};
 
 export const choicesOf = (rows: readonly { name: string | null }[]) => [
     ...new Set(rows.flatMap((row) => (row.name ? [row.name] : []))),
@@ -121,6 +196,26 @@ export class IdempotencyKeyReused extends Schema.TaggedError<IdempotencyKeyReuse
     ),
 }) {}
 
+export class TooManyTags extends Schema.TaggedError<TooManyTags>()("TooManyTags", {
+    message: Schema.String.pipe(Schema.withConstructorDefault(Effect.succeed("Pass at most 10 tags."))),
+}) {}
+
+export class InvalidTagName extends Schema.TaggedError<InvalidTagName>()("InvalidTagName", {
+    name: Schema.String,
+}) {
+    override get message(): string {
+        return `"${this.name}" is not a usable tag name.`;
+    }
+}
+
+export class RepeatUntilBeforeDate extends Schema.TaggedError<RepeatUntilBeforeDate>()("RepeatUntilBeforeDate", {
+    date: Schema.String,
+}) {
+    override get message(): string {
+        return `until must not be before the entry's date; got "${this.date}".`;
+    }
+}
+
 export function named<T extends { name: string | null }>(
     rows: readonly T[],
     wanted: string,
@@ -146,6 +241,15 @@ export function entryInstant(
     if (!wanted || wanted === isoDay(now, offsetAt(now))) {
         return Effect.succeed(now);
     }
+    const noon = wallNoon(wanted);
+    if (!ISO_DATE.test(wanted) || Number.isNaN(noon) || isoDay(noon, 0) !== wanted) {
+        return Effect.fail(new InvalidDate({ date: wanted }));
+    }
+    return Effect.succeed(fromWall(noon, offsetAt));
+}
+
+export function dayInstant(day: string, offsetAt: OffsetAt): Effect.Effect<number, InvalidDate> {
+    const wanted = day.trim();
     const noon = wallNoon(wanted);
     if (!ISO_DATE.test(wanted) || Number.isNaN(noon) || isoDay(noon, 0) !== wanted) {
         return Effect.fail(new InvalidDate({ date: wanted }));

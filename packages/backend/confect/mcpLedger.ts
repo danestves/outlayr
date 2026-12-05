@@ -37,6 +37,7 @@ export const SearchTransactionsInput = {
     maxAmount: Schema.optional(Schema.Number),
     minAmount: Schema.optional(Schema.Number),
     query: Schema.optional(Schema.String),
+    tag: Schema.optional(Schema.String),
     to: Schema.optional(Schema.String),
 };
 
@@ -46,6 +47,7 @@ export const SearchTransaction = Schema.Struct({
     accountId: Schema.NullOr(Schema.String),
     categoryId: Schema.NullOr(Schema.String),
     id: Schema.String,
+    tags: Schema.mutable(Schema.Array(Schema.String)),
     version: Schema.Number,
 });
 
@@ -53,6 +55,19 @@ export const SearchTransactions = Schema.Struct({
     entries: Schema.mutable(Schema.Array(SearchTransaction)),
     nextCursor: Schema.NullOr(Schema.String),
 });
+
+export const EXPORT_ROW_LIMIT = 2000;
+export const ExportCsvInput = { from: Schema.String, to: Schema.String };
+
+export const ExportCsv = Schema.Struct({
+    csv: Schema.String,
+    rows: Schema.Number,
+    truncated: Schema.Boolean,
+});
+
+export class InvalidExportRange extends Schema.TaggedError<InvalidExportRange>()("InvalidExportRange", {
+    message: Schema.String,
+}) {}
 
 export const SpendingSummaryInput = { monthsAgo: Schema.optional(Schema.Number) };
 

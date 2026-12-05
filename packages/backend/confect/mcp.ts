@@ -11,10 +11,12 @@ import { mcpConsentUrl } from "./lib/config";
 import { withAnalytics } from "./lib/mcpAnalytics";
 import { proOnly } from "./lib/mcpProGate";
 import { runEdge, runEdgeSync } from "./lib/runEdge";
-import { LogEntryInput, LoggedEntry } from "./mcpEntries";
+import { LogEntryInput, LoggedEntry, Tags } from "./mcpEntries";
 import {
     AccountBalances,
     BudgetStatus,
+    ExportCsv,
+    ExportCsvInput,
     NetWorthHistory,
     NetWorthHistoryInput,
     RecentTransactions,
@@ -134,6 +136,14 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     handler: (ctx, args, user) =>
                         ctx.runQuery(internal.mcpManagement.listCategories, { ...args, user }),
                     returns: SchemaToValidator.compileSchema(Categories),
+                    scope: READ,
+                }),
+                list_tags: tool({
+                    annotations: { readOnlyHint: true },
+                    description:
+                        "The signed-in user's tags, each with its stable ID and how many live entries carry it. Deleted tags, deleted links and deleted entries are not counted. Names come back sorted, ignoring case.",
+                    handler: (ctx, _args, user) => ctx.runQuery(internal.mcpEntries.listTags, { user }),
+                    returns: SchemaToValidator.compileSchema(Tags),
                     scope: READ,
                 }),
                 create_category: tool({
@@ -266,7 +276,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                         "`note` is the merchant or a short description.",
                         "`date` is YYYY-MM-DD in the user's time zone, default now.",
                         "`account` is an account name, optional.",
-                        "`idempotencyKey` is any unique string for this entry: send the same one on a retry so it is not logged twice.",
+                        "`repeat` makes it recurring: `every` is day, week, month or year, optional `interval` is how many of those between charges (1 to 365, default 1), and optional `until` is the last YYYY-MM-DD, which cannot be before the entry's date. It then appears in upcoming_charges.",
+                        "`tags` is up to 10 tag names; a name that does not exist is created.",
+                        "`idempotencyKey` is any unique string for this entry: send the same one on a retry so it is not logged twice. A retry with a different amount, currency, kind or repeat is refused.",
                         "`id` and `version` identify the saved entry for the update and delete tools.",
                     ].join(" "),
                     handler: (ctx, args, user) => ctx.runMutation(internal.mcpEntries.logEntry, { user, ...args }),
@@ -300,11 +312,20 @@ export const mcp: McpServer = new McpServer(components.mcp, {
                     returns: SchemaToValidator.compileSchema(RecentTransactions),
                     scope: READ,
                 }),
+                export_csv: tool({
+                    annotations: { readOnlyHint: true },
+                    args: SchemaToValidator.compileSchema(Schema.Struct(ExportCsvInput)).fields,
+                    description:
+                        "The signed-in user's entries between `from` and `to`, inclusive YYYY-MM-DD dates in their time zone, as the same CSV the Outlayr app exports. Newest first, with the header row. At most 2000 rows; `rows` counts what came back and `truncated` is true when more matched. Reads what the user's devices last synced.",
+                    handler: (ctx, args, user) => ctx.runQuery(internal.mcpLedger.exportCsv, { user, ...args }),
+                    returns: SchemaToValidator.compileSchema(ExportCsv),
+                    scope: READ,
+                }),
                 search_transactions: tool({
                     annotations: { readOnlyHint: true },
                     args: SchemaToValidator.compileSchema(Schema.Struct(SearchTransactionsInput)).fields,
                     description:
-                        "Search the signed-in user's entries, newest first, with their IDs and versions. `query` matches the note, ignoring case. `categoryId` includes that category and its subcategories. `accountId` and `kind` narrow to one account or to expense or income. `from` and `to` are YYYY-MM-DD in the user's time zone and inclusive. `minAmount` and `maxAmount` compare the absolute amount in the entry's own currency. `limit` is 1 to 200, default 50, and counts the rows examined per page, so a page can return fewer entries than that or none. Pass `nextCursor` as `cursor` and follow it until it is null.",
+                        "Search the signed-in user's entries, newest first, with their IDs, versions and tags. `query` matches the note, ignoring case. `categoryId` includes that category and its subcategories. `accountId` and `kind` narrow to one account or to expense or income. `tag` narrows to entries carrying that tag name, ignoring case. `from` and `to` are YYYY-MM-DD in the user's time zone and inclusive. `minAmount` and `maxAmount` compare the absolute amount in the entry's own currency. `limit` is 1 to 200, default 50, and counts the rows examined per page, so a page can return fewer entries than that or none. Pass `nextCursor` as `cursor` and follow it until it is null.",
                     handler: (ctx, args, user) =>
                         ctx.runQuery(internal.mcpLedger.searchTransactions, { user, ...args }),
                     returns: SchemaToValidator.compileSchema(SearchTransactions),

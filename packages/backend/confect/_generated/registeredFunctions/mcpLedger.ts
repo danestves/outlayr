@@ -13,6 +13,7 @@ export default {
 ["budgetStatus"]: RegisteredConvexFunction.register({ ...definitions["budgetStatus"], handler: forward(definitions["budgetStatus"].handler) }),
 ["upcomingCharges"]: RegisteredConvexFunction.register({ ...definitions["upcomingCharges"], handler: forward(definitions["upcomingCharges"].handler) }),
 ["searchTransactions"]: RegisteredConvexFunction.register({ ...definitions["searchTransactions"], handler: forward(definitions["searchTransactions"].handler) }),
+["exportCsv"]: RegisteredConvexFunction.register({ ...definitions["exportCsv"], handler: forward(definitions["exportCsv"].handler) }),
 ["spendingTrend"]: RegisteredConvexFunction.register({ ...definitions["spendingTrend"], handler: forward(definitions["spendingTrend"].handler) }),
 ["netWorthHistory"]: RegisteredConvexFunction.register({ ...definitions["netWorthHistory"], handler: forward(definitions["netWorthHistory"].handler) }),
 } as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../mcpLedger.spec")["default"]>;

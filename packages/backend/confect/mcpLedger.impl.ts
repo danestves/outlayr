@@ -10,23 +10,30 @@ import {
 import {
     DAY_MS,
     fixedOffset,
+    fromWall,
     isoDay,
     monthWindow,
     utcDayStart,
     utcOffsetOf,
+    wallMidnight,
     zoneOffsets,
 } from "@outlayr/money/ledger-zone";
 import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
+import { transactionsToCsv } from "@outlayr/money/transaction-csv";
+import type { ExportableTransaction } from "@outlayr/money/transaction-csv";
 import { buildRateTable } from "@outlayr/money/valuation";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
+import type { TransactionTagsDoc } from "./_generated/docs";
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader } from "./_generated/services";
-import { SCAN_WINDOW } from "./mcpLedger";
+import { dieAsConvexError } from "./lib/convexError";
+import { tagKey } from "./mcpEntries";
+import { EXPORT_ROW_LIMIT, InvalidExportRange, SCAN_WINDOW } from "./mcpLedger";
 import spec from "./mcpLedger.spec";
 
 export const setting = Effect.fn("McpLedger.setting")(function* setting(userId: string, key: string) {
@@ -175,6 +182,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
         maxAmount,
         minAmount,
         query,
+        tag,
         to,
     }: {
         readonly accountId?: string | undefined;
@@ -186,6 +194,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
         readonly maxAmount?: number | undefined;
         readonly minAmount?: number | undefined;
         readonly query?: string | undefined;
+        readonly tag?: string | undefined;
         readonly to?: string | undefined;
     } = {}
 ) {
@@ -195,7 +204,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
     const numItems = Number.isFinite(limit)
         ? Math.max(1, Math.min(MAX_SEARCH_LIMIT, Math.trunc(limit ?? DEFAULT_SEARCH_LIMIT)))
         : DEFAULT_SEARCH_LIMIT;
-    const [categories, accounts] = yield* Effect.all(
+    const [categories, accounts, tags] = yield* Effect.all(
         [
             reader
                 .table("categories")
@@ -205,9 +214,17 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
                 .table("accounts")
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
+            reader
+                .table("tags")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
         ],
         { concurrency: "unbounded" }
     );
+    const liveTags = tags.filter((row) => row.deletedAt === null && row.name !== "");
+    const tagNames = new Map(liveTags.map((row) => [row.localId, row.name]));
+    const wantedTag = tag === undefined ? null : tagKey(tag);
+    const tagId = wantedTag === null ? null : (liveTags.find((row) => tagKey(row.name) === wantedTag)?.localId ?? null);
     const categoryIds = categoryId === undefined ? null : categoryScope(categories, categoryId);
     const categoryNames = new Map(categories.map((row) => [row.localId, row.name]));
     const accountNames = new Map(accounts.map((row) => [row.localId, row.name]));
@@ -227,6 +244,16 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
             "desc"
         )
         .paginate({ cursor: cursor ?? null, numItems });
+    const pageLinks: readonly (readonly TransactionTagsDoc[])[] = yield* Effect.all(
+        page.map((row) =>
+            reader
+                .table("transactionTags")
+                .index("by_user_and_transactionId", (q) => q.eq("userId", userId).eq("transactionId", row.localId))
+                .collect()
+        ),
+        { concurrency: "unbounded" }
+    );
+    const linksByEntry = new Map(page.map((row, index) => [row.localId, pageLinks[index] ?? []]));
     const entries = page.flatMap((row) => {
         const date = isoDay(row.day, utcOffsetOf(row.day, zone?.(row.day)));
         if (term !== "" && !row.note.toLowerCase().includes(term)) {
@@ -254,6 +281,17 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
         if (kind !== undefined && row.income !== (kind === "income")) {
             return [];
         }
+        const links = linksByEntry.get(row.localId) ?? [];
+        if (tagId === null && tag !== undefined) {
+            return [];
+        }
+        if (tagId !== null && !links.some((link) => link.deletedAt === null && link.tagId === tagId)) {
+            return [];
+        }
+        const entryTags = links
+            .filter((link) => link.deletedAt === null && tagNames.has(link.tagId))
+            .map((link) => tagNames.get(link.tagId) ?? "")
+            .toSorted((a, b) => tagKey(a).localeCompare(tagKey(b)));
         return [
             {
                 account: row.accountId ? (accountNames.get(row.accountId) ?? null) : null,
@@ -266,6 +304,7 @@ export const searchTransactionsOf = Effect.fn("McpLedger.searchTransactions")(fu
                 id: row.localId,
                 kind: row.income ? ("income" as const) : ("expense" as const),
                 note: row.note,
+                tags: entryTags,
                 version: row.seq,
             },
         ];
@@ -573,6 +612,76 @@ export const upcomingChargesOf = Effect.fn("McpLedger.upcomingCharges")(function
     return upcomingChargesFrom({ categories, transactions }, currency, rates, clock);
 }, Effect.orDie);
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const EXPORT_SLACK = 500;
+
+const validDay = (day: string) =>
+    ISO_DAY.test(day) && !Number.isNaN(Date.parse(day)) && new Date(Date.parse(day)).toISOString().slice(0, 10) === day;
+
+export const exportCsvOf = Effect.fn("McpLedger.exportCsv")(function* exportCsv(
+    userId: string,
+    { from, to }: { readonly from: string; readonly to: string },
+    limit = EXPORT_ROW_LIMIT
+) {
+    const low = from.trim();
+    const high = to.trim();
+    if (!validDay(low) || !validDay(high) || low > high) {
+        return yield* new InvalidExportRange({ message: "Use YYYY-MM-DD dates with from on or before to." });
+    }
+    const reader = yield* DatabaseReader;
+    const timeZone = yield* setting(userId, "timeZone");
+    const zone = timeZone === null ? null : zoneOffsets(timeZone);
+    const ledgerCurrency = (yield* setting(userId, "currency")) ?? "USD";
+    const fromMs = Date.parse(low);
+    const toMs = Date.parse(high);
+    const startMs = zone === null ? fromMs - DAY_MS : fromWall(wallMidnight(low), zone);
+    const endMs = zone === null ? toMs + 2 * DAY_MS : fromWall(wallMidnight(high) + DAY_MS, zone);
+    const [categories, rows] = yield* Effect.all(
+        [
+            reader
+                .table("categories")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
+                .table("transactions")
+                .index(
+                    "by_user_and_deletedAt_and_date",
+                    (q) => q.eq("userId", userId).eq("deletedAt", null).gte("date", startMs).lt("date", endMs),
+                    "desc"
+                )
+                .take(zone === null ? limit + 1 + EXPORT_SLACK : limit + 1),
+        ],
+        { concurrency: "unbounded" }
+    );
+    const categoryNames = new Map(
+        categories.filter((row) => row.deletedAt === null).map((row) => [row.localId, row.name])
+    );
+    const matched: ExportableTransaction[] = rows.flatMap((row) => {
+        const day = isoDay(row.day, utcOffsetOf(row.day, zone?.(row.day)));
+        if (day < low || day > high) {
+            return [];
+        }
+        return [
+            {
+                amount: row.amount,
+                categoryName: row.categoryId ? (categoryNames.get(row.categoryId) ?? null) : null,
+                currency: row.currency,
+                date: new Date(row.date),
+                exchangeRate: row.exchangeRate ?? null,
+                exchangeRateType: row.exchangeRateType ?? null,
+                income: row.income,
+                note: row.note,
+            },
+        ];
+    });
+    const picked = matched.slice(0, limit);
+    return {
+        csv: transactionsToCsv(picked, ledgerCurrency),
+        rows: picked.length,
+        truncated: matched.length > limit,
+    };
+});
+
 const recentTransactions = FunctionImpl.make(databaseSchema, spec, "recentTransactions", ({ user, ...args }) =>
     recentTransactionsOf(user.userId, args)
 );
@@ -600,6 +709,10 @@ const searchTransactions = FunctionImpl.make(databaseSchema, spec, "searchTransa
     searchTransactionsOf(user.userId, args)
 );
 
+const exportCsv = FunctionImpl.make(databaseSchema, spec, "exportCsv", ({ user, ...args }) =>
+    exportCsvOf(user.userId, args).pipe(Effect.catchTags({ InvalidExportRange: dieAsConvexError }), Effect.orDie)
+);
+
 const spendingTrend = FunctionImpl.make(databaseSchema, spec, "spendingTrend", ({ user, ...args }) =>
     spendingTrendOf(user.userId, args)
 );
@@ -615,6 +728,7 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
     Layer.provide(budgetStatus),
     Layer.provide(upcomingCharges),
     Layer.provide(searchTransactions),
+    Layer.provide(exportCsv),
     Layer.provide(spendingTrend),
     Layer.provide(netWorthHistory),
     GroupImpl.finalize

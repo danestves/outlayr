@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
+import { EXPORT_ROW_LIMIT } from "./mcpLedger";
 
 const modules = import.meta.glob("../convex/**/*.ts");
 
@@ -29,8 +30,17 @@ const user = { connectionId: "test", scopes: ["ledger:read"], userId: USER };
 const NOW = at("2026-10-09T15:00:00Z");
 const CARACAS = -4 * HOUR;
 
-type Row<Table extends "accounts" | "budgets" | "categories" | "mainBudget" | "transactions" | "transfers"> =
-    WithoutSystemFields<Doc<Table>>;
+type Row<
+    Table extends
+        | "accounts"
+        | "budgets"
+        | "categories"
+        | "mainBudget"
+        | "tags"
+        | "transactionTags"
+        | "transactions"
+        | "transfers",
+> = WithoutSystemFields<Doc<Table>>;
 
 let seq = 0;
 function envelope(localId: string, userId = USER) {
@@ -104,6 +114,26 @@ function accountRow(localId: string, fields: Partial<Row<"accounts">> = {}) {
     } satisfies Row<"accounts">;
 }
 
+function tagRow(localId: string, name: string, fields: Partial<Row<"tags">> = {}) {
+    return {
+        ...envelope(localId),
+        color: null,
+        name,
+        sortOrder: 0,
+        ...fields,
+    } satisfies Row<"tags">;
+}
+
+function linkRow(localId: string, tagId: string, transactionId: string, fields: Partial<Row<"transactionTags">> = {}) {
+    return {
+        ...envelope(localId),
+        restoredAt: null,
+        tagId,
+        transactionId,
+        ...fields,
+    } satisfies Row<"transactionTags">;
+}
+
 const RATES = [
     { date: "2026-09-01", quote: "EUR", rate: 0.9 },
     { date: "2026-10-01", quote: "EUR", rate: 0.92 },
@@ -115,7 +145,9 @@ interface Seed {
     categories?: Row<"categories">[];
     currency?: string;
     mainBudget?: Row<"mainBudget">[];
+    tags?: Row<"tags">[];
     timeZone?: string;
+    transactionTags?: Row<"transactionTags">[];
     transactions?: Row<"transactions">[];
     transfers?: Row<"transfers">[];
 }
@@ -156,8 +188,14 @@ async function seeded(seed: Seed) {
         for (const row of seed.mainBudget ?? []) {
             await ctx.db.insert("mainBudget", row);
         }
+        for (const row of seed.tags ?? []) {
+            await ctx.db.insert("tags", row);
+        }
         for (const row of seed.transactions ?? []) {
             await ctx.db.insert("transactions", row);
+        }
+        for (const row of seed.transactionTags ?? []) {
+            await ctx.db.insert("transactionTags", row);
         }
         for (const row of seed.transfers ?? []) {
             await ctx.db.insert("transfers", row);
@@ -736,6 +774,153 @@ describe("search_transactions", () => {
         } while (cursor !== null);
 
         expect(found).toStrictEqual(["match-8", "match-6", "match-4", "match-2", "match-0"]);
+    });
+
+    it("narrows to a tag name and lists each entry's tags", async () => {
+        const t = await seeded({
+            categories: [categoryRow("food")],
+            tags: [tagRow("urgent", "Urgent"), tagRow("work", "Work"), tagRow("gone", "Work", { deletedAt: 1 })],
+            transactions: [
+                entry("later", {
+                    amount: 10,
+                    categoryId: "food",
+                    date: at("2026-10-05T12:00:00Z"),
+                    note: "Later",
+                }),
+                entry("earlier", {
+                    amount: 11,
+                    categoryId: "food",
+                    date: at("2026-10-02T12:00:00Z"),
+                    note: "Earlier",
+                }),
+                entry("gone-link", {
+                    amount: 12,
+                    categoryId: "food",
+                    date: at("2026-10-03T12:00:00Z"),
+                    note: "Gone link",
+                }),
+            ],
+            transactionTags: [
+                linkRow("link-1", "urgent", "later"),
+                linkRow("link-2", "work", "later"),
+                linkRow("link-3", "urgent", "earlier"),
+                linkRow("link-4", "urgent", "gone-link", { deletedAt: 1 }),
+            ],
+        });
+
+        const urgent = await t.query(internal.mcpLedger.searchTransactions, { tag: "URGENT", user });
+        expect(urgent.entries.map((row) => row.id)).toStrictEqual(["later", "earlier"]);
+        expect(urgent.entries.find((row) => row.id === "later")?.tags).toStrictEqual(["Urgent", "Work"]);
+        const work = await t.query(internal.mcpLedger.searchTransactions, { tag: " work ", user });
+        expect(work.entries.map((row) => row.id)).toStrictEqual(["later"]);
+    });
+});
+
+describe("list_tags", () => {
+    it("counts live entries per live tag and ignores tombstones", async () => {
+        const t = await seeded({
+            tags: [tagRow("food", "Food"), tagRow("work", "Work"), tagRow("gone", "Gone", { deletedAt: 1 })],
+            transactions: [
+                entry("first", { amount: 1, date: at("2026-10-01T12:00:00Z") }),
+                entry("second", { amount: 1, date: at("2026-10-02T12:00:00Z") }),
+                { ...entry("deleted", { amount: 1, date: at("2026-10-03T12:00:00Z") }), deletedAt: 1 },
+            ],
+            transactionTags: [
+                linkRow("link-1", "food", "first"),
+                linkRow("link-2", "food", "first"),
+                linkRow("link-3", "food", "second"),
+                linkRow("link-4", "work", "first"),
+                linkRow("link-5", "food", "deleted"),
+                linkRow("link-6", "gone", "first"),
+                linkRow("link-7", "food", "first", { deletedAt: 1 }),
+            ],
+        });
+
+        await expect(t.query(internal.mcpEntries.listTags, { user })).resolves.toStrictEqual([
+            { entries: 2, id: "food", name: "Food" },
+            { entries: 1, id: "work", name: "Work" },
+        ]);
+    });
+});
+
+describe("export_csv", () => {
+    it("exports the inclusive range edges newest first and skips tombstones", async () => {
+        const t = await seeded({
+            categories: [categoryRow("food")],
+            transactions: [
+                entry("before", { amount: 1, date: at("2026-09-30T12:00:00Z"), note: "Before" }),
+                entry("first", {
+                    amount: 2,
+                    categoryId: "food",
+                    date: at("2026-10-01T12:00:00Z"),
+                    note: "First",
+                }),
+                entry("last", {
+                    amount: 3,
+                    categoryId: "food",
+                    date: at("2026-10-31T12:00:00Z"),
+                    note: "Last",
+                }),
+                entry("after", { amount: 4, date: at("2026-11-01T12:00:00Z"), note: "After" }),
+                {
+                    ...entry("gone", { amount: 5, date: at("2026-10-15T12:00:00Z"), note: "Gone" }),
+                    deletedAt: 1,
+                },
+            ],
+        });
+
+        const result = await t.query(internal.mcpLedger.exportCsv, {
+            from: "2026-10-01",
+            to: "2026-10-31",
+            user,
+        });
+
+        expect(result).toMatchObject({ rows: 2, truncated: false });
+        const lines = result.csv.trimEnd().split("\n");
+        expect(lines).toHaveLength(3);
+        expect(lines[1]).toContain("2026-10-31T12:00:00.000Z");
+        expect(lines[2]).toContain("2026-10-01T12:00:00.000Z");
+        expect(result.csv).not.toContain("Before");
+        expect(result.csv).not.toContain("After");
+        expect(result.csv).not.toContain("Gone");
+    });
+
+    it("guards a cell that starts like a formula", async () => {
+        const t = await seeded({
+            transactions: [entry("formula", { amount: 1, date: at("2026-10-05T12:00:00Z"), note: "=1+1" })],
+        });
+
+        const { csv } = await t.query(internal.mcpLedger.exportCsv, {
+            from: "2026-10-01",
+            to: "2026-10-31",
+            user,
+        });
+
+        expect(csv).toContain("'=1+1");
+    });
+
+    it("refuses a range whose start comes after its end", async () => {
+        const t = await seeded({});
+
+        await expect(
+            t.query(internal.mcpLedger.exportCsv, { from: "2026-10-31", to: "2026-10-01", user })
+        ).rejects.toThrow("from on or before to");
+    });
+
+    it("caps the export at 2000 rows and flags that more matched", async () => {
+        const rows = Array.from({ length: EXPORT_ROW_LIMIT + 1 }, (_, index) =>
+            entry(`row-${index}`, { amount: 1, date: at("2026-10-05T12:00:00Z"), note: `Row ${index}` })
+        );
+        const t = await seeded({ transactions: rows });
+
+        const result = await t.query(internal.mcpLedger.exportCsv, {
+            from: "2026-10-01",
+            to: "2026-10-31",
+            user,
+        });
+
+        expect(result).toMatchObject({ rows: EXPORT_ROW_LIMIT, truncated: true });
+        expect(result.csv.trimEnd().split("\n")).toHaveLength(EXPORT_ROW_LIMIT + 1);
     });
 });
 
