@@ -70,7 +70,7 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 - `create_goal` and `update_goal`: create a savings goal or payoff plan, or change its name, target or deadline.
 - `search_merchants`: find descriptions in synced entry history. Management access also shows matching personal rules. Follow `nextCursor` until it is null.
 - `set_merchant_rule`: remember the name and default category to use when `log_entry` receives a matching description. An explicit entry category takes precedence for filing. A matching rule can still replace the note with the merchant display name. Set `icon` or an `imageKey` for a photo already uploaded and confirmed in your Outlayr account. Omit either field to keep it or pass null to clear it.
-- `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries.
+- `list_merchant_rules` and `remove_merchant_rule`: view or remove personal rules by ID, without changing past entries. Listing needs `ledger:read` and `ledger:manage`; removing needs `ledger:manage`.
 - `upcoming_charges`: subscriptions and other recurring entries with their next charge, plus the monthly cost.
 - `log_entry`: adds one expense or income.
 
