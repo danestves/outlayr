@@ -157,7 +157,7 @@ describe("the MCP server", () => {
         expect(theirs.body.result?.content[0]?.text).toBe("[]");
     });
 
-    it("refuses every tool after Pro lapses except removing a merchant rule", async () => {
+    it("refuses every tool after Pro lapses except listing and removing merchant rules", async () => {
         const t = setup();
         const owner = await seedProUser(t);
         const call = await connect(t, owner.userId);
@@ -166,14 +166,17 @@ describe("the MCP server", () => {
             name: "create_category",
         });
         const { id: categoryId } = JSON.parse(created.body.result?.content[0]?.text ?? "{}") as { id: string };
-        const rule = await call("tools/call", {
+        await call("tools/call", {
             arguments: { categoryId, descriptor: "SQ *BLUE BOTTLE", displayName: "Blue Bottle" },
             name: "set_merchant_rule",
         });
-        const { id: ruleId } = JSON.parse(rule.body.result?.content[0]?.text ?? "{}") as { id: string };
         await revokePro(t, owner);
 
         const read = await call("tools/call", { arguments: {}, name: "recent_transactions" });
+        const listed = await call("tools/call", { arguments: {}, name: "list_merchant_rules" });
+        const {
+            rules: [{ id: ruleId } = { id: "" }],
+        } = JSON.parse(listed.body.result?.content[0]?.text ?? "{}") as { rules: { id: string }[] };
         const removed = await call("tools/call", { arguments: { ruleId }, name: "remove_merchant_rule" });
 
         expect(read.body.result?.isError).toBeTruthy();

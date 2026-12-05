@@ -76,7 +76,7 @@ Send `Authorization: Bearer <access_token>` with every request to `{origin}/mcp`
 
 Reuse an idempotency key when retrying a create. Send the version from the latest read as `expectedVersion` when updating.
 
-Every tool needs Outlayr Pro except `remove_merchant_rule`, so people keep control of their rules after Pro ends. On the free plan a tool returns an error saying so, with where to upgrade. The read tools see what the person's devices last synced.
+Every tool needs Outlayr Pro except `list_merchant_rules` and `remove_merchant_rule`, so people keep control of their rules after Pro ends. On the free plan a tool returns an error saying so, with where to upgrade. The read tools see what the person's devices last synced.
 
 ## Not supported
 
