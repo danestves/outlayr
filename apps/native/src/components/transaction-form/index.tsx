@@ -3,7 +3,7 @@ import { toAccountKind } from "@outlayr/money/account-kind";
 import { parseReceipt } from "@outlayr/money/receipt";
 import type { Allocation } from "@outlayr/money/split";
 import { useField, useForm, useSelector } from "@tanstack/react-form";
-import type * as Effect from "effect/Effect";
+import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -51,9 +51,10 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import { celebration } from "@/lib/celebration";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
-import { notifyFailure, notifySaved } from "@/lib/notify";
+import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
 import { voidAppFlowCommand } from "@/state/entry-commands";
+import { moveEntryToProfile } from "@/state/entry-move";
 import { useAtomCommand } from "@/state/use-atom-command";
 import { glowFromEmoji } from "@/theme/glow";
 import { useColors } from "@/theme/use-colors";
@@ -81,6 +82,7 @@ import type { StageFooter } from "./stage/stage";
 import { advanceFrom, backStepOf, entryWhole, footerPlan, offersSaveDays, STEP_SLOTS } from "./stage/stage-steps";
 import type { GuidedAnswers, StageNavigation, StagePosition, StageStep, StageStepContent } from "./stage/stage-steps";
 import { StepAccount } from "./stage/step-account";
+import type { OtherProfileAccounts } from "./stage/step-account";
 import { StepAccountInstallments } from "./stage/step-account-installments";
 import { StepCategory } from "./stage/step-category";
 import { StepCurrency } from "./stage/step-currency";
@@ -90,6 +92,7 @@ import { StepWhen } from "./stage/step-when";
 import { useAttachmentDraft } from "./use-attachment-draft";
 import { useCardFee } from "./use-card-fee";
 import { useEntryIdentity } from "./use-entry-identity";
+import { useEntryMove } from "./use-entry-move";
 import { useEntryNote } from "./use-entry-note";
 import { useEntryRate } from "./use-entry-rate";
 import { useEntrySchedule } from "./use-entry-schedule";
@@ -158,6 +161,7 @@ function offeredWebsiteMerchant(showCoach: boolean, identity: IdentitySelection,
     return showCoach || identity.photoUri || identity.emoji || identity.icon ? null : merchant;
 }
 
+// oxlint-disable-next-line complexity -- the form coordinates every field, stage and save path, and the move branch adds one more
 export function TransactionForm(props: TransactionFormProps) {
     const nowMs = useNow();
     const { db, draftRef, mode, onDelete, onDirtyChange, onDone, onHandOff, rest, restore } = props;
@@ -213,6 +217,45 @@ export function TransactionForm(props: TransactionFormProps) {
             haptics("error");
             setSaveFailure(refusal);
             return null;
+        }
+
+        if (move.selection !== null && initial !== undefined) {
+            const { account: target, profileId, profileName } = move.selection;
+            return moveEntryToProfile({
+                accountId: target.id,
+                commit: {
+                    attachments,
+                    db,
+                    // The form carries only a fresh scan's receipt, so the move copies the stored one.
+                    draft: { ...entry.draft, receipt: entry.draft.receipt ?? initial.receipt },
+                    pendingCategory: entry.pendingCategory,
+                    source: "form",
+                    splits: entry.splits,
+                    tags: tags.commitOf(value),
+                },
+                entryId: initial.id,
+                profileId,
+            }).pipe(
+                Effect.as(true),
+                Effect.tap(() =>
+                    Effect.sync(() => {
+                        haptics("success");
+                        notifySuccess({ title: t("transaction.move.moved", { profile: profileName }) });
+                        onDone();
+                    })
+                ),
+                Effect.catchCause((cause) =>
+                    Effect.logError("Entry move failed", cause).pipe(
+                        Effect.andThen(
+                            Effect.sync(() => {
+                                haptics("error");
+                                setSaveFailure(t("transaction.move.failed"));
+                                return false;
+                            })
+                        )
+                    )
+                )
+            );
         }
 
         return saveEntry<
@@ -588,7 +631,20 @@ export function TransactionForm(props: TransactionFormProps) {
         }
     };
 
-    const ctaLabel = t(ctaKey(mode, isSubscription));
+    const move = useEntryMove({
+        allocations: split.allocations,
+        categories: categoriesForNamespace.flatMap((parent) => [parent, ...parent.children]),
+        category,
+        db,
+        initial,
+        installmentDrafting: installmentOrder.drafting,
+        isCreate: mode === "create",
+        isSubscription,
+    });
+    const displayAccount = move.selection?.account ?? account;
+    const displayAccountTile = displayAccount ? <AccountTile account={displayAccount} size={20} /> : undefined;
+
+    const ctaLabel = move.selection === null ? t(ctaKey(mode, isSubscription)) : t("transaction.move.cta");
 
     const curtainHues = computeCurtainHues(
         {
@@ -662,6 +718,7 @@ export function TransactionForm(props: TransactionFormProps) {
         chosen: Category | PendingCategory | null = category ?? pendingCategory
     ): GuidedAnswers => ({
         account:
+            move.selection !== null ||
             account != null ||
             accountDeclined ||
             (allAccounts.length === 0 && !seed?.accountUnresolved && !installmentsNarrowed),
@@ -735,8 +792,20 @@ export function TransactionForm(props: TransactionFormProps) {
     const moduleSteps = { ...cardFee.steps, ...rate.steps, ...schedule.steps };
 
     const pickAccount = (picked: Account | null, amountNumber: number, merchant: string) => {
+        move.clear();
         form.setFieldValue("account", picked);
         setAccountDeclined(picked === null);
+        advance("account", amountNumber, merchant);
+    };
+
+    const pickOtherAccount = (
+        profile: OtherProfileAccounts,
+        picked: Account,
+        amountNumber: number,
+        merchant: string
+    ) => {
+        move.pick(profile, picked);
+        setAccountDeclined(false);
         advance("account", amountNumber, merchant);
     };
 
@@ -757,9 +826,12 @@ export function TransactionForm(props: TransactionFormProps) {
                         accounts={installmentsNarrowed ? liabilities : allAccounts}
                         after={apps}
                         allowNone={!installmentsNarrowed}
+                        moveBlock={move.block}
+                        onOtherSelect={(profile, picked) => pickOtherAccount(profile, picked, amountNumber, merchant)}
                         onSelect={(picked) => pickAccount(picked, amountNumber, merchant)}
+                        otherProfiles={move.targets}
                         people={installmentsNarrowed ? undefined : people}
-                        selectedId={account?.id ?? null}
+                        selectedId={displayAccount?.id ?? null}
                     />
                 ),
             title: t("transaction.field.account"),
@@ -894,7 +966,10 @@ export function TransactionForm(props: TransactionFormProps) {
                 backLabel={t("common.back")}
                 footer={
                     footer ??
-                    (stageStep === "account" && allAccounts.length === 0 && !installmentsNarrowed
+                    (stageStep === "account" &&
+                    allAccounts.length === 0 &&
+                    move.selection === null &&
+                    !installmentsNarrowed
                         ? {
                               label: t("transaction.account.create"),
                               onPress: createAccount,
@@ -947,6 +1022,7 @@ export function TransactionForm(props: TransactionFormProps) {
         );
 
     const sentenceProps = {
+        moveNote: move.note,
         coach: showCoach ? (
             <Pressable
                 accessibilityLabel={t("transaction.sentence.coachDismiss")}
@@ -995,7 +1071,7 @@ export function TransactionForm(props: TransactionFormProps) {
             schedule.verb,
             note.verb,
             attachmentDraft.verb,
-            ...cardFee.verbs,
+            ...(move.selection === null ? cardFee.verbs : []),
             ...unclearedEntry.verbs,
         ],
     } satisfies Partial<ComponentProps<typeof TransactionSentenceBody>>;
@@ -1062,8 +1138,8 @@ export function TransactionForm(props: TransactionFormProps) {
                                 <FormScrollItem>
                                     <TransactionSentenceBody
                                         {...sentenceProps}
-                                        account={account?.name ?? null}
-                                        accountTile={accountTile}
+                                        account={displayAccount?.name ?? null}
+                                        accountTile={displayAccountTile}
                                         amount={
                                             amountNumber <= 0
                                                 ? null
@@ -1078,11 +1154,11 @@ export function TransactionForm(props: TransactionFormProps) {
                                         contentWidth={contentWidth}
                                         activeSlot={resting ? null : STEP_SLOTS[stageStep]}
                                         onLayout={rest?.onHeight}
-                                        feeLine={cardFee.line(amountNumber)}
+                                        feeLine={move.selection === null ? cardFee.line(amountNumber) : undefined}
                                         rate={rate.clause(amountNumber)}
                                         amountFlagged={flags.amount.flagged}
                                         amountShake={flags.amount.shake}
-                                        fee={cardFee.label(amountNumber)}
+                                        fee={move.selection === null ? cardFee.label(amountNumber) : null}
                                         labels={sentenceLabelsOf(t, {
                                             accountDeclined,
                                             currency,

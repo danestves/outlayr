@@ -39,6 +39,7 @@ interface SentenceBodyProps {
     merchant: string | null;
     merchantField?: TransactionMerchantField;
     merchantTile?: ReactNode;
+    moveNote?: string;
     onAccountPress: () => void;
     coach?: ReactNode;
     onAmountPress: () => void;
@@ -79,6 +80,7 @@ export function TransactionSentenceBody({
     merchant,
     merchantField,
     merchantTile,
+    moveNote,
     onAccountPress,
     onAmountPress,
     onCategoryPress,
@@ -155,6 +157,12 @@ export function TransactionSentenceBody({
                 when={when}
                 whenDefault={whenDefault}
             />
+
+            {moveNote === undefined ? null : (
+                <Animated.Text className="text-muted text-subtitle mt-5" entering={revealEntering()}>
+                    {moveNote}
+                </Animated.Text>
+            )}
 
             {feeLine === undefined ? null : (
                 <Animated.View className="mt-5" entering={revealEntering()}>

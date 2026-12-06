@@ -25,11 +25,26 @@ interface CtaHandlers {
 
 /** Primitives only, so an unchanged bar compares as unchanged. */
 type CtaBarProps = Pick<TransactionFormCtaProps, "deleteLabel" | "lookupBusy" | "lookupLabel"> &
-    CtaHandlers & { inSheet: boolean; saveBusy: boolean; saveReady: boolean; sheetTitle?: string };
+    CtaHandlers & {
+        inSheet: boolean;
+        saveBusy: boolean;
+        saveLabel?: string;
+        saveReady: boolean;
+        sheetTitle?: string;
+    };
 
 // A blocked Save stays pressable, as on iOS: the press says what is missing.
-function DialogSave({ busy, onPress, ready }: { busy: boolean; onPress: () => void; ready: boolean }) {
-    const t = useTranslation();
+function DialogSave({
+    busy,
+    label,
+    onPress,
+    ready,
+}: {
+    busy: boolean;
+    label: string;
+    onPress: () => void;
+    ready: boolean;
+}) {
     const m3 = useMaterialColors();
     return (
         <Pressable
@@ -44,7 +59,7 @@ function DialogSave({ busy, onPress, ready }: { busy: boolean; onPress: () => vo
                 className="font-sans-medium text-caption"
                 style={{ color: ready && !busy ? m3.primary : withAlpha(m3.onSurface, BLOCKED_ALPHA) }}
             >
-                {t("common.save")}
+                {label}
             </Text>
         </Pressable>
     );
@@ -59,10 +74,12 @@ function CtaBar({
     onSave,
     inSheet,
     saveBusy,
+    saveLabel,
     saveReady,
     sheetTitle,
 }: CtaBarProps) {
     const t = useTranslation();
+    const label = saveLabel ?? t("common.save");
     if (inSheet) {
         return (
             <SheetHeader title={sheetTitle}>
@@ -82,9 +99,7 @@ function CtaBar({
                         onPress={onDelete}
                     />
                 ) : null}
-                {onSave ? (
-                    <SheetHeaderTextButton disabled={saveBusy} label={t("common.save")} onPress={onSave} />
-                ) : null}
+                {onSave ? <SheetHeaderTextButton disabled={saveBusy} label={label} onPress={onSave} /> : null}
             </SheetHeader>
         );
     }
@@ -94,7 +109,7 @@ function CtaBar({
     return (
         <Stack.Toolbar placement="right">
             <Stack.Toolbar.View>
-                <DialogSave busy={saveBusy} onPress={onSave} ready={saveReady} />
+                <DialogSave busy={saveBusy} label={label} onPress={onSave} ready={saveReady} />
             </Stack.Toolbar.View>
         </Stack.Toolbar>
     );
@@ -118,6 +133,7 @@ export const TransactionFormCta: typeof TransactionFormCtaBase = (props) => {
             onLookup={props.onLookup === undefined ? undefined : lookup}
             onSave={props.save === undefined ? undefined : press}
             saveBusy={props.save?.busy === true}
+            saveLabel={props.save?.label}
             saveReady={props.save?.ready === true}
             sheetTitle={props.sheet?.title}
         />

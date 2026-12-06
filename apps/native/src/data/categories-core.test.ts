@@ -10,6 +10,7 @@ import { translateIn } from "@/i18n/runtime";
 import {
     categoriesRepo,
     ensureCategoryByName,
+    findCategoryByName,
     pickFreeCategoryIcon,
     presetLabelUpdates,
     presetsNotAdded,
@@ -75,6 +76,24 @@ describe("ensureCategoryByName", () => {
         expect(expenseId).not.toBe(incomeId);
         await expect(liveCategories(db, false)).resolves.toHaveLength(1);
         await expect(liveCategories(db, true)).resolves.toHaveLength(1);
+    });
+
+    it("prefers a preset row over an earlier row that only shares the name", () => {
+        db.insert(categories)
+            .values([
+                { id: "name-row", income: false, name: "Groceries", sortOrder: 0, updatedAt: new Date(0) },
+                {
+                    id: "preset-row",
+                    income: false,
+                    name: "Supermercado",
+                    preset: "Groceries",
+                    sortOrder: 1,
+                    updatedAt: new Date(0),
+                },
+            ])
+            .run();
+
+        expect(findCategoryByName(db, "Groceries", false)).toBe("preset-row");
     });
 });
 

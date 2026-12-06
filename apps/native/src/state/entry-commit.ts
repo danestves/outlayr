@@ -189,7 +189,7 @@ const writeExtras = Effect.fn("EntryCommit.writeExtras")(function* writeExtras<E
     }
 });
 
-const writeEntry = Effect.fn("EntryCommit.write")(function* writeEntry<E>(commit: EntryCommit<E>) {
+export const writeEntry = Effect.fn("EntryCommit.write")(function* writeEntry<E>(commit: EntryCommit<E>) {
     const { db, draft, initial } = commit;
     const categoryId =
         commit.pendingCategory === undefined

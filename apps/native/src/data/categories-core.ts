@@ -627,6 +627,22 @@ export const categoriesRepo = {
     }),
 };
 
+/** Matches by preset, then by name, without creating; the move path needs a target id, not a new category. */
+export function findCategoryByName(db: Database, name: string, income: boolean): string | null {
+    const preset = presetFor(name, income);
+    const cleanName = preset == null ? formatCategoryName(name) : presetLabel(preset);
+    const keys = new Set([capitalizeCategoryName(name), capitalizeCategoryName(cleanName)]);
+    const rows = db
+        .select()
+        .from(categories)
+        .where(and(eq(categories.income, income), isNull(categories.deletedAt)))
+        .all();
+    // The preset pass runs over every row first, matching `remapCategories`, so preview and write agree.
+    const presetMatch = preset == null ? undefined : rows.find((row) => row.preset === preset);
+    const existing = presetMatch ?? rows.find((row) => row.name != null && keys.has(capitalizeCategoryName(row.name)));
+    return existing?.id ?? null;
+}
+
 // The icon is picked free BEFORE `create`, which rejects an icon collision namespace-wide.
 export const ensureCategoryByName = Effect.fn("Categories.ensureCategoryByName")(function* ensureCategoryByName(
     db: Database,
@@ -638,16 +654,11 @@ export const ensureCategoryByName = Effect.fn("Categories.ensureCategoryByName")
 ) {
     const preset = presetFor(name, income);
     const cleanName = preset == null ? formatCategoryName(name) : presetLabel(preset);
-    const keys = new Set([capitalizeCategoryName(name), capitalizeCategoryName(cleanName)]);
-    const siblings = yield* namespaceSiblings("ensure", db, income);
-    const existing = siblings.find(
-        (row) =>
-            (preset != null && row.preset === preset) ||
-            (row.name != null && keys.has(capitalizeCategoryName(row.name)))
-    );
-    if (existing != null) {
-        return existing.id;
+    const existingId = findCategoryByName(db, name, income);
+    if (existingId != null) {
+        return existingId;
     }
+    const siblings = yield* namespaceSiblings("ensure", db, income);
     // An emoji and an icon are alternatives, not a pair: sending both trips the
     // duplicate-symbol check that `validateCategoryCreate` runs namespace-wide.
     const emoji = nested?.emoji ?? null;

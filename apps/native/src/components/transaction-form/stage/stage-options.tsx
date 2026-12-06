@@ -12,17 +12,24 @@ export interface StageOptionItem<Id extends string> {
 }
 
 interface StageOptionRowProps<Id extends string> {
+    disabled?: boolean;
     onSelect: (id: Id) => void;
     options: readonly StageOptionItem<Id>[];
     selectedId?: Id | null;
 }
 
-export function StageOptionRow<Id extends string>({ onSelect, options, selectedId }: StageOptionRowProps<Id>) {
+export function StageOptionRow<Id extends string>({
+    disabled = false,
+    onSelect,
+    options,
+    selectedId,
+}: StageOptionRowProps<Id>) {
     return (
         <View className="flex-row flex-wrap gap-2">
             {options.map((option) => (
                 <StageOption
                     accessibilityLabel={option.accessibilityLabel}
+                    disabled={disabled}
                     key={option.id}
                     label={option.label}
                     leading={option.leading}
