@@ -265,7 +265,7 @@
     }
 }
 
-/* Home footer */
+/* Site footer */
 
 .ld-foot {
     --rise: 28px;
@@ -279,7 +279,7 @@
     text-decoration: none;
 }
 
-.ld-foot ul {
+.ld-foot :where(ul) {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -382,15 +382,22 @@
     color: var(--color-foreground);
 }
 
-.ld-foot-select select {
+.ld-foot select {
     max-width: 100%;
-    padding: 6px 26px 6px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 7px;
-    background: transparent;
+    padding: 7px 30px 7px 14px;
     color: var(--color-muted);
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        color 200ms var(--ease-fluid),
+        border-color 200ms var(--ease-fluid);
+}
+
+.ld-foot select:hover,
+.ld-foot select:focus-visible {
+    color: var(--color-foreground);
 }
 
 .ld-foot-bar {
@@ -420,15 +427,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-}
-
-.ld-foot-controls nav a {
-    font-size: 0.75rem;
-}
-
-.ld-foot-controls select {
-    padding-block: 6px;
-    font-size: 0.75rem;
 }
 
 .ld-foot-legal {
@@ -502,6 +500,11 @@
 
     .ld-foot {
         padding: 48px 0 40px;
+    }
+
+    /* iOS zooms the page when a control under 16px takes focus. */
+    .ld-foot select {
+        font-size: 1rem;
     }
 
     .ld-foot-cols {
