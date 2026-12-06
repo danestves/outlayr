@@ -22,7 +22,7 @@ export const Route = createFileRoute("/{-$locale}/help/$slug")({
         const questions = [{ answer: page.lead, question: page.title }, ...("faq" in page ? page.faq : [])];
         return {
             head: {
-                meta: pageMeta(page.meta.title, page.meta.description),
+                meta: pageMeta(page.meta.title, page.meta.description, { kind: "help", locale }),
                 scripts: [
                     ldJson(
                         article(locale, path, {

@@ -32,7 +32,12 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
         const published = postDay(loaderData.published);
         return {
             meta: [
-                ...pageMeta(branded(loaderData.title), loaderData.description),
+                ...pageMeta(branded(loaderData.title), loaderData.description, {
+                    day: loaderData.date,
+                    kind: "blog",
+                    locale,
+                    minutes: loaderData.minutes,
+                }),
                 { content: loaderData.published, property: "article:published_time" },
             ],
             scripts: [

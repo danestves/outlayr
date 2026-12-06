@@ -25,7 +25,12 @@ export const Route = createFileRoute("/{-$locale}/join/$code")({
             return {};
         }
         const { meta } = getIntlayer("profileJoin", localeFromParam(params.locale));
-        return { meta: [...pageMeta(meta.title, meta.description), { content: "noindex", name: "robots" }] };
+        return {
+            meta: [
+                ...pageMeta(meta.title, meta.description, { kind: "page", locale: localeFromParam(params.locale) }),
+                { content: "noindex", name: "robots" },
+            ],
+        };
     },
 });
 

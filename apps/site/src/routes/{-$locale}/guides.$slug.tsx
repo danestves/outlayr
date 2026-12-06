@@ -141,7 +141,7 @@ export const Route = createFileRoute("/{-$locale}/guides/$slug")({
                       },
                   ]
                 : [],
-            meta: pageMeta(guide.meta.title, guide.meta.description),
+            meta: pageMeta(guide.meta.title, guide.meta.description, { kind: "guide", locale }),
             scripts: [
                 ldJson(
                     article(locale, path, {
@@ -180,7 +180,7 @@ function docHead(doc: GuideDoc, slug: string, locale: Locale) {
     const path = `/guides/${slug}`;
     return {
         links: [],
-        meta: pageMeta(doc.metaTitle ?? branded(doc.title), doc.description),
+        meta: pageMeta(doc.metaTitle ?? branded(doc.title), doc.description, { kind: "guide", locale }),
         scripts: [
             ldJson(
                 article(locale, path, {

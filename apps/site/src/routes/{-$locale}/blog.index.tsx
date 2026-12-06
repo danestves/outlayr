@@ -29,7 +29,7 @@ export const Route = createFileRoute("/{-$locale}/blog/")({
                     type: "application/rss+xml",
                 },
             ],
-            meta: pageMeta(blog.meta.title, blog.lead),
+            meta: pageMeta(blog.meta.title, blog.lead, { kind: "blog", locale }),
             scripts: [ldJson(itemList(items)), ldJson(hubTrail(locale, "blog"))],
         };
     },
