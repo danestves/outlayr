@@ -55,7 +55,7 @@ import { celebration } from "@/lib/celebration";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
 import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
-import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { voidAppFlowCommand } from "@/state/entry-commands";
 import { moveEntryToProfile } from "@/state/entry-move";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -110,6 +110,8 @@ import { usePeopleSplit } from "./use-people-split";
 import { useSplitDraft } from "./use-split-draft";
 import { WideAmountFigure, WideAmountStage, WideStageAction, WideSubmit, WideTransactionLayout } from "./wide-layout";
 
+// iOS shows a form sheet as a ~650pt centered card on the open Duo, under useWideScreen's 700pt cutoff.
+const FORM_WIDE_MIN_WIDTH = 600;
 const HERO_REST_TOP = 88;
 
 // A stage body has no intrinsic height and an auto-sized list measures zero while the stage swaps, so the list needs
@@ -182,7 +184,7 @@ export function TransactionForm(props: TransactionFormProps) {
     const { language } = useLanguage();
     const { height: windowHeight } = useWindowDimensions();
     const { height: screenHeight, width: screenWidth } = useScreenSize();
-    const wide = useWideScreen() && mode === "create";
+    const wide = mode === "create" && screenWidth >= FORM_WIDE_MIN_WIDTH;
     // Swift's `.padding(.horizontal, 20)` content box.
     const contentWidth = screenWidth - 40;
     const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
