@@ -1,6 +1,6 @@
 import { text } from "node:stream/consumers";
 
-import { addMonths, firstOfMonth, monthPeriodStart, startOfDay } from "@outlayr/money/calendar";
+import { firstOfMonth, monthPeriodStart, startOfDay } from "@outlayr/money/calendar";
 import { utcDateString } from "@outlayr/money/dates";
 import { generateSchedule } from "@outlayr/money/installments";
 import { goalProgress } from "@outlayr/money/savings-goal";
@@ -195,16 +195,14 @@ async function answer(): Promise<string> {
             return JSON.stringify(
                 cases.map(({ firstDayOfMonth, instant, monthsAgo }) => {
                     const at = new Date(instant);
-                    const start =
-                        firstDayOfMonth === null ? null : addMonths(monthPeriodStart(at, firstDayOfMonth), -monthsAgo);
                     return {
                         day: startOfDay(at).toISOString(),
                         iso: localDayKey(at.getTime()),
                         month: firstOfMonth(at).toISOString(),
-                        window: start && {
-                            end: addMonths(start, 1).toISOString(),
+                        window: firstDayOfMonth && {
+                            end: monthPeriodStart(at, firstDayOfMonth, 1 - monthsAgo).toISOString(),
                             firstDayOfMonth,
-                            start: start.toISOString(),
+                            start: monthPeriodStart(at, firstDayOfMonth, -monthsAgo).toISOString(),
                         },
                     };
                 })

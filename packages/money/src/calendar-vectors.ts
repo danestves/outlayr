@@ -250,6 +250,7 @@ export const CALENDAR_DAY_VECTORS: CalendarDayVector[] = [
         iso: "2024-09-08",
         month: "2024-09-01T04:00:00.000Z",
         name: "Santiago, a day whose midnight the clocks skip",
+        window: { end: "2024-10-08T03:00:00.000Z", firstDayOfMonth: 8, start: "2024-09-08T04:00:00.000Z" },
         zone: "America/Santiago",
     },
     {

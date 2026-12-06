@@ -38,14 +38,12 @@ export function startOfWeek(date: Date, firstWeekday = 1): Date {
     return d;
 }
 
-export function monthPeriodStart(date: Date, firstDayOfMonth = 1): Date {
+// Built from wall-clock parts, not stepped with `setMonth`: a start on a day whose midnight the clocks skip
+// resolves to 01:00, and stepping it would carry that hour into every later window edge.
+export function monthPeriodStart(date: Date, firstDayOfMonth = 1, offset = 0): Date {
     const anchor = Math.min(Math.max(1, firstDayOfMonth), 28);
-    const start = startOfDay(date);
-    if (start.getDate() < anchor) {
-        start.setMonth(start.getMonth() - 1);
-    }
-    start.setDate(anchor);
-    return start;
+    const before = date.getDate() < anchor ? 1 : 0;
+    return new Date(date.getFullYear(), date.getMonth() + offset - before, anchor);
 }
 
 export function startOfYear(date: Date): Date {
