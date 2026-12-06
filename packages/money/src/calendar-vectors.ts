@@ -244,4 +244,20 @@ export const CALENDAR_DAY_VECTORS: CalendarDayVector[] = [
         },
         zone: "Australia/Sydney",
     },
+    {
+        day: "2024-09-08T04:00:00.000Z",
+        instant: "2024-09-08T15:00:00.000Z",
+        iso: "2024-09-08",
+        month: "2024-09-01T04:00:00.000Z",
+        name: "Santiago, a day whose midnight the clocks skip",
+        zone: "America/Santiago",
+    },
+    {
+        day: "2021-10-28T21:00:00.000Z",
+        instant: "2021-10-29T10:00:00.000Z",
+        iso: "2021-10-29",
+        month: "2021-09-30T21:00:00.000Z",
+        name: "Amman, a day whose midnight the clocks repeat",
+        zone: "Asia/Amman",
+    },
 ];

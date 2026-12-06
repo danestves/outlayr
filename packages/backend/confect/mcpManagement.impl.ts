@@ -2,7 +2,7 @@ import { FunctionImpl, GroupImpl } from "@confect/server";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { frozenUsd } from "@outlayr/money/canonical-usd";
 import { decimalsFor, isPickableCurrency } from "@outlayr/money/currency";
-import { DAY_MS, fromWall, isoDay, monthWindow, wall, wallMidnight } from "@outlayr/money/ledger-zone";
+import { DAY_MS, dayStart, isoDay, monthWindow, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
@@ -291,11 +291,11 @@ const budgetAnchor = Effect.fn("McpManagement.budgetAnchor")(function* budgetAnc
     if (type === BUDGET_TYPE.week) {
         const day = Math.min(7, Math.max(1, Number(yield* setting(userId, "firstWeekday")) || 1));
         const back = (today.getUTCDay() - (day - 1) + 7) % 7;
-        return fromWall(wallMidnight(isoDay(now, offsetAt(now))) - back * DAY_MS, offsetAt);
+        return dayStart(wallMidnight(isoDay(now, offsetAt(now))) - back * DAY_MS, offsetAt);
     }
     const anchor =
         type === BUDGET_TYPE.year ? Date.UTC(today.getUTCFullYear(), 0, 1) : wallMidnight(isoDay(now, offsetAt(now)));
-    return fromWall(anchor, offsetAt);
+    return dayStart(anchor, offsetAt);
 });
 
 const budgetLimit = Effect.fn("McpManagement.budgetLimit")(function* budgetLimit(

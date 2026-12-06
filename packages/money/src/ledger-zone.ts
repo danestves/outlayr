@@ -63,6 +63,14 @@ export function zoneOffsets(timeZone: string): OffsetAt | null {
 
 export const fromWall = (wallMs: number, offsetAt: OffsetAt) => wallMs - offsetAt(wallMs - offsetAt(wallMs));
 
+// Midnight can be skipped (Santiago) or repeat (Amman) at a DST change; the day starts at its earliest instant.
+export function dayStart(wallMidnightMs: number, offsetAt: OffsetAt) {
+    const before = wallMidnightMs - offsetAt(wallMidnightMs - DAY_MS);
+    const after = wallMidnightMs - offsetAt(wallMidnightMs + DAY_MS);
+    const valid = [before, after].filter((instant) => instant + offsetAt(instant) === wallMidnightMs);
+    return valid.length > 0 ? Math.min(...valid) : before;
+}
+
 export function utcOffsetOf(calendarDay: number, hintMs?: number): number {
     const sinceUtcMidnight = ((calendarDay % DAY_MS) + DAY_MS) % DAY_MS;
     const west = 0 - sinceUtcMidnight;
@@ -82,9 +90,9 @@ export function monthWindow(now: number, offsetAt: OffsetAt, firstDayOfMonth: nu
     const first = Date.UTC(local.getUTCFullYear(), month, anchor);
     const next = Date.UTC(local.getUTCFullYear(), month + 1, anchor);
     return {
-        end: fromWall(next, offsetAt),
+        end: dayStart(next, offsetAt),
         from: wallDay(new Date(first)),
-        start: fromWall(first, offsetAt),
+        start: dayStart(first, offsetAt),
         to: wallDay(new Date(next - DAY_MS)),
     };
 }
@@ -99,8 +107,8 @@ export const utcDayStart = (instant: number) => Math.floor(instant / DAY_MS) * D
 export function filedOn(instant: number, offsetAt: OffsetAt) {
     const local = new Date(instant + offsetAt(instant));
     return {
-        day: fromWall(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()), offsetAt),
-        month: fromWall(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1), offsetAt),
+        day: dayStart(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()), offsetAt),
+        month: dayStart(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1), offsetAt),
     };
 }
 

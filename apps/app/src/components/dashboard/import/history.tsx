@@ -5,7 +5,7 @@ import Note01Icon from "@hugeicons/core-free-icons/Note01Icon";
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon";
 import type { IconSvgElement } from "@hugeicons/react";
 import { accountLook } from "@outlayr/money/ledger-log";
-import { fromWall, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
+import { dayStart, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
@@ -409,7 +409,7 @@ export function HistoryView({ records, store }: { records: readonly ImportRecord
     const [filters, setFilters] = useState<Filters>({ account: null, source: null, span: "all" });
     const { ledger } = useDashboard();
     const nowDay = isoDay(ledger.now, ledger.offsetAt(ledger.now));
-    const yearStart = fromWall(wallMidnight(`${nowDay.slice(0, 4)}-01-01`), ledger.offsetAt);
+    const yearStart = dayStart(wallMidnight(`${nowDay.slice(0, 4)}-01-01`), ledger.offsetAt);
     const shown = records.filter(
         (record) =>
             (filters.source === null || record.source === filters.source) &&
