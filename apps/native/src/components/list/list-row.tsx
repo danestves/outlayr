@@ -8,6 +8,7 @@ import { Pressable, Switch, View } from "react-native";
 import { RowShell } from "@/components/list/row-shell";
 import type { SettingsIconName } from "@/components/settings/settings-icons";
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useColors } from "@/theme/use-colors";
 
@@ -99,11 +100,23 @@ interface LinkRowProps {
     icon?: SettingsIconName;
     noChevron?: boolean;
     onPress?: () => void;
+    /** The page this row opens is the one showing beside the list. */
+    selected?: boolean;
     title: string;
     value?: string;
 }
 
-export function LinkRow({ icon, title, value, detail, destructive, external, noChevron, onPress }: LinkRowProps) {
+export function LinkRow({
+    icon,
+    title,
+    value,
+    detail,
+    destructive,
+    external,
+    noChevron,
+    onPress,
+    selected,
+}: LinkRowProps) {
     const stacked = useAccessibilityTextSize() && Boolean(value);
     const body = (
         <RowShell
@@ -126,7 +139,13 @@ export function LinkRow({ icon, title, value, detail, destructive, external, noC
     }
 
     return (
-        <Pressable accessibilityRole="button" className="active:opacity-60" onPress={onPress}>
+        <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            // The screen insets rows by 20pt, so a selected one bleeds back out and its fill reaches the pane's edge.
+            className={cn("active:opacity-60", selected && "bg-surface-secondary -mx-5 px-5")}
+            onPress={onPress}
+        >
             {body}
         </Pressable>
     );

@@ -1,5 +1,7 @@
 import * as Cause from "effect/Cause";
+import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
+import type { ComponentType } from "react";
 import { useState } from "react";
 import { Platform, View } from "react-native";
 
@@ -50,6 +52,20 @@ import { hasSystemLanguageSettings } from "@/lib/language-settings";
 import { legalUrl } from "@/lib/legal-url";
 import { notifyFailure } from "@/lib/notify";
 import { emailSupport } from "@/lib/support-link";
+import { ListDetail } from "@/navigation/list-detail";
+import { selectedOrFirst, useWideSplit } from "@/navigation/wide-split";
+import { About } from "@/screens/settings/about";
+import { AppIcon } from "@/screens/settings/app-icon";
+import { Currency } from "@/screens/settings/currency";
+import { RecentlyDeleted } from "@/screens/settings/deleted";
+import { EraseData } from "@/screens/settings/erase";
+import { ExportData } from "@/screens/settings/export";
+import { FeatureLab } from "@/screens/settings/feature-lab";
+import { Integrations } from "@/screens/settings/integrations";
+import { Notifications } from "@/screens/settings/notifications";
+import { RestoreData } from "@/screens/settings/restore";
+import { TimeFrames } from "@/screens/settings/time";
+import { Upcoming } from "@/screens/settings/upcoming";
 import { SILENT } from "@/state/atom-command";
 import { appAtomRegistry } from "@/state/atom-registry";
 import { openLanguageSettingsCommand } from "@/state/link-commands";
@@ -81,6 +97,38 @@ const GOAL_OPTIONS = [
     { label: "onboarding.goal.option.payDebt", value: "payDebt" },
 ] as const satisfies readonly { label: TranslationKey; value: MoneyGoal }[];
 
+// Every page here is a single standalone screen. Categories is missing: its income picker and actions live in
+// toolbars a detail pane cannot host, and their icons are asset images DetailActions cannot draw.
+/** Pages the list opens beside itself on a wide screen, in the order the list draws their rows. */
+const EMBEDDED = [
+    { Component: Currency, page: "/settings/currency" },
+    { Component: AppIcon, page: "/settings/app-icon" },
+    { Component: TimeFrames, page: "/settings/time" },
+    { Component: Upcoming, page: "/settings/upcoming" },
+    { Component: Integrations, page: "/settings/integrations" },
+    { Component: Notifications, page: "/settings/notifications" },
+    { Component: FeatureLab, page: "/settings/feature-lab" },
+    { Component: ExportData, page: "/settings/export" },
+    { Component: RestoreData, page: "/settings/restore" },
+    { Component: RecentlyDeleted, page: "/settings/deleted" },
+    { Component: EraseData, page: "/settings/erase" },
+    { Component: About, page: "/settings/about" },
+] as const satisfies readonly { Component: ComponentType; page: Href }[];
+
+type SettingsPage = (typeof EMBEDDED)[number]["page"];
+
+const EMBEDDED_PAGES: readonly SettingsPage[] = EMBEDDED.map((entry) => entry.page);
+
+function dataCellSelected(page: string | null): "export" | "restore" | undefined {
+    if (page === "/settings/export") {
+        return "export";
+    }
+    if (page === "/settings/restore") {
+        return "restore";
+    }
+    return undefined;
+}
+
 export function Settings() {
     const db = useDatabase();
     const setBool = useAtomAction(setBoolSettingCommand);
@@ -95,6 +143,9 @@ export function Settings() {
     );
     const router = useRouter();
     const t = useTranslation();
+    const wide = useWideSplit();
+    // Which page sits in the detail pane, not which screen is pushed: a pick survives a rotation back to narrow.
+    const [page, setPage] = useState<string | null>(null);
     const [lockPending, setLockPending] = useState<boolean | null>(null);
     const [consentFor, setConsentFor] = useState<"smartFill" | "sendToAi" | null>(null);
     const toggleAppLock = useAtomAction(toggleAppLockCommand, {
@@ -147,7 +198,18 @@ export function Settings() {
     const { replay } = useTour();
     useTourAutoStart("settings", true);
 
-    return (
+    const selected = wide ? selectedOrFirst(page, EMBEDDED_PAGES) : null;
+    const Detail = selected === null ? undefined : EMBEDDED.find((entry) => entry.page === selected)?.Component;
+    const open = (next: SettingsPage) => {
+        if (wide) {
+            setPage(next);
+            return;
+        }
+        router.push(next);
+    };
+    const pageSelected = (next: SettingsPage) => selected === next;
+
+    const list = (
         <SettingsScreen onScroll={onScroll} scrollRef={scrollRef}>
             <AccountPanel />
             <FreePlanSection />
@@ -168,7 +230,8 @@ export function Settings() {
             >
                 <LinkRow
                     icon="Coins01"
-                    onPress={() => router.push("/settings/currency")}
+                    onPress={() => open("/settings/currency")}
+                    selected={pageSelected("/settings/currency")}
                     title={t("settings.row.currency")}
                     value={currency}
                 />
@@ -240,7 +303,12 @@ export function Settings() {
                     title={t("settings.row.theme")}
                     value={offeredAccentValue(accentColor, ACCENT_OPTIONS, DEFAULT_ACCENT_VALUE)}
                 />
-                {alternateIconsSupported ? <AppIconRow /> : null}
+                {alternateIconsSupported ? (
+                    <AppIconRow
+                        onOpen={() => open("/settings/app-icon")}
+                        selected={pageSelected("/settings/app-icon")}
+                    />
+                ) : null}
                 {hasSystemLanguageSettings() ? (
                     <LinkRow
                         external
@@ -285,20 +353,23 @@ export function Settings() {
                 />
                 <LinkRow
                     icon="Calendar01"
-                    onPress={() => router.push("/settings/time")}
+                    onPress={() => open("/settings/time")}
+                    selected={pageSelected("/settings/time")}
                     title={t("settings.row.timeFrames")}
                     value={weekdayOption ? t(weekdayOption.label) : undefined}
                 />
                 <LinkRow
                     icon="Sunrise"
-                    onPress={() => router.push("/settings/upcoming")}
+                    onPress={() => open("/settings/upcoming")}
+                    selected={pageSelected("/settings/upcoming")}
                     title={t("settings.row.upcoming")}
                     value={t(shownHiddenLabel(showUpcoming))}
                 />
                 <View ref={integrations} collapsable={false}>
                     <LinkRow
                         icon="Plug"
-                        onPress={() => router.push("/settings/integrations")}
+                        onPress={() => open("/settings/integrations")}
+                        selected={pageSelected("/settings/integrations")}
                         title={t("settings.row.integrations")}
                         value={
                             integrationsOn > 0
@@ -361,7 +432,8 @@ export function Settings() {
             <SettingsSection title={t("settings.section.general")}>
                 <LinkRow
                     icon="Bell"
-                    onPress={() => router.push("/settings/notifications")}
+                    onPress={() => open("/settings/notifications")}
+                    selected={pageSelected("/settings/notifications")}
                     title={t("settings.row.notifications")}
                     value={t(onOffLabel(showNotifications))}
                 />
@@ -380,7 +452,8 @@ export function Settings() {
                 />
                 <LinkRow
                     icon="FlaskConical"
-                    onPress={() => router.push("/settings/feature-lab")}
+                    onPress={() => open("/settings/feature-lab")}
+                    selected={pageSelected("/settings/feature-lab")}
                     title={t("settings.row.featureLab")}
                 />
                 <LinkRow
@@ -405,14 +478,16 @@ export function Settings() {
 
             <SettingsSection title={t("settings.section.data")}>
                 <DataActions
-                    onExport={() => router.push("/settings/export")}
+                    onExport={() => open("/settings/export")}
                     onImport={() => router.push("/import")}
-                    onRestore={() => router.push("/settings/restore")}
+                    onRestore={() => open("/settings/restore")}
+                    selected={dataCellSelected(selected)}
                 />
                 <UndoImportRow />
                 <LinkRow
                     icon="History"
-                    onPress={() => router.push("/settings/deleted")}
+                    onPress={() => open("/settings/deleted")}
+                    selected={pageSelected("/settings/deleted")}
                     title={t("settings.row.deleted")}
                     value={deletedCount > 0 ? String(deletedCount) : undefined}
                 />
@@ -420,13 +495,15 @@ export function Settings() {
                     destructive
                     icon="Trash"
                     noChevron
-                    onPress={() => router.push("/settings/erase")}
+                    onPress={() => open("/settings/erase")}
+                    selected={pageSelected("/settings/erase")}
                     title={t("settings.row.erase")}
                 />
             </SettingsSection>
 
             <SettingsFooterLinks
-                onCredits={() => router.push("/settings/about")}
+                creditsSelected={pageSelected("/settings/about")}
+                onCredits={() => open("/settings/about")}
                 onPrivacy={() => openInAppBrowser(legalUrl("privacy", language))}
                 onTerms={() => openInAppBrowser(legalUrl("terms", language))}
                 version={`Outlayr ${APP_VERSION} (${APP_BUILD})`}
@@ -446,16 +523,27 @@ export function Settings() {
             />
         </SettingsScreen>
     );
+
+    if (Detail === undefined) {
+        return list;
+    }
+    return (
+        <ListDetail
+            detail={<Detail key={selected} />}
+            list={list}
+            selection={{ select: setPage, selectedId: selected }}
+        />
+    );
 }
 
-function AppIconRow() {
-    const router = useRouter();
+function AppIconRow({ onOpen, selected }: { onOpen: () => void; selected: boolean }) {
     const t = useTranslation();
     const { active } = useAppIcon();
     return (
         <LinkRow
             icon="Smartphone"
-            onPress={() => router.push("/settings/app-icon")}
+            onPress={onOpen}
+            selected={selected}
             title={t("settings.row.appIcon")}
             value={t(appIconLabel(active))}
         />

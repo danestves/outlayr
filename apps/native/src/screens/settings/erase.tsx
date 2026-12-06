@@ -14,6 +14,7 @@ import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { clearStoredPhotos } from "@/lib/photo-storage";
 import { clearSpotlight } from "@/lib/spotlight";
+import { useInDetailPane } from "@/navigation/list-detail";
 import { SILENT } from "@/state/atom-command";
 import { eraseDataCommand } from "@/state/lifecycle-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -24,6 +25,7 @@ export function EraseData() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const count = useTransactionCount(db);
     const eraseData = useAtomAction(
         eraseDataCommand,
@@ -35,7 +37,12 @@ export function EraseData() {
                     title: t("settings.erase.failedTitle"),
                 });
             },
-            onSuccess: () => router.back(),
+            onSuccess: () => {
+                // A detail pane has no screen to pop: it stays, with the counts it now shows.
+                if (!inDetailPane) {
+                    router.back();
+                }
+            },
         },
         SILENT
     );
