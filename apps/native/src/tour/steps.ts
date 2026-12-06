@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import type { TranslatableKey } from "@/i18n/catalog";
 
 import type { TourSlotId } from "./tour-geometry";
@@ -11,10 +13,14 @@ export interface TourStep {
     target: TourStepTarget;
 }
 
+// iOS draws the profile title in the bar, so the chip it used to measure is gone.
+const PROFILE_TARGET: TourStepTarget =
+    Platform.OS === "ios" ? { kind: "slot", slot: "log.profiles.title" } : { id: "log.profiles", kind: "registered" };
+
 export const LOG_STEPS: readonly TourStep[] = [
     { copy: "tour.log.add", id: "add", target: { id: "log.add", kind: "registered" } },
     { copy: "tour.log.search", id: "search", target: { kind: "slot", slot: "log.search" } },
-    { copy: "tour.log.profiles", id: "profiles", target: { id: "log.profiles", kind: "registered" } },
+    { copy: "tour.log.profiles", id: "profiles", target: PROFILE_TARGET },
 ];
 
 export const SPOTLIGHT_STEPS: Record<Exclude<TourId, "log">, TourStep> = {
