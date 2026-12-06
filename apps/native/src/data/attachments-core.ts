@@ -82,12 +82,12 @@ export const attachmentsRepo = {
             );
         }
         const added = drafts.flatMap((draft, sortOrder) =>
-            draft.id === null && draft.imageUri !== null
+            draft.id === null && (draft.imageUri !== null || draft.imageKey !== null)
                 ? [
                       {
                           deletedAt: null,
                           id: newId(),
-                          imageKey: null,
+                          imageKey: draft.imageKey,
                           imageUri: draft.imageUri,
                           name: draft.name,
                           sortOrder,

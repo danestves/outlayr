@@ -54,6 +54,11 @@ export function syncTransport(): SyncTransport {
     };
 }
 
+/** A move writes into another profile's ledger, so its outbox must push as that profile, not the open one. */
+export function pushTransportFor(profileId: string | undefined): PushFn {
+    return (args) => watched(cloudMutation("sync:pushV2", { ...args, ...profileArgs(profileId) }));
+}
+
 const isWatermark = Schema.is(Schema.Finite);
 
 export function watchSyncWatermark(onWatermark: (watermark: number) => void): () => void {

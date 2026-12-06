@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
@@ -22,6 +23,7 @@ const HIT_SLOP = { bottom: 3, left: 4, right: 4, top: 3 } as const;
 
 export interface StageOptionProps {
     accessibilityLabel?: string;
+    disabled?: boolean;
     label: string;
     leading?: ReactNode;
     onPress: () => void;
@@ -32,6 +34,7 @@ export interface StageOptionProps {
 // Only colour animates: inside a SwiftUI `RNHostView`, a size change re-measures the whole tree.
 export function StageOption({
     accessibilityLabel,
+    disabled = false,
     label,
     leading,
     onPress,
@@ -64,8 +67,9 @@ export function StageOption({
         <Pressable
             accessibilityLabel={accessibilityLabel ?? label}
             accessibilityRole="button"
-            accessibilityState={{ selected }}
-            className="max-w-full"
+            accessibilityState={{ disabled, selected }}
+            className={cn("max-w-full", disabled && "opacity-40")}
+            disabled={disabled}
             hitSlop={HIT_SLOP}
             onPress={onPress}
         >
