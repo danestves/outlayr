@@ -13,7 +13,7 @@ const TABS_ROUTE = "(tabs)";
  * Below this a screen keeps its phone layout: the folded iPhone Duo and every iPhone in portrait. Low enough to
  * include the ~650pt card iOS uses for modals and form sheets on the open Duo.
  */
-const WIDE_MIN_WIDTH = 600;
+export const WIDE_MIN_WIDTH = 600;
 
 export interface ScreenSize {
     width: number;

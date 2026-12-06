@@ -60,7 +60,9 @@ export default function AccountEditor(props: AccountEditorProps) {
     const insets = useSafeAreaInsets();
     const { height: windowHeight } = useWindowDimensions();
     const wide = useWideScreen();
-    const restDetent = wide ? heightDetent(WIDE_ACCOUNT_HEIGHT, windowHeight, insets) : ACCOUNT_DETENT;
+    const restDetent = wide
+        ? Math.max(ACCOUNT_DETENT, heightDetent(WIDE_ACCOUNT_HEIGHT, windowHeight, insets))
+        : ACCOUNT_DETENT;
     const [ctaHeight, setCtaHeight] = useState(CTA_HEIGHT);
     const {
         balanceSheet,
@@ -125,7 +127,9 @@ export default function AccountEditor(props: AccountEditorProps) {
             }}
             style={{ backgroundColor: colors.groupedBackground, flex: 1 }}
         >
-            <Stack.Screen options={{ sheetAllowedDetents: pickerOpen ? LARGE_ONLY : [restDetent, 1] }} />
+            <Stack.Screen
+                options={{ sheetAllowedDetents: pickerOpen || restDetent >= 1 ? LARGE_ONLY : [restDetent, 1] }}
+            />
             {deleteAccount == null ? null : (
                 <Stack.Toolbar placement="right">
                     {archiveAccount == null ? null : (
