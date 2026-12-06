@@ -20,6 +20,7 @@ import { useLongWait } from "@/hooks/use-long-wait";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { authClient } from "@/lib/auth-client";
+import { useWideScreen } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import {
     checkResetCodeCommand,
@@ -365,6 +366,7 @@ function StepLayout({
     lead?: ReactNode;
     children: ReactNode;
 }) {
+    const wide = useWideScreen();
     return (
         <ScrollView
             className="flex-1"
@@ -372,10 +374,14 @@ function StepLayout({
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
         >
-            <Text className="font-sans-semibold text-fr-ink text-[28px] leading-[33px] tracking-[-0.5px]">{title}</Text>
-            {body ? <Text className="text-fr-muted text-subtitle pt-2 leading-snug">{body}</Text> : null}
-            {lead}
-            <View className="gap-4 pt-6">{children}</View>
+            <View className={wide ? "w-full max-w-[400px] self-center" : "w-full"}>
+                <Text className="font-sans-semibold text-fr-ink text-[28px] leading-[33px] tracking-[-0.5px]">
+                    {title}
+                </Text>
+                {body ? <Text className="text-fr-muted text-subtitle pt-2 leading-snug">{body}</Text> : null}
+                {lead}
+                <View className="gap-4 pt-6">{children}</View>
+            </View>
         </ScrollView>
     );
 }

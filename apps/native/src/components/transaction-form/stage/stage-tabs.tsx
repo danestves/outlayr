@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
@@ -44,41 +44,59 @@ function tabOfStep(step: StageStep): StageTab {
     }
 }
 
-export function StageTabs({ active, onSelect }: { active: StageStep; onSelect: (step: StageStep) => void }) {
+export function StageTabs({
+    active,
+    onSelect,
+    wide = false,
+}: {
+    active: StageStep;
+    onSelect: (step: StageStep) => void;
+    /** The wide form's left pane: one scrolling row, since wrapping "When" strands it under the rest. */
+    wide?: boolean;
+}) {
     const { tint } = useColors();
     const t = useTranslation();
     const current = tabOfStep(active);
+    const tabs = TABS.map(({ key, step, tab }) => {
+        const selected = tab === current;
+        return (
+            <Pressable
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                className="pb-2.5 active:opacity-60"
+                key={tab}
+                onPress={() => onSelect(step)}
+            >
+                <Text
+                    className={cn(
+                        "text-subtitle",
+                        selected ? "font-sans-bold text-foreground" : "font-sans-semibold text-muted"
+                    )}
+                >
+                    {t(key)}
+                </Text>
+                <View
+                    className="absolute right-0 left-0 rounded-full"
+                    pointerEvents="none"
+                    style={{ backgroundColor: tint, bottom: -1, height: 2, opacity: selected ? 1 : 0 }}
+                />
+            </Pressable>
+        );
+    });
 
     return (
         <View className="border-separator border-b">
-            <View className="flex-row flex-wrap gap-x-6 gap-y-2">
-                {TABS.map(({ key, step, tab }) => {
-                    const selected = tab === current;
-                    return (
-                        <Pressable
-                            accessibilityRole="tab"
-                            accessibilityState={{ selected }}
-                            className="pb-2.5 active:opacity-60"
-                            key={tab}
-                            onPress={() => onSelect(step)}
-                        >
-                            <Text
-                                className={cn(
-                                    "text-subtitle",
-                                    selected ? "font-sans-bold text-foreground" : "font-sans-semibold text-muted"
-                                )}
-                            >
-                                {t(key)}
-                            </Text>
-                            <View
-                                className="absolute right-0 left-0 rounded-full"
-                                pointerEvents="none"
-                                style={{ backgroundColor: tint, bottom: -1, height: 2, opacity: selected ? 1 : 0 }}
-                            />
-                        </Pressable>
-                    );
-                })}
-            </View>
+            {wide ? (
+                <ScrollView
+                    horizontal
+                    contentContainerClassName="flex-row gap-x-4 pb-px"
+                    showsHorizontalScrollIndicator={false}
+                >
+                    {tabs}
+                </ScrollView>
+            ) : (
+                <View className="flex-row flex-wrap gap-x-6 gap-y-2">{tabs}</View>
+            )}
         </View>
     );
 }

@@ -25,13 +25,16 @@ interface WideTransactionLayoutProps {
     pad: ReactNode;
     sentence: ReactNode;
     stage: ReactNode;
+    /** Clears the screen's transparent header: the title and close sit at the same top as the phone form's
+     * hero rest. */
+    top: number;
 }
 
 /** Sentence over a stage pane and a docked pad, as on iPhone Duo's open display. */
-export function WideTransactionLayout({ cta, pad, sentence, stage }: WideTransactionLayoutProps) {
+export function WideTransactionLayout({ cta, pad, sentence, stage, top }: WideTransactionLayoutProps) {
     const { separator } = useColors();
     return (
-        <View className="bg-background flex-1 px-5 pb-6">
+        <View className="bg-background flex-1 px-5 pb-6" style={{ paddingTop: top }}>
             {sentence}
             <View className="flex-1 flex-row pt-2">
                 <ScreenPane style={styles.left}>{stage}</ScreenPane>

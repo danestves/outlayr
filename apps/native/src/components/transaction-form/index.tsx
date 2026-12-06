@@ -1302,7 +1302,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                     }
                                     stage={
                                         <View className="flex-1">
-                                            <StageTabs active={stageStep} onSelect={enterStep} />
+                                            <StageTabs active={stageStep} onSelect={enterStep} wide />
                                             <View className="flex-1 pt-4">
                                                 {stageStep === "amount" ? (
                                                     <WideAmountStage
@@ -1325,6 +1325,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                             </View>
                                         </View>
                                     }
+                                    top={HERO_REST_TOP}
                                 />
                             );
                         }}

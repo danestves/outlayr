@@ -1,7 +1,7 @@
 import { addMonths } from "@outlayr/money/calendar";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeroNumber } from "@/components/amount-text";
@@ -35,6 +35,8 @@ const GRID_GAP = 4;
 const GUTTER = 20;
 const NARROW_FIGURE = 40;
 const WIDE_FIGURE = 56;
+// The card's transparent header draws over its own top; this clears the close and title on the open display.
+const WIDE_HEADER_TOP = 76;
 
 function DaysGrid({ days, gutter = GUTTER, label }: { days: readonly boolean[]; gutter?: number; label: string }) {
     const { width } = useScreenSize();
@@ -91,18 +93,33 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
     const openShare = () => router.push({ params: { month: recapMonthKey(month) }, pathname: "/recap/share" });
 
     if (wide) {
+        // Android's modal keeps an opaque app bar, where a toolbar button would not draw; its row stays in content.
+        const headerShare = Platform.OS === "ios";
         return (
             <>
                 <CloseToolbar placement="left" />
-                <View className="bg-background flex-1">
-                    <View className="h-11 flex-row items-center justify-end px-6">
-                        <Button className="rounded-full" onPress={openShare} size="md" variant="primary">
+                {headerShare ? (
+                    <Stack.Toolbar placement="right">
+                        <Stack.Toolbar.Button onPress={openShare}>
                             {t("insights.recap.share", { month: monthName })}
-                        </Button>
-                    </View>
+                        </Stack.Toolbar.Button>
+                    </Stack.Toolbar>
+                ) : null}
+                <View className="bg-background flex-1">
+                    {headerShare ? null : (
+                        <View className="h-11 flex-row items-center justify-end px-6">
+                            <Button className="rounded-full" onPress={openShare} size="md" variant="primary">
+                                {t("insights.recap.share", { month: monthName })}
+                            </Button>
+                        </View>
+                    )}
                     <ScrollView
-                        contentContainerClassName="px-6 pb-6"
-                        contentInsetAdjustmentBehavior="automatic"
+                        contentContainerStyle={{
+                            paddingBottom: 24,
+                            paddingHorizontal: 24,
+                            paddingTop: headerShare ? WIDE_HEADER_TOP : 0,
+                        }}
+                        contentInsetAdjustmentBehavior={headerShare ? "never" : "automatic"}
                         showsVerticalScrollIndicator={false}
                     >
                         <View className="flex-row items-start gap-7">

@@ -48,7 +48,17 @@ export function useRise(active: boolean, delayMs: number, distance = 6) {
     }));
 }
 
-function Ring({ size, targetOpacity, delayMs }: { size: number; targetOpacity: number; delayMs: number }) {
+function Ring({
+    size,
+    targetOpacity,
+    delayMs,
+    fitScale,
+}: {
+    size: number;
+    targetOpacity: number;
+    delayMs: number;
+    fitScale: number;
+}) {
     const reduced = useReducedMotion();
     const progress = useSharedValue(0);
 
@@ -63,7 +73,7 @@ function Ring({ size, targetOpacity, delayMs }: { size: number; targetOpacity: n
 
     const style = useAnimatedStyle(() => ({
         opacity: progress.get() * targetOpacity,
-        transform: [{ scale: reduced ? 1 : 0.85 + progress.get() * 0.15 }],
+        transform: [{ scale: (reduced ? 1 : 0.85 + progress.get() * 0.15) * fitScale }],
     }));
 
     return (
@@ -74,12 +84,15 @@ function Ring({ size, targetOpacity, delayMs }: { size: number; targetOpacity: n
     );
 }
 
-export function Rings({ delayMs }: { delayMs: number }) {
+export function Rings({ delayMs, maxSize }: { delayMs: number; maxSize?: number }) {
+    const largest = RING_SIZES.at(-1) ?? 1;
+    const fitScale = maxSize === undefined ? 1 : Math.min(1, maxSize / largest);
     return (
         <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
             {RING_SIZES.map((size, index) => (
                 <Ring
                     delayMs={delayMs + index * RING_STAGGER_MS}
+                    fitScale={fitScale}
                     key={size}
                     size={size}
                     targetOpacity={RING_OPACITY[index] ?? 1}

@@ -102,7 +102,7 @@ function Band({ copy, height, sticker }: { copy: BandCopy; height?: number; stic
 }
 
 /** The status screen's one action: confirm a purchase the server missed, or open the store's own sheet. */
-function ProStatusActions({ flow }: { flow: PaywallFlow }) {
+function ProStatusActions({ flow, wide }: { flow: PaywallFlow; wide: boolean }) {
     const t = useTranslation();
     const action = proActionOf(flow);
     const checking = useLongWait(flow.busy === "confirm");
@@ -136,6 +136,7 @@ function ProStatusActions({ flow }: { flow: PaywallFlow }) {
                 noCloud={flow.noCloud}
                 onRestore={flow.restore}
                 restoring={flow.busy === "restore"}
+                wrap={wide}
             />
         </>
     );
@@ -235,7 +236,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
 
     const dock =
         flow.mode === "pro" ? (
-            <ProStatusActions flow={flow} />
+            <ProStatusActions flow={flow} wide={wide} />
         ) : (
             <>
                 {flow.noCloud ? <NoCloudNotice /> : null}
@@ -284,6 +285,7 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                     noCloud={flow.noCloud}
                     onRestore={flow.restore}
                     restoring={flow.busy === "restore"}
+                    wrap={wide}
                 />
             </>
         );

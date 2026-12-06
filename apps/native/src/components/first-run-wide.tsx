@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -15,6 +16,10 @@ const LEFT_INSET = 72;
 const PROGRESS_TOP = 28;
 const PROGRESS_LEFT = 72;
 const PROGRESS_RIGHT = 48;
+// The bar ends at 48pt (28 top, 20 tall); the step keeps another 24pt clear under it.
+const PLAIN_TOP = 72;
+// Keeps the largest ring off the pane's edges, where `overflow: hidden` would cut a hard vertical line.
+const RING_FIT = 0.9;
 
 function ActionButton({ action }: { action: FirstRunAction }) {
     return (
@@ -74,6 +79,22 @@ function ErrorLine({ error }: { error: string | null | undefined }) {
     );
 }
 
+function StageRings({ delayMs }: { delayMs: number }) {
+    const [side, setSide] = useState(0);
+    return (
+        <View
+            className="absolute inset-0"
+            onLayout={({ nativeEvent: { layout } }) => {
+                const next = Math.min(layout.width, layout.height) * RING_FIT;
+                setSide((prev) => (prev === next ? prev : next));
+            }}
+            pointerEvents="none"
+        >
+            {side > 0 ? <Rings delayMs={delayMs} maxSize={side} /> : null}
+        </View>
+    );
+}
+
 /** The open Duo's split: the stage beside the head and actions, or the head beside the step's own body. */
 export function FirstRunWide({
     action,
@@ -100,31 +121,29 @@ export function FirstRunWide({
         <View className="bg-fr-ground flex-1 pb-6">
             <View className="flex-1 flex-row">
                 {object === undefined ? (
-                    <View className="flex-1 justify-center">
-                        <View style={styles.pair}>
-                            <View style={styles.pairLeft}>
-                                <View style={styles.column}>
-                                    <PlainHead body={body} centered={centered} eyebrow={eyebrow} title={title} wide />
-                                </View>
+                    <View style={styles.pair}>
+                        <View style={styles.pairLeft}>
+                            <View style={styles.column}>
+                                <PlainHead body={body} centered={centered} eyebrow={eyebrow} title={title} wide />
                             </View>
-                            <View style={styles.pairRight}>
-                                <ScreenPane style={styles.columnFill}>
-                                    {children}
-                                    {action ? (
-                                        <View className={hasChildren ? "pt-5" : "pt-6"}>
-                                            <ActionButton action={action} />
-                                        </View>
-                                    ) : null}
-                                    <Footer footerHidden={footerHidden} footnote={footnote} skip={skip} />
-                                    <ErrorLine error={error} />
-                                </ScreenPane>
-                            </View>
+                        </View>
+                        <View style={styles.pairRight}>
+                            <ScreenPane style={styles.columnFill}>
+                                <View className="flex-1 justify-center">{children}</View>
+                                {action ? (
+                                    <View className={hasChildren ? "pt-5" : "pt-6"}>
+                                        <ActionButton action={action} />
+                                    </View>
+                                ) : null}
+                                <Footer footerHidden={footerHidden} footnote={footnote} skip={skip} />
+                                <ErrorLine error={error} />
+                            </ScreenPane>
                         </View>
                     </View>
                 ) : (
                     <>
                         <ScreenPane style={styles.stagePane}>
-                            <Rings delayMs={timing.rings} />
+                            <StageRings delayMs={timing.rings} />
                             <StageObject cover={cover}>{object}</StageObject>
                         </ScreenPane>
                         <View style={styles.stageText}>
@@ -180,8 +199,8 @@ export function FirstRunWide({
 
 const styles = StyleSheet.create({
     column: { maxWidth: "100%", width: COLUMN_WIDTH },
-    columnFill: { flexShrink: 1, maxWidth: "100%", width: COLUMN_WIDTH },
-    pair: { flexDirection: "row", maxHeight: "100%" },
+    columnFill: { flex: 1, maxWidth: "100%", width: COLUMN_WIDTH },
+    pair: { flex: 1, flexDirection: "row", maxHeight: "100%", paddingTop: PLAIN_TOP },
     pairLeft: { alignSelf: "flex-start", flex: 1, paddingLeft: LEFT_INSET },
     pairRight: { flex: 1, paddingLeft: RIGHT_INSET },
     progress: { left: PROGRESS_LEFT, position: "absolute", right: PROGRESS_RIGHT, top: PROGRESS_TOP },

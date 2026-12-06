@@ -74,7 +74,8 @@ function rowMeta(
     heroTimeLeft: string | null,
     now: Date,
     language: Language,
-    t: TranslateFn
+    t: TranslateFn,
+    { omitTimeLeft = false }: { omitTimeLeft?: boolean } = {}
 ): string {
     const over = budget.overBudget;
     const isDay = budget.type === BUDGET_TYPE.day;
@@ -84,7 +85,7 @@ function rowMeta(
             limit: formatAmount(budget.amount, currency, false, language),
             spent: formatAmount(budget.spent, currency, false, language),
         }),
-        timeLeftUnlessHeroShows(budget, heroTimeLeft, now, t),
+        omitTimeLeft ? null : timeLeftUnlessHeroShows(budget, heroTimeLeft, now, t),
         over || isDay ? null : t("budgets.perDay", { amount: formatAmount(perDay, currency, false, language) }),
     ]
         .filter(Boolean)
@@ -200,7 +201,9 @@ function CompactBudgetRow({
     const name = label ?? budget.name;
     const crossedStyle = useOverBudgetMoment(budget.id, over, budget.window.start);
     const differenceLabel = formatAmount(Math.abs(budget.leftover), currency, showCents, language);
-    const baseMeta = rowMeta(budget, currency, heroTimeLeft, new Date(nowMs), language, t);
+    // The compact column is narrow, so it keeps the spent-of-limit and drops the time left rather than truncating an
+    // amount mid-figure.
+    const baseMeta = rowMeta(budget, currency, heroTimeLeft, new Date(nowMs), language, t, { omitTimeLeft: true });
     // The compact row drops the amount's "over" suffix, so the meta line carries it.
     const meta = over ? `${baseMeta} · ${t("budgets.suffix.over")}` : baseMeta;
     const accessibilityLabel = over
@@ -229,7 +232,7 @@ function CompactBudgetRow({
                     size={34}
                 />
             )}
-            <View className="flex-1 gap-0.5">
+            <View className="min-w-0 flex-1 gap-0.5">
                 <Text className="font-sans-semibold text-body text-foreground" numberOfLines={1}>
                     {name}
                 </Text>
@@ -237,7 +240,7 @@ function CompactBudgetRow({
                     {meta}
                 </Text>
             </View>
-            <Animated.View style={crossedStyle}>
+            <Animated.View className="shrink-0" style={crossedStyle}>
                 <Text
                     className={cn(
                         "font-sans-semibold text-body tabular-nums",

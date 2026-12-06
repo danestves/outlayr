@@ -1,11 +1,12 @@
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import oriWave from "@/assets/images/ori/wave.webp";
 import { Text } from "@/components/text";
-import { ScreenPane } from "@/navigation/screen-frame";
+import { ScreenPane, useScreenSize } from "@/navigation/screen-frame";
 
 import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
@@ -13,7 +14,7 @@ import type { BandCopy } from "./paywall-parts";
 import { BandGlow } from "./paywall-parts";
 
 /** The mock's 420pt panel, at 45% so a 650pt modal still leaves the offer about 355pt. */
-const PANEL_BASIS = "45%";
+const PANEL_FRACTION = 0.45;
 const PANEL_MAX = 420;
 const PANEL_PADDING = 36;
 const ORI_SIZE = 240;
@@ -50,16 +51,24 @@ export function PaywallWide({
     tiles: readonly ReactNode[];
 }) {
     const insets = useSafeAreaInsets();
+    const screenWidth = useScreenSize().width;
+    const [rowWidth, setRowWidth] = useState(0);
+    // `flexBasis` resolved against the window, not the modal card, so the panel measured its content instead.
+    const panelWidth = Math.min(PANEL_MAX, Math.round((rowWidth > 0 ? rowWidth : screenWidth) * PANEL_FRACTION));
     return (
-        <View style={{ backgroundColor: PAYWALL.ground, flex: 1, flexDirection: "row" }}>
+        <View
+            onLayout={({ nativeEvent: { layout } }) =>
+                setRowWidth((prev) => (prev === layout.width ? prev : layout.width))
+            }
+            style={{ backgroundColor: PAYWALL.ground, flex: 1, flexDirection: "row" }}
+        >
             <View
                 style={{
                     backgroundColor: PAYWALL.orange,
-                    flexBasis: PANEL_BASIS,
                     flexGrow: 0,
                     flexShrink: 0,
-                    maxWidth: PANEL_MAX,
                     overflow: "hidden",
+                    width: panelWidth,
                 }}
             >
                 <BandGlow />
@@ -125,7 +134,7 @@ export function PaywallWide({
                     </View>
                 )}
             </View>
-            <ScreenPane style={{ flex: 1 }}>
+            <ScreenPane style={{ flex: 1, overflow: "hidden" }}>
                 <View
                     style={{
                         flex: 1,
