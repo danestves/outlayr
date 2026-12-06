@@ -56,17 +56,7 @@ function FootItem({ link }: { link: FootLink }) {
     );
 }
 
-function Column({
-    children,
-    links,
-    step,
-    title,
-}: {
-    children?: ReactNode;
-    links: FootLink[];
-    step: number;
-    title: ReactNode;
-}) {
+function Column({ links, step, title }: { links: FootLink[]; step: number; title: ReactNode }) {
     return (
         <div className="ld-foot-col ld-r" style={{ "--i": `${step}` }}>
             <h2>{title}</h2>
@@ -76,7 +66,6 @@ function Column({
                         <FootItem link={link} />
                     </li>
                 ))}
-                {children}
             </ul>
         </div>
     );
@@ -162,11 +151,7 @@ export function SiteFooter() {
                         <Column links={resources} step={2} title={footer.resources} />
                         <Column links={compare} step={3} title={footer.compare} />
                         <Column links={company} step={4} title={footer.company} />
-                        <Column links={legal} step={5} title={footer.legal}>
-                            <li className="ld-foot-select">
-                                <ConsentSwitch />
-                            </li>
-                        </Column>
+                        <Column links={legal} step={5} title={footer.legal} />
                     </nav>
                 </div>
                 <div data-reveal="group">
@@ -178,6 +163,7 @@ export function SiteFooter() {
                         <div className="ld-foot-controls">
                             <LanguageSwitch />
                             <ThemeSwitch />
+                            <ConsentSwitch />
                         </div>
                     </div>
                     <p className="ld-foot-legal ld-r" style={{ "--i": "1" }}>
