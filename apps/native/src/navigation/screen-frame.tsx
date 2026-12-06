@@ -1,14 +1,16 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 import { createContext, use, useState } from "react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
-import type { LayoutChangeEvent } from "react-native";
+import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/theme/use-colors";
 
 const SIDES = ["left", "right"] as const;
 const TABS_ROUTE = "(tabs)";
+/** Below this a screen keeps its phone layout: the folded iPhone Duo and every iPhone in portrait. */
+const WIDE_MIN_WIDTH = 700;
 
 export interface ScreenSize {
     width: number;
@@ -28,18 +30,37 @@ export function useScreenSize(): ScreenSize {
     return measured ?? { height: window.height, width: window.width - insets.left - insets.right };
 }
 
+/** Whether the screen has room to lay out side by side, as on the unfolded iPhone Duo. */
+export function useWideScreen(): boolean {
+    return useScreenSize().width >= WIDE_MIN_WIDTH;
+}
+
+function useMeasuredSize() {
+    const [size, setSize] = useState<ScreenSize | null>(null);
+    const measure = ({ height, width }: ScreenSize) => {
+        setSize((prev) => (prev?.width === width && prev.height === height ? prev : { height, width }));
+    };
+    return { measure, size };
+}
+
+/** A pane of a wide layout: content inside it sizes from the pane, so a phone-sized column fits as on a phone. */
+export function ScreenPane({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+    const { measure, size } = useMeasuredSize();
+    return (
+        <View onLayout={({ nativeEvent: { layout } }) => measure(layout)} style={style}>
+            <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+        </View>
+    );
+}
+
 function ScreenFrame({ children, fitsContent }: { children: ReactElement; fitsContent: boolean }) {
     const { background } = useColors();
-    const [size, setSize] = useState<ScreenSize | null>(null);
+    const { measure, size } = useMeasuredSize();
     const [frameWidth, setFrameWidth] = useState(0);
     const [left, setLeft] = useState(0);
     const onLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
         setLeft(layout.x);
-        setSize((prev) =>
-            prev?.width === layout.width && prev.height === layout.height
-                ? prev
-                : { height: layout.height, width: layout.width }
-        );
+        measure(layout);
     };
     const right = size === null ? 0 : frameWidth - left - size.width;
     const fill = fitsContent ? undefined : styles.fill;
