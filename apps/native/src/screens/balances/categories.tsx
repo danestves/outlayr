@@ -1,3 +1,5 @@
+import AddIcon from "@hugeicons-pro/core-stroke-rounded/Add01Icon";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import { BUDGET_TYPE, periodsBackTo, shiftWindow, startOfPeriod } from "@outlayr/money/budget-window";
 import { Stack, useRouter } from "expo-router";
@@ -6,6 +8,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { Easing, FadeOut, LinearTransition } from "react-native-reanimated";
 
+import type { ActionMenuItem } from "@/components/action-menu";
 import { HeroNumber } from "@/components/amount-text";
 import { CategoryIconTile } from "@/components/category-icon-tile";
 import { MonoLabel } from "@/components/mono-label";
@@ -17,6 +20,7 @@ import type { CategoryBudgetView, MainBudgetView } from "@/data/budgets";
 import { compareBudgetSeverity, earliestDate, useBurndown, useBurndowns } from "@/data/budgets";
 import { useCategoryMeta } from "@/data/categories";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
+import type { Database } from "@/db/client";
 import { unlimitedSpend } from "@/domain/balances";
 import type { UnlimitedCategory } from "@/domain/balances";
 import { dominantCategory } from "@/domain/budget-dominant";
@@ -34,7 +38,10 @@ import { BudgetEmptyState } from "@/screens/budgets/components/budget-empty-stat
 import type { LimitTarget } from "@/screens/budgets/components/budget-limit-body";
 import { BudgetPeriodStepper } from "@/screens/budgets/components/budget-period-stepper";
 import { BudgetRow } from "@/screens/budgets/components/budget-row";
+import { OverallBudgetDetail } from "@/screens/budgets/components/overall-budget-detail";
+import { BudgetDetail } from "@/screens/budgets/detail";
 import { pairs } from "@/screens/budgets/pairs";
+import { useColors } from "@/theme/use-colors";
 
 import { CategoryDetail } from "./category-detail";
 import { BalancesViewToggle } from "./view-toggle";
@@ -44,6 +51,13 @@ const ROW_REORDER = LinearTransition.duration(420).easing(Easing.out(Easing.cubi
 const ROW_EXIT = FadeOut.duration(200);
 const FALLBACK_COLOR = "#767676";
 const UNCATEGORIZED_KEY = "uncategorized";
+// Prefixed so a budget id and a category id can never collide in one pick.
+const OVERALL_KEY = "overall";
+const BUDGET_PREFIX = "budget:";
+const CATEGORY_PREFIX = "category:";
+const budgetKey = (id: string) => `${BUDGET_PREFIX}${id}`;
+const categoryKey = (id: string) => `${CATEGORY_PREFIX}${id}`;
+const noop = () => undefined;
 
 interface BalancesCategoriesProps {
     addMenu: ReactNode;
@@ -77,6 +91,7 @@ export function BalancesCategories({
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const colors = useColors();
     const wide = useWideSplit();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
@@ -122,15 +137,36 @@ export function BalancesCategories({
     const top = main ? dominantCategory(contributions, main.window, Math.min(nowMs, main.window.end.getTime())) : null;
     const topName = top ? categoryMeta.get(top.categoryId)?.name : undefined;
     const sameCadence = budgets.every((budget) => budget.type === budgets[0]?.type);
-    // Categories without a limit are the rows that open the category detail; a limited one opens its budget.
-    const selectableCategoryIds = spend.rows.flatMap((row) => (row.categoryId === null ? [] : [row.categoryId]));
-    const selected = wide ? selectedOrFirst(selectedId, selectableCategoryIds) : null;
+    // One pick, in the order the list draws: the overall row, then budgets, then limit-free categories.
+    const keys = [
+        ...(live && main ? [OVERALL_KEY] : []),
+        ...(live ? ranked.map((budget) => budgetKey(budget.id)) : []),
+        ...spend.rows.flatMap((row) => (row.categoryId === null ? [] : [categoryKey(row.categoryId)])),
+    ];
+    const selected = wide ? selectedOrFirst(selectedId, keys) : null;
 
-    const openBudget = (id: string) => router.push(`/balances/${id}`);
+    const openBudget = (id: string) => {
+        if (wide) {
+            onSelect(budgetKey(id));
+            return;
+        }
+        router.push(`/balances/${id}`);
+    };
+    const openOverall = () => {
+        if (wide) {
+            onSelect(OVERALL_KEY);
+            return;
+        }
+        router.push("/balances/overall");
+    };
     const openCategory = (categoryId: string) => {
         const limited = live ? budgets.find((budget) => budget.categoryId === categoryId) : undefined;
         if (limited) {
             openBudget(limited.id);
+            return;
+        }
+        if (wide) {
+            onSelect(categoryKey(categoryId));
             return;
         }
         router.push(`/balances/category/${categoryId}?month=${monthOffset}`);
@@ -177,93 +213,119 @@ export function BalancesCategories({
                     />
                 </View>
 
-                {live && main ? (
-                    <BudgetBurndownHero
-                        budget={main}
-                        burndown={mainBurndown}
+                {wide && live ? (
+                    <WideBudgetSections
+                        budgets={budgets}
                         contributions={contributions}
                         currency={currency}
-                        dominant={top && topName ? { name: topName, share: top.share } : null}
+                        heroTimeLeft={heroTimeLeft}
+                        main={main}
+                        menuItems={menuItems}
+                        money={money}
                         nowMs={nowMs}
-                        onPress={() => router.push("/balances/overall")}
+                        onDelete={requestDelete}
+                        onLimit={onLimit}
+                        onPressBudget={openBudget}
+                        onPressOverall={openOverall}
+                        ranked={ranked}
+                        sameCadence={sameCadence}
+                        selected={selected}
                     />
                 ) : (
-                    <View className="pt-3">
-                        <MonoLabel>{t("balances.spent")}</MonoLabel>
-                        <HeroNumber amount={spend.total} code={currency} showCents={showCents} sign="" />
-                    </View>
-                )}
-
-                {live && budgets.length ? (
-                    <View className="pt-6">
-                        <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 pb-2">
-                            <MonoLabel>{t("balances.withLimit")}</MonoLabel>
-                            {sameCadence ? (
-                                <MonoLabel>
-                                    {t("budgets.spentOfLimit", {
-                                        limit: money(budgets.reduce((sum, budget) => sum + budget.amount, 0)),
-                                        spent: money(budgets.reduce((sum, budget) => sum + budget.spent, 0)),
-                                    })}
-                                </MonoLabel>
-                            ) : null}
-                        </View>
-                        {asRows ? (
-                            <View className="divide-border divide-y">
-                                {ranked.map((budget) => (
-                                    <Animated.View exiting={ROW_EXIT} key={budget.id} layout={ROW_REORDER}>
-                                        <BudgetRow
-                                            budget={budget}
-                                            burndown={burndowns.get(budget.id) ?? null}
-                                            contributions={contributions}
-                                            currency={currency}
-                                            heroTimeLeft={heroTimeLeft}
-                                            menuItems={menuItems(budget)}
-                                            nowMs={nowMs}
-                                            onDelete={requestDelete}
-                                            onPress={openBudget}
-                                        />
-                                    </Animated.View>
-                                ))}
-                            </View>
+                    <>
+                        {live && main ? (
+                            <BudgetBurndownHero
+                                budget={main}
+                                burndown={mainBurndown}
+                                contributions={contributions}
+                                currency={currency}
+                                dominant={top && topName ? { name: topName, share: top.share } : null}
+                                nowMs={nowMs}
+                                onPress={openOverall}
+                            />
                         ) : (
-                            // Measured, not flexed: a context menu's self-sizing host collapses a `flex-1` card.
-                            <View onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
-                                {pairs([...ranked, null]).map((pair) => (
-                                    <View className="border-border flex-row border-t" key={pair[0]?.id ?? "new"}>
-                                        {pair.map((budget, index) => {
-                                            if (budget === undefined) {
-                                                return <View className="flex-1" key="empty" />;
-                                            }
-                                            if (budget === null) {
-                                                return (
-                                                    <NewBudgetCell
-                                                        key="new"
-                                                        onPress={onPickCategory}
-                                                        right={index === 1}
-                                                        width={cardWidth}
-                                                    />
-                                                );
-                                            }
-                                            return (
-                                                <BudgetCard
-                                                    budget={budget}
-                                                    currency={currency}
-                                                    heroTimeLeft={heroTimeLeft}
-                                                    key={budget.id}
-                                                    menuItems={menuItems(budget)}
-                                                    nowMs={nowMs}
-                                                    onPress={openBudget}
-                                                    right={index === 1}
-                                                    width={cardWidth}
-                                                />
-                                            );
-                                        })}
-                                    </View>
-                                ))}
+                            <View className="pt-3">
+                                <MonoLabel>{t("balances.spent")}</MonoLabel>
+                                <HeroNumber amount={spend.total} code={currency} showCents={showCents} sign="" />
                             </View>
                         )}
-                    </View>
-                ) : null}
+
+                        {live && budgets.length ? (
+                            <View className="pt-6">
+                                <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 pb-2">
+                                    <MonoLabel>{t("balances.withLimit")}</MonoLabel>
+                                    {sameCadence ? (
+                                        <MonoLabel>
+                                            {t("budgets.spentOfLimit", {
+                                                limit: money(budgets.reduce((sum, budget) => sum + budget.amount, 0)),
+                                                spent: money(budgets.reduce((sum, budget) => sum + budget.spent, 0)),
+                                            })}
+                                        </MonoLabel>
+                                    ) : null}
+                                </View>
+                                {asRows ? (
+                                    <View className="divide-border divide-y">
+                                        {ranked.map((budget) => (
+                                            <Animated.View exiting={ROW_EXIT} key={budget.id} layout={ROW_REORDER}>
+                                                <BudgetRow
+                                                    budget={budget}
+                                                    burndown={burndowns.get(budget.id) ?? null}
+                                                    contributions={contributions}
+                                                    currency={currency}
+                                                    heroTimeLeft={heroTimeLeft}
+                                                    menuItems={menuItems(budget)}
+                                                    nowMs={nowMs}
+                                                    onDelete={requestDelete}
+                                                    onPress={openBudget}
+                                                />
+                                            </Animated.View>
+                                        ))}
+                                    </View>
+                                ) : (
+                                    // Measured, not flexed: a context menu's self-sizing host
+                                    // collapses a `flex-1` card.
+                                    <View onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
+                                        {pairs([...ranked, null]).map((pair) => (
+                                            <View
+                                                className="border-border flex-row border-t"
+                                                key={pair[0]?.id ?? "new"}
+                                            >
+                                                {pair.map((budget, index) => {
+                                                    if (budget === undefined) {
+                                                        return <View className="flex-1" key="empty" />;
+                                                    }
+                                                    if (budget === null) {
+                                                        return (
+                                                            <NewBudgetCell
+                                                                key="new"
+                                                                onPress={onPickCategory}
+                                                                right={index === 1}
+                                                                width={cardWidth}
+                                                            />
+                                                        );
+                                                    }
+                                                    return (
+                                                        <BudgetCard
+                                                            budget={budget}
+                                                            currency={currency}
+                                                            heroTimeLeft={heroTimeLeft}
+                                                            key={budget.id}
+                                                            menuItems={menuItems(budget)}
+                                                            nowMs={nowMs}
+                                                            onPress={openBudget}
+                                                            right={index === 1}
+                                                            width={cardWidth}
+                                                        />
+                                                    );
+                                                })}
+                                            </View>
+                                        ))}
+                                    </View>
+                                )}
+                            </View>
+                        ) : null}
+                    </>
+                )}
 
                 {spend.rows.length ? (
                     <View className="pt-7">
@@ -294,6 +356,22 @@ export function BalancesCategories({
                         </View>
                     </View>
                 ) : null}
+
+                {wide && live ? (
+                    <View className="pt-6">
+                        <Pressable
+                            accessibilityLabel={t("budgets.grid.new")}
+                            accessibilityRole="button"
+                            className="flex-row items-center gap-3 py-2.5 active:opacity-60"
+                            onPress={onPickCategory}
+                        >
+                            <CategoryIconTile color={colors.foreground} glyph={PlusGlyph} icon={null} size={34} />
+                            <Text className="font-sans-semibold text-body text-foreground">
+                                {t("budgets.grid.new")}
+                            </Text>
+                        </Pressable>
+                    </View>
+                ) : null}
             </ScrollView>
         </>
     );
@@ -301,19 +379,150 @@ export function BalancesCategories({
     if (selected === null) {
         return list;
     }
+
     return (
         <ListDetail
-            detail={
-                <CategoryDetail
-                    categoryId={selected}
-                    initialMonthOffset={monthOffset}
-                    key={`${selected}:${monthOffset}`}
-                />
-            }
+            detail={<CategoriesDetail db={db} monthOffset={monthOffset} pick={selected} />}
             list={list}
             selection={{ select: onSelect, selectedId: selected }}
         />
     );
+}
+
+function CategoriesDetail({ db, monthOffset, pick }: { db: Database; monthOffset: number; pick: string }) {
+    if (pick === OVERALL_KEY) {
+        return <OverallBudgetDetail db={db} key={pick} onDone={noop} />;
+    }
+    if (pick.startsWith(BUDGET_PREFIX)) {
+        return <BudgetDetail db={db} id={pick.slice(BUDGET_PREFIX.length)} key={pick} onDone={noop} />;
+    }
+    return (
+        <CategoryDetail
+            categoryId={pick.slice(CATEGORY_PREFIX.length)}
+            initialMonthOffset={monthOffset}
+            key={`${pick}:${monthOffset}`}
+        />
+    );
+}
+
+interface WideBudgetSectionsProps {
+    budgets: readonly CategoryBudgetView[];
+    contributions: readonly ExpenseContribution[];
+    currency: string;
+    heroTimeLeft: string | null;
+    main: MainBudgetView | null;
+    menuItems: (budget: CategoryBudgetView) => readonly ActionMenuItem[];
+    money: (amount: number) => string;
+    nowMs: number;
+    onDelete: (id: string) => void;
+    onLimit: (target: LimitTarget) => void;
+    onPressBudget: (id: string) => void;
+    onPressOverall: () => void;
+    ranked: readonly CategoryBudgetView[];
+    sameCadence: boolean;
+    selected: string | null;
+}
+
+function WideBudgetSections({
+    budgets,
+    contributions,
+    currency,
+    heroTimeLeft,
+    main,
+    menuItems,
+    money,
+    nowMs,
+    onDelete,
+    onLimit,
+    onPressBudget,
+    onPressOverall,
+    ranked,
+    sameCadence,
+    selected,
+}: WideBudgetSectionsProps) {
+    const t = useTranslation();
+    const colors = useColors();
+    const mainMenuItems = main
+        ? budgetMenuItems({
+              onChangeLimit: () =>
+                  onLimit({
+                      categoryId: null,
+                      limit: main.limit,
+                      // Mid-sentence, so the fallback label is lowercased.
+                      name: main.customName ?? t("budgets.scope.everything").toLocaleLowerCase(),
+                      type: main.type,
+                      window: main.window,
+                  }),
+              onDelete: () => onDelete(main.id),
+              t,
+          })
+        : [];
+
+    return (
+        <>
+            {main ? (
+                <View className="pt-3">
+                    <MonoLabel>{t("budgets.list.everything")}</MonoLabel>
+                    <View className="pt-1">
+                        <BudgetRow
+                            budget={main}
+                            burndown={null}
+                            compact
+                            contributions={contributions}
+                            currency={currency}
+                            heroTimeLeft={heroTimeLeft}
+                            label={t("budgets.list.allSpending")}
+                            menuItems={mainMenuItems}
+                            nowMs={nowMs}
+                            onDelete={onDelete}
+                            onPress={onPressOverall}
+                            selected={selected === OVERALL_KEY}
+                            tile={<CategoryIconTile color={colors.foreground} icon="Wallet01" size={34} />}
+                        />
+                    </View>
+                </View>
+            ) : null}
+
+            {budgets.length ? (
+                <View className="pt-6">
+                    <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 pb-2">
+                        <MonoLabel>{t("budgets.list.budgets")}</MonoLabel>
+                        {sameCadence ? (
+                            <MonoLabel>
+                                {t("budgets.spentOfLimit", {
+                                    limit: money(budgets.reduce((sum, budget) => sum + budget.amount, 0)),
+                                    spent: money(budgets.reduce((sum, budget) => sum + budget.spent, 0)),
+                                })}
+                            </MonoLabel>
+                        ) : null}
+                    </View>
+                    <View>
+                        {ranked.map((budget) => (
+                            <Animated.View exiting={ROW_EXIT} key={budget.id} layout={ROW_REORDER}>
+                                <BudgetRow
+                                    budget={budget}
+                                    burndown={null}
+                                    compact
+                                    contributions={contributions}
+                                    currency={currency}
+                                    heroTimeLeft={heroTimeLeft}
+                                    menuItems={menuItems(budget)}
+                                    nowMs={nowMs}
+                                    onDelete={onDelete}
+                                    onPress={onPressBudget}
+                                    selected={selected === budgetKey(budget.id)}
+                                />
+                            </Animated.View>
+                        ))}
+                    </View>
+                </View>
+            ) : null}
+        </>
+    );
+}
+
+function PlusGlyph({ color, size }: { color: string; size: number }) {
+    return <HugeiconsIcon color={color} icon={AddIcon} size={size} strokeWidth={2} />;
 }
 
 interface SpendRowProps {
@@ -332,7 +541,8 @@ function SpendRow({ color, currency, emoji, icon, name, onPress, row }: SpendRow
     const { showCents } = useDisplaySettings().state;
     const selection = useListSelection();
     const { categoryId } = row;
-    const selected = selection !== null && categoryId !== null && selection.selectedId === categoryId;
+    const key = categoryId === null ? null : categoryKey(categoryId);
+    const selected = selection !== null && key !== null && selection.selectedId === key;
     const percent = Math.round(row.share * 100);
     const share = t("balances.share", { percent: percent === 0 ? "<1" : String(percent) });
     const amount = formatAmount(row.spent, currency, showCents, language);
@@ -356,7 +566,7 @@ function SpendRow({ color, currency, emoji, icon, name, onPress, row }: SpendRow
                     onPress(categoryId);
                     return;
                 }
-                selection.select(categoryId);
+                selection.select(categoryKey(categoryId));
             }}
         >
             <CategoryIconTile color={color} emoji={emoji} icon={icon} size={30} />

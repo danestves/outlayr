@@ -46,7 +46,7 @@ export function Balances() {
     const holdTour = useTourAutoStart("balances", true);
     // One pick per view: switching the toggle returns to what that view was showing.
     const [accountId, setAccountId] = useState<string | null>(null);
-    const [categoryId, setCategoryId] = useState<string | null>(null);
+    const [pickId, setPickId] = useState<string | null>(null);
 
     // Kept in the route too, so a later link's `view` still wins over the last pick.
     const select = (next: BalancesView) => {
@@ -103,8 +103,8 @@ export function Balances() {
                     nowMs={nowMs}
                     onLimit={limits.openLimit}
                     onPickCategory={limits.pickCategory}
-                    onSelect={setCategoryId}
-                    selectedId={categoryId}
+                    onSelect={setPickId}
+                    selectedId={pickId}
                     toggle={toggle}
                 />
             )}
