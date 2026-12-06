@@ -25,6 +25,7 @@ import {
     requestDashboardLocale,
     subscribeDashboardLocale,
 } from "@/lib/dashboard-locale";
+import { reportPageLoad } from "@/lib/page-load-timing";
 import type { Session } from "@/lib/session";
 
 import appCss from "../index.css?url";
@@ -93,6 +94,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     );
     useOnMount(() => {
         migrateDashboardLocale();
+        reportPageLoad();
         return () => undefined;
     });
     useMirror([country], () => {
