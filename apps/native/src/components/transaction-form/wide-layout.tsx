@@ -157,6 +157,15 @@ export function WideSubmit({
     );
 }
 
+/** A step's own header action, such as the end date's "Never". */
+export function WideStageRightAction({ label, onPress }: { label: string; onPress: () => void }) {
+    return (
+        <GlassButton accessibilityLabel={label} className="min-h-[38px] rounded-full px-4" onPress={onPress}>
+            <Text className="font-sans-semibold text-subtitle text-tint">{label}</Text>
+        </GlassButton>
+    );
+}
+
 /** A stage's own action, such as rate's "Done" or the empty account step's "Create Account". */
 export function WideStageAction({
     label,

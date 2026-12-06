@@ -31,7 +31,7 @@ import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { budgetMenuItems } from "@/lib/budget-actions";
 import { ListDetail, useListSelection } from "@/navigation/list-detail";
-import { selectedOrFirst, useWideSplit } from "@/navigation/wide-split";
+import { selectedOrRenamed, useWideSplit } from "@/navigation/wide-split";
 import { BudgetBurndownHero } from "@/screens/budgets/components/budget-burndown-hero";
 import { BudgetCard, NewBudgetCell } from "@/screens/budgets/components/budget-card";
 import { BudgetEmptyState } from "@/screens/budgets/components/budget-empty-state";
@@ -143,7 +143,16 @@ export function BalancesCategories({
         ...(live ? ranked.map((budget) => budgetKey(budget.id)) : []),
         ...spend.rows.flatMap((row) => (row.categoryId === null ? [] : [categoryKey(row.categoryId)])),
     ];
-    const selected = wide ? selectedOrFirst(selectedId, keys) : null;
+    // Saving a limit replaces a category's row with a budget row, so carry the pick to the budget that took its place.
+    const budgetKeyOfCategory = (key: string) => {
+        if (!key.startsWith(CATEGORY_PREFIX)) {
+            return null;
+        }
+        const categoryId = key.slice(CATEGORY_PREFIX.length);
+        const budget = budgets.find((candidate) => candidate.categoryId === categoryId);
+        return budget === undefined ? null : budgetKey(budget.id);
+    };
+    const selected = wide ? selectedOrRenamed(selectedId, keys, budgetKeyOfCategory) : null;
 
     const openBudget = (id: string) => {
         if (wide) {

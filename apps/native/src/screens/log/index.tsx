@@ -231,7 +231,6 @@ function LogEmptyScreen({
     if (wide) {
         return (
             <AmountsHiddenContext value={amountsHidden}>
-                <ProfileTitle />
                 <WidePanes separator={separator} summary={summary}>
                     <ScrollView
                         className="bg-background"
@@ -241,12 +240,12 @@ function LogEmptyScreen({
                         <LogEmptyState />
                     </ScrollView>
                 </WidePanes>
+                <ProfileTitle />
             </AmountsHiddenContext>
         );
     }
     return (
         <AmountsHiddenContext value={amountsHidden}>
-            <ProfileTitle />
             <ScrollView
                 className="bg-background"
                 contentContainerStyle={FAB_SCROLL_CONTENT}
@@ -256,6 +255,7 @@ function LogEmptyScreen({
                 <LogEmptyState />
             </ScrollView>
             <FloatingAddButton />
+            <ProfileTitle />
         </AmountsHiddenContext>
     );
 }
@@ -627,7 +627,6 @@ export function Log() {
     return (
         <AmountsHiddenContext value={amountsHidden}>
             {toolbar}
-            <ProfileTitle />
             {wide ? (
                 <WidePanes separator={separator} summary={summaryHeader}>
                     {list(listHeaderTail, LIST_BOTTOM_PADDING)}
@@ -644,6 +643,7 @@ export function Log() {
                     <FloatingAddButton />
                 </>
             )}
+            <ProfileTitle />
         </AmountsHiddenContext>
     );
 }

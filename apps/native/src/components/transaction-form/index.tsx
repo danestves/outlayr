@@ -78,6 +78,7 @@ import { initialFormValues } from "./form-values";
 import type { TransactionFormValues, TransactionSeed } from "./form-values";
 import type { LookupSources } from "./merchant-lookup";
 import { MerchantWebsiteSheet } from "./merchant-website-sheet";
+import { NoteHost } from "./note-host";
 import { TransactionSentenceBody } from "./sentence/sentence-body";
 import { sentenceLabelsOf } from "./sentence/sentence-labels";
 import { MetaLine } from "./stage/meta-line";
@@ -108,7 +109,14 @@ import { useMerchantLookup } from "./use-merchant-lookup";
 import { useMissingFlags } from "./use-missing-flags";
 import { usePeopleSplit } from "./use-people-split";
 import { useSplitDraft } from "./use-split-draft";
-import { WideAmountFigure, WideAmountStage, WideStageAction, WideSubmit, WideTransactionLayout } from "./wide-layout";
+import {
+    WideAmountFigure,
+    WideAmountStage,
+    WideStageAction,
+    WideStageRightAction,
+    WideSubmit,
+    WideTransactionLayout,
+} from "./wide-layout";
 
 const HERO_REST_TOP = 88;
 // The open Duo's modal card is ~669pt tall with its close and title over the top 72pt, so the wide form starts just
@@ -186,7 +194,9 @@ export function TransactionForm(props: TransactionFormProps) {
     const { language } = useLanguage();
     const { height: windowHeight } = useWindowDimensions();
     const { height: screenHeight, width: screenWidth } = useScreenSize();
-    const wide = useWideScreen() && mode === "create";
+    const largeText = useAccessibilityTextSize();
+    // Large text keeps the phone form: the wide panes drop the outer scroll its account list relies on.
+    const wide = useWideScreen() && !largeText && mode === "create";
     // Swift's `.padding(.horizontal, 20)` content box.
     const contentWidth = screenWidth - 40;
     const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
@@ -440,7 +450,6 @@ export function TransactionForm(props: TransactionFormProps) {
         step: mode === "create" && seed?.installments === true && !income && account == null ? "account" : "amount",
     }));
     const stageStep = stage.step;
-    const largeText = useAccessibilityTextSize();
     // The name's chips are one short row, so even at large text they stay pinned over the keyboard.
     const stageInline = largeText && stageStep !== "merchant" && stageStep !== "personName";
     const [stageTurn, setStageTurn] = useState(0);
@@ -1301,12 +1310,22 @@ export function TransactionForm(props: TransactionFormProps) {
                                                     />
                                                 </View>
                                             ) : null}
-                                            {note.item}
+                                            {note.item === null ? null : (
+                                                <NoteHost width={contentWidth}>{note.item}</NoteHost>
+                                            )}
                                         </View>
                                     }
                                     stage={
                                         <View className="flex-1">
                                             <StageTabs active={stageStep} onSelect={enterStep} wide />
+                                            {stageContent?.rightAction ? (
+                                                <View className="flex-row justify-end pt-3">
+                                                    <WideStageRightAction
+                                                        label={stageContent.rightAction.label}
+                                                        onPress={stageContent.rightAction.onPress}
+                                                    />
+                                                </View>
+                                            ) : null}
                                             <View className="flex-1 pt-4">
                                                 {stageStep === "amount" ? (
                                                     <WideAmountStage
