@@ -1144,6 +1144,17 @@ const dashboardInstallments = {
                     ko: "모두 결제 · {{name}}",
                 })
             ),
+            alreadyPaid: t({
+                en: "Already paid",
+                de: "Bereits bezahlt",
+                es: "Ya pagado",
+                fr: "Déjà payé",
+                pt: "Já pago",
+                it: "Già pagato",
+                nl: "Al betaald",
+                ja: "支払い済み",
+                ko: "이미 결제함",
+            }),
             amount: t({
                 en: "Amount",
                 de: "Betrag",
@@ -1168,6 +1179,32 @@ const dashboardInstallments = {
                     nl: "Voer een bedrag boven {{zero}} in.",
                     ja: "{{zero}}より大きい金額を入力してください。",
                     ko: "{{zero}}보다 큰 금액을 입력해 주세요.",
+                })
+            ),
+            applied: insert(
+                t({
+                    en: "Applied {{amount}} to {{name}}",
+                    de: "{{amount}} auf {{name}} angewendet",
+                    es: "Aplicaste {{amount}} a {{name}}",
+                    fr: "{{amount}} appliqués à {{name}}",
+                    pt: "{{amount}} aplicados a {{name}}",
+                    it: "Applicati {{amount}} a {{name}}",
+                    nl: "{{amount}} toegepast op {{name}}",
+                    ja: "{{name}}に{{amount}}を適用しました",
+                    ko: "{{name}}에 {{amount}}을(를) 적용했어요",
+                })
+            ),
+            apply: insert(
+                t({
+                    en: "Apply {{amount}}",
+                    de: "{{amount}} anwenden",
+                    es: "Aplicar {{amount}}",
+                    fr: "Appliquer {{amount}}",
+                    pt: "Aplicar {{amount}}",
+                    it: "Applica {{amount}}",
+                    nl: "{{amount}} toepassen",
+                    ja: "{{amount}}を適用",
+                    ko: "{{amount}} 적용",
                 })
             ),
             changed: t({
@@ -1217,6 +1254,19 @@ const dashboardInstallments = {
                 ja: "支払いを保存できませんでした",
                 ko: "결제를 저장하지 못했어요",
             }),
+            free: insert(
+                t({
+                    en: "{{free}} of {{amount}} free",
+                    de: "{{free}} von {{amount}} frei",
+                    es: "{{free}} de {{amount}} libre",
+                    fr: "{{free}} sur {{amount}} libre",
+                    pt: "{{free}} de {{amount}} livre",
+                    it: "{{free}} di {{amount}} disponibili",
+                    nl: "{{free}} van {{amount}} vrij",
+                    ja: "{{amount}}のうち{{free}}が未適用",
+                    ko: "{{amount}} 중 {{free}} 사용 가능",
+                })
+            ),
             from: t({
                 en: "From",
                 de: "Von",
@@ -1300,6 +1350,19 @@ const dashboardInstallments = {
                     nl: "Er is nog maar {{amount}} te betalen.",
                     ja: "未払いは{{amount}}だけです。",
                     ko: "남은 금액은 {{amount}}뿐이에요.",
+                })
+            ),
+            paymentOf: insert(
+                t({
+                    en: "Payment of {{date}}",
+                    de: "Zahlung vom {{date}}",
+                    es: "Pago del {{date}}",
+                    fr: "Paiement du {{date}}",
+                    pt: "Pagamento de {{date}}",
+                    it: "Pagamento del {{date}}",
+                    nl: "Betaling van {{date}}",
+                    ja: "{{date}}の支払い",
+                    ko: "{{date}} 결제",
                 })
             ),
             saved: insert(

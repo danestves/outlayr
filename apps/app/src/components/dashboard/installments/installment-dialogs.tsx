@@ -2,7 +2,8 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { decimalsFor } from "@outlayr/money/currency";
-import type { accountLook } from "@outlayr/money/ledger-log";
+import { accountLook } from "@outlayr/money/ledger-log";
+import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { useOnChange, useOnMount } from "@outlayr/shared/lifecycle";
 import { useNavigate } from "@tanstack/react-router";
@@ -31,7 +32,10 @@ import { SelectContent } from "@/components/ui/select-content";
 import { parseAmount } from "@/lib/account-writes";
 import { startOfDay } from "@/lib/dashboard-series-ledger";
 import { wallInstant, wallText } from "@/lib/entry-writes";
+import { freePayments } from "@/lib/installment-allocations";
+import type { FreePayment } from "@/lib/installment-allocations";
 import {
+    allocatedPayment,
     deletedInstallment,
     editedInstallment,
     feeRows,
@@ -148,27 +152,53 @@ interface Source {
     name: string;
 }
 
+const PAID = "paid:";
+
 function SourcePick({
+    currency,
     onPick,
+    payments,
     sources,
     value,
 }: {
+    currency: string;
     onPick: (id: string) => void;
+    payments: readonly FreePayment[];
     sources: readonly Source[];
-    value: string;
+    value: string | null;
 }) {
     const { pay } = useIntlayer("dashboard-installments");
+    const { ledger } = useDashboard();
     const { money: format } = useDisplayFormat();
+    const dateFormat = useDateFormat();
     const picked = sources.find((source) => source.id === value);
     const ban = <Glyph icon={BanIcon} className="text-muted-foreground" size={16} />;
+    const already = payments.map((payment) => {
+        const account = ledger.books.accounts.find(
+            (row) => row.localId === payment.fromAccountId && row.deletedAt === null
+        );
+        const label = pay.paymentOf({
+            date: dateFormat.day(isoDay(payment.date, ledger.offsetAt(payment.date))),
+        }).value;
+        return {
+            ...payment,
+            label: account ? `${label} · ${account.name}` : label,
+            look: account ? accountLook(account) : null,
+            value: `${PAID}${payment.transferId}`,
+        };
+    });
+    const pickedPaid = already.find((payment) => payment.value === value);
+    const tile = (look: ReturnType<typeof accountLook> | null) =>
+        look ? <AccountTile account={look} size="sm" /> : ban;
     const items = [
         ...sources.map((source) => ({ label: source.name, value: source.id })),
         { label: pay.none.value, value: NONE },
+        ...already.map(({ label, value: paid }) => ({ label, value: paid })),
     ];
     return (
         <Select items={items} onValueChange={(next) => next !== null && onPick(next)} value={value}>
             <Select.Trigger aria-label={pay.from.value}>
-                {picked ? <AccountTile account={picked.look} size="sm" /> : ban}
+                {tile(picked?.look ?? pickedPaid?.look ?? null)}
                 <Select.Value />
             </Select.Trigger>
             <SelectContent>
@@ -189,6 +219,24 @@ function SourcePick({
                 <Select.Item icon={ban} value={NONE}>
                     {pay.none}
                 </Select.Item>
+                {already.length > 0 ? (
+                    <>
+                        <Select.Separator />
+                        <Select.Group>
+                            <Select.GroupLabel>{pay.alreadyPaid}</Select.GroupLabel>
+                            {already.map((payment) => (
+                                <Select.Item icon={tile(payment.look)} key={payment.value} value={payment.value}>
+                                    <span className="flex min-w-0 flex-1 items-center gap-3">
+                                        <span className="truncate">{payment.label}</span>
+                                        <span className="dash-figure text-muted-foreground text-app-caption ms-auto">
+                                            {format(payment.free, currency)}
+                                        </span>
+                                    </span>
+                                </Select.Item>
+                            ))}
+                        </Select.Group>
+                    </>
+                ) : null}
             </SelectContent>
         </Select>
     );
@@ -213,6 +261,7 @@ interface PayDraft {
     date: number;
     fee: { amount: number; changed: boolean; note: string };
     owed: number;
+    paid: { transferId: string } | null;
     source: Source | null;
     target: InstallmentView | null;
     values: NewTransferValues;
@@ -221,7 +270,7 @@ interface PayDraft {
 
 function payRows(
     current: Ledger,
-    { amount, date, fee, owed, source, target, values, view }: PayDraft,
+    { amount, date, fee, owed, paid, source, target, values, view }: PayDraft,
     at: number
 ): { problem: NonNullable<PayProblem> } | { rows: CommitRow[] } {
     if (!(amount > 0)) {
@@ -231,6 +280,11 @@ function payRows(
         return { problem: "over" };
     }
     const rows = target && fee.changed ? feeRows(current, view, target.id, fee, at) : [];
+    if (paid !== null) {
+        return {
+            rows: [...rows, allocatedPayment(view, { amount, transferId: paid.transferId }, crypto.randomUUID(), at)],
+        };
+    }
     if (source === null) {
         return { rows: [...rows, outsidePayment(current.books, view, { amount, date }, crypto.randomUUID(), at)] };
     }
@@ -370,6 +424,67 @@ function useAmountError(problem: PayProblem, currency: string, owed: number): Re
 
 const positiveOrNull = (amount: number) => (amount > 0 ? amount : null);
 
+const shownAmountOf = (payment: FreePayment | null, typed: number | null | undefined, suggested: number) => {
+    if (payment !== null) {
+        return positiveOrNull(Math.min(suggested, payment.free));
+    }
+    return typed === undefined ? positiveOrNull(suggested) : typed;
+};
+
+const pickValueOf = (payment: FreePayment | null, paidGone: boolean, source: Source | null) => {
+    if (paidGone) {
+        return null;
+    }
+    return payment === null ? (source?.id ?? NONE) : `${PAID}${payment.transferId}`;
+};
+
+const paidGoneOf = (paidId: string | null, payment: FreePayment | null) => paidId !== null && payment === null;
+
+function SourceHint({ payment, source, view }: { payment: FreePayment | null; source: Source | null; view: PlanView }) {
+    const { pay } = useIntlayer("dashboard-installments");
+    const { money: format } = useDisplayFormat();
+    if (payment !== null) {
+        return (
+            <Field.Description className="text-muted-foreground text-app-label">
+                {pay.free({
+                    amount: format(payment.toAmount, view.currency),
+                    free: format(payment.free, view.currency),
+                })}
+            </Field.Description>
+        );
+    }
+    if (source !== null) {
+        return null;
+    }
+    return (
+        <Field.Description className="text-muted-foreground text-app-label">
+            {pay.noneHint({ account: view.account.name })}
+        </Field.Description>
+    );
+}
+
+function PaySubmitLabel({
+    amount,
+    currency,
+    payment,
+    pending,
+}: {
+    amount: number;
+    currency: string;
+    payment: FreePayment | null;
+    pending: boolean;
+}) {
+    const { pay } = useIntlayer("dashboard-installments");
+    const { money: format } = useDisplayFormat();
+    if (amount <= 0) {
+        return pay.submitEmpty;
+    }
+    if (payment !== null) {
+        return pay.apply({ amount: format(amount, currency) });
+    }
+    return pending ? pay.submitEmpty : pay.submit({ amount: format(amount, currency) });
+}
+
 const showPaySummary = (amount: number, error: ReactNode, pending: boolean): boolean =>
     amount > 0 && error === null && !pending;
 
@@ -453,6 +568,19 @@ function PayIntro({
     return <Dialog.Description className="text-app-body -mt-1 mb-3">{text}</Dialog.Description>;
 }
 
+/** Until the person edits it the fee follows the books, so paying never undoes a fee that synced in meanwhile. */
+function useFeeDraft(saved: number, openFirst: boolean) {
+    const [opened, setFeeOpen] = useState(openFirst);
+    const [typed, setFeeAmount] = useState<number | null | undefined>(undefined);
+    const untouched = typed === undefined;
+    return {
+        feeAmount: untouched ? positiveOrNull(saved) : typed,
+        feeOpen: opened || (untouched && saved > 0),
+        setFeeAmount,
+        setFeeOpen,
+    };
+}
+
 function PayDialog({
     all,
     feeFirst,
@@ -484,11 +612,12 @@ function PayDialog({
         () => newTransferValues(ledger, view.account.id, 0, openedAt).fromId ?? sources[0]?.id ?? NONE
     );
     const targetFee = target?.fee ?? 0;
-    const [feeOpen, setFeeOpen] = useState(targetFee > 0 || feeFirst);
-    const [feeAmount, setFeeAmount] = useState<number | null>(targetFee > 0 ? targetFee : null);
+    const { feeAmount, feeOpen, setFeeAmount, setFeeOpen } = useFeeDraft(targetFee, feeFirst);
     const [typed, setTyped] = useState<number | null | undefined>(undefined);
     const [typedLeaves, setTypedLeaves] = useState<number | null | undefined>(undefined);
     const [leavesReplaced, setLeavesReplaced] = useState(0);
+    const [paidId, setPaidId] = useState<string | null>(null);
+    const [amountReplaced, setAmountReplaced] = useState(0);
     const amountDraft = useAmountDraft();
     const leavesDraft = useAmountDraft();
     const feeDraft = useAmountDraft();
@@ -502,9 +631,13 @@ function PayDialog({
     const feeDelta = roundMoney(fee - targetFee, decimals);
     const owed = roundMoney(view.left + feeDelta, decimals);
     const suggested = all ? owed : roundMoney((target?.remaining ?? 0) + feeDelta, decimals);
-    const shownAmount = typed === undefined ? positiveOrNull(suggested) : typed;
+    const payments = useMemo(() => freePayments(ledger.books, view.id, ledger.now), [ledger, view.id]);
+    const payment = paidId === null ? null : (payments.find((each) => each.transferId === paidId) ?? null);
+    const paidGone = paidGoneOf(paidId, payment);
+    const shownAmount = shownAmountOf(payment, typed, suggested);
     const amount = shownAmount ?? 0;
-    const source = sources.find((each) => each.id === sourceId) ?? null;
+    const source = payment === null ? (sources.find((each) => each.id === sourceId) ?? null) : null;
+    const pickValue = pickValueOf(payment, paidGone, source);
     const dateText = `${day}T${wallText(openedAt, ledger).split("T")[1] ?? "12:00"}`;
     const { leaves, values } = transferValues(ledger, {
         amount: shownAmount,
@@ -523,7 +656,12 @@ function PayDialog({
             setProblem(null);
         };
     const submit = (at: number) => {
-        if (dateInvalid.current) {
+        if (paidGone) {
+            toast.add({ title: pay.changed.value });
+            onClose();
+            return;
+        }
+        if (payment === null && dateInvalid.current) {
             setProblem("date");
             return;
         }
@@ -548,6 +686,16 @@ function PayDialog({
             setProblem("over");
             return;
         }
+        if (payment !== null) {
+            const fresh = freePayments(current.books, view.id, at).find(
+                (each) => each.transferId === payment.transferId
+            );
+            if (!fresh || fresh.free < amount) {
+                toast.add({ title: pay.changed.value });
+                onClose();
+                return;
+            }
+        }
         const outcome = payRows(
             current,
             {
@@ -559,6 +707,7 @@ function PayDialog({
                     note: feeCopy.note({ order: view.name }).value,
                 },
                 owed: freshOwed,
+                paid: payment === null ? null : { transferId: payment.transferId },
                 source,
                 target,
                 values,
@@ -570,9 +719,13 @@ function PayDialog({
             setProblem(outcome.problem);
             return;
         }
+        const saved =
+            payment === null
+                ? pay.saved({ amount: format(amount, currency), name: view.name })
+                : pay.applied({ amount: format(amount, currency), name: view.name });
         void committer.commit(outcome.rows, {
             failed: failed.value,
-            saved: pay.saved({ amount: format(amount, currency), name: view.name }).value,
+            saved: saved.value,
         });
         onClose();
     };
@@ -602,24 +755,26 @@ function PayDialog({
             <PayDateError dateCopy={pay.dateRequired} problem={problem} rateCopy={pay.noRate} />
         </Field>
     );
+    const pick = (id: string) => {
+        const nextPaid = id.startsWith(PAID) ? id.slice(PAID.length) : null;
+        if ((nextPaid !== null) !== (paidId !== null)) {
+            setAmountReplaced((count) => count + 1);
+        }
+        if (nextPaid === null) {
+            setSourceId(id);
+        } else {
+            dateInvalid.current = false;
+        }
+        setPaidId(nextPaid);
+        setTypedLeaves(undefined);
+        setLeavesReplaced((count) => count + 1);
+        setProblem(null);
+    };
     const fromField = (
         <Field>
             <Field.Label className={LABEL}>{pay.from}</Field.Label>
-            <SourcePick
-                onPick={(id) => {
-                    setSourceId(id);
-                    setTypedLeaves(undefined);
-                    setLeavesReplaced((count) => count + 1);
-                    setProblem(null);
-                }}
-                sources={sources}
-                value={source ? source.id : NONE}
-            />
-            {source ? null : (
-                <Field.Description className="text-muted-foreground text-app-label">
-                    {pay.noneHint({ account: view.account.name })}
-                </Field.Description>
-            )}
+            <SourcePick currency={currency} onPick={pick} payments={payments} sources={sources} value={pickValue} />
+            <SourceHint payment={payment} source={source} view={view} />
         </Field>
     );
     return (
@@ -642,11 +797,13 @@ function PayDialog({
                             className={amountError === null ? "max-w-none" : "border-destructive max-w-none"}
                             codes={[currency]}
                             describedBy={amountErrorId}
+                            disabled={payment !== null}
                             invalid={amountError !== null}
                             label={pay.amount}
                             onDraft={amountDraft.report}
                             onValueChange={(next) => change(setTyped)(next.amount)}
                             ref={focusAmount}
+                            replaceKey={amountReplaced}
                             value={{ amount: shownAmount, code: currency }}
                         />
                         {amountError ? (
@@ -655,9 +812,9 @@ function PayDialog({
                             </Field.Error>
                         ) : null}
                     </Field>
-                    {all ? (
+                    {all || payment !== null ? (
                         <>
-                            {dateField}
+                            {payment === null ? dateField : null}
                             {fromField}
                         </>
                     ) : (
@@ -682,7 +839,10 @@ function PayDialog({
                         feeAmount={feeAmount}
                         feeOpen={feeOpen}
                         onAdd={() => setFeeOpen(true)}
-                        onAmount={change(setFeeAmount)}
+                        onAmount={(next) => {
+                            setFeeOpen(true);
+                            change(setFeeAmount)(next);
+                        }}
                         onDraft={feeDraft.report}
                         onRemove={() => {
                             setFeeOpen(false);
@@ -715,7 +875,7 @@ function PayDialog({
                     {cancel}
                 </Button>
                 <Button className={dim ? `opacity-50 ${FOOTER_PILL}` : FOOTER_PILL} form={formId} type="submit">
-                    {amount > 0 && !pending ? pay.submit({ amount: format(amount, currency) }) : pay.submitEmpty}
+                    <PaySubmitLabel amount={amount} currency={currency} payment={payment} pending={pending} />
                 </Button>
             </Dialog.Footer>
         </FlowDialog>
