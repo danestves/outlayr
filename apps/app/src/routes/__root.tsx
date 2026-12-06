@@ -6,7 +6,14 @@ import { useLayoutMirror, useMirror, useOnMount } from "@outlayr/shared/lifecycl
 import { THEME_SCRIPT, paintTheme, readTheme } from "@outlayr/shared/theme";
 import type { DbClient } from "@tanstack/react-db";
 import type { QueryClient } from "@tanstack/react-query";
-import { HeadContent, Scripts, createRootRouteWithContext, rootRouteId, useMatch } from "@tanstack/react-router";
+import {
+    HeadContent,
+    Scripts,
+    createRootRouteWithContext,
+    rootRouteId,
+    useMatch,
+    useRouter,
+} from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import * as Effect from "effect/Effect";
@@ -25,6 +32,7 @@ import {
     requestDashboardLocale,
     subscribeDashboardLocale,
 } from "@/lib/dashboard-locale";
+import { reportPageLoad } from "@/lib/page-load-timing";
 import type { Session } from "@/lib/session";
 
 import appCss from "../index.css?url";
@@ -83,6 +91,7 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+    const router = useRouter();
     const loaderData = useMatch({ from: rootRouteId, select: (match) => match.loaderData, shouldThrow: false });
     const country = loaderData?.country ?? null;
     const requestLocale = loaderData?.locale ?? requestDashboardLocale();
@@ -93,6 +102,7 @@ function RootDocument({ children }: { children: ReactNode }) {
     );
     useOnMount(() => {
         migrateDashboardLocale();
+        reportPageLoad(router.state.matches.at(-1)?.fullPath ?? "/");
         return () => undefined;
     });
     useMirror([country], () => {
