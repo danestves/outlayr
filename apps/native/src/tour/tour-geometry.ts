@@ -9,9 +9,16 @@ const ITEM_GAP = 8;
 const BAR_HEIGHT = 44;
 const ITEM_RADIUS = 22;
 
+// iPhone Duo stacks toolbar items down a system column on the trailing edge, below the clock.
+const COLUMN_ITEM_SIZE = 48;
+const COLUMN_ITEM_PITCH = 60;
+const COLUMN_CENTER_FROM_EDGE = 48;
+// Measured on the iOS 27.1 simulator: the cover display's column starts lower than the inner display's.
+const COLUMN_FIRST_CENTER_Y = { cover: 197, inner: 148 } as const;
+
 const SLOT_PLACEMENT = {
-    "balances.add": { index: 0, side: "right" },
-    "log.search": { index: 0, side: "left" },
+    "balances.add": { column: 0, index: 0, side: "right" },
+    "log.search": { column: 0, index: 0, side: "left" },
 } as const;
 
 export interface TourSlotRect {
@@ -38,7 +45,22 @@ export function toolbarSlot(
     };
 }
 
+function columnSlot(window: TourWindow, indexFromTop: number): TourSlotRect {
+    const firstCenterY = window.height > window.width ? COLUMN_FIRST_CENTER_Y.cover : COLUMN_FIRST_CENTER_Y.inner;
+    return {
+        height: COLUMN_ITEM_SIZE,
+        radius: COLUMN_ITEM_SIZE / 2,
+        width: COLUMN_ITEM_SIZE,
+        x: window.width - COLUMN_CENTER_FROM_EDGE - COLUMN_ITEM_SIZE / 2,
+        y: firstCenterY + indexFromTop * COLUMN_ITEM_PITCH - COLUMN_ITEM_SIZE / 2,
+    };
+}
+
 export function slotRect(slot: TourSlotId, window: TourWindow, insets: TourInsets): TourSlotRect {
     const placement = SLOT_PLACEMENT[slot];
+    // A landscape iPhone insets both sides alike; only the Duo's column insets the trailing side alone.
+    if (insets.right > 0 && insets.left === 0) {
+        return columnSlot(window, placement.column);
+    }
     return toolbarSlot(window, insets, placement.side, placement.index);
 }

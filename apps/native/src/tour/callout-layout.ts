@@ -7,6 +7,8 @@ export interface TourRect {
 
 export interface TourInsets {
     bottom: number;
+    left: number;
+    right: number;
     top: number;
 }
 
@@ -42,11 +44,14 @@ interface CalloutInput {
     window: TourWindow;
 }
 
+export type CalloutSide = "above" | "below" | "leading";
+
 export interface TourCallout {
-    above: boolean;
     bubble: TourRect;
     hole: TourHole;
-    pointerX: number;
+    /** Where the pointer sits along the bubble's edge facing the hole: x above or below it, y beside it. */
+    pointer: number;
+    side: CalloutSide;
 }
 
 export function holeRect(target: TourRect, radius: number): TourHole {
@@ -74,19 +79,42 @@ function intersects(a: TourRect, b: TourRect): boolean {
 export function calloutLayout({ bubble, insets, radius, target, window }: CalloutInput): TourCallout {
     const hole = holeRect(target, radius);
     const centerX = hole.x + hole.width / 2;
-    const x = clamp(centerX - bubble.width / 2, SCREEN_MARGIN, window.width - SCREEN_MARGIN - bubble.width);
-    const pointerX = clamp(centerX - x, POINTER_CLEARANCE, bubble.width - POINTER_CLEARANCE);
-
+    const centerY = hole.y + hole.height / 2;
+    const minX = insets.left + SCREEN_MARGIN;
+    const maxX = window.width - insets.right - SCREEN_MARGIN - bubble.width;
     const minY = insets.top;
     const maxY = window.height - insets.bottom - bubble.height;
+
+    // iPhone Duo stacks toolbar items in a system column on the trailing edge; a bubble over it would hide them.
+    if (centerX > window.width - insets.right) {
+        const y = clamp(centerY - bubble.height / 2, minY, maxY);
+        return {
+            bubble: {
+                height: bubble.height,
+                width: bubble.width,
+                x: clamp(hole.x - CALLOUT_GAP - bubble.width, minX, maxX),
+                y,
+            },
+            hole,
+            pointer: clamp(centerY - y, POINTER_CLEARANCE, bubble.height - POINTER_CLEARANCE),
+            side: "leading",
+        };
+    }
+
+    const x = clamp(centerX - bubble.width / 2, minX, maxX);
     const place = (y: number): TourRect => ({ height: bubble.height, width: bubble.width, x, y: clamp(y, minY, maxY) });
 
     const above = place(hole.y - CALLOUT_GAP - bubble.height);
     const below = place(hole.y + hole.height + CALLOUT_GAP);
-    const prefersAbove = hole.y + hole.height / 2 > window.height / 2;
+    const prefersAbove = centerY > window.height / 2;
     const preferred = prefersAbove ? above : below;
     const fallback = prefersAbove ? below : above;
     const placed = intersects(preferred, hole) && !intersects(fallback, hole) ? fallback : preferred;
 
-    return { above: placed.y < hole.y, bubble: placed, hole, pointerX };
+    return {
+        bubble: placed,
+        hole,
+        pointer: clamp(centerX - x, POINTER_CLEARANCE, bubble.width - POINTER_CLEARANCE),
+        side: placed.y < hole.y ? "above" : "below",
+    };
 }

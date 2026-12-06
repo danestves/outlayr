@@ -125,7 +125,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     });
 
     // Unresolvable steps are skipped: the log tour moves on, and a spotlight stays unseen for a later visit.
-    useMirror([active, window.width, window.height, insets.top, insets.bottom], () => {
+    useMirror([active, window.width, window.height, insets.top, insets.bottom, insets.left, insets.right], () => {
         const current = active;
         if (!current) {
             reported.current = null;
