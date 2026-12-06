@@ -38,7 +38,7 @@ export function toolbarSlot(
     };
 }
 
-export function slotRect(slot: TourSlotId, window: TourWindow, insets: TourInsets): TourSlotRect {
+export function slotRect(slot: TourSlotId, window: TourWindow, insets: TourInsets, _itemsAbove: number): TourSlotRect {
     const placement = SLOT_PLACEMENT[slot];
     return toolbarSlot(window, insets, placement.side, placement.index);
 }

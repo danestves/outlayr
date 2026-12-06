@@ -17,8 +17,8 @@ const COLUMN_CENTER_FROM_EDGE = 48;
 const COLUMN_FIRST_CENTER_Y = { cover: 197, inner: 148 } as const;
 
 const SLOT_PLACEMENT = {
-    "balances.add": { column: 0, index: 0, side: "right" },
-    "log.search": { column: 0, index: 0, side: "left" },
+    "balances.add": { index: 0, side: "right" },
+    "log.search": { index: 0, side: "left" },
 } as const;
 
 export interface TourSlotRect {
@@ -56,11 +56,12 @@ function columnSlot(window: TourWindow, indexFromTop: number): TourSlotRect {
     };
 }
 
-export function slotRect(slot: TourSlotId, window: TourWindow, insets: TourInsets): TourSlotRect {
+/** `itemsAbove` counts the toolbar items iPhone Duo's column stacks above the slot's own, in declaration order. */
+export function slotRect(slot: TourSlotId, window: TourWindow, insets: TourInsets, itemsAbove: number): TourSlotRect {
     const placement = SLOT_PLACEMENT[slot];
     // A landscape iPhone insets both sides alike; only the Duo's column insets the trailing side alone.
     if (insets.right > 0 && insets.left === 0) {
-        return columnSlot(window, placement.column);
+        return columnSlot(window, itemsAbove);
     }
     return toolbarSlot(window, insets, placement.side, placement.index);
 }

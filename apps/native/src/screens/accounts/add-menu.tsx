@@ -10,6 +10,7 @@ import { useTranslation } from "@/i18n/context";
 import { useNewDebtItems } from "@/screens/debts/use-new-debt-items";
 import { setBoolSettingCommand } from "@/state/settings-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
+import { useTourSlotLead } from "@/tour/use-tour-slot-lead";
 
 interface AddMenuActions {
     onCategoryLimit: () => void;
@@ -93,9 +94,12 @@ export function useSortMenu(accountCount: number) {
     const db = useDatabase();
     const byHand = useMeta(db, "accountsByHand");
     const setBoolSetting = useAtomCommand(setBoolSettingCommand);
+    const hidden = accountCount <= 1;
+    // Declared before +, so it stacks above it in iPhone Duo's toolbar column.
+    useTourSlotLead("balances.add", hidden ? 0 : 1);
 
     return (
-        <Stack.Toolbar.Menu accessibilityLabel={t("balances.sort.prompt")} hidden={accountCount <= 1}>
+        <Stack.Toolbar.Menu accessibilityLabel={t("balances.sort.prompt")} hidden={hidden}>
             <Stack.Toolbar.Icon {...toolbarIcon("reorder")} />
             <Stack.Toolbar.Menu inline title={t("balances.sort.prompt")}>
                 <Stack.Toolbar.MenuAction
