@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalDocument } from "@/components/legal-document";
 import { getLegalDocument } from "@/lib/legal";
 import { branded, ldJson, legalPage, pageMeta } from "@/lib/seo";
+import { LEGAL_DAYS } from "@/lib/site";
 
 export const Route = createFileRoute("/{-$locale}/terms")({
     component: Terms,
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/{-$locale}/terms")({
     head: ({ loaderData, params }) => ({
         meta: loaderData
             ? pageMeta(branded(loaderData.title), loaderData.description, {
+                  day: LEGAL_DAYS.terms.toISOString().slice(0, 10),
                   kind: "legal",
                   locale: localeFromParam(params.locale),
               })

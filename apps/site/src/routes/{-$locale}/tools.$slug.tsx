@@ -13,6 +13,7 @@ import { SplitTool } from "@/components/tools/split-tool";
 import { SubscriptionTool } from "@/components/tools/subscription-tool";
 import { getRates } from "@/lib/get-rates";
 import { hasKey } from "@/lib/has-key";
+import { OG_FIGURE_LIMIT, OG_WHEN_LIMIT } from "@/lib/og";
 import { RATE_MARKETS, headlineValues } from "@/lib/rates";
 import type { Rate, RateSlug } from "@/lib/rates";
 import { ORGANIZATION_ID, TITLE_LIMIT, answerTrail, faqPage, ldJson, pageMeta } from "@/lib/seo";
@@ -49,12 +50,16 @@ export const Route = createFileRoute("/{-$locale}/tools/$slug")({
                 ? { description: page.live.description(values), title: page.live.title(values) }
                 : null;
         const live = copy && copy.title.length <= TITLE_LIMIT ? copy : null;
+        const ogOptions =
+            values && values.rate.length <= OG_FIGURE_LIMIT && values.when.length <= OG_WHEN_LIMIT
+                ? ({ figure: values.rate, kind: "tool", locale, when: values.when } as const)
+                : ({ kind: "tool", locale } as const);
         const head = {
             meta: [
                 ...pageMeta(
                     live?.title ?? page.meta.title,
                     live?.description ?? ("description" in page.meta ? page.meta.description : page.lead),
-                    { kind: "tool", locale }
+                    ogOptions
                 ),
             ],
             scripts: [

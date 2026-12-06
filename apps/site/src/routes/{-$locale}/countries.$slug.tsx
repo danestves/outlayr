@@ -63,7 +63,11 @@ export const Route = createFileRoute("/{-$locale}/countries/$slug")({
         const rates = market.rates ? await getRates({ data: market.rates.slug }) : null;
         const url = pageUrl(`/countries/${slug}`, locale);
         const head = {
-            meta: pageMeta(page.meta.title, page.meta.description, { kind: "country", locale }),
+            meta: pageMeta(page.meta.title, page.meta.description, {
+                country: market.cast,
+                kind: "country",
+                locale,
+            }),
             scripts: [
                 ldJson({
                     "@context": "https://schema.org",

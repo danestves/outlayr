@@ -3,6 +3,13 @@ import type { Dictionary } from "intlayer";
 
 const og = {
     content: {
+        effective: t({
+            en: "Effective {date}",
+            de: "Gültig ab {date}",
+            es: "Vigente desde el {date}",
+            pt: "Em vigor desde {date}",
+            fr: "En vigueur le {date}",
+        }),
         kinds: {
             blog: t({
                 en: "Build log",
@@ -33,6 +40,34 @@ const og = {
                 fr: "Outil gratuit",
             }),
         },
+        minutes: t({
+            en: "{minutes} min read",
+            de: "{minutes} Min. Lesezeit",
+            es: "{minutes} min de lectura",
+            pt: "{minutes} min de leitura",
+            fr: "{minutes} min de lecture",
+        }),
+        noAds: t({
+            en: "no ads",
+            de: "keine Werbung",
+            es: "sin anuncios",
+            pt: "sem anúncios",
+            fr: "sans publicité",
+        }),
+        perMonth: t({
+            en: "/month",
+            de: "/Monat",
+            es: "/mes",
+            pt: "/mês",
+            fr: "/mois",
+        }),
+        yearly: t({
+            en: "or {price} a year",
+            de: "oder {price} pro Jahr",
+            es: "o {price} al año",
+            pt: "ou {price} por ano",
+            fr: "ou {price} par an",
+        }),
     },
     key: "og",
 } satisfies Dictionary;
