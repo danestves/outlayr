@@ -15,9 +15,13 @@ export interface BudgetWindow {
     start: Date;
 }
 
+// A window opening at its day's first instant reads 01:00 on a day whose midnight the clocks skip, so a
+// stepped edge goes back to its own day's first instant instead of carrying that hour forward.
+const keepDayStart = (from: Date, to: Date) => (startOfDay(from).getTime() === from.getTime() ? startOfDay(to) : to);
+
 const stepDays = (date: Date, n: number, wall: boolean) => {
     if (!wall) {
-        return addDays(date, n);
+        return keepDayStart(date, addDays(date, n));
     }
     const d = new Date(date);
     d.setUTCDate(d.getUTCDate() + n);
@@ -26,7 +30,7 @@ const stepDays = (date: Date, n: number, wall: boolean) => {
 
 const stepMonths = (date: Date, n: number, wall: boolean) => {
     if (!wall) {
-        return addMonths(date, n, date.getDate());
+        return keepDayStart(date, addMonths(date, n, date.getDate()));
     }
     const d = new Date(
         Date.UTC(
