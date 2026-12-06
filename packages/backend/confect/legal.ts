@@ -27,13 +27,11 @@ export const WEBHOOKS_EFFECTIVE_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 // Bank linking ships as an optional feature, so it goes live on deploy and is listed in the next monthly email.
 export const END_OF_NOVEMBER_NOTICE_AT_MS = Date.UTC(2026, 10, 30);
 
-// Bank plans sold in more countries are a new optional purchase: live on deploy, listed in the next monthly email.
-export const GLOBAL_BANK_PLANS_AT_MS = Date.UTC(2026, 11, 1);
-
 // The gate opens the day both 1.25.0 store builds were approved.
 export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 
-const PLAID_NOTICE_AT_MS = Date.UTC(2026, 11, 4);
+// Everything left unemailed since the November 30 notice, sent in one email on this day.
+const DECEMBER_6_NOTICE_AT_MS = Date.UTC(2026, 11, 6);
 
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
@@ -51,7 +49,6 @@ export const BANK_ANALYTICS_AT_MS = END_OF_NOVEMBER_NOTICE_AT_MS;
 
 export const USAGE_ANALYTICS_AT_MS = END_OF_NOVEMBER_NOTICE_AT_MS;
 
-const GUEST_PURCHASE_AT_MS = Date.UTC(2026, 10, 21);
 const PROFILES_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const POLICY_NOTICES: readonly PolicyNotice[] = [
@@ -1069,80 +1066,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         changes: {
             en: [
                 {
-                    detail: "If you buy or restore Pro signed out, the app creates an anonymous account on our servers: a random ID and a session, with no name or email. RevenueCat uses that ID. When you sign in, the purchase moves to your account and the anonymous one is deleted.",
-                    label: "Buying Pro without an account",
-                },
-            ],
-            de: [
-                {
-                    detail: "Wenn du Pro abgemeldet kaufst oder wiederherstellst, erstellt die App ein anonymes Konto auf unseren Servern: eine zufällige ID und eine Sitzung, ohne Namen oder E-Mail-Adresse. RevenueCat nutzt diese ID. Wenn du dich anmeldest, geht der Kauf auf dein Konto über und das anonyme Konto wird gelöscht.",
-                    label: "Pro ohne Konto kaufen",
-                },
-            ],
-            es: [
-                {
-                    detail: "Si compras o restauras Pro sin sesión, la app crea una cuenta anónima en nuestros servidores: un ID aleatorio y una sesión, sin nombre ni correo. RevenueCat usa ese ID. Cuando inicias sesión, la compra pasa a tu cuenta y la anónima se elimina.",
-                    label: "Comprar Pro sin cuenta",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Si vous achetez ou restaurez Pro sans être connecté, l'app crée un compte anonyme sur nos serveurs : un identifiant aléatoire et une session, sans nom ni adresse e-mail. RevenueCat utilise cet identifiant. Quand vous vous connectez, l'achat passe sur votre compte et le compte anonyme est supprimé.",
-                    label: "Acheter Pro sans compte",
-                },
-            ],
-            pt: [
-                {
-                    detail: "Se você comprar ou restaurar o Pro sem sessão, o app cria uma conta anônima nos nossos servidores: um ID aleatório e uma sessão, sem nome nem e-mail. A RevenueCat usa esse ID. Quando você inicia sessão, a compra passa para a sua conta e a anônima é excluída.",
-                    label: "Comprar o Pro sem conta",
-                },
-            ],
-        },
-        document: "privacy",
-        effectiveAtMs: GUEST_PURCHASE_AT_MS,
-        postedAtMs: Date.UTC(2026, 10, 22),
-    },
-    {
-        changes: {
-            en: [
-                {
-                    detail: "You can buy Pro without an account. It works on that phone, including AI features, and moves to your account when you sign in. Sync, receipt photo backup, and Notion still need an account.",
-                    label: "Pro without an account",
-                },
-            ],
-            de: [
-                {
-                    detail: "Du kannst Pro ohne Konto kaufen. Es funktioniert auf diesem Handy, auch mit KI-Funktionen, und geht bei der Anmeldung auf dein Konto über. Synchronisierung, Sicherung von Belegfotos und Notion brauchen weiterhin ein Konto.",
-                    label: "Pro ohne Konto",
-                },
-            ],
-            es: [
-                {
-                    detail: "Puedes comprar Pro sin cuenta. Funciona en ese celular, incluidas las funciones de IA, y pasa a tu cuenta cuando inicias sesión. La sincronización, el respaldo de fotos de recibos y Notion siguen requiriendo una cuenta.",
-                    label: "Pro sin cuenta",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Vous pouvez acheter Pro sans compte. Il fonctionne sur ce téléphone, fonctionnalités d'IA comprises, et passe sur votre compte quand vous vous connectez. La synchronisation, la sauvegarde des photos de tickets et Notion nécessitent toujours un compte.",
-                    label: "Pro sans compte",
-                },
-            ],
-            pt: [
-                {
-                    detail: "Você pode comprar o Pro sem conta. Ele funciona naquele celular, incluindo os recursos de IA, e passa para a sua conta quando você inicia sessão. A sincronização, o backup de fotos de recibos e o Notion continuam exigindo uma conta.",
-                    label: "Pro sem conta",
-                },
-            ],
-        },
-        document: "terms",
-        effectiveAtMs: GUEST_PURCHASE_AT_MS,
-        postedAtMs: Date.UTC(2026, 10, 22),
-    },
-    {
-        changes: {
-            en: [
-                {
                     detail: "With Pro, automation tools can add entries with a token you create, and they wait on our servers until your device collects them. Web addresses you add receive each new entry's amount, currency, date, note, and category and account names. Both are kept until you remove them.",
                     label: "Webhooks",
                 },
@@ -1687,145 +1610,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         changes: {
             en: [
                 {
-                    detail: "Linked banks still work with banks in the US and Canada.",
-                    label: "Pro + Banking is sold in every country.",
+                    detail: "If you buy or restore Pro signed out, the app creates an anonymous account on our servers: a random ID and a session, with no name or email. RevenueCat uses that ID. When you sign in, the purchase moves to your account and the anonymous one is deleted.",
+                    label: "Buying Pro without an account",
                 },
-                {
-                    detail: "Lifetime Pro you already bought keeps working as before.",
-                    label: "Lifetime Pro is no longer sold.",
-                },
-                {
-                    detail: "A bank sync add-on you already have keeps working as before.",
-                    label: "The bank sync add-on is no longer sold.",
-                },
-                {
-                    detail: "We are testing free trials of different lengths, so some people see one and others don't. The Outlayr Pro screen shows whether you get one, how long it lasts, and the yearly price after it. Cancel at least 24 hours before it ends and you aren't charged.",
-                    label: "Yearly plans in the app can start with a free trial.",
-                },
-            ],
-            de: [
-                {
-                    detail: "Verknüpfte Banken funktionieren weiterhin mit Banken in den USA und Kanada.",
-                    label: "Pro + Banking ist in allen Ländern erhältlich.",
-                },
-                {
-                    detail: "Ein bereits gekaufter Lifetime-Kauf von Pro funktioniert weiter wie bisher.",
-                    label: "Lifetime-Käufe von Pro werden nicht mehr verkauft.",
-                },
-                {
-                    detail: "Ein Bank-Sync-Zusatz, den du schon hast, funktioniert weiter wie bisher.",
-                    label: "Der Bank-Sync-Zusatz wird nicht mehr verkauft.",
-                },
-                {
-                    detail: "Wir testen kostenlose Testphasen unterschiedlicher Länge, daher sehen manche Personen eine und andere nicht. Der Outlayr-Pro-Bildschirm zeigt, ob du eine bekommst, wie lange sie dauert und den Jahrespreis danach. Kündigst du mindestens 24 Stunden vor ihrem Ende, wird dir nichts berechnet.",
-                    label: "Jahrespläne in der App können mit einer kostenlosen Testphase beginnen.",
-                },
-            ],
-            es: [
-                {
-                    detail: "Los bancos vinculados siguen funcionando con bancos de Estados Unidos y Canadá.",
-                    label: "Pro + Banking se vende en todos los países.",
-                },
-                {
-                    detail: "Si ya compraste Pro de por vida, sigue funcionando igual.",
-                    label: "Pro de por vida ya no se vende.",
-                },
-                {
-                    detail: "Si ya tienes el complemento de sincronización bancaria, sigue funcionando igual.",
-                    label: "El complemento de sincronización bancaria ya no se vende.",
-                },
-                {
-                    detail: "Estamos probando pruebas gratis de distinta duración, así que algunas personas ven una y otras no. La pantalla de Outlayr Pro muestra si tienes una, cuánto dura y el precio anual después. Si cancelas al menos 24 horas antes de que termine, no se te cobra.",
-                    label: "Los planes anuales en la app pueden empezar con una prueba gratis.",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Les banques liées fonctionnent toujours avec les banques des États-Unis et du Canada.",
-                    label: "Pro + Banking est vendu dans tous les pays.",
-                },
-                {
-                    detail: "Si vous avez déjà acheté Pro à vie, il continue de fonctionner comme avant.",
-                    label: "Pro à vie n'est plus vendu.",
-                },
-                {
-                    detail: "Si vous avez déjà le module complémentaire de synchronisation bancaire, il continue de fonctionner comme avant.",
-                    label: "Le module complémentaire de synchronisation bancaire n'est plus vendu.",
-                },
-                {
-                    detail: "Nous testons des essais gratuits de durées différentes, donc certaines personnes en voient un et d'autres non. L'écran Outlayr Pro indique si vous y avez droit, sa durée et le prix annuel ensuite. Si vous résiliez au moins 24 heures avant la fin, rien ne vous est facturé.",
-                    label: "Les formules annuelles dans l'app peuvent commencer par un essai gratuit.",
-                },
-            ],
-            pt: [
-                {
-                    detail: "Os bancos vinculados continuam funcionando com bancos dos Estados Unidos e do Canadá.",
-                    label: "O Pro + Banking é vendido em todos os países.",
-                },
-                {
-                    detail: "Se você já comprou o Pro vitalício, ele continua funcionando como antes.",
-                    label: "O Pro vitalício não é mais vendido.",
-                },
-                {
-                    detail: "Se você já tem o complemento de sincronização bancária, ele continua funcionando como antes.",
-                    label: "O complemento de sincronização bancária não é mais vendido.",
-                },
-                {
-                    detail: "Estamos testando testes grátis de durações diferentes, então algumas pessoas veem um e outras não. A tela do Outlayr Pro mostra se você tem um, quanto tempo dura e o preço anual depois. Se você cancelar pelo menos 24 horas antes do fim, nada é cobrado.",
-                    label: "Os planos anuais no app podem começar com um teste grátis.",
-                },
-            ],
-        },
-        document: "terms",
-        effectiveAtMs: GLOBAL_BANK_PLANS_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 4),
-    },
-    {
-        changes: {
-            en: [
                 {
                     detail: "Stripe also reads each linked account's balance as your bank reports it, when you link it and at most once a day after that. Our server keeps the latest balance until you unlink the account or delete your account, so the app can show what a linked credit card owes. Accounts linked before this share no balance until you sign in to the bank again.",
                     label: "Linked bank balances",
                 },
-            ],
-            de: [
-                {
-                    detail: "Stripe liest außerdem den Kontostand jedes verknüpften Kontos, wie deine Bank ihn meldet, wenn du es verknüpfst, und danach höchstens einmal am Tag. Unser Server speichert den neuesten Kontostand, bis du die Verknüpfung aufhebst oder dein Konto löschst, damit die App zeigen kann, was du auf einer verknüpften Kreditkarte schuldest. Konten, die vorher verknüpft wurden, teilen keinen Kontostand, bis du dich erneut bei der Bank anmeldest.",
-                    label: "Kontostände verknüpfter Banken",
-                },
-            ],
-            es: [
-                {
-                    detail: "Stripe también lee el saldo de cada cuenta vinculada tal como lo reporta tu banco, cuando la vinculas y como máximo una vez al día después. Nuestro servidor guarda el saldo más reciente hasta que desvincules la cuenta o elimines tu cuenta, para que la app pueda mostrar cuánto debes en una tarjeta de crédito vinculada. Las cuentas vinculadas antes de esto no comparten su saldo hasta que vuelvas a iniciar sesión en el banco.",
-                    label: "Saldos de bancos vinculados",
-                },
-            ],
-            fr: [
-                {
-                    detail: "Stripe lit aussi le solde de chaque compte lié tel que votre banque l'indique, quand vous le liez, puis au plus une fois par jour. Notre serveur conserve le solde le plus récent jusqu'à ce que vous retiriez le lien ou supprimiez votre compte, pour que l'app puisse montrer ce que vous devez sur une carte de crédit liée. Les comptes liés avant ce changement ne partagent aucun solde tant que vous ne vous reconnectez pas à la banque.",
-                    label: "Soldes des banques liées",
-                },
-            ],
-            pt: [
-                {
-                    detail: "A Stripe também lê o saldo de cada conta vinculada como o seu banco o informa, quando você a vincula e no máximo uma vez por dia depois disso. Nosso servidor guarda o saldo mais recente até você desvincular a conta ou apagar sua conta, para que o app possa mostrar quanto você deve num cartão de crédito vinculado. Contas vinculadas antes disso não compartilham saldo até você entrar no banco de novo.",
-                    label: "Saldos de bancos vinculados",
-                },
-            ],
-        },
-        document: "privacy",
-        effectiveAtMs: DECEMBER_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 2),
-    },
-    {
-        changes: {
-            en: [
                 {
                     detail: "You can link many US banks through Plaid as well as Stripe. Plaid receives your bank login, unless your bank’s own page takes it, the data your bank shares, and your account ID. Our server keeps the access key Plaid issues for each bank sign-in until you unlink its last account or delete your account, and the key never reaches your devices.",
                     label: "Linking US banks through Plaid",
                 },
                 {
-                    detail: "When the app shows you a Pro offer, it tells RevenueCat which one, so we can compare offers, such as free trials of different lengths.",
+                    detail: "When the app shows you a Pro offer, it tells RevenueCat which one, so we can compare offers.",
                     label: "Pro offer views sent to RevenueCat",
                 },
                 {
@@ -1839,11 +1636,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             de: [
                 {
+                    detail: "Wenn du Pro abgemeldet kaufst oder wiederherstellst, erstellt die App ein anonymes Konto auf unseren Servern: eine zufällige ID und eine Sitzung, ohne Namen oder E-Mail-Adresse. RevenueCat nutzt diese ID. Wenn du dich anmeldest, geht der Kauf auf dein Konto über und das anonyme Konto wird gelöscht.",
+                    label: "Pro ohne Konto kaufen",
+                },
+                {
+                    detail: "Stripe liest außerdem den Kontostand jedes verknüpften Kontos, wie deine Bank ihn meldet, wenn du es verknüpfst, und danach höchstens einmal am Tag. Unser Server speichert den neuesten Kontostand, bis du die Verknüpfung aufhebst oder dein Konto löschst, damit die App zeigen kann, was du auf einer verknüpften Kreditkarte schuldest. Konten, die vorher verknüpft wurden, teilen keinen Kontostand, bis du dich erneut bei der Bank anmeldest.",
+                    label: "Kontostände verknüpfter Banken",
+                },
+                {
                     detail: "Du kannst viele US-Banken über Plaid und auch über Stripe verknüpfen. Plaid erhält deine Bank-Zugangsdaten, außer die Seite deiner Bank nimmt sie entgegen, die Daten, die deine Bank teilt, und deine Konto-ID. Unser Server speichert den Zugriffsschlüssel, den Plaid für jede Bankanmeldung ausstellt, bis du die Verknüpfung seines letzten Kontos aufhebst oder dein Konto löschst, und der Schlüssel erreicht deine Geräte nie.",
                     label: "US-Banken über Plaid verknüpfen",
                 },
                 {
-                    detail: "Wenn die App dir ein Pro-Angebot zeigt, teilt sie RevenueCat mit, welches, damit wir Angebote vergleichen können, etwa kostenlose Testphasen unterschiedlicher Länge.",
+                    detail: "Wenn die App dir ein Pro-Angebot zeigt, teilt sie RevenueCat mit, welches, damit wir Angebote vergleichen können.",
                     label: "Aufrufe von Pro-Angeboten an RevenueCat",
                 },
                 {
@@ -1857,11 +1662,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             es: [
                 {
+                    detail: "Si compras o restauras Pro sin sesión, la app crea una cuenta anónima en nuestros servidores: un ID aleatorio y una sesión, sin nombre ni correo. RevenueCat usa ese ID. Cuando inicias sesión, la compra pasa a tu cuenta y la anónima se elimina.",
+                    label: "Comprar Pro sin cuenta",
+                },
+                {
+                    detail: "Stripe también lee el saldo de cada cuenta vinculada tal como lo reporta tu banco, cuando la vinculas y como máximo una vez al día después. Nuestro servidor guarda el saldo más reciente hasta que desvincules la cuenta o elimines tu cuenta, para que la app pueda mostrar cuánto debes en una tarjeta de crédito vinculada. Las cuentas vinculadas antes de esto no comparten su saldo hasta que vuelvas a iniciar sesión en el banco.",
+                    label: "Saldos de bancos vinculados",
+                },
+                {
                     detail: "Puedes vincular muchos bancos de Estados Unidos a través de Plaid y también de Stripe. Plaid recibe tus datos de acceso al banco, salvo que la página de tu propio banco los reciba, los datos que tu banco comparte y tu ID de cuenta. Nuestro servidor guarda la clave de acceso que Plaid emite para cada inicio de sesión bancario hasta que desvincules su última cuenta o elimines tu cuenta, y la clave nunca llega a tus dispositivos.",
                     label: "Vincular bancos de Estados Unidos con Plaid",
                 },
                 {
-                    detail: "Cuando la app te muestra una oferta de Pro, le indica a RevenueCat cuál, para que podamos comparar ofertas, como pruebas gratis de distinta duración.",
+                    detail: "Cuando la app te muestra una oferta de Pro, le indica a RevenueCat cuál, para que podamos comparar ofertas.",
                     label: "Vistas de ofertas de Pro enviadas a RevenueCat",
                 },
                 {
@@ -1875,11 +1688,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             fr: [
                 {
+                    detail: "Si vous achetez ou restaurez Pro sans être connecté, l'app crée un compte anonyme sur nos serveurs : un identifiant aléatoire et une session, sans nom ni adresse e-mail. RevenueCat utilise cet identifiant. Quand vous vous connectez, l'achat passe sur votre compte et le compte anonyme est supprimé.",
+                    label: "Acheter Pro sans compte",
+                },
+                {
+                    detail: "Stripe lit aussi le solde de chaque compte lié tel que votre banque l'indique, quand vous le liez, puis au plus une fois par jour. Notre serveur conserve le solde le plus récent jusqu'à ce que vous retiriez le lien ou supprimiez votre compte, pour que l'app puisse montrer ce que vous devez sur une carte de crédit liée. Les comptes liés avant ce changement ne partagent aucun solde tant que vous ne vous reconnectez pas à la banque.",
+                    label: "Soldes des banques liées",
+                },
+                {
                     detail: "Vous pouvez lier de nombreuses banques américaines via Plaid ainsi que via Stripe. Plaid reçoit vos identifiants bancaires, sauf si la page de votre banque elle-même les prend, les données que votre banque partage et votre identifiant de compte. Notre serveur conserve la clé d’accès que Plaid délivre pour chaque connexion bancaire jusqu’à ce que vous retiriez le lien de son dernier compte ou supprimiez votre compte, et la clé ne parvient jamais à vos appareils.",
                     label: "Lier des banques américaines via Plaid",
                 },
                 {
-                    detail: "Lorsque l’app vous présente une offre Pro, elle indique à RevenueCat laquelle, afin que nous puissions comparer les offres, par exemple des essais gratuits de durées différentes.",
+                    detail: "Lorsque l’app vous présente une offre Pro, elle indique à RevenueCat laquelle, afin que nous puissions comparer les offres.",
                     label: "Affichages des offres Pro envoyés à RevenueCat",
                 },
                 {
@@ -1893,11 +1714,19 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             pt: [
                 {
+                    detail: "Se você comprar ou restaurar o Pro sem sessão, o app cria uma conta anônima nos nossos servidores: um ID aleatório e uma sessão, sem nome nem e-mail. A RevenueCat usa esse ID. Quando você inicia sessão, a compra passa para a sua conta e a anônima é excluída.",
+                    label: "Comprar o Pro sem conta",
+                },
+                {
+                    detail: "A Stripe também lê o saldo de cada conta vinculada como o seu banco o informa, quando você a vincula e no máximo uma vez por dia depois disso. Nosso servidor guarda o saldo mais recente até você desvincular a conta ou apagar sua conta, para que o app possa mostrar quanto você deve num cartão de crédito vinculado. Contas vinculadas antes disso não compartilham saldo até você entrar no banco de novo.",
+                    label: "Saldos de bancos vinculados",
+                },
+                {
                     detail: "Você pode vincular muitos bancos dos EUA pela Plaid e também pela Stripe. A Plaid recebe seus dados de acesso ao banco, a menos que a página do seu próprio banco os receba, os dados que o seu banco compartilha e seu ID de conta. Nosso servidor guarda a chave de acesso que a Plaid emite para cada login bancário até você desvincular a última conta dele ou apagar sua conta, e a chave nunca chega aos seus dispositivos.",
                     label: "Vincular bancos dos EUA pela Plaid",
                 },
                 {
-                    detail: "Quando o app mostra uma oferta do Pro, ele informa à RevenueCat qual, para que possamos comparar ofertas, como testes grátis de durações diferentes.",
+                    detail: "Quando o app mostra uma oferta do Pro, ele informa à RevenueCat qual, para que possamos comparar ofertas.",
                     label: "Visualizações de ofertas do Pro enviadas à RevenueCat",
                 },
                 {
@@ -1911,12 +1740,32 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
         },
         document: "privacy",
-        effectiveAtMs: PLAID_NOTICE_AT_MS,
+        effectiveAtMs: DECEMBER_6_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 7),
     },
     {
         changes: {
             en: [
+                {
+                    detail: "You can buy Pro without an account. It works on that phone, including AI features, and moves to your account when you sign in. Sync, receipt photo backup, and Notion still need an account.",
+                    label: "Pro without an account",
+                },
+                {
+                    detail: "Linked banks still work with banks in the US and Canada.",
+                    label: "Pro + Banking is sold in every country",
+                },
+                {
+                    detail: "Lifetime Pro you already bought keeps working as before.",
+                    label: "Lifetime Pro is no longer sold",
+                },
+                {
+                    detail: "A bank sync add-on you already have keeps working as before.",
+                    label: "The bank sync add-on is no longer sold",
+                },
+                {
+                    detail: "The Outlayr Pro screen shows whether you get one, how long it lasts, and the yearly price after it. Cancel at least 24 hours before it ends and you aren't charged.",
+                    label: "Yearly plans in the app can start with a free trial",
+                },
                 {
                     detail: "Some US banks link through Plaid instead of Stripe. You sign in on Plaid’s screen or your bank’s own page, never in Outlayr, and the terms Plaid shows there also apply.",
                     label: "Linking US banks through Plaid",
@@ -1924,11 +1773,51 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             de: [
                 {
+                    detail: "Du kannst Pro ohne Konto kaufen. Es funktioniert auf diesem Handy, auch mit KI-Funktionen, und geht bei der Anmeldung auf dein Konto über. Synchronisierung, Sicherung von Belegfotos und Notion brauchen weiterhin ein Konto.",
+                    label: "Pro ohne Konto",
+                },
+                {
+                    detail: "Verknüpfte Banken funktionieren weiterhin mit Banken in den USA und Kanada.",
+                    label: "Pro + Banking ist in allen Ländern erhältlich",
+                },
+                {
+                    detail: "Ein bereits gekaufter Lifetime-Kauf von Pro funktioniert weiter wie bisher.",
+                    label: "Lifetime-Käufe von Pro werden nicht mehr verkauft",
+                },
+                {
+                    detail: "Ein Bank-Sync-Zusatz, den du schon hast, funktioniert weiter wie bisher.",
+                    label: "Der Bank-Sync-Zusatz wird nicht mehr verkauft",
+                },
+                {
+                    detail: "Der Outlayr-Pro-Bildschirm zeigt, ob du eine bekommst, wie lange sie dauert und den Jahrespreis danach. Kündigst du mindestens 24 Stunden vor ihrem Ende, wird dir nichts berechnet.",
+                    label: "Jahrespläne in der App können mit einer kostenlosen Testphase beginnen",
+                },
+                {
                     detail: "Manche US-Banken werden über Plaid statt über Stripe verknüpft. Du meldest dich auf dem Bildschirm von Plaid oder auf der Seite deiner Bank an, nie in Outlayr, und die dort angezeigten Bedingungen von Plaid gelten ebenfalls.",
                     label: "US-Banken über Plaid verknüpfen",
                 },
             ],
             es: [
+                {
+                    detail: "Puedes comprar Pro sin cuenta. Funciona en ese celular, incluidas las funciones de IA, y pasa a tu cuenta cuando inicias sesión. La sincronización, el respaldo de fotos de recibos y Notion siguen requiriendo una cuenta.",
+                    label: "Pro sin cuenta",
+                },
+                {
+                    detail: "Los bancos vinculados siguen funcionando con bancos de Estados Unidos y Canadá.",
+                    label: "Pro + Banking se vende en todos los países",
+                },
+                {
+                    detail: "Si ya compraste Pro de por vida, sigue funcionando igual.",
+                    label: "Pro de por vida ya no se vende",
+                },
+                {
+                    detail: "Si ya tienes el complemento de sincronización bancaria, sigue funcionando igual.",
+                    label: "El complemento de sincronización bancaria ya no se vende",
+                },
+                {
+                    detail: "La pantalla de Outlayr Pro muestra si tienes una, cuánto dura y el precio anual después. Si cancelas al menos 24 horas antes de que termine, no se te cobra.",
+                    label: "Los planes anuales en la app pueden empezar con una prueba gratis",
+                },
                 {
                     detail: "Algunos bancos de Estados Unidos se vinculan a través de Plaid en lugar de Stripe. Inicias sesión en la pantalla de Plaid o en la página de tu propio banco, nunca en Outlayr, y también aplican los términos que Plaid muestra ahí.",
                     label: "Vincular bancos de Estados Unidos con Plaid",
@@ -1936,11 +1825,51 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
             fr: [
                 {
+                    detail: "Vous pouvez acheter Pro sans compte. Il fonctionne sur ce téléphone, fonctionnalités d'IA comprises, et passe sur votre compte quand vous vous connectez. La synchronisation, la sauvegarde des photos de tickets et Notion nécessitent toujours un compte.",
+                    label: "Pro sans compte",
+                },
+                {
+                    detail: "Les banques liées fonctionnent toujours avec les banques des États-Unis et du Canada.",
+                    label: "Pro + Banking est vendu dans tous les pays",
+                },
+                {
+                    detail: "Si vous avez déjà acheté Pro à vie, il continue de fonctionner comme avant.",
+                    label: "Pro à vie n'est plus vendu",
+                },
+                {
+                    detail: "Si vous avez déjà le module complémentaire de synchronisation bancaire, il continue de fonctionner comme avant.",
+                    label: "Le module complémentaire de synchronisation bancaire n'est plus vendu",
+                },
+                {
+                    detail: "L'écran Outlayr Pro indique si vous y avez droit, sa durée et le prix annuel ensuite. Si vous résiliez au moins 24 heures avant la fin, rien ne vous est facturé.",
+                    label: "Les formules annuelles dans l'app peuvent commencer par un essai gratuit",
+                },
+                {
                     detail: "Certaines banques américaines se lient via Plaid plutôt que Stripe. Vous vous connectez sur l’écran de Plaid ou sur la page de votre banque elle-même, jamais dans Outlayr, et les conditions que Plaid affiche à cet endroit s’appliquent aussi.",
                     label: "Lier des banques américaines via Plaid",
                 },
             ],
             pt: [
+                {
+                    detail: "Você pode comprar o Pro sem conta. Ele funciona naquele celular, incluindo os recursos de IA, e passa para a sua conta quando você inicia sessão. A sincronização, o backup de fotos de recibos e o Notion continuam exigindo uma conta.",
+                    label: "Pro sem conta",
+                },
+                {
+                    detail: "Os bancos vinculados continuam funcionando com bancos dos Estados Unidos e do Canadá.",
+                    label: "O Pro + Banking é vendido em todos os países",
+                },
+                {
+                    detail: "Se você já comprou o Pro vitalício, ele continua funcionando como antes.",
+                    label: "O Pro vitalício não é mais vendido",
+                },
+                {
+                    detail: "Se você já tem o complemento de sincronização bancária, ele continua funcionando como antes.",
+                    label: "O complemento de sincronização bancária não é mais vendido",
+                },
+                {
+                    detail: "A tela do Outlayr Pro mostra se você tem um, quanto tempo dura e o preço anual depois. Se você cancelar pelo menos 24 horas antes do fim, nada é cobrado.",
+                    label: "Os planos anuais no app podem começar com um teste grátis",
+                },
                 {
                     detail: "Alguns bancos dos EUA são vinculados pela Plaid em vez da Stripe. Você entra na tela da Plaid ou na página do seu próprio banco, nunca no Outlayr, e os termos que a Plaid mostra ali também se aplicam.",
                     label: "Vincular bancos dos EUA pela Plaid",
@@ -1948,8 +1877,8 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
             ],
         },
         document: "terms",
-        effectiveAtMs: PLAID_NOTICE_AT_MS,
-        postedAtMs: Date.UTC(2026, 11, 5),
+        effectiveAtMs: DECEMBER_6_NOTICE_AT_MS,
+        postedAtMs: Date.UTC(2026, 11, 7),
     },
 ];
 
