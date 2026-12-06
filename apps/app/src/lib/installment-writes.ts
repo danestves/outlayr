@@ -13,6 +13,28 @@ import type { CommitRow } from "./ledger-committer";
 
 type Books = Ledger["books"];
 type Plan = Pick<PlanView, "categoryId" | "currency" | "id"> & { account: Pick<PlanView["account"], "id"> };
+type AllocationCommit = Extract<CommitRow, { table: "installmentAllocations" }>;
+
+export function allocatedPayment(
+    plan: Pick<PlanView, "id">,
+    payment: { amount: number; transferId: string },
+    id: string,
+    at: number
+): AllocationCommit {
+    return {
+        deletedAt: null,
+        fields: {
+            amount: payment.amount,
+            dateCreated: at,
+            planId: plan.id,
+            transferId: payment.transferId,
+        },
+        localId: id,
+        restoredAt: null,
+        table: "installmentAllocations",
+        updatedAt: at,
+    };
+}
 
 export function outsidePayment(
     books: Pick<Books, "exchangeRates">,
