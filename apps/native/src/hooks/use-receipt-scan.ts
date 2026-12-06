@@ -200,7 +200,7 @@ const readPhoto = Effect.fn("ReceiptScan.read")(function* readPhoto<Context, Dra
         return;
     }
     const reason = FAILURE_FOR[settled.reason];
-    trackCapturesWall(reason);
+    yield* trackCapturesWall(reason, ports.pool?.db);
     ports.setPhase({ kind: "failed", more, photo, reason });
 });
 

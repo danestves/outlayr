@@ -6,6 +6,7 @@ import { AppState } from "react-native";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Meta } from "@/data/app-meta-core";
+import { holdAutologWrite } from "@/data/autolog-cap-core";
 import type { Database } from "@/db/client";
 import { transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
@@ -31,6 +32,7 @@ vi.mock("expo-store-review", () => ({
 const mockStoreReview = vi.mocked(StoreReview);
 const ASKED_AT_KEY = "outlayr.review-asked-at";
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 async function writeEntries(db: Database, perDay: number[], deletedAt: Date | null = null): Promise<void> {
     const rows = perDay.flatMap((entries, offset) =>
@@ -64,8 +66,8 @@ describe("askForReview", () => {
         capture.mockClear();
     });
 
-    it("asks after five entries written on two different days, and records the ask", async () => {
-        await writeEntries(db, [3, 2]);
+    it("asks after three live entries on one day, and records the ask", async () => {
+        await writeEntries(db, [3]);
 
         await askForReview(db);
         await askForReview(db);
@@ -74,20 +76,92 @@ describe("askForReview", () => {
         expect(capture).toHaveBeenCalledExactlyOnceWith("review_prompt_requested");
     });
 
-    it("waits 120 days between asks", async () => {
-        await writeEntries(db, [3, 2]);
+    it("re-asks after 30 days, then after 90, then no more inside the year", async () => {
+        await writeEntries(db, [3]);
+        const now = Date.now();
 
-        await AsyncStorage.setItem(ASKED_AT_KEY, String(Date.now() - 119 * DAY_MS));
+        await AsyncStorage.setItem(ASKED_AT_KEY, JSON.stringify([now - 29 * DAY_MS]));
         await askForReview(db);
         expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
 
-        await AsyncStorage.setItem(ASKED_AT_KEY, String(Date.now() - 121 * DAY_MS));
+        await AsyncStorage.setItem(ASKED_AT_KEY, JSON.stringify([now - 31 * DAY_MS]));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledOnce();
+
+        await AsyncStorage.setItem(ASKED_AT_KEY, JSON.stringify([now - 200 * DAY_MS, now - 89 * DAY_MS]));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledOnce();
+
+        await AsyncStorage.setItem(ASKED_AT_KEY, JSON.stringify([now - 200 * DAY_MS, now - 91 * DAY_MS]));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledTimes(2);
+
+        await AsyncStorage.setItem(
+            ASKED_AT_KEY,
+            JSON.stringify([now - 300 * DAY_MS, now - 200 * DAY_MS, now - 120 * DAY_MS])
+        );
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledTimes(2);
+
+        await AsyncStorage.setItem(
+            ASKED_AT_KEY,
+            JSON.stringify([now - 366 * DAY_MS, now - 200 * DAY_MS, now - 120 * DAY_MS])
+        );
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledTimes(3);
+    });
+
+    it("counts a legacy single-number value as one ask", async () => {
+        await writeEntries(db, [3]);
+
+        await AsyncStorage.setItem(ASKED_AT_KEY, String(Date.now()));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
+
+        const legacy = Date.now() - 31 * DAY_MS;
+        await AsyncStorage.setItem(ASKED_AT_KEY, String(legacy));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).toHaveBeenCalledOnce();
+        const stored = await AsyncStorage.getItem(ASKED_AT_KEY);
+        expect(JSON.parse(stored ?? "null")).toStrictEqual([legacy, expect.any(Number)]);
+    });
+
+    it("does not ask on the day an old auto-logged purchase is held at the free limit", async () => {
+        await writeEntries(db, [3]);
+        const bought = Date.now() - 3 * DAY_MS;
+        const write = { amount: 4.5, category: null, date: bought, id: "held", income: false, note: "Coffee" };
+
+        await Effect.runPromise(holdAutologWrite(db, {}, write, bought));
+        await askForReview(db);
+
+        expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
+    });
+
+    it("spends no ask when the stored history does not decode", async () => {
+        await writeEntries(db, [3]);
+        await AsyncStorage.setItem(ASKED_AT_KEY, "not a timestamp");
+
+        await expect(askForReview(db)).rejects.toThrow("asked-at");
+
+        expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
+        await expect(AsyncStorage.getItem(ASKED_AT_KEY)).resolves.toBe("not a timestamp");
+    });
+
+    it("does not ask within a day of a paywall or free-plan limit", async () => {
+        await writeEntries(db, [3]);
+        const now = Date.now();
+
+        await Effect.runPromise(Meta.set(db, "limitHitAt", now - 23 * HOUR_MS));
+        await askForReview(db);
+        expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
+
+        await Effect.runPromise(Meta.set(db, "limitHitAt", now - 25 * HOUR_MS));
         await askForReview(db);
         expect(mockStoreReview.requestReview).toHaveBeenCalledOnce();
     });
 
     it("asks once when two asks land at the same moment", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
 
         await markPending(db);
         await Promise.all([askForReview(db), askForReviewIfPending(db)]);
@@ -96,7 +170,7 @@ describe("askForReview", () => {
     });
 
     it("asks for the auto-logged expense a drain recorded, once, and not again without a new one", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         await markPending(db);
 
         await askForReviewIfPending(db);
@@ -108,7 +182,7 @@ describe("askForReview", () => {
     });
 
     it("keeps the record until the sheet is requested, so the catch-up paywall cannot open under it", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         await markPending(db);
         let pendingDuringRequest: boolean | undefined;
         mockStoreReview.requestReview.mockImplementationOnce(async () => {
@@ -122,7 +196,7 @@ describe("askForReview", () => {
     });
 
     it("does not retry a failed request for a second ask queued behind it", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         await markPending(db);
         mockStoreReview.requestReview.mockRejectedValueOnce(new Error("no window scene"));
 
@@ -132,7 +206,7 @@ describe("askForReview", () => {
     });
 
     it("spends no ask when the store request fails, so the next entry asks again without looping", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         await markPending(db);
         mockStoreReview.requestReview.mockRejectedValueOnce(new Error("no window scene"));
 
@@ -150,7 +224,7 @@ describe("askForReview", () => {
     });
 
     it("does not ask on its own when no drain recorded an auto-logged expense", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
 
         await askForReviewIfPending(db);
 
@@ -158,7 +232,7 @@ describe("askForReview", () => {
     });
 
     it("keeps the record for the next time the Log is on screen when the app is in the background", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         await markPending(db);
         AppState.currentState = "background";
 
@@ -168,25 +242,18 @@ describe("askForReview", () => {
         await expect(pending(db)).resolves.toBe(true);
     });
 
-    it("waits for a second day, which a deleted entry does not supply", async () => {
-        await writeEntries(db, [5]);
-        await writeEntries(db, [0, 1], new Date(2026, 9, 2, 13));
-
+    it("does not ask at two entries, and a deleted third does not count", async () => {
+        await writeEntries(db, [2]);
         await askForReview(db);
-
         expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
-    });
 
-    it("waits for a fifth entry", async () => {
-        await writeEntries(db, [2, 2]);
-
+        await writeEntries(db, [1], new Date(2026, 9, 2, 13));
         await askForReview(db);
-
         expect(mockStoreReview.requestReview).not.toHaveBeenCalled();
     });
 
     it("never asks from a background launch", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         AppState.currentState = "background";
 
         await askForReview(db);
@@ -196,7 +263,7 @@ describe("askForReview", () => {
     });
 
     it("keeps the ask for later where the system prompt is unavailable, as on TestFlight", async () => {
-        await writeEntries(db, [3, 2]);
+        await writeEntries(db, [3]);
         mockStoreReview.isAvailableAsync.mockResolvedValue(false);
 
         await askForReview(db);

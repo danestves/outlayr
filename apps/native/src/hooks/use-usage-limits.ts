@@ -1,10 +1,13 @@
 import { api } from "@outlayr/backend/convex/_generated/api";
 import { useQueries } from "convex/react";
+import * as Effect from "effect/Effect";
 import { useState, useSyncExternalStore } from "react";
 
 import { useDatabase } from "@/contexts/local-data-context";
 import { useMeta } from "@/data/app-meta";
+import { noteLimitHit } from "@/data/limit-hit-core";
 import { useNow } from "@/data/use-now";
+import type { Database } from "@/db/client";
 import { filledPoolFull } from "@/domain/autolog-cap";
 import { monthlyResetDate } from "@/domain/free-plan";
 import { FREE_FILLED_PER_MONTH } from "@/domain/pro-limits";
@@ -51,11 +54,19 @@ export function isLimitRefusal(reason: string): reason is LimitRefusal {
     return reason === "notEntitled" || reason === "rateLimited";
 }
 
-export function trackCapturesWall(reason: string): void {
-    if (reason === "notEntitled") {
-        posthog?.capture("limit_hit", { limit: "captures" });
+export const trackCapturesWall = Effect.fn("UsageLimits.trackCapturesWall")(function* trackCapturesWall(
+    reason: string,
+    db?: Database
+) {
+    if (reason !== "notEntitled") {
+        return;
     }
-}
+    posthog?.capture("limit_hit", { limit: "captures" });
+    if (db !== undefined) {
+        // Detached: a pause here lets the opening mic overwrite the failed phase.
+        yield* Effect.forkDetach(noteLimitHit(db));
+    }
+});
 
 function atWrite(bucket: LimitBucket) {
     return projectLimit(bucket, bucket.ts);

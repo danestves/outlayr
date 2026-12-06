@@ -24,6 +24,7 @@ import { ReceiptLines } from "@/components/receipt/receipt-lines";
 import { ThinkingOrb } from "@/components/thinking-orb/thinking-orb";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useGlobalCurrency } from "@/data/app-meta";
+import { Meta } from "@/data/app-meta-core";
 import { getCategoryById } from "@/data/categories-core";
 import { photoFileName } from "@/data/photo-store-core";
 import { useAiConsent } from "@/data/settings";
@@ -55,6 +56,7 @@ import { useHaptics } from "@/lib/use-haptics";
 import { openAppSettings, voidFlowCommand } from "@/state/entry-commands";
 import { commitEntry } from "@/state/entry-commit";
 import { entryHref } from "@/state/entry-params";
+import { logged } from "@/state/entry-save";
 import { useAtomCommand } from "@/state/use-atom-command";
 import { useColors } from "@/theme/use-colors";
 
@@ -473,6 +475,7 @@ const writeEntry = Effect.fn("ReceiptScan.writeEntry")(function* writeEntry(db: 
         input.onFailed();
         return;
     }
+    yield* logged("Failed to flag a review ask")(Meta.set(db, "reviewPending", true));
     input.onSaved();
 });
 

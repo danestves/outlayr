@@ -35,6 +35,7 @@ import { VoiceSentenceView } from "@/components/voice/voice-sentence";
 import { useDatabase } from "@/contexts/local-data-context";
 import { getLastUsedAccount } from "@/data/accounts-core";
 import { useGlobalCurrency } from "@/data/app-meta";
+import { Meta } from "@/data/app-meta-core";
 import { getCategoryById } from "@/data/categories-core";
 import { useAiConsent } from "@/data/settings";
 import { lastLoggedEntry } from "@/data/transactions-core";
@@ -72,6 +73,7 @@ import { saveTransferCommand } from "@/state/accounts-commands";
 import { fromCommand, openAppSettings, voidFlowCommand } from "@/state/entry-commands";
 import { commitEntry } from "@/state/entry-commit";
 import { entryHref } from "@/state/entry-params";
+import { logged } from "@/state/entry-save";
 import { useAtomCommand } from "@/state/use-atom-command";
 import { useColors } from "@/theme/use-colors";
 
@@ -498,6 +500,7 @@ const writeEntry = Effect.fn("VoiceThread.writeEntry")(function* writeEntry(
         done.onFailed();
         return;
     }
+    yield* logged("Failed to flag a review ask")(Meta.set(db, "reviewPending", true));
     done.onSaved();
 });
 
