@@ -1,4 +1,4 @@
-import type { AnimationEvent, KeyboardEvent } from "react";
+import type { AnimationEvent, FocusEvent, KeyboardEvent } from "react";
 import { useState } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -56,6 +56,7 @@ export function Ways() {
     const { ref, near } = useNear<HTMLDivElement>();
     const [state, setState] = useState({ at: 0, take: 0 });
     const [started, setStarted] = useState(false);
+    const [held, setHeld] = useState(false);
     if (near && !started) {
         setStarted(true);
     }
@@ -67,6 +68,18 @@ export function Ways() {
             return;
         }
         setState((current) => ({ at: (current.at + 1) % CAPTURE_WAYS.length, take: current.take + 1 }));
+    };
+    const onFocusHold = (event: FocusEvent<HTMLDivElement>) => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
+            return;
+        }
+        setHeld(true);
+    };
+    const onBlurHold = (event: FocusEvent<HTMLDivElement>) => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
+            return;
+        }
+        setHeld(false);
     };
     const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
         const tabs = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -91,7 +104,14 @@ export function Ways() {
                         {ways.lead}
                     </p>
                 </div>
-                <div className="ld-ways-b" data-reveal="group" ref={ref}>
+                <div
+                    className="ld-ways-b"
+                    data-hold={held ? "" : undefined}
+                    data-reveal="group"
+                    onBlur={onBlurHold}
+                    onFocus={onFocusHold}
+                    ref={ref}
+                >
                     <div
                         aria-labelledby="how-title"
                         aria-orientation="vertical"

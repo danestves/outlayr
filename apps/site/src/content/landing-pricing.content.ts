@@ -49,7 +49,7 @@ const landingPricing = {
             }),
             localCountry: insert(
                 t({
-                    en: "Price for {{country}}. The same you pay in the App Store and Google Play.",
+                    en: "Price for {{country}}. The same price you pay in the App Store and Google Play.",
                     de: "Preis für {{country}}. Derselbe wie im App Store und bei Google Play.",
                     es: "Precio para {{country}}. Lo mismo que pagas en la App Store y Google Play.",
                     pt: "Preço para {{country}}. O mesmo que você paga na App Store e no Google Play.",
@@ -68,7 +68,7 @@ const landingPricing = {
             receiptFallback: t({
                 en: "US dollars · same as App Store and Google Play",
                 de: "US-Dollar · derselbe wie im App Store und bei Google Play",
-                es: "Dólares · el mismo de App Store y Google Play",
+                es: "Dólares · el mismo que en App Store y Google Play",
                 pt: "Dólares · o mesmo da App Store e do Google Play",
                 fr: "Dollars · le même que dans l'App Store et sur Google Play",
             }),
@@ -76,7 +76,7 @@ const landingPricing = {
                 t({
                     en: "Price for {{country}} · same as App Store and Google Play",
                     de: "Preis für {{country}} · derselbe wie im App Store und bei Google Play",
-                    es: "Precio para {{country}} · el mismo de App Store y Google Play",
+                    es: "Precio para {{country}} · el mismo que en App Store y Google Play",
                     pt: "Preço para {{country}} · o mesmo da App Store e do Google Play",
                     fr: "Prix pour {{country}} · le même que dans l'App Store et sur Google Play",
                 })

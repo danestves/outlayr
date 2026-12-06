@@ -11,7 +11,6 @@ import { formatLocalPrice, localCountry, pricedRegion } from "@/lib/pro-prices";
 
 type Cadence = "month" | "year";
 
-const NOW = new Date();
 const REGIONAL_A = 127_462;
 const LATIN_A = "A".codePointAt(0) ?? 65;
 
@@ -29,6 +28,7 @@ export function Plans() {
     const { locale } = useLocale();
     const visitor = useLoaderData({ from: "__root__" });
     const [cadence, setCadence] = useState<Cadence>("year");
+    const [now] = useState(() => new Date());
     const region = pricedRegion(visitor);
     const country = localCountry(visitor);
     const name = country
@@ -56,9 +56,9 @@ export function Plans() {
         day: "numeric",
         month: "long",
         year: "numeric",
-    }).format(NOW);
-    const day = `${String(NOW.getUTCMonth() + 1).padStart(2, "0")}${String(NOW.getUTCDate()).padStart(2, "0")}`;
-    const receiptDigits = `${NOW.getUTCFullYear()} ${day} ${total.replaceAll(/\D/g, "").padEnd(4, "0")}`;
+    }).format(now);
+    const day = `${String(now.getUTCMonth() + 1).padStart(2, "0")}${String(now.getUTCDate()).padStart(2, "0")}`;
+    const receiptDigits = `${now.getUTCFullYear()} ${day} ${total.replaceAll(/\D/g, "").padEnd(4, "0")}`;
 
     return (
         <section aria-labelledby="pricing-title" className="ld-sec ld-receipt" data-tone="soft" id="pricing">
@@ -101,7 +101,7 @@ export function Plans() {
                     <div className="ld-receipt-paper ld-r" style={{ "--i": "2" }}>
                         <div className="ld-receipt-brand">
                             <span>{copy.eyebrow}</span>
-                            <span suppressHydrationWarning>{NOW.getUTCFullYear()}</span>
+                            <span suppressHydrationWarning>{now.getUTCFullYear()}</span>
                         </div>
                         <p className="ld-receipt-place" suppressHydrationWarning>
                             {country && name ? (

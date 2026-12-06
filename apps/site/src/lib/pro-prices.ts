@@ -161,10 +161,10 @@ export function formatLocalPrice(
             ? { maximumFractionDigits: 2, minimumFractionDigits: 2 }
             : { trailingZeroDisplay: "stripIfInteger" as const }),
     }).formatToParts(amount);
-    if (CODE_CURRENCIES.has(currency)) {
+    const label = CURRENCY_LABELS.get(currency);
+    if (CODE_CURRENCIES.has(currency) || !label) {
         return joined(codeFirst(parts, currency));
     }
-    const label = CURRENCY_LABELS.get(currency) ?? currency;
     let text = "";
     let skipSpace = false;
     for (const [index, part] of parts.entries()) {

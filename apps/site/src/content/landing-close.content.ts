@@ -46,14 +46,14 @@ const landingClose = {
             de: "Tippe eine Ausgabe",
             es: "Escribe un gasto",
             pt: "Digite um gasto",
-            fr: "Écris une dépense",
+            fr: "Écrivez une dépense",
         }),
         line: t({
             en: "Write it the way you'd say it and watch it reach the ledger.",
             de: "Schreib es, wie du es sagen würdest, und sieh, wie es im Haushaltsbuch landet.",
             es: "Escríbelo como lo dirías y míralo llegar al registro.",
             pt: "Digite do jeito que você falaria e veja chegar aos seus lançamentos.",
-            fr: "Écris-le comme tu le dirais et regarde-le arriver dans le journal.",
+            fr: "Écrivez-le comme vous le diriez et regardez-le arriver dans le journal.",
         }),
         monthly: t({ en: "Monthly", de: "Monatlich", es: "Mensual", pt: "Mensal", fr: "Mensuel" }),
         note: t({
@@ -68,21 +68,21 @@ const landingClose = {
             de: "Probier: Kaffee 3,50",
             es: "Prueba: café 3,50",
             pt: "Experimente: café 3,50",
-            fr: "Essaie : café 3,50",
+            fr: "Essayez : café 3,50",
         }),
         title: t({
             en: "Log it in a sentence.",
             de: "Erfass es in einem Satz.",
             es: "Regístralo en una frase.",
             pt: "Registre em uma frase.",
-            fr: "Note-le en une phrase.",
+            fr: "Notez-le en une phrase.",
         }),
         today: t({ en: "Today", de: "Heute", es: "Hoy", pt: "Hoje", fr: "Aujourd'hui" }),
         withName: insert(
             t({ en: "with {{name}}", de: "mit {{name}}", es: "con {{name}}", pt: "com {{name}}", fr: "avec {{name}}" })
         ),
         yesterday: t({ en: "Yesterday", de: "Gestern", es: "Ayer", pt: "Ontem", fr: "Hier" }),
-        yourHalf: t({ en: "your half", de: "deine Hälfte", es: "tu mitad", pt: "sua metade", fr: "ta moitié" }),
+        yourHalf: t({ en: "your half", de: "deine Hälfte", es: "tu mitad", pt: "sua metade", fr: "votre moitié" }),
     },
     key: "landing-close",
 } satisfies Dictionary;

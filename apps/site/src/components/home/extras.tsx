@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { AnimationEvent, FocusEvent, KeyboardEvent } from "react";
+import type { AnimationEvent, FocusEvent, KeyboardEvent, PointerEvent } from "react";
 import { useIntlayer } from "react-intlayer";
 
 import { FILM_SECONDS } from "@/components/app-ui/capture-timing";
@@ -92,6 +92,7 @@ export function Features() {
     const { ref, near } = useNear<HTMLDivElement>();
     const [state, setState] = useState({ at: 0, take: 0 });
     const [held, setHeld] = useState(false);
+    const [hovered, setHovered] = useState(false);
     const reduced = useReducedMotion();
     const index = state.at;
     const current = FLAT[index] ?? { group: LOG.id, item: FIRST };
@@ -114,6 +115,16 @@ export function Features() {
             return;
         }
         setHeld(false);
+    };
+    const onPointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+        if (event.pointerType === "mouse") {
+            setHovered(true);
+        }
+    };
+    const onPointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+        if (event.pointerType === "mouse") {
+            setHovered(false);
+        }
     };
     const group = GROUPS.find((entry) => entry.id === current.group) ?? LOG;
     const step = `${state.at}-${state.take}`;
@@ -145,7 +156,12 @@ export function Features() {
     };
     return (
         <section aria-labelledby="features-title" className="ld-s2 ld-feats-sec">
-            <div className="ld-wrap" data-hold={held ? "" : undefined} onBlur={onBlurHold} onFocus={onFocusHold}>
+            <div
+                className="ld-wrap"
+                data-hold={held || hovered ? "" : undefined}
+                onBlur={onBlurHold}
+                onFocus={onFocusHold}
+            >
                 <div className="ld-center ld-s2-head" data-reveal="group">
                     <h2 className="ld-h2 ld-r" id="features-title">
                         {features.title}
@@ -178,7 +194,13 @@ export function Features() {
                         ))}
                     </div>
                 </div>
-                <div className="ld-feats" data-reveal="group" ref={ref}>
+                <div
+                    className="ld-feats"
+                    data-reveal="group"
+                    onPointerEnter={onPointerEnter}
+                    onPointerLeave={onPointerLeave}
+                    ref={ref}
+                >
                     <div
                         aria-labelledby={`features-tab-${group.id}`}
                         className="ld-feat-list ld-r"

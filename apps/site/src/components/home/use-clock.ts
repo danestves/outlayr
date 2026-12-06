@@ -27,12 +27,21 @@ export function useNear<T extends Element>() {
         if (!node) {
             return;
         }
-        const observer = new IntersectionObserver(([entry]) => setNear(entry?.isIntersecting ?? false), {
-            rootMargin: "50% 0px",
-            threshold: 0,
-        });
+        let inView = false;
+        const sync = () => setNear(inView && !document.hidden);
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                inView = entry?.isIntersecting ?? false;
+                sync();
+            },
+            { rootMargin: "50% 0px", threshold: 0 }
+        );
         observer.observe(node);
-        return () => observer.disconnect();
+        document.addEventListener("visibilitychange", sync);
+        return () => {
+            observer.disconnect();
+            document.removeEventListener("visibilitychange", sync);
+        };
     }, []);
     return { ref, near };
 }

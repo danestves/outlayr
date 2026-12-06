@@ -89,6 +89,7 @@ describe("proPrices", () => {
         expect(formatLocalPrice(4.99, "USD", "es", null)).toBe("US$4.99");
         expect(formatLocalPrice(24.9, "BRL", "pt", "BR")).toBe("R$\u00A024,90");
         expect(formatLocalPrice(13_900, "COP", "es", "CO", true)).toBe("COL$\u00A013.900,00");
+        expect(formatLocalPrice(7.99, "AUD", "en", "AU")).toBe("AUD\u00A07.99");
     });
 
     it("resolves the display country with a US fallback", () => {
