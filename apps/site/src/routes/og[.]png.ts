@@ -57,6 +57,10 @@ async function ogImage({ request }: { request: Request }): Promise<Response> {
     const version = ogVersion(card);
     const canonical = ogImagePath(card);
     // Only the exact canonical query is immutable, so extra or reordered params can't mint more cache entries.
+    // A missing or stale version points at whatever template is deployed, so that redirect must not outlive a bump.
+    if (url.searchParams.get("v") !== version) {
+        return redirect(canonical, SHORT);
+    }
     if (`${url.pathname}?${url.searchParams.toString()}` !== canonical) {
         return new Response(null, { headers: { "cache-control": IMMUTABLE, location: canonical }, status: 308 });
     }

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/{-$locale}/blog/$slug")({
         return {
             meta: [
                 ...pageMeta(branded(loaderData.title), loaderData.description, {
-                    day: loaderData.published,
+                    day: loaderData.date,
                     kind: "blog",
                     locale,
                     minutes: loaderData.minutes,
