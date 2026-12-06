@@ -21,7 +21,7 @@ import moneyManagerLogo from "@/assets/import-sources/money-manager.jpg";
 import notionLogo from "@/assets/import-sources/notion.jpg";
 import tuCajaLogo from "@/assets/import-sources/tu-caja.jpg";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
-import { StatusBars } from "@/components/dashboard/shell/status";
+import { StatusBars } from "@/components/dashboard/shell/status-bars";
 
 import type { ImportSource } from "./store";
 

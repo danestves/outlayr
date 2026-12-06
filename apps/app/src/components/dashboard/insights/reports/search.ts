@@ -3,8 +3,8 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { shiftPeriodKey } from "../../../../lib/dashboard-series-period";
-import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./model";
 import type { Definition, ReportRange } from "./model";
+import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./options";
 
 const Param = Schema.UndefinedOr(Schema.String).pipe(
     Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))

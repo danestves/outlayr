@@ -16,7 +16,8 @@ import { addDays } from "@/lib/ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
-import { Card, Cell, DataTable, EmptyAccounts, INCOME, MUTED, PERCENT, SPEND } from "./accounts-screen";
+import { EmptyAccounts } from "./accounts-screen";
+import { Card, Cell, DataTable, INCOME, MUTED, PERCENT, SPEND } from "./accounts-ui";
 import { Glyph } from "./glyph";
 import { accountRows, changeSince, monthStart, rangeDays, worthSeries } from "./model";
 import type { AccountRow, WorthRange } from "./model";

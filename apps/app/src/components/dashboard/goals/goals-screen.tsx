@@ -11,7 +11,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { DataTable, MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";

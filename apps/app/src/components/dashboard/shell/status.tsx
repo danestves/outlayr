@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useLocation, useMatch, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { Button } from "panelui-web/button";
-import { createContext, useContext, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -14,6 +14,8 @@ import { ledgerCommitter } from "@/lib/ledger-committer";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { INITIAL_SYNC, readSync, subscribeSync } from "@/lib/sync-status";
 import { cn } from "@/lib/utils";
+
+import { StatusBarsNode } from "./status-bars";
 
 const subscribeOnline = (listener: () => void) => {
     window.addEventListener("online", listener);
@@ -117,8 +119,6 @@ function Bar({
     );
 }
 
-const StatusBarsNode = createContext<ReactNode>(null);
-
 /** One bar under the page bar, highest priority first: session, offline, failed sync. */
 export function StatusBarsProvider({ children }: { children: ReactNode }) {
     const online = useOnline();
@@ -200,24 +200,4 @@ export function StatusBarsProvider({ children }: { children: ReactNode }) {
         );
     }
     return <StatusBarsNode value={hydrated ? bar : null}>{children}</StatusBarsNode>;
-}
-
-/** Draws the provider's bar where the page header or the phone shell leaves room for it. */
-const PLACEMENT = {
-    bare: undefined,
-    page: "max-lg:hidden",
-    // Desktop pages without a page bar (pending, first visit) keep the shell's bar.
-    shell: "lg:group-has-[[data-page-status]]/main:hidden",
-} as const;
-
-export function StatusBars({ placement = "page" }: { placement?: keyof typeof PLACEMENT }) {
-    const bars = useContext(StatusBarsNode);
-    if (bars === null) {
-        return null;
-    }
-    return (
-        <div className={PLACEMENT[placement]} data-page-status={placement === "page" ? "" : undefined}>
-            {bars}
-        </div>
-    );
 }

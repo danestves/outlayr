@@ -42,11 +42,9 @@ import {
     upcomingRows,
     worthSeries,
 } from "./model";
-import type { AccountRow, AccountsModel, AccountsSearch, AccountsTab, AccountSort, UpcomingRow } from "./model";
+import type { AccountRow, AccountsModel, AccountSort, UpcomingRow } from "./model";
 import { SortMenu, Trend } from "./parts";
-
-// Kept here so every other screen that imported these from the accounts page keeps one import path.
-export { Card, Cell, DataTable, ICON_TILE, INCOME, MUTED, PERCENT, ROW, SPEND, rateText } from "./accounts-ui";
+import type { AccountsSearch, AccountsTab } from "./search";
 
 const RECENT_DAYS = 30;
 const UPCOMING_DAYS = 30;

@@ -16,7 +16,7 @@ import { Fragment, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { Cell, DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";

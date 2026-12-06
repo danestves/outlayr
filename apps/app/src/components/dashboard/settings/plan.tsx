@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 import { Skeleton } from "skullet/react";
 
-import { StatusBars } from "@/components/dashboard/shell/status";
+import { StatusBars } from "@/components/dashboard/shell/status-bars";
 import { IconButton } from "@/components/ui/icon-button";
 import { planQuery } from "@/lib/account-state";
 import { HELD_STATES } from "@/lib/billing";

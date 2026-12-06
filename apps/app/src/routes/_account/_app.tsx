@@ -24,12 +24,12 @@ import { BrandPage, Centered, SessionEmail } from "@/components/brand-page";
 import { AccountFlowsProvider } from "@/components/dashboard/accounts/flows";
 import { usePageTitle } from "@/components/dashboard/home/format";
 import { DashboardPending } from "@/components/dashboard/pending";
-import { CommandPalette } from "@/components/dashboard/shell/command-palette";
 import { DashboardContext, useFilters } from "@/components/dashboard/shell/dashboard";
 import { dashboardSearch, searchPatch } from "@/components/dashboard/shell/filters";
 import type { FilterPatch } from "@/components/dashboard/shell/filters";
 import { NoticesProvider } from "@/components/dashboard/shell/notifications";
 import { PageBar } from "@/components/dashboard/shell/page-bar";
+import { paletteListening, setPaletteOpen } from "@/components/dashboard/shell/palette-open";
 import { DashboardShell } from "@/components/dashboard/shell/shell";
 import { StatusBarsProvider, SyncCard, leaveSession } from "@/components/dashboard/shell/status";
 import { LoadError, StaleLine } from "@/components/ui/load-error";
@@ -60,6 +60,10 @@ import { forgetProfileUnsent, dropOldCopy, forgetLedger } from "@/lib/unsent";
 const Paywall = lazy(async () => {
     const { Paywall: page } = await import("@/components/dashboard/paywall/paywall");
     return { default: page };
+});
+const CommandPalette = lazy(async () => {
+    const { CommandPalette: palette } = await import("@/components/dashboard/shell/command-palette");
+    return { default: palette };
 });
 const RoutePending = lazy(async () => {
     const { RoutePending: pending } = await import("@/components/dashboard/route-pending");
@@ -347,6 +351,25 @@ function LostProfile({ profileId }: { profileId: string | null }) {
     return null;
 }
 
+/** The palette is off the first paint, so mod+k pressed before it mounts opens it from here. */
+function EarlyPaletteHotkey() {
+    useOnMount(() => {
+        const open = (event: KeyboardEvent) => {
+            // Same match as PanelUI's mod+k: the platform's mod key, without shift or alt.
+            const apple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+            const mod = apple ? event.metaKey : event.ctrlKey;
+            if (paletteListening() || !mod || event.shiftKey || event.altKey || event.code !== "KeyK") {
+                return;
+            }
+            event.preventDefault();
+            setPaletteOpen(true);
+        };
+        window.addEventListener("keydown", open);
+        return () => window.removeEventListener("keydown", open);
+    });
+    return null;
+}
+
 function ProfileLostNotice() {
     const toast = useToast();
     const { removed } = useIntlayer("profile-sharing");
@@ -435,7 +458,10 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
                                     />
                                 ) : null}
                                 {content}
-                                <CommandPalette />
+                                <EarlyPaletteHotkey />
+                                <Suspense fallback={null}>
+                                    <CommandPalette />
+                                </Suspense>
                                 <SyncCard />
                                 <LostProfile profileId={loaded.lostProfileId} />
                                 <ProfileLostNotice />

@@ -16,7 +16,7 @@ import { writeSettings } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-import { StatusBars } from "../shell/status";
+import { StatusBars } from "../shell/status-bars";
 
 export function SectionHead({
     action,

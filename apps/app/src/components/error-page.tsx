@@ -9,7 +9,7 @@ import { useIntlayer } from "react-intlayer";
 
 import { SOLID_PILL } from "@/components/account/parts";
 import { BrandPage, Centered } from "@/components/brand-page";
-import { ShellReady } from "@/components/dashboard/shell/shell";
+import { ShellReady } from "@/components/dashboard/shell/shell-ready";
 import { SlotError, useCanGoBack, useReference } from "@/components/slot-error";
 
 type Kind = "lost" | "crash";

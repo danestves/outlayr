@@ -20,7 +20,7 @@ import { Fragment, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-screen";
+import { DataTable, INCOME, MUTED, SPEND } from "@/components/dashboard/accounts/accounts-ui";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
@@ -32,8 +32,8 @@ import { MenuContent } from "@/components/ui/menu-content";
 import { viewTransition } from "@/lib/motion";
 
 import { useDocked } from "../insights/use-wide";
-import { cadenceOf } from "./budget-dialogs";
 import { BudgetFlowsProvider } from "./budget-flows";
+import { cadenceOf } from "./cadence";
 import { BudgetPanel } from "./dock";
 import { useBudgetFlows } from "./flow-context";
 import { budgetsOverview, headline, linePace, topSpenders } from "./model";

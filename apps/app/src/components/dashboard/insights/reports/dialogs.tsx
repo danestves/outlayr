@@ -15,7 +15,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogContent } from "@/components/ui/dialog-content";
 
 import type { Definition, Report } from "./model";
-import { MAX_ROLLING_MONTHS, monthsIn, spanOf } from "./model";
+import { monthsIn, spanOf } from "./model";
+import { MAX_ROLLING_MONTHS } from "./options";
 import type { ReportWords } from "./words";
 
 const SLUG_BREAK = /[^\p{L}\p{N}]+/gu;

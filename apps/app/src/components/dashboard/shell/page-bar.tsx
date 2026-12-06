@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { StatusBars } from "./status";
+import { StatusBars } from "./status-bars";
 
 export function PageBar({
     below,

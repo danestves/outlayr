@@ -3,25 +3,11 @@ import type { Ledger, LedgerRow, LedgerTransfer } from "../../../lib/dashboard-s
 import { periodOf, shiftPeriodKey } from "../../../lib/dashboard-series-period";
 import { figureOf, foldFees, viewRows } from "../home/rows";
 import type { FoldedRow, TransactionSort } from "../home/rows";
+import { NO_TAG, TABS } from "./options";
+import type { Range, Sort, Span, Tab } from "./options";
 
 export const ENTRY_TYPES = ["expenses", "income", "transfers"] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
-
-export const TABS = ["all", "expenses", "income", "transfers", "review", "uncategorized"] as const;
-export type Tab = (typeof TABS)[number];
-
-export const SORTS = ["newest", "oldest", "largest", "smallest", "merchant", "category"] as const;
-export type Sort = (typeof SORTS)[number];
-
-export const NO_TAG = "none";
-
-export const SPANS = ["quarter", "year", "all"] as const;
-export type Span = (typeof SPANS)[number];
-
-export interface Range {
-    from: string;
-    to: string;
-}
 
 const EVER: Range = { from: "0000-01-01", to: "9999-12-31" };
 const QUARTER_MONTHS = 3;

@@ -22,8 +22,9 @@ import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { MenuContent, MenuSubContent } from "@/components/ui/menu-content";
 import { shiftPeriodKey } from "@/lib/dashboard-series-period";
 
-import type { Definition, Dimension, Grouping, Measure, ReportRange, Span } from "./model";
+import type { Definition, ReportRange } from "./model";
 import { spanOf } from "./model";
+import type { Dimension, Grouping, Measure, Span } from "./options";
 import type { ReportsPatch } from "./search";
 import { searchOf } from "./search";
 import type { ReportWords } from "./words";

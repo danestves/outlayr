@@ -65,18 +65,8 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
-import {
-    Card,
-    Cell,
-    DataTable,
-    ICON_TILE,
-    INCOME,
-    MUTED,
-    PERCENT,
-    SPEND,
-    UpcomingCard,
-    rateText,
-} from "./accounts-screen";
+import { UpcomingCard } from "./accounts-screen";
+import { Card, Cell, DataTable, ICON_TILE, INCOME, MUTED, PERCENT, SPEND, rateText } from "./accounts-ui";
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
 import {

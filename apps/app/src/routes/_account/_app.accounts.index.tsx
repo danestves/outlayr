@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { AccountsScreen } from "@/components/dashboard/accounts/accounts-screen";
-import { accountsSearch } from "@/components/dashboard/accounts/model";
-import type { AccountsSearch } from "@/components/dashboard/accounts/model";
+import { accountsSearch } from "@/components/dashboard/accounts/search";
+import type { AccountsSearch } from "@/components/dashboard/accounts/search";
 import { pageHead } from "@/lib/route-title";
 
 export const Route = createFileRoute("/_account/_app/accounts/")({

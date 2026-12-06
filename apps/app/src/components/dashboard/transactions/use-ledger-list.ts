@@ -11,7 +11,7 @@ import { useCatalog } from "../home/catalog";
 import { titled } from "../home/format";
 import type { FoldedRow, TableRow } from "../home/rows";
 import { narrowed, querySort, queryRows, rangeOf, sortedRows, taggedIds } from "./model";
-import type { Range, Sort, Span } from "./model";
+import type { Range, Sort, Span } from "./options";
 
 export interface ListParams {
     accounts: readonly string[];

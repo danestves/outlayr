@@ -20,7 +20,7 @@ import { Fragment, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { inMain } from "@/components/dashboard/accounts/model";

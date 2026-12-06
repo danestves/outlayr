@@ -6,13 +6,10 @@ import { round, rowsOf, UNCATEGORIZED_ID } from "../../../../lib/dashboard-serie
 import type { Ledger, LedgerRow } from "../../../../lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf, shiftPeriodKey, weekKeyOf } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
-
-export const MEASURES = ["spending", "income", "net", "count", "average"] as const;
-export const DIMENSIONS = ["category", "subcategory", "merchant", "tag", "account"] as const;
-export const GROUPINGS = ["week", "month", "quarter", "year", "none"] as const;
+import { DIMENSIONS, GROUPINGS, MAX_ROLLING_MONTHS, MEASURES } from "./options";
+import type { Dimension, Grouping, Measure, Span } from "./options";
 
 const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
-export const MAX_ROLLING_MONTHS = 120;
 const MONTHS_IN_QUARTER = 3;
 const DAYS_IN_WEEK = 7;
 const MIN_COLUMNS_TO_COMPARE = 3;
@@ -36,15 +33,7 @@ export const Definition = Schema.Struct({
 });
 
 export type Definition = typeof Definition.Type;
-export type Measure = Definition["measure"];
-export type Dimension = Definition["rows"];
-export type Grouping = Definition["columns"];
 export type ReportRange = Definition["range"];
-
-export interface Span {
-    from: string;
-    to: string;
-}
 
 /** A rolling range ends in the current month; a fixed one is kept inside the months that have started. */
 export function spanOf(range: ReportRange, currentKey: string): Span {

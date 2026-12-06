@@ -15,7 +15,7 @@ import { useIntlayer } from "react-intlayer";
 import { Empty } from "@/components/dashboard/home/empty";
 import { useDateFormat, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
-import { StatusBars } from "@/components/dashboard/shell/status";
+import { StatusBars } from "@/components/dashboard/shell/status-bars";
 import { LookTile } from "@/components/ledger/tiles";
 import { liveCategories } from "@/lib/category-writes";
 import { categoryBudget } from "@/lib/dashboard-series";

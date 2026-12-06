@@ -46,8 +46,9 @@ import {
     statementOf,
     upcomingRows,
 } from "./model";
-import type { AccountRow, AccountSort, AccountsModel, AccountsTab, ArchivedRow, UpcomingRow } from "./model";
+import type { AccountRow, AccountSort, AccountsModel, ArchivedRow, UpcomingRow } from "./model";
 import { Meter, Spark } from "./parts";
+import type { AccountsTab } from "./search";
 
 const OPEN = "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-app-tint before:content-['']";
 const TABS: readonly AccountsTab[] = ["all", "cash", "cards", "archived"];

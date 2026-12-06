@@ -12,7 +12,7 @@ import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { useCategoryName, useDateFormat, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
@@ -30,7 +30,7 @@ import { Glyph } from "../accounts/glyph";
 import { useWide } from "../insights/use-wide";
 import { PanelAside } from "../panel-aside";
 import { PanelBar, useDockOpening, useDockedKeys } from "../recurring/dock";
-import { cadenceOf, useWindowNames } from "./budget-dialogs";
+import { cadenceOf, useWindowNames } from "./cadence";
 import { useBudgetFlows } from "./flow-context";
 import { budgetDetail, headline, overallHistory } from "./model";
 import type { BudgetDetail, BudgetLine, BudgetsOverview, OpenLine, Pace, Phase } from "./model";

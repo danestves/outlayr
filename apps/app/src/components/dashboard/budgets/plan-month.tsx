@@ -16,7 +16,7 @@ import { Table } from "panelui-web/table";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { DataTable } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
 import { Empty } from "@/components/dashboard/home/empty";
