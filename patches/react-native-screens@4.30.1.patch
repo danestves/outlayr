@@ -1,0 +1,37 @@
+diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.mm
+--- a/ios/RNSScreenStackHeaderConfig.mm
++++ b/ios/RNSScreenStackHeaderConfig.mm
+@@ -30,6 +30,13 @@
+ static const NSNumber *const DEFAULT_TITLE_FONT_SIZE = @17;
+ static const NSNumber *const DEFAULT_TITLE_LARGE_FONT_SIZE = @34;
+ 
++// The bar and its content view both inset their margins from the safe area, so summing them counts a side inset
++// (landscape notch, iPhone Duo's toolbar column) twice. software-mansion/react-native-screens#5190
++static CGFloat RNSSumMarginsCountingSafeAreaOnce(CGFloat safeAreaInset, CGFloat firstMargin, CGFloat secondMargin)
++{
++  return safeAreaInset + MAX(0, firstMargin - safeAreaInset) + MAX(0, secondMargin - safeAreaInset);
++}
++
+ @interface RCTImageLoader (Private)
+ - (id<RCTImageCache>)imageCache;
+ @end
+@@ -247,10 +254,16 @@
+   UIView *barButtonView = isDisplayingBackButton ? navigationBar.rnscreens_findBackButtonWrapperView : nil;
+   CGFloat platformBackButtonWidth = barButtonView != nil ? barButtonView.frame.size.width : 44.0f;
+ 
++  UIEdgeInsets safeAreaInsets = navigationBar.safeAreaInsets;
++  BOOL isRTL = navigationBar.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
++  CGFloat safeAreaLeading = isRTL ? safeAreaInsets.right : safeAreaInsets.left;
++  CGFloat safeAreaTrailing = isRTL ? safeAreaInsets.left : safeAreaInsets.right;
++
+   const auto edgeInsets = NSDirectionalEdgeInsets{
+-      .leading =
+-          navBarMargins.leading + navBarContentMargins.leading + (isDisplayingBackButton ? platformBackButtonWidth : 0),
+-      .trailing = navBarMargins.trailing + navBarContentMargins.trailing,
++      .leading = RNSSumMarginsCountingSafeAreaOnce(safeAreaLeading, navBarMargins.leading, navBarContentMargins.leading) +
++          (isDisplayingBackButton ? platformBackButtonWidth : 0),
++      .trailing =
++          RNSSumMarginsCountingSafeAreaOnce(safeAreaTrailing, navBarMargins.trailing, navBarContentMargins.trailing),
+   };
+ 
+   return edgeInsets;
