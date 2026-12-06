@@ -1,0 +1,36 @@
+.ld-device.ld-watch-mini {
+    width: 150px;
+}
+
+.ld-watch-mini-face {
+    height: 100%;
+    animation: ld-watch-mini-fade 360ms ease-out both;
+}
+
+@keyframes ld-watch-mini-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (min-width: 901px) {
+    .ld-device.ld-watch-mini {
+        width: 190px;
+    }
+}
+
+@media (max-width: 900px) {
+    .ld-device.ld-watch-mini {
+        width: 140px;
+    }
+}
+
+.ld-device.ld-watch-mini-big {
+    width: 210px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-watch-mini-face {
+        animation: none;
+    }
+}

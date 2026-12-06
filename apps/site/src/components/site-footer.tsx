@@ -13,6 +13,7 @@ import { CONTAINER } from "@/lib/layout";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
 import { ConsentSwitch } from "./consent-switch";
+import { HomeFooter } from "./home/home-footer";
 import { LanguageSwitch } from "./language-switch";
 import { LocalizedLink } from "./localized-link";
 import type { LocalizedTo } from "./localized-link";
@@ -85,12 +86,11 @@ function Item({ children, hash, to }: { children: ReactNode; hash?: string; to: 
 export function SiteFooter() {
     const { footer, home, nav } = useIntlayer("site");
     const isHome = getPathWithoutLocale(useLocation({ select: (location) => location.pathname })) === "/";
+    if (isHome) {
+        return <HomeFooter />;
+    }
     return (
-        <footer
-            className="print:hidden"
-            data-night-ground={isHome ? "" : undefined}
-            data-sky={isHome ? "sunrise" : undefined}
-        >
+        <footer className="print:hidden">
             <div className={`${CONTAINER} pt-24 pb-12`}>
                 <div className="border-border flex flex-col gap-12 border-t pt-12 lg:flex-row lg:justify-between">
                     <div className="max-w-xs">
@@ -125,20 +125,13 @@ export function SiteFooter() {
                                 </li>
                             ))}
                         </ul>
-                        {/* The home footer keeps its dark sunrise ground in both themes. */}
                         <div className="mt-6">
-                            {isHome ? (
+                            <div className="light-only">
+                                <LaunchedToolsBadge tone="light" />
+                            </div>
+                            <div className="dark-only">
                                 <LaunchedToolsBadge tone="dark" />
-                            ) : (
-                                <>
-                                    <div className="light-only">
-                                        <LaunchedToolsBadge tone="light" />
-                                    </div>
-                                    <div className="dark-only">
-                                        <LaunchedToolsBadge tone="dark" />
-                                    </div>
-                                </>
-                            )}
+                            </div>
                         </div>
                     </div>
                     <nav aria-label={footer.nav.value} className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3">

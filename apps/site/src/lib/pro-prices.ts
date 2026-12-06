@@ -26,6 +26,22 @@ function codeFirst(parts: Intl.NumberFormatPart[], currency: string): Intl.Numbe
     ];
 }
 
+// Intl prints a bare "$" for several currencies, so the label names the currency.
+const CURRENCY_LABELS = new Map([
+    ["ARS", "AR$"],
+    ["BRL", "R$"],
+    ["COP", "COL$"],
+    ["EUR", "€"],
+    ["GBP", "£"],
+    ["INR", "₹"],
+    ["USD", US_DOLLAR],
+]);
+
+// A local USD price (Ecuador, Panama) would print a bare "$", so it gets the code and then dollarSign's US$.
+function currencyDisplay(currency: string, local: boolean): "code" | "symbol" {
+    return CODE_CURRENCIES.has(currency) || (local && currency === "USD") ? "code" : "symbol";
+}
+
 function dollarSign(parts: Intl.NumberFormatPart[]): Intl.NumberFormatPart[] {
     const code = parts.findIndex((part) => part.type === "currency" && part.value === "USD");
     if (code === -1) {
@@ -37,6 +53,10 @@ function dollarSign(parts: Intl.NumberFormatPart[]): Intl.NumberFormatPart[] {
 
 function joined(parts: Intl.NumberFormatPart[]): string {
     return parts.map((part) => part.value).join("");
+}
+
+function localeTag(language: Locale, region: string): string {
+    return new Intl.Locale(language, { region }).toString();
 }
 
 function splitCents(parts: Intl.NumberFormatPart[]) {
@@ -51,7 +71,7 @@ function splitCents(parts: Intl.NumberFormatPart[]) {
 export function proPrices(country: string | null, language: Locale) {
     const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
     const region = local ? country : "US";
-    const numberLocale = local ? `${language}-${region}` : LANGUAGES[language].lang;
+    const numberLocale = local ? localeTag(language, region) : LANGUAGES[language].lang;
     const formats = new Map<string, Intl.NumberFormat>();
 
     const formatFor = (currency: string) => {
@@ -61,7 +81,7 @@ export function proPrices(country: string | null, language: Locale) {
         }
         const format = new Intl.NumberFormat(numberLocale, {
             currency,
-            currencyDisplay: CODE_CURRENCIES.has(currency) ? "code" : "symbol",
+            currencyDisplay: currencyDisplay(currency, local),
             style: "currency",
             trailingZeroDisplay: "stripIfInteger",
         });
@@ -100,6 +120,68 @@ export function proPrices(country: string | null, language: Locale) {
         yearly: text("pro_annual"),
         zero: joined(partsAt(0, proCurrency)),
     };
+}
+
+export function formatPrice(amount: number, currency: string, language: Locale, country: string | null) {
+    const local = country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country);
+    const numberLocale = local ? localeTag(language, country) : LANGUAGES[language].lang;
+    const format = new Intl.NumberFormat(numberLocale, {
+        currency,
+        currencyDisplay: currencyDisplay(currency, local),
+        style: "currency",
+        trailingZeroDisplay: "stripIfInteger",
+    });
+    const parts = format.formatToParts(amount);
+    return joined(CODE_CURRENCIES.has(currency) ? codeFirst(parts, currency) : dollarSign(parts));
+}
+
+export function pricedRegion(country: string | null) {
+    return country !== null && country !== "US" && CATALOG_COUNTRIES.includes(country) ? country : "US";
+}
+
+export function localCountry(country: string | null) {
+    return country !== null && (country === "US" || CATALOG_COUNTRIES.includes(country)) ? country : null;
+}
+
+export function formatLocalPrice(
+    amount: number,
+    currency: string,
+    language: Locale,
+    country: string | null,
+    fixed = false
+) {
+    const region = pricedRegion(country);
+    const local = region !== "US";
+    const numberLocale = local ? localeTag(language, region) : LANGUAGES[language].lang;
+    const parts = new Intl.NumberFormat(numberLocale, {
+        currency,
+        currencyDisplay: "narrowSymbol",
+        style: "currency",
+        ...(fixed
+            ? { maximumFractionDigits: 2, minimumFractionDigits: 2 }
+            : { trailingZeroDisplay: "stripIfInteger" as const }),
+    }).formatToParts(amount);
+    const label = CURRENCY_LABELS.get(currency);
+    if (CODE_CURRENCIES.has(currency) || !label) {
+        return joined(codeFirst(parts, currency));
+    }
+    let text = "";
+    let skipSpace = false;
+    for (const [index, part] of parts.entries()) {
+        if (skipSpace) {
+            skipSpace = false;
+            continue;
+        }
+        if (part.type === "currency") {
+            text += label;
+            if (currency === "USD" && parts[index + 1]?.type === "literal") {
+                skipSpace = true;
+            }
+        } else {
+            text += part.value;
+        }
+    }
+    return text;
 }
 
 export function usPrices(language: Locale) {

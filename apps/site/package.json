@@ -12,6 +12,7 @@
     },
     "dependencies": {
         "@content-collections/mdx": "^0.2.2",
+        "@fontsource-variable/fraunces": "^5.3.0",
         "@fontsource-variable/geist": "^5.3.0",
         "@fontsource-variable/geist-mono": "^5.3.0",
         "@fontsource-variable/nunito": "^5.3.0",

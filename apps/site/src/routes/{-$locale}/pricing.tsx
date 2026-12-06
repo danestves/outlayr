@@ -30,7 +30,7 @@ function PricingPage() {
     const { bank, cancel, capture, country, lead, prices, title } = useIntlayer("pricing");
     const { locale } = useLocale();
     return (
-        <main className="pt-24" id="main" ref={scanMotion}>
+        <main className="pt-10 lg:pt-14" id="main" ref={scanMotion}>
             <header className={`${CONTAINER} mt-16`}>
                 <h1
                     className="max-w-[680px] pb-2 text-4xl font-semibold tracking-tighter delay-100 md:text-6xl"

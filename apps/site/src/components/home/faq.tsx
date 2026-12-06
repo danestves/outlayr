@@ -1,3 +1,4 @@
+import "./pricing.css";
 import { useIntlayer } from "react-intlayer";
 
 import { LocalizedLink } from "@/components/localized-link";
@@ -9,29 +10,27 @@ export function Faq() {
     const { faq: copy } = useIntlayer("horizon");
     const { faqLead, faqSupport } = useIntlayer("story");
     return (
-        <section aria-labelledby="faq-title" className="hz-section" id="faq">
-            <div className="hz-container hz-faq">
-                <div className="hz-faq-head" data-reveal="group">
-                    <h2 className="hz-head hz-r" id="faq-title">
-                        <span className="hz-lead-in">{copy.lead}</span> {copy.rest}
+        <section aria-labelledby="faq-title" className="ld-sec" id="faq">
+            <div className="ld-wrap ld-twocol">
+                <div data-reveal="group">
+                    <h2 className="ld-h2 ld-r" id="faq-title">
+                        {copy.lead} {copy.rest}.
                     </h2>
-                    <p className="hz-definition hz-r" style={{ "--i": "1" }}>
-                        {faqLead} <LocalizedLink to="/support">{faqSupport}</LocalizedLink>
+                    <p className="ld-side-line ld-r" style={{ "--i": "1" }}>
+                        {faqLead} <LocalizedLink to="/support">{faqSupport}</LocalizedLink>.
                     </p>
                 </div>
-                <div className="hz-faq-list" data-reveal="group">
+                <div data-reveal="group">
                     {faq.map((item, index) => (
                         <details
-                            className="hz-qa hz-r"
+                            className="ld-qa ld-r"
                             key={item.question.value}
                             name="faq"
+                            open={index === 0}
                             style={{ "--i": `${Math.min(index, STAGGER_CAP)}` }}
                         >
-                            <summary>
-                                {item.question}
-                                <span aria-hidden="true" className="hz-qa-icon" />
-                            </summary>
-                            <p className="hz-qa-a">{item.answer}</p>
+                            <summary>{item.question}</summary>
+                            <p>{item.answer}</p>
                         </details>
                     ))}
                 </div>

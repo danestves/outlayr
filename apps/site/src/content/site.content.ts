@@ -301,6 +301,7 @@ const site = {
         },
         footer: {
             about: t({ en: "About", de: "Über uns", es: "Acerca de", pt: "Sobre", fr: "À propos" }),
+            all: t({ en: "All", de: "Alle", es: "Todos", pt: "Todos", fr: "Tous" }),
             brand: t({
                 en: "Brand kit",
                 de: "Markenpaket",
@@ -320,10 +321,27 @@ const site = {
                 fr: "L'app de dépenses qu'on remplit en une seule phrase.",
             }),
             compare: t({ en: "Compare", de: "Vergleichen", es: "Comparar", pt: "Comparar", fr: "Comparer" }),
+            countries: t({ en: "Countries", de: "Länder", es: "Países", pt: "Países", fr: "Pays" }),
+            deleteAccount: t({
+                en: "Delete account",
+                de: "Konto löschen",
+                es: "Eliminar cuenta",
+                pt: "Excluir conta",
+                fr: "Supprimer le compte",
+            }),
+            designBy: t({
+                en: "Design by",
+                de: "Design von",
+                es: "Diseño de",
+                pt: "Design por",
+                fr: "Design par",
+            }),
+            download: t({ en: "Download", de: "Herunterladen", es: "Descargar", pt: "Baixar", fr: "Télécharger" }),
             email: t({ en: "Email", de: "E-Mail", es: "Correo", pt: "E-mail", fr: "E-mail" }),
             guides: t({ en: "Guides", de: "Guides", es: "Guías", pt: "Guias", fr: "Guides" }),
             help: t({ en: "Help", de: "Hilfe", es: "Ayuda", pt: "Ajuda", fr: "Aide" }),
             faq: t({ en: "FAQ", de: "FAQ", es: "Preguntas frecuentes", pt: "Perguntas frequentes", fr: "FAQ" }),
+            legal: t({ en: "Legal", de: "Rechtliches", es: "Legal", pt: "Legal", fr: "Mentions légales" }),
             language: t({ en: "Language", de: "Sprache", es: "Idioma", pt: "Idioma", fr: "Langue" }),
             listings: {
                 alternativeTo: t({
@@ -332,6 +350,13 @@ const site = {
                     es: "En AlternativeTo",
                     pt: "No AlternativeTo",
                     fr: "Sur AlternativeTo",
+                }),
+                launchedTools: t({
+                    en: "Featured on launched.tools · Reviewed",
+                    de: "Auf launched.tools · Geprüft",
+                    es: "En launched.tools · Revisado",
+                    pt: "No launched.tools · Revisado",
+                    fr: "Sur launched.tools · Vérifié",
                 }),
                 peerPush: t({
                     en: "Trending on PeerPush",
@@ -395,11 +420,11 @@ const site = {
             terms: t({ en: "Terms", de: "Bedingungen", es: "Términos", pt: "Termos", fr: "Conditions" }),
             tools: t({ en: "Calculators", de: "Rechner", es: "Calculadoras", pt: "Calculadoras", fr: "Calculateurs" }),
             trademarks: t({
-                en: "App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.",
-                de: "App Store ist eine Dienstleistungsmarke von Apple Inc. Google Play und das Google-Play-Logo sind Marken von Google LLC.",
-                es: "App Store es una marca de servicio de Apple Inc. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
-                pt: "App Store é uma marca de serviço da Apple Inc. Google Play e o logotipo do Google Play são marcas comerciais da Google LLC.",
-                fr: "App Store est une marque de service d'Apple Inc. Google Play et le logo Google Play sont des marques de Google LLC.",
+                en: "Apple, iPhone, Apple Watch and App Store are trademarks of Apple Inc., registered in the U.S. and other countries. Google Play and the Google Play logo are trademarks of Google LLC.",
+                de: "Apple, iPhone, Apple Watch und App Store sind Marken von Apple Inc., eingetragen in den USA und anderen Ländern. Google Play und das Google-Play-Logo sind Marken von Google LLC.",
+                es: "Apple, iPhone, Apple Watch y App Store son marcas comerciales de Apple Inc., registradas en EE. UU. y otros países. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.",
+                pt: "Apple, iPhone, Apple Watch e App Store são marcas registradas da Apple Inc. nos EUA e em outros países. Google Play e o logotipo do Google Play são marcas registradas da Google LLC.",
+                fr: "Apple, iPhone, Apple Watch et App Store sont des marques d'Apple Inc., déposées aux États-Unis et dans d'autres pays. Google Play et le logo Google Play sont des marques de Google LLC.",
             }),
             updated: insert(
                 t({
@@ -410,6 +435,14 @@ const site = {
                     fr: "Mis à jour le {{date}}",
                 })
             ),
+            watch: t({
+                en: "Apple Watch and widgets",
+                de: "Apple Watch und Widgets",
+                es: "Apple Watch y widgets",
+                pt: "Apple Watch e widgets",
+                fr: "Apple Watch et widgets",
+            }),
+            webApp: t({ en: "Web app", de: "Web-App", es: "App web", pt: "App web", fr: "App web" }),
         },
         getApp: {
             close: t({ en: "Close", de: "Schließen", es: "Cerrar", pt: "Fechar", fr: "Fermer" }),
@@ -457,6 +490,13 @@ const site = {
             fr: "Accueil Outlayr",
         }),
         nav: {
+            bankStrip: t({
+                en: "Link your US or Canadian bank and charges log themselves.",
+                de: "Verknüpfe deine Bank in den USA oder Kanada, und Abbuchungen tragen sich selbst ein.",
+                es: "Vincula tu banco de EE. UU. o Canadá y los cobros se registran solos.",
+                pt: "Vincule seu banco dos EUA ou Canadá e as cobranças se registram sozinhas.",
+                fr: "Liez votre banque aux États-Unis ou au Canada et vos débits s'enregistrent tout seuls.",
+            }),
             close: t({
                 en: "Close menu",
                 de: "Menü schließen",

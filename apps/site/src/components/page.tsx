@@ -18,7 +18,7 @@ export function Page({
     title: ReactNode;
 }) {
     return (
-        <main className={`${CONTAINER} pt-24 pb-24`} id="main" ref={scanMotion}>
+        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main" ref={scanMotion}>
             <header className="mt-16">
                 {meta ? (
                     <p className="text-muted mb-6 font-mono text-xs" data-reveal>

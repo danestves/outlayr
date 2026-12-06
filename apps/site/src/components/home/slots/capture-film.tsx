@@ -1,10 +1,8 @@
 import "@/components/app-ui/capture.css";
-import { CAPTURE_WAYS } from "@/components/app-ui/capture-timing";
 import type { CaptureWay } from "@/components/app-ui/capture-timing";
 
 import { Replica } from "../replica";
 import { PhoneFit } from "./phone-fit";
-import type { SlotProps } from "./placeholder";
 
 export function playWay(root: HTMLElement, way: string) {
     for (const marked of root.querySelectorAll<HTMLElement>("[data-take]")) {
@@ -18,26 +16,22 @@ export function playWay(root: HTMLElement, way: string) {
     }
 }
 
-function Film({ theme, way }: { theme: NonNullable<SlotProps["theme"]>; way: CaptureWay }) {
+function Film({ way }: { way: CaptureWay }) {
     if (way === "say") {
-        return <Replica>{({ SayFilm }, locale) => <SayFilm locale={locale} theme={theme} />}</Replica>;
+        return <Replica>{({ SayFilm }, locale) => <SayFilm locale={locale} theme="light" />}</Replica>;
     }
     if (way === "snap") {
-        return <Replica>{({ SnapFilm }, locale) => <SnapFilm locale={locale} theme={theme} />}</Replica>;
+        return <Replica>{({ SnapFilm }, locale) => <SnapFilm locale={locale} theme="light" />}</Replica>;
     }
-    return <Replica>{({ TypeFilm }, locale) => <TypeFilm locale={locale} theme={theme} />}</Replica>;
+    return <Replica>{({ TypeFilm }, locale) => <TypeFilm locale={locale} theme="light" />}</Replica>;
 }
 
-export function CaptureFilm({ theme = "light", way }: SlotProps & { way: CaptureWay }) {
+export function WayFilm({ way }: { way: CaptureWay }) {
     return (
-        <div className="hz-capture-phone">
-            <PhoneFit dark={theme === "dark"}>
-                {CAPTURE_WAYS.map((id) => (
-                    <div className="hz-capture-film" data-on={id === way || undefined} data-way={id} key={id}>
-                        <Film theme={theme} way={id} />
-                    </div>
-                ))}
-            </PhoneFit>
-        </div>
+        <PhoneFit>
+            <div className="contents" data-way={way}>
+                <Film way={way} />
+            </div>
+        </PhoneFit>
     );
 }

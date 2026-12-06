@@ -22,10 +22,10 @@ export function StripeWordmark({ className }: { className?: string }) {
 export function PoweredBy({ className }: { className?: string }) {
     const { bank } = useIntlayer("horizon");
     return (
-        <span className={className ? `hz-powered ${className}` : "hz-powered"}>
-            <span className="hz-powered-by">{bank.poweredBy}</span>
-            <StripeWordmark className="hz-stripe-mark" />
-            <span className="hz-powered-name">Financial Connections</span>
+        <span className={className ? `ld-powered ${className}` : "ld-powered"}>
+            <span className="ld-powered-by">{bank.poweredBy}</span>
+            <StripeWordmark className="ld-stripe-mark" />
+            <span className="ld-powered-name">Financial Connections</span>
         </span>
     );
 }

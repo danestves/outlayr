@@ -76,7 +76,7 @@ function BlogPost() {
     const day = postDay(post.date);
 
     return (
-        <main className={`${CONTAINER} pt-24 pb-24`} id="main" ref={scanMotion}>
+        <main className={`${CONTAINER} pt-10 pb-24 lg:pt-14`} id="main" ref={scanMotion}>
             <article className="mx-auto mt-16 max-w-[680px]">
                 <header data-reveal>
                     <HubTrail hub="/blog" />

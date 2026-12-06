@@ -18,6 +18,7 @@ import Invoice01Icon from "@hugeicons/core-free-icons/Invoice01Icon";
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon";
+import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
@@ -25,6 +26,7 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Share03Icon from "@hugeicons/core-free-icons/Share03Icon";
 import ShoppingCart01Icon from "@hugeicons/core-free-icons/ShoppingCart01Icon";
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon";
+import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import TextFontIcon from "@hugeicons/core-free-icons/TextFontIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import UnavailableIcon from "@hugeicons/core-free-icons/UnavailableIcon";
@@ -55,12 +57,14 @@ const ICONS = {
     "magnifying-glass": Search01Icon,
     menu: Menu01Icon,
     microphone: Mic01Icon,
+    moon: Moon02Icon,
     pause: PauseIcon,
     play: PlayIcon,
     plus: PlusSignIcon,
     prohibit: UnavailableIcon,
     receipt: Invoice01Icon,
     "shopping-cart": ShoppingCart01Icon,
+    sun: Sun03Icon,
     "text-aa": TextFontIcon,
     "wifi-slash": WifiOff01Icon,
     x: Cancel01Icon,
