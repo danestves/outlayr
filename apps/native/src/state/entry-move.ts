@@ -1,6 +1,7 @@
 import type { Allocation } from "@outlayr/money/split";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -150,7 +151,7 @@ export const moveEntryToProfile = Effect.fn("EntryMove.moveEntryToProfile")(func
         return { id: written, targetSyncEnabled };
     }).pipe(Effect.ensuring(closeDatabase(target).pipe(Effect.ignore)));
     yield* transactionsRepo
-        .remove(source, entryId, new Date())
+        .remove(source, entryId, yield* DateTime.nowAsDate)
         .pipe(Effect.catchCause((cause) => Effect.logWarning("Moved entry but could not delete the original", cause)));
     if (movedId.targetSyncEnabled && isCloudAccount()) {
         yield* Effect.forkDetach(
