@@ -587,6 +587,22 @@ describe("net worth over time", () => {
         expect(point?.net).toBe(replayed(ledger, [], NOW).net);
     });
 
+    it("counts a person who owes you in own but not in what the accounts hold", () => {
+        const ledger = prepareLedger(
+            books({
+                accounts: [
+                    account("chase", "Chase", { initialBalance: 100 }),
+                    account("ana", "Ana", { initialBalance: 50, kind: "person" }),
+                ],
+            }),
+            NOW
+        );
+
+        const [point] = netWorthPoints(ledger, ALL, [NOW]);
+
+        expect([point?.own, point?.held]).toStrictEqual([150, 100]);
+    });
+
     const newYork = [{ key: "timeZone", value: "America/New_York" }];
     const world = (currency: string) =>
         books({

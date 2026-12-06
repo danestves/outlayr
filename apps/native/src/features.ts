@@ -284,6 +284,21 @@ export const features = {
             { see: "Copy" },
         ],
     },
+    "owed-apart-from-accounts": {
+        link: "/debts/new?verb=lent",
+        proves: "Money lent stays out of the In accounts total and shows as its own Owed to you line on Balances.",
+        says: ["how much I have in my accounts", "money owed to me in the totals", "what I can spend"],
+        steps: [
+            { fill: ['text="Name"', "Ana"] },
+            { press: 'label="Edit amount"' },
+            { press: 'label="4"' },
+            { press: 'label="Done"' },
+            { press: 'label="Save"' },
+            { press: 'label="Balances"' },
+            { see: "In accounts" },
+            { see: "Owed to you" },
+        ],
+    },
     "new-owe": {
         link: "/debts/owe",
         proves: "The money-I-owe sheet opens with its title.",

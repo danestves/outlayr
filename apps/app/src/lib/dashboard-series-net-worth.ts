@@ -129,6 +129,8 @@ function movementsOf(ledger: Ledger): Movements {
 export interface NetWorthPoint {
     /** `balance` is in the main currency, `own` in the account's. */
     accounts: readonly { balance: number; id: string; own: number }[];
+    /** Money in asset-kind accounts only, in the main currency. */
+    held: number;
     net: number;
     owe: number;
     own: number;
@@ -151,6 +153,7 @@ export function netWorthPoints(ledger: Ledger, scope: Scope, instants: readonly 
     const decimals = decimalsFor(ledger.currency);
     const results = Array.from({ length: instants.length }, (): NetWorthPoint => ({
         accounts: [],
+        held: 0,
         net: 0,
         owe: 0,
         own: 0,
@@ -193,12 +196,14 @@ export function netWorthPoints(ledger: Ledger, scope: Scope, instants: readonly 
             return [{ balance: value, id: holder.id, kind: holder.kind, own: total, currency: holder.currency }];
         });
         const worth = netWorth(balances);
+        const held = balances.reduce((sum, each) => (each.kind === "asset" ? sum + each.balance : sum), 0);
         results[index] = {
             accounts: balances.map(({ balance, currency, id, own }) => ({
                 balance: roundMoney(balance, decimals),
                 id,
                 own: roundMoney(own, decimalsFor(currency)),
             })),
+            held: roundMoney(held, decimals),
             net: roundMoney(worth.net, decimals),
             owe: roundMoney(worth.owe, decimals),
             own: roundMoney(worth.own, decimals),

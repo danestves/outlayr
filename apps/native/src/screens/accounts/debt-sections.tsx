@@ -74,13 +74,27 @@ export function LedgerTotals({ currency, debts }: SectionsProps) {
             </SwiftText>
         </VStack>
     );
+    const line = (label: string, amount: number) => (
+        <HStack
+            modifiers={[accessibilityElement("combine"), accessibilityLabel(label), accessibilityValue(format(amount))]}
+            spacing={4}
+        >
+            <SwiftText modifiers={[SUBTITLE, foregroundStyle(colors.muted)]}>{label}</SwiftText>
+            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), foregroundStyle(LABEL)]}>
+                {format(amount)}
+            </SwiftText>
+        </HStack>
+    );
 
     return (
         <Section modifiers={[groupedRows(colors)]}>
             <HStack alignment="top" spacing={16}>
-                {total(t("accounts.totals.have"), debts.haveTotal)}
+                {total(t("accounts.totals.inAccounts"), debts.inAccounts)}
                 <Spacer />
-                {total(t("accounts.totals.owe"), debts.youOweTotal)}
+                <VStack alignment="trailing" spacing={2}>
+                    {debts.owedToYouTotal > 0 ? line(t("accounts.totals.owedToYou"), debts.owedToYouTotal) : null}
+                    {line(t("accounts.totals.owe"), debts.youOweTotal)}
+                </VStack>
             </HStack>
             {debts.exact && debts.assetsExact ? null : (
                 <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
