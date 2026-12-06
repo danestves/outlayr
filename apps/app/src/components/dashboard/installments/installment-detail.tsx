@@ -15,7 +15,7 @@ import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer, useLocale } from "react-intlayer";
 
-import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";
 import { titled, useDateFormat } from "@/components/dashboard/home/format";

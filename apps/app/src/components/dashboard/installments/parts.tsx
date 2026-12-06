@@ -11,7 +11,7 @@ import { Menu } from "panelui-web/menu";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { ICON_TILE } from "@/components/dashboard/accounts/accounts-screen";
+import { ICON_TILE } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { GoalBar } from "@/components/dashboard/goals/parts";
 import { useDateFormat } from "@/components/dashboard/home/format";

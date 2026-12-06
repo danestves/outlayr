@@ -15,8 +15,8 @@ import { useIntlayer } from "react-intlayer";
 import { useAccountFlows } from "@/components/dashboard/accounts/flows";
 import { useDateFormat, usePageTitle, usePeriodTitle } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
+import { LazyPeriodPicker, warmPeriodPicker } from "@/components/dashboard/shell/lazy-period-picker";
 import { usePeriodKeys } from "@/components/dashboard/shell/period-keys";
-import { PeriodPicker } from "@/components/dashboard/shell/period-picker";
 import { MenuContent } from "@/components/ui/menu-content";
 import { SheetContent } from "@/components/ui/sheet-content";
 import { rowsBetween, total } from "@/lib/dashboard-series-ledger";
@@ -61,12 +61,16 @@ function PeriodControl({ anchor }: { anchor: RefObject<HTMLDivElement | null> })
             <Tabs onValueChange={(value) => isRangeTab(value) && pick(value)} value={tab}>
                 <Tabs.List>
                     <Menu onOpenChange={setOpen} open={open}>
-                        <Menu.Trigger render={<Tabs.Trigger value="month" />}>
+                        <Menu.Trigger
+                            onFocus={warmPeriodPicker}
+                            onPointerEnter={warmPeriodPicker}
+                            render={<Tabs.Trigger value="month" />}
+                        >
                             {label}
                             <HugeiconsIcon className="text-muted-foreground" icon={ArrowDown01Icon} strokeWidth={2} />
                         </Menu.Trigger>
                         <MenuContent align="end" anchor={anchor} sideOffset={8}>
-                            <PeriodPicker onDone={() => setOpen(false)} />
+                            <LazyPeriodPicker onDone={() => setOpen(false)} />
                         </MenuContent>
                     </Menu>
                     <Tabs.Trigger value="quarter">{copy.quarter}</Tabs.Trigger>

@@ -7,14 +7,9 @@ import type { Period } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
 import { OTHER_ID, UNTAGGED_ID } from "../heat";
 import type { TagBooks } from "../reports/model";
+import type { Dimension, Metric } from "./options";
 
 export { OTHER_ID, UNTAGGED_ID } from "../heat";
-
-export const DIMENSIONS = ["category", "subcategory", "merchant", "tag"] as const;
-export type Dimension = (typeof DIMENSIONS)[number];
-
-export const METRICS = ["spent", "income", "net"] as const;
-export type Metric = (typeof METRICS)[number];
 
 /** The spans the table and chart read, the selected one last. */
 export const HEAT_COLUMNS = 5;

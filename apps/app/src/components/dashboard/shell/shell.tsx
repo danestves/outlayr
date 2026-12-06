@@ -1,6 +1,6 @@
 import { useOnMount } from "@outlayr/shared/lifecycle";
 import { useMatch } from "@tanstack/react-router";
-import { createContext, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
@@ -14,13 +14,11 @@ import { adoptLegacySidebarCollapsed, rememberSidebarCollapsed } from "@/lib/sid
 import { FlowRoot } from "../accounts/flows";
 import { dockedNow, useDocked } from "../insights/use-wide";
 import { MobileBar } from "./mobile-bar";
+import { ShellReady } from "./shell-ready";
 import { Sidebar as DashboardSidebar } from "./sidebar";
-import { StatusBars } from "./status";
+import { StatusBars } from "./status-bars";
 
 const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "End", "Home", "PageDown", "PageUp", " "]);
-
-/** True only under the full shell; onboarding's `bare` layout renders the full-page error instead. */
-export const ShellReady = createContext(false);
 
 function forwardScrollKeys(content: HTMLDivElement | null) {
     const forward = (event: KeyboardEvent) => {

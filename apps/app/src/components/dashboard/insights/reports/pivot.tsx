@@ -1,6 +1,7 @@
 import { Table } from "panelui-web/table";
 
-import type { Dimension, Grouping, Report, ReportRow } from "./model";
+import type { Report, ReportRow } from "./model";
+import type { Dimension, Grouping } from "./options";
 import type { Reading } from "./reading";
 
 const HEAT_FLOOR = 6;

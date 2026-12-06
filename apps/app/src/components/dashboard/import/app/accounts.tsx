@@ -3,7 +3,7 @@ import { Button } from "panelui-web/button";
 import { Table } from "panelui-web/table";
 import { useIntlayer } from "react-intlayer";
 
-import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-ui";
 import { LookTile } from "@/components/ledger/tiles";
 import { Pick } from "@/components/ui/pick";
 import type { PickGroup } from "@/components/ui/pick";

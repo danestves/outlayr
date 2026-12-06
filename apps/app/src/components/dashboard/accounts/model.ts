@@ -11,9 +11,6 @@ import { accountBalances } from "@outlayr/money/ledger-view";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { convertUsdSum, valueDatedRowsIn } from "@outlayr/money/valuation";
-import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 
 import { deletedAccount } from "../../../lib/account-writes";
 import { endOfDay, openAccounts, startOfDay } from "../../../lib/dashboard-series-ledger";
@@ -42,26 +39,6 @@ export interface AccountRow {
     /** The balance in the main currency. */
     value: number;
 }
-
-const Tab = Schema.Literals(["all", "archived", "cards", "cash"]);
-
-export type AccountsTab = typeof Tab.Type;
-
-const Param = Schema.UndefinedOr(Schema.String).pipe(
-    Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))
-);
-
-const Search = Schema.Struct({
-    account: Schema.optional(Param),
-    tab: Schema.optional(
-        Schema.UndefinedOr(Tab).pipe(Schema.catchDecoding(() => Effect.succeed(Option.some(undefined))))
-    ),
-});
-
-/** `?tab=&account=`: Back restores both together, and anything malformed falls back to the first row. */
-export const accountsSearch = Schema.toStandardSchemaV1(Search);
-
-export type AccountsSearch = typeof Search.Type;
 
 export type WorthPoint = ReturnType<typeof worthSeries>[number];
 

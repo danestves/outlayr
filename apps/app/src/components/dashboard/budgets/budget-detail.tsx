@@ -13,7 +13,7 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-ui";
 import { useLedgerDb } from "@/components/dashboard/accounts/flows";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { KpiBand, KpiCell, Trend } from "@/components/dashboard/accounts/parts";
@@ -32,8 +32,8 @@ import { daysBetween } from "@/lib/ledger";
 import { ledgerBooks } from "@/lib/ledger-db";
 import { viewTransition } from "@/lib/motion";
 
-import { cadenceOf, useWindowNames } from "./budget-dialogs";
 import { BudgetFlowsProvider } from "./budget-flows";
+import { cadenceOf, useWindowNames } from "./cadence";
 import { useBudgetFlows } from "./flow-context";
 import { budgetDetail } from "./model";
 import type { BudgetDetail, BudgetLine } from "./model";

@@ -3,8 +3,9 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { SORTS, SPANS, TABS } from "./model";
-import type { LedgerQuery, Range, Sort, Span, Tab } from "./model";
+import type { LedgerQuery } from "./model";
+import { SORTS, SPANS, TABS } from "./options";
+import type { Range, Sort, Span, Tab } from "./options";
 
 const Param = Schema.UndefinedOr(Schema.String).pipe(
     Schema.catchDecoding(() => Effect.succeed(Option.some(undefined)))

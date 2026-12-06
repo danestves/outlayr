@@ -1,6 +1,7 @@
 import type { useIntlayer } from "react-intlayer";
 
-import type { Column, Definition, Grouping, Label, Measure, Span } from "./model";
+import type { Column, Definition, Label } from "./model";
+import type { Grouping, Measure, Span } from "./options";
 
 const MONTH_KEY_LENGTH = 7;
 

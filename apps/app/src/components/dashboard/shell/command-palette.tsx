@@ -26,7 +26,7 @@ import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 import { photoSrc } from "@/lib/photo-src";
 
-import { setPaletteOpen, usePaletteOpen } from "./palette-open";
+import { setPaletteOpen, usePaletteListening, usePaletteOpen } from "./palette-open";
 
 const ROW = "h-[2.375rem] gap-3 px-3 text-sm [&>span[aria-hidden]]:size-6";
 const ENTRY_LIMIT = 5;
@@ -118,6 +118,7 @@ const action = (icon: IconSvgElement, label: string, run: () => void) => (
 
 export function CommandPalette() {
     const open = usePaletteOpen();
+    usePaletteListening();
     const [search, setSearch] = useState("");
     const [firstRows, setFirstRows] = useState<string[] | null>(null);
     const query = useDeferredValue(search);

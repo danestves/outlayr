@@ -7,7 +7,7 @@ import { Table } from "panelui-web/table";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-screen";
+import { Cell, DataTable } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import { accountRows } from "@/components/dashboard/accounts/model";
 import { useChartRatio } from "@/components/dashboard/accounts/parts";

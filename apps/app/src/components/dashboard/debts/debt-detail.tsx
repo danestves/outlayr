@@ -14,7 +14,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { Card, Cell, DataTable, MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
 import type { AccountRow } from "@/components/dashboard/accounts/model";
 import { KpiBand, KpiCell } from "@/components/dashboard/accounts/parts";

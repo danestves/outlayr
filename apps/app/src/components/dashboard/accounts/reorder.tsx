@@ -16,7 +16,7 @@ import { openAccounts } from "@/lib/dashboard-series-ledger";
 import { useDisplayFormat } from "@/lib/ledger-settings";
 import { viewTransition } from "@/lib/motion";
 
-import { Card } from "./accounts-screen";
+import { Card } from "./accounts-ui";
 import { useAccountFlows } from "./flows";
 import { Glyph } from "./glyph";
 import { accountRows, groupRows, sortRows, storedSort } from "./model";

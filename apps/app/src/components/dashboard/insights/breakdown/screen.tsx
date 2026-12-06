@@ -30,10 +30,8 @@ import { Card, FIGURE, toneOf } from "../parts";
 import { TagWeeks } from "./cards";
 import { SpanChart } from "./chart";
 import {
-    DIMENSIONS,
     flowsOf,
     heatOf,
-    METRICS,
     OTHER_ID,
     splitByTag,
     tagCategoryHeatOf,
@@ -43,7 +41,9 @@ import {
     UNTAGGED_ID,
     weeksOf,
 } from "./model";
-import type { Dimension, HeatMatrix, HeatRow, Metric } from "./model";
+import type { HeatMatrix, HeatRow } from "./model";
+import { DIMENSIONS, METRICS } from "./options";
+import type { Dimension, Metric } from "./options";
 import { patched, viewOf } from "./search";
 import type { BreakdownView, ViewPatch } from "./search";
 

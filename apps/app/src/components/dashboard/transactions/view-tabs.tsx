@@ -12,8 +12,8 @@ import { useIntlayer, useLocale } from "react-intlayer";
 
 import { MenuContent } from "@/components/ui/menu-content";
 
-import { TABS } from "./model";
-import type { Tab } from "./model";
+import { TABS } from "./options";
+import type { Tab } from "./options";
 import type { SavedView } from "./saved-views";
 
 const VIEW = "view:";

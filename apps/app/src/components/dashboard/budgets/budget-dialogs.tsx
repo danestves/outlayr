@@ -39,32 +39,15 @@ import { periodKeyOf, periodOf } from "@/lib/dashboard-series-period";
 import { ledgerBooks } from "@/lib/ledger-db";
 import { viewTransition } from "@/lib/motion";
 
+import { cadenceOf, useWindowNames } from "./cadence";
+import type { Cadence } from "./cadence";
 import type { BudgetFlow } from "./flow-context";
 import { budgetOf, budgetsOverview, limitPreview } from "./model";
 import type { LimitPreview } from "./model";
-import { Dot, HistoryBars, Note, useMoney, useMonthNames } from "./parts";
+import { Dot, HistoryBars, Note, useMoney } from "./parts";
 import { PlanDialogs } from "./plan-dialogs";
 
-type Cadence = "day" | "month" | "week" | "year";
-
 const CADENCES: readonly Cadence[] = ["day", "week", "month", "year"];
-
-export const cadenceOf = (type: number): Cadence => {
-    switch (type) {
-        case BUDGET_TYPE.day: {
-            return "day";
-        }
-        case BUDGET_TYPE.week: {
-            return "week";
-        }
-        case BUDGET_TYPE.year: {
-            return "year";
-        }
-        default: {
-            return "month";
-        }
-    }
-};
 
 interface StoredLimit {
     row: Budget | MainBudget;
@@ -78,26 +61,6 @@ function storedLimit(ledger: Ledger, budgetId: string): StoredLimit | null {
     }
     const main = ledger.books.mainBudget.find((row) => row.localId === budgetId && row.deletedAt === null);
     return main ? { row: main, table: "mainBudget" } : null;
-}
-
-/** Names a window the way its cadence reads: a month by name, a year by number, a day or week by its first day. */
-export function useWindowNames() {
-    const names = useMonthNames();
-    const date = useDateFormat();
-    return {
-        bar: (from: string, cadence: Cadence) => {
-            if (cadence === "month") {
-                return names.short(from);
-            }
-            return cadence === "year" ? from.slice(0, 4) : date.day(from);
-        },
-        name: (from: string, cadence: Cadence) => {
-            if (cadence === "month") {
-                return names.month(from);
-            }
-            return cadence === "year" ? from.slice(0, 4) : date.day(from);
-        },
-    };
 }
 
 function CadenceTabs({

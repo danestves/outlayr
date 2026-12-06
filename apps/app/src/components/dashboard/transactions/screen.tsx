@@ -37,8 +37,9 @@ import { CellButton, InlineCell, amountDraft, useInlineWrites } from "./inline-e
 import type { Editing, InlineField } from "./inline-edit";
 import { LedgerTable } from "./ledger-table";
 import { MerchantDialog } from "./merchant-dialog";
-import { NO_TAG, csvOf, exportLines, inTab, pageOf, queryRows, rowOf, tabCounts, tally } from "./model";
-import type { Sort, Tab } from "./model";
+import { csvOf, exportLines, inTab, pageOf, queryRows, rowOf, tabCounts, tally } from "./model";
+import { NO_TAG } from "./options";
+import type { Sort, Tab } from "./options";
 import { TransactionsBar } from "./page-bar";
 import { usePeriodChoice } from "./period-chip";
 import { RollingMoney } from "./rolling-money";

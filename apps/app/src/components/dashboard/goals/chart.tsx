@@ -3,7 +3,7 @@ import type { PlotDatum } from "panelui-web/plot";
 import { useMemo } from "react";
 import { useIntlayer } from "react-intlayer";
 
-import { MUTED } from "@/components/dashboard/accounts/accounts-screen";
+import { MUTED } from "@/components/dashboard/accounts/accounts-ui";
 import { Y_LABEL, useMonthShort } from "@/components/dashboard/accounts/worth-chart";
 import { useDateFormat, useMonthYear, useWholeMoney } from "@/components/dashboard/home/format";
 import { useDashboard } from "@/components/dashboard/shell/dashboard";
