@@ -98,7 +98,7 @@ patchedDependencies:
   expo-widgets@58.0.30: 6de26811f244f2dca28bdbc576b52d36fbe886a2164a5ae6c6d1651b67b6427f
   lru-cache@11.5.3: e8e3c1f1fe60a81e844dadb33f38e643021f6b544737936de71c1a8ad3d36347
   number-flow-react-native@0.5.1: e2e9050cbc40935ff2d16d29c0d6708dace2effcbcdc7c246cae471be590177d
-  panelui-native@1.5.0: 1b5bfdba5cf0d16fc20120edca52b8fedf27cd0cc95f66605419d7dcb868651d
+  panelui-native@1.5.0: fe47ade89d4ac78f8b13ab8b920c6afd35015d0ff008a6d24fd143dd30482197
   panelui-web@0.17.0: 8a39d1f2bd42a965f90fdbd26d9bd0befc31ea2bfeb86394f40e98f5600a4044
   panelui-web@0.18.0: 4141619f457714b0146186e2cfe62943cf128921e2ce988f288eb9ec30739e79
   react-native-gesture-handler@3.3.0: 1c5d5f0c70e694afb1203e76b74d008cbcdd2b7c613e3b727167e14aa8693d38
@@ -576,7 +576,7 @@ importers:
         version: 0.5.1(patch_hash=e2e9050cbc40935ff2d16d29c0d6708dace2effcbcdc7c246cae471be590177d)(dcf641faa3b39a1c9c18e11fd446ba39)
       panelui-native:
         specifier: ^1.5.0
-        version: 1.5.0(patch_hash=1b5bfdba5cf0d16fc20120edca52b8fedf27cd0cc95f66605419d7dcb868651d)(e8ac93b2424ea3b5bd74aa872c5116c8)
+        version: 1.5.0(patch_hash=fe47ade89d4ac78f8b13ab8b920c6afd35015d0ff008a6d24fd143dd30482197)(e8ac93b2424ea3b5bd74aa872c5116c8)
       posthog-react-native:
         specifier: ^4.87.3
         version: 4.87.3(8b843159f82549d2cd4f31937b83639e)
@@ -25214,7 +25214,7 @@ snapshots:
 
   pako@1.0.11: {}
 
-  panelui-native@1.5.0(patch_hash=1b5bfdba5cf0d16fc20120edca52b8fedf27cd0cc95f66605419d7dcb868651d)(e8ac93b2424ea3b5bd74aa872c5116c8):
+  panelui-native@1.5.0(patch_hash=fe47ade89d4ac78f8b13ab8b920c6afd35015d0ff008a6d24fd143dd30482197)(e8ac93b2424ea3b5bd74aa872c5116c8):
     dependencies:
       '@hugeicons/core-free-icons': 4.4.0
       '@hugeicons/react-native': 1.0.17(react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)

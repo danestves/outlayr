@@ -94,16 +94,19 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
                 contentContainerClassName="px-5 pt-2 pb-safe-offset-10"
                 contentInsetAdjustmentBehavior="automatic"
             >
-                <View className="pb-3">
-                    <BudgetPeriodStepper
-                        label={period}
-                        maxBack={periodsBackTo(thisMonth, BUDGET_TYPE.month, earliestDate(contributions))}
-                        offset={monthOffset}
-                        onStep={setMonthOffset}
-                        type={BUDGET_TYPE.month}
-                        window={current}
-                    />
-                </View>
+                {/* In a pane the list beside it steps the month, and this detail follows. */}
+                {inDetailPane ? null : (
+                    <View className="pb-3">
+                        <BudgetPeriodStepper
+                            label={period}
+                            maxBack={periodsBackTo(thisMonth, BUDGET_TYPE.month, earliestDate(contributions))}
+                            offset={monthOffset}
+                            onStep={setMonthOffset}
+                            type={BUDGET_TYPE.month}
+                            window={current}
+                        />
+                    </View>
+                )}
                 <MonoLabel>{limited ? t("balances.spent") : t("balances.noLimit")}</MonoLabel>
                 <HeroNumber amount={spent} code={currency} showCents={showCents} sign="" />
                 <Text className="text-muted text-subtitle pt-1">

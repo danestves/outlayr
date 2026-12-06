@@ -1,5 +1,5 @@
 diff --git a/lib/module/components/bottom-sheet/index.js b/lib/module/components/bottom-sheet/index.js
-index 30885e4..637f771 100644
+index 30885e4..84a8363 100644
 --- a/lib/module/components/bottom-sheet/index.js
 +++ b/lib/module/components/bottom-sheet/index.js
 @@ -7,7 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -71,7 +71,7 @@ index 30885e4..637f771 100644
                maxHeight: sheetCap
              } : {
 diff --git a/lib/module/components/toast/index.js b/lib/module/components/toast/index.js
-index fadd14d..3dfc5b5 100644
+index fadd14d..707cc8e 100644
 --- a/lib/module/components/toast/index.js
 +++ b/lib/module/components/toast/index.js
 @@ -97,7 +97,7 @@ const exitKeyframe = offset => new Keyframe({
@@ -96,8 +96,23 @@ index fadd14d..3dfc5b5 100644
  const toastVariants = tv({
    slots: {
      root: 'w-full flex-row items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-lg',
+@@ -559,10 +559,12 @@ function ToastStack({
+     // ignore for absolutely positioned children.
+     _jsx(View, {
+       pointerEvents: "box-none",
+-      className: "absolute left-0 right-0",
++      className: "absolute",
+       style: {
+         [placement === 'top' ? 'top' : 'bottom']: (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
+-        height: 0
++        height: 0,
++        left: insets.left,
++        right: insets.right
+       },
+       children: visible.map((item, index) => /*#__PURE__*/_jsx(ToastSlot, {
+         item: item,
 diff --git a/src/components/bottom-sheet/index.tsx b/src/components/bottom-sheet/index.tsx
-index 99a575c..b6116ca 100644
+index 99a575c..a20a491 100644
 --- a/src/components/bottom-sheet/index.tsx
 +++ b/src/components/bottom-sheet/index.tsx
 @@ -43,7 +43,7 @@ import Animated, {
@@ -170,7 +185,7 @@ index 99a575c..b6116ca 100644
                  ? { maxHeight: sheetCap }
                  : { height: sizedHeight },
 diff --git a/src/components/toast/index.tsx b/src/components/toast/index.tsx
-index bf60f60..a9c91cb 100644
+index bf60f60..9134314 100644
 --- a/src/components/toast/index.tsx
 +++ b/src/components/toast/index.tsx
 @@ -115,14 +115,14 @@ const exitKeyframe = (offset: number) =>
@@ -192,3 +207,19 @@ index bf60f60..a9c91cb 100644
  
  const toastVariants = tv({
    slots: {
+@@ -588,11 +588,14 @@ function ToastStack({
+     // ignore for absolutely positioned children.
+     <View
+       pointerEvents="box-none"
+-      className="absolute left-0 right-0"
++      className="absolute"
+       style={{
+         [placement === 'top' ? 'top' : 'bottom']:
+           (placement === 'top' ? insets.top : insets.bottom) + EDGE_INSET,
+         height: 0,
++        // iPhone Duo's system column insets one side only.
++        left: insets.left,
++        right: insets.right,
+       }}
+     >
+       {visible.map((item, index) => (

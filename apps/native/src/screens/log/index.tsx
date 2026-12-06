@@ -96,6 +96,8 @@ const FAB_CLEARANCE = 100;
 const WIDE_SUMMARY_WIDTH = 380;
 const LIST_BOTTOM_PADDING = 24;
 const FAB_SCROLL_CONTENT = { flexGrow: 1, paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
+// No flexGrow: a horizontal ScrollView grows into spare height, which would stretch the shelf cards.
+const SUMMARY_PANE_CONTENT = { paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
 const PANE_SCROLL_CONTENT = { flexGrow: 1, paddingHorizontal: 20 };
 
 const styles = StyleSheet.create({
@@ -203,7 +205,7 @@ function WidePanes({ children, separator, summary }: { children: ReactNode; sepa
             <ScreenPane style={styles.summaryPane}>
                 <ScrollView
                     className="bg-background"
-                    contentContainerStyle={FAB_SCROLL_CONTENT}
+                    contentContainerStyle={SUMMARY_PANE_CONTENT}
                     contentInsetAdjustmentBehavior="automatic"
                 >
                     {summary}
