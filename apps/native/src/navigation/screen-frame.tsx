@@ -38,8 +38,8 @@ export function useWideScreen(): boolean {
     return useScreenSize().width >= WIDE_MIN_WIDTH;
 }
 
-function useMeasuredSize() {
-    const [size, setSize] = useState<ScreenSize | null>(null);
+function useMeasuredSize(initial: () => ScreenSize | null = () => null) {
+    const [size, setSize] = useState<ScreenSize | null>(initial);
     const measure = ({ height, width }: ScreenSize) => {
         setSize((prev) => (prev?.width === width && prev.height === height ? prev : { height, width }));
     };
@@ -47,8 +47,18 @@ function useMeasuredSize() {
 }
 
 /** A pane of a wide layout: content inside it sizes from the pane, so a phone-sized column fits as on a phone. */
-export function ScreenPane({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-    const { measure, size } = useMeasuredSize();
+export function ScreenPane({
+    children,
+    style,
+    width,
+}: {
+    children: ReactNode;
+    style?: StyleProp<ViewStyle>;
+    /** A fixed pane's width, so its first render doesn't lay out for the whole window and then reflow. */
+    width?: number;
+}) {
+    const { height } = useWindowDimensions();
+    const { measure, size } = useMeasuredSize(() => (width === undefined ? null : { height, width }));
     return (
         <View onLayout={({ nativeEvent: { layout } }) => measure(layout)} style={style}>
             <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
