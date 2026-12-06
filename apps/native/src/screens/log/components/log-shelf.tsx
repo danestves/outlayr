@@ -7,7 +7,7 @@ import { currencyTotals } from "@outlayr/money/currency-totals";
 import type { RateTable } from "@outlayr/money/valuation";
 import { use } from "react";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import type { ViewInstance } from "react-native";
 
 import { AmountsHiddenContext } from "@/components/amount-text";
@@ -34,6 +34,7 @@ import { resolveTransactionIdentity } from "@/domain/transaction-identity";
 import { chargesInWeekAhead, WEEK_AHEAD_DAYS } from "@/domain/upcoming";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { useNewDebtItems } from "@/screens/debts/use-new-debt-items";
 import { useColors } from "@/theme/use-colors";
 import { useTourTarget } from "@/tour/use-tour-target";
@@ -457,7 +458,7 @@ export function LogShelf({
     onOpenSubscriptions,
 }: LogShelfProps) {
     const stacked = useAccessibilityTextSize();
-    const { width: screen } = useWindowDimensions();
+    const { width: screen } = useScreenSize();
     const today = startOfDay(new Date(nowMs));
     const dueInWeek = dueBetween(dues, today, addDays(today, WEEK_AHEAD_DAYS));
     const hasUpcoming = upcoming.length > 0 || (showUpcoming && dueInWeek.length > 0);

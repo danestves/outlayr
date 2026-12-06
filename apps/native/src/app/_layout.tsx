@@ -59,6 +59,7 @@ import { useAccountOffer } from "@/lib/use-account-offer";
 import { useCatchUpPaywall } from "@/lib/use-catch-up-paywall";
 import { useSubscriptionReminderTaps } from "@/lib/use-subscription-reminder-taps";
 import { useWalletPushTaps } from "@/lib/use-wallet-push-taps";
+import { screenFrameLayout } from "@/navigation/screen-frame";
 import { useStackChrome } from "@/navigation/stack-chrome";
 import { appAtomRegistry } from "@/state/atom-registry";
 import { BODY_FONTS } from "@/theme/body-fonts";
@@ -347,7 +348,7 @@ function RootStack() {
             <YearSheetOpener db={db} ready={tapsReady} />
             <PendingProfileJoin ready={tapsReady} />
             <PendingInviteLink ready={tapsReady} />
-            <Stack>
+            <Stack screenLayout={screenFrameLayout}>
                 {ROOT_STACK.map(({ group: name, screens }) => (
                     <Stack.Protected guard={group === name} key={name} redirectTo={GROUP_ENTRY[group]}>
                         {screens.map((screen) => (

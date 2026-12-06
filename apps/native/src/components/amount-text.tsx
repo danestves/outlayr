@@ -13,6 +13,7 @@ import type { NumberLocale } from "@/domain/money";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { useScreenSize } from "@/navigation/screen-frame";
 
 import { COMPACT_ROW_TYPE, CompactRowsContext } from "./compact-rows";
 import { HERO_TYPE } from "./hero-type";
@@ -189,14 +190,15 @@ export function HeroNumber({
     // From context, not `amountParts`' `runtimeLanguage()` default: React cannot see that module global, so a
     // language change would leave this printing the old locale.
     const { language } = useLanguage();
-    const { fontScale, width: windowWidth } = useWindowDimensions();
+    const { fontScale } = useWindowDimensions();
+    const { width: screenWidth } = useScreenSize();
     const parts = amountParts(amount, code, showCents, language);
     const resolvedSign = sign ?? (amount < 0 ? "-" : "+");
     const hero = brandFace ? HERO_TYPE : PLAIN_HERO;
     const scaled = size * hero.scale;
     const fitted =
         fitWidth === undefined
-            ? fittedHeroSize(scaled, amount, parts.minorUnits, windowWidth - HERO_GUTTER, fontScale)
+            ? fittedHeroSize(scaled, amount, parts.minorUnits, screenWidth - HERO_GUTTER, fontScale)
             : fittedHeroSize(scaled, amount, parts.minorUnits, fitWidth, fontScale, FIT_WIDTH_FLOOR);
     const small = (Math.round(scaled * 0.5) * fitted) / scaled;
     const whole = Math.trunc(roundMoney(Math.abs(amount), parts.minorUnits));

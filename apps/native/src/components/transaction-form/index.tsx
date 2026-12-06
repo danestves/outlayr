@@ -54,6 +54,7 @@ import { celebration } from "@/lib/celebration";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
 import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { voidAppFlowCommand } from "@/state/entry-commands";
 import { moveEntryToProfile } from "@/state/entry-move";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -175,10 +176,11 @@ export function TransactionForm(props: TransactionFormProps) {
     const runFlow = useAtomCommand(voidAppFlowCommand);
     const t = useTranslation();
     const { language } = useLanguage();
-    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    const { height: windowHeight } = useWindowDimensions();
+    const { height: screenHeight, width: screenWidth } = useScreenSize();
     // Swift's `.padding(.horizontal, 20)` content box.
-    const contentWidth = windowWidth - 40;
-    const currencyListHeight = Math.round(windowHeight * CURRENCY_LIST_FRACTION);
+    const contentWidth = screenWidth - 40;
+    const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
     const globalCurrency = useGlobalCurrency(db);
 
     const [nameSeed] = useState(() => initial?.note ?? copyOf?.note ?? seed?.note ?? "");

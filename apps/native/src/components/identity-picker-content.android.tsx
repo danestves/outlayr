@@ -10,7 +10,7 @@ import * as Cause from "effect/Cause";
 import { Image } from "expo-image";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, ScrollView, View } from "react-native";
 
 import {
     IDENTITY_TAB_LABEL,
@@ -49,6 +49,7 @@ import type { TranslateFn } from "@/i18n/context";
 import { useTranslation } from "@/i18n/context";
 import { chunkRows } from "@/lib/chunk";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { pickHandoffPhotoCommand } from "@/state/identity-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -115,7 +116,7 @@ export function IdentityPickerHost({
     onDone,
     onLinkedWebsite,
 }: IdentityPickerContentProps) {
-    const { width } = useWindowDimensions();
+    const { width } = useScreenSize();
     const t = useTranslation();
     const m3 = useMaterialColors();
     const haptics = useHaptics();

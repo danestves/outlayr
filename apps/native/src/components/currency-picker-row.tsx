@@ -6,7 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { IconSvgElement } from "@hugeicons/react-native";
 import { CURRENCY_META } from "@outlayr/money/catalog";
 import { useRef } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
@@ -26,6 +26,7 @@ import { FAVOURITE_CURRENCY_LIMIT } from "@/domain/favourite-currencies";
 import { useTranslation } from "@/i18n/context";
 import { swipeActivation } from "@/lib/swipe-activation";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { useColors } from "@/theme/use-colors";
 
 import { StretchedMenuView } from "./action-menu";
@@ -88,7 +89,7 @@ function SwipeAction({
     onPress: () => void;
     translation: SharedValue<number>;
 }) {
-    const { width } = useWindowDimensions();
+    const { width } = useScreenSize();
     const threshold = width * FULL_SWIPE_FRACTION;
     const armed = useSharedValue(false);
 

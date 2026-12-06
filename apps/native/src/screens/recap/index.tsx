@@ -1,7 +1,7 @@
 import { addMonths } from "@outlayr/money/calendar";
 import { useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeroNumber } from "@/components/amount-text";
@@ -18,6 +18,7 @@ import { monthLongTitle } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
 import { recapMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { InsightsMovers } from "@/screens/insights/components/insights-movers";
 
 import { SavingsBlock } from "./savings-block";
@@ -34,7 +35,7 @@ const GRID_GAP = 4;
 const GUTTER = 20;
 
 function DaysGrid({ days, label }: { days: readonly boolean[]; label: string }) {
-    const { width } = useWindowDimensions();
+    const { width } = useScreenSize();
     const cell = Math.floor((width - GUTTER * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
     return (
         <View accessibilityLabel={label} accessible className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>

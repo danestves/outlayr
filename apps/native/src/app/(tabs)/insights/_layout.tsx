@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 
 import { useNow } from "@/data/use-now";
 import { useTranslation } from "@/i18n/context";
+import { screenFrameLayout } from "@/navigation/screen-frame";
 import { TabPauseProvider } from "@/navigation/tab-pause-provider";
 
 export default function InsightsLayout() {
@@ -9,7 +10,7 @@ export default function InsightsLayout() {
     const year = new Date(useNow()).getFullYear();
     return (
         <TabPauseProvider>
-            <Stack>
+            <Stack screenLayout={screenFrameLayout}>
                 <Stack.Screen name="index">
                     <Stack.Header transparent />
                     <Stack.Screen.Title large>{t("insights.title")}</Stack.Screen.Title>

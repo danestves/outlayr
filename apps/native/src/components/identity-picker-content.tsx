@@ -40,7 +40,7 @@ import { SymbolView } from "expo-symbols";
 import { InputGroup } from "panelui-native/components/input-group";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { PlatformColor, Pressable, useWindowDimensions, View } from "react-native";
+import { PlatformColor, Pressable, View } from "react-native";
 
 import {
     IDENTITY_TAB_LABEL,
@@ -75,6 +75,7 @@ import { useTranslation } from "@/i18n/context";
 import { chunkRows } from "@/lib/chunk";
 import { outline } from "@/lib/swift-ui-geometry";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { pickLibraryPhotoCommand } from "@/state/identity-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -127,7 +128,7 @@ function IdentityPickerContent({
     onDone,
     onLinkedWebsite,
 }: IdentityPickerContentProps) {
-    const { width } = useWindowDimensions();
+    const { width } = useScreenSize();
     const t = useTranslation();
     const iconCell = iconCellSize(width);
     const emojiCell = symbolCellSize(width);

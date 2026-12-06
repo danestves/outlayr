@@ -1,13 +1,14 @@
 import { Stack } from "expo-router";
 
 import { useTranslation } from "@/i18n/context";
+import { screenFrameLayout } from "@/navigation/screen-frame";
 import { TabPauseProvider } from "@/navigation/tab-pause-provider";
 
 export default function BalancesLayout() {
     const t = useTranslation();
     return (
         <TabPauseProvider>
-            <Stack>
+            <Stack screenLayout={screenFrameLayout}>
                 {/* First declared is the initial route: the tab lands on the list. */}
                 <Stack.Screen name="index">
                     <Stack.Header transparent />

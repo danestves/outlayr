@@ -10,7 +10,7 @@ import { Button } from "panelui-native/components/button";
 import { Shimmer } from "panelui-native/components/shimmer";
 import { useState } from "react";
 import type React from "react";
-import { ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -53,6 +53,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
 import { persistAttachmentBytes } from "@/lib/photo-storage";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { openAppSettings, voidFlowCommand } from "@/state/entry-commands";
 import { commitEntry } from "@/state/entry-commit";
 import { entryHref } from "@/state/entry-params";
@@ -101,12 +102,12 @@ function fitPhoto(photo: ScanPhoto, maxWidth: number, maxHeight: number): StageB
 
 export function useStageBox(): (photo: ScanPhoto) => StageBox {
     const insets = useSafeAreaInsets();
-    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    const { width: screenWidth, height: screenHeight } = useScreenSize();
     return (photo) =>
         fitPhoto(
             photo,
-            windowWidth - STAGE_GUTTER * 2,
-            Math.min(STAGE_MAX_HEIGHT, (windowHeight - insets.top - insets.bottom) * STAGE_MAX_HEIGHT_RATIO)
+            screenWidth - STAGE_GUTTER * 2,
+            Math.min(STAGE_MAX_HEIGHT, (screenHeight - insets.top - insets.bottom) * STAGE_MAX_HEIGHT_RATIO)
         );
 }
 

@@ -10,7 +10,7 @@ import {
     vec,
 } from "@shopify/react-native-skia";
 import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { useAnimatedReaction, useDerivedValue, useSharedValue } from "react-native-reanimated";
@@ -30,6 +30,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
 import { hatchPathD, weekRulesD } from "@/lib/chart-paths";
 import { useHaptics } from "@/lib/use-haptics";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
@@ -125,9 +126,9 @@ export function BudgetLimitPicker({
     const haptics = useHaptics();
     const t = useTranslation();
     const { language } = useLanguage();
-    const { width: windowWidth } = useWindowDimensions();
+    const { width: screenWidth } = useScreenSize();
     const [measured, setMeasured] = useState(0);
-    const width = measured > 0 ? measured : windowWidth - GUTTER * 2;
+    const width = measured > 0 ? measured : screenWidth - GUTTER * 2;
 
     const cumulative = burndown.points.map((point) => point.spent);
     const total = burndown.points.at(-1)?.spent ?? 0;
