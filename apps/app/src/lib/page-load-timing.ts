@@ -1,4 +1,4 @@
-import { analyticsStarted, capture } from "@outlayr/shared/analytics";
+import { analyticsStarted, captureConsented } from "@outlayr/shared/analytics";
 import type { Properties } from "posthog-js";
 
 // Our names come from lib/server-timing.ts; Cloudflare adds its own (earlyhints, cfL4) to the same header.
@@ -10,6 +10,8 @@ function pageLoadProperties(entry: PerformanceNavigationTiming, hydratedMs: numb
         html_transfer_bytes: entry.transferSize,
         hydrated_ms: Math.round(hydratedMs),
         navigation_type: entry.type,
+        // PostHog's own $pathname is read at send time, which can be a later client route.
+        page_path: new URL(entry.name).pathname,
         response_end_ms: Math.round(entry.responseEnd),
         ttfb_ms: Math.round(entry.responseStart),
     };
@@ -27,6 +29,6 @@ export function reportPageLoad() {
     const hydratedMs = performance.now();
     const [entry] = performance.getEntriesByType("navigation");
     if (entry instanceof PerformanceNavigationTiming) {
-        void analyticsStarted.then(() => capture("page_load_timing", pageLoadProperties(entry, hydratedMs)));
+        void analyticsStarted.then(() => captureConsented("page_load_timing", pageLoadProperties(entry, hydratedMs)));
     }
 }
