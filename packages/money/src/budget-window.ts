@@ -152,6 +152,27 @@ export function periodsBackTo(currentStart: Date, type: number, earliest: Date |
     return steps;
 }
 
+// Before #1041 a start on a skipped midnight carried that day's first hour into every saved edge. Walking
+// back at the same time of day finds that day again. The walk stops a period before the budget existed,
+// since a picked start is never older, so a midnight from another zone isn't matched to an earlier skip.
+export function healSkippedMidnightStart(start: Date, type: number, created: Date | null): Date {
+    const readsMidnight = start.getHours() === 0 && start.getMinutes() === 0;
+    if (!created || readsMidnight || startOfDay(start).getTime() === start.getTime()) {
+        return start;
+    }
+    const floor = previousPeriodStart(created, type).getTime();
+    let cursor = start;
+    let previous = previousPeriodStart(cursor, type);
+    while (previous.getTime() >= floor && previous.getTime() < cursor.getTime()) {
+        if (startOfDay(previous).getTime() === previous.getTime()) {
+            return startOfDay(start);
+        }
+        cursor = previous;
+        previous = previousPeriodStart(cursor, type);
+    }
+    return start;
+}
+
 export function windowEndMs(window: BudgetWindow, nowMs: number): number {
     return Math.min(window.end.getTime() - 1, nowMs);
 }
