@@ -4,7 +4,7 @@ import type { TextFieldRef } from "@expo/ui/swift-ui";
 import { animation, blur, opacity, overlay, padding, scrollDismissesKeyboard } from "@expo/ui/swift-ui/modifiers";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -30,7 +30,8 @@ import { Text } from "@/components/text";
 import { toolbarIcon } from "@/components/toolbar-icons";
 import { useKeyboardEvent } from "@/hooks/use-keyboard-height";
 import { useTranslation } from "@/i18n/context";
-import { ACCOUNT_DETENT, LARGE_ONLY } from "@/lib/sheet-detents";
+import { ACCOUNT_DETENT, heightDetent, LARGE_ONLY } from "@/lib/sheet-detents";
+import { useWideScreen } from "@/navigation/screen-frame";
 import { glowFromEmoji } from "@/theme/glow";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
@@ -38,6 +39,9 @@ import { useColors } from "@/theme/use-colors";
 import { AccountEditorDetailsSection } from "./details-section";
 import { useAccountForm } from "./use-account-form";
 import type { AccountEditorProps } from "./use-account-form";
+
+/** The open Duo's 0.72 detent leaves the balance row under the pinned CTA; this clears it. */
+const WIDE_ACCOUNT_HEIGHT = 560;
 
 function curtainHuesFor(photoUri: string | null, emoji: string | null, tint: string): string[] {
     if (photoUri) {
@@ -54,6 +58,9 @@ export default function AccountEditor(props: AccountEditorProps) {
     const t = useTranslation();
     const colors = useColors();
     const insets = useSafeAreaInsets();
+    const { height: windowHeight } = useWindowDimensions();
+    const wide = useWideScreen();
+    const restDetent = wide ? heightDetent(WIDE_ACCOUNT_HEIGHT, windowHeight, insets) : ACCOUNT_DETENT;
     const [ctaHeight, setCtaHeight] = useState(CTA_HEIGHT);
     const {
         balanceSheet,
@@ -118,7 +125,7 @@ export default function AccountEditor(props: AccountEditorProps) {
             }}
             style={{ backgroundColor: colors.groupedBackground, flex: 1 }}
         >
-            <Stack.Screen options={{ sheetAllowedDetents: pickerOpen ? LARGE_ONLY : [ACCOUNT_DETENT, 1] }} />
+            <Stack.Screen options={{ sheetAllowedDetents: pickerOpen ? LARGE_ONLY : [restDetent, 1] }} />
             {deleteAccount == null ? null : (
                 <Stack.Toolbar placement="right">
                     {archiveAccount == null ? null : (

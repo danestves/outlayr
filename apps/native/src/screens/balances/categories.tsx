@@ -37,7 +37,7 @@ import { BudgetCard, NewBudgetCell } from "@/screens/budgets/components/budget-c
 import { BudgetEmptyState } from "@/screens/budgets/components/budget-empty-state";
 import type { LimitTarget } from "@/screens/budgets/components/budget-limit-body";
 import { BudgetPeriodStepper } from "@/screens/budgets/components/budget-period-stepper";
-import { BudgetRow } from "@/screens/budgets/components/budget-row";
+import { BudgetRow, SELECTED_ROW_CLASS } from "@/screens/budgets/components/budget-row";
 import { OverallBudgetDetail } from "@/screens/budgets/components/overall-budget-detail";
 import { BudgetDetail } from "@/screens/budgets/detail";
 import { pairs } from "@/screens/budgets/pairs";
@@ -562,10 +562,7 @@ function SpendRow({ color, currency, emoji, icon, name, onPress, row }: SpendRow
             accessibilityRole={categoryId === null ? "text" : "button"}
             accessibilityState={{ selected }}
             accessibilityValue={{ text: `${amount}, ${share}` }}
-            className={cn(
-                "flex-row items-center gap-3 py-3 active:opacity-60",
-                selected && "bg-surface-secondary -mx-5 px-5"
-            )}
+            className={cn("flex-row items-center gap-3 py-3 active:opacity-60", selected && SELECTED_ROW_CLASS)}
             disabled={categoryId === null}
             onPress={() => {
                 if (categoryId === null) {

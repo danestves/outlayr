@@ -14,7 +14,7 @@ export interface EverythingRow {
     id: string;
     label: string;
     onPress: () => void;
-    tone?: "income";
+    tone?: "danger" | "income";
     value?: string;
 }
 
@@ -46,7 +46,8 @@ function Row({ last, row, wide }: { last: boolean; row: EverythingRow; wide: boo
                         className={cn(
                             "tabular-nums",
                             wide ? "text-body text-foreground" : "text-caption text-muted",
-                            wide && row.tone === "income" && "text-income"
+                            wide && row.tone === "income" && "text-income",
+                            wide && row.tone === "danger" && "text-danger"
                         )}
                         numberOfLines={1}
                     >

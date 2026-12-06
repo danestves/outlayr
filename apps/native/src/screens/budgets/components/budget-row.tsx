@@ -63,6 +63,8 @@ const DELETE_ACTION = "delete";
 
 const SPARK_HEIGHT = 40;
 const FALLBACK_COLOR = "#767676";
+/** Full width of the 340pt list, cancelling the scroll content's 20pt gutter like the category rows do. */
+export const SELECTED_ROW_CLASS = "bg-surface-secondary -mx-5 px-5";
 
 export function BudgetRow({ compact = false, selected = false, ...rest }: BudgetRowProps) {
     return compact ? <CompactBudgetRow {...rest} selected={selected} /> : <FullBudgetRow {...rest} />;
@@ -218,7 +220,7 @@ function CompactBudgetRow({
             budget={budget}
             className={cn(
                 "bg-background flex-row items-center gap-3 rounded-xl py-2.5 active:opacity-70",
-                selected && "bg-surface-secondary -mx-2 px-2"
+                selected && SELECTED_ROW_CLASS
             )}
             menuItems={menuItems}
             onDelete={onDelete}

@@ -144,27 +144,38 @@ export function PaywallWide({
                         paddingTop: PANE_TOP,
                     }}
                 >
-                    <ScrollView
-                        alwaysBounceVertical={false}
-                        showsVerticalScrollIndicator={false}
-                        style={pro ? { flexGrow: 1, flexShrink: 1 } : { flexGrow: 0, flexShrink: 1 }}
-                    >
-                        {body}
-                    </ScrollView>
-                    <View
-                        style={
-                            pro
-                                ? {
-                                      borderColor: PAYWALL.line,
-                                      borderTopWidth: 1,
-                                      marginTop: DOCK_GAP,
-                                      paddingTop: 16,
-                                  }
-                                : { marginTop: DOCK_GAP }
-                        }
-                    >
-                        {dock}
-                    </View>
+                    {pro ? (
+                        <>
+                            <ScrollView
+                                alwaysBounceVertical={false}
+                                showsVerticalScrollIndicator={false}
+                                style={{ flexGrow: 1, flexShrink: 1 }}
+                            >
+                                {body}
+                            </ScrollView>
+                            <View
+                                style={{
+                                    borderColor: PAYWALL.line,
+                                    borderTopWidth: 1,
+                                    marginTop: DOCK_GAP,
+                                    paddingTop: 16,
+                                }}
+                            >
+                                {dock}
+                            </View>
+                        </>
+                    ) : (
+                        // One scroll for the offer and its plans: a shrinking feature list cut its last row mid-line.
+                        <ScrollView
+                            alwaysBounceVertical={false}
+                            contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between" }}
+                            showsVerticalScrollIndicator={false}
+                            style={{ flexGrow: 1, flexShrink: 1 }}
+                        >
+                            {body}
+                            <View style={{ marginTop: DOCK_GAP }}>{dock}</View>
+                        </ScrollView>
+                    )}
                 </View>
             </ScreenPane>
         </View>

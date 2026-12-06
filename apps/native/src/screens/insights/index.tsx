@@ -238,7 +238,7 @@ export function Insights() {
                       id: "income",
                       label: t("insights.answers.incomeNet"),
                       onPress: () => router.push(`/insights/cash-flow?offset=${offset}`),
-                      tone: "income" as const,
+                      tone: result.net < 0 ? ("danger" as const) : ("income" as const),
                       value: money.net(result.net),
                   },
               ]
