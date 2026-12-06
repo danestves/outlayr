@@ -1,7 +1,8 @@
 import ArrowDown01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowDown01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
+import { useState } from "react";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { BusyText } from "@/components/busy-text";
 import { GlassButton } from "@/components/glass-button";
@@ -17,6 +18,8 @@ const LEFT_PANE_MAX = 500;
 const RIGHT_PANE = 208;
 const RIGHT_GAP = 32;
 const RULE_GAP = 24;
+// The panes row's `pt-2`.
+const PANES_TOP = 8;
 const AMOUNT_FIGURE = 40;
 const CURRENCY_CHEVRON = 16;
 
@@ -33,16 +36,26 @@ interface WideTransactionLayoutProps {
 /** Sentence over a stage pane and a docked pad, as on iPhone Duo's open display. */
 export function WideTransactionLayout({ cta, pad, sentence, stage, top }: WideTransactionLayoutProps) {
     const { separator } = useColors();
+    const [dockHeight, setDockHeight] = useState(0);
     return (
         <View className="bg-background flex-1 px-5 pb-6" style={{ paddingTop: top }}>
-            {sentence}
-            <View className="flex-1 flex-row pt-2">
+            {/* Repeat and note lines grow the sentence, so it scrolls before it pushes the pad past the card. */}
+            <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                style={styles.sentence}
+            >
+                {sentence}
+            </ScrollView>
+            <View className="flex-1 flex-row pt-2" style={{ minHeight: dockHeight + PANES_TOP }}>
                 <ScreenPane style={styles.left}>{stage}</ScreenPane>
                 <View style={[styles.separator, { backgroundColor: separator }]} />
                 <View style={styles.rightGap}>
                     <ScreenPane style={styles.right}>
-                        {pad}
-                        <View className="pt-4">{cta}</View>
+                        <View onLayout={({ nativeEvent: { layout } }) => setDockHeight(layout.height)}>
+                            {pad}
+                            <View className="pt-4">{cta}</View>
+                        </View>
                     </ScreenPane>
                 </View>
             </View>
@@ -201,6 +214,7 @@ export function WideStageAction({
 const styles = StyleSheet.create({
     left: { flex: 1, maxWidth: LEFT_PANE_MAX },
     right: { width: RIGHT_PANE },
+    sentence: { flexGrow: 0, flexShrink: 1 },
     rightGap: { paddingLeft: RIGHT_GAP, width: RIGHT_GAP + RIGHT_PANE },
     separator: { marginLeft: RULE_GAP, width: StyleSheet.hairlineWidth },
 });
