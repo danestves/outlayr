@@ -3,6 +3,7 @@ import {
     addMonths,
     DEFAULT_CALENDAR,
     monthPeriodStart,
+    startOfDay,
     startOfWeek,
     startOfYear,
 } from "@outlayr/money/calendar";
@@ -69,10 +70,10 @@ export function windowStart(
     calendar: InsightsCalendar = DEFAULT_INSIGHTS_CALENDAR
 ): Date {
     if (period === "week") {
-        return addDays(startOfWeek(now, calendar.firstWeekday), offset * 7);
+        return startOfDay(addDays(startOfWeek(now, calendar.firstWeekday), offset * 7));
     }
     if (period === "month") {
-        return addMonths(monthPeriodStart(now, calendar.firstDayOfMonth), offset);
+        return monthPeriodStart(now, calendar.firstDayOfMonth, offset);
     }
     const start = startOfYear(now);
     start.setFullYear(start.getFullYear() + offset);
@@ -113,9 +114,9 @@ export function bucketRanges(
     const end = windowEnd(period, now, offset, calendar);
     const slots = period === "week" ? 7 : Math.round((end.getTime() - start.getTime()) / DAY_MS);
     for (let i = 0; i < slots; i += 1) {
-        const slot = addDays(start, i);
+        const slot = startOfDay(addDays(start, i));
         ranges.push({
-            end: addDays(slot, 1),
+            end: startOfDay(addDays(slot, 1)),
             label: period === "week" ? weekdayInitial(slot, language) : String(slot.getDate()),
             start: slot,
         });

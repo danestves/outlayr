@@ -1,6 +1,6 @@
 import { text } from "node:stream/consumers";
 
-import { addMonths, firstOfMonth, monthPeriodStart, startOfDay } from "@outlayr/money/calendar";
+import { DEFAULT_CALENDAR, firstOfMonth, startOfDay } from "@outlayr/money/calendar";
 import { utcDateString } from "@outlayr/money/dates";
 import { generateSchedule } from "@outlayr/money/installments";
 import { goalProgress } from "@outlayr/money/savings-goal";
@@ -12,6 +12,7 @@ import { buildBurndown } from "./budget-burndown";
 import { budgetPace, daysLeftInWindow, hoursLeftInDay } from "./budget-math";
 import { nextClockTick } from "./clock";
 import { formatDayHeader } from "./dates";
+import { windowEnd, windowStart } from "./insights";
 import { cumulativeByDay, periodProgress } from "./insights-answers";
 import { daysBetween, localDayKey } from "./local-day";
 import { loggedDays } from "./month-days";
@@ -195,16 +196,15 @@ async function answer(): Promise<string> {
             return JSON.stringify(
                 cases.map(({ firstDayOfMonth, instant, monthsAgo }) => {
                     const at = new Date(instant);
-                    const start =
-                        firstDayOfMonth === null ? null : addMonths(monthPeriodStart(at, firstDayOfMonth), -monthsAgo);
+                    const calendar = { ...DEFAULT_CALENDAR, firstDayOfMonth: firstDayOfMonth ?? 1 };
                     return {
                         day: startOfDay(at).toISOString(),
                         iso: localDayKey(at.getTime()),
                         month: firstOfMonth(at).toISOString(),
-                        window: start && {
-                            end: addMonths(start, 1).toISOString(),
+                        window: firstDayOfMonth && {
+                            end: windowEnd("month", at, -monthsAgo, calendar).toISOString(),
                             firstDayOfMonth,
-                            start: start.toISOString(),
+                            start: windowStart("month", at, -monthsAgo, calendar).toISOString(),
                         },
                     };
                 })
