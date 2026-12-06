@@ -15,7 +15,7 @@ import { previousMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useColors } from "@/theme/use-colors";
 
-export function RecapRow({ nowMs }: { nowMs: number }) {
+export function RecapRow({ nowMs, wide = false }: { nowMs: number; wide?: boolean }) {
     const db = useDatabase();
     const t = useTranslation();
     const router = useRouter();
@@ -47,15 +47,37 @@ export function RecapRow({ nowMs }: { nowMs: number }) {
             accessibilityHint={summary}
             accessibilityLabel={title}
             accessibilityRole="button"
-            className="border-border mb-3 flex-row items-center gap-3 border-b pb-3 active:opacity-60"
+            className={
+                wide
+                    ? "border-border flex-row items-center gap-3 border-b py-2 active:opacity-60"
+                    : "border-border mb-3 flex-row items-center gap-3 border-b pb-3 active:opacity-60"
+            }
             onPress={() => router.push({ params: { month: recapMonthKey(month) }, pathname: "/recap" })}
         >
-            <View className="flex-1 gap-0.5">
-                <Text className="font-sans-semibold text-body text-foreground">{title}</Text>
-                <Text className="text-footnote text-muted" numberOfLines={1}>
-                    {summary}
-                </Text>
-            </View>
+            {wide ? (
+                <View className="min-h-6 flex-1 flex-row items-center justify-between gap-3">
+                    <Text className="font-sans-semibold text-body text-foreground shrink" numberOfLines={1}>
+                        {title}
+                    </Text>
+                    <View className="flex-row items-baseline gap-2">
+                        <Text className="font-sans-semibold text-body text-foreground tabular-nums" numberOfLines={1}>
+                            {amount}
+                        </Text>
+                        {change === null ? null : (
+                            <Text className="text-footnote text-muted tabular-nums" numberOfLines={1}>
+                                {`${change > 0 ? "+" : ""}${Math.round(change * 100)}%`}
+                            </Text>
+                        )}
+                    </View>
+                </View>
+            ) : (
+                <View className="flex-1 gap-0.5">
+                    <Text className="font-sans-semibold text-body text-foreground">{title}</Text>
+                    <Text className="text-footnote text-muted" numberOfLines={1}>
+                        {summary}
+                    </Text>
+                </View>
+            )}
             <HugeiconsIcon color={colors.muted} icon={ArrowRight01Icon} size={16} strokeWidth={2.2} />
         </Pressable>
     );

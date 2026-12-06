@@ -21,6 +21,7 @@ import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { useWideScreen } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { setNumberSettingCommand } from "@/state/settings-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -35,6 +36,8 @@ import { EverythingElse } from "./components/everything-else";
 import type { EverythingRow } from "./components/everything-else";
 import { InsightsPeriodMenu } from "./components/insights-period-menu";
 import { InsightsSample } from "./components/insights-sample";
+import { InsightsWide } from "./components/insights-wide";
+import type { StayUnderLine } from "./components/insights-wide";
 import { InsightsWindow } from "./components/insights-window";
 import { RecapRow } from "./components/recap-row";
 import { useMoney } from "./components/use-money";
@@ -43,6 +46,8 @@ import { WeekRecapRow } from "./components/week-recap-row";
 import { periodOf } from "./periods";
 
 const ignoreMeasure = () => undefined;
+/** A shorter plot than the phone's keeps the wide grid band closer to the fold. */
+const WIDE_CHART_HEIGHT = 130;
 
 const HEADLINE_KEYS = {
     asUsual: "insights.answers.asUsual",
@@ -181,6 +186,7 @@ export function Insights() {
     const t = useTranslation();
     const { language } = useLanguage();
     const router = useRouter();
+    const wide = useWideScreen();
     const currency = useGlobalCurrency(db);
     const money = useMoney(currency);
     const nowMs = useNow();
@@ -232,6 +238,7 @@ export function Insights() {
                       id: "income",
                       label: t("insights.answers.incomeNet"),
                       onPress: () => router.push(`/insights/cash-flow?offset=${offset}`),
+                      tone: "income" as const,
                       value: money.net(result.net),
                   },
               ]
@@ -261,6 +268,64 @@ export function Insights() {
         },
     ];
 
+    const showRecap = recapRowVisible(new Date(nowMs));
+    const headline = headlineText(answers, period, names.name, money, t);
+    let stayUnderLine: StayUnderLine | null = null;
+    if (stayUnder?.kind === "perDay") {
+        stayUnderLine = {
+            danger: false,
+            label: t("insights.answers.stayUnder"),
+            value: t("insights.widget.perDay", { amount: money.rounded(stayUnder.perDay) }),
+        };
+    } else if (stayUnder?.kind === "over") {
+        stayUnderLine = {
+            danger: true,
+            label: t("insights.answers.overLimit", { amount: money.rounded(stayUnder.over) }),
+        };
+    }
+    const subLine = sub ? <Sentence {...sub} /> : null;
+    const chart = (
+        <AnswersPaceChart
+            cumulative={answers.cumulative}
+            days={progress.days}
+            forecast={answers.forecast}
+            forecastLabel={answers.forecast == null ? null : `≈ ${money.rounded(answers.forecast)}`}
+            height={wide ? WIDE_CHART_HEIGHT : undefined}
+            limit={limit}
+            limitLabel={limit == null ? null : t("insights.answers.chart.limit", { amount: money.rounded(limit) })}
+            ticks={paceTicks(period, progress.window, progress.days, language)}
+            todayLabel={t("insights.answers.chart.today")}
+        />
+    );
+    const cards = (
+        <AnswerCards
+            cards={answers.cards}
+            context={{
+                barName: names.bar,
+                budgetIds: answered.budgetIds,
+                calendar,
+                categories: result.categoriesById,
+                closed: progress.closed,
+                code: currency,
+                db,
+                nowMs,
+                offset,
+                period,
+                subscriptions: answered.subscriptions,
+                window: progress.window,
+            }}
+            layout={wide ? "grid" : "column"}
+        />
+    );
+    const windowStepper = (
+        <InsightsWindow
+            atCurrent={result.atCurrent}
+            atEarliest={result.atEarliest}
+            label={result.label}
+            onOffset={setOffset}
+        />
+    );
+
     return (
         <>
             <InsightsPeriodMenu
@@ -273,90 +338,63 @@ export function Insights() {
 
             <ScrollView
                 className="bg-background"
-                contentContainerClassName="pb-6"
+                contentContainerClassName={wide ? "px-6 pb-6" : "pb-6"}
                 contentInsetAdjustmentBehavior="automatic"
                 onScroll={onScroll}
                 ref={scrollRef}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
             >
-                <View className="px-5">
-                    <WeekRecapRow nowMs={nowMs} />
-                    {recapRowVisible(new Date(nowMs)) ? <RecapRow nowMs={nowMs} /> : null}
-                    <View className="flex-row flex-wrap gap-2">
-                        <InsightsWindow
-                            atCurrent={result.atCurrent}
-                            atEarliest={result.atEarliest}
-                            label={result.label}
-                            onOffset={setOffset}
-                        />
-                    </View>
-
-                    <View className="pt-3.5">
-                        <MonoLabel numberOfLines={1}>{eyebrow}</MonoLabel>
-                        <Text
-                            accessibilityRole="header"
-                            className="font-sans-bold text-foreground pt-1 text-[26px] leading-8 tracking-tight"
-                        >
-                            {headlineText(answers, period, names.name, money, t)}
-                        </Text>
-                        {sub ? <Sentence {...sub} /> : null}
-                    </View>
-
-                    <View className="pt-4">
-                        <AnswersPaceChart
-                            cumulative={answers.cumulative}
-                            days={progress.days}
-                            forecast={answers.forecast}
-                            forecastLabel={answers.forecast == null ? null : `≈ ${money.rounded(answers.forecast)}`}
-                            limit={limit}
-                            limitLabel={
-                                limit == null
-                                    ? null
-                                    : t("insights.answers.chart.limit", { amount: money.rounded(limit) })
-                            }
-                            ticks={paceTicks(period, progress.window, progress.days, language)}
-                            todayLabel={t("insights.answers.chart.today")}
-                        />
-                    </View>
-
-                    {stayUnder?.kind === "perDay" ? (
-                        <KeepRow
-                            label={t("insights.answers.stayUnder")}
-                            value={t("insights.widget.perDay", { amount: money.rounded(stayUnder.perDay) })}
-                        />
-                    ) : null}
-                    {stayUnder?.kind === "over" ? (
-                        <KeepRow
-                            danger
-                            label={t("insights.answers.overLimit", { amount: money.rounded(stayUnder.over) })}
-                        />
-                    ) : null}
-                </View>
-
-                <View className="gap-2.5 px-5 pt-5">
-                    <AnswerCards
-                        cards={answers.cards}
-                        context={{
-                            barName: names.bar,
-                            budgetIds: answered.budgetIds,
-                            calendar,
-                            categories: result.categoriesById,
-                            closed: progress.closed,
-                            code: currency,
-                            db,
-                            nowMs,
-                            offset,
-                            period,
-                            subscriptions: answered.subscriptions,
-                            window: progress.window,
-                        }}
+                {wide ? (
+                    <InsightsWide
+                        cards={cards}
+                        chart={chart}
+                        everythingRef={everything}
+                        eyebrow={eyebrow}
+                        headline={headline}
+                        nowMs={nowMs}
+                        recapVisible={showRecap}
+                        rows={rows}
+                        stayUnder={stayUnderLine}
+                        sub={subLine}
+                        window={windowStepper}
                     />
-                </View>
+                ) : (
+                    <>
+                        <View className="px-5">
+                            <WeekRecapRow nowMs={nowMs} />
+                            {showRecap ? <RecapRow nowMs={nowMs} /> : null}
+                            <View className="flex-row flex-wrap gap-2">{windowStepper}</View>
 
-                <View className="px-5" ref={everything}>
-                    <EverythingElse rows={rows} />
-                </View>
+                            <View className="pt-3.5">
+                                <MonoLabel numberOfLines={1}>{eyebrow}</MonoLabel>
+                                <Text
+                                    accessibilityRole="header"
+                                    className="font-sans-bold text-foreground pt-1 text-[26px] leading-8 tracking-tight"
+                                >
+                                    {headline}
+                                </Text>
+                                {subLine}
+                            </View>
+
+                            <View className="pt-4">{chart}</View>
+
+                            {stayUnderLine ? (
+                                <KeepRow
+                                    danger={stayUnderLine.danger}
+                                    label={stayUnderLine.label}
+                                    value={stayUnderLine.value}
+                                />
+                            ) : null}
+                        </View>
+
+                        <View className="gap-2.5 px-5 pt-5">{cards}</View>
+
+                        <View className="px-5" ref={everything}>
+                            <EverythingElse rows={rows} />
+                        </View>
+                    </>
+                )}
             </ScrollView>
         </>
     );
