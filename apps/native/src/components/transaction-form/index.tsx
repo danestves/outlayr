@@ -111,6 +111,10 @@ import { useSplitDraft } from "./use-split-draft";
 import { WideAmountFigure, WideAmountStage, WideStageAction, WideSubmit, WideTransactionLayout } from "./wide-layout";
 
 const HERO_REST_TOP = 88;
+// The open Duo's modal card is ~669pt tall with its close and title over the top 72pt, so the wide form starts just
+// below them and its keys shrink until the pad and submit fit above the card's bottom edge.
+const WIDE_TOP = 76;
+const WIDE_KEY_SIZE = 52;
 
 // A stage body has no intrinsic height and an auto-sized list measures zero while the stage swaps, so the list needs
 // a size from the first frame. A window fraction, since the sentence still sits above.
@@ -1260,9 +1264,9 @@ export function TransactionForm(props: TransactionFormProps) {
                                         ) : (
                                             <AmountNumpad
                                                 code={currency}
-                                                glyphSize={26}
-                                                keyRadius={20}
-                                                keySize={64}
+                                                glyphSize={24}
+                                                keyRadius={18}
+                                                keySize={WIDE_KEY_SIZE}
                                                 minorUnits={minorUnits}
                                                 onChange={(next) => {
                                                     form.setFieldValue("amount", next);
@@ -1325,7 +1329,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                             </View>
                                         </View>
                                     }
-                                    top={HERO_REST_TOP}
+                                    top={WIDE_TOP}
                                 />
                             );
                         }}

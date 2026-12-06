@@ -15,7 +15,7 @@ import { useColors } from "@/theme/use-colors";
 
 const LEFT_PANE_MAX = 500;
 const RIGHT_PANE = 208;
-const RIGHT_GAP = 47;
+const RIGHT_GAP = 32;
 const RULE_GAP = 24;
 const AMOUNT_FIGURE = 40;
 const CURRENCY_CHEVRON = 16;

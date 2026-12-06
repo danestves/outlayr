@@ -89,7 +89,7 @@ export function StageTabs({
             {wide ? (
                 <ScrollView
                     horizontal
-                    contentContainerClassName="flex-row gap-x-4 pb-px"
+                    contentContainerClassName="flex-row gap-x-3 pb-px"
                     showsHorizontalScrollIndicator={false}
                 >
                     {tabs}
