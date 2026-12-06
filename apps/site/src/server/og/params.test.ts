@@ -1,9 +1,17 @@
-import { describe, expect, it } from "vite-plus/test";
+import type { Locale } from "@outlayr/shared/i18n";
+import { describe, expect, it, vi } from "vite-plus/test";
 
+import og from "@/content/og.content";
 import { OG_TITLE_LIMIT, ogCard, ogImagePath } from "@/lib/og";
 import type { OgOptions } from "@/lib/og";
 
 import { parseOgSearch } from "./params";
+
+// CI runs tests without the intlayer build, so the og dictionary is read from its source.
+vi.mock("intlayer", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("intlayer")>();
+    return { ...actual, getIntlayer: (_key: "og", locale: Locale) => actual.getDictionary(og, locale) };
+});
 
 const searchOf = (path: string) => new URL(path, "https://tryoutlayr.com").searchParams;
 

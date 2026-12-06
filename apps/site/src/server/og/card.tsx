@@ -15,6 +15,10 @@ import { OG_HEIGHT, OG_WIDTH } from "@/lib/og";
 
 import markInk from "../../../public/brand-kit/outlayr-mark-ink.svg?inline";
 import mark from "../../../public/brand-kit/outlayr-mark-white.svg?inline";
+import flagAr from "./flags/ar.svg?inline";
+import flagCo from "./flags/co.svg?inline";
+import flagMx from "./flags/mx.svg?inline";
+import flagVe from "./flags/ve.svg?inline";
 import oriCelebrating from "./ori-celebrating.png?inline";
 import oriPoint from "./ori-point.png?inline";
 import oriThinking from "./ori-thinking.png?inline";
@@ -38,16 +42,15 @@ const GREEN = "#3fd99b";
 const RULE = "#2e2d24";
 const TINT = "#e2643f";
 
-// Only the circle's top 400px and left 480px are on the card, so bands are sized to that slice and the last one fills.
+// Real flags at their official ratios, set 400 tall so the emblem lands in the part of the circle that is on the card.
+const FLAG_HEIGHT = 400;
+const FLAG_CENTER = { x: 255, y: 200 };
 const FLAGS = {
-    AR: { bands: ["#74acdf", "#ffffff", "#74acdf"], direction: "column", ink: "#74acdf", size: 134 },
-    CO: { bands: ["#fcd116", "#003893", "#ce1126"], direction: "column", ink: "#fcd116", size: 140 },
-    MX: { bands: ["#006847", "#ffffff", "#ce1126"], direction: "row", ink: "#5fd08f", size: 160 },
-    VE: { bands: ["#ffcc00", "#00247d", "#cf142b"], direction: "column", ink: "#ffcc00", size: 140 },
-} as const satisfies Record<
-    string,
-    { bands: readonly string[]; direction: "column" | "row"; ink: string; size: number }
->;
+    AR: { ink: "#74acdf", ratio: 8 / 5, src: flagAr },
+    CO: { ink: "#fcd116", ratio: 3 / 2, src: flagCo },
+    MX: { ink: "#5fd08f", ratio: 7 / 4, src: flagMx },
+    VE: { ink: "#ffcc00", ratio: 3 / 2, src: flagVe },
+} as const satisfies Record<string, { ink: string; ratio: number; src: string }>;
 
 const bytes = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
 
@@ -277,7 +280,6 @@ function Template({ card, kicker }: { card: OgCard; kicker: string }) {
                                 : `linear-gradient(180deg, ${accent} 0%, ${accent}b0 45%, ${accent}1a 100%)`,
                             borderRadius: 9999,
                             display: "flex",
-                            flexDirection: flag?.direction ?? "column",
                             height: 720,
                             left: 720,
                             overflow: "hidden",
@@ -286,20 +288,19 @@ function Template({ card, kicker }: { card: OgCard; kicker: string }) {
                             width: 720,
                         }}
                     >
-                        {flag
-                            ? flag.bands.map((color, index) => (
-                                  <div
-                                      key={index}
-                                      style={{
-                                          backgroundColor: color,
-                                          display: "flex",
-                                          flexBasis: flag.size,
-                                          flexGrow: index === flag.bands.length - 1 ? 1 : 0,
-                                          flexShrink: 0,
-                                      }}
-                                  />
-                              ))
-                            : null}
+                        {flag ? (
+                            <img
+                                alt=""
+                                height={FLAG_HEIGHT}
+                                src={flag.src}
+                                style={{
+                                    left: FLAG_CENTER.x - (FLAG_HEIGHT * flag.ratio) / 2,
+                                    position: "absolute",
+                                    top: FLAG_CENTER.y - FLAG_HEIGHT / 2,
+                                }}
+                                width={FLAG_HEIGHT * flag.ratio}
+                            />
+                        ) : null}
                     </div>
                     <img
                         alt=""
