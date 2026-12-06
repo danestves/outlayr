@@ -1,77 +1,52 @@
-import type { SoldTier } from "@outlayr/money/pro-catalog";
 import { Image } from "expo-image";
-import { useId } from "react";
 import type { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
 import oriWave from "@/assets/images/ori/wave.webp";
-import { BusyText } from "@/components/busy-text";
 import { Text } from "@/components/text";
 import type { PaywallTrigger } from "@/domain/paywall-trigger";
-import type { Plan, Plans } from "@/domain/pro-plans";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLongWait } from "@/hooks/use-long-wait";
 import { useTranslation } from "@/i18n/context";
-import type { TranslateFn } from "@/i18n/context";
 import { openWebLink } from "@/lib/web-link";
+import { useWideScreen } from "@/navigation/screen-frame";
 
 import { BandChrome } from "./band-chrome";
-import { BANKING_ROWS, FeatureRow, PRO_ROWS } from "./feature-rows";
+import { FeatureRow } from "./feature-rows";
 import { LegalRow } from "./legal-row";
 import { PaywallCta } from "./paywall-cta";
-import { BoltMark, FeatureIcon, StickerCard, StickerSync, TileCheck } from "./paywall-icons";
+import { BoltMark, StickerCard, StickerSync } from "./paywall-icons";
 import { PAYWALL } from "./paywall-palette";
+import type { BandCopy } from "./paywall-parts";
+import {
+    BandGlow,
+    ctaLabelOf,
+    Cta,
+    Dock,
+    fromPrice,
+    KeepLine,
+    rowsOf,
+    TierTile,
+    TILE_HEIGHT,
+    TrialTerms,
+} from "./paywall-parts";
+import { PaywallWide } from "./paywall-wide";
 import { PlanChoices } from "./plan-choices";
 import { ProStatusBody, proActionOf, proSubline } from "./pro-status";
 import { PurchaseFailure, NoCloudNotice } from "./sale-notices";
-import type { PaywallMode } from "./sale-state";
 import { StoreTerms } from "./store-terms";
 import { usePaywallFlow } from "./use-paywall-flow";
 import type { LeaveOutcome, PaywallFlow } from "./use-paywall-flow";
 
 const BAND_HEIGHT = 272;
-const TILE_HEIGHT = 132;
 const TILE_OVERLAP = 48;
 const TILE_TOP = BAND_HEIGHT - TILE_OVERLAP;
 const HERO_HEIGHT = TILE_TOP + TILE_HEIGHT;
 const ORI_SIZE = 230;
 const MODE_ENTERING = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
 const SYNC_STICKER_SIZE = 58;
-
-interface BandCopy {
-    eyebrow: string;
-    heading: string;
-    sub: string;
-}
-
-/** The tier's "from" figure: the annual plan's own per-month price, else the monthly one. */
-function fromPrice(plans: Plans | null, tier: SoldTier): string | null {
-    const choices = plans?.[tier] ?? [];
-    const annual = choices.find((plan) => plan.period === "annual");
-    if (annual?.perMonth != null) {
-        return annual.perMonth;
-    }
-    return choices.find((plan) => plan.period === "monthly")?.priceString ?? null;
-}
-
-function BandGlow() {
-    const id = useId().replaceAll(/[^a-zA-Z0-9]/g, "");
-    return (
-        <Svg height={360} style={{ position: "absolute", right: -70, top: -40 }} width={360}>
-            <Defs>
-                <RadialGradient cx="50%" cy="50%" id={id} r="50%">
-                    <Stop offset="0" stopColor={PAYWALL.orangeGlow} />
-                    <Stop offset="0.66" stopColor={PAYWALL.orange} />
-                    <Stop offset="1" stopColor={PAYWALL.orange} />
-                </RadialGradient>
-            </Defs>
-            <Circle cx={180} cy={180} fill={`url(#${id})`} r={180} />
-        </Svg>
-    );
-}
 
 function Band({ copy, height, sticker }: { copy: BandCopy; height?: number; sticker: "card" | "sync" | null }) {
     const insets = useSafeAreaInsets();
@@ -126,236 +101,13 @@ function Band({ copy, height, sticker }: { copy: BandCopy; height?: number; stic
     );
 }
 
-function TierTile({
-    current,
-    onPress,
-    price,
-    selected,
-    stacked,
-    tier,
-}: {
-    current: boolean;
-    onPress: () => void;
-    price: string | null;
-    selected: boolean;
-    stacked: boolean;
-    tier: SoldTier;
-}) {
-    const t = useTranslation();
-    const name = tier === "pro" ? t("pro.v2.tile.pro") : t("pro.v2.tile.proBanking");
-    const ink = selected ? PAYWALL.surface : PAYWALL.ink;
-    const quiet = selected ? PAYWALL.creamDeep : PAYWALL.faint;
-    const priceLine = price === null ? null : t("pro.v2.tile.from", { price });
-    let priceNote: ReactNode = null;
-    if (current) {
-        priceNote = (
-            <Text className="text-micro tracking-eyebrow font-mono uppercase" style={{ color: quiet }}>
-                {t("pro.v2.tile.current")}
-            </Text>
-        );
-    } else if (priceLine !== null) {
-        priceNote = (
-            <Text
-                adjustsFontSizeToFit
-                className="text-micro tracking-eyebrow font-mono uppercase"
-                minimumFontScale={0.7}
-                numberOfLines={1}
-                style={{ color: quiet }}
-            >
-                {priceLine}
-            </Text>
-        );
-    }
-    let indicator: ReactNode = (
-        <View
-            style={{
-                borderColor: PAYWALL.radio,
-                borderRadius: 12,
-                borderWidth: 2,
-                height: 24,
-                position: "absolute",
-                right: 14,
-                top: 14,
-                width: 24,
-            }}
-        />
-    );
-    if (current) {
-        indicator = null;
-    } else if (selected) {
-        indicator = (
-            <View style={{ position: "absolute", right: 12, top: 12 }}>
-                <TileCheck size={24} />
-            </View>
-        );
-    }
-    return (
-        <Pressable
-            accessibilityLabel={[name, current ? t("pro.v2.tile.current") : priceLine].filter(Boolean).join(", ")}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected, disabled: current, selected }}
-            disabled={current}
-            onPress={onPress}
-            style={{
-                backgroundColor: selected ? PAYWALL.ink : PAYWALL.surface,
-                borderColor: selected ? PAYWALL.ink : PAYWALL.ring,
-                borderRadius: 22,
-                borderWidth: 1.5,
-                ...(stacked ? { minHeight: TILE_HEIGHT } : { flex: 1, height: TILE_HEIGHT }),
-                paddingHorizontal: 14,
-                paddingVertical: 12,
-            }}
-            testID={`paywall-tile-${tier}`}
-        >
-            <FeatureIcon name={tier === "pro" ? "sync" : "bank"} size={58} />
-            <View style={{ marginTop: 6 }}>
-                <Text className="font-sans-bold text-[17px] leading-[22px]" style={{ color: ink }}>
-                    {name}
-                </Text>
-                {priceNote}
-            </View>
-            {indicator}
-        </Pressable>
-    );
-}
-
-function KeepLine() {
-    const t = useTranslation();
-    return (
-        <View
-            style={{
-                alignItems: "center",
-                flexDirection: "row",
-                gap: 7,
-                justifyContent: "center",
-                marginTop: 10,
-                paddingHorizontal: 12,
-            }}
-        >
-            <Svg height={15} viewBox="0 0 16 16" width={15}>
-                <Path
-                    d="M2 8.6 6 12.6 14 3.6"
-                    fill="none"
-                    stroke={PAYWALL.good}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                />
-            </Svg>
-            <Text className="shrink text-[12.5px] leading-[17px]" style={{ color: PAYWALL.muted }}>
-                {t("pro.v2.keep")}
-            </Text>
-        </View>
-    );
-}
-
-function TrialTerms({ plan }: { plan: Plan | null }) {
-    const t = useTranslation();
-    if (plan?.trial == null) {
-        return null;
-    }
-    return (
-        <Text className="pt-2 text-center text-[12.5px] leading-[17px]" style={{ color: PAYWALL.muted }}>
-            {t("pro.v2.trialTerms", { price: plan.priceString })}
-        </Text>
-    );
-}
-
-function Cta({
-    busy = false,
-    busyLabel,
-    disabled,
-    label,
-    onPress,
-    testID,
-}: {
-    busy?: boolean;
-    busyLabel: string;
-    disabled: boolean;
-    label: string;
-    onPress: () => void;
-    testID: string;
-}) {
-    return (
-        <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ busy, disabled }}
-            disabled={disabled}
-            onPress={onPress}
-            style={{
-                alignItems: "center",
-                backgroundColor: PAYWALL.indigo,
-                borderRadius: 26,
-                height: 52,
-                justifyContent: "center",
-                marginTop: 8,
-                opacity: disabled && !busy ? 0.64 : 1,
-            }}
-            testID={testID}
-        >
-            {busy ? (
-                <BusyText className="font-sans-bold text-[16.5px]" color={PAYWALL.surface}>
-                    {busyLabel}
-                </BusyText>
-            ) : (
-                <Text className="font-sans-bold text-[16.5px]" style={{ color: PAYWALL.surface }}>
-                    {label}
-                </Text>
-            )}
-        </Pressable>
-    );
-}
-
-function Dock({ children }: { children: ReactNode }) {
-    const insets = useSafeAreaInsets();
-    return (
-        <View
-            style={{
-                backgroundColor: PAYWALL.surface,
-                borderColor: PAYWALL.line,
-                borderTopLeftRadius: 26,
-                borderTopRightRadius: 26,
-                borderTopWidth: 1,
-                paddingBottom: insets.bottom + 8,
-                paddingHorizontal: 20,
-                paddingTop: 10,
-            }}
-        >
-            {children}
-        </View>
-    );
-}
-
-function ctaLabelOf(plan: Plan | null, mode: PaywallMode, t: TranslateFn): string {
-    if (plan === null) {
-        return t("common.continue");
-    }
-    if (mode !== "upgrade" && plan.trial !== null) {
-        return t("pro.v2.cta.startTrial", { days: plan.trial.days });
-    }
-    const price = plan.priceString;
-    if (mode === "upgrade") {
-        return plan.period === "annual"
-            ? t("pro.v2.cta.switchYear", { price })
-            : t("pro.v2.cta.switchMonth", { price });
-    }
-    if (plan.period === "annual") {
-        return t("pro.v2.cta.subscribeYear", { price });
-    }
-    return t("pro.v2.cta.subscribeMonth", { price });
-}
-
-function rowsOf(tier: SoldTier | null) {
-    return tier === "pro_banking" ? BANKING_ROWS : PRO_ROWS;
-}
-
 /** The status screen's one action: confirm a purchase the server missed, or open the store's own sheet. */
-function ProStatusDock({ flow }: { flow: PaywallFlow }) {
+function ProStatusActions({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const action = proActionOf(flow);
     const checking = useLongWait(flow.busy === "confirm");
     return (
-        <Dock>
+        <>
             {action === null ? null : (
                 <Cta
                     busy={action.kind === "confirm" && checking}
@@ -385,7 +137,7 @@ function ProStatusDock({ flow }: { flow: PaywallFlow }) {
                 onRestore={flow.restore}
                 restoring={flow.busy === "restore"}
             />
-        </Dock>
+        </>
     );
 }
 
@@ -428,6 +180,9 @@ export function Paywall({
 export function PaywallView({ flow }: { flow: PaywallFlow }) {
     const t = useTranslation();
     const largeText = useAccessibilityTextSize();
+    const wideScreen = useWideScreen();
+    // Android keeps the stacked phone layout; the two-panel offer is drawn for the Duo.
+    const wide = Platform.OS === "ios" && wideScreen && !largeText;
     const buys = flow.mode === "buy" || flow.mode === "upgrade";
 
     let copy: BandCopy;
@@ -456,11 +211,12 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
     const tiles = tiers.map((tier) => (
         <TierTile
             current={flow.mode === "upgrade" && tier === "pro"}
+            grow={wide}
             key={tier}
             onPress={() => flow.selectTier(tier)}
             price={fromPrice(flow.plans, tier)}
             selected={tier === flow.tier}
-            stacked={!overlap}
+            stacked={!wide && !overlap}
             tier={tier}
         />
     ));
@@ -479,9 +235,9 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
 
     const dock =
         flow.mode === "pro" ? (
-            <ProStatusDock flow={flow} />
+            <ProStatusActions flow={flow} />
         ) : (
-            <Dock>
+            <>
                 {flow.noCloud ? <NoCloudNotice /> : null}
                 {flow.canBuy ? (
                     <>
@@ -529,26 +285,43 @@ export function PaywallView({ flow }: { flow: PaywallFlow }) {
                     onRestore={flow.restore}
                     restoring={flow.busy === "restore"}
                 />
-            </Dock>
+            </>
         );
 
     // Keyed by mode so the sale a status page opens fades in at its headline, not the status scroll offset.
-    const content = largeText ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-            {hero}
-            <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
-            {dock}
-        </ScrollView>
-    ) : (
-        <>
-            {/* A pinned hero plus the dock outgrow short Android screens, which pushed the dock under the nav bar. */}
-            <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+    let content: ReactNode;
+    if (wide) {
+        content = (
+            <PaywallWide
+                body={body}
+                copy={copy}
+                dock={dock}
+                pro={flow.mode === "pro"}
+                sticker={sticker}
+                tiles={tiles}
+            />
+        );
+    } else if (largeText) {
+        content = (
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
                 {hero}
-                <View style={{ paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
+                <View style={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
+                <Dock>{dock}</Dock>
             </ScrollView>
-            {dock}
-        </>
-    );
+        );
+    } else {
+        content = (
+            <>
+                {/* A pinned hero plus the dock outgrow short Android screens,
+                    which pushed the dock under the nav bar. */}
+                <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 16 }}>
+                    {hero}
+                    <View style={{ paddingHorizontal: 20, paddingTop: 26 }}>{body}</View>
+                </ScrollView>
+                <Dock>{dock}</Dock>
+            </>
+        );
+    }
 
     return (
         <LayoutAnimationConfig skipEntering>
