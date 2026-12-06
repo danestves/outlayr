@@ -5,6 +5,8 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useColors } from "@/theme/use-colors";
+
 const SIDES = ["left", "right"] as const;
 const TABS_ROUTE = "(tabs)";
 
@@ -27,17 +29,39 @@ export function useScreenSize(): ScreenSize {
 }
 
 function ScreenFrame({ children, fitsContent }: { children: ReactElement; fitsContent: boolean }) {
+    const { background } = useColors();
     const [size, setSize] = useState<ScreenSize | null>(null);
+    const [frameWidth, setFrameWidth] = useState(0);
+    const [left, setLeft] = useState(0);
     const onLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+        setLeft(layout.x);
         setSize((prev) =>
             prev?.width === layout.width && prev.height === layout.height
                 ? prev
                 : { height: layout.height, width: layout.width }
         );
     };
+    const right = size === null ? 0 : frameWidth - left - size.width;
     const fill = fitsContent ? undefined : styles.fill;
     return (
-        <SafeAreaView edges={SIDES} style={fill}>
+        <SafeAreaView
+            edges={SIDES}
+            onLayout={({ nativeEvent: { layout } }) => setFrameWidth(layout.width)}
+            style={fill}
+        >
+            {/* A sheet's own material would show through the padding, so it takes the app's ground instead. */}
+            {left > 0 ? (
+                <View
+                    pointerEvents="none"
+                    style={[styles.gutter, { backgroundColor: background, left: 0, width: left }]}
+                />
+            ) : null}
+            {right > 0 ? (
+                <View
+                    pointerEvents="none"
+                    style={[styles.gutter, { backgroundColor: background, right: 0, width: right }]}
+                />
+            ) : null}
             <View onLayout={onLayout} style={fill}>
                 <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
             </View>
@@ -66,4 +90,4 @@ export function screenFrameLayout({
     return <ScreenFrame fitsContent={options.sheetAllowedDetents === "fitToContents"}>{children}</ScreenFrame>;
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({ fill: { flex: 1 }, gutter: { bottom: 0, position: "absolute", top: 0 } });
