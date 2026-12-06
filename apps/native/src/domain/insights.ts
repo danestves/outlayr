@@ -70,7 +70,7 @@ export function windowStart(
     calendar: InsightsCalendar = DEFAULT_INSIGHTS_CALENDAR
 ): Date {
     if (period === "week") {
-        return addDays(startOfWeek(now, calendar.firstWeekday), offset * 7);
+        return startOfDay(addDays(startOfWeek(now, calendar.firstWeekday), offset * 7));
     }
     if (period === "month") {
         return monthPeriodStart(now, calendar.firstDayOfMonth, offset);
