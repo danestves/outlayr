@@ -10,6 +10,7 @@ import { HeroNumber } from "@/components/amount-text";
 import { CategoryIconTile } from "@/components/category-icon-tile";
 import { MonoLabel } from "@/components/mono-label";
 import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
 import { useDisplaySettings, useSetting } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
 import type { CategoryBudgetView, MainBudgetView } from "@/data/budgets";
@@ -25,6 +26,8 @@ import { formatAmount } from "@/domain/money";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { budgetMenuItems } from "@/lib/budget-actions";
+import { ListDetail, useListSelection } from "@/navigation/list-detail";
+import { selectedOrFirst, useWideSplit } from "@/navigation/wide-split";
 import { BudgetBurndownHero } from "@/screens/budgets/components/budget-burndown-hero";
 import { BudgetCard, NewBudgetCell } from "@/screens/budgets/components/budget-card";
 import { BudgetEmptyState } from "@/screens/budgets/components/budget-empty-state";
@@ -33,6 +36,7 @@ import { BudgetPeriodStepper } from "@/screens/budgets/components/budget-period-
 import { BudgetRow } from "@/screens/budgets/components/budget-row";
 import { pairs } from "@/screens/budgets/pairs";
 
+import { CategoryDetail } from "./category-detail";
 import { BalancesViewToggle } from "./view-toggle";
 import type { BalancesViewToggleProps } from "./view-toggle";
 
@@ -51,6 +55,8 @@ interface BalancesCategoriesProps {
     nowMs: number;
     onLimit: (target: LimitTarget) => void;
     onPickCategory: () => void;
+    onSelect: (categoryId: string) => void;
+    selectedId: string | null;
     toggle: BalancesViewToggleProps;
 }
 
@@ -64,11 +70,14 @@ export function BalancesCategories({
     nowMs,
     onLimit,
     onPickCategory,
+    onSelect,
+    selectedId,
     toggle,
 }: BalancesCategoriesProps) {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const wide = useWideSplit();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const largeText = useAccessibilityTextSize();
@@ -113,6 +122,9 @@ export function BalancesCategories({
     const top = main ? dominantCategory(contributions, main.window, Math.min(nowMs, main.window.end.getTime())) : null;
     const topName = top ? categoryMeta.get(top.categoryId)?.name : undefined;
     const sameCadence = budgets.every((budget) => budget.type === budgets[0]?.type);
+    // Categories without a limit are the rows that open the category detail; a limited one opens its budget.
+    const selectableCategoryIds = spend.rows.flatMap((row) => (row.categoryId === null ? [] : [row.categoryId]));
+    const selected = wide ? selectedOrFirst(selectedId, selectableCategoryIds) : null;
 
     const openBudget = (id: string) => router.push(`/balances/${id}`);
     const openCategory = (categoryId: string) => {
@@ -140,7 +152,7 @@ export function BalancesCategories({
             t,
         });
 
-    return (
+    const list = (
         <>
             <Stack.Toolbar placement="right">{addMenu}</Stack.Toolbar>
             <ScrollView
@@ -285,6 +297,23 @@ export function BalancesCategories({
             </ScrollView>
         </>
     );
+
+    if (selected === null) {
+        return list;
+    }
+    return (
+        <ListDetail
+            detail={
+                <CategoryDetail
+                    categoryId={selected}
+                    initialMonthOffset={monthOffset}
+                    key={`${selected}:${monthOffset}`}
+                />
+            }
+            list={list}
+            selection={{ select: onSelect, selectedId: selected }}
+        />
+    );
 }
 
 interface SpendRowProps {
@@ -301,19 +330,34 @@ function SpendRow({ color, currency, emoji, icon, name, onPress, row }: SpendRow
     const t = useTranslation();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
+    const selection = useListSelection();
+    const { categoryId } = row;
+    const selected = selection !== null && categoryId !== null && selection.selectedId === categoryId;
     const percent = Math.round(row.share * 100);
     const share = t("balances.share", { percent: percent === 0 ? "<1" : String(percent) });
     const amount = formatAmount(row.spent, currency, showCents, language);
-    const { categoryId } = row;
 
     return (
         <Pressable
             accessibilityLabel={name}
             accessibilityRole={categoryId === null ? "text" : "button"}
+            accessibilityState={{ selected }}
             accessibilityValue={{ text: `${amount}, ${share}` }}
-            className="flex-row items-center gap-3 py-3 active:opacity-60"
+            className={cn(
+                "flex-row items-center gap-3 py-3 active:opacity-60",
+                selected && "bg-surface-secondary -mx-5 px-5"
+            )}
             disabled={categoryId === null}
-            onPress={() => categoryId !== null && onPress(categoryId)}
+            onPress={() => {
+                if (categoryId === null) {
+                    return;
+                }
+                if (selection === null) {
+                    onPress(categoryId);
+                    return;
+                }
+                selection.select(categoryId);
+            }}
         >
             <CategoryIconTile color={color} emoji={emoji} icon={icon} size={30} />
             <View className="flex-1 gap-0.5">

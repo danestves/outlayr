@@ -1,6 +1,7 @@
-import { Stack } from "expo-router";
 import { Alert } from "react-native";
 
+import type { ToolbarAction } from "@/components/toolbar-action";
+import { stackMenuActions } from "@/components/toolbar-menu";
 import type { Account } from "@/data/accounts-core";
 import type { Database } from "@/db/client";
 import { interestRateText, readInterestRate } from "@/domain/interest-rate";
@@ -51,12 +52,13 @@ export function useInterestRateAction(account: Account, db: Database) {
         );
     };
 
-    return {
-        action: (
-            <Stack.Toolbar.MenuAction icon="percent" key="interest" onPress={edit}>
-                {t("debts.interest.title")}
-            </Stack.Toolbar.MenuAction>
-        ),
-        dialog: null,
+    const item: ToolbarAction = {
+        icon: "percent",
+        id: "interest",
+        label: t("debts.interest.title"),
+        onPress: edit,
     };
+
+    // `action` is the header's menu element for the Android build, which type-checks against this file.
+    return { action: stackMenuActions([item]), dialog: null, item };
 }

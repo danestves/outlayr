@@ -24,6 +24,7 @@ import { monthAbbrev, monthLongTitle } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
 import { BudgetPeriodStepper } from "@/screens/budgets/components/budget-period-stepper";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
@@ -41,6 +42,7 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const colors = useColors();
@@ -71,8 +73,9 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
     const entries = useBudgetContributions(db, categoryId, start, windowEndMs(current, nowMs));
     const limited = allBudgets.find((budget) => budget.categoryId === categoryId);
 
-    // Once a limit covers it, the budget's own detail is this category's running month.
-    useLeaveWhenGone(live && limited !== undefined, () => router.replace(`/balances/${limited?.id}`));
+    // Once a limit covers it, the budget's own detail is this category's running month. A detail pane has no screen
+    // to replace: the list beside it keeps the pick until another row is chosen.
+    useLeaveWhenGone(!inDetailPane && live && limited !== undefined, () => router.replace(`/balances/${limited?.id}`));
 
     const name = meta?.name ?? t("budgets.name.default");
     const period =
@@ -202,7 +205,9 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
                     </View>
                 ) : null}
             </ScrollView>
-            <ScreenHeader title={name} />
+            <ScreenChrome>
+                <ScreenHeader title={name} />
+            </ScreenChrome>
             {limits.sheets}
         </>
     );
