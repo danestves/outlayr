@@ -302,7 +302,7 @@ function Totals() {
     const { ledger, locale, t } = useReplica();
     const code = ledger.currency;
     const totals = [
-        { amount: ledger.accountsOverview().total, key: "accounts.totals.have" },
+        { amount: ledger.accountsOverview().total, key: "accounts.totals.inAccounts" },
         { amount: ledger.youOwe(), key: "accounts.totals.owe" },
     ] as const satisfies readonly { amount: number; key: AppKey }[];
     return (

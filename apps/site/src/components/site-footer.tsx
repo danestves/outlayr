@@ -3,26 +3,23 @@ import Linkedin01Icon from "@hugeicons/core-free-icons/Linkedin01Icon";
 import NewTwitterIcon from "@hugeicons/core-free-icons/NewTwitterIcon";
 import TiktokIcon from "@hugeicons/core-free-icons/TiktokIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { SUPPORT_EMAIL } from "@outlayr/shared/urls";
-import { useLocation } from "@tanstack/react-router";
-import { getPathWithoutLocale } from "intlayer";
+import { APP_URL, SUPPORT_EMAIL } from "@outlayr/shared/urls";
+import { getLocalizedUrl } from "intlayer";
 import type { ReactNode } from "react";
-import { useIntlayer } from "react-intlayer";
+import { useIntlayer, useLocale } from "react-intlayer";
 
-import { CONTAINER } from "@/lib/layout";
+import { ConsentSwitch } from "@/components/consent-switch";
+import { LanguageSwitch } from "@/components/language-switch";
+import { LocalizedLink } from "@/components/localized-link";
+import type { LocalizedTo } from "@/components/localized-link";
+import { LogoMark } from "@/components/logo-mark";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
-import { ConsentSwitch } from "./consent-switch";
-import { HomeFooter } from "./home/home-footer";
-import { LanguageSwitch } from "./language-switch";
-import { LocalizedLink } from "./localized-link";
-import type { LocalizedTo } from "./localized-link";
-import { LogoMark } from "./logo-mark";
-import { ThemeSwitch } from "./theme-switch";
+import "./home/close.css";
+import "./home/landing.css";
 
 const YEAR = new Date().getUTCFullYear();
-
-const LINK = "fluid text-muted hover:text-foreground -my-1.5 inline-block py-1.5";
 
 const LISTINGS = [
     { href: "https://peerpush.com/p/outlayr", key: "peerPush" },
@@ -40,153 +37,147 @@ const SOCIALS = [
     { href: X_URL, icon: NewTwitterIcon, name: "X" },
 ] as const;
 
-function LaunchedToolsBadge({ tone }: { tone: "dark" | "light" }) {
-    const isDark = tone === "dark";
+interface FootLink {
+    hash?: string;
+    href?: string;
+    id: string;
+    label: ReactNode;
+    to?: LocalizedTo;
+}
+
+function FootItem({ link }: { link: FootLink }) {
+    if (link.href) {
+        return <a href={link.href}>{link.label}</a>;
+    }
     return (
-        <a
-            aria-label="Featured on launched.tools, reviewed"
-            className={`inline-flex items-center gap-2 rounded-[10px] border border-[#D4D7C9] px-3 py-2 font-sans no-underline ${isDark ? "bg-[#15170F]" : "bg-white"}`}
-            href={LAUNCHED_TOOLS_URL}
-        >
-            <span className="inline-flex size-[22px] items-center justify-center rounded-md bg-[#C6F94E]">
-                <svg aria-hidden="true" height="13" viewBox="128 120 264 264" width="13">
-                    <path d="M214 120 L392 120 L392 298 Z" fill="#15170F" />
-                    <path d="M156 356 L322 190" fill="none" stroke="#15170F" strokeWidth="78" />
-                </svg>
-            </span>
-            <span className="flex flex-col leading-[1.2]">
-                <span className={`text-xs font-bold ${isDark ? "text-[#F5F6F0]" : "text-[#15170F]"}`}>
-                    Featured on launched.tools
-                </span>
-                <span className={`text-[10px] ${isDark ? "text-[#878C79]" : "text-[#686D5C]"}`}>REVIEWED ✓</span>
-            </span>
-        </a>
+        <LocalizedLink hash={link.hash} to={link.to ?? "/"}>
+            {link.label}
+        </LocalizedLink>
     );
 }
 
-function Column({ children, title }: { children: ReactNode; title: ReactNode }) {
+function Column({ links, step, title }: { links: FootLink[]; step: number; title: ReactNode }) {
     return (
-        <div>
-            <h2 className="text-sm font-semibold">{title}</h2>
-            <ul className="mt-4 flex flex-col gap-3 text-sm">{children}</ul>
+        <div className="ld-foot-col ld-r" style={{ "--i": `${step}` }}>
+            <h2>{title}</h2>
+            <ul>
+                {links.map((link) => (
+                    <li key={link.id}>
+                        <FootItem link={link} />
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }
 
-function Item({ children, hash, to }: { children: ReactNode; hash?: string; to: LocalizedTo }) {
-    return (
-        <li>
-            <LocalizedLink className={LINK} hash={hash} to={to}>
-                {children}
-            </LocalizedLink>
-        </li>
-    );
-}
-
 export function SiteFooter() {
-    const { footer, home, nav } = useIntlayer("site");
-    const isHome = getPathWithoutLocale(useLocation({ select: (location) => location.pathname })) === "/";
-    if (isHome) {
-        return <HomeFooter />;
-    }
+    const { answerLinks, footer, nav } = useIntlayer("site");
+    const { locale } = useLocale();
+    const product: FootLink[] = [
+        { hash: "how", id: "how", label: nav.how, to: "/" },
+        { hash: "features", id: "features", label: nav.features, to: "/" },
+        { id: "pricing", label: nav.pricing, to: "/pricing" },
+        { href: APP_URL, id: "web-app", label: footer.webApp },
+        { hash: "features", id: "watch", label: footer.watch, to: "/" },
+        { href: getLocalizedUrl("/download", locale), id: "download", label: footer.download },
+    ];
+    const resources: FootLink[] = [
+        { id: "guides", label: footer.guides, to: "/guides" },
+        { id: "blog", label: footer.blog, to: "/blog" },
+        { id: "tools", label: footer.tools, to: "/tools" },
+        { id: "countries", label: footer.countries, to: "/countries" },
+        { id: "help", label: footer.help, to: "/help" },
+        { id: "faq", label: footer.faq, to: "/faq" },
+    ];
+    const compare: FootLink[] = [
+        { href: getLocalizedUrl("/compare/ynab", locale), id: "ynab", label: answerLinks.compare.ynab },
+        { href: getLocalizedUrl("/compare/monarch", locale), id: "monarch", label: answerLinks.compare.monarch },
+        { href: getLocalizedUrl("/compare/copilot", locale), id: "copilot", label: answerLinks.compare.copilot },
+        {
+            href: getLocalizedUrl("/compare/everydollar", locale),
+            id: "everydollar",
+            label: answerLinks.compare.everydollar,
+        },
+        { href: getLocalizedUrl("/compare/spendee", locale), id: "spendee", label: answerLinks.compare.spendee },
+        { id: "all", label: footer.all, to: "/compare" },
+    ];
+    const company: FootLink[] = [
+        { id: "about", label: footer.about, to: "/about" },
+        { id: "brand", label: footer.brand, to: "/brand" },
+        { id: "open", label: footer.open, to: "/open" },
+        { href: SOURCE_URL, id: "source", label: footer.source },
+        { id: "support", label: footer.support, to: "/support" },
+        { href: `mailto:${SUPPORT_EMAIL}`, id: "email", label: footer.email },
+    ];
+    const legal: FootLink[] = [
+        { id: "privacy", label: footer.privacy, to: "/privacy" },
+        { id: "terms", label: footer.terms, to: "/terms" },
+        { id: "delete-account", label: footer.deleteAccount, to: "/delete-account" },
+    ];
+
     return (
-        <footer className="print:hidden">
-            <div className={`${CONTAINER} pt-24 pb-12`}>
-                <div className="border-border flex flex-col gap-12 border-t pt-12 lg:flex-row lg:justify-between">
-                    <div className="max-w-xs">
-                        <LocalizedLink
-                            aria-label={home.value}
-                            className="flex items-center gap-2 text-base font-semibold tracking-tight"
-                            to="/"
-                        >
-                            <LogoMark className="size-6" />
+        <footer className="ld-foot print:hidden">
+            <div className="ld-wrap">
+                <div className="ld-foot-top" data-reveal="group">
+                    <div className="ld-foot-brand ld-r">
+                        <p className="ld-foot-brand-name">
+                            <LogoMark className="ld-foot-brand-mark" />
                             Outlayr
-                        </LocalizedLink>
-                        <p className="text-muted mt-4 text-sm">{footer.tagline}</p>
-                        <ul className="mt-4 -ml-1.5 flex items-center gap-1">
+                        </p>
+                        <p className="ld-foot-brand-line">{footer.tagline}</p>
+                        <ul className="ld-foot-social">
                             {SOCIALS.map(({ href, icon, name }) => (
                                 <li key={name}>
-                                    <a
-                                        aria-label={name}
-                                        className="fluid text-muted hover:text-foreground inline-flex p-1.5"
-                                        href={href}
-                                    >
-                                        <HugeiconsIcon icon={icon} size={20} />
+                                    <a aria-label={name} href={href}>
+                                        <HugeiconsIcon icon={icon} size={17} strokeWidth={1.8} />
                                     </a>
                                 </li>
                             ))}
                         </ul>
-                        <ul className="mt-6 flex flex-col gap-3 text-sm">
+                        <ul className="ld-foot-find">
                             {LISTINGS.map(({ href, key }) => (
                                 <li key={key}>
-                                    <a className={LINK} href={href}>
-                                        {footer.listings[key]}
-                                    </a>
+                                    <a href={href}>{footer.listings[key]}</a>
                                 </li>
                             ))}
+                            <li>
+                                <a href={LAUNCHED_TOOLS_URL}>{footer.listings.launchedTools}</a>
+                            </li>
                         </ul>
-                        <div className="mt-6">
-                            <div className="light-only">
-                                <LaunchedToolsBadge tone="light" />
-                            </div>
-                            <div className="dark-only">
-                                <LaunchedToolsBadge tone="dark" />
-                            </div>
-                        </div>
                     </div>
-                    <nav aria-label={footer.nav.value} className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3">
-                        <Column title={footer.product}>
-                            <Item hash="how" to="/">
-                                {nav.how}
-                            </Item>
-                            <Item hash="features" to="/">
-                                {nav.features}
-                            </Item>
-                            <Item to="/pricing">{nav.pricing}</Item>
-                        </Column>
-                        <Column title={footer.resources}>
-                            <Item to="/guides">{footer.guides}</Item>
-                            <Item to="/blog">{footer.blog}</Item>
-                            <Item to="/compare">{footer.compare}</Item>
-                            <Item to="/tools">{footer.tools}</Item>
-                            <Item to="/help">{footer.help}</Item>
-                            <Item to="/faq">{footer.faq}</Item>
-                            <Item to="/support">{footer.support}</Item>
-                            <li>
-                                <a className={LINK} href={SOURCE_URL}>
-                                    {footer.source}
-                                </a>
-                            </li>
-                        </Column>
-                        <Column title={footer.company}>
-                            <Item to="/about">{footer.about}</Item>
-                            <Item to="/brand">{footer.brand}</Item>
-                            <Item to="/open">{footer.open}</Item>
-                            <Item to="/privacy">{footer.privacy}</Item>
-                            <Item to="/terms">{footer.terms}</Item>
-                            <li>
-                                <a className={LINK} href={`mailto:${SUPPORT_EMAIL}`}>
-                                    {footer.email}
-                                </a>
-                            </li>
-                        </Column>
+                    <nav aria-label={footer.nav.value} className="ld-foot-cols">
+                        <Column links={product} step={1} title={footer.product} />
+                        <Column links={resources} step={2} title={footer.resources} />
+                        <Column links={compare} step={3} title={footer.compare} />
+                        <Column links={company} step={4} title={footer.company} />
+                        <Column links={legal} step={5} title={footer.legal} />
                     </nav>
                 </div>
-                <div className="border-border mt-12 flex flex-col gap-6 border-t pt-8 md:flex-row md:items-center md:justify-between">
-                    <p className="text-muted text-xs">
-                        © {YEAR}{" "}
-                        <a className="fluid hover:text-foreground" href={COMPANY_URL}>
-                            {COMPANY}
-                        </a>
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <LanguageSwitch />
-                        <ThemeSwitch />
-                        <ConsentSwitch />
+                <div data-reveal="group">
+                    <div className="ld-foot-bar ld-r">
+                        <p className="ld-foot-copy">
+                            © {YEAR} <a href={COMPANY_URL}>{COMPANY}</a> · {footer.designBy}{" "}
+                            <a href="https://www.nobori.studio/">Nobori Studio</a>
+                        </p>
+                        <div className="ld-foot-controls">
+                            <LanguageSwitch />
+                            <ThemeSwitch />
+                            <ConsentSwitch />
+                        </div>
                     </div>
+                    <p className="ld-foot-legal ld-r" style={{ "--i": "1" }}>
+                        {footer.trademarks}
+                    </p>
+                    <p className="ld-foot-legal ld-r" style={{ "--i": "2" }}>
+                        {footer.owners}
+                    </p>
                 </div>
-                <p className="text-muted mt-6 text-xs">{footer.trademarks}</p>
-                <p className="text-muted mt-2 text-xs">{footer.owners}</p>
+            </div>
+            <div className="ld-wrap ld-wordmark-wrap" data-reveal="group">
+                <p aria-hidden="true" className="ld-wordmark ld-r">
+                    outlayr
+                </p>
             </div>
         </footer>
     );
