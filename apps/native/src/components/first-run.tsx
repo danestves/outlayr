@@ -1,128 +1,19 @@
 import type { ReactNode } from "react";
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
-import Animated, {
-    Easing,
-    useAnimatedReaction,
-    useAnimatedStyle,
-    useReducedMotion,
-    useSharedValue,
-    withDelay,
-    withTiming,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import { LARGEST_STANDARD_FONT_SCALE, useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { useWideScreen } from "@/navigation/screen-frame";
 
+import type { FirstRunProps } from "./first-run-parts";
+import { ENTRANCE, PlainHead, ProgressBar, Rings, StageObject, useRise } from "./first-run-parts";
+import { FirstRunWide } from "./first-run-wide";
 import { MonoLabel } from "./mono-label";
 import { Text } from "./text";
-
-const EASE = Easing.bezier(0.19, 1, 0.22, 1);
-const FADE_MS = 200;
 
 // On short Android phones the three-button bar leaves no room for the keypad,
 // so the step's spacing tightens.
 export const SHORT_SCREEN_HEIGHT = 700;
-
-const RING_SIZES = [220, 340, 480, 640] as const;
-const RING_OPACITY = [1, 0.72, 0.48, 0.28] as const;
-const RING_STAGGER_MS = 70;
-
-const ENTRANCE = {
-    cover: { dock: 400, object: 0, rings: 100, text: 220 },
-    step: { dock: 160, object: 0, rings: 0, text: 60 },
-} as const;
-
-function useRise(active: boolean, delayMs: number, distance = 6) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(active ? 0 : 1);
-
-    useAnimatedReaction(
-        () => active,
-        (rising) => {
-            if (rising) {
-                progress.set(
-                    withDelay(reduced ? 0 : delayMs, withTiming(1, { duration: reduced ? FADE_MS : 480, easing: EASE }))
-                );
-            }
-        }
-    );
-
-    return useAnimatedStyle(() => ({
-        opacity: progress.get(),
-        transform: [{ translateY: reduced ? 0 : (1 - progress.get()) * distance }],
-    }));
-}
-
-function Ring({ size, targetOpacity, delayMs }: { size: number; targetOpacity: number; delayMs: number }) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(0);
-
-    useAnimatedReaction(
-        () => delayMs,
-        (delay) => {
-            progress.set(
-                withDelay(reduced ? 0 : delay, withTiming(1, { duration: reduced ? FADE_MS : 600, easing: EASE }))
-            );
-        }
-    );
-
-    const style = useAnimatedStyle(() => ({
-        opacity: progress.get() * targetOpacity,
-        transform: [{ scale: reduced ? 1 : 0.85 + progress.get() * 0.15 }],
-    }));
-
-    return (
-        <Animated.View
-            className="border-fr-rule absolute rounded-full border"
-            style={[{ borderRadius: size / 2, height: size, width: size }, style]}
-        />
-    );
-}
-
-function Rings({ delayMs }: { delayMs: number }) {
-    return (
-        <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            {RING_SIZES.map((size, index) => (
-                <Ring
-                    delayMs={delayMs + index * RING_STAGGER_MS}
-                    key={size}
-                    size={size}
-                    targetOpacity={RING_OPACITY[index] ?? 1}
-                />
-            ))}
-        </View>
-    );
-}
-
-function StageObject({ children, cover }: { children: ReactNode; cover: boolean }) {
-    const reduced = useReducedMotion();
-    const progress = useSharedValue(0);
-
-    useAnimatedReaction(
-        () => cover,
-        (covering) => {
-            const arrivalMs = covering ? 480 : 380;
-            progress.set(
-                withTiming(1, {
-                    duration: reduced ? FADE_MS : arrivalMs,
-                    easing: EASE,
-                })
-            );
-        }
-    );
-
-    const style = useAnimatedStyle(() => {
-        if (reduced) {
-            return { opacity: progress.get() };
-        }
-        const scale = cover ? 0.92 + progress.get() * 0.08 : 1.05 - progress.get() * 0.05;
-        return {
-            opacity: progress.get(),
-            transform: [{ scale }, { translateY: cover ? (1 - progress.get()) * 6 : 0 }],
-        };
-    });
-
-    return <Animated.View style={style}>{children}</Animated.View>;
-}
 
 const FRAME = "bg-fr-ground pt-safe-offset-14 android:pt-safe-offset-19 px-6";
 
@@ -137,77 +28,17 @@ function Frame({ children, compact, scrolls }: { children: ReactNode; compact: b
     );
 }
 
-interface FirstRunAction {
-    disabled?: boolean;
-    label: string;
-    onPress: () => void;
-}
-
-interface FirstRunSkip {
-    label: string;
-    onPress: () => void;
-}
-
-interface FirstRunProps {
-    action?: FirstRunAction;
-    body?: string;
-    centered?: boolean;
-    children?: ReactNode;
-    cover?: boolean;
-    /** Rendered in reserved space, so an appearing error never shifts the buttons under the thumb. Short Android
-     * phones skip the reserve. */
-    error?: string | null;
-    eyebrow?: string;
-    footerHidden?: boolean;
-    footnote?: ReactNode;
-    note?: string;
-    /** Without one, the head sits at the top and `children` fill the space. */
-    object?: ReactNode;
-    progress?: number;
-    skip?: FirstRunSkip;
-    title: string;
-}
-
-function PlainHead({
-    body,
-    centered,
-    eyebrow,
-    title,
-}: Pick<FirstRunProps, "body" | "eyebrow" | "title"> & { centered: boolean }) {
-    if (centered) {
-        return (
-            <View className="items-center gap-2">
-                {eyebrow ? <MonoLabel className="text-fr-vermilion text-center">{eyebrow}</MonoLabel> : null}
-                <Text
-                    className="font-sans-semibold text-fr-ink text-center text-[28px] leading-[33px] tracking-[-0.5px]"
-                    maxFontSizeMultiplier={LARGEST_STANDARD_FONT_SCALE}
-                >
-                    {title}
-                </Text>
-            </View>
-        );
+export function FirstRun(props: FirstRunProps) {
+    const largeText = useAccessibilityTextSize();
+    const wide = useWideScreen();
+    // Large text keeps the phone layout: its rows and type need the full width.
+    if (wide && !largeText) {
+        return <FirstRunWide {...props} />;
     }
-    return (
-        <View className="gap-2">
-            {eyebrow ? <MonoLabel className="text-fr-muted">{eyebrow}</MonoLabel> : null}
-            <Text className="font-sans-semibold text-fr-ink text-title">{title}</Text>
-            {body ? <Text className="text-fr-muted text-subtitle leading-snug">{body}</Text> : null}
-        </View>
-    );
+    return <FirstRunPhone {...props} largeText={largeText} />;
 }
 
-function ProgressBar({ value }: { value: number }) {
-    const filled = Math.min(Math.max(value, 0), 1);
-    return (
-        <View accessibilityRole="progressbar" accessibilityValue={{ max: 1, min: 0, now: filled }} className="pb-4">
-            <View className="bg-fr-rule h-1 overflow-hidden rounded-full">
-                <View className="bg-fr-ink h-1 rounded-full" style={{ width: `${filled * 100}%` }} />
-            </View>
-        </View>
-    );
-}
-
-export function FirstRun({
+function FirstRunPhone({
     object,
     centered = false,
     cover = false,
@@ -222,11 +53,11 @@ export function FirstRun({
     note,
     error,
     progress,
-}: FirstRunProps) {
+    largeText,
+}: FirstRunProps & { largeText: boolean }) {
     const timing = cover ? ENTRANCE.cover : ENTRANCE.step;
     const textStyle = useRise(object !== undefined, timing.text);
     const dockStyle = useRise(object !== undefined, timing.dock, 0);
-    const largeText = useAccessibilityTextSize();
     const { height } = useWindowDimensions();
     const compact = Platform.OS === "android" && height < SHORT_SCREEN_HEIGHT;
 
