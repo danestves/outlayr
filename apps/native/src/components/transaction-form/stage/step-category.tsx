@@ -1,9 +1,15 @@
-import { ScrollView } from "react-native";
+import PlusSignIcon from "@hugeicons-pro/core-stroke-rounded/PlusSignIcon";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView } from "react-native";
 
 import { CategoryIconTile } from "@/components/category-icon-tile";
+import { Text } from "@/components/text";
 import type { Category, CategoryWithChildren } from "@/data/categories-core";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useTranslation } from "@/i18n/context";
+import { useScreenSize } from "@/navigation/screen-frame";
+import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 
 import { StageOptionRow } from "./stage-options";
@@ -14,6 +20,16 @@ import type { StageOptionItem } from "./stage-options";
 const MAX_LIST_HEIGHT = 176;
 
 const TILE = 22;
+
+const WIDE_TILE = 34;
+
+const WIDE_ROW_HEIGHT = 52;
+
+const WIDE_COLUMN_GAP = 16;
+
+const WIDE_ROW_GAP = 8;
+
+const SELECTED_ALPHA = 0.13;
 
 const CRUMB = " › ";
 
@@ -43,31 +59,15 @@ interface StepCategoryProps {
     onCreate?: () => void;
     onSelect: (category: Category) => void;
     selectedId: string | null;
+    wide?: boolean;
 }
 
-export function StepCategory({ categories, onCreate, onSelect, selectedId }: StepCategoryProps) {
+export function StepCategory({ categories, onCreate, onSelect, selectedId, wide = false }: StepCategoryProps) {
     const t = useTranslation();
-    const colors = useColors();
+    const { income: incomeColor, muted, tint } = useColors();
     const largeText = useAccessibilityTextSize();
+    const { width: paneWidth } = useScreenSize();
     const flat = flattenCategories(categories);
-
-    const options: StageOptionItem<string>[] = flat.map(({ category, label }) => ({
-        id: category.id,
-        label,
-        leading: (
-            <CategoryIconTile
-                color={category.income ? colors.income : (category.color ?? colors.muted)}
-                emoji={category.emoji}
-                icon={category.icon}
-                radius={6}
-                size={TILE}
-                type="solid"
-            />
-        ),
-    }));
-    if (onCreate) {
-        options.push({ id: CREATE_OPTION, label: t("categories.addCategory") });
-    }
 
     const pick = (id: string) => {
         if (id === CREATE_OPTION) {
@@ -79,6 +79,95 @@ export function StepCategory({ categories, onCreate, onSelect, selectedId }: Ste
             onSelect(picked.category);
         }
     };
+
+    if (wide) {
+        const columnWidth = Math.floor((paneWidth - WIDE_COLUMN_GAP) / 2);
+        const row = (id: string, label: string, leading: ReactNode, selected: boolean) => (
+            <Pressable
+                accessibilityLabel={label}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                className="flex-row items-center gap-3 rounded-2xl px-3 active:opacity-60"
+                key={id}
+                onPress={() => pick(id)}
+                style={{
+                    backgroundColor: selected ? withAlpha(tint, SELECTED_ALPHA) : undefined,
+                    height: WIDE_ROW_HEIGHT,
+                    width: columnWidth,
+                }}
+            >
+                {leading}
+                <Text className="text-subtitle text-foreground shrink" numberOfLines={1}>
+                    {label}
+                </Text>
+            </Pressable>
+        );
+
+        return (
+            <ScrollView
+                contentContainerStyle={{
+                    columnGap: WIDE_COLUMN_GAP,
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    rowGap: WIDE_ROW_GAP,
+                }}
+                keyboardShouldPersistTaps="handled"
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                style={{ flex: 1 }}
+                testID="stage-categories"
+            >
+                {flat.map(({ category, label }) =>
+                    row(
+                        category.id,
+                        label,
+                        <CategoryIconTile
+                            color={category.income ? incomeColor : (category.color ?? muted)}
+                            emoji={category.emoji}
+                            icon={category.icon}
+                            radius={10}
+                            size={WIDE_TILE}
+                            type="solid"
+                        />,
+                        category.id === selectedId
+                    )
+                )}
+                {onCreate
+                    ? row(
+                          CREATE_OPTION,
+                          t("categories.addCategory"),
+                          <CategoryIconTile
+                              color={tint}
+                              future
+                              glyph={plusGlyph}
+                              icon={null}
+                              radius={10}
+                              size={WIDE_TILE}
+                          />,
+                          false
+                      )
+                    : null}
+            </ScrollView>
+        );
+    }
+
+    const options: StageOptionItem<string>[] = flat.map(({ category, label }) => ({
+        id: category.id,
+        label,
+        leading: (
+            <CategoryIconTile
+                color={category.income ? incomeColor : (category.color ?? muted)}
+                emoji={category.emoji}
+                icon={category.icon}
+                radius={6}
+                size={TILE}
+                type="solid"
+            />
+        ),
+    }));
+    if (onCreate) {
+        options.push({ id: CREATE_OPTION, label: t("categories.addCategory") });
+    }
 
     return (
         <ScrollView
@@ -93,4 +182,8 @@ export function StepCategory({ categories, onCreate, onSelect, selectedId }: Ste
             <StageOptionRow onSelect={pick} options={options} selectedId={selectedId} />
         </ScrollView>
     );
+}
+
+function plusGlyph({ color, size }: { color: string; size: number }) {
+    return <HugeiconsIcon color={color} icon={PlusSignIcon} size={size} strokeWidth={2.4} />;
 }

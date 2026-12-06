@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Pressable, View, useWindowDimensions } from "react-native";
 import { useDerivedValue, useSharedValue } from "react-native-reanimated";
 
+import { InlineFailure } from "@/components/form/inline-failure";
 import { shallowEqual } from "@/components/form/shallow-equal";
 import { holdSubmitting, pressSubmit } from "@/components/form/submit-guard";
 import { SubscribeFields } from "@/components/form/subscribe-fields";
@@ -54,7 +55,7 @@ import { celebration } from "@/lib/celebration";
 import { useLatest, useLayoutMirror, useMirror } from "@/lib/lifecycle";
 import { notifyFailure, notifySaved, notifySuccess } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
-import { useScreenSize } from "@/navigation/screen-frame";
+import { useScreenSize, useWideScreen } from "@/navigation/screen-frame";
 import { voidAppFlowCommand } from "@/state/entry-commands";
 import { moveEntryToProfile } from "@/state/entry-move";
 import { useAtomCommand } from "@/state/use-atom-command";
@@ -62,6 +63,7 @@ import { glowFromEmoji } from "@/theme/glow";
 import { useColors } from "@/theme/use-colors";
 
 import { AccountTile } from "../account-tile";
+import { AmountNumpad } from "../amount-numpad";
 import { CategoryIcon } from "../category-icon";
 import { IdentityFlyUpLayer } from "../identity-fly-up";
 import { ThinkingOrb } from "../thinking-orb/thinking-orb";
@@ -83,6 +85,7 @@ import { StagePartContext, TransactionStage } from "./stage/stage";
 import type { StageFooter } from "./stage/stage";
 import { advanceFrom, backStepOf, entryWhole, footerPlan, offersSaveDays, STEP_SLOTS } from "./stage/stage-steps";
 import type { GuidedAnswers, StageNavigation, StagePosition, StageStep, StageStepContent } from "./stage/stage-steps";
+import { StageTabs } from "./stage/stage-tabs";
 import { StepAccount } from "./stage/step-account";
 import type { OtherProfileAccounts } from "./stage/step-account";
 import { StepAccountInstallments } from "./stage/step-account-installments";
@@ -105,6 +108,7 @@ import { useMerchantLookup } from "./use-merchant-lookup";
 import { useMissingFlags } from "./use-missing-flags";
 import { usePeopleSplit } from "./use-people-split";
 import { useSplitDraft } from "./use-split-draft";
+import { WideAmountFigure, WideAmountStage, WideStageAction, WideSubmit, WideTransactionLayout } from "./wide-layout";
 
 const HERO_REST_TOP = 88;
 
@@ -178,6 +182,7 @@ export function TransactionForm(props: TransactionFormProps) {
     const { language } = useLanguage();
     const { height: windowHeight } = useWindowDimensions();
     const { height: screenHeight, width: screenWidth } = useScreenSize();
+    const wide = useWideScreen() && mode === "create";
     // Swift's `.padding(.horizontal, 20)` content box.
     const contentWidth = screenWidth - 40;
     const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
@@ -891,6 +896,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                 advance("category", amountNumber, merchant);
                             }}
                             selectedId={category?.id ?? null}
+                            wide={wide}
                         />
                     ),
                     title: t("transaction.field.category"),
@@ -1110,6 +1116,58 @@ export function TransactionForm(props: TransactionFormProps) {
         ],
     } satisfies Partial<ComponentProps<typeof TransactionSentenceBody>>;
 
+    const sentenceBody = (amount: string, merchantSeed: string, size?: "wide") => {
+        const amountNumber = numpadToNumber(amount);
+        return (
+            <TransactionSentenceBody
+                {...sentenceProps}
+                account={displayAccount?.name ?? null}
+                accountTile={displayAccountTile}
+                amount={amountNumber <= 0 ? null : formatAmount(amountNumber, currency, true, language)}
+                amountFigure={{ amount: amountNumber, code: currency }}
+                category={categorySlot.label}
+                categoryFlagged={flags.category.flagged}
+                categoryPending={lookup.categoryPending}
+                categoryShake={flags.category.shake}
+                categoryTile={categorySlot.tile}
+                contentWidth={contentWidth}
+                activeSlot={resting ? null : STEP_SLOTS[stageStep]}
+                onLayout={rest?.onHeight}
+                feeLine={move.selection === null ? cardFee.line(amountNumber) : undefined}
+                people={peopleSplit.clause(amountNumber)}
+                rate={rate.clause(amountNumber)}
+                amountFlagged={flags.amount.flagged}
+                amountShake={flags.amount.shake}
+                fee={move.selection === null ? cardFee.label(amountNumber) : null}
+                labels={sentenceLabelsOf(t, {
+                    accountDeclined,
+                    currency,
+                    feeTitle: cardFee.title,
+                    income,
+                    language,
+                })}
+                merchant={merchantSeed.length === 0 ? null : merchantSeed}
+                merchantField={
+                    stageStep === "merchant" && !resting
+                        ? {
+                              maxLength: MAX_NAME_LENGTH,
+                              onChange: handleStageMerchantChange,
+                              onSubmit: () => stageFooter(amountNumber, merchantSeed).onPress(),
+                          }
+                        : undefined
+                }
+                merchantTile={merchantTile}
+                size={size}
+                when={whenLabel}
+                whenDefault={whenIsToday({
+                    date,
+                    interval: schedule.interval,
+                    now: new Date(nowMs),
+                })}
+            />
+        );
+    };
+
     return (
         // Its own PortalProvider: PanelUI's host sits above `LanguageProvider`, so a sheet portalled there loses it and
         // `useTranslation` throws.
@@ -1154,127 +1212,196 @@ export function TransactionForm(props: TransactionFormProps) {
                     )}
                 </SubscribeFields>
 
-                <FormScroll
-                    blurred={pickerOpen}
-                    bottomInset={resting ? 0 : 40}
-                    curtainHues={curtainHues}
-                    failure={saveFailure}
-                    followsStage={stageInline}
-                    sheet={mode === "edit"}
-                >
+                {wide ? (
                     <SubscribeFields
-                        selector={(s) => ({ amount: s.values.amount, merchantSeed: s.values.merchantSeed })}
+                        selector={(s) => ({
+                            amount: s.values.amount,
+                            busy: s.isSubmitting,
+                            merchant: s.values.merchant,
+                            merchantSeed: s.values.merchantSeed,
+                        })}
                         store={form.store}
                     >
-                        {({ amount, merchantSeed }) => {
+                        {({ amount, busy, merchant, merchantSeed }) => {
                             const amountNumber = numpadToNumber(amount);
+                            const stageContent =
+                                stageStep === "amount"
+                                    ? undefined
+                                    : stageStepContent(stageStep, amountNumber, merchant);
+                            const stageAction =
+                                stageContent?.footer ??
+                                (stageStep === "account" &&
+                                allAccounts.length === 0 &&
+                                move.selection === null &&
+                                !installmentsNarrowed
+                                    ? {
+                                          label: t("transaction.account.create"),
+                                          onPress: createAccount,
+                                          tone: "primary" as const,
+                                      }
+                                    : undefined);
                             return (
-                                <FormScrollItem>
-                                    <TransactionSentenceBody
-                                        {...sentenceProps}
-                                        account={displayAccount?.name ?? null}
-                                        accountTile={displayAccountTile}
-                                        amount={
-                                            amountNumber <= 0
-                                                ? null
-                                                : formatAmount(amountNumber, currency, true, language)
-                                        }
-                                        amountFigure={{ amount: amountNumber, code: currency }}
-                                        category={categorySlot.label}
-                                        categoryFlagged={flags.category.flagged}
-                                        categoryPending={lookup.categoryPending}
-                                        categoryShake={flags.category.shake}
-                                        categoryTile={categorySlot.tile}
-                                        contentWidth={contentWidth}
-                                        activeSlot={resting ? null : STEP_SLOTS[stageStep]}
-                                        onLayout={rest?.onHeight}
-                                        feeLine={move.selection === null ? cardFee.line(amountNumber) : undefined}
-                                        people={peopleSplit.clause(amountNumber)}
-                                        rate={rate.clause(amountNumber)}
-                                        amountFlagged={flags.amount.flagged}
-                                        amountShake={flags.amount.shake}
-                                        fee={move.selection === null ? cardFee.label(amountNumber) : null}
-                                        labels={sentenceLabelsOf(t, {
-                                            accountDeclined,
-                                            currency,
-                                            feeTitle: cardFee.title,
-                                            income,
-                                            language,
-                                        })}
-                                        merchant={merchantSeed.length === 0 ? null : merchantSeed}
-                                        merchantField={
-                                            stageStep === "merchant" && !resting
-                                                ? {
-                                                      maxLength: MAX_NAME_LENGTH,
-                                                      onChange: handleStageMerchantChange,
-                                                      onSubmit: () => stageFooter(amountNumber, merchantSeed).onPress(),
-                                                  }
-                                                : undefined
-                                        }
-                                        merchantTile={merchantTile}
-                                        when={whenLabel}
-                                        whenDefault={whenIsToday({
-                                            date,
-                                            interval: schedule.interval,
-                                            now: new Date(nowMs),
-                                        })}
-                                    />
-                                </FormScrollItem>
+                                <WideTransactionLayout
+                                    cta={
+                                        <WideSubmit
+                                            busy={busy}
+                                            label={ctaLabel}
+                                            onPress={() => pressSubmit(form)}
+                                            ready={entryWhole(answersFor(amountNumber, merchant))}
+                                        />
+                                    }
+                                    pad={
+                                        widePadHidden(stageStep, installmentsNarrowed) ? (
+                                            <WideAmountFigure
+                                                amount={amountNumber}
+                                                code={currency}
+                                                label={t("transaction.field.amount")}
+                                            />
+                                        ) : (
+                                            <AmountNumpad
+                                                code={currency}
+                                                glyphSize={26}
+                                                keyRadius={20}
+                                                keySize={64}
+                                                minorUnits={minorUnits}
+                                                onChange={(next) => {
+                                                    form.setFieldValue("amount", next);
+                                                    flags.clear("amount");
+                                                }}
+                                                showDisplay={false}
+                                                value={amount}
+                                            />
+                                        )
+                                    }
+                                    sentence={
+                                        <View className="gap-4">
+                                            <InlineFailure message={saveFailure} />
+                                            {sentenceBody(amount, merchantSeed, "wide")}
+                                            {attachments.length > 0 && !resting ? (
+                                                <View style={{ width: contentWidth }}>
+                                                    <AttachmentStrip
+                                                        attachments={attachments}
+                                                        menu={attachmentDraft.menu}
+                                                        onPreview={attachmentDraft.preview}
+                                                        onRemove={attachmentDraft.remove}
+                                                    />
+                                                </View>
+                                            ) : null}
+                                            {storedReceipt !== null && initial && !resting ? (
+                                                <View style={{ width: contentWidth }}>
+                                                    <ReceiptLines
+                                                        {...storedReceipt}
+                                                        currency={initial.currency ?? globalCurrency}
+                                                        total={peopleSplit.initialTotal}
+                                                        visibleLines={RECEIPT_VISIBLE_LINES}
+                                                    />
+                                                </View>
+                                            ) : null}
+                                            {note.item}
+                                        </View>
+                                    }
+                                    stage={
+                                        <View className="flex-1">
+                                            <StageTabs active={stageStep} onSelect={enterStep} />
+                                            <View className="flex-1 pt-4">
+                                                {stageStep === "amount" ? (
+                                                    <WideAmountStage
+                                                        amount={amountNumber}
+                                                        code={currency}
+                                                        onChangeCurrency={() => enterStep("currency")}
+                                                    />
+                                                ) : (
+                                                    <>
+                                                        {stageContent?.body}
+                                                        {stageAction ? (
+                                                            <WideStageAction
+                                                                label={stageAction.label}
+                                                                onPress={stageAction.onPress}
+                                                                tone={stageAction.tone}
+                                                            />
+                                                        ) : null}
+                                                    </>
+                                                )}
+                                            </View>
+                                        </View>
+                                    }
+                                />
                             );
                         }}
                     </SubscribeFields>
+                ) : (
+                    <>
+                        <FormScroll
+                            blurred={pickerOpen}
+                            bottomInset={resting ? 0 : 40}
+                            curtainHues={curtainHues}
+                            failure={saveFailure}
+                            followsStage={stageInline}
+                            sheet={mode === "edit"}
+                        >
+                            <SubscribeFields
+                                selector={(s) => ({ amount: s.values.amount, merchantSeed: s.values.merchantSeed })}
+                                store={form.store}
+                            >
+                                {({ amount, merchantSeed }) => (
+                                    <FormScrollItem>{sentenceBody(amount, merchantSeed)}</FormScrollItem>
+                                )}
+                            </SubscribeFields>
 
-                    {attachments.length > 0 && !resting ? (
-                        <FormScrollItem>
-                            <View style={{ width: contentWidth }}>
-                                <AttachmentStrip
-                                    attachments={attachments}
-                                    menu={attachmentDraft.menu}
-                                    onPreview={attachmentDraft.preview}
-                                    onRemove={attachmentDraft.remove}
-                                />
-                            </View>
-                        </FormScrollItem>
-                    ) : null}
+                            {attachments.length > 0 && !resting ? (
+                                <FormScrollItem>
+                                    <View style={{ width: contentWidth }}>
+                                        <AttachmentStrip
+                                            attachments={attachments}
+                                            menu={attachmentDraft.menu}
+                                            onPreview={attachmentDraft.preview}
+                                            onRemove={attachmentDraft.remove}
+                                        />
+                                    </View>
+                                </FormScrollItem>
+                            ) : null}
 
-                    {storedReceipt !== null && initial && !resting ? (
-                        <FormScrollItem>
-                            <View style={{ width: contentWidth }}>
-                                <ReceiptLines
-                                    {...storedReceipt}
-                                    currency={initial.currency ?? globalCurrency}
-                                    total={peopleSplit.initialTotal}
-                                    visibleLines={RECEIPT_VISIBLE_LINES}
-                                />
-                            </View>
-                        </FormScrollItem>
-                    ) : null}
+                            {storedReceipt !== null && initial && !resting ? (
+                                <FormScrollItem>
+                                    <View style={{ width: contentWidth }}>
+                                        <ReceiptLines
+                                            {...storedReceipt}
+                                            currency={initial.currency ?? globalCurrency}
+                                            total={peopleSplit.initialTotal}
+                                            visibleLines={RECEIPT_VISIBLE_LINES}
+                                        />
+                                    </View>
+                                </FormScrollItem>
+                            ) : null}
 
-                    {note.item}
+                            {note.item}
 
-                    {stageInline && !resting ? (
-                        <>
-                            <FormScrollStageTarget id={stageTarget} key={stageTarget} />
-                            <FormScrollItem>
-                                <View style={{ width: contentWidth }}>
-                                    <StagePartContext value="inline">{stageFields}</StagePartContext>
-                                </View>
-                            </FormScrollItem>
-                        </>
-                    ) : null}
-                </FormScroll>
+                            {stageInline && !resting ? (
+                                <>
+                                    <FormScrollStageTarget id={stageTarget} key={stageTarget} />
+                                    <FormScrollItem>
+                                        <View style={{ width: contentWidth }}>
+                                            <StagePartContext value="inline">{stageFields}</StagePartContext>
+                                        </View>
+                                    </FormScrollItem>
+                                </>
+                            ) : null}
+                        </FormScroll>
 
-                {/* Only steps with a text field lift over the keyboard. Hidden, not unmounted, while the note types.
-                Directly in the sheet, offset by its top: the keyboard's screen position is compared to its frame. */}
-                {resting ? null : (
-                    <KeyboardAvoidingView
-                        behavior="padding"
-                        className={note.focused ? "hidden" : undefined}
-                        keyboardVerticalOffset={keyboardOffset}
-                        enabled={stageTakesTyping(stageStep, installmentsNarrowed) && !stageInline}
-                    >
-                        <StagePartContext value="pinned">{stageFields}</StagePartContext>
-                    </KeyboardAvoidingView>
+                        {/* Only steps with a text field lift over the keyboard. Hidden, not unmounted,
+                        while the note types. Directly in the sheet, offset by its top: the keyboard's
+                        screen position is compared to its frame. */}
+                        {resting ? null : (
+                            <KeyboardAvoidingView
+                                behavior="padding"
+                                className={note.focused ? "hidden" : undefined}
+                                keyboardVerticalOffset={keyboardOffset}
+                                enabled={stageTakesTyping(stageStep, installmentsNarrowed) && !stageInline}
+                            >
+                                <StagePartContext value="pinned">{stageFields}</StagePartContext>
+                            </KeyboardAvoidingView>
+                        )}
+                    </>
                 )}
 
                 <SubscribeFields selector={(s) => ({ amount: s.values.amount })} store={form.store}>
@@ -1321,6 +1448,17 @@ function stageTakesTyping(step: StageStep, installmentsNarrowed: boolean) {
         step === "personName" ||
         step === "currency" ||
         (step === "account" && installmentsNarrowed)
+    );
+}
+
+// These steps own the keyboard or a pad of their own, so the docked one would fight them.
+function widePadHidden(step: StageStep, installmentsNarrowed: boolean) {
+    return (
+        stageTakesTyping(step, installmentsNarrowed) ||
+        step === "rate" ||
+        step === "rateCustom" ||
+        step === "rateUsd" ||
+        step === "fee"
     );
 }
 

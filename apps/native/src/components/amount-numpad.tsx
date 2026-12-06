@@ -35,6 +35,11 @@ interface AmountNumpadProps {
     displayLabel?: string;
     /** Android: keys size between 40dp and 56dp to the parent, a ScrollView whose content container grows. */
     fill?: boolean;
+    /** The digit size inside a key; keys scale with `keySize` when the caller sets one. */
+    glyphSize?: number;
+    /** A key's minimum height and corner radius. */
+    keyRadius?: number;
+    keySize?: number;
     minorUnits: number;
     /** Overrides `numberEntryType` for a field that is not money, such as an exchange rate. */
     mode?: NumpadMode;
@@ -44,12 +49,19 @@ interface AmountNumpadProps {
     value: string;
 }
 
+const DEFAULT_KEY_SIZE = 48;
+const DEFAULT_KEY_RADIUS = 12;
+const DEFAULT_GLYPH_SIZE = 23;
+
 export function AmountNumpad({
     value,
     minorUnits,
     code,
     displayLabel,
     toneClass,
+    glyphSize = DEFAULT_GLYPH_SIZE,
+    keyRadius = DEFAULT_KEY_RADIUS,
+    keySize = DEFAULT_KEY_SIZE,
     mode: modeOverride,
     onChange,
     showDisplay = true,
@@ -113,8 +125,11 @@ export function AmountNumpad({
                             <NumpadKeyTile
                                 fg={colors.foreground}
                                 glyph={key === "." ? locale.decimal : key}
+                                glyphSize={glyphSize}
                                 hidden={key === "." && (minorUnits === 0 || mode === "preDotted")}
                                 key={key}
+                                keyRadius={keyRadius}
+                                keySize={keySize}
                                 label={key}
                                 onLongPress={key === "back" ? () => press("clear") : undefined}
                                 onPress={() => press(key)}
@@ -130,15 +145,21 @@ export function AmountNumpad({
 function NumpadKeyTile({
     label,
     glyph,
+    glyphSize,
     hidden,
     fg,
+    keyRadius,
+    keySize,
     onPress,
     onLongPress,
 }: {
     label: NumpadTileKey;
     glyph: string;
+    glyphSize: number;
     hidden: boolean;
     fg: string;
+    keyRadius: number;
+    keySize: number;
     onPress: () => void;
     onLongPress?: () => void;
 }) {
@@ -166,6 +187,11 @@ function NumpadKeyTile({
             }
             onLongPress={onLongPress}
             onPress={onPress}
+            style={
+                keySize === DEFAULT_KEY_SIZE && keyRadius === DEFAULT_KEY_RADIUS
+                    ? undefined
+                    : { borderRadius: keyRadius, minHeight: keySize }
+            }
         >
             {GLASS ? (
                 <GlassView glassEffectStyle="regular" style={StyleSheet.absoluteFill} />
@@ -173,9 +199,20 @@ function NumpadKeyTile({
                 <View className="bg-surface absolute inset-0" />
             )}
             {label === "back" ? (
-                <SymbolView name="delete.left" size={20} tintColor={fg} type="monochrome" weight="medium" />
+                <SymbolView
+                    name="delete.left"
+                    size={Math.round((glyphSize * 20) / DEFAULT_GLYPH_SIZE)}
+                    tintColor={fg}
+                    type="monochrome"
+                    weight="medium"
+                />
             ) : (
-                <Text className="font-sans-medium text-foreground text-[23px]">{glyph}</Text>
+                <Text
+                    className="font-sans-medium text-foreground text-[23px]"
+                    style={glyphSize === DEFAULT_GLYPH_SIZE ? undefined : { fontSize: glyphSize }}
+                >
+                    {glyph}
+                </Text>
             )}
         </Pressable>
     );

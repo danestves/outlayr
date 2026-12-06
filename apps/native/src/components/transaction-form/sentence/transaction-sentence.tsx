@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { Sentence } from "../../sentence/sentence";
+import type { SentenceSize } from "../../sentence/sentence";
 import { SentenceBlank } from "../../sentence/sentence-blank";
 import { SentenceInput } from "../../sentence/sentence-input";
 import { SentenceToggle } from "../../sentence/sentence-toggle";
@@ -91,6 +92,7 @@ interface TransactionSentenceProps {
     paidVia?: TransactionPaidViaClause;
     people?: TransactionPeopleClause;
     rate?: TransactionRateClause;
+    size?: SentenceSize;
     when: string;
     /** Today is the default, not an answer: drawn like an optional blank so it reads as changeable. */
     whenDefault?: boolean;
@@ -126,6 +128,7 @@ export function TransactionSentence({
     paidVia,
     people,
     rate,
+    size,
     when,
     whenDefault,
 }: TransactionSentenceProps) {
@@ -346,6 +349,7 @@ export function TransactionSentence({
                     />
                 ),
             }}
+            size={size}
             template={template}
         />
     );

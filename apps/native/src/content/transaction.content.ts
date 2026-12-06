@@ -427,6 +427,15 @@ const transaction = {
             fr: "Fin",
             pt: "Termina em",
         }),
+        "transaction.field.merchant": t({
+            en: "Merchant",
+            de: "Händler",
+            es: "Comercio",
+            "es-ES": "Comercio",
+            fr: "Commerçant",
+            pt: "Estabelecimento",
+            "pt-PT": "Estabelecimento",
+        }),
         "transaction.field.name": t({
             en: "Name",
             de: "Name",
@@ -469,6 +478,15 @@ const transaction = {
             fr: "Heure",
             pt: "Horário",
             "pt-PT": "Hora",
+        }),
+        "transaction.field.when": t({
+            en: "When",
+            de: "Wann",
+            es: "Cuándo",
+            "es-ES": "Cuándo",
+            fr: "Quand",
+            pt: "Quando",
+            "pt-PT": "Quando",
         }),
         "transaction.identity.autoDetected": t({
             en: "Auto-detected",

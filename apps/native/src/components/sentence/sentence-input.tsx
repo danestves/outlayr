@@ -9,9 +9,6 @@ import { cn } from "../tw";
 import { useSentenceStyle } from "./sentence";
 import { SentenceWash } from "./sentence-wash";
 
-// Same clearance as `SentenceValue`'s rule, so the slot keeps its underline when it turns into a field.
-const RULE_BOTTOM = 7;
-
 // UIKit draws a field's line-height slack above its glyphs, where Text centers them in the line. Without it the
 // field centers its own line, which lands on the sentence's baseline.
 const LEADING = /\bleading-\S+/g;
@@ -44,7 +41,7 @@ export function SentenceInput({
     placeholder,
     value,
 }: SentenceInputProps) {
-    const { textClassName } = useSentenceStyle();
+    const { ruleBottom, textClassName } = useSentenceStyle();
     const colors = useColors();
     // Past a line the slot stops growing, so the field can draw and scroll its own text without outrunning it.
     const [overflowing, setOverflowing] = useState(false);
@@ -98,7 +95,7 @@ export function SentenceInput({
             <View
                 className="absolute right-0 left-0 h-[2px] rounded-full"
                 pointerEvents="none"
-                style={{ backgroundColor: colors.tint, bottom: RULE_BOTTOM }}
+                style={{ backgroundColor: colors.tint, bottom: ruleBottom }}
             />
         </View>
     );

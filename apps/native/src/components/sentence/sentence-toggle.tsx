@@ -8,9 +8,6 @@ import { Text } from "../text";
 import { cn } from "../tw";
 import { useSentenceStyle } from "./sentence";
 
-// Matches `SentenceValue`'s rule.
-const RULE_BOTTOM = 7;
-
 const SWAP_GLYPH = 13;
 
 interface SentenceToggleProps {
@@ -21,7 +18,7 @@ interface SentenceToggleProps {
 
 // A solid rule, like a value's: the dashed rule marks an empty slot, and a toggle always has a value.
 export function SentenceToggle({ accessibilityLabel, onPress, value }: SentenceToggleProps) {
-    const { textClassName } = useSentenceStyle();
+    const { ruleBottom, textClassName } = useSentenceStyle();
     const colors = useColors();
 
     return (
@@ -38,7 +35,7 @@ export function SentenceToggle({ accessibilityLabel, onPress, value }: SentenceT
             <View
                 className="bg-tint absolute right-0 left-0 h-[2px] rounded-full"
                 pointerEvents="none"
-                style={{ bottom: RULE_BOTTOM }}
+                style={{ bottom: ruleBottom }}
             />
         </Pressable>
     );

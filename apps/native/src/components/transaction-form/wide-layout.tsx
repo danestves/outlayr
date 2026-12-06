@@ -1,0 +1,194 @@
+import ArrowDown01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowDown01Icon";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { BusyText } from "@/components/busy-text";
+import { GlassButton } from "@/components/glass-button";
+import { Text } from "@/components/text";
+import { cn } from "@/components/tw";
+import { formatAmount } from "@/domain/money";
+import { useLanguage, useTranslation } from "@/i18n/context";
+import { ScreenPane } from "@/navigation/screen-frame";
+import { SANS_BY_WEIGHT } from "@/theme/body-fonts";
+import { useColors } from "@/theme/use-colors";
+
+const LEFT_PANE_MAX = 500;
+const RIGHT_PANE = 208;
+const RIGHT_GAP = 47;
+const RULE_GAP = 24;
+const AMOUNT_FIGURE = 40;
+const CURRENCY_CHEVRON = 16;
+
+interface WideTransactionLayoutProps {
+    cta: ReactNode;
+    pad: ReactNode;
+    sentence: ReactNode;
+    stage: ReactNode;
+}
+
+/** Sentence over a stage pane and a docked pad, as on iPhone Duo's open display. */
+export function WideTransactionLayout({ cta, pad, sentence, stage }: WideTransactionLayoutProps) {
+    const { separator } = useColors();
+    return (
+        <View className="bg-background flex-1 px-5 pb-6">
+            {sentence}
+            <View className="flex-1 flex-row pt-2">
+                <ScreenPane style={styles.left}>{stage}</ScreenPane>
+                <View style={[styles.separator, { backgroundColor: separator }]} />
+                <View style={styles.rightGap}>
+                    <ScreenPane style={styles.right}>
+                        {pad}
+                        <View className="pt-4">{cta}</View>
+                    </ScreenPane>
+                </View>
+            </View>
+        </View>
+    );
+}
+
+/** The amount stage's left body: the pad lives in the right pane, so the figure and its currency sit here. */
+export function WideAmountStage({
+    amount,
+    code,
+    onChangeCurrency,
+}: {
+    amount: number;
+    code: string;
+    onChangeCurrency: () => void;
+}) {
+    const { foreground, muted } = useColors();
+    const t = useTranslation();
+    const { language } = useLanguage();
+
+    return (
+        <View className="gap-4">
+            <Text className="text-body text-muted font-sans">{t("transaction.field.amount")}</Text>
+            <Text
+                adjustsFontSizeToFit
+                numberOfLines={1}
+                style={{ color: foreground, fontFamily: SANS_BY_WEIGHT[500], fontSize: 56, fontWeight: "500" }}
+            >
+                {formatAmount(amount, code, true, language)}
+            </Text>
+            <GlassButton
+                accessibilityLabel={t("transaction.amount.changeCurrency")}
+                accessibilityValue={{ text: code }}
+                className="min-h-[42px] self-start rounded-full pr-3 pl-4"
+                onPress={onChangeCurrency}
+            >
+                <Text className="text-callout text-foreground tracking-eyebrow font-mono-medium">{code}</Text>
+                <HugeiconsIcon color={muted} icon={ArrowDown01Icon} size={CURRENCY_CHEVRON} />
+            </GlassButton>
+        </View>
+    );
+}
+
+/** What the right pane shows instead of the pad while a step owns the keyboard or its own pad. */
+export function WideAmountFigure({ amount, code, label }: { amount: number; code: string; label: string }) {
+    const colors = useColors();
+    const { language } = useLanguage();
+
+    return (
+        <View>
+            <View className="items-center pt-2">
+                <Text className="text-body text-muted font-sans">{label}</Text>
+            </View>
+            <View className="min-h-14 items-center justify-center px-2 pt-2 pb-6">
+                <Text
+                    adjustsFontSizeToFit
+                    numberOfLines={1}
+                    style={{
+                        color: colors.foreground,
+                        fontFamily: SANS_BY_WEIGHT[500],
+                        fontSize: AMOUNT_FIGURE,
+                        fontWeight: "500",
+                    }}
+                >
+                    {formatAmount(amount, code, true, language)}
+                </Text>
+            </View>
+        </View>
+    );
+}
+
+export function WideSubmit({
+    busy,
+    label,
+    onPress,
+    ready,
+}: {
+    busy: boolean;
+    label: string;
+    onPress: () => void;
+    ready: boolean;
+}) {
+    const colors = useColors();
+    const ink = ready ? colors.background : colors.muted;
+
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ busy }}
+            className={cn(
+                "min-h-[48px] items-center justify-center rounded-full px-4 active:opacity-80",
+                ready ? "bg-foreground" : "bg-surface-secondary"
+            )}
+            onPress={onPress}
+        >
+            {busy ? (
+                <BusyText className="font-sans-semibold text-callout text-center" color={ink}>
+                    {label}
+                </BusyText>
+            ) : (
+                <Text
+                    className={cn(
+                        "font-sans-semibold text-callout text-center",
+                        ready ? "text-background" : "text-muted"
+                    )}
+                >
+                    {label}
+                </Text>
+            )}
+        </Pressable>
+    );
+}
+
+/** A stage's own action, such as rate's "Done" or the empty account step's "Create Account". */
+export function WideStageAction({
+    label,
+    onPress,
+    tone = "primary",
+}: {
+    label: string;
+    onPress: () => void;
+    tone?: "muted" | "primary";
+}) {
+    return (
+        <Pressable
+            accessibilityLabel={label}
+            accessibilityRole="button"
+            className={cn(
+                "mt-4 min-h-[48px] items-center justify-center rounded-[14px] px-4 py-2 active:opacity-80",
+                tone === "primary" ? "bg-tint" : "bg-surface-secondary"
+            )}
+            onPress={onPress}
+        >
+            <Text
+                className={cn(
+                    "font-sans-semibold text-callout text-center",
+                    tone === "primary" ? "text-accent-foreground" : "text-muted"
+                )}
+            >
+                {label}
+            </Text>
+        </Pressable>
+    );
+}
+
+const styles = StyleSheet.create({
+    left: { flex: 1, maxWidth: LEFT_PANE_MAX },
+    right: { width: RIGHT_PANE },
+    rightGap: { paddingLeft: RIGHT_GAP, width: RIGHT_GAP + RIGHT_PANE },
+    separator: { marginLeft: RULE_GAP, width: StyleSheet.hairlineWidth },
+});

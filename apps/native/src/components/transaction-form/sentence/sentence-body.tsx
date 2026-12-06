@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import type { SentenceSize } from "../../sentence/sentence";
 import { revealEntering } from "../../sentence/sentence-motion";
 import type { SentenceFigure } from "../../sentence/sentence-value";
 import { FactChips } from "./fact-chips";
@@ -55,6 +56,7 @@ interface SentenceBodyProps {
     people?: TransactionPeopleClause;
     rate?: TransactionRateClause;
     rest?: { addAccessibilityLabel: string; addLabel: string; onWake: () => void };
+    size?: SentenceSize;
     verbs: readonly SentenceVerb[];
     when: string;
     whenDefault?: boolean;
@@ -96,6 +98,7 @@ export function TransactionSentenceBody({
     people,
     rate,
     rest,
+    size,
     verbs,
     when,
     whenDefault,
@@ -158,6 +161,7 @@ export function TransactionSentenceBody({
                 paidVia={paidVia}
                 people={people}
                 rate={rate}
+                size={size}
                 when={when}
                 whenDefault={whenDefault}
             />
