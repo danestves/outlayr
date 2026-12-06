@@ -1,4 +1,4 @@
-import { fixedOffset } from "@outlayr/money/ledger-zone";
+import { fixedOffset, zoneOffsets } from "@outlayr/money/ledger-zone";
 import { renamedMerchant } from "@outlayr/money/merchant-names";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -39,6 +39,23 @@ describe("readRows", () => {
         );
 
         expect(rows[0]?.at).toBe(Date.UTC(2026, 6, 29) + 5 * HOUR);
+    });
+
+    it("files a date-only row on its own day where DST skips that midnight", () => {
+        const santiago = zoneOffsets("America/Santiago");
+        if (santiago === null) {
+            throw new Error("unknown zone America/Santiago");
+        }
+        const { rows } = readRows(
+            fileOf("Date,Name,Amount\n08/09/2024,Bakery,-12.50"),
+            ["date", "merchant", "amount"],
+            {
+                dateFormat: "dd/MM/yyyy",
+                offsetAt: santiago,
+            }
+        );
+
+        expect(rows[0]?.at).toBe(Date.UTC(2024, 8, 8, 4));
     });
 
     it("keeps a timestamp that names its own zone as the instant it states", () => {
@@ -208,6 +225,23 @@ describe("repairRow", () => {
         );
 
         expect(fixed?.at).toBe(Date.UTC(2026, 1, 28) + 5 * HOUR);
+    });
+
+    it("files a picked date on its own day where DST skips that midnight", () => {
+        const santiago = zoneOffsets("America/Santiago");
+        if (santiago === null) {
+            throw new Error("unknown zone America/Santiago");
+        }
+        const fixed = repairRow(
+            faultyRow({ amount: 900, fault: "date" }),
+            { amount: "", date: "2024-09-08" },
+            {
+                dateFormat: "dd/MM/yyyy",
+                offsetAt: santiago,
+            }
+        );
+
+        expect(fixed?.at).toBe(Date.UTC(2024, 8, 8, 4));
     });
 
     it("leaves a date fault out until a date is picked", () => {

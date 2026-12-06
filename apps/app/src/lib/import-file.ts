@@ -9,7 +9,7 @@ import {
     stripFormulaGuard,
 } from "@outlayr/money/csv-read";
 import type { DecimalSeparator } from "@outlayr/money/csv-read";
-import { fromWall, isoDay } from "@outlayr/money/ledger-zone";
+import { DAY_MS, dayStart, fromWall, isoDay } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import { renameFor } from "@outlayr/money/merchant-names";
@@ -300,7 +300,7 @@ export function ledgerInstant(date: Date, offsetAt: OffsetAt) {
         date.getMinutes(),
         date.getSeconds()
     );
-    return fromWall(wallMs, offsetAt);
+    return wallMs % DAY_MS === 0 ? dayStart(wallMs, offsetAt) : fromWall(wallMs, offsetAt);
 }
 
 const STATED_ZONE = /(?:Z|[+-]\d{2}:?\d{2})$/i;
@@ -665,7 +665,7 @@ export function repairRow(
     const read = parseCsvDate(row.dateText, dateFormat);
     let at: number | null = read === null ? null : fileInstant(row.dateText, read, { dateFormat, offsetAt });
     if (day) {
-        at = fromWall(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])), offsetAt);
+        at = dayStart(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])), offsetAt);
     }
     if (at === null) {
         return null;
