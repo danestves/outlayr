@@ -1,7 +1,7 @@
 import { CATEGORY_PALETTE, capitalizeCategoryName, SUGGESTED_CATEGORY_PRESETS } from "@outlayr/money/category-rules";
 import { CANONICAL_CATEGORY_NAMES } from "@outlayr/money/contract";
 import { isUsdValued } from "@outlayr/money/currency";
-import { DAY_MS, fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
+import { dayStart, fromWall, isoDay, wallMidnight, wallNoon } from "@outlayr/money/ledger-zone";
 import type { OffsetAt } from "@outlayr/money/ledger-zone";
 
 import type { Face } from "./analysis";
@@ -51,15 +51,6 @@ export function entryDate(day: string, createdAt: number, offsetAt: OffsetAt): D
         return created;
     }
     return new Date(fromWall(wallNoon(day), offsetAt));
-}
-
-// Midnight can be skipped (Santiago) or repeat (Amman) at a DST change; the day starts at its earliest instant.
-function dayStart(day: string, offsetAt: OffsetAt): Date {
-    const wall = wallMidnight(day);
-    const before = wall - offsetAt(wall - DAY_MS);
-    const after = wall - offsetAt(wall + DAY_MS);
-    const valid = [before, after].filter((instant) => instant + offsetAt(instant) === wall);
-    return new Date(valid.length > 0 ? Math.min(...valid) : before);
 }
 
 // Official rates older than ~90 days are often missing, so the backup's own conversion is frozen.
@@ -541,7 +532,8 @@ function planAccounts(
             expectedBalance: hasStored && choice.kind !== "existing" ? storedCents / 100 : null,
             icon: view?.icon ?? outlayrIconFor(source.mmIcon),
             initialBalance: choice.kind === "existing" || !hasGap ? 0 : gapCents / 100,
-            initialBalanceDate: firstDay == null ? new Date() : dayStart(firstDay, ledger.offsetAt),
+            initialBalanceDate:
+                firstDay == null ? new Date() : new Date(dayStart(wallMidnight(firstDay), ledger.offsetAt)),
             key: uid,
             kind:
                 choice.kind === "new"

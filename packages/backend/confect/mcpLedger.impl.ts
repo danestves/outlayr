@@ -10,7 +10,7 @@ import {
 import {
     DAY_MS,
     fixedOffset,
-    fromWall,
+    dayStart,
     isoDay,
     monthWindow,
     utcDayStart,
@@ -634,8 +634,8 @@ export const exportCsvOf = Effect.fn("McpLedger.exportCsv")(function* exportCsv(
     const ledgerCurrency = (yield* setting(userId, "currency")) ?? "USD";
     const fromMs = Date.parse(low);
     const toMs = Date.parse(high);
-    const startMs = zone === null ? fromMs - DAY_MS : fromWall(wallMidnight(low), zone);
-    const endMs = zone === null ? toMs + 2 * DAY_MS : fromWall(wallMidnight(high) + DAY_MS, zone);
+    const startMs = zone === null ? fromMs - DAY_MS : dayStart(wallMidnight(low), zone);
+    const endMs = zone === null ? toMs + 2 * DAY_MS : dayStart(wallMidnight(high) + DAY_MS, zone);
     const [categories, rows] = yield* Effect.all(
         [
             reader

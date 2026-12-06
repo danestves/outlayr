@@ -2,7 +2,7 @@ import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import { decimalsFor } from "@outlayr/money/currency";
 import { rateTableOf, settingsOf, zoneOf, bySeq } from "@outlayr/money/ledger-view";
 import type { LedgerOpening } from "@outlayr/money/ledger-view";
-import { DAY_MS, fromWall, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
+import { DAY_MS, dayStart, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
 
@@ -80,10 +80,10 @@ export const openAccounts = (books: Pick<LedgerBooks, "accounts">) =>
         .toSorted((a, b) => a.sortOrder - b.sortOrder);
 
 export const startOfDay = (ledger: Pick<Ledger, "offsetAt">, day: string) =>
-    fromWall(wallMidnight(day), ledger.offsetAt);
+    dayStart(wallMidnight(day), ledger.offsetAt);
 
 export const endOfDay = (ledger: Pick<Ledger, "offsetAt">, day: string) =>
-    fromWall(wallMidnight(day) + DAY_MS, ledger.offsetAt) - 1;
+    dayStart(wallMidnight(day) + DAY_MS, ledger.offsetAt) - 1;
 
 export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOpening | null = null): Ledger {
     const settings = settingsOf(books.appMeta);

@@ -18,7 +18,7 @@ import type { AccountSource, CategorySource, EntrySource, TransferSource } from 
 import {
     DAY_MS,
     fixedOffset,
-    fromWall,
+    dayStart,
     isoDay,
     monthWindow,
     utcDayStart,
@@ -716,7 +716,7 @@ export function nextChangeAt(
     { now, offsetAt }: LedgerClock
 ) {
     const tomorrow = Date.parse(`${isoDay(now, offsetAt(now))}T00:00:00Z`) + DAY_MS;
-    let next = fromWall(tomorrow, offsetAt);
+    let next = dayStart(tomorrow, offsetAt);
     for (const row of [...books.transactions, ...books.transfers, ...books.outsidePayments, ...books.outsideMoves]) {
         if (row.deletedAt === null && row.date > now && row.date < next) {
             next = row.date;

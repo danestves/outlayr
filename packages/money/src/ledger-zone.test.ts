@@ -200,6 +200,14 @@ describe("monthWindow", () => {
         }
     );
 
+    it("starts and ends on paydays whose midnight the clocks skip", () => {
+        const window = monthWindow(at("2024-09-20T15:00:00Z"), offsetsOf("America/Santiago"), 8, 0);
+        expect({ end: window.end, start: window.start }).toStrictEqual({
+            end: at("2024-10-08T03:00:00Z"),
+            start: at("2024-09-08T04:00:00Z"),
+        });
+    });
+
     it("keeps the one offset a ledger with no known zone has", () => {
         expect(monthWindow(at("2026-11-09T17:00:00Z"), fixedOffset(-5 * HOUR), 1, 0)).toStrictEqual({
             end: at("2026-12-01T05:00:00Z"),
