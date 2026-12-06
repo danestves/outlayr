@@ -39,7 +39,6 @@ export function Currency() {
             <Stack.SearchBar
                 autoCapitalize="characters"
                 hideWhenScrolling={false}
-                onCancelButtonPress={() => setQuery("")}
                 onChangeText={(event) => setQuery(event.nativeEvent.text)}
                 // Android only: collapsing the field back into its icon drops the filter with it.
                 onClose={() => setQuery("")}

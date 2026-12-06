@@ -1,7 +1,8 @@
 diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.mm
+index 12f2272..0088120 100644
 --- a/ios/RNSScreenStackHeaderConfig.mm
 +++ b/ios/RNSScreenStackHeaderConfig.mm
-@@ -30,6 +30,13 @@
+@@ -30,6 +30,13 @@ namespace react = facebook::react;
  static const NSNumber *const DEFAULT_TITLE_FONT_SIZE = @17;
  static const NSNumber *const DEFAULT_TITLE_LARGE_FONT_SIZE = @34;
  
@@ -15,7 +16,7 @@ diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.
  @interface RCTImageLoader (Private)
  - (id<RCTImageCache>)imageCache;
  @end
-@@ -247,10 +254,16 @@
+@@ -247,10 +254,16 @@ RNS_IGNORE_SUPER_CALL_END
    UIView *barButtonView = isDisplayingBackButton ? navigationBar.rnscreens_findBackButtonWrapperView : nil;
    CGFloat platformBackButtonWidth = barButtonView != nil ? barButtonView.frame.size.width : 44.0f;
  
@@ -35,3 +36,94 @@ diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.
    };
  
    return edgeInsets;
+diff --git a/ios/RNSScreenStackHeaderSubview.mm b/ios/RNSScreenStackHeaderSubview.mm
+index 882761c..6e32518 100644
+--- a/ios/RNSScreenStackHeaderSubview.mm
++++ b/ios/RNSScreenStackHeaderSubview.mm
+@@ -2,6 +2,7 @@
+ #import "RNSConvert.h"
+ #import "RNSDefines.h"
+ #import "RNSScreenStackHeaderConfig.h"
++#import "RNSScrollViewFinder.h"
+ 
+ #import <react/renderer/components/rnscreens/ComponentDescriptors.h>
+ #import <react/renderer/components/rnscreens/EventEmitters.h>
+@@ -104,8 +105,43 @@ namespace react = facebook::react;
+ {
+   [super layoutSubviews];
+   [self updateShadowStateInContextOfAncestorView:[self findNavigationBar]];
++#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
++  if (@available(iOS 26.0, *)) {
++    [self attachScrollEdgeElementInteraction];
++  }
++#endif
+ }
+ 
++#if RNS_IPHONE_OS_VERSION_AVAILABLE(26_0) && !TARGET_OS_TV
++// UIKit shapes the scroll edge effect around its own bar items only, so a custom title (with the bar buttons moved
++// elsewhere, as in iPhone Duo's system column) leaves content crisp under the bar unless it registers itself.
++- (void)attachScrollEdgeElementInteraction API_AVAILABLE(ios(26.0))
++{
++  if (self.type != RNSScreenStackHeaderSubviewTypeTitle) {
++    return;
++  }
++  UIScrollView *scrollView =
++      [RNSScrollViewFinder findScrollViewInFirstDescendantChainFrom:[[self getHeaderConfig] screenView]];
++  if (scrollView == nil) {
++    return;
++  }
++  UIScrollEdgeElementContainerInteraction *interaction = nil;
++  for (id<UIInteraction> existing in self.interactions) {
++    if ([existing isKindOfClass:UIScrollEdgeElementContainerInteraction.class]) {
++      interaction = (UIScrollEdgeElementContainerInteraction *)existing;
++    }
++  }
++  if (interaction == nil) {
++    interaction = [UIScrollEdgeElementContainerInteraction new];
++    interaction.edge = UIRectEdgeTop;
++    [self addInteraction:interaction];
++  }
++  if (interaction.scrollView != scrollView) {
++    interaction.scrollView = scrollView;
++  }
++}
++#endif
++
+ - (instancetype)initWithFrame:(CGRect)frame
+ {
+   if (self = [super initWithFrame:frame]) {
+diff --git a/ios/RNSSearchBar.mm b/ios/RNSSearchBar.mm
+index 2345734..55c98e0 100644
+--- a/ios/RNSSearchBar.mm
++++ b/ios/RNSSearchBar.mm
+@@ -14,6 +14,9 @@
+ 
+ namespace react = facebook::react;
+ 
++@interface RNSSearchBar () <UISearchControllerDelegate>
++@end
++
+ @implementation RNSSearchBar {
+   UISearchController *_controller;
+   UIColor *_textColor;
+@@ -46,6 +49,7 @@ namespace react = facebook::react;
+ #endif
+ 
+   _controller.searchBar.delegate = self;
++  _controller.delegate = self;
+ 
+   _isObscureBackgroundSet = NO;
+   _isHideNavigationBarSet = NO;
+@@ -279,6 +283,12 @@ namespace react = facebook::react;
+   [self emitOnSearchButtonPressEventWithText:_controller.searchBar.text];
+ }
+ 
++// iOS 26's toolbar-integrated field clears its text when it collapses without calling the cancel delegate method.
++- (void)didDismissSearchController:(UISearchController *)searchController
++{
++  [self emitOnChangeTextEventWithText:searchController.searchBar.text];
++}
++
+ #if !TARGET_OS_TV
+ - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
+ {
