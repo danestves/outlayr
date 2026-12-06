@@ -9,6 +9,7 @@ import bankHolders from "./tables/bankHolders";
 import bankInstitutionLogos from "./tables/bankInstitutionLogos";
 import bankInstitutionSyncs from "./tables/bankInstitutionSyncs";
 import bankInstitutions from "./tables/bankInstitutions";
+import binanceLinks from "./tables/binanceLinks";
 import budgetAlertChecks from "./tables/budgetAlertChecks";
 import budgetAlertMarks from "./tables/budgetAlertMarks";
 import budgetAlertTargets from "./tables/budgetAlertTargets";
@@ -72,6 +73,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly bankInstitutionLogos: typeof bankInstitutionLogos;
   readonly bankInstitutionSyncs: typeof bankInstitutionSyncs;
   readonly bankInstitutions: typeof bankInstitutions;
+  readonly binanceLinks: typeof binanceLinks;
   readonly budgetAlertChecks: typeof budgetAlertChecks;
   readonly budgetAlertMarks: typeof budgetAlertMarks;
   readonly budgetAlertTargets: typeof budgetAlertTargets;
@@ -134,6 +136,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   bankInstitutionLogos,
   bankInstitutionSyncs,
   bankInstitutions,
+  binanceLinks,
   budgetAlertChecks,
   budgetAlertMarks,
   budgetAlertTargets,

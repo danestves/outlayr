@@ -5,6 +5,7 @@
     "license": "AGPL-3.0-only",
     "type": "module",
     "exports": {
+        "./binance": "./src/providers/binance/index.ts",
         "./provider": "./src/provider.ts",
         "./registry": "./src/registry.ts"
     },
@@ -13,6 +14,7 @@
         "test": "vp test run"
     },
     "dependencies": {
+        "@outlayr/money": "workspace:*",
         "effect": "catalog:"
     },
     "devDependencies": {
