@@ -196,7 +196,10 @@ function listScope(filter: LogMenuFilter, narrowed: NarrowedMeasure | null) {
 /** Summary left, list right; the add button belongs to the summary, not over the list. */
 function WidePanes({ children, separator, summary }: { children: ReactNode; separator: string; summary: ReactNode }) {
     return (
-        <View className="bg-background flex-1 flex-row">
+        // The header blurs only the first scroll view down the first-subview chain, so the list leads the tree.
+        <View className="bg-background flex-1 flex-row-reverse">
+            <ScreenPane style={styles.listPane}>{children}</ScreenPane>
+            <View style={[styles.separator, { backgroundColor: separator }]} />
             <ScreenPane style={styles.summaryPane}>
                 <ScrollView
                     className="bg-background"
@@ -207,8 +210,6 @@ function WidePanes({ children, separator, summary }: { children: ReactNode; sepa
                 </ScrollView>
                 <FloatingAddButton />
             </ScreenPane>
-            <View style={[styles.separator, { backgroundColor: separator }]} />
-            <ScreenPane style={styles.listPane}>{children}</ScreenPane>
         </View>
     );
 }

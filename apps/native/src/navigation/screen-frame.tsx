@@ -70,7 +70,11 @@ function ScreenFrame({ children, fitsContent }: { children: ReactElement; fitsCo
             onLayout={({ nativeEvent: { layout } }) => setFrameWidth(layout.width)}
             style={fill}
         >
-            {/* A sheet's own material would show through the padding, so it takes the app's ground instead. */}
+            <View onLayout={onLayout} style={fill}>
+                <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
+            </View>
+            {/* After the content: headers find their scroll view down the first-subview chain. A sheet's material
+                would show through the padding, so the gutters take the app's ground instead. */}
             {left > 0 ? (
                 <View
                     pointerEvents="none"
@@ -83,9 +87,6 @@ function ScreenFrame({ children, fitsContent }: { children: ReactElement; fitsCo
                     style={[styles.gutter, { backgroundColor: background, right: 0, width: right }]}
                 />
             ) : null}
-            <View onLayout={onLayout} style={fill}>
-                <ScreenSizeContext value={size}>{children}</ScreenSizeContext>
-            </View>
         </SafeAreaView>
     );
 }
