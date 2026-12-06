@@ -16,11 +16,16 @@ export const BANK_SEARCH_DETENT = 0.62;
 const PICKER_HEIGHT = 560;
 export const LARGE_SHEET_TOP_INSET = StatusBar.currentHeight ?? 0;
 
-export function identityPickerDetent(windowHeight: number): number {
-    return heightDetent(PICKER_HEIGHT, windowHeight);
+export interface SheetInsets {
+    bottom: number;
+    top: number;
 }
 
-export function heightDetent(height: number, windowHeight: number): number {
+export function identityPickerDetent(windowHeight: number, insets: SheetInsets): number {
+    return heightDetent(PICKER_HEIGHT, windowHeight, insets);
+}
+
+export function heightDetent(height: number, windowHeight: number, _insets: SheetInsets): number {
     const maxDetent = Math.max(1, windowHeight - LARGE_SHEET_TOP_INSET);
     return Math.min(1, height / maxDetent);
 }

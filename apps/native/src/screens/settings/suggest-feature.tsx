@@ -80,7 +80,7 @@ function SuggestFrame({ children }: { children: ReactNode }) {
     const { height: windowHeight } = useWindowDimensions();
     const [contentHeight, setContentHeight] = useState<number | null>(null);
     // One detent, re-declared as the content changes: UIKit applies a selected detent only once.
-    const detents = contentHeight === null ? LARGE_ONLY : [heightDetent(contentHeight, windowHeight)];
+    const detents = contentHeight === null ? LARGE_ONLY : [heightDetent(contentHeight, windowHeight, insets)];
     return (
         <KeyboardAvoidingView
             behavior="padding"

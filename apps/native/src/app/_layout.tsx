@@ -17,7 +17,7 @@ import { useTheme } from "panelui-native/theme";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
-import { SafeAreaListener, SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaListener, SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Uniwind, useCSSVariable } from "uniwind";
 
 import { AiConsentSheet } from "@/components/ai-consent";
@@ -297,7 +297,8 @@ function RootStack() {
     const { gate } = useAuthSession();
     const { status: adoption } = useLedgerAdoption();
     const { height: windowHeight } = useWindowDimensions();
-    const pickerDetent = identityPickerDetent(windowHeight);
+    const insets = useSafeAreaInsets();
+    const pickerDetent = identityPickerDetent(windowHeight, insets);
     // Header chrome comes from `useStackChrome`, which has an Android sibling.
     const chrome = useStackChrome();
     const chromeOptions = (screen: RootScreen): NativeStackNavigationOptions => {

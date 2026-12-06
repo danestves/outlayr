@@ -44,7 +44,11 @@ export function useRestingSheet(wakeAnnouncement: string) {
         [navigation]
     );
 
-    const restDetent = heightDetent(HEADER_HEIGHT + bodyHeight + REST_BOTTOM_ROOM + insets.bottom, windowHeight);
+    const restDetent = heightDetent(
+        HEADER_HEIGHT + bodyHeight + REST_BOTTOM_ROOM + insets.bottom,
+        windowHeight,
+        insets
+    );
     const sheet = { sheetAllowedDetents: awake ? LARGE_ONLY : [restDetent, 1], sheetGrabberVisible: !awake };
     const rest: SheetRest | undefined = awake ? undefined : { onHeight: setBodyHeight, onWake: wake };
 
