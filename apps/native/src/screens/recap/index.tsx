@@ -1,7 +1,7 @@
 import { addMonths } from "@outlayr/money/calendar";
 import { useRouter } from "expo-router";
 import { Button } from "panelui-native/components/button";
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeroNumber } from "@/components/amount-text";
@@ -18,7 +18,7 @@ import { monthLongTitle } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
 import { recapMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
-import { useScreenSize } from "@/navigation/screen-frame";
+import { ScreenPane, useScreenSize, useWideScreen } from "@/navigation/screen-frame";
 import { InsightsMovers } from "@/screens/insights/components/insights-movers";
 
 import { SavingsBlock } from "./savings-block";
@@ -33,10 +33,12 @@ function changeTone(change: number | null): string {
 const GRID_COLUMNS = 16;
 const GRID_GAP = 4;
 const GUTTER = 20;
+const NARROW_FIGURE = 40;
+const WIDE_FIGURE = 56;
 
-function DaysGrid({ days, label }: { days: readonly boolean[]; label: string }) {
+function DaysGrid({ days, gutter = GUTTER, label }: { days: readonly boolean[]; gutter?: number; label: string }) {
     const { width } = useScreenSize();
-    const cell = Math.floor((width - GUTTER * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
+    const cell = Math.floor((width - gutter * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS);
     return (
         <View accessibilityLabel={label} accessible className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>
             {days.map((logged, index) => (
@@ -59,6 +61,7 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
     const { showCents } = useDisplaySettings().state;
     const currency = useGlobalCurrency(db);
     const nowMs = useNow();
+    const wide = useWideScreen();
     const month = recapMonth(monthKey, new Date(nowMs));
     const recap = useMonthRecap(db, nowMs, month);
     const monthName = monthLongTitle(month, language);
@@ -81,6 +84,97 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
     const changeLabel =
         change === null ? t("insights.movers.new") : `${change > 0 ? "+" : ""}${Math.round(change * 100)}%`;
     const inflation = recap.inflation ?? 0;
+    const gridLabel = t("insights.recap.gridLabel", {
+        logged: recap.daysLogged,
+        total: recap.daysInMonth,
+    });
+    const openShare = () => router.push({ params: { month: recapMonthKey(month) }, pathname: "/recap/share" });
+
+    if (wide) {
+        return (
+            <>
+                <CloseToolbar placement="left" />
+                <View className="bg-background flex-1">
+                    <View className="h-11 flex-row items-center justify-end px-6">
+                        <Button className="rounded-full" onPress={openShare} size="md" variant="primary">
+                            {t("insights.recap.share", { month: monthName })}
+                        </Button>
+                    </View>
+                    <ScrollView
+                        contentContainerClassName="px-6 pb-6"
+                        contentInsetAdjustmentBehavior="automatic"
+                        showsVerticalScrollIndicator={false}
+                    >
+                        <View className="flex-row items-start gap-7">
+                            <View className="flex-1">
+                                <MonoLabel>{t("insights.recap.eyebrow", { month: monthName })}</MonoLabel>
+                                <View className="pt-0.5">
+                                    <HeroNumber
+                                        amount={recap.spent}
+                                        brandFace
+                                        code={currency}
+                                        showCents={showCents}
+                                        sign="-"
+                                        size={WIDE_FIGURE}
+                                    />
+                                </View>
+                                {inflation === 0 ? null : (
+                                    <Text className="text-footnote text-muted pt-0.5">
+                                        {t(
+                                            inflation > 0
+                                                ? "insights.recap.inflationMore"
+                                                : "insights.recap.inflationLess",
+                                            { amount: money(inflation) }
+                                        )}
+                                    </Text>
+                                )}
+                            </View>
+                            <View className="border-border flex-1 flex-row border-t pt-3">
+                                <View className="flex-1 gap-0.5">
+                                    <MonoLabel>
+                                        {t("insights.recap.versus", {
+                                            month: monthLongTitle(addMonths(month, -1), language),
+                                        })}
+                                    </MonoLabel>
+                                    <Text
+                                        className={cn("font-sans-semibold text-title tabular-nums", changeTone(change))}
+                                    >
+                                        {changeLabel}
+                                    </Text>
+                                </View>
+                                <View className="flex-1 gap-0.5">
+                                    <MonoLabel>{t("insights.recap.daysLogged")}</MonoLabel>
+                                    <Text className="font-sans-semibold text-title text-foreground tabular-nums">
+                                        {t("insights.recap.daysOf", {
+                                            logged: recap.daysLogged,
+                                            total: recap.daysInMonth,
+                                        })}
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+
+                        <View className="flex-row items-start gap-7 pt-6">
+                            <ScreenPane style={styles.column}>
+                                <SavingsBlock flush month={month} nowMs={nowMs} />
+                            </ScreenPane>
+                            <ScreenPane style={styles.column}>
+                                <InsightsMovers
+                                    code={currency}
+                                    measure="spent"
+                                    movers={recap.movers}
+                                    priorLabel={monthLongTitle(addMonths(month, -1), language)}
+                                />
+                                <View className="pt-4">
+                                    <DaysGrid days={recap.days} gutter={0} label={gridLabel} />
+                                </View>
+                            </ScreenPane>
+                        </View>
+                    </ScrollView>
+                </View>
+            </>
+        );
+    }
 
     return (
         <>
@@ -99,7 +193,7 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
                             code={currency}
                             showCents={showCents}
                             sign="-"
-                            size={40}
+                            size={NARROW_FIGURE}
                         />
                     </View>
                     {inflation === 0 ? null : (
@@ -139,25 +233,11 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
                     </View>
 
                     <View className="pt-6">
-                        <DaysGrid
-                            days={recap.days}
-                            label={t("insights.recap.gridLabel", {
-                                logged: recap.daysLogged,
-                                total: recap.daysInMonth,
-                            })}
-                        />
+                        <DaysGrid days={recap.days} label={gridLabel} />
                     </View>
                 </ScrollView>
                 <View className="px-5 pt-2" style={{ paddingBottom: Math.max(bottom, 16) }}>
-                    <Button
-                        className="rounded-full"
-                        fullWidth
-                        onPress={() =>
-                            router.push({ params: { month: recapMonthKey(month) }, pathname: "/recap/share" })
-                        }
-                        size="md"
-                        variant="primary"
-                    >
+                    <Button className="rounded-full" fullWidth onPress={openShare} size="md" variant="primary">
                         {t("insights.recap.share", { month: monthName })}
                     </Button>
                 </View>
@@ -165,3 +245,5 @@ export function Recap({ month: monthKey }: { month: string | undefined }) {
         </>
     );
 }
+
+const styles = StyleSheet.create({ column: { flex: 1 } });
