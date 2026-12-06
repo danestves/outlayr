@@ -2,7 +2,13 @@ import { useAtomMount } from "@effect/atom-react/Hooks";
 import { categoryBudgetFigures, overallBudgetFigures } from "@outlayr/money/budget-figures";
 import { carryWindows } from "@outlayr/money/budget-rollover";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
-import { advanceBudgetWindow, periodsBackTo, shiftWindow, windowEndMs } from "@outlayr/money/budget-window";
+import {
+    advanceBudgetWindow,
+    healSkippedMidnightStart,
+    periodsBackTo,
+    shiftWindow,
+    windowEndMs,
+} from "@outlayr/money/budget-window";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { utcDateString } from "@outlayr/money/dates";
 import { sumValuedIn, valueDatedRowsIn } from "@outlayr/money/valuation";
@@ -10,6 +16,7 @@ import type { DatedValuable, RateTable } from "@outlayr/money/valuation";
 import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lte } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
+import { getCalendars } from "expo-localization";
 import { useMemo } from "react";
 
 import type { Database } from "@/db/client";
@@ -20,6 +27,7 @@ import { translateNow } from "@/i18n/runtime";
 import { overBudgetMomentKey, useSeenOverBudgetMoments } from "@/lib/over-budget-moment";
 import { appRuntime } from "@/lib/runtime";
 
+import { useMeta } from "./app-meta";
 import { expenseContributionQuery } from "./budget-spent";
 import { budgetsRepo } from "./budgets-core";
 import { useCategoryMeta } from "./categories";
@@ -62,20 +70,27 @@ const startAdvancesAtom = Atom.family((db: Database) =>
 
 function pendingAdvances(
     kind: StartAdvance["kind"],
-    rows: readonly Pick<Budget, "id" | "startDate" | "type">[],
-    now: Date
+    rows: readonly Pick<Budget, "dateCreated" | "id" | "startDate" | "type">[],
+    now: Date,
+    healDrift: boolean
 ): StartAdvance[] {
     const advances: StartAdvance[] = [];
     for (const row of rows) {
         if (!row.startDate) {
             continue;
         }
-        const { start } = advanceBudgetWindow(row.startDate, row.type, now);
+        const anchor = healDrift ? healSkippedMidnightStart(row.startDate, row.type, row.dateCreated) : row.startDate;
+        const { start } = advanceBudgetWindow(anchor, row.type, now);
         if (start.getTime() !== row.startDate.getTime()) {
             advances.push({ id: row.id, kind, startMs: start.getTime() });
         }
     }
     return advances;
+}
+
+// The heal reads this device's clock times, which only mark ledger midnights while the ledger keeps its zone.
+function useHealsDrift(db: Database): boolean {
+    return useMeta(db, "timeZone") === getCalendars()[0]?.timeZone;
 }
 
 export interface CategoryBudgetView {
@@ -179,7 +194,8 @@ export function useMainBudget(
     const row = data[0] ?? null;
     const { displayCurrency, rates } = useValuation(db);
 
-    useAtomMount(startAdvancesAtom(db)(pendingAdvances("main", row ? [row] : [], new Date(nowMs))));
+    const healsDrift = useHealsDrift(db);
+    useAtomMount(startAdvancesAtom(db)(pendingAdvances("main", row ? [row] : [], new Date(nowMs), healsDrift)));
 
     if (!row) {
         return null;
@@ -263,7 +279,8 @@ export function usePerCategoryBudgets(
     const categoryMeta = useCategoryMeta(db);
     const { displayCurrency, rates } = useValuation(db);
 
-    useAtomMount(startAdvancesAtom(db)(pendingAdvances("budget", rows, new Date(nowMs))));
+    const healsDrift = useHealsDrift(db);
+    useAtomMount(startAdvancesAtom(db)(pendingAdvances("budget", rows, new Date(nowMs), healsDrift)));
 
     const now = new Date(nowMs);
     return rows.map((row) => {
@@ -360,7 +377,8 @@ export function useCategoryBudget(db: Database, id: string, nowMs: number, perio
 
     const windows = viewedWindows(row, nowMs, periodOffset);
 
-    useAtomMount(startAdvancesAtom(db)(pendingAdvances("budget", row ? [row] : [], new Date(nowMs))));
+    const healsDrift = useHealsDrift(db);
+    useAtomMount(startAdvancesAtom(db)(pendingAdvances("budget", row ? [row] : [], new Date(nowMs), healsDrift)));
 
     const { current, window, windowEnd } = windows;
     const windowTransactions = useBudgetContributions(
