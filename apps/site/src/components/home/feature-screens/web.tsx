@@ -48,10 +48,25 @@ function useWebRows() {
     const { cast, locale, signed } = useScreenMoney();
     const { merchants } = cast;
     return [
-        { amount: signed(-62.1), brand: merchants.grocery, when: copy.common.yesterday.value },
-        { amount: signed(-12.8), brand: merchants.ride ?? merchants.grocery, when: copy.common.yesterday.value },
-        { amount: signed(-34.2), brand: merchants.online ?? merchants.grocery, when: dayMonth(SEP_12, locale) },
-        { amount: signed(-9.99), brand: merchants.telco ?? merchants.grocery, when: dayMonth(SEP_11, locale) },
+        { amount: signed(-62.1), id: "grocery", brand: merchants.grocery, when: copy.common.yesterday.value },
+        {
+            amount: signed(-12.8),
+            id: "ride",
+            brand: merchants.ride ?? merchants.grocery,
+            when: copy.common.yesterday.value,
+        },
+        {
+            amount: signed(-34.2),
+            id: "online",
+            brand: merchants.online ?? merchants.grocery,
+            when: dayMonth(SEP_12, locale),
+        },
+        {
+            amount: signed(-9.99),
+            id: "telco",
+            brand: merchants.telco ?? merchants.grocery,
+            when: dayMonth(SEP_11, locale),
+        },
     ];
 }
 
@@ -96,7 +111,7 @@ export function WebScreen({ locale, theme }: ScreenProps) {
                         {rows.map((row) => (
                             <WebRow
                                 amount={row.amount}
-                                key={row.brand.name + row.when}
+                                key={row.id}
                                 logo={row.brand.logo}
                                 name={row.brand.name}
                                 when={row.when}

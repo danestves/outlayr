@@ -87,7 +87,7 @@ export function useSteps(play: boolean, count: number, stepMs: number) {
 
 const sign = (localAmount: number) => (localAmount < 0 ? "−" : "+");
 
-export function brandFor(cast: DemoCast, ...roles: readonly MerchantRole[]): Brand {
+export function brandFor(cast: Pick<DemoCast, "merchants">, ...roles: readonly MerchantRole[]): Brand {
     for (const role of roles) {
         const brand = cast.merchants[role];
         if (brand) {
@@ -117,6 +117,7 @@ export function useCastMoney() {
         format,
         ledger,
         local: (usd: number) => ledger.price(usd),
+        locale,
         money: (usd: number) => format(ledger.price(usd)),
         signed: (usd: number) => `${sign(usd)}${formatAmount(ledger.price(usd), ledger.currency, locale)}`,
         signedLocal: (localAmount: number) => `${sign(localAmount)}${format(localAmount)}`,

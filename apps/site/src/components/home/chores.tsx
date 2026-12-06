@@ -4,6 +4,7 @@ import { useIntlayer } from "react-intlayer";
 import { GLOBAL } from "@/components/app-ui/global-brands";
 
 import { BrandLogo } from "./brand-logo";
+import { bankSide } from "./feature-screens/bank";
 import { brandFor, streamFor, useCastMoney } from "./feature-screens/kit";
 import { Replica } from "./replica";
 import { useClock, useSeen } from "./use-clock";
@@ -153,11 +154,10 @@ function BentoGrid() {
 
 function Bank() {
     const { chores } = useIntlayer("landingSections");
-    const { cast, local, signedLocal } = useCastMoney();
+    const { amount, bank, cast } = bankSide(useCastMoney());
     const { ref, seen } = useSeen<HTMLDivElement>();
     const { tick } = useClock(BANK_MS, seen);
     const shown = BANK_STATES[tick % BANK_STATES.length] ?? BANK_STATES[0];
-    const { bank } = cast.accounts;
     const coffee = brandFor(cast, "grocery2", "store", "grocery");
     const store = brandFor(cast, "store", "grocery3", "grocery");
     const delivery = brandFor(cast, "delivery", "delivery2", "grocery");
@@ -179,7 +179,7 @@ function Bank() {
                             <small data-state="pending">{chores.bank.pending}</small>
                         </span>
                     </span>
-                    <span>{signedLocal(local(-6.45))}</span>
+                    <span>{amount(-6.45)}</span>
                 </div>
                 <div className="ld-sheet-row">
                     <span className="ld-brand">
@@ -189,7 +189,7 @@ function Bank() {
                             <small>{chores.bank.groceries}</small>
                         </span>
                     </span>
-                    <span>{signedLocal(local(-48.12))}</span>
+                    <span>{amount(-48.12)}</span>
                 </div>
             </div>
             <div className="ld-posts">
@@ -201,7 +201,7 @@ function Bank() {
                     <span data-mono="" style={{ color: shown.color }}>
                         {chores.bank[shown.state]}
                     </span>
-                    <b>{signedLocal(local(shown.amount))}</b>
+                    <b>{amount(shown.amount)}</b>
                 </span>
             </div>
         </div>

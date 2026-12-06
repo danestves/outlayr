@@ -130,7 +130,13 @@ function Glance({ t }: { t: number }) {
 
 function Typing({ t }: { t: number }) {
     const { watch, ways } = useIntlayer("landingSections");
-    const typed = watch.typed.value.slice(0, Math.max(0, Math.floor((t - TYPE_START) / TYPE_PACE)));
+    const { local, locale } = useCastMoney();
+    const price = local(COFFEE);
+    const figure = new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 2,
+        minimumFractionDigits: Number.isInteger(price) ? 0 : 2,
+    }).format(price);
+    const typed = `${watch.typed.value} ${figure}`.slice(0, Math.max(0, Math.floor((t - TYPE_START) / TYPE_PACE)));
     return (
         <div className="ld-watch-new ld-flip">
             <div className="ld-watch-bar">

@@ -12,8 +12,11 @@ import type { ScreenProps } from "./kit";
 const BANK_COUNTRIES = new Set(["US", "CA"]);
 
 // Bank links only exist in the US and Canada, so everyone else sees the US setup in USD.
-function useBankSide() {
-    const { cast, ledger, locale } = useScreenMoney();
+export function bankSide({
+    cast,
+    ledger,
+    locale,
+}: Pick<ReturnType<typeof useScreenMoney>, "cast" | "ledger" | "locale">) {
     const home = BANK_COUNTRIES.has(cast.country);
     const row = home ? cast : COUNTRY_CASTS.US;
     const currency = home ? cast.currency : "USD";
@@ -21,7 +24,11 @@ function useBankSide() {
         const value = home ? ledger.price(usd) : usd;
         return `${value < 0 ? "−" : ""}${formatAmount(Math.abs(value), currency, locale)}`;
     };
-    return { amount, bank: row.accounts.bank, merchants: row.merchants };
+    return { amount, bank: row.accounts.bank, cast: row, merchants: row.merchants };
+}
+
+function useBankSide() {
+    return bankSide(useScreenMoney());
 }
 
 function Tile({ logo, size = 34 }: { logo: string; size?: number }) {
