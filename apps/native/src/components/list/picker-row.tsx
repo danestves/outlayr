@@ -5,7 +5,11 @@ import { RowShell } from "@/components/list/row-shell";
 import type { SettingsIconName } from "@/components/settings/settings-icons";
 import { TintedLabel, tintedLabelAvailable } from "@/components/settings/tinted-label";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { useColors } from "@/theme/use-colors";
+
+// Below this the menu label squeezes the title to a letter, as in iPhone Duo's 340pt Settings list.
+const INLINE_MIN_WIDTH = 360;
 
 export type PickerValue = string | number | boolean;
 
@@ -29,7 +33,8 @@ export function PickerRow<T extends PickerValue>({
     onChange,
 }: PickerRowProps<T>) {
     const colors = useColors();
-    const stacked = useAccessibilityTextSize();
+    const narrow = useScreenSize().width < INLINE_MIN_WIDTH;
+    const stacked = useAccessibilityTextSize() || narrow;
     const picker = (
         <Host matchContents>
             <Picker
