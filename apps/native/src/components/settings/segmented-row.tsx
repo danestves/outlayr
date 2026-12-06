@@ -24,7 +24,11 @@ export function SegmentedRow({ icon, onChange, options, title, value }: Segmente
     const stacked = largeText || titleWraps;
     const picker = (
         // Stacked, it takes the row's width; SwiftUI's segmented control stretches to whatever width it is offered.
-        <Host matchContents={stacked ? { vertical: true } : true} style={stacked ? { width: "100%" } : undefined}>
+        <Host
+            ignoreSafeArea="container"
+            matchContents={stacked ? { vertical: true } : true}
+            style={stacked ? { width: "100%" } : undefined}
+        >
             <Picker
                 label=""
                 modifiers={[pickerStyle("segmented")]}
