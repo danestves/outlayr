@@ -1466,6 +1466,15 @@ const transaction = {
             fr: "à plusieurs",
             pt: "com outros",
         }),
+        "transaction.sentence.add.rate": t({
+            en: "rate",
+            de: "Kurs",
+            es: "tasa",
+            "es-ES": "tipo de cambio",
+            fr: "taux",
+            pt: "cotação",
+            "pt-PT": "câmbio",
+        }),
         "transaction.sentence.add.tags": t({
             en: "tags",
             de: "Tags",

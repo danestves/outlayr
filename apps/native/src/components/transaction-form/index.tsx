@@ -477,6 +477,7 @@ export function TransactionForm(props: TransactionFormProps) {
         flagRate: (announce) => flags.flag("rate", announce),
         form,
         initial,
+        ledgerCurrency: globalCurrency,
         mode,
         rateEntry,
         rateShake: flags.rateShake,
@@ -1127,6 +1128,7 @@ export function TransactionForm(props: TransactionFormProps) {
             note.verb,
             attachmentDraft.verb,
             ...(move.selection === null ? cardFee.verbs : []),
+            ...rate.verbs,
             ...unclearedEntry.verbs,
         ],
     } satisfies Partial<ComponentProps<typeof TransactionSentenceBody>>;

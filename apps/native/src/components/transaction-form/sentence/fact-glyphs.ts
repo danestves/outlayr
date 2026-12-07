@@ -2,6 +2,7 @@ import Attachment01SolidIcon from "@hugeicons-pro/core-solid-rounded/Attachment0
 import Calendar03SolidIcon from "@hugeicons-pro/core-solid-rounded/Calendar03Icon";
 import CircleSolidIcon from "@hugeicons-pro/core-solid-rounded/CircleIcon";
 import DivideSignCircleSolidIcon from "@hugeicons-pro/core-solid-rounded/DivideSignCircleIcon";
+import MoneyExchange01SolidIcon from "@hugeicons-pro/core-solid-rounded/MoneyExchange01Icon";
 import NoteEditSolidIcon from "@hugeicons-pro/core-solid-rounded/NoteEditIcon";
 import PercentCircleSolidIcon from "@hugeicons-pro/core-solid-rounded/PercentCircleIcon";
 import RepeatSolidIcon from "@hugeicons-pro/core-solid-rounded/RepeatIcon";
@@ -12,6 +13,7 @@ import Attachment01Icon from "@hugeicons-pro/core-stroke-rounded/Attachment01Ico
 import Calendar03Icon from "@hugeicons-pro/core-stroke-rounded/Calendar03Icon";
 import CircleIcon from "@hugeicons-pro/core-stroke-rounded/CircleIcon";
 import DivideSignCircleIcon from "@hugeicons-pro/core-stroke-rounded/DivideSignCircleIcon";
+import MoneyExchange01Icon from "@hugeicons-pro/core-stroke-rounded/MoneyExchange01Icon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-rounded/NoteEditIcon";
 import PercentCircleIcon from "@hugeicons-pro/core-stroke-rounded/PercentCircleIcon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-rounded/PlusSignIcon";
@@ -32,6 +34,7 @@ export const FACT_GLYPHS = {
     installments: { set: Calendar03SolidIcon, unset: Calendar03Icon },
     note: { set: NoteEditSolidIcon, unset: NoteEditIcon },
     people: { set: UserGroupSolidIcon, unset: UserGroupIcon },
+    rate: { set: MoneyExchange01SolidIcon, unset: MoneyExchange01Icon },
     repeat: { set: RepeatSolidIcon, unset: RepeatIcon },
     split: { set: DivideSignCircleSolidIcon, unset: DivideSignCircleIcon },
     tags: { set: Tag01SolidIcon, unset: Tag01Icon },
