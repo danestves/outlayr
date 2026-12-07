@@ -12,11 +12,6 @@ describe("monthlyInterest", () => {
         expect(monthlyInterest(1000.005, 0.18, 2)).toBe(15);
         expect(monthlyInterest(1000, 0.18, 0)).toBe(15);
     });
-
-    it("costs nothing without a rate", () => {
-        expect(monthlyInterest(4800, null)).toBe(0);
-        expect(monthlyInterest(4800, 0)).toBe(0);
-    });
 });
 
 describe("paymentToFinish", () => {

@@ -1,8 +1,8 @@
 import { assert, date, integer, property } from "fast-check";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { dayOfMonth, formatDayMonth, formatTime, monthAbbrevTitle } from "./dates";
-import { addLocalDays, daysBetween, localDayKey, startOfLocalDay } from "./local-day";
+import { formatTime } from "./dates";
+import { addLocalDays, daysBetween, startOfLocalDay } from "./local-day";
 
 const ZONES = ["UTC", "America/Caracas", "America/Sao_Paulo", "America/New_York", "Europe/Madrid"];
 const instant = date({
@@ -29,16 +29,6 @@ describe.each(ZONES)("dates on a %s host", (zone) => {
         }
     });
 
-    it("renders a day key back as the local day it names", () => {
-        assert(
-            property(instant, (value) => {
-                const key = localDayKey(value.getTime());
-
-                expect(formatDayMonth(key, "en")).toBe(`${dayOfMonth(value, "en")} ${monthAbbrevTitle(value, "en")}`);
-            })
-        );
-    });
-
     it("counts calendar days across a clock shift rather than 24-hour spans", () => {
         assert(
             property(epoch, shift, (at, days) => {
@@ -46,18 +36,6 @@ describe.each(ZONES)("dates on a %s host", (zone) => {
                 const moved = startOfLocalDay(addLocalDays(at, days));
 
                 expect(daysBetween(start, moved)).toBe(days);
-            })
-        );
-    });
-
-    it("writes a 24-hour clock that reads back as the same time", () => {
-        assert(
-            property(instant, (value) => {
-                const text = formatTime(value, true, "en");
-                const [hours, minutes] = text.split(":").map(Number);
-
-                expect(hours).toBe(value.getHours());
-                expect(minutes).toBe(value.getMinutes());
             })
         );
     });

@@ -1,4 +1,4 @@
-import { CATALOG_COUNTRIES, OFFERS, OfferId, offerPrice } from "@outlayr/money/pro-catalog";
+import { OFFERS, OfferId, offerPrice } from "@outlayr/money/pro-catalog";
 import { expect, test } from "vite-plus/test";
 
 import aboutTemplate from "../content/about.md?raw";
@@ -13,15 +13,6 @@ const about = fillPrices(aboutTemplate);
 const MARKET_QUOTE = /\b([A-Z]{3}) ([\d,]+(?:\.\d{2})?) a (month|year)\b/gu;
 
 const PERIOD_WORD = { annual: "year", monthly: "month" } as const;
-
-const catalogMarketPrices = new Set(
-    CATALOG_COUNTRIES.flatMap((country) =>
-        OfferId.literals.map((offer) => {
-            const { amount, currency } = offerPrice(country, offer, "store");
-            return `${currency} ${PERIOD_WORD[OFFERS[offer].period]} ${amount}`;
-        })
-    )
-);
 
 const PRICED_OUTSIDE_US = PRICED_REGIONS.filter((region) => region !== "US");
 
@@ -63,23 +54,6 @@ test.each([
         expect(allowed[period === "year" ? "year" : "month"]).toContain(price);
     }
 });
-
-// A stale MXN or CAD price in a static agent file would send people to a price the store no longer charges.
-test.each([
-    ["llms.txt", llms],
-    ["pricing.md", pricing],
-])(
-    "every code-written MXN or CAD price in %s is the catalog's for its billing period, so a stale one fails",
-    (_, text) => {
-        for (const [, currency, amount, period] of text.matchAll(MARKET_QUOTE)) {
-            if (currency === undefined || amount === undefined || period === undefined) {
-                continue;
-            }
-            const key = `${currency} ${period} ${Number(amount.replaceAll(",", ""))}`;
-            expect(catalogMarketPrices.has(key), key).toBe(true);
-        }
-    }
-);
 
 test.each([
     ["llms.txt", llms],

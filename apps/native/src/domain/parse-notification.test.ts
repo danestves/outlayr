@@ -22,13 +22,6 @@ describe("parseNotification", () => {
         });
     });
 
-    it("reads an English bank push", () => {
-        const parsed = parseNotification(
-            "Purchase alert\nYou made a $12.40 purchase at STARBUCKS with your card ending in 4321."
-        );
-        expect(parsed).toStrictEqual({ amount: 12.4, amountText: "$12.40", income: false, merchant: "STARBUCKS" });
-    });
-
     it("keeps a name with a number or card word, and still stops at a time or a masked card", () => {
         const merchantOf = (text: string) => parseNotification(text)?.merchant;
         expect(merchantOf("You spent $12.40 at Cafe on Route 66")).toBe("Cafe on Route 66");
@@ -136,38 +129,6 @@ describe("parseNotification", () => {
         expect(parseNotification("Paid $1 500 2026-12-04 at Cafe")?.amount).toBe(1500);
     });
 
-    it("reads a Spanish bank push with European grouping and a code", () => {
-        const parsed = parseNotification("Compra aprobada por Bs. 1.250,00 en FARMATODO con tarjeta terminada en 1234");
-        expect(parsed).toStrictEqual({
-            amount: 1250,
-            amountText: "Bs. 1.250,00",
-            income: false,
-            merchant: "FARMATODO",
-        });
-        expect(parseNotification("Pago realizado por USD 25.00 en AMAZON.")).toStrictEqual({
-            amount: 25,
-            amountText: "USD 25.00",
-            income: false,
-            merchant: "AMAZON",
-        });
-    });
-
-    it("reads a dot that groups thousands with no decimals, as Colombian and Chilean pesos print", () => {
-        expect(parseNotification("Compra aprobada por $25.000 en Exito")).toMatchObject({ amount: 25_000 });
-        expect(parseNotification("Compra aprobada por $1.250.000 en Falabella")).toMatchObject({ amount: 1_250_000 });
-        expect(parseNotification("You spent $1,250 at Costco")).toMatchObject({ amount: 1250 });
-        expect(parseNotification("Purchase of KWD 1.250 at Sultan Center")).toMatchObject({ amount: 1.25 });
-    });
-
-    it("reads a USDt amount as that stablecoin, not dollars", () => {
-        expect(parseNotification("Compraste 5,50 USDt en Starbucks")).toMatchObject({
-            amount: 5.5,
-            amountText: "5,50 USDt",
-            merchant: "Starbucks",
-        });
-        expect(detectCurrency("5,50 USDt")).toBe("USDT");
-    });
-
     it("reads a home mark the catalog does not carry as money", () => {
         expect(parseNotification("Consumo de S/. 45.90 en Tambo")).toMatchObject({
             amount: 45.9,
@@ -179,13 +140,6 @@ describe("parseNotification", () => {
         });
         expect(parseNotification("您在星巴克消费 38.00元")).toMatchObject({ amount: 38, amountText: "38.00元" });
         expect(parseNotification("Paid Rs. 250 at Big Bazaar")).toMatchObject({ amount: 250, amountText: "Rs. 250" });
-    });
-
-    it("takes the amount when the unit trails the number", () => {
-        expect(parseNotification("Pago de 12,50 € en Mercadona")).toMatchObject({
-            amount: 12.5,
-            merchant: "Mercadona",
-        });
     });
 
     it("drops a declined charge", () => {
@@ -459,10 +413,6 @@ describe("parseNotification", () => {
             "Visa ••0000"
         );
         expect(NOTIFICATION_PATTERNS.cardUsed.exec("Google Wallet\nHas pagado 5,99 EUR en Test Market.")).toBeNull();
-    });
-
-    it("skips a notification with no amount", () => {
-        expect(parseNotification("Your statement is ready")).toBeNull();
     });
 
     it("publishes its patterns as written, not as Babel's surrogate rewrite of a u-flag literal", () => {

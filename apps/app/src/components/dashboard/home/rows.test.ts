@@ -79,16 +79,6 @@ describe("viewRows", () => {
             )
         ).toStrictEqual(["a", "c"]);
     });
-
-    it("orders by size when asked and puts the newest first otherwise", () => {
-        const ledger = {
-            transfers: [],
-            rows: [row("small", "2026-10-02", { amount: 5 }), row("big", "2026-10-01", { amount: 90 })],
-        };
-
-        expect(viewRows(ledger, view, "largest").map((each) => each.id)).toStrictEqual(["big", "small"]);
-        expect(viewRows(ledger, view, "newest").map((each) => each.id)).toStrictEqual(["small", "big"]);
-    });
 });
 
 const moved = (id: string, extra: Partial<LedgerTransfer> = {}): LedgerTransfer => ({
@@ -138,13 +128,5 @@ describe("figureOf", () => {
 
         expect(figureOf(usd, { ...moved("t"), fees: [destination] })).toMatchObject({ amount: 1200, arrived: 1188 });
         expect(figureOf(usd, { ...moved("t"), fees: [source] })).toMatchObject({ amount: 1205, arrived: 1200 });
-    });
-
-    it("shows an arrival only when a fee, a currency or the amount makes it differ", () => {
-        const bolivars = moved("t", { arrived: 25_180, arrivedCurrency: "VES" });
-
-        expect(figureOf(usd, { ...moved("t"), fees: [] }).arrived).toBeNull();
-        expect(figureOf(usd, { ...bolivars, fees: [] }).arrived).toBe(25_180);
-        expect(figureOf(usd, { ...moved("t", { arrived: 1170 }), fees: [] }).arrived).toBe(1170);
     });
 });

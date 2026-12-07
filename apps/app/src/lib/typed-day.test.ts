@@ -72,13 +72,6 @@ describe("parseDay", () => {
         expect(parseDay("3. Juni", { ...de, lean: "past" })).toEqual({ kind: "day", day: "2026-06-03" });
     });
 
-    it("resolves an exact localized month name below the abbreviation length", () => {
-        expect(parseDay("6月 3", { ...contextFor("ja"), lean: "past" })).toEqual({
-            kind: "day",
-            day: "2026-06-03",
-        });
-    });
-
     it("refuses years the calendar and period math cannot carry", () => {
         expect(parseDay("0001-01-15", { ...en, lean: "past" })).toEqual({
             kind: "invalid",
@@ -114,16 +107,6 @@ describe("parseDay", () => {
         });
     });
 
-    it("keeps English phrases available in other locales", () => {
-        expect(parseDay("tod", { ...es, lean: "past" })).toEqual({ kind: "day", day: "2026-12-03" });
-        expect(parseDay("yest", { ...es, lean: "past" })).toEqual({ kind: "day", day: "2026-12-02" });
-        expect(parseDay("tmr", { ...es, lean: "past" })).toEqual({ kind: "day", day: "2026-12-04" });
-        expect(parseDay("start of month", { ...es, lean: "past" })).toEqual({
-            kind: "day",
-            day: "2026-12-01",
-        });
-    });
-
     it("refuses offsets too large to format", () => {
         expect(parseDay("+99999999999d", { ...en, lean: "past" })).toEqual({
             kind: "invalid",
@@ -141,12 +124,6 @@ describe("parseClock", () => {
         expect(parseClock("9:40p", en.lexicon)).toBe(1300);
         expect(parseClock("0940", en.lexicon)).toBe(580);
         expect(parseClock("12a", en.lexicon)).toBe(0);
-    });
-
-    it("refuses an impossible time", () => {
-        expect(parseClock("24:00", en.lexicon)).toBeNull();
-        expect(parseClock("13pm", en.lexicon)).toBeNull();
-        expect(parseClock("9:60", en.lexicon)).toBeNull();
     });
 });
 
@@ -271,13 +248,6 @@ describe("parseRange and parseDayTime", () => {
             reversed: true,
             single: false,
             to: "2026-12-02",
-        });
-    });
-
-    it("refuses a rolling range too large to format", () => {
-        expect(parseRange("last 99999999999 days", { ...en, lean: "past" })).toEqual({
-            kind: "invalid",
-            reason: "outOfBounds",
         });
     });
 

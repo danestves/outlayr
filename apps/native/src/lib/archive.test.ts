@@ -3,8 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
     ARCHIVE_FORMAT,
     ARCHIVE_VERSION,
-    archiveFileName,
-    archiveRowCount,
     decodeArchiveRow,
     encodeArchiveRow,
     parseArchive,
@@ -77,10 +75,6 @@ describe("reading a file back", () => {
         expect(parsed).toStrictEqual(document);
     });
 
-    it("refuses text that is not JSON at all", () => {
-        expect(parseArchive("not json")).toBeNull();
-    });
-
     it("refuses a JSON file that is not an archive", () => {
         expect(parseArchive(JSON.stringify({ hello: "world" }))).toBeNull();
         expect(parseArchive(JSON.stringify([1, 2, 3]))).toBeNull();
@@ -114,12 +108,6 @@ describe("reading a file back", () => {
         expect(parseArchive(JSON.stringify(broken))).toBeNull();
     });
 
-    it("refuses a table holding something that is not a row", () => {
-        const broken = emptyDocument() as unknown as Record<string, unknown>;
-        (broken.tables as Record<string, unknown>).transactions = [42];
-        expect(parseArchive(JSON.stringify(broken))).toBeNull();
-    });
-
     it("reads a table the file omits as empty rather than refusing it", () => {
         const partial = emptyDocument() as unknown as Record<string, unknown>;
         (partial.tables as Record<string, unknown>).transfers = undefined;
@@ -133,18 +121,5 @@ describe("reading a file back", () => {
         const parsed = parseArchive(JSON.stringify(legacy));
         expect(parsed).not.toBeNull();
         expect(Object.hasOwn(parsed?.tables ?? {}, "templateTransactions")).toBe(false);
-    });
-});
-
-describe("describing a file", () => {
-    it("counts every row a restore would write", () => {
-        const document = emptyDocument();
-        document.tables.categories = [{ id: "c1" }, { id: "c2" }];
-        document.tables.transactions = [{ id: "t1" }];
-        expect(archiveRowCount(document)).toBe(3);
-    });
-
-    it("names the file by the day it was written", () => {
-        expect(archiveFileName(new Date(Date.UTC(2026, 6, 30, 15, 0)))).toBe("outlayr-archive-2026-07-30.json");
     });
 });

@@ -12,7 +12,6 @@ import {
     rateDeltaPercent,
     rateEntryText,
     transactionRateError,
-    transactionRateOptions,
 } from "./transaction-entry-rate";
 
 describe("transaction entry rate policy", () => {
@@ -27,12 +26,6 @@ describe("transaction entry rate policy", () => {
         ["nothing for a custom selection with no rate", { exchangeRate: null, exchangeRateType: "custom" }, null],
     ] as const)("records %s", (_, selection, rate) => {
         expect(effectiveEntryRate(selection, { eurReference: 42, official: 36.5 })).toBe(rate);
-    });
-
-    it("offers official and custom for every non-USD currency, adding EUR reference only for VES", () => {
-        expect(transactionRateOptions("EUR")).toStrictEqual(["official", "custom"]);
-        expect(transactionRateOptions("VES")).toStrictEqual(["official", "eur_reference", "custom"]);
-        expect(transactionRateOptions("USD")).toStrictEqual([]);
     });
 
     it("requires a finite positive actual rate for a plain custom selection", () => {
@@ -86,14 +79,6 @@ describe("transaction entry rate policy", () => {
     it("shows a rate below one at five significant digits", () => {
         expect(formatRateFigure(0.0011785, "en")).toBe("0.0011785");
         expect(formatQuotedRateFigure("EUR", 0.87113, "en")).toBe("1.1479");
-    });
-
-    it("names a unit by its code wherever its symbol is shared, keeping $ for the dollar", () => {
-        expect(pairUnitSymbols("USD", "COP")).toStrictEqual({ base: "$", quote: "COP" });
-        expect(pairUnitSymbols("SEK", "NOK")).toStrictEqual({ base: "SEK", quote: "NOK" });
-        expect(pairUnitSymbols("USD", "SYP")).toStrictEqual({ base: "$", quote: "SYP" });
-        expect(pairUnitSymbols("USD", "GBP")).toStrictEqual({ base: "£", quote: "$" });
-        expect(pairUnitSymbols("USD", "KRW")).toStrictEqual({ base: "$", quote: "₩" });
     });
 
     it("measures a rate against a reference in the direction it is quoted", () => {

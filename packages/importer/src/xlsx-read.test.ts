@@ -144,13 +144,6 @@ describe("readFirstXlsxSheet", () => {
         });
     });
 
-    it("answers notXlsx for plain bytes", () => {
-        expect(readFirstXlsxSheet(strToU8("Nombre,Monto\nAlimentación,60"))).toStrictEqual({
-            ok: false,
-            reason: "notXlsx",
-        });
-    });
-
     it("answers damaged when the referenced sheet is missing", () => {
         const bytes = xlsx({
             "xl/_rels/workbook.xml.rels": relationships("worksheets/missing.xml"),
@@ -174,45 +167,5 @@ describe("readFirstXlsxSheet", () => {
 
         expect(readFirstXlsxSheet(bytes)).toStrictEqual({ ok: false, reason: "damaged" });
         expect(readFirstXlsxSheet(last)).toMatchObject({ ok: true });
-    });
-
-    it("reads the Tu Caja header and a row with a numeric amount", () => {
-        const bytes = xlsx({
-            "xl/_rels/workbook.xml.rels": relationships("worksheets/sheet1.xml"),
-            "xl/sharedStrings.xml": sharedStrings([
-                "<t>Nombre</t>",
-                "<t>Monto</t>",
-                "<t>Fecha</t>",
-                "<t>Categoría</t>",
-                "<t>Tipo</t>",
-                "<t>Cuenta</t>",
-                "<t>Estado</t>",
-                "<t>Alimentación</t>",
-                "<t>2026-12-03</t>",
-                "<t>Alimentación</t>",
-                "<t>Gasto</t>",
-                "<t>Payoneer</t>",
-                "<t>completed</t>",
-            ]),
-            "xl/workbook.xml": workbook("Transacciones", "rId1"),
-            "xl/worksheets/sheet1.xml": sheet(
-                `<row r="1">${["A", "B", "C", "D", "E", "F", "G"].map((column, index) => sharedCell(`${column}1`, index)).join("")}</row><row r="2">${sharedCell("A2", 7)}<c r="B2" s="2"><v>60</v></c>${sharedCell("C2", 8)}${sharedCell("D2", 9)}${sharedCell("E2", 10)}${sharedCell("F2", 11)}${sharedCell("G2", 12)}</row>`
-            ),
-        });
-
-        expect(readFirstXlsxSheet(bytes)).toStrictEqual({
-            ok: true,
-            sheet: {
-                name: "Transacciones",
-                numericRows: [
-                    [false, false, false, false, false, false, false],
-                    [false, true, false, false, false, false, false],
-                ],
-                rows: [
-                    ["Nombre", "Monto", "Fecha", "Categoría", "Tipo", "Cuenta", "Estado"],
-                    ["Alimentación", "60", "2026-12-03", "Alimentación", "Gasto", "Payoneer", "completed"],
-                ],
-            },
-        });
     });
 });

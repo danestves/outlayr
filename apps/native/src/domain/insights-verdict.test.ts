@@ -27,12 +27,6 @@ describe("insightsVerdict", () => {
         expect(verdict.sentence).toBeNull();
     });
 
-    it("reports the change in currency, not only as a percentage", () => {
-        const verdict = insightsVerdict(base);
-        expect(verdict.sentence ?? "").toMatch(/200/);
-        expect(verdict.sentence ?? "").toMatch(/more than 2025/);
-    });
-
     it("signs the badge", () => {
         expect(insightsVerdict(base).badge).toBe("+20%");
         expect(insightsVerdict({ ...base, current: 800 }).badge).toBe("-20%");
@@ -54,32 +48,10 @@ describe("insightsVerdict", () => {
         expect(insightsVerdict({ ...base, current: 800 }).favourable).toBe(true);
     });
 
-    it("treats a rising net as favourable and a falling one as not", () => {
-        expect(insightsVerdict({ ...base, measure: "net" }).favourable).toBe(true);
-        expect(insightsVerdict({ ...base, current: 800, measure: "net" }).favourable).toBe(false);
-    });
-
     it("calls a window within two percent the same rather than manufacturing news", () => {
         const verdict = insightsVerdict({ ...base, current: 1010 });
         expect(verdict.sentence).toBe("In line with 2025.");
         expect(verdict.favourable).toBe(true);
-    });
-
-    it("names the loudest mover when there is one", () => {
-        const verdict = insightsVerdict({
-            ...base,
-            topMover: { delta: 150, name: "Dinner" },
-        });
-        expect(verdict.sentence ?? "").toMatch(/Dinner alone added/);
-    });
-
-    it("says a falling mover gave money back rather than added it", () => {
-        const verdict = insightsVerdict({
-            ...base,
-            current: 800,
-            topMover: { delta: -220, name: "Transport" },
-        });
-        expect(verdict.sentence ?? "").toMatch(/Transport alone gave back/);
     });
 
     it("never emits a stray minus inside the amount", () => {

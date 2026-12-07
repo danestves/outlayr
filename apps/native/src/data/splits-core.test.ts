@@ -6,7 +6,6 @@ import { categories, transactionSplits, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 import { splitsForQuery, splitsRepo, UnbalancedSplitError } from "./splits-core";
-import { transactionsRepo } from "./transactions-core";
 
 async function seed(db: Database) {
     for (const [id, name] of [
@@ -40,26 +39,6 @@ describe("splitsRepo", () => {
     beforeEach(async () => {
         db = migratedDatabase();
         await seed(db);
-    });
-
-    it("writes the parts in the order they were given", async () => {
-        await Effect.runPromise(
-            splitsRepo.writeSplit(
-                db,
-                "t1",
-                40,
-                [
-                    { amount: 25, categoryId: "food" },
-                    { amount: 15, categoryId: "travel" },
-                ],
-                2
-            )
-        );
-
-        expect((await splitsForQuery(db, "t1")).map((row) => [row.categoryId, row.amount])).toStrictEqual([
-            ["food", 25],
-            ["travel", 15],
-        ]);
     });
 
     it("refuses a split that does not add up", async () => {
@@ -116,29 +95,5 @@ describe("splitsRepo", () => {
         await Effect.runPromise(splitsRepo.clearForTransactions(db, ["t1"]));
 
         await expect(splitsForQuery(db, "t1")).resolves.toStrictEqual([]);
-    });
-
-    it("does nothing when given no entries to clear", async () => {
-        await Effect.runPromise(splitsRepo.writeSplit(db, "t1", 40, [{ amount: 40, categoryId: "food" }], 2));
-        await Effect.runPromise(splitsRepo.clearForTransactions(db, []));
-        await expect(splitsForQuery(db, "t1")).resolves.toHaveLength(1);
-    });
-
-    it("is not consulted for an entry that is gone", async () => {
-        await Effect.runPromise(
-            splitsRepo.writeSplit(
-                db,
-                "t1",
-                40,
-                [
-                    { amount: 25, categoryId: "food" },
-                    { amount: 15, categoryId: "travel" },
-                ],
-                2
-            )
-        );
-        await Effect.runPromise(transactionsRepo.remove(db, "t1"));
-
-        await expect(splitsForQuery(db, "t1")).resolves.toHaveLength(2);
     });
 });

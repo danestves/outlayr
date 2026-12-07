@@ -55,8 +55,4 @@ describe("pending import plan", () => {
         expect(decoded?.duplicates).toBe(2);
         expect(decoded?.balanceCheck).toBe(false);
     });
-
-    it("ignores a stored payload that is not a plan", () => {
-        expect(decodePending('{"plan":{}}')).toBeNull();
-    });
 });

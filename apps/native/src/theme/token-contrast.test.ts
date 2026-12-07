@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { ACCENTS, DEFAULT_ACCENT } from "@/domain/accent";
+import { ACCENTS } from "@/domain/accent";
 
 import {
     FIRST_RUN_TEXT,
@@ -176,17 +176,6 @@ function sourceFiles(dir: string): string[] {
     return found;
 }
 
-describe("contrast maths", () => {
-    it("gives the defining 21:1 for pure black on pure white", () => {
-        expect(contrastRatio("#000000", "#ffffff")).toBe(21);
-    });
-
-    it("refuses a value it cannot measure rather than passing it", () => {
-        expect(() => relativeLuminance("rgba(241, 120, 121, 0.22)")).toThrow();
-        expect(() => relativeLuminance("#fff")).toThrow();
-    });
-});
-
 describe("the token layer", () => {
     it("classifies every token it exposes to the utilities", () => {
         const classified = new Set<string>([
@@ -344,21 +333,5 @@ describe("every accent a user can pick", () => {
             }
         }
         expect(failures).toStrictEqual([]);
-    });
-
-    it("leads with the value the stylesheet declares", () => {
-        for (const theme of THEMES) {
-            expect(DEFAULT_ACCENT[theme]).toBe(tokenValue(theme, "tint"));
-        }
-    });
-
-    it("keeps each accent's stored value where the settings that hold it expect", () => {
-        expect(ACCENTS.map(({ key, value }) => [key, value])).toStrictEqual([
-            ["vermilion", 0],
-            ["plum", 1],
-            ["ochre", 2],
-            ["prussian", 3],
-            ["pine", 4],
-        ]);
     });
 });

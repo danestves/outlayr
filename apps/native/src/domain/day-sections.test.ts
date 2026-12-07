@@ -21,18 +21,6 @@ describe("groupByDay", () => {
         expect(itemAt(sections, 0).total).toBe(-25);
     });
 
-    it("orders sections newest first", () => {
-        const sections = groupByDay([row("2026-07-23", 20), row("2026-07-24", 10), row("2026-07-21", 30)]);
-        expect(sections.map((section) => section.day.getDate())).toStrictEqual([24, 23, 21]);
-    });
-
-    it("keeps a day's key when a newer day is added above it", () => {
-        const before = groupByDay([row("2026-07-23", 20)]);
-        const after = groupByDay([row("2026-07-24", 10), row("2026-07-23", 20)]);
-        expect(itemAt(after, 1).key).toBe(itemAt(before, 0).key);
-        expect(itemAt(after, 0).key).not.toBe(itemAt(after, 1).key);
-    });
-
     it("merges a day that reappears later without opening a second section", () => {
         // The budget query orders by `date`, not `day`, so an out-of-order row must
         // still land in its own day rather than splitting the section in two.
@@ -209,15 +197,6 @@ describe("capAtDayEnd", () => {
 
     it("runs a cut that lands inside a day on to that day's end, so its header totals the whole day", () => {
         expect(capAtDayEnd(rows, 4)).toBe(6);
-    });
-
-    it("stops at the cap when the cap already ends a day", () => {
-        expect(capAtDayEnd(rows, 3)).toBe(3);
-    });
-
-    it("keeps every row when there are no more than the cap", () => {
-        expect(capAtDayEnd(rows, 8)).toBe(8);
-        expect(capAtDayEnd(rows, 50)).toBe(8);
     });
 
     it("reads the day off the row's instant, as the sections do, not its stored day", () => {

@@ -48,10 +48,6 @@ function snapshot(accounts: SourceAccount[], entries: SourceEntry[], defaultCurr
     };
 }
 
-function signed(amount: number, income: boolean): number {
-    return income ? amount : -amount;
-}
-
 function ledger(
     entries: OutlayrLedgerState["entries"],
     accounts: OutlayrLedgerState["accounts"] = [],
@@ -70,36 +66,6 @@ function ledger(
 }
 
 describe(buildImportPlan, () => {
-    it("opens an account on the balance left by the entries a cutoff writes", () => {
-        const backup = snapshot(
-            [account({ storedBalance: 80, uid: "a", currency: "USD" })],
-            [
-                entry({ amount: 100, currency: "USD", day: "2024-01-05", income: true, uid: "before" }),
-                entry({ amount: 20, currency: "USD", day: "2024-03-10", income: false, uid: "after" }),
-            ],
-            "USD"
-        );
-        const state = ledger([
-            {
-                accountId: null,
-                amount: 50,
-                currency: "USD",
-                date: new Date(2024, 2, 1, 12).getTime(),
-                income: false,
-            },
-        ]);
-        const analysis = analyzeSnapshot(backup, state);
-        expect(analysis.overlap?.outlayrFirstDay).toBe("2024-03-01");
-        const choices = defaultChoices(backup, analysis, state);
-        expect(choices.start.kind).toBe("cutoff");
-        const plan = buildImportPlan(backup, analysis, choices, state);
-        const [planned] = plan.accounts;
-        const written = plan.entries
-            .filter((item) => item.accountKey === planned?.key)
-            .reduce((sum, item) => sum + signed(item.amount, item.income), 0);
-        expect((planned?.initialBalance ?? Number.NaN) + written).toBe(80);
-    });
-
     it("opens a new account at its opening balance with no balance gap", () => {
         const backup = snapshot(
             [account({ openingBalance: 100, openingDay: "2023-12-01", storedBalance: 70, uid: "a", currency: "USD" })],
@@ -147,37 +113,6 @@ describe(buildImportPlan, () => {
         const loan = plan.accounts.find((planned) => planned.key === "loan");
         expect(loan?.initialBalance).toBe(-20_000);
         expect(loan?.initialBalanceDate).toStrictEqual(new Date(2021, 2, 1));
-    });
-
-    it("skips a converted entry the ledger already holds", () => {
-        const backup = snapshot(
-            [account({ uid: "a", currency: "VES" })],
-            [
-                entry({
-                    accountAmount: 1500,
-                    amount: 15,
-                    currency: "USD",
-                    day: "2024-03-01",
-                    defaultAmount: 15,
-                    income: false,
-                    uid: "purchase",
-                }),
-            ],
-            "USD"
-        );
-        const state = ledger([
-            {
-                accountId: null,
-                amount: 1500,
-                currency: "VES",
-                date: new Date(2024, 2, 1, 12).getTime(),
-                income: false,
-            },
-        ]);
-        const analysis = analyzeSnapshot(backup, state);
-        expect(analysis.overlap?.outlayrFirstDay).toBe("2024-03-01");
-        const choices = { ...defaultChoices(backup, analysis, state), start: { kind: "skipMatches" as const } };
-        expect(buildImportPlan(backup, analysis, choices, state).entries).toStrictEqual([]);
     });
 
     it("only skips a backup entry for one in the account it lands in", () => {

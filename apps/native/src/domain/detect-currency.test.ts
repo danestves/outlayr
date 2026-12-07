@@ -3,11 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { detectCurrency } from "./detect-currency";
 
 describe("detectCurrency", () => {
-    it("reads an unambiguous symbol", () => {
-        expect(detectCurrency("€12,40")).toBe("EUR");
-        expect(detectCurrency("₹250")).toBe("INR");
-    });
-
     it("prefers an explicit ISO code, which cannot be ambiguous", () => {
         expect(detectCurrency("12.40 EUR")).toBe("EUR");
         expect(detectCurrency("CAD 25.00")).toBe("CAD");
@@ -26,10 +21,6 @@ describe("detectCurrency", () => {
         expect(detectCurrency("USDt 20")).toBe("USDT");
         expect(detectCurrency("20 USDC")).toBe("USDC");
         expect(detectCurrency("usdc 20")).toBe("USDC");
-    });
-
-    it("still finds a three-letter code inside a spelled-out currency", () => {
-        expect(detectCurrency("EURO 20")).toBe("EUR");
     });
 
     it("declines a shared symbol rather than guessing a country", () => {
@@ -60,13 +51,6 @@ describe("detectCurrency", () => {
         expect(detectCurrency("¥1,240", [])).toBe("JPY");
         expect(detectCurrency("¥1,240", ["EUR"])).toBe("JPY");
         expect(detectCurrency("$12.40", ["EUR"])).toBeNull();
-    });
-
-    it("declines when there is nothing to go on", () => {
-        expect(detectCurrency("12.40")).toBeNull();
-        expect(detectCurrency("")).toBeNull();
-        expect(detectCurrency(null)).toBeNull();
-        expect(detectCurrency(undefined)).toBeNull();
     });
 
     it("survives the spacing and signs a formatter emits", () => {

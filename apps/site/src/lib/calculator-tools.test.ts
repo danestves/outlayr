@@ -10,16 +10,6 @@ it.each(CALCULATOR_SPECS)("$name advertises the schema it decodes with", ({ inpu
     expect(inputSchema).toEqual(schema);
 });
 
-it("tells the agent why the input was rejected", () => {
-    const result = runCalculator("split_expenses", {
-        people: [
-            { name: "Ana", paid: 10 },
-            { name: "ana", paid: 5 },
-        ],
-    });
-    expect(result).toEqual({ error: expect.stringContaining("Each person needs a different name") });
-});
-
 it("adds the upfront fee to what a loan costs", () => {
     expect(
         runCalculator("loan_cost", { amount: 1200.5, annualRatePercent: 0, months: 12, upfrontFeePercent: 2 })

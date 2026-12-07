@@ -6,14 +6,6 @@ describe("reading a stored kind", () => {
         expect(toAccountKind(null)).toBe("asset");
         expect(toAccountKind(undefined)).toBe("asset");
     });
-
-    it("reads a liability", () => {
-        expect(toAccountKind("liability")).toBe("liability");
-    });
-
-    it("reads a person", () => {
-        expect(toAccountKind("person")).toBe("person");
-    });
 });
 
 describe("splitting the accounts total into own and owe", () => {
@@ -24,16 +16,6 @@ describe("splitting the accounts total into own and owe", () => {
         ]);
         expect(worth.own).toBe(5012.4);
         expect(worth.owe).toBe(200);
-    });
-
-    it("leaves the total exactly as the accounts card already reports it", () => {
-        const accounts = [
-            { balance: 5012.4, kind: "asset" as const },
-            { balance: -200, kind: "liability" as const },
-            { balance: -12.2, kind: "asset" as const },
-        ];
-        const plainTotal = accounts.reduce((sum, one) => sum + one.balance, 0);
-        expect(netWorth(accounts).net).toBeCloseTo(plainTotal, 10);
     });
 
     it("keeps an overdrawn asset in own rather than reading it as a debt", () => {

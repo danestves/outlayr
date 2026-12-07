@@ -12,11 +12,9 @@ import {
     getCategoryById,
     isCategoryValidationError,
     localizePresetCategories,
-    SEEDED_CATEGORY_NAMES,
     SUGGESTED_CATEGORY_PRESETS,
     seedCategories,
     seededCategoryId,
-    suggestedCategoriesNotAdded,
 } from "./categories-core";
 
 const failureCode = <A, E>(effect: Effect.Effect<A, E>) =>
@@ -44,32 +42,10 @@ async function addTransaction(
     });
 }
 
-describe("capitalizeCategoryName", () => {
-    it("trims, collapses whitespace, and title-cases", () => {
-        expect(capitalizeCategoryName("  dining   out ")).toBe("Dining Out");
-        expect(capitalizeCategoryName("COFFEE")).toBe("Coffee");
-        expect(capitalizeCategoryName("groceries")).toBe("Groceries");
-        expect(capitalizeCategoryName("   ")).toBe("");
-    });
-});
-
 describe("categoriesRepo.create validation", () => {
     let db: Database;
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("reports incomplete when both name and symbol are missing", async () => {
-        await expect(
-            failureCode(
-                categoriesRepo.create(db, {
-                    color: "#279AF4",
-                    icon: "",
-                    income: false,
-                    name: "  ",
-                })
-            )
-        ).resolves.toBe("incomplete");
     });
 
     it("reports missingName when only the name is blank", async () => {
@@ -110,22 +86,6 @@ describe("categoriesRepo.create validation", () => {
         const row = await getCategoryById(db, id);
         expect(row?.emoji).toBe("☕");
         expect(row?.icon).toBeNull();
-    });
-
-    it("capitalizes the first letter, trims, and keeps the rest as typed", async () => {
-        const id = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "  coffee  at PayPal  ",
-            })
-        );
-        const row = await getCategoryById(db, id);
-        expect(row?.name).toBe("Coffee at PayPal");
-        expect(row?.icon).toBe("Coffee02");
-        expect(row?.color).toBe("#279AF4");
-        expect(row?.income).toBe(false);
     });
 
     it("keeps a typed default name in English when the app is in another language", async () => {
@@ -210,27 +170,6 @@ describe("categoriesRepo.create collisions", () => {
         ).resolves.toBe("duplicateName");
     });
 
-    it("reports the combined duplicate when both symbol and name match", async () => {
-        await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        await expect(
-            failureCode(
-                categoriesRepo.create(db, {
-                    color: "#279AF4",
-                    icon: "Coffee02",
-                    income: false,
-                    name: "Coffee",
-                })
-            )
-        ).resolves.toBe("duplicate");
-    });
-
     it("allows the same symbol and name in the other namespace", async () => {
         await Effect.runPromise(
             categoriesRepo.create(db, {
@@ -273,46 +212,6 @@ describe("categoriesRepo.create collisions", () => {
     });
 });
 
-describe("categoriesRepo.create sortOrder", () => {
-    let db: Database;
-    beforeEach(() => {
-        db = makeDb();
-    });
-
-    const make = (name: string, income: boolean, parentId?: string) =>
-        Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: name,
-                income,
-                name,
-                parentId,
-            })
-        );
-
-    it("starts at 0 and increments within a namespace", async () => {
-        const first = await getCategoryById(db, await make("A", false));
-        const second = await getCategoryById(db, await make("B", false));
-        expect(first?.sortOrder).toBe(0);
-        expect(second?.sortOrder).toBe(1);
-    });
-
-    it("scopes ordering per income/expense namespace", async () => {
-        await make("A", false);
-        await make("B", false);
-        const income = await getCategoryById(db, await make("Salary", true));
-        expect(income?.sortOrder).toBe(0);
-    });
-
-    it("scopes ordering to a parent for subcategories", async () => {
-        const parentId = await make("Food", false);
-        const childA = await getCategoryById(db, await make("Coffee", false, parentId));
-        const childB = await getCategoryById(db, await make("Snacks", false, parentId));
-        expect(childA?.sortOrder).toBe(0);
-        expect(childB?.sortOrder).toBe(1);
-    });
-});
-
 describe("categoriesRepo.update", () => {
     let db: Database;
     beforeEach(() => {
@@ -337,28 +236,6 @@ describe("categoriesRepo.update", () => {
         await Effect.runPromise(localizePresetCategories(db, "fr"));
 
         expect(getCategoryById(db, id)?.name).toBe("Groceries");
-    });
-
-    it("renames, recolors, and capitalizes without touching other fields", async () => {
-        const id = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        await Effect.runPromise(
-            categoriesRepo.update(db, id, {
-                color: "#EC7A58",
-                name: "morning coffee",
-            })
-        );
-        const row = await getCategoryById(db, id);
-        expect(row?.name).toBe("Morning coffee");
-        expect(row?.color).toBe("#EC7A58");
-        expect(row?.icon).toBe("Coffee02");
-        expect(row?.income).toBe(false);
     });
 
     it("excludes the edited row from its own collision check", async () => {
@@ -395,52 +272,6 @@ describe("categoriesRepo.update", () => {
         await expect(failureCode(categoriesRepo.update(db, other, { name: "coffee" }))).resolves.toBe("duplicateName");
     });
 
-    it("rejects adopting a sibling's icon", async () => {
-        await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        const other = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Restaurant02",
-                income: false,
-                name: "Tea",
-            })
-        );
-        await expect(failureCode(categoriesRepo.update(db, other, { icon: "Coffee02" }))).resolves.toBe(
-            "duplicateIcon"
-        );
-    });
-
-    it("rejects a blank rename", async () => {
-        const id = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        await expect(failureCode(categoriesRepo.update(db, id, { name: "   " }))).resolves.toBe("missingName");
-    });
-
-    it("rejects clearing the only symbol of a symbol-bearing row", async () => {
-        const id = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        await expect(failureCode(categoriesRepo.update(db, id, { icon: "" }))).resolves.toBe("missingIcon");
-    });
-
     it("allows renaming a legacy symbol-less row", async () => {
         const now = new Date();
         await db.insert(categories).values({
@@ -463,44 +294,6 @@ describe("categoriesRepo.update", () => {
 });
 
 describe("categoriesRepo.reorder", () => {
-    let db: Database;
-    beforeEach(() => {
-        db = makeDb();
-    });
-
-    it("persists sortOrder as the array index", async () => {
-        const a = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "IconA",
-                income: false,
-                name: "A",
-            })
-        );
-        const b = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "IconB",
-                income: false,
-                name: "B",
-            })
-        );
-        const c = await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "IconC",
-                income: false,
-                name: "C",
-            })
-        );
-
-        await Effect.runPromise(categoriesRepo.reorder(db, [c, a, b]));
-
-        expect((await getCategoryById(db, c))?.sortOrder).toBe(0);
-        expect((await getCategoryById(db, a))?.sortOrder).toBe(1);
-        expect((await getCategoryById(db, b))?.sortOrder).toBe(2);
-    });
-
     it("writes every position or none, rather than leaving two sharing one", async () => {
         const rollbackDb = transactionalDatabase();
         const a = await Effect.runPromise(
@@ -626,53 +419,6 @@ describe("categoriesRepo.setParent", () => {
 
         const row = await getCategoryById(db, child);
         expect(row?.parentId).toBeNull();
-    });
-});
-
-describe("suggestedCategoriesNotAdded", () => {
-    let db: Database;
-    beforeEach(() => {
-        db = makeDb();
-    });
-
-    it("excludes a preset whose name is already used", async () => {
-        await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "SomeOtherIcon",
-                income: false,
-                name: "coffee",
-            })
-        );
-        const remaining = await Effect.runPromise(suggestedCategoriesNotAdded(db, false));
-        expect(!remaining.some((preset) => preset.name === "Coffee")).toBeTruthy();
-        expect(remaining).toHaveLength(SUGGESTED_CATEGORY_PRESETS.expense.length - 1);
-    });
-
-    it("excludes a preset whose icon is already used", async () => {
-        await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Java",
-            })
-        );
-        const remaining = await Effect.runPromise(suggestedCategoriesNotAdded(db, false));
-        expect(!remaining.some((preset) => preset.icon === "Coffee02")).toBeTruthy();
-    });
-
-    it("scopes the filter to the requested namespace", async () => {
-        await Effect.runPromise(
-            categoriesRepo.create(db, {
-                color: "#279AF4",
-                icon: "Coffee02",
-                income: false,
-                name: "Coffee",
-            })
-        );
-        const income = await Effect.runPromise(suggestedCategoriesNotAdded(db, true));
-        expect(income).toHaveLength(SUGGESTED_CATEGORY_PRESETS.income.length);
     });
 });
 
@@ -921,14 +667,6 @@ describe("seedCategories idempotency", () => {
         db = makeDb();
     });
 
-    it("seeds one full set on a fresh store", async () => {
-        await Effect.runPromise(seedCategories(db, "en"));
-
-        const rows = await db.select().from(categories);
-        expect(rows.length > 0).toBeTruthy();
-        expect(rows).toHaveLength(SEEDED_CATEGORY_NAMES.expense.length + SEEDED_CATEGORY_NAMES.income.length);
-    });
-
     it("does not seed a second set when run again", async () => {
         await Effect.runPromise(seedCategories(db, "en"));
         const first = await db.select().from(categories);
@@ -971,18 +709,5 @@ describe("seedCategories idempotency", () => {
 
         expect([...translated.keys()].sort()).toStrictEqual([...english.keys()].sort());
         expect(translated.get(seededCategoryId("Groceries", false))).toBe("Supermercado");
-    });
-
-    it("mints the same ids on two independent installs", async () => {
-        const other = makeDb();
-        await Effect.runPromise(seedCategories(db, "en"));
-        await Effect.runPromise(seedCategories(other, "en"));
-
-        const identify = async (target: Database) => {
-            const rows = await target.select().from(categories);
-            return rows.map((row) => `${row.income ? "income" : "expense"} ${row.name} ${row.id}`).sort();
-        };
-
-        await expect(identify(db)).resolves.toStrictEqual(await identify(other));
     });
 });

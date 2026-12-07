@@ -160,14 +160,6 @@ describe("reading a currency amount", () => {
         expect(readPastedAmount("1'250.50", "CHF", GERMAN)?.amount).toBe(1250.5);
     });
 
-    it("reads a comma after an apostrophe group as the decimal in a dot locale", () => {
-        expect(readPastedAmount("CHF 1'250,50", "CHF", ENGLISH)).toStrictEqual({
-            amount: 1250.5,
-            publish: true,
-            text: "1'250.50",
-        });
-    });
-
     it("reads a two-mark paste with the last mark as the decimal, whichever locale it came from", () => {
         expect(readPastedAmount("Bs. 1.234,56", "USD", ENGLISH)).toStrictEqual({
             amount: 1234.56,

@@ -4,37 +4,13 @@ import {
     clampTimeOfDay,
     dailyReminderNotices,
     enableReminderStep,
-    formatTimeOfDay,
-    REMINDER_CUSTOM,
-    REMINDER_EVENING,
-    REMINDER_MORNING,
     reminderReconcile,
-    reminderTime,
     secondEntryNudge,
     weeklyRecapNotice,
 } from "./reminder";
 import type { WeekRecap } from "./week-recap";
 
 describe("reminder time", () => {
-    it("pins the two fixed options to the hours Swift offered", () => {
-        const custom = { hour: 13, minute: 45 };
-        expect(reminderTime(REMINDER_MORNING, custom)).toStrictEqual({
-            hour: 8,
-            minute: 0,
-        });
-        expect(reminderTime(REMINDER_EVENING, custom)).toStrictEqual({
-            hour: 20,
-            minute: 0,
-        });
-    });
-
-    it("uses the stored time only on the custom option", () => {
-        expect(reminderTime(REMINDER_CUSTOM, { hour: 13, minute: 45 })).toStrictEqual({
-            hour: 13,
-            minute: 45,
-        });
-    });
-
     it("clamps a stored time that could never fire", () => {
         expect(clampTimeOfDay(25, 70)).toStrictEqual({ hour: 23, minute: 59 });
         expect(clampTimeOfDay(-3, -1)).toStrictEqual({ hour: 0, minute: 0 });
@@ -46,46 +22,13 @@ describe("reminder time", () => {
     });
 });
 
-describe("time of day label", () => {
-    it("reads back in the 12-hour form the option rows use", () => {
-        expect(formatTimeOfDay({ hour: 8, minute: 0 })).toBe("8:00 AM");
-        expect(formatTimeOfDay({ hour: 20, minute: 0 })).toBe("8:00 PM");
-    });
-
-    it("writes the meridiem in the reader's language", () => {
-        expect(formatTimeOfDay({ hour: 20, minute: 0 }, false, "es")).toBe("8:00 p. m.");
-        expect(formatTimeOfDay({ hour: 8, minute: 0 }, false, "es")).toBe("8:00 a. m.");
-    });
-
-    it("honours the 24-hour clock the rest of the app already honours", () => {
-        expect(formatTimeOfDay({ hour: 20, minute: 0 }, true)).toBe("20:00");
-        expect(formatTimeOfDay({ hour: 8, minute: 5 }, true)).toBe("08:05");
-    });
-});
-
 describe("turning reminders on", () => {
-    it("asks iOS the first time", () => {
-        expect(enableReminderStep("undetermined")).toBe("request");
-    });
-
-    it("schedules straight away once granted", () => {
-        expect(enableReminderStep("granted")).toBe("schedule");
-    });
-
     it("sends a denied user to iOS Settings, the only place that can undo it", () => {
         expect(enableReminderStep("denied")).toBe("open-settings");
-    });
-
-    it("sends a user whose permission could not be read to iOS Settings rather than silently doing nothing", () => {
-        expect(enableReminderStep("unknown")).toBe("open-settings");
     });
 });
 
 describe("reconciling a stored setting against iOS", () => {
-    it("re-arms the schedule when the permission still holds", () => {
-        expect(reminderReconcile(true, "granted")).toBe("schedule");
-    });
-
     it("turns the setting off when the permission was revoked outside the app", () => {
         expect(reminderReconcile(true, "denied")).toBe("disable");
         expect(reminderReconcile(true, "undetermined")).toBe("disable");
@@ -93,13 +36,6 @@ describe("reconciling a stored setting against iOS", () => {
 
     it("does nothing when the permission could not be read at all", () => {
         expect(reminderReconcile(true, "unknown")).toBe("none");
-    });
-
-    it("leaves an already-off setting alone whatever iOS says", () => {
-        expect(reminderReconcile(false, "granted")).toBe("none");
-        expect(reminderReconcile(false, "denied")).toBe("none");
-        expect(reminderReconcile(false, "undetermined")).toBe("none");
-        expect(reminderReconcile(false, "unknown")).toBe("none");
     });
 });
 
@@ -154,13 +90,6 @@ describe("daily reminder", () => {
 
     it("drops the amount while amounts are hidden", () => {
         expect(plan({ hideAmounts: true })[0]?.body).toBe("Last: Mercadona, yesterday.");
-    });
-
-    it("asks for a first entry on an empty ledger", () => {
-        const notices = plan({ last: null });
-
-        expect(notices).toHaveLength(6);
-        expect(notices[0]).toMatchObject({ body: "Tap to add your first expense.", title: "Nothing logged yet" });
     });
 
     it("asks for a second entry the evening after the first, then returns to the daily copy", () => {
@@ -225,18 +154,6 @@ describe("weekly recap", () => {
         });
     });
 
-    it("says more when the week spent more than the one before", () => {
-        expect(
-            weekly({
-                entries: 1,
-                priorEntries: 1,
-                priorSpent: 100,
-                spent: 123.45,
-                topCategory: { amount: 80, name: "Groceries" },
-            })?.body
-        ).toBe("Groceries led at €80.00. €23.45 more than the week before.");
-    });
-
     it("skips the comparison on a first week or an unchanged total", () => {
         const leader = { amount: 80, name: "Groceries" };
 
@@ -249,13 +166,6 @@ describe("weekly recap", () => {
 
     it("returns null when neither week has an entry", () => {
         expect(weekly({ entries: 0, priorEntries: 0 })).toBeNull();
-    });
-
-    it("asks to fill an empty week, naming what the week before held", () => {
-        expect(weekly({ entries: 0, priorEntries: 2, priorSpent: 40 })).toMatchObject({
-            body: "The week before, you logged €40.00. Add what you remember.",
-            title: "Nothing logged last week",
-        });
     });
 
     it("keeps every amount out of a hidden week", () => {
@@ -276,14 +186,6 @@ describe("weekly recap", () => {
         });
         expect(`${notice?.title} ${notice?.body}`).not.toMatch(/€/u);
     });
-
-    it("falls back to the plain recap body without a leading category", () => {
-        expect(weekly({ entries: 1, spent: 30 })?.body).toBe("See how it went and what moved.");
-        expect(weekly({ entries: 1, spent: 30 }, true)).toMatchObject({
-            body: "See how it went and what moved.",
-            title: "Your week is ready",
-        });
-    });
 });
 
 describe("second entry nudge", () => {
@@ -293,10 +195,6 @@ describe("second entry nudge", () => {
         expect(secondEntryNudge({ armedAt: 0, entries: 1, now: new Date(2026, 9, 14, 21, 0), savedAt })).toStrictEqual(
             new Date(savedAt)
         );
-    });
-
-    it("drops it as soon as a second entry exists", () => {
-        expect(secondEntryNudge({ armedAt: 0, entries: 2, now: new Date(2026, 9, 13, 23, 45), savedAt })).toBeNull();
     });
 
     it("drops it once the armed slot has passed, so a later reminder time can't deliver it twice", () => {

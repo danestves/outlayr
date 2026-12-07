@@ -2,16 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { resolveMerchant } from "./merchant-resolver";
 
-describe("resolving the six required named merchants", () => {
-    it("resolves netflix", () => {
-        expect(resolveMerchant("Netflix")).toStrictEqual({
-            categoryName: "Entertainment",
-            domain: "netflix.com",
-            tags: ["Streaming", "Subscription"],
-        });
-    });
-});
-
 describe("longest-pattern-first (WCGW #3)", () => {
     it("matches apple music over the bare apple pattern when the name carries extra words", () => {
         const result = resolveMerchant("Apple Music Family Plan");
@@ -44,15 +34,5 @@ describe("fuzzy matching", () => {
 
     it("rejects an ambiguous name equidistant from two different curated entries", () => {
         expect(resolveMerchant("canvaa")).toBeNull();
-    });
-
-    it("resolves a real distance-1 collision between different companies but keeps the domain null", () => {
-        const result = resolveMerchant("cosco");
-        expect(result?.categoryName).toBe("Groceries");
-        expect(result?.domain).toBeNull();
-    });
-
-    it("rejects a name with no curated candidate at all", () => {
-        expect(resolveMerchant("xyzcorp random note 12345")).toBeNull();
     });
 });

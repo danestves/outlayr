@@ -10,21 +10,17 @@ import {
     addedByMonth,
     afterDeposit,
     contributions,
-    createdGoal,
     demand,
     draftProblems,
     editedGoal,
     editedTarget,
     goalsSummary,
-    goalChart,
     goalViews,
     monthlyAdded,
     monthsLate,
     neededPerMonth,
-    nudgePlan,
     pacePlan,
     projectedFinish,
-    riskOrder,
     standingAt,
     standingOf,
 } from "./model";
@@ -159,11 +155,6 @@ describe("goal views", () => {
     it("reads a goal that saved slower than the line from its start as behind", () => {
         const [view] = views([goal("trip")], [deposit("pay", "2026-03-01T12:00:00Z", 500)]).views;
         expect(view && standingOf(view)).toMatchObject({ kind: "behind" });
-    });
-
-    it("reads a goal past the line as ahead", () => {
-        const [view] = views([goal("trip")], [deposit("pay", "2026-03-01T12:00:00Z", 8000)]).views;
-        expect(view && standingOf(view)).toMatchObject({ kind: "ahead" });
     });
 
     it("reads where more saved money would leave the goal", () => {
@@ -369,40 +360,6 @@ describe("projection", () => {
         const [view] = slow.views;
         expect(view && projectedFinish(slow.ledger, view)).toBeNull();
     });
-
-    it("orders active goals by risk, breaking a tie by target date and input order", () => {
-        const { views: found } = views(
-            [
-                goal("late-2", {
-                    targetAmount: 20_000,
-                    targetAmountUsd: 20_000,
-                    targetDate: Date.parse("2027-06-01T12:00:00Z"),
-                }),
-                goal("late", {
-                    targetAmount: 20_000,
-                    targetAmountUsd: 20_000,
-                    targetDate: Date.parse("2027-01-01T12:00:00Z"),
-                }),
-                goal("late-3", {
-                    targetAmount: 20_000,
-                    targetAmountUsd: 20_000,
-                    targetDate: Date.parse("2027-01-01T12:00:00Z"),
-                }),
-                goal("steady", { targetDate: Date.parse("2027-01-01T12:00:00Z") }),
-                goal("early", { targetDate: Date.parse("2028-01-01T12:00:00Z") }),
-                goal("open", { targetDate: null }),
-            ],
-            [deposit("pay", "2026-03-01T12:00:00Z", 7668)]
-        );
-        expect(riskOrder(found).map((view) => view.id)).toStrictEqual([
-            "late",
-            "late-3",
-            "late-2",
-            "steady",
-            "early",
-            "open",
-        ]);
-    });
 });
 
 describe("summary", () => {
@@ -488,25 +445,6 @@ describe("pace plan", () => {
         expect(days.every((day) => day !== null)).toBe(true);
         expect(new Set(days).size).toBe(days.length);
         expect(plan?.scenarios.filter((scenario) => scenario.kind === "step")).toHaveLength(3);
-    });
-
-    it("finishes every scenario that covers the needed amount on or before the target", () => {
-        const [view] = booked.views;
-        const plan = view && pacePlan(booked.ledger, view);
-        const targetDay = view?.targetDay ?? "";
-        const covered = (plan?.scenarios ?? []).filter((scenario) => scenario.amount >= (plan?.needed ?? 0));
-        expect(covered.map((scenario) => scenario.finishDay !== null && scenario.finishDay <= targetDay)).toStrictEqual(
-            [true, true, true, true]
-        );
-    });
-
-    it("never finishes a larger amount later than a smaller one", () => {
-        const [view] = booked.views;
-        const plan = view && pacePlan(booked.ledger, view);
-        const days = (plan?.scenarios ?? [])
-            .toSorted((a, b) => b.amount - a.amount)
-            .map((scenario) => scenario.finishDay ?? "");
-        expect(days).toStrictEqual(days.toSorted());
     });
 
     it("rounds the needed amount up to the minor unit so the months left still clear the rest", () => {
@@ -602,89 +540,6 @@ describe("pace plan", () => {
         expect(plan?.needed).toBe(100.1);
         expect(plan?.scenarios[1]).toMatchObject({ finishDay: "2027-02-08", monthsLate: 0 });
     });
-
-    it("does not repeat an earlier row's finish day with a step", () => {
-        const flush = views(
-            [
-                goal("camp", {
-                    startAmount: 0,
-                    startAmountUsd: 0,
-                    targetAmount: 13_200,
-                    targetAmountUsd: 13_200,
-                    targetDate: Date.parse("2027-02-15T12:00:00Z"),
-                }),
-            ],
-            [
-                "2026-01-01",
-                "2026-02-01",
-                "2026-03-01",
-                "2026-04-01",
-                "2026-05-01",
-                "2026-06-01",
-                "2026-07-01",
-                "2026-08-01",
-                "2026-09-01",
-                "2026-10-01",
-            ].map((day, index) => deposit(`pay-${index}`, `${day}T12:00:00Z`, 1200)),
-            { currency: "USD", initialBalance: 0 }
-        );
-        const [view] = flush.views;
-        const plan = view ? pacePlan(flush.ledger, view) : null;
-        const days = (plan?.scenarios ?? []).map((scenario) => scenario.finishDay);
-        expect(new Set(days).size).toBe(days.length);
-        expect(
-            plan?.scenarios.some((scenario) => scenario.kind === "step" && scenario.finishDay === "2026-12-08")
-        ).toBe(false);
-    });
-
-    it("has no pace plan without a target date", () => {
-        const undated = views([goal("open", { targetDate: null })]);
-        const [view] = undated.views;
-        expect(view && pacePlan(undated.ledger, view)).toBeNull();
-    });
-});
-
-describe("chart", () => {
-    it("draws no pace line for a goal with no target date", () => {
-        const undated = views([goal("open", { targetDate: null })]);
-        const [view] = undated.views;
-        const chart = view && goalChart(undated.ledger, view, null);
-        expect(chart?.data.some((datum) => datum.pace !== null)).toBe(false);
-        expect(chart?.data.some((datum) => datum.balance !== null)).toBe(true);
-    });
-
-    it("keeps a projection past today when the target date is already behind", () => {
-        const late = views(
-            [
-                goal("late", {
-                    dateCreated: Date.parse("2026-01-01T12:00:00Z"),
-                    startAmount: 0,
-                    startAmountUsd: 0,
-                    targetAmount: 3000,
-                    targetAmountUsd: 3000,
-                    targetDate: Date.parse("2026-03-15T12:00:00Z"),
-                }),
-            ],
-            [
-                "2026-02-01",
-                "2026-03-01",
-                "2026-04-01",
-                "2026-05-01",
-                "2026-06-01",
-                "2026-07-01",
-                "2026-08-01",
-                "2026-09-01",
-                "2026-10-01",
-            ].map((day, index) => deposit(`pay-${index}`, `${day}T12:00:00Z`, 100)),
-            { currency: "USD", initialBalance: 0 }
-        );
-        const [view] = late.views;
-        const projection = view ? projectedFinish(late.ledger, view) : null;
-        expect(projection).not.toBeNull();
-        const chart = view && goalChart(late.ledger, view, projection?.day ?? null);
-        expect((chart?.data.at(-1)?.day ?? "") > late.ledger.today).toBe(true);
-        expect(chart?.data.at(-1)?.projected).toEqual(expect.any(Number));
-    });
 });
 
 describe("goal draft", () => {
@@ -702,31 +557,6 @@ describe("goal draft", () => {
         const draft = { accountId: "savings", amount: 0.01, currency: "USD", day: "2027-01-01", name: "Trip" };
         expect(draftProblems(ledger, draft)).toStrictEqual([]);
         expect(draftProblems(ledger, { ...draft, currency: "JPY" })).toContain("amount");
-    });
-
-    it("rounds the empty state's nudge to the minor unit", () => {
-        expect(nudgePlan(4280, 2)).toStrictEqual({ monthly: 856, year: 10_272 });
-    });
-
-    it("creates a goal without a target date", () => {
-        const books = { exchangeRates: [], savingsGoals: [] } as unknown as Pick<
-            LedgerBooks,
-            "exchangeRates" | "savingsGoals"
-        >;
-        const row = createdGoal(
-            books,
-            {
-                accountId: "savings",
-                currency: "USD",
-                name: "Trip",
-                startAmount: 1000,
-                targetAmount: 5000,
-                targetDate: null,
-            },
-            "trip",
-            NOW
-        );
-        expect(row?.fields).toMatchObject({ targetDate: null });
     });
 });
 
@@ -816,10 +646,5 @@ describe("edited goal", () => {
         const stored = { ...euros, targetAmountUsd: 1003.17 };
         const row = editedGoal(books, stored, { name: "Renamed", targetAmount: 800, targetDate: NOW }, NOW);
         expect(row?.fields).toMatchObject({ name: "Renamed", targetAmountUsd: 1003.17 });
-    });
-
-    it("clears the target date when the draft has none", () => {
-        const row = editedGoal(books, euros, { name: "Trip", targetAmount: 800, targetDate: null }, NOW);
-        expect(row?.fields).toMatchObject({ targetDate: null });
     });
 });

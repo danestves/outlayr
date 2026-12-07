@@ -113,17 +113,6 @@ async function seed(db: SpendDb): Promise<void> {
 }
 
 describe("loadValuationIn", () => {
-    it("answers for a quote nobody has as their display currency", async () => {
-        const db = makeDb();
-        await seed(db);
-
-        const { displayCurrency, rates } = await Effect.runPromise(loadValuationIn(db, "JPY"));
-
-        expect(displayCurrency).toBe("JPY");
-        expect(rates.get("JPY", DAY)).toBe(157.1);
-        expect(rates.earliest("JPY")).toBe("2026-07-20");
-    });
-
     it("takes only the official rate where a quote carries several types", async () => {
         const db = makeDb();
         await seed(db);

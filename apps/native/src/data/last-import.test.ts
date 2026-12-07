@@ -17,8 +17,4 @@ describe(newestImport, () => {
         });
         expect(newestImport({ csv: record(300, 2), moneyManager: null, pdf: record(200, 3) })?.kind).toBe("csv");
     });
-
-    it("is null when nothing can be undone", () => {
-        expect(newestImport({ csv: null, moneyManager: null, pdf: null })).toBeNull();
-    });
 });

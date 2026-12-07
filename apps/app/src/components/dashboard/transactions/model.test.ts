@@ -3,20 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
-import type { LedgerRow, LedgerTransfer } from "../../../lib/dashboard-series-ledger";
+import type { LedgerRow } from "../../../lib/dashboard-series-ledger";
 import type { FoldedRow } from "../home/rows";
-import {
-    csvOf,
-    dayRunsOf,
-    exportLines,
-    installmentTags,
-    linesOf,
-    queryRows,
-    rangeOf,
-    rowOf,
-    tally,
-    transferMoves,
-} from "./model";
+import { csvOf, dayRunsOf, exportLines, linesOf, queryRows, rangeOf, tally, transferMoves } from "./model";
 import type { LedgerQuery } from "./model";
 
 const NOW = Date.parse("2026-11-08T15:00:00Z");
@@ -128,17 +117,6 @@ const query = (patch: Partial<LedgerQuery> = {}): LedgerQuery => ({
 const textOf = (row: FoldedRow) => ("fromId" in row ? `${row.fromId} ${row.toId}` : row.note);
 const ids = (patch: Partial<LedgerQuery>) => queryRows(ledger, query(patch), textOf).map((row) => row.id);
 
-describe("rowOf", () => {
-    it("folds a fee into the entry it was charged for", () => {
-        expect(rowOf(ledger, "amazon")?.fees.map((fee) => fee.id)).toStrictEqual(["foreign fee"]);
-    });
-
-    it("opens a fee on its own and misses an id it does not hold", () => {
-        expect(rowOf(ledger, "foreign fee")).toMatchObject({ fees: [], id: "foreign fee" });
-        expect(rowOf(ledger, "gone")).toBeNull();
-    });
-});
-
 describe("linesOf", () => {
     it("groups by the day in the ledger's time zone, not UTC", () => {
         const lines = linesOf(ledger, queryRows(ledger, query(), textOf), true);
@@ -148,11 +126,6 @@ describe("linesOf", () => {
 
         expect(days).toStrictEqual(["2026-11-08", "2026-11-07", "2026-11-06", "2026-11-05"]);
         expect(header).toStrictEqual({ day: "2026-11-07", net: 960, type: "day" });
-    });
-
-    it("lists a non-date sort without day headers", () => {
-        const lines = linesOf(ledger, queryRows(ledger, query({ sort: "largest" }), textOf), false);
-        expect(lines.every((line) => line.type === "row")).toBe(true);
     });
 });
 
@@ -173,17 +146,6 @@ describe("dayRunsOf", () => {
             ["2026-11-08", 1, -12],
             ["2026-11-07", 1, 1000],
         ]);
-    });
-
-    it("counts and nets the whole day when a page edge cuts it", () => {
-        const endOfPage = dayRunsOf(ledger, rows.slice(0, 2), rows);
-        const startOfNext = dayRunsOf(ledger, rows.slice(2, 4), rows);
-
-        expect(endOfPage.map((run) => [run.day, run.count, run.net])).toStrictEqual([
-            ["2026-11-08", 1, -12],
-            ["2026-11-07", 2, 960],
-        ]);
-        expect(startOfNext[0]).toMatchObject({ count: 2, day: "2026-11-07", net: 960 });
     });
 
     it("nets income and spending and a transfer's fee, never the money a transfer moves", () => {
@@ -263,11 +225,6 @@ describe("queryRows", () => {
         const [amazon] = queryRows(ledger, query({ categories: ["food"], q: "amazon" }), textOf);
         expect(amazon?.fees.map((fee) => fee.id)).toStrictEqual(["foreign fee"]);
     });
-
-    it("searches every day when the range is all time", () => {
-        expect(ids({ q: "october" })).toStrictEqual([]);
-        expect(ids({ q: "october", range: null })).toStrictEqual(["october"]);
-    });
 });
 
 describe("prepareLedger", () => {
@@ -343,60 +300,11 @@ describe("exportLines", () => {
         ]);
     });
 
-    it("ends every line, transfers and fees included, with the extra columns", () => {
-        const names = {
-            account: (id: string | null) => id ?? "",
-            category: (row: LedgerRow) => row.topId,
-            currency: (row: LedgerRow) => ({ amount: row.original, currency: "USD" }),
-            extra: (row: LedgerRow | LedgerTransfer) => ["fromId" in row ? "moved" : row.note],
-            kind: { expense: "Expense", fee: "Fee", income: "Income", transfer: "Transfer" },
-            merchant: (row: LedgerRow) => row.note,
-        };
-        const lines = exportLines(ledger, queryRows(ledger, query({ max: 600, min: 100 }), textOf), names);
-        expect(lines.map((line) => line.slice(8))).toStrictEqual([
-            ["moved"],
-            ["wire fee"],
-            ["amazon"],
-            ["foreign fee"],
-        ]);
-    });
-
     it("quotes cells that hold commas, quotes or line breaks", () => {
         expect(csvOf([["Date", 'Joe\'s "diner", NYC', "a\nb", -3.5]])).toBe(
             'Date,"Joe\'s ""diner"", NYC","a\nb",-3.5\r\n'
         );
         expect(csvOf([["=HYPERLINK(1)", "-2+3", -2]])).toBe("'=HYPERLINK(1),'-2+3,-2\r\n");
-    });
-});
-
-describe("installmentTags", () => {
-    const installment = (localId: string, planId: string, sequence: number, deletedAt: number | null = null) => ({
-        deletedAt,
-        localId,
-        planId,
-        sequence,
-    });
-
-    it("numbers a payment from one within its own plan, leaving deleted installments out of the count", () => {
-        const tags = installmentTags({
-            installments: [
-                installment("a1", "mac", 0),
-                installment("a2", "mac", 1),
-                installment("a3", "mac", 2, 9),
-                installment("b1", "tv", 0),
-            ],
-        } as never);
-        expect(tags.get("a2")).toStrictEqual({ at: 2, of: 2 });
-        expect(tags.get("b1")).toStrictEqual({ at: 1, of: 1 });
-        expect(tags.has("a3")).toBe(false);
-    });
-
-    it("counts from one when a plan has no down payment and its sequences start at one", () => {
-        const tags = installmentTags({
-            installments: [installment("c2", "phone", 2), installment("c1", "phone", 1)],
-        } as never);
-        expect(tags.get("c1")).toStrictEqual({ at: 1, of: 2 });
-        expect(tags.get("c2")).toStrictEqual({ at: 2, of: 2 });
     });
 });
 

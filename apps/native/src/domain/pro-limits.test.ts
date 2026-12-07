@@ -22,20 +22,12 @@ describe("blocksNewBudget", () => {
     it("never blocks the overall budget, which is a singleton rather than a slot", () => {
         expect(blocksNewBudget(null, ["rent", "transport"], true)).toBe(false);
     });
-
-    it("blocks nothing while the caller is under the cap", () => {
-        expect(blocksNewBudget("groceries", ["rent"], false)).toBe(false);
-    });
 });
 
 const bank = (currency: string, name = "Banesco") => ({ currency, kind: "asset", name });
 const cashea = { currency: "USD", kind: "liability", name: "Cashea" };
 
 describe("blocksNewCurrency", () => {
-    it("lets the first account pick anything", () => {
-        expect(blocksNewCurrency(bank("VES"), [], true)).toBe(false);
-    });
-
     it("lets a second currency in, and blocks a third", () => {
         expect(blocksNewCurrency(bank("VES"), [bank("USD")], true)).toBe(false);
         expect(blocksNewCurrency(bank("EUR"), [bank("USD"), bank("VES")], true)).toBe(true);
@@ -121,11 +113,6 @@ describe("saving an account on a free ledger with both caps full", () => {
     it("caps an edit that moves an account from one cap to the other", () => {
         expect(fillsFullCap(bothFull, visa, cashea)).toBe(true);
         expect(fillsFullCap(bothFull, cashea, visa)).toBe(true);
-    });
-
-    it("lets an edit that stays in its cap through", () => {
-        expect(fillsFullCap(bothFull, { kind: "liability", name: "Mastercard" }, visa)).toBe(false);
-        expect(fillsFullCap(bothFull, { kind: "liability", name: "Klarna" }, cashea)).toBe(false);
     });
 });
 

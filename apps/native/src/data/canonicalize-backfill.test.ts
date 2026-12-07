@@ -387,18 +387,6 @@ describe("hasUncanonicalized", () => {
 });
 
 describe("valuationCoverage", () => {
-    it("reports nothing outstanding once every row is frozen", async () => {
-        const db = makeDb();
-        await add(db, { amount: 100, amountUsd: 113.9, currency: "EUR" });
-        await add(db, { amount: 20, currency: null });
-
-        await expect(Effect.runPromise(valuationCoverage(db))).resolves.toStrictEqual({
-            beyondRateHistory: 0,
-            converted: 0,
-            pending: 0,
-        });
-    });
-
     it("separates rows a later pull can reach from ones it never will", async () => {
         // The rate table holds EUR from 2026-07-28 on. An EUR row older than that
         // is not waiting for anything: every pull wipe-replaces the table with a

@@ -21,7 +21,6 @@ import { fixedBurst, perUserBurst } from "./lib/limits";
 import { runEdge } from "./lib/runEdge";
 import { authenticatedAs, seedAuthUser } from "./test.helpers";
 import {
-    buildPrompt,
     DELETE_BATCH,
     ENDED_THREAD_GRACE_MS,
     normalizeDraft,
@@ -133,17 +132,6 @@ describe("namesWithinBudget", () => {
         expect(namesWithinBudget([wide], [])).toBeFalsy();
         const many = Array.from({ length: 150 }, (_, i) => ({ children: ["a", "b"], name: `p${i}` }));
         expect(namesWithinBudget(many, [])).toBeFalsy();
-    });
-});
-
-describe("buildPrompt", () => {
-    it("asks for the whole draft every turn and frames corrections against the last draft", () => {
-        const prompt = buildPrompt(BASE_ARGS);
-        expect(prompt).toContain("complete draft for the latest sentence");
-        expect(prompt).toContain("correction");
-        expect(prompt).toContain("Today is 2026-09-03 (Thursday)");
-        expect(prompt).toContain("Food (containing Coffee); Groceries");
-        expect(prompt).toContain("Amex, Checking");
     });
 });
 

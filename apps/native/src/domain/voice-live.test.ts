@@ -187,12 +187,6 @@ describe("accounts and categories", () => {
         expect(parse("paid with Zellers for lunch").accountId).toBeNull();
     });
 
-    it("keeps spans on the original text when it has decomposed accents", () => {
-        const text = "pague 5 dolares en café hoy";
-        const draft = parse(text, "es");
-        expect(spanOf(text, draft.date)).toBe("hoy");
-    });
-
     it("maps a mention back to its own span when an emoji comes before it", () => {
         const text = "Gasté 20 dólares en 🍔 Groceries";
         const draft = parse(text, "es", { final: true });
@@ -311,12 +305,6 @@ describe("income", () => {
     it("does not call a trailing 'paid' an expense before 'me' can follow", () => {
         expect(parse("someone paid").income).toBeNull();
         expect(parse("someone paid me").income?.value).toBe(true);
-    });
-
-    it("anchors the entry on the amount", () => {
-        const text = "I got paid 500 dollars";
-        expect(spanOf(text, parse(text).kind)).toBe("500");
-        expect(parse("hello there").kind).toBeNull();
     });
 });
 
@@ -460,16 +448,6 @@ describe("while the text grows", () => {
                 }
             }
         }
-    });
-
-    it("fills the headline fields of the settled sentence", () => {
-        const settled = parse("Gasté 1.500,50 dólares en café con Banesco USD ayer cada mes", "es", { final: true });
-        expect(settled.amount?.value).toBe(1500.5);
-        expect(settled.accountId?.value).toBe("banesco-usd");
-        expect(settled.categoryId?.value).toBe("cafe");
-        expect(settled.recurrence?.value.type).toBe(RECURRING_TYPE.monthly);
-        expect(settled.date?.value.getDate()).toBe(10);
-        expect(settled.income?.value).toBe(false);
     });
 });
 

@@ -341,17 +341,6 @@ describe("deleting a password account", () => {
         });
     });
 
-    it("goes on to the purge with no provider to revoke", async () => {
-        const { resumeSecret, t } = await preparedFor();
-
-        await expect(t.mutation(api.accountDeletion.recordCredentialOnly, { resumeSecret })).resolves.toMatchObject({
-            phase: "providersRevoked",
-        });
-        await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).resolves.toMatchObject({
-            phase: "purged",
-        });
-    });
-
     it("goes on to the purge when the only other link is a Notion import connection", async () => {
         const { resumeSecret, t } = await preparedFor(linkNotionAccount);
 

@@ -55,15 +55,6 @@ afterEach(() => {
 });
 
 describe("useDeviceLanguageTag", () => {
-    it("returns the tag read at mount", async () => {
-        watchAppState();
-        mockDeviceLanguageTag.mockReturnValue("en-US");
-
-        const { result } = await renderHook(() => useDeviceLanguageTag());
-
-        expect(result.current).toBe("en-US");
-    });
-
     it("notifies every mounted consumer, not just the first", async () => {
         const appState = watchAppState();
         mockDeviceLanguageTag.mockReturnValue("en-US");

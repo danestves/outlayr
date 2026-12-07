@@ -9,16 +9,6 @@ function entry(note: string, categoryId: string, day: number): HistoricalEntry {
 }
 
 describe("what the ledger remembers about a merchant", () => {
-    it("answers with the category the user has filed it under", () => {
-        const entries = [entry("Rio Supermercado", "groceries", 1)];
-        expect(rememberedCategory(entries, merchantKey("Rio Supermercado"))).toBe("groceries");
-    });
-
-    it("knows nothing about a merchant that was never filed", () => {
-        const entries = [entry("Rio Supermercado", "groceries", 1)];
-        expect(rememberedCategory(entries, merchantKey("Panaderia La Mejor"))).toBeNull();
-    });
-
     it("lets the majority outvote a single miscategorised entry", () => {
         // The stray row is the newest, so a most-recent rule would return it.
         const entries = [

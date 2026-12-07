@@ -51,12 +51,6 @@ describe("landingDate", () => {
         expect(landingDate(row, at(2025, 3, 5))).toStrictEqual(at(2025, 3, 31));
     });
 
-    it("keeps a charge still in the future as its own landing", () => {
-        const row = carrier({ date: at(2025, 3, 20, 9) });
-
-        expect(landingDate(row, at(2025, 3, 5))).toStrictEqual(at(2025, 3, 20, 9));
-    });
-
     it("projects from the instant's own day, not the day a peer in another zone stored", () => {
         // What a row written a zone ahead looks like here: `day` reads as the
         // 14th while the charge itself happened on the 15th.

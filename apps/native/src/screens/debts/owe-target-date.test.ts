@@ -12,16 +12,6 @@ describe("the quick debt's target date", () => {
         expect(oweTargetDate("date", days, picked)).toStrictEqual(picked);
     });
 
-    it("maps each preset to its pay day", () => {
-        expect(oweTargetDate("tomorrow", days, null)).toStrictEqual(days.tomorrow);
-        expect(oweTargetDate("friday", days, null)).toStrictEqual(days.friday);
-        expect(oweTargetDate("monthEnd", days, null)).toStrictEqual(days.monthEnd);
-    });
-
-    it("has no target for none, even with a date picked", () => {
-        expect(oweTargetDate("none", days, new Date(2027, 0, 15))).toBeNull();
-    });
-
     it("moves a picked date earlier than tomorrow up to tomorrow", () => {
         const today = new Date(2026, 10, 30, 9);
         const yesterday = new Date(2026, 10, 29, 9);

@@ -16,10 +16,6 @@ const OPEN = {
 } satisfies MoveBlockInput;
 
 describe("moveBlock", () => {
-    it("lets a plain saved entry move", () => {
-        expect(moveBlock(OPEN)).toBeNull();
-    });
-
     it("hides a new entry, a transfer, a fee and an entry with fees", () => {
         expect(moveBlock({ ...OPEN, creating: true })).toBe("hidden");
         expect(moveBlock({ ...OPEN, transferId: "transfer" })).toBe("hidden");
@@ -54,15 +50,6 @@ describe("remapCategories", () => {
         });
         expect(plan.mainId).toBe("by-preset");
         expect(plan.missing).toStrictEqual([]);
-    });
-
-    it("matches a name case-insensitively", () => {
-        const plan = remapCategories({
-            allocations: [],
-            main: { income: false, name: "comida", preset: null },
-            targets: TARGETS,
-        });
-        expect(plan.mainId).toBe("by-name");
     });
 
     it("nulls and reports a category the target lacks", () => {

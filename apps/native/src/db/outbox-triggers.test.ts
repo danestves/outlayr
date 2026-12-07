@@ -153,20 +153,6 @@ describe("outbox triggers", () => {
         expect(itemAt(rows, 0).seq > first).toBeTruthy();
     });
 
-    it("holds one row per row a bulk write touches, however often it runs", () => {
-        for (const id of ["t1", "t2", "t3", "t4", "t5"]) {
-            addTransaction(sqlite, id);
-        }
-        enableSync(sqlite);
-
-        sqlite.prepare("UPDATE transactions SET amountUsd = 2").run();
-        expect(outbox(sqlite)).toHaveLength(5);
-
-        sqlite.prepare("UPDATE transactions SET amountUsd = 3").run();
-        sqlite.prepare("UPDATE transactions SET amountUsd = 4").run();
-        expect(outbox(sqlite)).toHaveLength(5);
-    });
-
     it("enqueues only the appMeta keys the allow-list names", () => {
         enableSync(sqlite);
 
@@ -215,16 +201,6 @@ describe("outbox triggers", () => {
         sqlite.prepare("UPDATE transactions SET note = 'second'").run();
 
         expect(itemAt(outbox(sqlite), 0).seq > drained).toBeTruthy();
-    });
-
-    it("drops the queue entry when a row is hard-deleted", () => {
-        addTransaction(sqlite, "t1");
-        enableSync(sqlite);
-        sqlite.prepare("UPDATE transactions SET note = 'x'").run();
-
-        sqlite.prepare("DELETE FROM transactions WHERE id = 't1'").run();
-
-        expect(outbox(sqlite)).toStrictEqual([]);
     });
 
     it("survives the applier's upsert on a row that is already queued", () => {

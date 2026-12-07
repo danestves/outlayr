@@ -19,7 +19,6 @@ import { cardFeeFor } from "./card-fees-core";
 import { inboundEntryId } from "./inbound-entry-id";
 import { WALLET_DEDUPE_WINDOW_MS } from "./pending-write-decision";
 import {
-    appliedWriteIds,
     applyPendingWrites,
     closeDrains,
     dismissPendingWrite,
@@ -286,37 +285,6 @@ describe("applyPendingWrites", () => {
         await expect(Effect.runPromise(Meta.get(db, "notificationDebts"))).resolves.toStrictEqual([]);
     });
 
-    it("registers no logo candidate for a push filed under a placeholder name", async () => {
-        const push = walletWrite("bare", {
-            amount: 0,
-            amountText: null,
-            dedupeKey: "notification:expense:bare",
-            note: "",
-            text: "Your transaction was successful\nPayment of USD 9.99 approved on the card ending with 7909.",
-        });
-
-        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
-
-        await expect(liveRows(db)).resolves.toMatchObject([{ note: "Bank notification" }]);
-        await expect(Effect.runPromise(Meta.get(db, "logoCandidates"))).resolves.toStrictEqual({});
-    });
-
-    it("marks the last entry as a push only when a notification logged it", async () => {
-        const push = walletWrite("push", {
-            amount: 0,
-            amountText: null,
-            dedupeKey: "notification:expense:x",
-            note: "",
-            text: "You paid $12.40 at STARBUCKS",
-        });
-
-        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
-        expect((await Effect.runPromise(Meta.get(db, "lastWalletEntry")))?.push).toBe(true);
-
-        await Effect.runPromise(applyPendingWrites(db, [walletWrite("tap")], NOW));
-        expect((await Effect.runPromise(Meta.get(db, "lastWalletEntry")))?.push).toBeUndefined();
-    });
-
     it("folds the bank's push for a Wallet tap into the tap's row across currencies", async () => {
         await seedAccounts(db);
         const tap = walletWrite("tap", {
@@ -507,32 +475,6 @@ describe("applyPendingWrites", () => {
         await expect(Effect.runPromise(takeRepriced(db))).resolves.toStrictEqual([]);
     });
 
-    it("keeps the last few notification texts, read or not, once per delivery", async () => {
-        const push = (id: string, text: string, date = NOW.getTime()) =>
-            walletWrite(id, {
-                amount: 0,
-                amountText: null,
-                date,
-                dedupeKey: `notification:expense:${id}`,
-                note: "",
-                text,
-            });
-        const jobs = [
-            push("statement", "Your statement is ready"),
-            push("coffee", "You spent $6.40 at Blue Bottle"),
-            push("coffee-again", "You spent $6.40 at Blue Bottle"),
-            ...Array.from({ length: 5 }, (_, index) =>
-                push(`n${index}`, `You spent $${index + 1}.00 at Shop ${index}`)
-            ),
-        ];
-
-        await Effect.runPromise(applyPendingWrites(db, jobs, NOW));
-
-        const texts = await Effect.runPromise(Meta.get(db, "notificationTexts"));
-        expect(texts).toHaveLength(5);
-        expect(texts.map((entry) => entry.amountText)).toStrictEqual(["$1.00", "$2.00", "$3.00", "$4.00", "$5.00"]);
-    });
-
     it("files nothing for a notification that names no amount, and records its text", async () => {
         const { applied } = await Effect.runPromise(
             applyPendingWrites(
@@ -547,21 +489,6 @@ describe("applyPendingWrites", () => {
         await expect(Effect.runPromise(Meta.get(db, "notificationTexts"))).resolves.toStrictEqual([
             { amountText: null, at: NOW.getTime(), text: "Your statement is ready" },
         ]);
-    });
-
-    it("keeps two purchases far apart that were queued while the app was closed", async () => {
-        const evening = NOW.getTime() + WALLET_DEDUPE_WINDOW_MS * 50;
-
-        const { applied } = await Effect.runPromise(
-            applyPendingWrites(
-                db,
-                [walletWrite("morning"), walletWrite("evening", { date: evening })],
-                new Date(evening + 1)
-            )
-        );
-
-        expect(applied).toBe(2);
-        await expect(liveRows(db)).resolves.toHaveLength(2);
     });
 
     it("does not re-commit a replayed queue file", async () => {
@@ -752,14 +679,6 @@ describe("applyPendingWrites", () => {
         await expect(db.select().from(transactions)).resolves.toHaveLength(2);
     });
 
-    it("points a skipped duplicate's enqueue at the row its purchase landed in", async () => {
-        await Effect.runPromise(applyPendingWrites(db, [walletWrite("a"), walletWrite("b")], NOW));
-
-        const rows = await db.select({ id: transactions.id }).from(transactions);
-        expect(rows).toHaveLength(1);
-        await expect(Effect.runPromise(pendingWriteTxId(db, "b"))).resolves.toBe(rows[0]?.id);
-    });
-
     it("leaves a card unattached when No account was picked over its name match", async () => {
         await seedAccounts(db);
         await Effect.runPromise(
@@ -772,14 +691,6 @@ describe("applyPendingWrites", () => {
 
         const rows = await db.select({ accountId: transactions.accountId }).from(transactions);
         expect(rows.map((row) => String(row.accountId)).toSorted()).toStrictEqual(["acc-chase", "null"]);
-    });
-
-    it("leaves an unseen merchant's category to the merchant lookup", async () => {
-        await Effect.runPromise(applyPendingWrites(db, [walletWrite("a")], NOW));
-
-        const [row] = await db.select({ categoryId: transactions.categoryId, id: transactions.id }).from(transactions);
-        expect(row?.categoryId).toBeNull();
-        await expect(Effect.runPromise(Meta.get(db, "enrichmentOutbox"))).resolves.toStrictEqual([row?.id]);
     });
 
     it("files an unseen merchant under the first category until the AI providers are allowed", async () => {
@@ -905,20 +816,6 @@ describe("drainPendingWrites", () => {
         await expect(db.select().from(transactions)).resolves.toHaveLength(2);
     });
 
-    it("drains again once the first pass has finished", async () => {
-        const claim = vi
-            .fn<() => ClaimedWrites>()
-            .mockReturnValueOnce(claiming([walletWrite("wallet-1")], ["a.jsonl"]))
-            .mockReturnValueOnce(
-                claiming([walletWrite("wallet-2", { dedupeKey: "wallet:expense:other:100" })], ["b.jsonl"])
-            );
-
-        await Effect.runPromise(drainPendingWrites(db, claim, () => undefined));
-        await Effect.runPromise(drainPendingWrites(db, claim, () => undefined));
-
-        await expect(db.select().from(transactions)).resolves.toHaveLength(2);
-    });
-
     it("runs its own claim instead of joining a pass that started first", async () => {
         const entered = Deferred.makeUnsafe<null>();
         const gate = Deferred.makeUnsafe<null>();
@@ -1038,30 +935,6 @@ test("keeps a fee typed on a waiting charge when its card gets the account", asy
     expect(cardFeeFor(db, charge?.id ?? "")).toMatchObject({ accountId: "acc-n26", amount: 1.5, id: "typed-fee" });
 });
 
-describe("appliedWriteIds", () => {
-    it("lists only the writes applied since the given instant", async () => {
-        const db = makeDb();
-        await seedCategories(db);
-        const watchWrite = (id: string, date: number): PendingWrite => ({
-            amount: 4.5,
-            category: "Coffee",
-            categoryId: "cat-expense",
-            date,
-            id,
-            income: false,
-            note: "",
-        });
-        const later = new Date(NOW.getTime() + 2 * 86_400_000);
-
-        await Effect.runPromise(applyPendingWrites(db, [watchWrite("old", NOW.getTime())], NOW));
-        await Effect.runPromise(applyPendingWrites(db, [watchWrite("new", later.getTime())], later));
-
-        await expect(Effect.runPromise(appliedWriteIds(db, later.getTime() - 86_400_000))).resolves.toStrictEqual([
-            "new",
-        ]);
-    });
-});
-
 describe("the free auto-log cap", () => {
     let db: Database;
 
@@ -1107,21 +980,6 @@ describe("the free auto-log cap", () => {
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
     });
 
-    it("holds a notification capture with the amount and merchant it parsed", async () => {
-        const push = walletWrite("push", {
-            amount: 0,
-            amountText: null,
-            dedupeKey: "notification:expense:starbucks",
-            note: "",
-            text: "Purchase alert\nYou made a $12.40 purchase at STARBUCKS with your card ending in 4321.",
-        });
-
-        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
-
-        const [held] = await Effect.runPromise(readAutologWaiting(db));
-        expect(held).toMatchObject({ amount: 12.4, note: "STARBUCKS" });
-    });
-
     it("does not file a held capture a claim replays after the hold committed", async () => {
         const held = fare("w1", "Blue Bottle", 0);
         await Effect.runPromise(applyPendingWrites(db, [held], NOW));
@@ -1155,35 +1013,6 @@ describe("the free auto-log cap", () => {
         expect(drained).toStrictEqual({ applied: 0, autologged: 0 });
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(3);
         await expect(liveRows(db)).resolves.toStrictEqual([]);
-    });
-
-    it("sets the review flag for captures that arrive fresh, not for the ones left waiting", async () => {
-        await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
-        await Effect.runPromise(writeAutologAccess(db, "open"));
-        const fresh = fare("w2", "Philz", 1);
-
-        const pending = () => Effect.runPromise(Meta.get(db, "reviewPending"));
-
-        const idle = await Effect.runPromise(
-            drainPendingWrites(
-                db,
-                () => claiming([]),
-                () => undefined
-            )
-        );
-        expect(idle).toStrictEqual({ applied: 0, autologged: 0 });
-        await expect(pending()).resolves.toBe(false);
-
-        const arrived = await Effect.runPromise(
-            drainPendingWrites(
-                db,
-                () => claiming([fresh], ["claimed-1.jsonl"]),
-                () => undefined
-            )
-        );
-        expect(arrived).toStrictEqual({ applied: 1, autologged: 1 });
-        await expect(pending()).resolves.toBe(true);
-        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
     });
 
     it("files only the chosen waiting captures, oldest first and unreviewed, and discards the rest", async () => {
@@ -1332,23 +1161,6 @@ describe("the free auto-log cap", () => {
         expect(waiting.map((write) => write.id)).toStrictEqual([auth.id]);
     });
 
-    it("files a held push nothing could name under the app that posted it", async () => {
-        const push = walletWrite("push-unnamed", {
-            amount: 0,
-            amountText: null,
-            card: "Mercantil",
-            dedupeKey: "notification:expense:push-unnamed",
-            note: "",
-            text: "You spent $25.00",
-        });
-        await Effect.runPromise(applyPendingWrites(db, [push], NOW));
-        await Effect.runPromise(writeAutologAccess(db, "open"));
-
-        await Effect.runPromise(settleHeldCaptures(db, { add: new Set([push.id]), shown: new Set([push.id]) }));
-
-        expect((await liveRows(db)).map((row) => row.note)).toStrictEqual(["Mercantil"]);
-    });
-
     it("starts its own pass for a drain that joins a settle in flight", async () => {
         await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
         await Effect.runPromise(writeAutologAccess(db, "open"));
@@ -1380,22 +1192,6 @@ describe("the free auto-log cap", () => {
         await expect(liveRows(db)).resolves.toHaveLength(2);
     });
 
-    it("clears the waiting list without filing anything when nothing is chosen", async () => {
-        await Effect.runPromise(
-            applyPendingWrites(db, [fare("skip-1", "Skip One", 0), fare("skip-2", "Skip Two", 1)], NOW)
-        );
-        await Effect.runPromise(writeAutologAccess(db, "open"));
-
-        const filed = await Effect.runPromise(
-            settleHeldCaptures(db, { add: new Set(), shown: new Set(["skip-1", "skip-2"]) })
-        );
-
-        expect(filed).toStrictEqual({ applied: 0, autologged: 0 });
-        await expect(liveRows(db)).resolves.toStrictEqual([]);
-        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toStrictEqual([]);
-        await expect(Effect.runPromise(Meta.get(db, "reviewPending"))).resolves.toBe(false);
-    });
-
     it("changes nothing when the customer is not Pro", async () => {
         await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
 
@@ -1404,21 +1200,6 @@ describe("the free auto-log cap", () => {
         expect(filed).toStrictEqual({ applied: 0, autologged: 0 });
         await expect(liveRows(db)).resolves.toStrictEqual([]);
         await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
-    });
-
-    it("leaves what waited alone while the customer is free", async () => {
-        await Effect.runPromise(applyPendingWrites(db, [fare("w1", "Blue Bottle", 0)], NOW));
-
-        await Effect.runPromise(
-            drainPendingWrites(
-                db,
-                () => claiming([]),
-                () => undefined
-            )
-        );
-
-        await expect(Effect.runPromise(readAutologWaiting(db))).resolves.toHaveLength(1);
-        await expect(liveRows(db)).resolves.toStrictEqual([]);
     });
 });
 

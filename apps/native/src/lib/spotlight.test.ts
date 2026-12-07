@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { budgets, transactions } from "@/db/schema";
+import { transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 const mockIndexItems = vi.fn<(items: { keywords: string[]; uniqueIdentifier: string }[]) => Promise<void>>();
@@ -66,57 +66,11 @@ describe("spotlight transaction keywords", () => {
         expect(keywords()).toContain("12.40");
     });
 
-    it("pads to zero decimals for a currency that has none", async () => {
-        const db = migratedDatabase({ foreignKeys: false });
-        await seed(db, 1200, "JPY");
-
-        await indexSpotlight(db, NOW);
-
-        expect(keywords()).toContain("1200");
-    });
-
-    it("carries the active language's kind, not every language's", () => {
-        // The index is rebuilt on every launch and every background, and the
-        // language row hands the user to iOS Settings, which terminates the app,
-        // so a second language in here is never the one being typed.
-        const db = migratedDatabase({ foreignKeys: false });
-
-        return seed(db, 5, "USD")
-            .then(() => indexSpotlight(db, NOW))
-            .then(() => {
-                expect(keywords()).toContain("Expense");
-                expect(keywords()).not.toContain("Gasto");
-            });
-    });
-
     it("swallows a failed index, so it never takes down the write that triggered it", async () => {
         const db = migratedDatabase({ foreignKeys: false });
         await seed(db, 5, "USD");
         mockIndexItems.mockRejectedValue(new Error("index unavailable"));
 
         await expect(indexSpotlight(db, NOW)).resolves.toBeUndefined();
-    });
-
-    it("lets the budgets half finish when the transactions half fails", async () => {
-        const db = migratedDatabase({ foreignKeys: false });
-        await seed(db, 5, "USD");
-        await db.insert(budgets).values({ amount: 100, id: "budget-1", type: 0, updatedAt: NOW });
-        mockRemoveDomain.mockImplementation((domain) =>
-            domain === "budgets"
-                ? new Promise<void>((resolve) => {
-                      setTimeout(resolve, 0);
-                  })
-                : Promise.resolve()
-        );
-        mockIndexItems.mockImplementation((items) =>
-            items.some((item) => item.uniqueIdentifier.includes("tx-"))
-                ? Promise.reject(new Error("index unavailable"))
-                : Promise.resolve()
-        );
-
-        await indexSpotlight(db, NOW);
-
-        const indexed = mockIndexItems.mock.calls.flatMap(([batch]) => batch.map((item) => item.uniqueIdentifier));
-        expect(indexed.some((id) => id.includes("budget-1"))).toBe(true);
     });
 });

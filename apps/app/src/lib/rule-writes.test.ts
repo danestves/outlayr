@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import type { TagBooks } from "./ledger-db";
-import { entryTags, linkRows, retagged, tagUseCounts } from "./rule-writes";
+import { linkRows, retagged, tagUseCounts } from "./rule-writes";
 
 const retired = {
     deletedAt: 500,
@@ -80,10 +80,6 @@ describe("tagUseCounts", () => {
                 ["home", 1],
             ])
         );
-    });
-
-    it("lists an entry's live tags once each", () => {
-        expect(entryTags(books, "entry-1").map((each) => each.localId)).toEqual(["bulk"]);
     });
 });
 

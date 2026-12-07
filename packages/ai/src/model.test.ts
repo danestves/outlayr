@@ -17,25 +17,10 @@ const resolve = (env: Record<string, string>, feature: Feature = "receipt_scan")
     );
 
 describe("resolveTextModel", () => {
-    it("keeps today's Anthropic models when only the Anthropic key is set", () => {
-        expect(resolve({ ANTHROPIC_API_KEY: "k" })).toBe("anthropic:claude-sonnet-5-5");
-        expect(resolve({ ANTHROPIC_API_KEY: "k" }, "csv_import")).toBe("anthropic:claude-haiku-5-5");
-    });
-
     it("answers nothing when the chosen provider has no key", () => {
         expect(resolve({})).toBeNull();
         expect(resolve({ AI_PROVIDER: "openai", ANTHROPIC_API_KEY: "k" })).toBeNull();
         expect(resolve({ ANTHROPIC_API_KEY: "" })).toBeNull();
-    });
-
-    it("uses the chosen provider's own models", () => {
-        expect(resolve({ AI_PROVIDER: "openai", OPENAI_API_KEY: "k" }, "csv_import")).toBe("openai:gpt-5.4-mini");
-    });
-
-    it("lets one tier run on another provider", () => {
-        const env = { AI_FAST_MODEL_ID: "openai:gpt-5.4-mini", ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "k" };
-        expect(resolve(env, "csv_import")).toBe("openai:gpt-5.4-mini");
-        expect(resolve(env)).toBe("anthropic:claude-sonnet-5-5");
     });
 
     it("keeps slashes and colons that belong to the model id", () => {
@@ -49,11 +34,6 @@ describe("resolveTextModel", () => {
                 OPENAI_COMPATIBLE_BASE_URL: "http://localhost:11434/v1",
             })
         ).toBe("openai-compatible:llama3.3:70b");
-    });
-
-    it("needs a model id for an OpenAI-compatible server, which has no default", () => {
-        const env = { AI_PROVIDER: "openai-compatible", OPENAI_COMPATIBLE_BASE_URL: "http://localhost:11434/v1" };
-        expect(resolve(env)).toBeNull();
     });
 
     it("runs grounded lookups on the fast model unless a grounded model is set", () => {

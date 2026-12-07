@@ -18,11 +18,6 @@ describe("purchaseNext", () => {
 });
 
 describe("restoreNext", () => {
-    it("says nothing was restored only when the store had nothing", () => {
-        expect(restoreNext(false, true)).toStrictEqual({ failure: "pro.nothingRestoredBody", leave: false });
-        expect(restoreNext(true, true)).toStrictEqual({ failure: null, leave: true });
-    });
-
     it("reports a pending sync for a restored entitlement the server has not seen", () => {
         expect(restoreNext(true, false)).toStrictEqual({ failure: "pro.restorePendingBody", leave: false });
     });

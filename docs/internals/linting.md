@@ -156,9 +156,9 @@ suite, and both stay on in `src/`.
 
 ## React Compiler
 
-`apps/native` ships through the React Compiler (`experiments.reactCompiler` in `app.config.ts`; babel-preset-expo adds the plugin when Metro's caller sets `supportsReactCompiler`). `apps/site` does not run it: `@vitejs/plugin-react` there has no compiler plugin.
+`apps/native` ships through the React Compiler (`experiments.reactCompiler` in `app.config.ts`; babel-preset-expo adds the plugin when Metro's caller sets `supportsReactCompiler`). `apps/app` and `apps/site` do not run it: `@vitejs/plugin-react` there has no compiler plugin.
 
-The compiler rules (`REACT_COMPILER_RULES` in `vite.config.ts`) are **errors**. `react/exhaustive-deps` stays `warn`, with no findings. `react/todo` is off: it reports syntax the compiler cannot lower yet, which the coverage test below tracks per file instead. No source file disables a `react/*` rule: code the compiler would skip is restructured, and `react/rule-suppression` reports any disable that comes back.
+The compiler rules (`REACT_COMPILER_RULES` in `vite.config.ts`) are **errors**. `react/exhaustive-deps` stays `warn`, with no findings. `react/todo`, syntax the compiler cannot lower yet, is an error in `apps/native/src` only, the one tree that runs it. No source file disables a `react/*` rule: code the compiler would skip is restructured, and `react/rule-suppression` reports any disable that comes back.
 
 The last five findings were `exhaustive-effect-dependencies`: a dependency the effect never reads, used as a trigger. Each was removed without changing when anything runs:
 
@@ -168,7 +168,7 @@ The last five findings were `exhaustive-effect-dependencies`: a dependency the e
 - `lib/ledger-adoption.tsx`: `??=` was the only path to `db`, and the compiler cannot lower `??=`, so `db` looked unused. It is an explicit `if` now.
 - `apps/site` demo `sentence-form.tsx`: `idle` and the `touches` counter are one `number | null`, null while idle.
 
-oxlint's compiler rules are a port and do not see every bailout: `try`/`finally`, value blocks inside `try`/`catch` and `??=` pass lint and still make the real compiler skip the component, which then ships unmemoized. `src/test-react-compiler.ts` compiles every `src` file with the app's own `babel.config.js` and Metro's release caller, and fails on any bailout outside `KNOWN_BAILOUTS`. It also fails when a listed file compiles, so the list only shrinks. The compiler itself is about 80% of the cost, close to three CPU minutes for the tree under vitest, so it runs as four `react-compiler-coverage-N.test.ts` shards that vitest spreads across workers.
+oxlint's compiler rules are a port and do not see every bailout: `??=`, `||=` and value blocks (`?.`, `??`) inside `try`/`catch` pass lint and still make the real compiler skip the component, which then ships unmemoized. `vp run --filter @outlayr/native test:compiler` compiles every `src` file with the app's own `babel.config.js` and Metro's release caller, and fails on any bailout. The compiler is slow, so this runs in CI on native changes and not in `vp run test`.
 
 ## Why vitest is re-anchored
 
@@ -192,7 +192,7 @@ oxlint's compiler rules are a port and do not see every bailout: `try`/`finally`
 | `locked-rules` | The same paths: a disable directive that names a locked rule fails, so the rule has no escape hatch. Locked today: `no-react-effects`, `no-manual-memo` and `locked-rules` itself. A directive naming no rule silences every check, this one included; only generated files carry one. |
 | `no-raw-timers` | The same paths: no `setTimeout`, `setInterval`, `requestAnimationFrame` or their clears inside a component or hook (a function named `use…` or capitalized), where a pending timer outlives the unmount. Use `useTimers()` from the lifecycle module. A timer that must outlive the screen keeps a directive with its reason. |
 | `no-test-timeout-or-retry` | On in test files instead: no timeout argument on a test or hook, no `{ timeout }` or `{ retry }` options, no `vi.setConfig` override. A test that needs more time is waiting on something it should await. `*.live.test.ts` model probes are exempt. |
-| `no-manual-memo` | `apps/native/src`: no `useMemo`, `useCallback`, `memo` or memo directive (`"use memo"`, `"use no memo"`, `"use no forget"`). The compiler memoizes, and a directive hides a bailout from the coverage test. Ratcheted by `MANUAL_MEMO_FILES`, see "Rules we scoped". |
+| `no-manual-memo` | `apps/native/src`: no `useMemo`, `useCallback`, `memo` or memo directive (`"use memo"`, `"use no memo"`, `"use no forget"`). The compiler memoizes, and a directive hides a bailout from `test:compiler`. Ratcheted by `MANUAL_MEMO_FILES`, see "Rules we scoped". |
 | `no-hookless-use-function` | `apps/native/src`: a `use*` function must call a hook. The compiler only compiles functions that do, so a hookless one rebuilds what it returns on every render. Rename it, as `unconfiguredSession` in `lib/auth-client.ts` was. |
 | `no-hermes-unsupported-apis` | `apps/native/src`, and what it imports at runtime from `packages/money/src` and `confect/lib/syncTables.ts`: no `Array#toSorted` and no `Intl.Segmenter`. Neither name is in the shipped Hermes (260318099.0.4) VM, while `toReversed`, `toSpliced` and `with` are, so those stay allowed. Tests run on node and are exempt. |
 | `prefer-effect-fn` | Every file outside the node-side scope: a function that only returns `Effect.gen(...)` is written `Effect.fn("Module.operation")(...)`, which names its span. |

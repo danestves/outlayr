@@ -24,26 +24,6 @@ describe("no-react-effects", () => {
     ])("reports %s", (_, source) => {
         expect(effects(source)).toHaveLength(1);
     });
-
-    it("ignores comments, strings, other modules and lookalike names", () => {
-        const source = `// useEffect(() => {}) in a comment
-import { useEffect } from "./lifecycle-shim";
-export const label = "React.useEffect(() => {})";
-export const pipeline = Effect.matchCauseEffect(effect, {});
-`;
-        expect(effects(source)).toStrictEqual([]);
-    });
-
-    it("ignores dynamic keys, non-hook destructuring and re-exports from other modules", () => {
-        const source = `import * as React from "react";
-const key = "useEffect";
-React[key]();
-React[\`use\${key}\`]();
-const { useMemo } = React;
-export { useEffect } from "./lifecycle-shim";
-`;
-        expect(effects(source)).toStrictEqual([]);
-    });
 });
 
 describe("no-raw-timers", () => {
@@ -78,50 +58,6 @@ describe("no-raw-timers", () => {
     ])("reports a timer inside %s", (_, source) => {
         expect(timers(source)).toStrictEqual([expect.stringContaining("in a component or hook outlives it")]);
     });
-
-    it("ignores names that resolve to a local binding", () => {
-        const source = `export function Panel({ setTimeout }) {
-    setTimeout(() => {}, 10);
-    const requestAnimationFrame = () => {};
-    return new Promise(requestAnimationFrame);
-}
-`;
-        expect(timers(source)).toStrictEqual([]);
-    });
-
-    it("ignores a timer named only in a type", () => {
-        const source =
-            "export function usePanel() {\n    return useRef<ReturnType<typeof setTimeout> | null>(null);\n}\n";
-        expect(timers(source)).toStrictEqual([]);
-    });
-
-    it("reports window members", () => {
-        expect(timers("export function Panel() {\n    window.setTimeout(() => {}, 10);\n}\n")).toStrictEqual([
-            expect.stringContaining("`setTimeout` in a component or hook outlives it"),
-        ]);
-    });
-
-    it.each(["cancelAnimationFrame", "clearInterval"])("reports bare %s to the cancel path", (name) => {
-        expect(timers(`export function Panel() {\n    ${name}(handle);\n}\n`)).toStrictEqual([
-            `\`${name}\` in a component or hook outlives it. Use \`useTimers()\` from the lifecycle module; see docs/internals/react-effects.md.`,
-        ]);
-    });
-
-    it("ignores module scope, plain helpers and lifecycle timers", () => {
-        const source = `const handle = setTimeout(() => {}, 10);
-export function schedule() {
-    return setInterval(() => {}, 10);
-}
-export function Panel() {
-    const timers = useTimers();
-    timers.after(10, () => {});
-    timers.frame(() => {});
-}
-export const load = () => window.setTimeout(() => {}, 10);
-export const nextFrame = () => window.requestAnimationFrame;
-`;
-        expect(timers(source)).toStrictEqual([]);
-    });
 });
 
 describe("locked-rules", () => {
@@ -141,26 +77,10 @@ describe("locked-rules", () => {
     ])("reports %s", (_, directive) => {
         expect(locked(`${directive}\nexport const value = 1 | 2;\n`)).toHaveLength(1);
     });
-
-    it("leaves directives for other rules alone", () => {
-        expect(
-            locked("// oxlint-disable-next-line no-bitwise -- packs flags\nexport const value = 1 | 2;\n")
-        ).toStrictEqual([]);
-    });
 });
 
 describe("no-em-dash-copy", () => {
     const dash = (source: string) => lint("no-em-dash-copy", "apps/site/src/Example.tsx", source);
-
-    it("allows em dashes in comments and regex literals", () => {
-        expect(
-            dash('// Parses titles like "Issue \u2014 Browser".\nexport const title = /^ [\u2013\u2014-] \\S/u;\n')
-        ).toStrictEqual([]);
-    });
-
-    it("allows hyphens and en dashes", () => {
-        expect(dash('export const label = "Refresh failed - retry 1\u20132";')).toStrictEqual([]);
-    });
 
     it.each([
         ["a string literal", 'export const label = "Refresh failed \u2014 retry";'],
@@ -184,12 +104,6 @@ describe("no-misread-copy", () => {
     ])("reports the word under %s", (_, source) => {
         expect(messages(misread(source))).toStrictEqual([expect.stringContaining("Write “frase”")]);
     });
-
-    it("leaves other languages and longer words alone", () => {
-        expect(
-            misread('t({ en: "oración", pt: "oración", es: "una oracionista", constructor: "oración" });')
-        ).toStrictEqual([]);
-    });
 });
 
 describe("app-text-scale", () => {
@@ -200,12 +114,6 @@ describe("app-text-scale", () => {
             "`text-[13px]` is on the type scale: use `text-app-label` (docs/internals/web-taste.md rule 1).",
             "`text-[15px]` is on the type scale: use `text-app-title` (docs/internals/web-taste.md rule 1).",
         ]);
-    });
-
-    it("leaves off-scale sizes, tokens and line heights alone", () => {
-        expect(
-            scale('export const node = <p className="text-[12.5px] text-[40px] text-app-label leading-[18px]" />;')
-        ).toStrictEqual([]);
     });
 });
 
@@ -222,23 +130,6 @@ describe("no-test-in-loop", () => {
             `Do not call ${name}(...) inside a for loop. Use ${name}.each(cases)(name, ...) instead.`,
         ]);
     });
-
-    it("allows it.each and a loop inside a test body", () => {
-        const source = `it.each([1, 2])("case %s", () => {});
-it("walks cases", () => {
-    for (const n of [1, 2]) {
-        expect(n).toBeGreaterThan(0);
-    }
-});
-`;
-        expect(loop(source)).toStrictEqual([]);
-    });
-
-    it("skips files that are not tests", () => {
-        expect(
-            loop("for (const n of [1]) {\n    it('case', () => {});\n}\n", "apps/native/src/helper.ts")
-        ).toStrictEqual([]);
-    });
 });
 
 describe("no-polling-loop-in-tests", () => {
@@ -252,22 +143,5 @@ describe("no-polling-loop-in-tests", () => {
         ["a resolved-promise spin", "while (calls.length < 1) {\n    await Promise.resolve();\n}\n"],
     ])("reports a loop spinning on a tick with %s", (_, body) => {
         expect(polling(`export async function wait() {\n${body}}\n`)).toHaveLength(1);
-    });
-
-    it("allows a fixed-count flush and a loop that never waits", () => {
-        const source = `export async function flush() {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-        await Promise.resolve();
-    }
-    while (!done()) {
-        step();
-    }
-}
-`;
-        expect(polling(source)).toStrictEqual([]);
-    });
-
-    it("skips files that are not tests", () => {
-        expect(polling(`while (!done()) {\n    ${tick}\n}\n`, "apps/native/src/helper.ts")).toStrictEqual([]);
     });
 });

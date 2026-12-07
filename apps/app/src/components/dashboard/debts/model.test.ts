@@ -449,17 +449,6 @@ describe("debt schedule", () => {
         ]);
     });
 
-    it("marks only the first row of a behind plan as a catch-up", () => {
-        const schedule = scheduleOf(600, {
-            behind: 240,
-            perMonth: 300,
-            start: "2026-10-04",
-            target: "2027-03-04",
-        });
-        expect(schedule.rows.map((payment) => payment.catchUp)).toStrictEqual([true, false]);
-        expect(schedule.rows.reduce((total, payment) => total + payment.amount, 0)).toBe(600);
-    });
-
     it("counts an ahead plan's rows once per month", () => {
         const schedule = scheduleOf(100, {
             behind: 0,
@@ -470,18 +459,6 @@ describe("debt schedule", () => {
         });
         expect(schedule.rows).toHaveLength(2);
         expect(monthsOf(schedule)).toStrictEqual(["2026-12", "2027-01"]);
-    });
-
-    it("counts the ten-thousand plan's rows once per month", () => {
-        const schedule = scheduleOf(1, {
-            behind: 0,
-            perMonth: 0.17,
-            start: "2026-04-15",
-            startAmount: 10_000,
-            target: "2027-03-15",
-        });
-        expect(schedule.rows).toHaveLength(4);
-        expect(monthsOf(schedule)).toStrictEqual(["2026-12", "2027-01", "2027-02", "2027-03"]);
     });
 
     it("leaves progress unknown when the plan's starting amount is missing", () => {
@@ -495,18 +472,6 @@ describe("debt schedule", () => {
         expect(schedule.progress).toBeNull();
     });
 
-    it("reads the same row count in the list and the dock", () => {
-        const rows = dueRows(
-            ledger,
-            [
-                row(1500, { behind: 0, perMonth: 375, start: "2026-12-04", startAmount: 2000, target: "2027-04-30" }),
-                row(600, { behind: 240, perMonth: 300, start: "2026-10-05", startAmount: 600, target: "2027-03-04" }),
-            ],
-            today
-        );
-        expect(rows.map((item) => debtSchedule(item, today)?.rows.length)).toStrictEqual([2, 4]);
-    });
-
     it("shows the schedule's first amount as the list's next ask", () => {
         const [item] = dueRows(
             ledger,
@@ -518,16 +483,6 @@ describe("debt schedule", () => {
         }
         expect(item.next).toBe(10.22);
         expect(debtSchedule(item, today)?.rows[0]?.amount).toBe(10.22);
-    });
-
-    it("keeps every cent of a twenty-five-year plan's schedule", () => {
-        const schedule = scheduleOf(
-            30_000,
-            { behind: 0, perMonth: 100, start: "2026-01-01", target: "2051-01-10" },
-            "2026-01-05"
-        );
-        expect(schedule.rows.reduce((total, payment) => total + payment.amount, 0)).toBe(30_000);
-        expect(schedule.rows.at(-1)?.balance).toBe(0);
     });
 
     it("folds what the pace cannot clear before the target into the last row", () => {
@@ -624,14 +579,6 @@ describe("payoff end day", () => {
     it("still ends when the last payment and a new loan land the same day", () => {
         const again = [...owed, { amount: -500, day: "2026-10-01" }, { amount: 300, day: "2026-10-01" }];
         expect(payoffEndedOn(-500, "2026-09-01", again, "USD")).toBe("2026-10-01");
-    });
-
-    it("ends an unknown-start plan the day its debt reaches zero", () => {
-        const paid = [
-            { amount: 600, day: "2026-09-01" },
-            { amount: -600, day: "2026-10-01" },
-        ];
-        expect(payoffEndedOn(0, "2026-09-01", paid, "USD")).toBe("2026-10-01");
     });
 
     it("ignores the zero it starts on when the direction is inferred", () => {

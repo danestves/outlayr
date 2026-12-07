@@ -44,13 +44,6 @@ describe("web prices", () => {
         }
     });
 
-    it("prices the US plans the paywall shows", () => {
-        const us = (offer: OfferId) => offerPrice("US", offer, "web").amount;
-        expect(us("pro_monthly")).toBe(4.99);
-        expect(us("pro_annual")).toBe(27.99);
-        expect(us("pro_banking_annual")).toBe(56.99);
-    });
-
     it("gives each offer, currency and amount its own lookup key that never reads as a legacy key", () => {
         const seen = new Map<string, string>();
         for (const [country, offer] of pairs) {

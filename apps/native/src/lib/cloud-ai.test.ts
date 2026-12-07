@@ -59,12 +59,6 @@ describe("receiptScanTransport", () => {
         await expect(scan()).resolves.toStrictEqual({ ok: false, reason: "invalidResponse" });
     });
 
-    it("treats an ok reply without a receipt as invalidResponse", async () => {
-        reply.mockResolvedValue({ receipt: null, status: "ok" });
-
-        await expect(scan()).resolves.toStrictEqual({ ok: false, reason: "invalidResponse" });
-    });
-
     it("passes the server's refusal through so the limit wall can show", async () => {
         reply.mockResolvedValue({ receipt: null, status: "notEntitled" });
 

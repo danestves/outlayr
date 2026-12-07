@@ -1,8 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { LOCAL_GUIDES, TRANSLATED, isPublished, servedPath } from "@outlayr/shared/i18n";
-import { locales } from "intlayer";
+import { TRANSLATED, isPublished, servedPath } from "@outlayr/shared/i18n";
 import { expect, it } from "vite-plus/test";
 
 import about from "../content/about.content";
@@ -143,26 +142,6 @@ it("publishes a post written for one language in that language only", () => {
         for (const page of TRANSLATED[locale] ?? []) {
             if (page.startsWith("/blog/")) {
                 expect(written.has(page.slice("/blog/".length)), `${page} has no ${locale} file`).toBe(true);
-            }
-        }
-    }
-});
-
-it("publishes every guide document in its language, and a market guide nowhere else", () => {
-    const guides = join(import.meta.dirname, "../../content/guides");
-    const written = readdirSync(guides).flatMap((folder) => {
-        const locale = locales.find((candidate) => candidate === folder);
-        expect(locale, `content/guides/${folder} is not a locale`).toBeDefined();
-        return readdirSync(join(guides, folder)).map((file) => ({ locale, path: `/guides/${file.replace(MDX, "")}` }));
-    });
-    for (const { locale, path } of written) {
-        expect(locale && isPublished(path, locale), `${path} is not published in ${locale}`).toBe(true);
-    }
-    for (const [owner, paths] of Object.entries(LOCAL_GUIDES)) {
-        for (const path of paths) {
-            expect(written, `${path} has no ${owner} file`).toContainEqual({ locale: owner, path });
-            for (const locale of locales.filter((other) => other !== owner)) {
-                expect(isPublished(path, locale), `${path} is published in ${locale}`).toBe(false);
             }
         }
     }

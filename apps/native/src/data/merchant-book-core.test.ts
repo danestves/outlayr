@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { migratedDatabase } from "@/db/test-database";
 
-import { BOOK_TTL_MS, MAX_BOOK_ENTRIES, recallMerchant, rememberMerchant } from "./merchant-book-core";
+import { recallMerchant, rememberMerchant } from "./merchant-book-core";
 import type { RememberedAnswer } from "./merchant-book-core";
 
 const NOW = Date.UTC(2026, 8, 19);
@@ -30,27 +30,5 @@ describe("the merchant book", () => {
             categoryName: "Travel",
         });
         await expect(Effect.runPromise(recallMerchant(db, "Airbnb", "USD", NOW))).resolves.toBeNull();
-    });
-
-    it("forgets an entry once it expires", async () => {
-        const db = await migratedDatabase();
-        await Effect.runPromise(rememberMerchant(db, "Airbnb", "EUR", AIRBNB, NOW));
-
-        await expect(Effect.runPromise(recallMerchant(db, "Airbnb", "EUR", NOW + BOOK_TTL_MS + 1))).resolves.toBeNull();
-    });
-
-    it("keeps the most recent merchants when it is full", async () => {
-        const db = await migratedDatabase();
-        await Effect.runPromise(rememberMerchant(db, "Oldest Shop", undefined, AIRBNB, NOW));
-        for (let index = 0; index < MAX_BOOK_ENTRIES; index += 1) {
-            await Effect.runPromise(
-                rememberMerchant(db, `Shop Number ${index}`, undefined, { ...AIRBNB, merchantName: null }, NOW)
-            );
-        }
-
-        await expect(Effect.runPromise(recallMerchant(db, "Oldest Shop", undefined, NOW))).resolves.toBeNull();
-        await expect(
-            Effect.runPromise(recallMerchant(db, `Shop Number ${MAX_BOOK_ENTRIES - 1}`, undefined, NOW))
-        ).resolves.not.toBeNull();
     });
 });

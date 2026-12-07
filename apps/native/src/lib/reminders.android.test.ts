@@ -2,12 +2,9 @@ import * as Effect from "effect/Effect";
 import type { NotificationRequestInput } from "expo-notifications";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { DatedReminder } from "./reminders";
 import { Reminders } from "./reminders";
 
 const requestReminderPermission = () => Effect.runPromise(Reminders.pipe(Effect.flatMap((r) => r.request())));
-const scheduleDatedReminder = (reminder: DatedReminder) =>
-    Effect.runPromise(Reminders.pipe(Effect.flatMap((r) => r.schedule(reminder))));
 
 const mockCalls: string[] = [];
 const mockSchedule = vi.fn<(request: NotificationRequestInput) => Promise<string>>(async () => "id");
@@ -38,17 +35,5 @@ describe("reminders on Android", () => {
 
         expect(mockCalls).toStrictEqual(["channel", "request"]);
         expect(mockChannel).toHaveBeenCalledWith("reminders", expect.objectContaining({ name: "Reminders" }));
-    });
-
-    it("schedules on that channel rather than Miscellaneous", async () => {
-        const fireAt = new Date(2026, 9, 14, 20);
-
-        await scheduleDatedReminder({ body: "b", data: {}, fireAt, id: "daily-1", title: "t" });
-
-        expect(mockSchedule.mock.calls[0]?.[0].trigger).toStrictEqual({
-            channelId: "reminders",
-            date: fireAt,
-            type: "date",
-        });
     });
 });

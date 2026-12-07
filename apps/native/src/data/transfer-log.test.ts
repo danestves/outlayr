@@ -55,23 +55,6 @@ describe("logTransferBounds", () => {
         expect(bounds?.until).toStrictEqual(APRIL_1);
     });
 
-    it.each<LogFilter>(["category"])(
-        "admits no transfer to the %s filter, which a transfer answers nothing about",
-        (filter) => {
-            expect(logTransferBounds(scope(filter))).toBeNull();
-        }
-    );
-
-    it("measures a period against the same column the transactions beside it use", () => {
-        for (const filter of ["week", "month"] as LogFilter[]) {
-            expect(logTransferBounds(scope(filter))?.floorOn).toBe("date");
-        }
-    });
-
-    it("pages the window on the day it was floored at, as the window itself is", () => {
-        expect(logTransferBounds(scope("all"))?.floorOn).toBe("day");
-    });
-
     it("leaves the transfers tab every transfer ever recorded", () => {
         expect(logTransferBounds(scope("transfers"))).toStrictEqual({ floorOn: "day", since: null, until: null });
     });

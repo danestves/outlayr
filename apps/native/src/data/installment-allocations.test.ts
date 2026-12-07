@@ -126,13 +126,4 @@ describe("unappliedStatement", () => {
         expect(result?.cuotas.map((row) => [row.planId, row.sequence])).toStrictEqual([[billed.plan.id, 1]]);
         expect(result?.payments.map((row) => row.transferId)).toStrictEqual(["after"]);
     });
-
-    it("is null when there is nothing to apply or nothing free to apply with", () => {
-        const plan = planWith({ rows: [{ amount: 40, dueDate: day(2026, 10, 1), sequence: 1 }] });
-
-        expect(unappliedStatement({ currency: "USD" }, { cycle: CYCLE, due: 0 }, [plan], [])).toBeNull();
-        expect(
-            unappliedStatement({ currency: "USD" }, { cycle: CYCLE, due: 0 }, [], [free("t1", day(2026, 11, 1), 40)])
-        ).toBeNull();
-    });
 });

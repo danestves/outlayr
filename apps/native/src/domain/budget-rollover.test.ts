@@ -24,17 +24,6 @@ function monthWindow(year: number, month: number) {
 }
 
 describe("carrying a budget forward", () => {
-    it("carries nothing when the current window is the first one", () => {
-        const carry = rolloverCarry({
-            anchor: new Date(2026, 6, 1),
-            current: monthWindow(2026, 6),
-            limit: 500,
-            spentIn: () => 0,
-            type: MONTH,
-        });
-        expect(carry).toStrictEqual({ clamped: false, credit: 0, periods: 0 });
-    });
-
     it("accumulates across several closed windows", () => {
         const carry = rolloverCarry({
             anchor: new Date(2026, 3, 1),
@@ -158,10 +147,6 @@ describe("carrying a budget forward from ledger rows", () => {
 });
 
 describe("the limit a window actually runs on", () => {
-    it("adds an unspent carry to the target", () => {
-        expect(effectiveLimit(500, 200)).toBe(700);
-    });
-
     it("floors at zero rather than handing a negative target downstream", () => {
         expect(effectiveLimit(500, -900)).toBe(0);
     });

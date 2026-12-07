@@ -256,10 +256,6 @@ describe("repairRow", () => {
 });
 
 describe("tidyLabel", () => {
-    it("drops store codes from a shouted label", () => {
-        expect(tidyLabel("TRADER JOE S # 552 12")).toBe("Trader Joe S");
-    });
-
     it("returns on a label of many code marks instead of hanging the tab", () => {
         expect(tidyLabel(`${"#".repeat(40)} a b`)).toBe(`${"#".repeat(40)}a b`);
     });

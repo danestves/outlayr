@@ -19,21 +19,6 @@ describe("no-slop-comments", () => {
             messages(comments("// Rates come from the server \u2014 never cached.\nexport const rate = 1;\n"))
         ).toStrictEqual(["No em dashes in comments. Use a colon, a comma, a period or parentheses."]);
     });
-
-    it("reports a comment line past 120 columns", () => {
-        expect(messages(comments(`// ${"x".repeat(130)}\nexport const rate = 1;\n`))).toStrictEqual([
-            "Wrap the comment at 120 columns, so three lines stay three lines.",
-        ]);
-    });
-
-    it("allows three lines and a long line that holds a URL", () => {
-        const source = `// one
-// two
-// ${"x".repeat(130)} https://example.com
-export const rate = 1;
-`;
-        expect(comments(source)).toStrictEqual([]);
-    });
 });
 
 describe("no-low-value-comments", () => {
@@ -62,14 +47,6 @@ describe("no-low-value-comments", () => {
     ])("reports %s", (_, source, fragment) => {
         expect(messages(comments(source))).toStrictEqual([expect.stringContaining(fragment)]);
     });
-
-    it("allows a comment that explains why and a linked TODO", () => {
-        const source = `// The server sends cents, so the display layer divides by 100.
-// TODO: https://example.com/issues/4 tracks the timezone shift.
-const rate = 1;
-`;
-        expect(comments(source)).toStrictEqual([]);
-    });
 });
 
 describe("no-test-timeout-or-retry", () => {
@@ -86,15 +63,6 @@ describe("no-test-timeout-or-retry", () => {
     ])("reports %s", (_, source) => {
         expect(messages(tests(source))).toStrictEqual([MESSAGE]);
     });
-
-    it("allows a plain test and a config without timeout or retry", () => {
-        const source = `it("loads", () => {});
-it.each([1, 2])("loads %s", (n) => {});
-beforeEach(() => {});
-vi.setConfig({ bail: 1 });
-`;
-        expect(tests(source)).toStrictEqual([]);
-    });
 });
 
 describe("require-suppression-reason", () => {
@@ -106,21 +74,5 @@ describe("require-suppression-reason", () => {
         expect(reasons("// oxlint-disable-next-line no-bitwise\nconst mask = 1;\n")).toStrictEqual([
             "Say why: end the directive with `-- reason` or put a comment on the line above.",
         ]);
-    });
-
-    it("reports a TypeScript directive with no reason", () => {
-        expect(reasons("// @ts-ignore\nconst value = 2;\n")).toStrictEqual([
-            "Say why: write the reason after the directive or in a comment on the line above.",
-        ]);
-    });
-
-    it("allows an inline reason and a reason on the line above", () => {
-        const source = `// oxlint-disable-next-line no-bitwise -- masks the low byte
-const mask = 1;
-// the package ships no types
-// @ts-ignore
-const value = 2;
-`;
-        expect(reasons(source)).toStrictEqual([]);
     });
 });

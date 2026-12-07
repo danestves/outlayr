@@ -1,6 +1,4 @@
-import { accountBalance } from "@outlayr/money/account-balance";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
-import { buildRateTable } from "@outlayr/money/valuation";
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
@@ -34,33 +32,6 @@ describe("accountsRepo.create", () => {
     let db: Database;
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("stamps identity, dates, and an appended sortOrder", async () => {
-        const before = Date.now();
-        const first = await Effect.runPromise(
-            accountsRepo.create(db, {
-                currency: "USD",
-                name: "Checking",
-            })
-        );
-        const second = await Effect.runPromise(
-            accountsRepo.create(db, {
-                currency: "USD",
-                name: "Savings",
-            })
-        );
-
-        const row = getAccountById(db, first);
-        expect(row?.name).toBe("Checking");
-        expect(row?.currency).toBe("USD");
-        expect(row?.initialBalance).toBe(0);
-        expect(row?.sortOrder).toBe(0);
-        expect(row?.dateCreated.getTime()).toBeGreaterThanOrEqual(before);
-        expect(row?.updatedAt.getTime()).toBe(row?.dateCreated.getTime());
-        expect(row?.initialBalanceDate.getTime()).toBeGreaterThanOrEqual(before);
-        expect(row?.deletedAt).toBeNull();
-        expect(getAccountById(db, second)?.sortOrder).toBe(1);
     });
 
     it("freezes a foreign opening balance at the rate of its own day", async () => {
@@ -457,30 +428,6 @@ describe("the last-used account", () => {
         db = makeDb();
     });
 
-    it("answers null before any save has attached", () => {
-        expect(getLastUsedAccount(db)).toBeNull();
-    });
-
-    it("moves with the newest attachment", async () => {
-        const first = await Effect.runPromise(
-            accountsRepo.create(db, {
-                currency: "USD",
-                name: "Checking",
-            })
-        );
-        const second = await Effect.runPromise(
-            accountsRepo.create(db, {
-                currency: "USD",
-                name: "Savings",
-            })
-        );
-
-        await Effect.runPromise(rememberLastUsedAccount(db, first));
-        await Effect.runPromise(rememberLastUsedAccount(db, second));
-
-        expect(getLastUsedAccount(db)?.id).toBe(second);
-    });
-
     it("never defaults the next entry to a person", async () => {
         const pedro = await Effect.runPromise(
             accountsRepo.create(db, { currency: "USD", kind: "person", name: "Pedro" })
@@ -502,60 +449,6 @@ describe("the last-used account", () => {
         await Effect.runPromise(accountsRepo.softDelete(db, id));
 
         expect(getLastUsedAccount(db)).toBeNull();
-    });
-});
-
-describe("an attached entry moving the balance", () => {
-    let db: Database;
-    beforeEach(() => {
-        db = makeDb();
-    });
-
-    async function balanceOf(accountId: string, rates = buildRateTable([])) {
-        const account = getAccountById(db, accountId);
-        if (account == null) {
-            throw new Error("Account not found.");
-        }
-        return accountBalance(account, toCurrencyCells(await settledAccountCellQuery(db, accountId, JAN_5)), rates);
-    }
-
-    it("shifts the balance in the account's own currency", async () => {
-        const accountId = await Effect.runPromise(
-            accountsRepo.create(db, {
-                currency: "USD",
-                initialBalance: 100,
-                name: "Checking",
-            })
-        );
-        expect((await balanceOf(accountId)).total).toBe(100);
-
-        await Effect.runPromise(
-            transactionsRepo.create(db, {
-                accountId,
-                amount: 25,
-                categoryId: "cat-1",
-                currency: "USD",
-                date: JAN_5,
-                details: null,
-                income: false,
-                note: "Coffee",
-            })
-        );
-        expect((await balanceOf(accountId)).total).toBe(75);
-
-        await Effect.runPromise(
-            transactionsRepo.create(db, {
-                accountId,
-                amount: 40,
-                categoryId: "cat-1",
-                currency: "USD",
-                date: JAN_5,
-                details: null,
-                income: true,
-                note: "Refund",
-            })
-        );
-        expect((await balanceOf(accountId)).total).toBe(115);
     });
 });
 

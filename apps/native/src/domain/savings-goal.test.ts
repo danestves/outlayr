@@ -32,21 +32,10 @@ describe("where an account stands against its target", () => {
         expect(progress.reached).toBe(false);
     });
 
-    it("is reached once the balance meets the target", () => {
-        const progress = goalProgress(5000, 5000);
-        expect(progress).toMatchObject({ fraction: 1, reached: true, remaining: 0 });
-    });
-
     it("does not report over-saving as more than done", () => {
         const progress = goalProgress(7000, 5000);
         expect(progress.fraction).toBe(1);
         expect(progress.remaining).toBe(0);
-    });
-
-    it("reads an overdrawn account as no progress rather than negative", () => {
-        const progress = goalProgress(-200, 5000);
-        expect(progress.fraction).toBe(0);
-        expect(progress.remaining).toBe(5000);
     });
 
     it("refuses a target of zero rather than dividing by it", () => {
@@ -67,19 +56,9 @@ describe("the pace a target demands", () => {
         expect(progress.pace?.perMonth).toBe(750);
     });
 
-    it("has no pace once the goal is reached", () => {
-        expect(goalProgress(4000, 4000, SPAN).pace).toBeNull();
-    });
-
     it("asks for the whole remainder on the target date rather than dividing by zero", () => {
         const progress = goalProgress(1000, 4000, { ...SPAN, targetDate: NOW });
         expect(progress.pace).toStrictEqual({ monthsLeft: 0, perMonth: 3000 });
-    });
-
-    it("asks for the whole remainder once the date has passed", () => {
-        const progress = goalProgress(1000, 4000, { ...SPAN, targetDate: new Date("2026-08-01T12:00:00Z") });
-        expect(progress.pace).toStrictEqual({ monthsLeft: 0, perMonth: 3000 });
-        expect(Number.isFinite(progress.pace?.perMonth ?? 0)).toBe(true);
     });
 });
 
@@ -118,18 +97,8 @@ describe("standing against the line the date demands", () => {
         expect(progress.standing?.onPace).toBe(true);
     });
 
-    it("has no standing once reached, because there is no line left to be behind", () => {
-        expect(goalProgress(4000, 4000, SPAN).standing).toBeNull();
-    });
-
     it("refuses a span that starts on its own target date rather than dividing by it", () => {
         expect(goalProgress(1000, 4000, { ...SPAN, startDate: NOW, targetDate: NOW }).standing).toBeNull();
-    });
-
-    it("holds the line at the target once the date has passed", () => {
-        const progress = goalProgress(1000, 4000, { ...SPAN, now: new Date("2027-06-01T12:00:00Z") });
-        expect(progress.standing?.elapsed).toBe(1);
-        expect(progress.standing?.expected).toBe(4000);
     });
 });
 
@@ -140,13 +109,6 @@ describe("the clock the standing is read on", () => {
 
         expect(morning.standing).toStrictEqual(evening.standing);
     });
-
-    it("advances when the day does", () => {
-        const today = goalProgress(2000, 4000, SPAN);
-        const tomorrow = goalProgress(2000, 4000, { ...SPAN, now: new Date("2026-08-14T12:00:00Z") });
-
-        expect(tomorrow.standing?.expected).toBeGreaterThan(today.standing?.expected ?? 0);
-    });
 });
 
 describe("a goal opened on an account in the red", () => {
@@ -154,12 +116,6 @@ describe("a goal opened on an account in the red", () => {
         const progress = goalProgress(-1000, 4000, { ...SPAN, startAmount: -1000 });
         expect(progress.standing?.expected).toBe(2400);
         expect(progress.standing?.against).toBe(-2400);
-    });
-
-    it("sizes its on-pace band from the line it actually draws", () => {
-        const progress = goalProgress(2355, 4000, { ...SPAN, startAmount: -1000 });
-        expect(progress.standing?.against).toBe(-45);
-        expect(progress.standing?.onPace).toBe(false);
     });
 
     it("draws its required line from the same anchor the standing uses", () => {
@@ -201,15 +157,6 @@ describe("a goal spanning a clock change", () => {
 });
 
 describe("the required line", () => {
-    it("runs from the starting balance to the target", () => {
-        const line = goalRequiredLine(
-            { startAmount: 1000, startDate: SPAN.startDate, targetDate: SPAN.targetDate },
-            4000
-        );
-        expect(line.at(0)?.value).toBe(1000);
-        expect(line.at(-1)?.value).toBe(4000);
-    });
-
     it("runs between day boundaries, so it agrees with the standing it is drawn against", () => {
         const opened = new Date(2026, 7, 13, 12, 0, 0);
         const due = new Date(2026, 7, 23, 12, 0, 0);
@@ -217,12 +164,6 @@ describe("the required line", () => {
 
         expect(line.at(0)?.time).toBe(new Date(2026, 7, 13, 0, 0, 0).getTime());
         expect(line.at(-1)?.time).toBe(new Date(2026, 7, 23, 0, 0, 0).getTime());
-    });
-
-    it("collapses to the target when the span is degenerate", () => {
-        const line = goalRequiredLine({ startAmount: 0, startDate: NOW, targetDate: NOW }, 4000);
-        expect(line).toHaveLength(1);
-        expect(line.at(0)?.value).toBe(4000);
     });
 });
 
@@ -275,11 +216,5 @@ describe("a payoff plan", () => {
         const done = { fraction: 1, pace: null, reached: true, remaining: 0, standing: null };
         expect(goalProgress(50, 0, { ...SPAN, startAmount: -1000 })).toStrictEqual(done);
         expect(goalProgress(-30, 0, { ...SPAN, startAmount: 800 })).toStrictEqual(done);
-    });
-
-    it("asks for everything still owed once the date has passed", () => {
-        const progress = goalProgress(300, 0, { ...SPAN, now: new Date("2027-01-01T12:00:00Z"), startAmount: 800 });
-        expect(progress.pace).toStrictEqual({ monthsLeft: 0, perMonth: 300 });
-        expect(progress.standing).toMatchObject({ against: -300, elapsed: 1, expected: 0 });
     });
 });

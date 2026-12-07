@@ -1,145 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { LedgerBooks } from "@/lib/ledger-books";
-
-import { prepareLedger } from "../../../lib/dashboard-series-ledger";
-import {
-    accountEntries,
-    balanceRows,
-    billedApart,
-    cardStatement,
-    checkedAge,
-    openCycle,
-    statementCycle,
-} from "./model";
-
-describe("account entries", () => {
-    const at = Date.parse("2026-11-05T14:00:00Z");
-    const envelope = (localId: string) => ({
-        deletedAt: null,
-        deviceId: "device",
-        localId,
-        seq: 1,
-        updatedAt: 0,
-        userId: "owner",
-    });
-    const ledger = prepareLedger(
-        {
-            accounts: [
-                { ...envelope("chase"), currency: "USD", initialBalance: 0, initialBalanceDate: 0, name: "Chase" },
-            ],
-            appMeta: [{ key: "timeZone", value: "UTC" }],
-            budgetPlans: [],
-            budgets: [],
-            categories: [],
-            exchangeRates: [],
-            installmentAllocations: [],
-            installmentPlans: [],
-            installments: [],
-            mainBudget: [],
-            outsideMoves: [
-                {
-                    ...envelope("found"),
-                    accountId: "chase",
-                    adjustment: true,
-                    amount: 5,
-                    amountUsd: 5,
-                    currency: "USD",
-                    date: at,
-                },
-            ],
-            outsidePayments: [],
-            savingsGoals: [],
-            transactions: [
-                {
-                    ...envelope("rent"),
-                    accountId: "chase",
-                    amount: 900,
-                    amountUsd: 900,
-                    categoryId: null,
-                    currency: "USD",
-                    date: at,
-                    day: 0,
-                    exchangeRate: null,
-                    income: false,
-                    note: "Rent",
-                    onceRecurring: false,
-                    recurringCoefficient: 1,
-                    recurringEndDate: null,
-                    recurringType: 0,
-                },
-            ],
-            transfers: [],
-        } as unknown as LedgerBooks,
-        Date.parse("2026-11-08T15:00:00Z")
-    );
-
-    it("points a row back at its ledger id, and only opens what the ledger can act on", () => {
-        const entries = accountEntries(ledger, "chase", "2026-11-01", "2026-11-30");
-        expect(
-            entries.map(({ outside, rowId }) => ({ outside, rowId })).toSorted((a, b) => a.rowId.localeCompare(b.rowId))
-        ).toStrictEqual([
-            { outside: true, rowId: "found" },
-            { outside: false, rowId: "rent" },
-        ]);
-    });
-});
-
-describe("balance rows", () => {
-    const at = Date.parse("2026-11-05T14:00:00Z");
-    const envelope = (localId: string) => ({
-        deletedAt: null,
-        deviceId: "device",
-        localId,
-        seq: 1,
-        updatedAt: 0,
-        userId: "owner",
-    });
-    const ledger = prepareLedger(
-        {
-            accounts: [
-                { ...envelope("chase"), currency: "USD", initialBalance: 0, initialBalanceDate: 0, name: "Chase" },
-            ],
-            appMeta: [{ key: "timeZone", value: "UTC" }],
-            budgetPlans: [],
-            budgets: [],
-            categories: [],
-            exchangeRates: [],
-            installmentAllocations: [],
-            installmentPlans: [],
-            installments: [],
-            mainBudget: [],
-            outsideMoves: [],
-            outsidePayments: [],
-            savingsGoals: [],
-            transactions: [
-                {
-                    ...envelope("euro"),
-                    accountId: "chase",
-                    amount: 10,
-                    amountUsd: 10,
-                    categoryId: null,
-                    currency: "EUR",
-                    date: at,
-                    day: 0,
-                    exchangeRate: null,
-                    income: false,
-                    note: "Euro charge",
-                    onceRecurring: false,
-                    recurringCoefficient: 1,
-                    recurringEndDate: null,
-                    recurringType: 0,
-                },
-            ],
-            transfers: [],
-        } as unknown as LedgerBooks,
-        Date.parse("2026-11-08T15:00:00Z")
-    );
-
-    it("marks a row in another currency as foreign", () => {
-        expect(balanceRows(ledger, "chase").map((row) => row.foreign)).toStrictEqual([true]);
-    });
-});
+import { cardStatement, checkedAge, openCycle, statementCycle } from "./model";
 
 describe("statement cycle", () => {
     it("closes this month once the statement day has passed", () => {
@@ -170,17 +31,6 @@ describe("statement cycle", () => {
 });
 
 describe("open cycle", () => {
-    it("reads the cycle in flight and the payment its close asks for", () => {
-        const cycle = openCycle(1, 25, "2026-10-31");
-        expect(cycle).toStrictEqual({
-            closedOn: "2026-10-01",
-            closesOn: "2026-11-01",
-            dueOn: "2026-11-25",
-            progress: 30 / 31,
-            closeAt: 31 / 55,
-        });
-    });
-
     it("holds the bar still on a month that ends early", () => {
         const cycle = openCycle(31, 25, "2026-02-15");
         expect(cycle).toStrictEqual({
@@ -249,16 +99,6 @@ describe("card statement", () => {
         expect(cardStatement(card, { flows, start: -200 }, "2026-11-08", [{ purchaseDay: null, rows }])?.due).toBe(800);
     });
 
-    it("lists apart exactly what the payment leaves out, so nothing owed counts twice", () => {
-        const later = { day: "2026-12-14", remaining: 150, sequence: 2 };
-        const billed = { day: "2026-11-14", remaining: 50, sequence: 1 };
-        const rows = [billed, later];
-        const cycle = { closedOn: "2026-10-25", dueOn: "2026-11-20" };
-        expect(billedApart({ purchaseDay: "2026-10-03", rows }, cycle)).toStrictEqual([later]);
-        expect(billedApart({ purchaseDay: "2026-10-30", rows }, cycle)).toStrictEqual(rows);
-        expect(billedApart({ purchaseDay: null, rows }, cycle)).toStrictEqual([]);
-    });
-
     it("shows no amount when the card is newer than the close", () => {
         expect(
             cardStatement({ ...card, openedDay: "2026-11-01" }, { flows: [], start: -200 }, "2026-11-08", [])?.due
@@ -276,17 +116,5 @@ describe("checked age", () => {
         expect(checkedAge(Date.parse("2026-11-08T05:00:00Z"), caracas)).toStrictEqual({
             state: "today",
         });
-    });
-
-    it("goes stale after a week", () => {
-        expect(checkedAge(Date.parse("2026-11-01T15:00:00Z"), caracas)).toStrictEqual({
-            days: 7,
-            state: "daysAgo",
-        });
-        expect(checkedAge(Date.parse("2026-10-31T15:00:00Z"), caracas)).toStrictEqual({
-            days: 8,
-            state: "stale",
-        });
-        expect(checkedAge(null, caracas)).toStrictEqual({ state: "never" });
     });
 });

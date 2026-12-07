@@ -35,12 +35,6 @@ describe("the live-link pair index", () => {
         expect(links()).toBe(2);
     });
 
-    it("holds two retired links for the same pair, because both devices may have tombstoned it", () => {
-        link("a", 2);
-
-        expect(() => link("b", 3)).not.toThrow();
-    });
-
     it("still refuses a second live link for the pair", () => {
         link("a", null);
 

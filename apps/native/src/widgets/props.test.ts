@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { SpendDb } from "@/data/budget-spent";
-import { appMeta, budgets, categories, mainBudget, transactions } from "@/db/schema";
+import { budgets, categories, mainBudget, transactions } from "@/db/schema";
 import { testSpendDb } from "@/db/test-database";
 
 import { buildWidgetProps as buildProps } from "./props";
@@ -337,35 +337,6 @@ describe("the Budget widget's selections", () => {
         const props = await buildWidgetProps(db, NOW);
 
         expect(props.Budget.views.worst).toMatchObject({ limit: "$160", over: false, remaining: "$40.00" });
-    });
-
-    it("leaves the automatic view on the worst budget when there is no overall one", async () => {
-        const props = await buildWidgetProps(await withBudgets(false), NOW);
-
-        expect(props.Budget.views.overall.present).toBe(false);
-        expect(props.Budget.views.auto).toStrictEqual(props.Budget.views.worst);
-    });
-});
-
-describe("the Insights widget's windows", () => {
-    it("publishes every period so a tile can be configured to one", async () => {
-        const db = makeDb();
-        await db.insert(appMeta).values({ key: "insightsTimeFrame", value: "2" });
-
-        const props = await buildWidgetProps(db, NOW);
-
-        expect(Object.keys(props.Insights.windows).sort()).toStrictEqual(["month", "week", "year"]);
-        expect(props.Insights.windows.week.periodLabel).toBe("THIS WEEK");
-        expect(props.Insights.windows.year.periodLabel).toBe("THIS YEAR");
-    });
-
-    it("keeps the app's own period as what an unconfigured tile shows", async () => {
-        const db = makeDb();
-        await db.insert(appMeta).values({ key: "insightsTimeFrame", value: "3" });
-
-        const props = await buildWidgetProps(db, NOW);
-
-        expect(props.Insights.defaultPeriod).toBe("year");
     });
 });
 

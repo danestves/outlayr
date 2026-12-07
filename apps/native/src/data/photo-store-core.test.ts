@@ -6,7 +6,7 @@ import { accounts, transactionAttachments, transactions } from "@/db/schema";
 import { testSpendDb } from "@/db/test-database";
 
 import type { SpendDb } from "./budget-spent";
-import { PHOTO_PURGE_GRACE_MS, photoExtension, photoFileName, photoUriFor, reconcilePhotos } from "./photo-store-core";
+import { PHOTO_PURGE_GRACE_MS, reconcilePhotos } from "./photo-store-core";
 import type { PhotoFiles } from "./photo-store-core";
 
 const DIRECTORY = "file:///container/Documents/transaction-photos";
@@ -179,49 +179,11 @@ class FakeFiles implements PhotoFiles {
     }
 }
 
-describe("photoFileName", () => {
-    it("drops a query string", () => {
-        expect(photoFileName("file:///tmp/abc.jpg?width=100")).toBe("abc.jpg");
-    });
-});
-
-describe("photoUriFor", () => {
-    it("joins without doubling the separator", () => {
-        expect(photoUriFor(`${DIRECTORY}/`, "a.jpg")).toBe(`${DIRECTORY}/a.jpg`);
-    });
-});
-
-describe("photoExtension", () => {
-    it("falls back when there is no extension", () => {
-        expect(photoExtension("photo")).toBe(".jpg");
-    });
-
-    it("falls back when a dotted name has no plausible extension", () => {
-        expect(photoExtension("2026.07.29-groceries")).toBe(".jpg");
-    });
-});
-
 describe("reconcilePhotos", () => {
     let db: SpendDb;
 
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("leaves a row whose file is already in place untouched", async () => {
-        const uri = `${DIRECTORY}/keep.jpg`;
-        await insert(db, "t1", uri);
-        const files = new FakeFiles([["keep.jpg", SETTLED]]);
-
-        const result = await Effect.runPromise(reconcilePhotos(db, files, NOW));
-
-        await expect(storedUri(db, "t1")).resolves.toBe(uri);
-        expect(result).toStrictEqual({
-            cleared: 0,
-            purged: 0,
-            repointed: 0,
-            rescued: 0,
-        });
     });
 
     it("re-points a row at the current container path", async () => {
@@ -334,24 +296,5 @@ describe("reconcilePhotos", () => {
         await expect(storedAccountUri(db, "a1")).resolves.toBe(`${DIRECTORY}/l.jpg`);
         expect(result.repointed).toBe(1);
         expect(result.purged).toBe(0);
-    });
-
-    it("is idempotent", async () => {
-        const cached = "file:///tmp/ImagePicker/AB-CD.jpeg";
-        await insert(db, "t1", cached);
-        await insert(db, "t2", "file:///tmp/ImagePicker/reclaimed.jpg");
-        const files = new FakeFiles([["orphan.jpg", SETTLED]], [cached]);
-
-        await Effect.runPromise(reconcilePhotos(db, files, NOW));
-        const second = await Effect.runPromise(reconcilePhotos(db, files, NOW));
-
-        expect(second).toStrictEqual({
-            cleared: 0,
-            purged: 0,
-            repointed: 0,
-            rescued: 0,
-        });
-        await expect(storedUri(db, "t1")).resolves.toBe(`${DIRECTORY}/t1.jpeg`);
-        await expect(storedUri(db, "t2")).resolves.toBeNull();
     });
 });

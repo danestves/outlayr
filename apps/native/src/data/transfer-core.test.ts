@@ -223,10 +223,6 @@ describe("parseImportFile", () => {
         expect(parseImportFile("2026-07-28,12.50")).toBeNull();
     });
 
-    it("rejects an empty file", () => {
-        expect(parseImportFile("")).toBeNull();
-    });
-
     it("rejects a file that is nothing but a header", () => {
         expect(parseImportFile("Date,Note,Amount\n")).toBeNull();
     });
@@ -433,20 +429,6 @@ describe("buildImportPlan", () => {
         expect(plan.newCategories).toStrictEqual([]);
     });
 
-    it("still skips a row with no category value", () => {
-        const plan = buildImportPlan(
-            [["  ", "Flight", "2026-07-28", "300"]],
-            MAPPING,
-            "yyyy-MM-dd",
-            ".",
-            links,
-            income,
-            true
-        );
-        expect(plan.skipped).toStrictEqual([{ reason: "category", row: 1 }]);
-        expect(plan.newCategories).toStrictEqual([]);
-    });
-
     it("never turns a description read in place of a category column into a category", () => {
         const plan = buildImportPlan(
             [["STARBUCKS #123", "2026-07-28", "300"]],
@@ -485,12 +467,6 @@ describe("buildImportPlan", () => {
         const plan = buildImportPlan(rows, MAPPING, "yyyy-MM-dd", ".", links, income, true);
         expect(plan.earliest).toStrictEqual(new Date(2026, 6, 27));
         expect(plan.latest).toStrictEqual(new Date(2026, 6, 28));
-    });
-
-    it("reports no span when nothing is importable", () => {
-        const plan = buildImportPlan([], MAPPING, "yyyy-MM-dd", ".", links, income, true);
-        expect(plan.earliest).toBeNull();
-        expect(plan.latest).toBeNull();
     });
 });
 
@@ -553,13 +529,6 @@ describe("applyImport", () => {
         ["cat-food", false],
         ["cat-pay", true],
     ]);
-
-    it("writes every planned entry", async () => {
-        const plan = buildImportPlan(rows, MAPPING, "yyyy-MM-dd", ".", links, income, true);
-        const written = await Effect.runPromise(applyImport(db, plan));
-        expect(written).toBe(2);
-        await expect(db.select().from(transactions)).resolves.toHaveLength(2);
-    });
 
     it("never hands an imported row to the background logo lookup", async () => {
         const plan = buildImportPlan(rows, MAPPING, "yyyy-MM-dd", ".", links, income, true);

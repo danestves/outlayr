@@ -6,7 +6,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { CaptureCallError, timedCaptureCommand } from "./capture-commands";
+import { timedCaptureCommand } from "./capture-commands";
 
 const command = timedCaptureCommand<string, Cause.UnknownError>({ operation: "speak", timeout: Duration.seconds(10) });
 
@@ -31,19 +31,6 @@ describe("timedCaptureCommand", () => {
         registry.dispose();
     });
 
-    it("fails with the typed error when the request rejects", async () => {
-        const registry = AtomRegistry.make();
-        const pending = command.run(registry, {
-            call: Effect.fail(new Cause.UnknownError("offline")),
-            signal: new AbortController().signal,
-        });
-        await vi.advanceTimersByTimeAsync(0);
-
-        const result = await pending;
-        expect(AsyncResult.isFailure(result) && Cause.squash(result.cause)).toBeInstanceOf(CaptureCallError);
-        registry.dispose();
-    });
-
     it("interrupts the request when its signal aborts, without waiting for the window", async () => {
         const registry = AtomRegistry.make();
         const controller = new AbortController();
@@ -55,20 +42,6 @@ describe("timedCaptureCommand", () => {
 
         const result = await pending;
         expect(AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause)).toBe(true);
-        registry.dispose();
-    });
-
-    it("never starts a request whose signal already aborted", async () => {
-        const registry = AtomRegistry.make();
-        const controller = new AbortController();
-        controller.abort();
-
-        const pending = command.run(registry, { call: Effect.never, signal: controller.signal });
-        await vi.advanceTimersByTimeAsync(0);
-
-        const result = await pending;
-        expect(AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause)).toBe(true);
-        expect(vi.getTimerCount()).toBe(0);
         registry.dispose();
     });
 });

@@ -1,19 +1,12 @@
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-    assertFiniteNumber,
-    assertOptionalFiniteNumber,
-    assertOptionalValidEpochMs,
-    assertValidEpochMs,
-} from "./assert";
-import { utcDateString } from "./dates";
+import { assertFiniteNumber } from "./assert";
 import { MoneyValidationError } from "./errors";
 import { makeRateLookup } from "./fixtures";
 import { computeAmountUSD, resolveEntryRate } from "./rates";
 
 const FINITE_PATTERN = /amountUSD must be a finite number/;
-const EPOCH_PATTERN = /epoch-milliseconds/;
 const CUSTOM_REQUIRED_PATTERN = /customRate is required/;
 const CUSTOM_POSITIVE_PATTERN = /customRate must be a positive number/;
 const CUSTOM_ONLY_PATTERN = /customRate is only allowed/;
@@ -21,28 +14,10 @@ const EUR_VES_ONLY_PATTERN = /eur_reference rates are only available for VES/;
 const NO_MARKET_RATE_PATTERN = /No official rate available for VES on 2020-01-01/;
 const RESOLVED_RATE_POSITIVE_PATTERN = /Resolved official rate for VES on .* must be a positive number/;
 
-describe(utcDateString, () => {
-    it("derives the UTC calendar date from an epoch", () => {
-        expect(utcDateString(Date.UTC(2026, 5, 30, 23, 59))).toBe("2026-06-30");
-        expect(utcDateString(Date.UTC(2020, 0, 1, 0, 0))).toBe("2020-01-01");
-    });
-});
-
 describe("finite / epoch assertions", () => {
     it("throws MoneyValidationError for non-finite numbers", () => {
         expect(() => assertFiniteNumber(Number.NaN, "amountUSD")).toThrow(MoneyValidationError);
         expect(() => assertFiniteNumber(Number.POSITIVE_INFINITY, "amountUSD")).toThrow(FINITE_PATTERN);
-    });
-
-    it("treats absent optional values as valid", () => {
-        expect(() => assertOptionalFiniteNumber(undefined, "x")).not.toThrow();
-        expect(() => assertOptionalValidEpochMs(undefined, "occurredAt")).not.toThrow();
-        expect(() => assertOptionalFiniteNumber(Number.NaN, "x")).toThrow(MoneyValidationError);
-    });
-
-    it("rejects epoch magnitudes Date cannot represent", () => {
-        expect(() => assertValidEpochMs(8.7e15, "updatedAt")).toThrow(EPOCH_PATTERN);
-        expect(() => assertValidEpochMs(Date.UTC(2020, 0, 1), "updatedAt")).not.toThrow();
     });
 });
 

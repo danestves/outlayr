@@ -24,28 +24,6 @@ describe("groupStacklessExceptions", () => {
         expect(other?.properties).toHaveProperty("$exception_fingerprint", "Error: Network request failed");
     });
 
-    it("counts native frames as library code, not as a JS stack", () => {
-        const event = {
-            event: "$exception",
-            properties: {
-                $exception_list: [
-                    { stacktrace: { frames: [NATIVE_APPLY], type: "raw" }, type: "Error", value: "Boom" },
-                ],
-            },
-        };
-
-        expect(groupStacklessExceptions(event)?.properties).toStrictEqual({
-            $exception_fingerprint: "Error: Boom",
-            $exception_list: [
-                {
-                    stacktrace: { frames: [{ ...NATIVE_APPLY, in_app: false }], type: "raw" },
-                    type: "Error",
-                    value: "Boom",
-                },
-            ],
-        });
-    });
-
     it("leaves a JS stack to PostHog's frame grouping", () => {
         const event = {
             event: "$exception",

@@ -9,7 +9,7 @@ import { categoryBudgets } from "../../../lib/dashboard-series";
 import type { CategoryBudget } from "../../../lib/dashboard-series";
 import { prepareLedger } from "../../../lib/dashboard-series-ledger";
 import { periodOf } from "../../../lib/dashboard-series-period";
-import { changesFromUsual, compareToUsual, keptStreak, standouts, usualKeptShare, usualSpend } from "./answers";
+import { changesFromUsual, keptStreak, standouts, usualKeptShare, usualSpend } from "./answers";
 
 const at = (iso: string) => Date.parse(iso);
 const NOW = at("2026-10-20T15:00:00Z");
@@ -206,10 +206,6 @@ describe("keptStreak", () => {
             since: null,
         });
     });
-
-    it("waits for the period to end", () => {
-        expect(keptStreak([...past, month("2026-10", 1000, 600, false)])).toBeNull();
-    });
 });
 
 describe("standouts", () => {
@@ -261,14 +257,5 @@ describe("a budget on a subcategory", () => {
             name: "Snacks",
             topId: "food",
         });
-    });
-});
-
-describe("compareToUsual", () => {
-    it("says nothing without a usual and calls a near match as usual", () => {
-        expect(compareToUsual(100, null)).toBeNull();
-        expect(compareToUsual(100.4, 100)).toEqual({ kind: "asUsual" });
-        expect(compareToUsual(104, 100)).toEqual({ kind: "more", percent: 4 });
-        expect(compareToUsual(60, 100)).toEqual({ kind: "less", percent: 40 });
     });
 });

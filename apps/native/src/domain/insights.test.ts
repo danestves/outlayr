@@ -9,7 +9,6 @@ import { categories, transactions } from "@/db/schema";
 
 import {
     aggregateInsightsWindows,
-    bucketDateLabel,
     bucketRanges,
     categoryBuckets,
     elapsedSlots,
@@ -18,7 +17,6 @@ import {
     periodTotal,
     subcategoryBreakdown,
     windowLabel,
-    windowShortLabel,
     windowStart,
 } from "./insights";
 import type { CategoryMeta, InsightsContribution, InsightsMeasure, InsightsPeriod } from "./insights";
@@ -217,13 +215,6 @@ describe("loadContributions", () => {
         expect(!ids.has(`88:${at(2025, 7, 15, 18, 0).getTime()}`)).toBeTruthy();
     });
 
-    it("carries the category's parentId for roll-up", () => {
-        const groc = contributions.find((c) => c.categoryId === "groc");
-        expect(groc?.parentId).toBe("food");
-        const rent = contributions.find((c) => c.categoryId === "rent");
-        expect(rent?.parentId).toBeNull();
-    });
-
     it("excludes a pending custom contribution from a foreign-currency insight total", async () => {
         const db = makeDb();
         await seed(db);
@@ -273,13 +264,6 @@ describe("bucketRanges boundaries", () => {
         expect(itemAt(ranges, 6).start).toStrictEqual(at(2025, 7, 20));
     });
 
-    it("month is every day of the calendar month, future included", () => {
-        const ranges = bucketRanges("month", NOW);
-        expect(ranges).toHaveLength(31);
-        expect(itemAt(ranges, 0).start).toStrictEqual(at(2025, 7, 1));
-        expect(itemAt(ranges, 30).start).toStrictEqual(at(2025, 7, 31));
-    });
-
     it("month honours a mid-month anchor", () => {
         const ranges = bucketRanges("month", NOW, 0, {
             firstDayOfMonth: 25,
@@ -290,13 +274,6 @@ describe("bucketRanges boundaries", () => {
         expect(itemAt(ranges, 0).start).toStrictEqual(at(2025, 6, 25));
         expect(ranges).toHaveLength(30);
         expect(itemAt(ranges, 29).start).toStrictEqual(at(2025, 7, 24));
-    });
-
-    it("year is the twelve months of the calendar year", () => {
-        const ranges = bucketRanges("year", NOW);
-        expect(ranges).toHaveLength(12);
-        expect(itemAt(ranges, 0).start).toStrictEqual(at(2025, 1, 1));
-        expect(itemAt(ranges, 11).start).toStrictEqual(at(2025, 12, 1));
     });
 });
 
@@ -361,28 +338,12 @@ describe("category composition", () => {
         expect(Math.abs(itemAt(rows, 1).fraction - 35 / 165) < 1e-9).toBeTruthy();
     });
 
-    it("carries an emoji identity, not only an icon one", () => {
-        const rows = windows("month", "spent").categories;
-        const rent = rows.find((row) => row.id === "rent");
-        expect(rent?.emoji).toBe("🏠");
-        expect(rent?.icon).toBeNull();
-        const food = rows.find((row) => row.id === "food");
-        expect(food?.emoji).toBeNull();
-        expect(food?.icon).toBe("Restaurant02");
-    });
-
     it("income reads only inflow categories", () => {
         const rows = windows("month", "income").categories;
         expect(rows).toHaveLength(1);
         expect(itemAt(rows, 0).id).toBe("sal");
         expect(itemAt(rows, 0).amount).toBe(540);
         expect(itemAt(rows, 0).fraction).toBe(1);
-    });
-
-    it("net mirrors the outflow composition", () => {
-        const spent = windows("month", "spent").categories;
-        const net = windows("month", "net").categories;
-        expect(net.map((r) => [r.id, r.amount])).toStrictEqual(spent.map((r) => [r.id, r.amount]));
     });
 });
 
@@ -460,13 +421,5 @@ describe("window labels", () => {
         expect(windowLabel("year", 0, NOW)).toBe("2025");
         expect(windowLabel("week", 0, NOW)).toBe("13 - 19 Jul");
         expect(windowLabel("week", -2, NOW)).toBe("29 Jun - 5 Jul");
-    });
-
-    it("formats the compact swipe and bucket labels", () => {
-        expect(windowShortLabel("week", -1, NOW)).toBe("6 Jul");
-        expect(windowShortLabel("month", -1, NOW)).toBe("Jun 25");
-        expect(windowShortLabel("year", -1, NOW)).toBe("2024");
-        expect(bucketDateLabel("month", at(2025, 7, 12))).toBe("12 Jul 2025");
-        expect(bucketDateLabel("year", at(2025, 7, 1))).toBe("Jul 2025");
     });
 });

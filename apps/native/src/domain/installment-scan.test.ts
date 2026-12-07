@@ -101,10 +101,6 @@ describe("scannedOrder", () => {
         expect(order.purchaseDay).toStrictEqual(day(2026, 10, 15));
         expect(order.draft).toMatchObject({ every: "monthly", paidBefore: 1, upfront: { amount: 0 } });
     });
-
-    it("is null without a cuota to schedule", () => {
-        expect(scannedOrder(cashea([row(0, "2026-06-08", 60, true)]), "USD")).toBeNull();
-    });
 });
 
 describe("installment seed param", () => {

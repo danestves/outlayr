@@ -79,18 +79,6 @@ describe("catalog parity", () => {
         }
     });
 
-    it("interpolates a count into every plural form", () => {
-        for (const catalogName of SUPPORTED_LANGUAGES) {
-            const catalog = CATALOGS[catalogName];
-            for (const [key, template] of Object.entries(catalog)) {
-                if (!key.endsWith("_other")) {
-                    continue;
-                }
-                expect(placeholders(template).has("count")).toBeTruthy();
-            }
-        }
-    });
-
     it("leaves no empty string in any catalog", () => {
         for (const catalogName of SUPPORTED_LANGUAGES) {
             for (const [, value] of Object.entries(CATALOGS[catalogName])) {

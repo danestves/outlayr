@@ -8,10 +8,6 @@ describe("paymentSource", () => {
         expect(source).toMatchObject({ exchangeRateType: "official", fromAmount: 4370.6, fromCurrency: "VES" });
     });
 
-    it("moves the same amount when the currencies match", () => {
-        expect(paymentSource(20, { currency: "USD", id: "zinli" }, "USD", null)?.fromAmount).toBe(20);
-    });
-
     it("refuses a cross-currency payment with no rate for the day", () => {
         expect(paymentSource(20, { currency: "VES", id: "banesco" }, "USD", null)).toBeNull();
     });

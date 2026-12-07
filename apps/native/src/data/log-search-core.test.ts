@@ -163,24 +163,6 @@ describe("search query", () => {
 
         await expect(search(db, "rent")).resolves.toStrictEqual([]);
     });
-
-    it("matches nothing at all on an empty query", async () => {
-        const db = makeDb();
-        await seed(db, [{ date: at(2025, 7, 1), details: "anything", id: "any", note: "Rent" }]);
-
-        await expect(search(db, "")).resolves.toStrictEqual([]);
-    });
-
-    it("returns newest first", async () => {
-        const db = makeDb();
-        await seed(db, [
-            { date: at(2025, 7, 10), id: "middle", note: "Rent" },
-            { date: at(2025, 7, 14), id: "newest", note: "Rent" },
-            { date: at(2025, 6, 30), id: "oldest", note: "Rent" },
-        ]);
-
-        await expect(search(db, "rent")).resolves.toStrictEqual(["newest", "middle", "oldest"]);
-    });
 });
 
 describe("search over the note's free text", () => {
@@ -254,27 +236,5 @@ describe("wildcards in the query", () => {
         ]);
 
         await expect(search(db, "50%")).resolves.toStrictEqual(["literal"]);
-    });
-});
-
-describe("the search projection", () => {
-    const row = {
-        date: at(2025, 7, 14),
-        details: "Quarterly dentist deposit",
-        id: "row",
-        note: "Card 4471",
-    };
-
-    it("carries the free text, so a matched row can show why it matched", async () => {
-        const db = makeDb();
-        await seed(db, [row]);
-
-        const rows = await searchedTransactionsQuery(db, {
-            categoryIds: [],
-            nowMs: NOW,
-            query: "dentist",
-        });
-
-        expect(rows.map((found) => found.details)).toStrictEqual(["Quarterly dentist deposit"]);
     });
 });

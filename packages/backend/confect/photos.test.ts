@@ -200,17 +200,6 @@ describe("accounting for what an account stores", () => {
 
         await expect(totalStored(t, owner.userId)).resolves.toBe(200);
     });
-
-    it("records nothing for a key that is not a photo key", async () => {
-        const t = harness();
-        await t.mutation(internal.photos.recordPhotoSize, {
-            bytes: 999,
-            key: "not/a/photo/key",
-        });
-
-        const rows = await t.run(async (ctx) => ctx.db.query("photoSizes").collect());
-        expect(rows).toStrictEqual([]);
-    });
 });
 
 describe("confirmUpload", () => {

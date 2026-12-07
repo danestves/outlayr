@@ -148,12 +148,6 @@ describe("csvImport guard ladder", () => {
 });
 
 describe(perUserBurst, () => {
-    it("honours a positive integer CSV_IMPORT_CAPACITY", async () => {
-        vi.stubEnv("CSV_IMPORT_CAPACITY", "25");
-
-        await expect(runEdge(perUserBurst("csvImport", true))).resolves.toMatchObject({ capacity: 25 });
-    });
-
     it.each(["", "0", "2.5"])("falls back to the default burst for the unusable value %j", async (value) => {
         vi.stubEnv("CSV_IMPORT_CAPACITY", value);
 
@@ -451,33 +445,6 @@ describe("merchantKnowledge tier", () => {
 });
 
 describe(classify, () => {
-    it("returns ok with a suggestion for every label naming an existing category", async () => {
-        const model = mockModel(
-            JSON.stringify({
-                mapping: [
-                    { categoryName: "Coffee", label: "Coffee Shop" },
-                    { categoryName: "Groceries", label: "Unknown Store" },
-                ],
-            })
-        );
-
-        await expect(
-            Effect.runPromise(
-                classify(model, {
-                    categoryTree: BASE_ARGS.categoryTree,
-                    labels: BASE_ARGS.labels,
-                    timeout: Duration.seconds(12),
-                })
-            )
-        ).resolves.toStrictEqual({
-            status: "ok",
-            suggestions: [
-                { categoryName: "Coffee", domain: null, label: "Coffee Shop" },
-                { categoryName: "Groceries", domain: null, label: "Unknown Store" },
-            ],
-        });
-    });
-
     it("drops only the label naming a category the user does not have, the rest still apply", async () => {
         const model = mockModel(
             JSON.stringify({

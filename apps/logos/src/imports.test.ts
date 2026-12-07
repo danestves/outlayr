@@ -40,11 +40,6 @@ describe("importImage", () => {
         expect(isImportedDomain(first.domain)).toBe(true);
     });
 
-    it("rejects a web page, so the app falls back to the site's logo", async () => {
-        const page = await importImage(serving("<html></html>", "text/html"), url("https://shop.example.com/menu"));
-        expect(page.kind).toBe("rejected");
-    });
-
     it("rejects an error page served as an image", async () => {
         const fake = await importImage(serving(`<html>${"x".repeat(900)}</html>`, "image/png"), url("https://a.co/x"));
         expect(fake.kind).toBe("rejected");

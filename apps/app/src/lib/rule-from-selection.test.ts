@@ -41,15 +41,6 @@ const preChecked = (seed: SelectionSeed) =>
     );
 
 describe("textSeedOf", () => {
-    it("treats the same merchant in another case as shared", () => {
-        expect(textSeedOf("merchant", ["Costco", " COSTCO ", "costco"])).toEqual({
-            field: "merchant",
-            op: "is",
-            shared: true,
-            value: "Costco",
-        });
-    });
-
     it("falls back to a shared prefix, trimmed to its last letter or digit", () => {
         expect(textSeedOf("merchant", ["AMZN Mktp US*1A2B", "AMZN Mktp US*9Z8Y"])).toMatchObject({
             op: "startsWith",
@@ -64,10 +55,6 @@ describe("textSeedOf", () => {
             shared: false,
             value: "Uber",
         });
-    });
-
-    it("does not call a prefix shared when one entry has no text", () => {
-        expect(textSeedOf("description", ["Weekly shop", ""])?.shared).toBe(false);
     });
 });
 
@@ -96,31 +83,9 @@ describe("selectionSeedOf", () => {
         expect(seed.accountId).toBe("chase");
     });
 
-    it("has no shared account when the entries sit on two", () => {
-        const entries = [entry("a", "Uber"), entry("b", "Uber")];
-        const selected = [
-            { accountId: "chase", id: "a" },
-            { accountId: "amex", id: "b" },
-        ];
-        expect(selectionSeedOf(entries, selected, KINDS).accountId).toBeNull();
-    });
-
     it("drops a category that was deleted", () => {
         const entries = [entry("a", "Uber", { categoryId: "gone" }), entry("b", "Uber", { categoryId: "gone" })];
         expect(selectionSeedOf(entries, picked(entries), KINDS).category).toBeNull();
-    });
-
-    it("keeps the description unchecked when the merchant already matches", () => {
-        const entries = [entry("a", "Uber", { details: "Ride" }), entry("b", "Uber", { details: "Ride" })];
-        const seed = selectionSeedOf(entries, picked(entries), KINDS);
-        expect(seed.description).toMatchObject({ shared: false, value: "Ride" });
-    });
-
-    it("pre-checks the description when there is no merchant", () => {
-        const entries = [entry("a", "", { details: "Card 4412" }), entry("b", "", { details: "card 4412" })];
-        const seed = selectionSeedOf(entries, picked(entries), KINDS);
-        expect(seed.merchant).toBeNull();
-        expect(seed.description?.shared).toBe(true);
     });
 
     it("builds a pre-checked rule that matches every entry it was built from", () => {

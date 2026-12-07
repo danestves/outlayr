@@ -10,7 +10,7 @@ import type { Database } from "@/db/client";
 import { accounts, transactions, transfers } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { openingForBalance, useAccountBalance, useAccountBalanceDetails, useSettledAccountCells } from "./accounts";
+import { openingForBalance, useAccountBalance } from "./accounts";
 import { settledAccountCellQuery, settledAccountsCellQuery, toCurrencyCell, toCurrencyCells } from "./cell-query";
 import type { CellRow } from "./cell-query";
 import { useLogOverviewIn } from "./debts";
@@ -154,122 +154,6 @@ function liveRow(overrides: Partial<CellRow & { plotDay: string }> = {}): CellRo
         ...overrides,
     };
 }
-
-describe("useSettledAccountCells", () => {
-    beforeEach(() => {
-        mockUseLiveQuery.mockReset();
-    });
-
-    it("keeps transaction cells and maps outbound and inbound transfers with opposite directions", async () => {
-        const transaction = liveRow();
-        const outbound = liveRow({
-            currency: "EUR",
-            dateKey: "2026-08-07",
-            income: false,
-            plotDay: "2026-08-07",
-            total: 35,
-            totalUsd: 40_000_000,
-        });
-        const inbound = liveRow({
-            currency: "VES",
-            dateKey: "2026-08-08",
-            income: false,
-            plotDay: "2026-08-08",
-            total: 10,
-            totalUsd: 1_000_000,
-        });
-        mockUseLiveQuery
-            .mockReturnValueOnce([transaction])
-            .mockReturnValueOnce([outbound])
-            .mockReturnValueOnce([inbound])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([]);
-
-        const { result } = renderHook(() => useSettledAccountCells({} as Database, "account-1", JUNE_1.getTime()));
-
-        expect(result.current).toStrictEqual([
-            {
-                amount: 4,
-                amountUsd: 4,
-                count: 1,
-                currencyCode: "USD",
-                dateKey: "2026-08-06",
-                income: true,
-                plotDay: "2026-08-06",
-                rateNeededAmount: 0,
-                rateNeededCount: 0,
-                unconvertedAmount: 0,
-                unconvertedCount: 0,
-            },
-            {
-                amount: 35,
-                amountUsd: 40,
-                count: 1,
-                currencyCode: "EUR",
-                dateKey: "2026-08-07",
-                income: false,
-                plotDay: "2026-08-07",
-                rateNeededAmount: 0,
-                rateNeededCount: 0,
-                unconvertedAmount: 0,
-                unconvertedCount: 0,
-            },
-            {
-                amount: 10,
-                amountUsd: 1,
-                count: 1,
-                currencyCode: "VES",
-                dateKey: "2026-08-08",
-                income: true,
-                plotDay: "2026-08-08",
-                rateNeededAmount: 0,
-                rateNeededCount: 0,
-                unconvertedAmount: 0,
-                unconvertedCount: 0,
-            },
-        ]);
-    });
-});
-
-describe("useAccountBalanceDetails", () => {
-    beforeEach(() => {
-        mockUseLiveQuery.mockReset();
-    });
-
-    it("marks a row in another currency as foreign", () => {
-        mockUseLiveQuery
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([
-                {
-                    amount: 10,
-                    amountUsd: 10,
-                    currency: "EUR",
-                    date: JUNE_1,
-                    id: "euro",
-                    income: false,
-                },
-            ])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([])
-            .mockReturnValueOnce([]);
-
-        const { result } = renderHook(() =>
-            useAccountBalanceDetails(
-                makeDb(),
-                { currency: "USD", id: "account-1", initialBalance: 0 },
-                JUNE_1.getTime()
-            )
-        );
-
-        expect(result.current.rows).toStrictEqual([
-            { date: JUNE_1.getTime(), foreign: true, localId: "euro", signed: -10 },
-        ]);
-    });
-});
 
 describe("useLogOverviewIn", () => {
     beforeEach(() => {

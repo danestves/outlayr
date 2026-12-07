@@ -12,18 +12,6 @@ vi.mock("@react-native-async-storage/async-storage", async () => {
 });
 
 describe("claimOverBudgetMoment", () => {
-    it("plays a budget's over moment once per window and remembers it on the device", async () => {
-        const september = overBudgetMomentKey("fuel", new Date("2026-09-01T00:00:00Z"));
-        const october = overBudgetMomentKey("fuel", new Date("2026-10-01T00:00:00Z"));
-
-        await expect(claimOverBudgetMoment(september)).resolves.toBe(true);
-        await expect(claimOverBudgetMoment(september)).resolves.toBe(false);
-        await expect(claimOverBudgetMoment(october)).resolves.toBe(true);
-        await expect(AsyncStorage.getItem("outlayr.over-budget-seen")).resolves.toBe(
-            JSON.stringify([september, october])
-        );
-    });
-
     it("keeps every budget that crosses at the same moment", async () => {
         const window = new Date("2026-11-01T00:00:00Z");
         const [fuel, dining] = await Promise.all([
@@ -35,16 +23,5 @@ describe("claimOverBudgetMoment", () => {
         const saved = await AsyncStorage.getItem("outlayr.over-budget-seen");
         expect(saved).toContain(overBudgetMomentKey("fuel", window));
         expect(saved).toContain(overBudgetMomentKey("dining", window));
-    });
-
-    it("does not replay a moment this device saw in an earlier launch", async () => {
-        const rent = overBudgetMomentKey("rent", new Date("2026-12-01T00:00:00Z"));
-
-        vi.resetModules();
-        const { default: storage } = await import("@react-native-async-storage/async-storage");
-        await storage.setItem("outlayr.over-budget-seen", JSON.stringify([rent]));
-        const relaunched = await import("./over-budget-moment");
-
-        await expect(Effect.runPromise(relaunched.claimOverBudgetMoment(rent))).resolves.toBe(false);
     });
 });

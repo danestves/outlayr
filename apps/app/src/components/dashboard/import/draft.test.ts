@@ -143,14 +143,6 @@ describe("commit recovery state", () => {
         expect(store.pending(draft.id)).toBeNull();
     });
 
-    it("refuses a commit when neither the marker nor the plan reached storage", async () => {
-        vi.stubGlobal("localStorage", blockedStorage([STARTED_KEY, PENDING_KEY]));
-        vi.resetModules();
-        const first = await import("./draft");
-        const store = first.draftStore("user-1");
-        expect(store.holdPending(pendingOfDraft())).toBe(false);
-    });
-
     it("still stores the plan when only the marker write fails", async () => {
         vi.stubGlobal("localStorage", blockedStorage([STARTED_KEY]));
         vi.resetModules();

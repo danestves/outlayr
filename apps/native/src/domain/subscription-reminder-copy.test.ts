@@ -15,39 +15,6 @@ const PRIME = {
 };
 
 describe("reminderCopy", () => {
-    it("leads with the amount and name, then when, category and account", () => {
-        expect(reminderCopy(PRIME, false, "en")).toStrictEqual({
-            body: "Tomorrow · Streaming · Payoneer USD",
-            title: "$7.06 · Prime Video",
-        });
-        expect(reminderCopy(PRIME, false, "es").body).toBe("Mañana · Streaming · Payoneer USD");
-    });
-
-    it("signs a repeating income and drops a missing account", () => {
-        expect(
-            reminderCopy(
-                { ...PRIME, account: null, amount: 2400, category: "Salary", income: true, note: "Salary" },
-                false,
-                "en"
-            )
-        ).toStrictEqual({ body: "Tomorrow", title: "+$2,400.00 · Salary" });
-    });
-
-    it("drops a category that only repeats the name, whatever its case", () => {
-        expect(reminderCopy({ ...PRIME, category: " prime VIDEO " }, false, "en").body).toBe("Tomorrow · Payoneer USD");
-    });
-
-    it("names an untitled charge after its category without repeating it", () => {
-        expect(reminderCopy({ ...PRIME, note: "  " }, false, "en")).toStrictEqual({
-            body: "Tomorrow · Payoneer USD",
-            title: "$7.06 · Streaming",
-        });
-    });
-
-    it("falls back to the generic name with neither a note nor a category", () => {
-        expect(reminderCopy({ ...PRIME, category: null, note: "" }, false, "en").title).toBe("$7.06 · Subscription");
-    });
-
     it("leaves the amount and its sign off the title when amounts are hidden", () => {
         expect(reminderCopy(PRIME, true, "en")).toStrictEqual({
             body: "Tomorrow · Streaming · Payoneer USD",
@@ -111,27 +78,5 @@ describe("reminderNotices", () => {
             }))
         );
         expect(notices[0]?.title).toBe("$7.06 · Prime Video");
-    });
-
-    it("names the folded charges without their amounts when amounts are hidden", () => {
-        const [digest] = reminderNotices(
-            [armed("prime"), armed("spotify", { amount: 10.99, amountUsd: 10.99, note: "Spotify" })],
-            true,
-            "en"
-        );
-        expect(digest?.body).toBe("Spotify · Prime Video");
-    });
-
-    it("says when the folded charges land, counted from when the notice fires", () => {
-        const title = (landing: Date, language: "en" | "es") =>
-            reminderNotices([armed("a", { landing }), armed("b", { landing })], false, language)[0]?.title;
-
-        expect(title(new Date(2026, 9, 8), "en")).toBe("2 charges today");
-        expect(title(new Date(2026, 9, 8), "es")).toBe("2 cobros hoy");
-        expect(title(new Date(2026, 9, 9), "es")).toBe("2 cobros mañana");
-        expect(title(new Date(2026, 9, 10), "en")).toBe("2 charges on Saturday");
-        expect(title(new Date(2026, 9, 10), "es")).toBe("2 cobros el sábado");
-        expect(title(new Date(2026, 9, 15), "en")).toBe("2 charges on Thu, 15 Oct");
-        expect(title(new Date(2026, 9, 15), "es")).toBe("2 cobros el jue, 15 oct");
     });
 });

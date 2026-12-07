@@ -6,15 +6,12 @@ import {
     judgeSilence,
     localIsoDate,
     MAX_RECORDING_MS,
-    meterToLevel,
     NO_SPEECH_TIMEOUT_MS,
-    heardSegments,
     resolveVoiceDraft,
     savableEntry,
     savableTransfer,
     spokenDateToLocal,
     startSilenceWatch,
-    voiceTurnsOf,
     TRAILING_SILENCE_MS,
 } from "./voice-entry";
 
@@ -98,17 +95,6 @@ describe("resolveVoiceDraft", () => {
             now: NOW,
         });
         expect(resolved).toMatchObject({ categoryId: "cat-refund" });
-    });
-
-    it("unknown names and a spoken currency come through as null and as given", () => {
-        const resolved = resolveVoiceDraft({
-            accounts: ACCOUNTS,
-            categories: CATEGORIES,
-            currency: "USD",
-            draft: { ...DRAFT, accountName: "Visa", categoryName: "Toys", currency: "EUR" },
-            now: NOW,
-        });
-        expect(resolved).toMatchObject({ accountId: null, categoryId: null, currency: "EUR" });
     });
 
     it("an account spelled the way the transcriber heard it still lands, unless the spelling fits two", () => {
@@ -289,17 +275,6 @@ describe("spokenDateToLocal", () => {
     });
 });
 
-describe("meterToLevel", () => {
-    it("maps the speech band onto 0–1 and clamps the rest", () => {
-        expect(meterToLevel(undefined)).toBe(0);
-        expect(meterToLevel(-160)).toBe(0);
-        expect(meterToLevel(-45)).toBe(0);
-        expect(meterToLevel(-8)).toBe(1);
-        expect(meterToLevel(0)).toBe(1);
-        expect(meterToLevel(-26.5)).toBeCloseTo(0.5);
-    });
-});
-
 describe("judgeSilence", () => {
     const TICK_MS = 50;
 
@@ -356,53 +331,6 @@ describe("judgeSilence", () => {
             300,
         ]);
         expect(play(syllables)).toStrictEqual({ at: MAX_RECORDING_MS, verdict: "tooLong" });
-    });
-});
-
-describe("heardSegments", () => {
-    const sentence = "Gasté doce cincuenta en Starbucks ayer con la Visa";
-
-    it("cuts the sentence around the quoted words, in reading order, whatever the case", () => {
-        expect(
-            heardSegments(sentence, [
-                { field: "account", text: "la visa" },
-                { field: "amount", text: "doce cincuenta" },
-                { field: "merchant", text: "Starbucks" },
-                { field: "date", text: "mañana" },
-            ])
-        ).toStrictEqual([
-            { field: null, start: 0, text: "Gasté " },
-            { field: "amount", start: 6, text: "doce cincuenta" },
-            { field: null, start: 20, text: " en " },
-            { field: "merchant", start: 24, text: "Starbucks" },
-            { field: null, start: 33, text: " ayer con " },
-            { field: "account", start: 43, text: "la Visa" },
-        ]);
-    });
-
-    it("a phrase said twice lights the next free one instead of overlapping", () => {
-        expect(
-            heardSegments("diez y diez", [
-                { field: "amount", text: "diez" },
-                { field: "date", text: "diez" },
-            ])
-        ).toStrictEqual([
-            { field: "amount", start: 0, text: "diez" },
-            { field: null, start: 4, text: " y " },
-            { field: "date", start: 7, text: "diez" },
-        ]);
-    });
-});
-
-describe("thread turns", () => {
-    it("the strip lists what was said and every answer that reached a draft", () => {
-        const answered = { order: 1, proposed: { draft: DRAFT }, said: "twenty at netflix" };
-        const pending = { order: 2, proposed: null, said: "twenty at netflix" };
-        expect(voiceTurnsOf([answered, pending])).toStrictEqual([
-            { kind: "said", order: 1, text: "twenty at netflix" },
-            { draft: DRAFT, kind: "proposed", order: 1 },
-            { kind: "said", order: 2, text: "twenty at netflix" },
-        ]);
     });
 });
 

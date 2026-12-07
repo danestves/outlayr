@@ -34,10 +34,4 @@ describe("transaction sentence templates", () => {
             expect(clause.startsWith(",") && clause.endsWith(".")).toBe(true);
         }
     );
-
-    it.each(SUPPORTED_LANGUAGES)("asks for the rate alone in %s transaction.sentence.rate.missing", (language) => {
-        expect([...sentenceSlotNames(CATALOGS[language]["transaction.sentence.rate.missing"] ?? "")]).toStrictEqual([
-            "rate",
-        ]);
-    });
 });

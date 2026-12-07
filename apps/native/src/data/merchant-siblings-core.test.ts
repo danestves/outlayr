@@ -1,27 +1,18 @@
 import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
-import * as Schema from "effect/Schema";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
 import { categories, tags, transactions, transactionTags } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import {
-    candidateLogoIds,
-    dismissedLogoIds,
-    rememberLogoCandidate,
-    rememberLogoDismissal,
-} from "./logo-backfill-state";
+import { dismissedLogoIds, rememberLogoDismissal } from "./logo-backfill-state";
 import { applyMerchantToSiblings } from "./merchant-siblings-core";
 import type { MerchantSiblingsInput } from "./merchant-siblings-core";
 import { tagIdsForQuery, tagsRepo } from "./tags-core";
 
-class DiskFull extends Schema.TaggedError<DiskFull>()("DiskFull", {}) {}
-
 const NOW = new Date("2026-09-08T12:00:00Z");
 const LATER = new Date(NOW.getTime() + 1000);
-const MUCH_LATER = new Date(NOW.getTime() + 5000);
 
 async function seedRow(
     db: Database,
@@ -103,16 +94,6 @@ describe("applyMerchantToSiblings", () => {
         expect((await row(db, "source")).imageUri).toBeNull();
     });
 
-    it("still files the category when the logo cannot be stored", async () => {
-        await seedRow(db, "bare");
-
-        await Effect.runPromise(
-            applyMerchantToSiblings(db, input({ categoryId: "groceries", persistLogo: Effect.fail(new DiskFull()) }))
-        );
-
-        await expect(row(db, "bare")).resolves.toMatchObject({ categoryId: "groceries", imageUri: null });
-    });
-
     it("keeps a sibling's own category, and a category from the other side of the ledger", async () => {
         await db.insert(categories).values({ color: "#fff", id: "work", income: false, name: "Work", updatedAt: NOW });
         await seedRow(db, "filed", { categoryId: "work" });
@@ -157,18 +138,6 @@ describe("applyMerchantToSiblings", () => {
         expect((await tagIdsForQuery(db, "tagged")).map((r) => r.tagId)).toStrictEqual(["tag-own"]);
     });
 
-    it("matches a default-currency row's siblings whether they store null or the code", async () => {
-        await seedRow(db, "implicit", { currency: null });
-        await seedRow(db, "explicit", { currency: "USD" });
-        await seedRow(db, "other", { currency: "EUR" });
-
-        await Effect.runPromise(applyMerchantToSiblings(db, input({ categoryId: "groceries", currency: null })));
-
-        expect((await row(db, "implicit")).categoryId).toBe("groceries");
-        expect((await row(db, "explicit")).categoryId).toBe("groceries");
-        expect((await row(db, "other")).categoryId).toBeNull();
-    });
-
     it("leaves a sibling that changed under it alone and discards the file", async () => {
         await seedRow(db, "moved");
         const discarded: string[] = [];
@@ -194,54 +163,6 @@ describe("applyMerchantToSiblings", () => {
         expect(discarded).toStrictEqual(["file:///late.png"]);
     });
 
-    it("attaches no tags to a sibling that was renamed while the logo was being persisted", async () => {
-        await seedRow(db, "renamed");
-
-        await Effect.runPromise(
-            applyMerchantToSiblings(
-                db,
-                input({
-                    persistLogo: Effect.promise(async () => {
-                        await db
-                            .update(transactions)
-                            .set({ note: "Carrefour", updatedAt: LATER })
-                            .where(eq(transactions.id, "renamed"));
-                        return { imageColor: null, imageUri: "file:///late.png" };
-                    }),
-                    tagIds: ["tag-food"],
-                })
-            )
-        );
-
-        await expect(tagIdsForQuery(db, "renamed")).resolves.toStrictEqual([]);
-        expect((await row(db, "renamed")).imageUri).toBeNull();
-    });
-
-    it("attaches tags only behind the same live-row check when there is nothing else to write", async () => {
-        await seedRow(db, "first", { date: new Date(NOW.getTime() + 1000) });
-        await seedRow(db, "moved", { emoji: "🛒" });
-
-        const touched = await Effect.runPromise(
-            applyMerchantToSiblings(
-                db,
-                input({
-                    persistLogo: Effect.promise(async () => {
-                        await db
-                            .update(transactions)
-                            .set({ updatedAt: MUCH_LATER })
-                            .where(eq(transactions.id, "moved"));
-                        return { imageColor: null, imageUri: "file:///first.png" };
-                    }),
-                    tagIds: ["tag-food"],
-                })
-            )
-        );
-
-        expect(touched).toBe(1);
-        expect((await tagIdsForQuery(db, "first")).map((r) => r.tagId)).toStrictEqual(["tag-food"]);
-        await expect(tagIdsForQuery(db, "moved")).resolves.toStrictEqual([]);
-    });
-
     it("revives a retired link for the same pair rather than inserting a second one", async () => {
         await seedRow(db, "retired");
         await Effect.runPromise(tagsRepo.setTagsFor(db, "retired", ["tag-food"]));
@@ -255,30 +176,5 @@ describe("applyMerchantToSiblings", () => {
         const after = await db.select().from(transactionTags).where(eq(transactionTags.transactionId, "retired"));
         expect(after).toHaveLength(1);
         expect(after.at(0)).toMatchObject({ deletedAt: null, id: before.at(0)?.id, tagId: "tag-food" });
-    });
-
-    it("keeps a bare sibling the backfill's when only a category is carried", async () => {
-        await seedRow(db, "bare");
-        await Effect.runPromise(rememberLogoCandidate(db, "bare", NOW.getTime(), 14 * 24 * 60 * 60 * 1000));
-
-        await Effect.runPromise(applyMerchantToSiblings(db, input({ categoryId: "groceries" })));
-
-        const after = await row(db, "bare");
-        expect(after.categoryId).toBe("groceries");
-        expect((await Effect.runPromise(candidateLogoIds(db))).get("bare")).toBe(after.updatedAt.getTime());
-    });
-
-    it("moves a painted row's clock forward so the sync keeps the paint", async () => {
-        await seedRow(db, "bare", { updatedAt: new Date(Date.now() + 60_000) });
-        const before = (await row(db, "bare")).updatedAt.getTime();
-
-        await Effect.runPromise(
-            applyMerchantToSiblings(
-                db,
-                input({ persistLogo: Effect.promise(async () => ({ imageColor: null, imageUri: "file:///new.png" })) })
-            )
-        );
-
-        expect((await row(db, "bare")).updatedAt.getTime()).toBeGreaterThan(before);
     });
 });

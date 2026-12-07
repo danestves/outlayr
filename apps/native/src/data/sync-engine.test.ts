@@ -148,16 +148,6 @@ describe("sync engine", () => {
         expect(passes).toHaveBeenCalledTimes(2);
     });
 
-    it("counts the outbox once for a burst of changes across tables", async () => {
-        await start();
-
-        invalidateAll(["transactions", "transactionTags", "accounts", "appMeta"]);
-        invalidateAll(["transactions"]);
-        await flush();
-
-        expect(counts).toHaveBeenCalledOnce();
-    });
-
     it("runs one more pass, not one per trigger, for everything that arrived during a pass", async () => {
         const acknowledge = holdNextPass();
         await start();

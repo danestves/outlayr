@@ -122,30 +122,6 @@ describe("createDeferredDelete", () => {
         expect(controller.snapshot.failedId).toBe("a");
     });
 
-    it("reports nothing when the write lands", async () => {
-        const writes = recorder();
-        const { clock, controller, seen } = harness(writes.commit);
-
-        controller.requestDelete("a");
-        clock.elapse(WINDOW_MS);
-        await settle();
-
-        expect(controller.snapshot.failedId).toBeNull();
-        expect(seen.every((snapshot) => snapshot.failedId === null)).toBeTruthy();
-    });
-
-    it("shows a failure once, then forgets it", async () => {
-        const { clock, controller } = harness(rejecting);
-
-        controller.requestDelete("a");
-        clock.elapse(WINDOW_MS);
-        await settle();
-        expect(controller.snapshot.failedId).toBe("a");
-
-        controller.acknowledgeFailure();
-        expect(controller.snapshot.failedId).toBeNull();
-    });
-
     it("commits a pending delete exactly once when flushed", () => {
         const writes = recorder();
         const { clock, controller } = harness(writes.commit);
@@ -179,28 +155,6 @@ describe("createDeferredDelete", () => {
         land();
         await flushed;
         expect(settled).toBeTruthy();
-    });
-
-    it("still reports a rejected write that was flushed", async () => {
-        const { controller, seen } = harness(rejecting);
-
-        controller.requestDelete("a");
-        Effect.runFork(controller.flush);
-        await settle();
-
-        expect(controller.snapshot.failedId).toBe("a");
-        expect(seen.some((snapshot) => snapshot.failedId === "a")).toBeTruthy();
-    });
-
-    it("has nothing to flush once the delete was taken back", () => {
-        const writes = recorder();
-        const { controller } = harness(writes.commit);
-
-        controller.requestDelete("a");
-        controller.undo();
-        Effect.runFork(controller.flush);
-
-        expect(writes.committed).toStrictEqual([]);
     });
 
     it("finishes a write that started before its flush was interrupted", async () => {

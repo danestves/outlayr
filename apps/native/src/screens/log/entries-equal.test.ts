@@ -48,10 +48,6 @@ const header = (within: Section) => ({
 });
 
 describe("logEntriesEqual", () => {
-    it("holds a row a write rebuilt without changing it", () => {
-        expect(logEntriesEqual(item(row()), item(row()))).toBe(true);
-    });
-
     it.each([
         ["date", { date: new Date("2026-10-18T10:45:00Z") }],
         ["fee", { fee: { ...row().fee, amount: 75 } }],

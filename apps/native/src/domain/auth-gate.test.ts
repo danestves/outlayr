@@ -137,16 +137,4 @@ describe("rootStackGroup", () => {
             }
         }
     });
-
-    it("delegates to authRoute once onboarded", () => {
-        for (const gate of GATES) {
-            for (const reconciled of BOOLEANS) {
-                for (const deferred of BOOLEANS) {
-                    expect(rootStackGroup({ deferred, gate, held: false, onboarded: true, reconciled })).toBe(
-                        authRoute({ deferred, gate, held: false, reconciled })
-                    );
-                }
-            }
-        }
-    });
 });

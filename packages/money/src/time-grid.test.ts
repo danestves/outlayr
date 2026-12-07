@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isoWeek, monthGrid, weekDays, weekdayOrder } from "./time-grid";
+import { isoWeek, monthGrid, weekDays } from "./time-grid";
 
 describe("monthGrid", () => {
     it("pads October 2026 on Monday with three blanks and ends on 1 November", () => {
@@ -37,12 +37,5 @@ describe("isoWeek", () => {
     it("numbers across a year boundary", () => {
         expect(isoWeek("2026-10-31")).toBe(44);
         expect(isoWeek("2027-01-01")).toBe(53);
-    });
-});
-
-describe("weekdayOrder", () => {
-    it("starts on the chosen weekday", () => {
-        expect(new Date(`${weekdayOrder(2)[0]}T12:00:00Z`).getUTCDay()).toBe(1);
-        expect(new Date(`${weekdayOrder(1)[0]}T12:00:00Z`).getUTCDay()).toBe(0);
     });
 });

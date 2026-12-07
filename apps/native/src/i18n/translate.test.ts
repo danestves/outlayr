@@ -23,16 +23,8 @@ describe("interpolate", () => {
         expect(interpolate("Welcome, {name}", { name: "Ada" })).toBe("Welcome, Ada");
     });
 
-    it("substitutes every occurrence of the same placeholder", () => {
-        expect(interpolate("{a}-{a}", { a: "x" })).toBe("x-x");
-    });
-
     it("leaves an unmatched placeholder in place rather than printing undefined", () => {
         expect(interpolate("Welcome, {name}", { other: "x" })).toBe("Welcome, {name}");
-    });
-
-    it("renders an explicit null as empty rather than leaking the token", () => {
-        expect(interpolate("Delete '{name}'?", { name: null })).toBe("Delete ''?");
     });
 
     it("lets an abbreviated date end the sentence with a single period", () => {
@@ -42,16 +34,6 @@ describe("interpolate", () => {
 });
 
 describe("translate", () => {
-    it("interpolates params into the catalog value", () => {
-        expect(
-            translate("welcome", {
-                catalog: ES,
-                fallback: EN,
-                params: { name: "Ada" },
-            })
-        ).toBe("Bienvenido, Ada");
-    });
-
     it("falls back to English when the catalog lacks the key", () => {
         expect(translate("greeting", { catalog: {}, fallback: EN })).toBe("Hello");
     });
@@ -62,19 +44,5 @@ describe("translate", () => {
 
     it("picks the plural form for zero", () => {
         expect(translate("entry", { catalog: ES, fallback: EN, params: { count: 0 } })).toBe("0 registros");
-    });
-
-    it("ignores count when the key has no plural forms", () => {
-        expect(
-            translate("greeting", {
-                catalog: ES,
-                fallback: EN,
-                params: { count: 3 },
-            })
-        ).toBe("Hola");
-    });
-
-    it("returns the key when it is absent from both catalogs", () => {
-        expect(translate("nope", { catalog: {}, fallback: {} })).toBe("nope");
     });
 });

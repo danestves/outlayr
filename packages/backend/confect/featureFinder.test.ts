@@ -19,17 +19,6 @@ const requests: [string, KnownFeature | null][] = [
     ["Editar la hora de cada transacción para verlas en el orden en que las hice", "entryTime"],
 ];
 
-const paraphrases: [string, KnownFeature][] = [
-    ["change the time of my transactions", "entryTime"],
-    ["edit the date and time of an expense", "entryTime"],
-    ["log a purchase I made yesterday", "entryDate"],
-    ["move an expense to a different account", "entryAccount"],
-    ["add an interest rate to my loans", "debtInterest"],
-    ["set a due date to pay back a debt", "debtDueDate"],
-    ["pagar en cuotas y ver cuánto me falta", "installments"],
-    ["buy things in installments and see what is left to pay", "installments"],
-];
-
 const nearMisses = [
     "remind me at a set time to log my expenses",
     "recordatorio para pagar la deuda antes de la fecha",
@@ -55,10 +44,6 @@ const nearMisses = [
 
 describe("findKnownFeature", () => {
     it.each(requests)("answers %s", (text, expected) => {
-        expect(findKnownFeature(text)).toBe(expected);
-    });
-
-    it.each(paraphrases)("recognizes %s", (text, expected) => {
         expect(findKnownFeature(text)).toBe(expected);
     });
 

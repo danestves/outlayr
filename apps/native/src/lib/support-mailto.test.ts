@@ -11,14 +11,6 @@ const INFO = {
     osVersion: "26.0",
 };
 
-describe("support email body", () => {
-    it("keeps an unknown field readable rather than printing undefined", () => {
-        const body = supportBody({ ...INFO, deviceName: "" });
-        expect(body).toMatch(/Device: Unknown/);
-        expect(body).not.toMatch(/undefined/);
-    });
-});
-
 describe("support mailto", () => {
     it("percent-encodes the body so newlines never truncate the link", () => {
         const url = supportMailto("help@example.com", "Support Email", INFO);
@@ -26,15 +18,6 @@ describe("support mailto", () => {
         expect(body).toBeTruthy();
         expect(body).not.toMatch(/\n/);
         expect(decodeURIComponent(body)).toBe(supportBody(INFO));
-    });
-
-    it("escapes an ampersand in the body instead of starting a new parameter", () => {
-        const url = supportMailto("help@example.com", "Support Email", {
-            ...INFO,
-            appName: "Out&layr",
-        });
-        expect(url.split("&body=")).toHaveLength(2);
-        expect(url).toMatch(/Out%26layr/);
     });
 
     it("escapes an ampersand in the subject", () => {

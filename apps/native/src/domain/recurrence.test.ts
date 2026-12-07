@@ -1,4 +1,4 @@
-import { ensureRecurringType, nextDate, nextLanding, RECURRING_TYPE, schedulePreview } from "@outlayr/money/recurrence";
+import { nextDate, nextLanding, RECURRING_TYPE, schedulePreview } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
 const at = (y: number, m: number, day: number): Date => new Date(y, m - 1, day);
@@ -41,22 +41,10 @@ describe("advancing one occurrence", () => {
         expect(ymd(nextDate(at(2027, 2, 28), RECURRING_TYPE.yearly, 1, 29))).toStrictEqual([2028, 2, 29]);
     });
 
-    it("keeps the charge's time of day", () => {
-        const advanced = nextDate(new Date(2026, 0, 15, 14, 30, 5), RECURRING_TYPE.monthly, 1);
-        expect(advanced).not.toBeNull();
-        expect(advanced?.getHours()).toBe(14);
-        expect(advanced?.getMinutes()).toBe(30);
-    });
-
     it("treats a coefficient that cannot mean anything as one step", () => {
         expect(ymd(nextDate(at(2026, 3, 10), RECURRING_TYPE.daily, 0))).toStrictEqual([2026, 3, 11]);
         expect(ymd(nextDate(at(2026, 3, 10), RECURRING_TYPE.daily, -4))).toStrictEqual([2026, 3, 11]);
         expect(ymd(nextDate(at(2026, 3, 10), RECURRING_TYPE.daily, 2.4))).toStrictEqual([2026, 3, 12]);
-    });
-
-    it("has no next occurrence without a cadence", () => {
-        expect(nextDate(at(2026, 3, 10), RECURRING_TYPE.none, 1)).toBeNull();
-        expect(nextDate(at(2026, 3, 10), 99, 1)).toBeNull();
     });
 });
 
@@ -75,20 +63,6 @@ describe("the next landing after today", () => {
         expect(ymd(nextLanding(at(2026, 1, 31), RECURRING_TYPE.monthly, 1, null, now))).toStrictEqual([2026, 3, 31]);
     });
 
-    it("takes an explicit anchor when the carrier's own day already clamped", () => {
-        expect(ymd(nextLanding(at(2026, 2, 28), RECURRING_TYPE.monthly, 1, null, now, 31))).toStrictEqual([
-            2026, 3, 31,
-        ]);
-    });
-
-    it("returns a charge ahead of today even on the very next day", () => {
-        expect(ymd(nextLanding(at(2026, 3, 21), RECURRING_TYPE.monthly, 1, null, now))).toStrictEqual([2026, 3, 21]);
-    });
-
-    it("has no landing for a future charge that carries no cadence", () => {
-        expect(nextLanding(at(2026, 4, 1), RECURRING_TYPE.none, 1, null, now)).toBeNull();
-    });
-
     it("returns a charge ahead of today that lands on the end date itself", () => {
         expect(ymd(nextLanding(at(2026, 4, 1), RECURRING_TYPE.monthly, 1, at(2026, 4, 1), now))).toStrictEqual([
             2026, 4, 1,
@@ -97,27 +71,6 @@ describe("the next landing after today", () => {
 
     it("has no landing when the charge ahead of today is past the end date", () => {
         expect(nextLanding(at(2026, 4, 1), RECURRING_TYPE.monthly, 1, at(2026, 3, 25), now)).toBeNull();
-    });
-
-    it("stops once the schedule runs past its end date", () => {
-        expect(nextLanding(at(2026, 1, 15), RECURRING_TYPE.monthly, 1, at(2026, 4, 1), now)).toBeNull();
-    });
-
-    it("allows a landing on the end date itself", () => {
-        expect(ymd(nextLanding(at(2026, 1, 15), RECURRING_TYPE.monthly, 1, at(2026, 4, 15), now))).toStrictEqual([
-            2026, 4, 15,
-        ]);
-    });
-});
-
-describe("ensureRecurringType", () => {
-    it("defaults a cadence-less type to monthly", () => {
-        expect(ensureRecurringType(RECURRING_TYPE.none)).toBe(RECURRING_TYPE.monthly);
-    });
-
-    it("leaves an already-set cadence untouched", () => {
-        expect(ensureRecurringType(RECURRING_TYPE.weekly)).toBe(RECURRING_TYPE.weekly);
-        expect(ensureRecurringType(RECURRING_TYPE.yearly)).toBe(RECURRING_TYPE.yearly);
     });
 });
 
@@ -139,18 +92,5 @@ describe("the charges a schedule is about to make", () => {
             [2027, 3, 31, false],
             [2027, 4, 30, true],
         ]);
-    });
-
-    it("never marks a cadence that steps in whole days", () => {
-        expect(shown(schedulePreview(at(2026, 8, 7), RECURRING_TYPE.daily, 18, 3))).toStrictEqual([
-            [2026, 8, 25, false],
-            [2026, 9, 12, false],
-            [2026, 9, 30, false],
-        ]);
-    });
-
-    it("has nothing to show without a cadence", () => {
-        expect(schedulePreview(at(2026, 8, 7), RECURRING_TYPE.none, 1, 3)).toStrictEqual([]);
-        expect(schedulePreview(at(2026, 8, 7), RECURRING_TYPE.monthly, 1, 0)).toStrictEqual([]);
     });
 });

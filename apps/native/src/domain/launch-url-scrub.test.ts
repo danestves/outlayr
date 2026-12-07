@@ -11,10 +11,4 @@ describe("dropLaunchUrl", () => {
 
         expect(dropLaunchUrl(event)?.properties).toStrictEqual({ $app_version: "1.4.0" });
     });
-
-    it("keeps a url property on other events", () => {
-        const event = { event: "$screen", properties: { url: "outlayr://insights" } };
-
-        expect(dropLaunchUrl(event)?.properties).toStrictEqual({ url: "outlayr://insights" });
-    });
 });

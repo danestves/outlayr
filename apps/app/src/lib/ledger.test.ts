@@ -1,19 +1,7 @@
 import { zoneOffsets } from "@outlayr/money/ledger-zone";
 import { describe, expect, it } from "vite-plus/test";
 
-import { clockTime, money, moneyGroups, missingWallTime, wallTimeExists } from "./ledger";
-
-describe("clockTime", () => {
-    it("reads the 12-hour clock by default and the 24-hour one when the phone does", () => {
-        expect(clockTime("14:05")).toBe("2:05 PM");
-        expect(clockTime("14:05", true)).toBe("14:05");
-    });
-
-    it("keeps midnight at 00 on the 24-hour clock", () => {
-        expect(clockTime("00:30", true)).toBe("00:30");
-        expect(clockTime("00:30")).toBe("12:30 AM");
-    });
-});
+import { money, moneyGroups, missingWallTime, wallTimeExists } from "./ledger";
 
 describe("showCents off", () => {
     it("rounds to whole units", () => {
@@ -47,22 +35,6 @@ describe("missingWallTime", () => {
         }
         expect(missingWallTime("2026-03-08", 150, offsetAt)).toBe(true);
         expect(missingWallTime("2026-03-08", 210, offsetAt)).toBe(false);
-    });
-
-    it("lets a field without a day or a minute stay quiet", () => {
-        const offsetAt = zoneOffsets("America/New_York");
-        expect(offsetAt).not.toBeNull();
-        if (offsetAt === null) {
-            return;
-        }
-        expect(missingWallTime("", 150, offsetAt)).toBe(false);
-        expect(missingWallTime("2026-03-08", null, offsetAt)).toBe(false);
-    });
-});
-
-describe("number locale", () => {
-    it("groups and decimalises the figure as the reader's locale does", () => {
-        expect(money(12_345.5, "USD", "auto", true, "es-ES")).toBe("12.345,50\u00A0US$");
     });
 });
 

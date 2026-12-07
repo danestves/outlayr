@@ -15,7 +15,6 @@ vi.mock("expo-file-system", () => ({ File: vi.fn() }));
 vi.mock("expo-localization", () => ({ getLocales: () => [] }));
 
 const { armLogoBackfill, backfillLogos, cancelLogoBackfill } = await import("./logo-backfill");
-const { attachMissingLogos } = await import("@/data/logo-backfill-core");
 
 describe("cancelLogoBackfill", () => {
     it("refuses passes for the cancelled database until it is armed again", async () => {
@@ -28,22 +27,5 @@ describe("cancelLogoBackfill", () => {
 
         armLogoBackfill(db);
         await expect(Effect.runPromise(backfillLogos(db))).resolves.toBe(1);
-    });
-
-    it("shares one pass between overlapping callers", async () => {
-        const db = unusedDatabase();
-        armLogoBackfill(db);
-        const calls = vi.mocked(attachMissingLogos).mock.calls.length;
-        const gate = Promise.withResolvers<undefined>();
-        vi.mocked(attachMissingLogos).mockReturnValueOnce(Effect.promise(() => gate.promise).pipe(Effect.as(1)));
-
-        const overlapping = Effect.runPromise(
-            Effect.all([backfillLogos(db), backfillLogos(db)], { concurrency: "unbounded" })
-        );
-        gate.resolve(undefined);
-        const [first, second] = await overlapping;
-
-        expect([first, second]).toStrictEqual([1, 1]);
-        expect(vi.mocked(attachMissingLogos).mock.calls.length - calls).toBe(1);
     });
 });

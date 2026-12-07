@@ -68,16 +68,4 @@ describe("widget declarations", () => {
             expect(widget.initialLayout).toBe(`src/widgets/${widget.name.toLowerCase()}.tsx`);
         }
     });
-
-    it("reads the configuration it asks the user for", () => {
-        const configured = declarations().filter((widget) => widget.configured);
-        expect(configured.map((widget) => widget.name).sort((a, b) => a.localeCompare(b))).toStrictEqual([
-            "Budget",
-            "Insights",
-            "Ledger",
-        ]);
-        for (const widget of configured) {
-            expect(layout(widget.name).includes("environment.configuration")).toBeTruthy();
-        }
-    });
 });

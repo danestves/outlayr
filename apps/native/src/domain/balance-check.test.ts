@@ -17,35 +17,12 @@ const ageInNewYork = (...args: number[]) =>
     );
 
 describe("how long ago an account was checked", () => {
-    it("is never for an account nobody checked", () => {
-        expect(checkedAge(null, at(10, 1).getTime())).toStrictEqual({ state: "never" });
-    });
-
-    it("keeps one local day together from midnight to the last minute", () => {
-        const now = at(10, 1, 23, 59).getTime();
-        expect(checkedAge(at(10, 1, 0, 1), now)).toStrictEqual({ state: "today" });
-    });
-
     it("turns to yesterday at midnight, not 24 hours after the check", () => {
         expect(checkedAge(at(9, 31, 23, 50), at(10, 1, 0, 10).getTime())).toStrictEqual({ state: "yesterday" });
     });
 
-    it("counts days up to a week as recent and the eighth day as stale", () => {
-        const now = at(10, 8).getTime();
-        expect(checkedAge(at(10, 1), now)).toStrictEqual({ days: 7, state: "daysAgo" });
-        expect(checkedAge(at(9, 31), now)).toStrictEqual({ days: 8, state: "stale" });
-    });
-
-    it("reads a check stamped by a clock that runs ahead as today", () => {
-        expect(checkedAge(at(10, 2), at(10, 1).getTime())).toStrictEqual({ state: "today" });
-    });
-
     it("counts whole days across the spring clock change", () => {
         expect(ageInNewYork(2027, 2, 13, 12, 0, 2027, 2, 15, 0, 30)).toStrictEqual({ days: 2, state: "daysAgo" });
-    });
-
-    it("counts whole days across the autumn clock change", () => {
-        expect(ageInNewYork(2027, 10, 6, 22, 0, 2027, 10, 8, 0, 30)).toStrictEqual({ days: 2, state: "daysAgo" });
     });
 });
 

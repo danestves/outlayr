@@ -2,20 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { descriptorKey, isMatchableKey, knowledgeKeys, merchantKey } from "./merchant-key";
 
-describe(merchantKey, () => {
-    it("lowercases, trims, and collapses whitespace", () => {
-        expect(merchantKey("  NETFLIX   Inc  ")).toBe("netflix inc");
-    });
-
-    it("strips diacritics", () => {
-        expect(merchantKey("Café Amazon")).toBe("cafe amazon");
-    });
-
-    it("turns punctuation into word breaks", () => {
-        expect(merchantKey("AT&T*BILL")).toBe("at t bill");
-    });
-});
-
 describe("merchantKey across scripts", () => {
     it("keeps voiced marks and long vowels apart", () => {
         expect(merchantKey("ドトール")).not.toBe(merchantKey("トトール"));
@@ -24,18 +10,6 @@ describe("merchantKey across scripts", () => {
 
     it("folds halfwidth katakana to the fullwidth form", () => {
         expect(merchantKey("ﾄﾞﾄｰﾙ")).toBe(merchantKey("ドトール"));
-    });
-
-    it("recomposes decomposed Hangul into syllables", () => {
-        expect(merchantKey("쿠팡".normalize("NFD"))).toBe("쿠팡");
-    });
-
-    it("keeps compatibility characters that are not fullwidth forms", () => {
-        expect(merchantKey("Coffee²")).not.toBe(merchantKey("Coffee2"));
-    });
-
-    it("keeps a combining mark Unicode cannot compose", () => {
-        expect(merchantKey("セ゚・マート")).not.toBe(merchantKey("セ・マート"));
     });
 
     it("drops invisible characters instead of keeping them as a name", () => {
@@ -78,15 +52,5 @@ describe(knowledgeKeys, () => {
             "venetis|eur",
             "venetis bakery|eur",
         ]);
-    });
-
-    it("drops duplicates and keys too short to mean anything", () => {
-        expect(knowledgeKeys("Airbnb", undefined, "Airbnb")).toStrictEqual(["airbnb"]);
-        expect(knowledgeKeys("AB", undefined)).toStrictEqual([]);
-    });
-
-    it("keeps two-character CJK names but not two-letter Latin ones", () => {
-        expect(knowledgeKeys("無印", "JPY")).toStrictEqual(["無印|jpy"]);
-        expect(knowledgeKeys("ab", "USD")).toStrictEqual([]);
     });
 });

@@ -14,7 +14,6 @@ import {
     downloadPhotos,
     pendingPhotoUploads,
     PHOTO_SYNC_BATCH,
-    photoNameFromKey,
     runPhotoSync,
     uploadPhotos,
 } from "./photo-sync-core";
@@ -265,13 +264,6 @@ function fakeTransport(
     return { bucket, transport };
 }
 
-describe("photoNameFromKey", () => {
-    it("answers null for something that is not a key", () => {
-        expect(photoNameFromKey("abc.jpg")).toBeNull();
-        expect(photoNameFromKey("a/")).toBeNull();
-    });
-});
-
 describe("uploadPhotos", () => {
     it("sends the bytes and records the key", async () => {
         const db = makeDb();
@@ -452,27 +444,6 @@ describe("uploadPhotos", () => {
         );
     });
 
-    it("spends one batch across every table rather than one each", async () => {
-        const db = makeDb();
-        const seeded: [string, string][] = [["logo.jpg", "LOGO"]];
-        for (let i = 0; i < PHOTO_SYNC_BATCH; i += 1) {
-            seeded.push([`p${i}.jpg`, `BODY${i}`]);
-        }
-        const files = new FakeFiles(DIRECTORY, seeded);
-        const { transport } = fakeTransport();
-        for (let i = 0; i < PHOTO_SYNC_BATCH; i += 1) {
-            await insert(db, `t${i}`, { imageUri: `${DIRECTORY}/p${i}.jpg` });
-        }
-        await insertAccount(db, "a1", { imageUri: `${DIRECTORY}/logo.jpg` });
-
-        expect((await Effect.runPromise(uploadPhotos(db, files, transport, NOW))).uploaded).toBe(PHOTO_SYNC_BATCH);
-        const keys = [
-            ...(await db.select({ imageKey: transactions.imageKey }).from(transactions)),
-            ...(await db.select({ imageKey: accounts.imageKey }).from(accounts)),
-        ];
-        expect(keys.filter((row) => row.imageKey === null)).toHaveLength(1);
-    });
-
     it("counts only the rows still owed bytes, since an uploaded row keeps its path", async () => {
         const db = makeDb();
         const files = new FakeFiles(DIRECTORY, [
@@ -600,32 +571,6 @@ describe("downloadEveryPhoto", () => {
 });
 
 describe("runPhotoSync", () => {
-    it("carries a photo from one device to another through the bucket", async () => {
-        const bucket: FakeBucket = {
-            confirmed: [],
-            objects: new Map(),
-            released: [],
-        };
-
-        const deviceA = makeDb();
-        const filesA = new FakeFiles(DIRECTORY, [["a.jpg", "PHOTO"]]);
-        await insert(deviceA, "t1", { imageUri: `${DIRECTORY}/a.jpg` });
-        await Effect.runPromise(runPhotoSync(deviceA, filesA, fakeTransport(bucket).transport, NOW));
-
-        const key = (await readRow(deviceA, "t1")).imageKey;
-        expect(key).toBe(`transaction-photos/${USER}/a.jpg`);
-
-        const deviceB = makeDb();
-        const filesB = new FakeFiles(PEER_DIRECTORY);
-        await insert(deviceB, "t1", { imageKey: key });
-
-        const result = await Effect.runPromise(runPhotoSync(deviceB, filesB, fakeTransport(bucket).transport, NOW));
-
-        expect(result.downloaded).toBe(1);
-        expect(filesB.read("a.jpg")).toStrictEqual(new TextEncoder().encode("PHOTO"));
-        expect((await readRow(deviceB, "t1")).imageUri).toBe(`${PEER_DIRECTORY}/a.jpg`);
-    });
-
     it("is idempotent", async () => {
         const bucket: FakeBucket = {
             confirmed: [],

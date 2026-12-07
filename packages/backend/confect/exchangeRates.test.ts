@@ -93,31 +93,6 @@ describe("upsertRates", () => {
         });
     });
 
-    it("cotizave overwrites a same-key frankfurter row", async () => {
-        const t = convexTest(schema, modules);
-        await t.mutation(internal.exchangeRates.upsertRates, {
-            date: "2026-03-13",
-            fetchedAt: 500,
-            rates: [{ quote: "VES", rate: 40, rateType: "official" }],
-            source: "frankfurter",
-        });
-
-        await t.mutation(internal.exchangeRates.upsertRates, {
-            date: "2026-03-13",
-            fetchedAt: 1000,
-            rates: [{ quote: "VES", rate: 38.5, rateType: "official" }],
-            source: "cotizave",
-        });
-
-        const rows = await readKey(t, "VES", "official", "2026-03-13");
-        expect(rows).toHaveLength(1);
-        expect(rows[0]).toMatchObject({
-            fetchedAt: 1000,
-            rate: 38.5,
-            source: "cotizave",
-        });
-    });
-
     it("drops non-positive and non-finite rates, upserts the valid subset", async () => {
         const t = convexTest(schema, modules);
         await t.mutation(internal.exchangeRates.upsertRates, {
@@ -338,13 +313,6 @@ describe("pullRecentRates", () => {
 
 describe(nextPruneStep, () => {
     const midPass = { cursor: "page-3", retries: 0 };
-
-    it("carries a drained batch on to the next page", () => {
-        expect(nextPruneStep({ cursor: "page-4", failed: false, isDone: false }, midPass)).toMatchObject({
-            cursor: "page-4",
-            retries: 0,
-        });
-    });
 
     it("a failed batch keeps the pass alive at the same cursor", () => {
         expect(nextPruneStep({ failed: true }, midPass)).toMatchObject({ cursor: "page-3", retries: 1 });

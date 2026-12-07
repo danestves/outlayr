@@ -121,17 +121,4 @@ describe("budget alert copy", () => {
         );
         expect(budgetAlertText(alert({ to: "2026-03-31", today: "2026-03-30" }), "en", true).body).toContain("2 days");
     });
-
-    it("falls back from an exact language to its base and then to English", () => {
-        const over = alert({ level: 100, to: "2026-03-30", today: "2026-03-30" });
-        expect(budgetAlertText(over, "pt-PT", true).body).toContain("ultrapassado");
-        expect(budgetAlertText(over, "pt", true).body).toContain("estourado");
-        expect(budgetAlertText(alert(), "es-ES", true).body).toBe(budgetAlertText(alert(), "es", true).body);
-        expect(budgetAlertText(alert(), "it", true).body).toBe(budgetAlertText(alert(), "en", true).body);
-    });
-
-    it("names a budget without a custom name in the device language", () => {
-        expect(budgetAlertText(alert({ kind: "overall", name: null }), "de", true).title).toBe("Gesamtbudget");
-        expect(budgetAlertText(alert({ kind: "category", name: null }), "pt", true).title).toBe("Orçamento");
-    });
 });

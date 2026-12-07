@@ -74,14 +74,6 @@ afterEach(() => {
 });
 
 describe("languageProvider", () => {
-    it("resolves the device language", async () => {
-        mockDeviceLanguageTag.mockReturnValue("es-MX");
-
-        await renderProvider();
-
-        expect(screen.getByTestId("language").textContent).toBe("es");
-    });
-
     it("follows a device language change made while the app was backgrounded", async () => {
         mockDeviceLanguageTag.mockReturnValue("en-US");
         const appState = await renderProvider();

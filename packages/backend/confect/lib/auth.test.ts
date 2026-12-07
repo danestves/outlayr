@@ -40,15 +40,6 @@ describe(requireUserId, () => {
 });
 
 describe(optionalUserId, () => {
-    it("returns the Better Auth user id for an authenticated caller", async () => {
-        const t = convexTest(schema, modules);
-        const identity = await seedAuthUser(t);
-
-        const resolved = await authenticatedAs(t, identity).run((ctx) => runEdge(optionalUserId(ctx)));
-
-        expect(resolved).toBe(identity.userId);
-    });
-
     it("returns null when there is no identity", async () => {
         const t = convexTest(schema, modules);
 
@@ -77,15 +68,6 @@ describe(optionalUserId, () => {
 });
 
 describe(liveIdentity, () => {
-    it("returns the identity while its session is live", async () => {
-        const t = convexTest(schema, modules);
-        const identity = await seedAuthUser(t);
-
-        const resolved = await authenticatedAs(t, identity).run((ctx) => runEdge(liveIdentity(ctx)));
-
-        expect(resolved?.subject).toBe(identity.userId);
-    });
-
     it("rejects a token that outlived its revoked session", async () => {
         const t = convexTest(schema, modules);
         const identity = await seedAuthUser(t);

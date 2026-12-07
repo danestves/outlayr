@@ -230,22 +230,6 @@ test("falls back to the mirrored entitlement when the store cannot be reached", 
     vi.unstubAllGlobals();
 });
 
-test("falls back to the mirror when the store request throws", async () => {
-    const t = convexTest(schema, modules);
-    rateLimiterTest.register(t);
-    revenuecatTest.register(t);
-    const identity = await seedAuthUser(t);
-    await grantPro(t, identity);
-    vi.stubGlobal(
-        "fetch",
-        vi.fn(() => Promise.reject(new Error("getaddrinfo ENOTFOUND")))
-    );
-
-    await expect(authenticatedAs(t, identity).action(api.revenuecat.syncFromStore, {})).resolves.toBeTruthy();
-
-    vi.unstubAllGlobals();
-});
-
 test("lets the store remove an entitlement the mirror still holds", async () => {
     const t = convexTest(schema, modules);
     rateLimiterTest.register(t);

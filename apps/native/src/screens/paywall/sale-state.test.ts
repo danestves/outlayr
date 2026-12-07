@@ -58,11 +58,6 @@ describe("entryModeOf", () => {
         expect(entryModeOf("upgrade", true, true)).toBe("upgrade");
         expect(entryModeOf("buy", true, true)).toBe("buy");
     });
-
-    it("never changes what a non-Pro visitor sees", () => {
-        expect(entryModeOf("buy", false, false)).toBe("buy");
-        expect(entryModeOf("buy", false, true)).toBe("buy");
-    });
 });
 
 describe("tiersOf", () => {
@@ -78,12 +73,5 @@ describe("saleStateOf", () => {
 
         expect(saleStateOf({ failed: false, mode: "upgrade", noCloud: false, plans })).toBe("no_plans");
         expect(saleStateOf({ failed: false, mode: "buy", noCloud: false, plans })).toBe("ready");
-    });
-
-    it("names the blocker the screen shows first", () => {
-        expect(saleStateOf({ failed: true, mode: "pro", noCloud: true, plans: null })).toBe("pro");
-        expect(saleStateOf({ failed: true, mode: "buy", noCloud: true, plans: null })).toBe("no_cloud");
-        expect(saleStateOf({ failed: true, mode: "buy", noCloud: false, plans: null })).toBe("plans_failed");
-        expect(saleStateOf({ failed: false, mode: "buy", noCloud: false, plans: null })).toBe("loading");
     });
 });

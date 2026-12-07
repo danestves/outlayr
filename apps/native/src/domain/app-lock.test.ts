@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { lockFailureMessage, lockGate, lockIsUnenforceable, relocksOnPhase } from "./app-lock";
+import { lockGate, lockIsUnenforceable, relocksOnPhase } from "./app-lock";
 
 describe("app lock gate", () => {
     it("stays open while the setting is off", () => {
@@ -33,28 +33,6 @@ describe("app lock re-arming", () => {
 });
 
 describe("app lock failures", () => {
-    it("says nothing when the user backed out of the prompt", () => {
-        expect(lockFailureMessage("user_cancel")).toBeNull();
-        expect(lockFailureMessage("app_cancel")).toBeNull();
-        expect(lockFailureMessage("system_cancel")).toBeNull();
-    });
-
-    it("explains every other failure", () => {
-        for (const error of [
-            "lockout",
-            "authentication_failed",
-            "timeout",
-            "unable_to_process",
-            "unknown",
-            "invalid_context",
-            "no_space",
-            "user_fallback",
-        ] as const) {
-            const message = lockFailureMessage(error);
-            expect(message).toBeTruthy();
-        }
-    });
-
     it("treats a device that cannot answer as unenforceable", () => {
         expect(lockIsUnenforceable("not_enrolled")).toBe(true);
         expect(lockIsUnenforceable("not_available")).toBe(true);

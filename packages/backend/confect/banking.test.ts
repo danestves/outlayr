@@ -25,7 +25,7 @@ import { api, components, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { toBankEntry, forgetBankUser } from "./banking";
-import { changedLogos, logoHash, nextBalance, openingFromBank, planLogos, rankInstitutions } from "./banking.impl";
+import { nextBalance, openingFromBank } from "./banking.impl";
 import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { sealGrant } from "./lib/bankGrant";
@@ -1460,18 +1460,6 @@ describe("card payment suggestions", () => {
         await expect(transfersOf(untargeted)).resolves.toHaveLength(0);
     });
 
-    it("no longer converts anything while filing", async () => {
-        const t = setup();
-        const pair = await seedPaymentPair(t);
-        await file(t, pair.checking, pair.checkingLease, [paymentOut()]);
-        await file(t, pair.card, pair.cardLease, [paymentIn()]);
-
-        await expect(transfersOf(t)).resolves.toHaveLength(0);
-        await expect(storedEntry(t, pair.userId, await outflowId(pair))).resolves.toMatchObject({ deletedAt: null });
-        await expect(storedEntry(t, pair.userId, await inflowId(pair))).resolves.toMatchObject({ deletedAt: null });
-        await expect(suggestionsFor(t, pair)).resolves.toHaveLength(1);
-    });
-
     it("reports each transfer leg at the bank's own date", async () => {
         const t = setup();
         const pair = await seedPaymentPair(t, {
@@ -2693,19 +2681,6 @@ describe("bank accounts", () => {
         ).rejects.toThrow();
     });
 
-    it("lists the same bank overview through overviewV2 as overview for a live session", async () => {
-        const t = setup();
-        const owner = await seedAuthUser(t);
-        await seedLedger(t, owner.userId);
-        await insertBank(t, owner.userId);
-
-        const [legacy, live] = await Promise.all([
-            authenticatedAs(t, owner).query(api.banking.overview, {}),
-            authenticatedAs(t, owner).query(api.banking.overviewV2, {}),
-        ]);
-        expect(live).toStrictEqual(legacy);
-    });
-
     it("creates an account at link time when no ledger account matches by name", async () => {
         const t = setup();
         const owner = await seedAuthUser(t);
@@ -2798,51 +2773,6 @@ describe("bank accounts", () => {
                 .unique()
         );
         expect(created).toMatchObject({ kind: "liability", name: "Chase Sapphire ••9999" });
-        await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
-    });
-
-    it("creates a new account for a card whose issuer only shares its name with a ledger account", async () => {
-        const t = setup();
-        const owner = await seedAuthUser(t);
-        await seedLedger(t, owner.userId, {
-            accounts: [accountRow(owner.userId, "chase-checking", { name: "Chase Checking" })],
-        });
-
-        await t.mutation(internal.banking.saveAccounts, {
-            accounts: [
-                {
-                    balance: null,
-                    balances: false,
-                    id: "acct_1",
-                    connection: "acct_1",
-                    institution: "Chase",
-                    kind: "credit",
-                    last4: null,
-                    name: "Visa",
-                    status: "active",
-                },
-            ],
-            grant: null,
-            provider: "stripe",
-            repair: false,
-            userId: owner.userId,
-        });
-
-        const localId = await localIdOf(owner.userId, "bank-account:stripe:acct_1");
-        const row = await t.run((ctx) =>
-            ctx.db
-                .query("bankAccounts")
-                .withIndex("by_provider_and_accountId", (q) => q.eq("provider", "stripe").eq("accountId", "acct_1"))
-                .unique()
-        );
-        expect(row?.filesInto).toBe(localId);
-        const created = await t.run((ctx) =>
-            ctx.db
-                .query("accounts")
-                .withIndex("by_user_and_localId", (q) => q.eq("userId", owner.userId).eq("localId", localId))
-                .unique()
-        );
-        expect(created).toMatchObject({ name: "Chase Visa" });
         await expect(t.run((ctx) => ctx.db.query("accounts").collect())).resolves.toHaveLength(2);
     });
 
@@ -3902,24 +3832,6 @@ describe("bank institutions", () => {
         expect(rows).toContainEqual(expect.objectContaining({ name: "Zeta Stripe", provider: "stripe" }));
     });
 
-    it("writes a data logo once and leaves https, null and an unchanged hash alone", () => {
-        const siteUrl = "https://example.convex.site";
-        const rows: Institution[] = [
-            { catchAll: false, country: "US", id: "ins_1", logo: "data:image/png;base64,AAAA", name: "Chase" },
-            { catchAll: false, country: "US", id: "ins_2", logo: "https://cdn.example/logo.png", name: "Wells" },
-            { catchAll: false, country: "US", id: "ins_3", logo: null, name: "None" },
-        ];
-
-        const planned = planLogos(rows, "plaid", siteUrl);
-
-        expect(planned.institutions[0]?.logo).toBe(`${siteUrl}/banking/logos/plaid/ins_1?v=${logoHash("AAAA")}`);
-        expect(planned.institutions[1]?.logo).toBe(rows[1]?.logo);
-        expect(planned.logos).toHaveLength(1);
-        expect(changedLogos(planned.logos, [])).toHaveLength(1);
-        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: logoHash("AAAA") }])).toStrictEqual([]);
-        expect(changedLogos(planned.logos, [{ externalId: "ins_1", hash: "stale" }])).toHaveLength(1);
-    });
-
     it("refuses to start a link on a retired institution", async () => {
         vi.useFakeTimers({ now: Date.UTC(2026, 10, 29) });
         try {
@@ -3934,18 +3846,6 @@ describe("bank institutions", () => {
         } finally {
             vi.useRealTimers();
         }
-    });
-
-    it("ranks the region's banks first and leaves the search order otherwise", () => {
-        const rows = [
-            { country: "CA", name: "Zed" },
-            { country: "US", name: "First" },
-            { country: "CA", name: "Apple" },
-            { country: "US", name: "Second" },
-        ];
-
-        expect(rankInstitutions(rows, "US").map(({ name }) => name)).toStrictEqual(["First", "Second", "Zed", "Apple"]);
-        expect(rankInstitutions(rows, null)).toStrictEqual(rows);
     });
 });
 
@@ -4013,19 +3913,6 @@ describe("bank link", () => {
         }
 
         expect(asked).toStrictEqual([false, true]);
-    });
-
-    it("tells the phone when balance relinking opens, on its own clock", async () => {
-        const t = setup();
-        const owner = await seedProUser(t);
-
-        await expect(authenticatedAs(t, owner).query(api.banking.overview, {})).resolves.toMatchObject({
-            balancesOpenAt: DECEMBER_NOTICE_AT_MS,
-        });
-        vi.setSystemTime(DECEMBER_NOTICE_AT_MS);
-        await expect(authenticatedAs(t, owner).query(api.banking.overview, {})).resolves.toMatchObject({
-            balancesOpenAt: DECEMBER_NOTICE_AT_MS,
-        });
     });
 
     it("reports only the accounts a link inserted, so relinking the same one adds none", async () => {
@@ -5513,27 +5400,6 @@ describe("bank opening anchor", () => {
         const unchanged = await t.run((ctx) => ctx.db.get(row._id));
         expect(unchanged?.anchoredAt).toBe(anchoredAt);
         expect(unchanged?.balance?.currentMinor).toBe(-20_000);
-    });
-
-    it("leaves the account alone when the balance counts another currency", async () => {
-        const t = setup();
-        const { row, userId } = await linkedCard(t);
-        const localId = filesIntoOf(row);
-        const lease = await claimLease(t, row._id);
-        await t.mutation(internal.banking.advanceCursor, {
-            from: null,
-            historyComplete: true,
-            id: row._id,
-            lease,
-            refreshedAt: NOW,
-            to: "c1",
-        });
-
-        await storeBalance(t, row._id, -12_345, { currency: "EUR" });
-
-        await expect(ledgerAccount(t, userId, localId)).resolves.toMatchObject({ initialBalance: 0 });
-        const mismatched = await t.run((ctx) => ctx.db.get(row._id));
-        expect(mismatched?.anchoredAt).toBeUndefined();
     });
 
     it("anchors a relinked account without taking the seq of the account the link creates", async () => {

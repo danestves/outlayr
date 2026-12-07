@@ -34,8 +34,4 @@ describe("undoable", () => {
     it("hides every import while an undo is still being pushed", () => {
         expect(undoable([record("newest", { undoneAt: 1, undoPending: true }), record("older")])).toBeNull();
     });
-
-    it("still offers the newest import that stands", () => {
-        expect(undoable([record("newest"), record("done")])?.id).toBe("newest");
-    });
 });

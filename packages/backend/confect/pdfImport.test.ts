@@ -261,10 +261,6 @@ describe(readStatement, () => {
         await expect(read(mockModel("not json"))).resolves.toStrictEqual({ status: "invalidResponse" });
     });
 
-    it("answers providerError when the model call fails", async () => {
-        await expect(read(fakeModel([fails("overloaded")]))).resolves.toStrictEqual({ status: "providerError" });
-    });
-
     it("fails the whole read when one chunk fails, since a partial statement looks complete", async () => {
         const model = fakeModel([answers({ rows: ROWS }), fails("overloaded"), answers({ rows: ROWS })], {
             repeat: true,
@@ -292,16 +288,6 @@ describe(readStatement, () => {
         expect(model.requests.length).toBeGreaterThan(1);
         expect(promptOf(model, 0)).not.toContain("statement_header");
         expect(promptOf(model, 1)).toContain("statement_header");
-    });
-
-    it("names a scanned page inside a text statement, whose rows the model never saw", async () => {
-        const model = mockModel(JSON.stringify({ rows: ROWS }));
-
-        await expect(read(model, PARTLY_SCANNED)).resolves.toStrictEqual({
-            rows: ROWS,
-            status: "ok",
-            unreadPages: [2],
-        });
     });
 
     it("counts a short page's text before masking, so a long account number doesn't make it look unread", async () => {

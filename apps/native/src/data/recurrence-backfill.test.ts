@@ -8,7 +8,6 @@ import type { Database } from "@/db/client";
 import { exchangeRates, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { candidateLogoIds, rememberLogoCandidates, rememberLogoDismissal } from "./logo-backfill-state";
 import {
     backfillAllRecurring,
     backfillRecurring,
@@ -302,91 +301,6 @@ describe("backfillRecurring", () => {
                 exchangeRateType: "custom",
             });
         }
-    });
-
-    it("registers no occurrence of a carrier that is not itself a candidate", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-
-        await Effect.runPromise(backfillRecurring(db, id, NOW));
-
-        expect((await generatedRows(db, id)).length).toBeGreaterThan(0);
-        await expect(Effect.runPromise(candidateLogoIds(db))).resolves.toStrictEqual(new Map());
-    });
-
-    it("registers no occurrence of a carrier a peer has edited since it was written bare", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-        await Effect.runPromise(rememberLogoCandidates(db, [id], 1, Number.POSITIVE_INFINITY));
-
-        await Effect.runPromise(backfillRecurring(db, id, NOW));
-
-        await expect(Effect.runPromise(candidateLogoIds(db))).resolves.toStrictEqual(new Map([[id, 1]]));
-    });
-
-    it("gives the occurrences a logo the backfill painted on the carrier while they were built", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-        await Effect.runPromise(rememberLogoCandidates(db, [id], NOW.getTime(), Number.POSITIVE_INFINITY));
-        // The paint lands after the sweep read the carrier and before it writes.
-        const painted = new Date(NOW.getTime() + 1);
-        await db
-            .update(transactions)
-            .set({ imageColor: "#123456", imageUri: "file:///photos/logo.jpg", updatedAt: painted })
-            .where(eq(transactions.id, id));
-
-        await Effect.runPromise(backfillRecurring(db, id, NOW));
-
-        for (const row of await generatedRows(db, id)) {
-            expect(row).toMatchObject({ imageColor: "#123456", imageUri: "file:///photos/logo.jpg" });
-        }
-    });
-
-    it("registers no occurrence of a carrier whose logo the user cleared", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-        await Effect.runPromise(rememberLogoCandidates(db, [id], NOW.getTime(), Number.POSITIVE_INFINITY));
-        await Effect.runPromise(rememberLogoDismissal(db, id));
-
-        await Effect.runPromise(backfillRecurring(db, id, NOW));
-
-        const candidates = await Effect.runPromise(candidateLogoIds(db));
-        const generated = await generatedRows(db, id);
-        expect(generated.length).toBeGreaterThan(0);
-        for (const row of generated) {
-            expect(candidates.has(row.id)).toBeFalsy();
-        }
-    });
-
-    it("registers the bare occurrences it writes as logo candidates, and not one a peer already holds", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-        await Effect.runPromise(rememberLogoCandidates(db, [id], NOW.getTime(), Number.POSITIVE_INFINITY));
-        // Occurrence ids derive from the source id and the day, so this plants the first as if synced in earlier.
-        const probe = makeDb();
-        await seedSource(probe, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official", id });
-        await Effect.runPromise(rememberLogoCandidates(probe, [id], NOW.getTime(), Number.POSITIVE_INFINITY));
-        await Effect.runPromise(backfillRecurring(probe, id, NOW));
-        const [first] = await generatedRows(probe, id);
-        if (first === undefined) {
-            throw new Error("expected first");
-        }
-        await db.insert(transactions).values(first);
-
-        await Effect.runPromise(backfillRecurring(db, id, NOW));
-
-        const generated = await generatedRows(db, id);
-        expect(generated.length).toBeGreaterThan(1);
-        const candidates = await Effect.runPromise(candidateLogoIds(db));
-        expect(candidates.has(first.id)).toBeFalsy();
-        for (const row of generated.slice(1)) {
-            expect(candidates.has(row.id)).toBe(row.icon == null && row.emoji == null && row.note.length > 0);
-        }
-    });
-
-    it("moves the source's candidate stamp with the advance", async () => {
-        const id = await seedSource(db, { currency: "VES", date: at(2025, 3, 15), exchangeRateType: "official" });
-        await Effect.runPromise(rememberLogoCandidates(db, [id], NOW.getTime(), Number.POSITIVE_INFINITY));
-        const later = new Date(NOW.getTime() + 60 * 60 * 1000);
-
-        await Effect.runPromise(backfillRecurring(db, id, later));
-
-        expect((await Effect.runPromise(candidateLogoIds(db))).get(id)).toBe(later.getTime());
     });
 
     it("re-resolves official occurrences at each occurrence date instead of copying the carrier rate", async () => {

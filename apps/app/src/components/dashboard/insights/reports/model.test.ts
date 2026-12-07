@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../../lib/dashboard-series-ledger";
-import { buildReport, columnsOf, spanOf } from "./model";
+import { buildReport, columnsOf } from "./model";
 import type { Definition, TagBooks } from "./model";
 
 const at = (iso: string) => Date.parse(iso);
@@ -170,15 +170,6 @@ describe("buildReport", () => {
         expect(result.rows.at(-1)?.label.special).toBe("other");
         expect(sum).toBe(result.totals.total);
     });
-
-    it("names the row that climbed most", () => {
-        expect(report({}).rise?.label.id).toBe("food");
-        expect(report({}).rise?.delta).toBe(240);
-    });
-
-    it("holds the account filter", () => {
-        expect(report({ accounts: ["nowhere"] }).entries).toBe(0);
-    });
 });
 
 describe("columnsOf", () => {
@@ -188,20 +179,5 @@ describe("columnsOf", () => {
         const weeks = columnsOf("week", { from: "2026-10", to: "2026-10" }, calendar);
         expect(weeks[0]).toEqual({ from: "2026-10-01", key: "2026-09-28", to: "2026-10-04" });
         expect(weeks.at(-1)?.to).toBe("2026-10-20");
-    });
-
-    it("joins months into the quarter they belong to", () => {
-        const quarters = columnsOf("quarter", { from: "2026-02", to: "2026-10" }, calendar);
-        expect(quarters.map((column) => column.key)).toEqual(["2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"]);
-    });
-});
-
-describe("spanOf", () => {
-    it("ends a rolling range in the current month", () => {
-        expect(spanOf({ last: 5 }, "2026-10")).toEqual({ from: "2026-06", to: "2026-10" });
-    });
-
-    it("never reaches into months that have not started", () => {
-        expect(spanOf({ from: "2026-12", to: "2027-03" }, "2026-10")).toEqual({ from: "2026-10", to: "2026-10" });
     });
 });

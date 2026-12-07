@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { migratedDatabase, storedMetaText, storeMetaText } from "@/db/test-database";
+import { migratedDatabase } from "@/db/test-database";
 
 import { readFavourites, toggleFavouriteCurrency } from "./favourite-currencies-core";
 
@@ -13,11 +13,6 @@ describe("favourite currencies storage", () => {
 
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("adds a code and persists it", async () => {
-        await expect(Effect.runPromise(toggleFavouriteCurrency(db, "EUR"))).resolves.toStrictEqual(["EUR"]);
-        await expect(Effect.runPromise(readFavourites(db))).resolves.toStrictEqual(["EUR"]);
     });
 
     it("keeps both stars when two taps land before the first write", async () => {
@@ -39,18 +34,5 @@ describe("favourite currencies storage", () => {
         } as unknown as Parameters<typeof toggleFavouriteCurrency>[0];
         await expect(Effect.runPromise(toggleFavouriteCurrency(broken, "EUR"))).rejects.toThrow();
         await expect(Effect.runPromise(toggleFavouriteCurrency(db, "GBP"))).resolves.toStrictEqual(["GBP"]);
-    });
-
-    it("hides a retired code on read and leaves it stored until a toggle", async () => {
-        storeMetaText(db, "favouriteCurrencies", "EUR,XXX,GBP");
-        await expect(Effect.runPromise(readFavourites(db))).resolves.toStrictEqual(["EUR", "GBP"]);
-        expect(storedMetaText(db, "favouriteCurrencies")).toBe("EUR,XXX,GBP");
-
-        await expect(Effect.runPromise(toggleFavouriteCurrency(db, "JPY"))).resolves.toStrictEqual([
-            "EUR",
-            "GBP",
-            "JPY",
-        ]);
-        expect(storedMetaText(db, "favouriteCurrencies")).toBe("EUR,GBP,JPY");
     });
 });

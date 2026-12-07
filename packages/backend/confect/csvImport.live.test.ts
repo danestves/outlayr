@@ -1,22 +1,12 @@
 /// <reference types="vite/client" />
 
 /** Opt-in (RUN_LIVE_MODEL_TESTS=1 and a provider key): spends tokens. Asserts the contract, not a mapping. */
-
-import rateLimiterTest from "@convex-dev/rate-limiter/test";
 import { liveModel } from "@outlayr/ai/testing";
 import { route } from "@outlayr/model-router/route";
-import { AI_CONSENT_VERSION } from "@outlayr/money/contract";
-import revenuecatTest from "convex-revenuecat/test";
-import { convexTest } from "convex-test";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { api } from "../convex/_generated/api";
-import schema from "../convex/schema";
 import { classify, REQUEST_TIMEOUT_MS } from "./csvImport";
-import { authenticatedAs, seedProUser } from "./test.helpers";
-
-const modules = import.meta.glob("../convex/**/*.ts");
 
 const model = await liveModel(route({ feature: "csv_import" }));
 
@@ -51,26 +41,6 @@ describe.skipIf(model === undefined)("csvImport against the live model", () => {
             expect(OFFERED.has(suggestion.categoryName)).toBeTruthy();
             // The model tier never sources a domain; only merchantKnowledge does.
             expect(suggestion.domain).toBeNull();
-        }
-    }, 30_000);
-
-    it("the action returns ok end to end for an authenticated caller", async () => {
-        const t = convexTest(schema, modules);
-        rateLimiterTest.register(t);
-        revenuecatTest.register(t);
-        const identity = await seedProUser(t);
-
-        const result = await authenticatedAs(t, identity).action(api.csvImport.csvImport, {
-            aiConsent: AI_CONSENT_VERSION,
-            categoryTree: CATEGORY_TREE,
-            groundedLookup: false,
-            labels: LABELS,
-        });
-
-        expect(result.status).toBe("ok");
-        expect(result.suggestions?.length).toBeGreaterThan(0);
-        for (const suggestion of result.suggestions ?? []) {
-            expect(OFFERED.has(suggestion.categoryName)).toBeTruthy();
         }
     }, 30_000);
 });

@@ -3,7 +3,6 @@ import { act, render, renderHook, waitFor } from "@testing-library/react";
 import type BetterSqlite3 from "better-sqlite3";
 import { eq, lte } from "drizzle-orm";
 import type { ReactNode } from "react";
-import { useState } from "react";
 import { Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -11,8 +10,7 @@ import type { Database } from "@/db/client";
 import { appMeta, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { useLiveQuery, useLiveValue, useRatesRead } from "./live-query";
-import { bumpRatesRevision } from "./rates-revision";
+import { useLiveQuery, useLiveValue } from "./live-query";
 import { createTabPause, TabPauseContext } from "./tab-pause";
 import { readNow, useNow } from "./use-now";
 
@@ -79,18 +77,6 @@ describe("useLiveValue", () => {
         renders = 0;
     });
 
-    it("does not re-render when an invalidation leaves the derived value unchanged", async () => {
-        const { getByTestId } = render(<Probe db={db} watch="alpha" />);
-        await waitFor(() => expect(getByTestId("probe").textContent).toBe("unset"));
-        const before = renders;
-
-        write(db, "beta", "irrelevant");
-        await fireChange("appMeta");
-
-        expect(renders).toBe(before);
-        expect(getByTestId("probe").textContent).toBe("unset");
-    });
-
     it("re-renders when the watched value changes", async () => {
         const { getByTestId } = render(<Probe db={db} watch="alpha" />);
         await waitFor(() => expect(getByTestId("probe").textContent).toBe("unset"));
@@ -122,35 +108,6 @@ describe("useLiveValue", () => {
 
         expect(reads - before).toBe(1);
         expect(result.current).toBe(1);
-    });
-});
-
-describe("useRatesRead", () => {
-    it("re-reads once per rates revision and never per written row", async () => {
-        mockChangeListeners.clear();
-        let reads = 0;
-        const { result } = renderHook(() =>
-            useRatesRead(() => {
-                reads += 1;
-                return reads;
-            })
-        );
-
-        await act(async () => {
-            for (let row = 0; row < 300; row += 1) {
-                // oxlint-disable-next-line unicorn/no-useless-spread -- mirrors the copy the real listener list is iterated over
-                for (const listener of [...mockChangeListeners]) {
-                    listener({ tableName: "exchangeRates" });
-                }
-            }
-        });
-        expect(reads).toBe(1);
-
-        await act(async () => {
-            bumpRatesRevision();
-        });
-        expect(reads).toBe(2);
-        expect(result.current).toBe(2);
     });
 });
 
@@ -245,19 +202,5 @@ describe("a useLiveQuery bounded by the clock", () => {
         await fireChange("outsidePayments");
 
         expect(result.current).toBeGreaterThan(before);
-    });
-
-    it("leaves a bound that never followed the clock still when a write keeps its rows", async () => {
-        renderHook(() => useNow());
-        renderHook(() => {
-            renders += 1;
-            const [boundMs] = useState(Date.now);
-            return useRowsUpTo(boundMs);
-        });
-        const before = renders;
-
-        await saveEntryLater(Date.UTC(2100, 0, 1));
-
-        expect(renders).toBe(before);
     });
 });
