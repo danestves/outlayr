@@ -1765,10 +1765,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "The bank sync add-on is no longer sold",
                 },
                 {
-                    detail: "The Outlayr Pro screen shows whether you get one, how long it lasts, and the yearly price after it. Cancel at least 24 hours before it ends and you aren't charged.",
-                    label: "Yearly plans in the app can start with a free trial",
-                },
-                {
                     detail: "Some US banks link through Plaid instead of Stripe. You sign in on Plaid’s screen or your bank’s own page, never in Outlayr, and the terms Plaid shows there also apply.",
                     label: "Linking US banks through Plaid",
                 },
@@ -1789,10 +1785,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Ein Bank-Sync-Zusatz, den du schon hast, funktioniert weiter wie bisher.",
                     label: "Der Bank-Sync-Zusatz wird nicht mehr verkauft",
-                },
-                {
-                    detail: "Der Outlayr-Pro-Bildschirm zeigt, ob du eine bekommst, wie lange sie dauert und den Jahrespreis danach. Kündigst du mindestens 24 Stunden vor ihrem Ende, wird dir nichts berechnet.",
-                    label: "Jahrespläne in der App können mit einer kostenlosen Testphase beginnen",
                 },
                 {
                     detail: "Manche US-Banken werden über Plaid statt über Stripe verknüpft. Du meldest dich auf dem Bildschirm von Plaid oder auf der Seite deiner Bank an, nie in Outlayr, und die dort angezeigten Bedingungen von Plaid gelten ebenfalls.",
@@ -1817,10 +1809,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "El complemento de sincronización bancaria ya no se vende",
                 },
                 {
-                    detail: "La pantalla de Outlayr Pro muestra si tienes una, cuánto dura y el precio anual después. Si cancelas al menos 24 horas antes de que termine, no se te cobra.",
-                    label: "Los planes anuales en la app pueden empezar con una prueba gratis",
-                },
-                {
                     detail: "Algunos bancos de Estados Unidos se vinculan a través de Plaid en lugar de Stripe. Inicias sesión en la pantalla de Plaid o en la página de tu propio banco, nunca en Outlayr, y también aplican los términos que Plaid muestra ahí.",
                     label: "Vincular bancos de Estados Unidos con Plaid",
                 },
@@ -1843,10 +1831,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                     label: "Le module complémentaire de synchronisation bancaire n'est plus vendu",
                 },
                 {
-                    detail: "L'écran Outlayr Pro indique si vous y avez droit, sa durée et le prix annuel ensuite. Si vous résiliez au moins 24 heures avant la fin, rien ne vous est facturé.",
-                    label: "Les formules annuelles dans l'app peuvent commencer par un essai gratuit",
-                },
-                {
                     detail: "Certaines banques américaines se lient via Plaid plutôt que Stripe. Vous vous connectez sur l’écran de Plaid ou sur la page de votre banque elle-même, jamais dans Outlayr, et les conditions que Plaid affiche à cet endroit s’appliquent aussi.",
                     label: "Lier des banques américaines via Plaid",
                 },
@@ -1867,10 +1851,6 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
                 {
                     detail: "Se você já tem o complemento de sincronização bancária, ele continua funcionando como antes.",
                     label: "O complemento de sincronização bancária não é mais vendido",
-                },
-                {
-                    detail: "A tela do Outlayr Pro mostra se você tem um, quanto tempo dura e o preço anual depois. Se você cancelar pelo menos 24 horas antes do fim, nada é cobrado.",
-                    label: "Os planos anuais no app podem começar com um teste grátis",
                 },
                 {
                     detail: "Alguns bancos dos EUA são vinculados pela Plaid em vez da Stripe. Você entra na tela da Plaid ou na página do seu próprio banco, nunca no Outlayr, e os termos que a Plaid mostra ali também se aplicam.",
