@@ -70,6 +70,7 @@ export const ROOT_STACK: readonly { group: RootStackGroup; screens: readonly Roo
             { chrome: "firstRunStep", name: "onboarding/auto-log" },
             { chrome: "firstRunStep", name: "onboarding/smart-features" },
             { chrome: "firstRunStep", name: "onboarding/rhythm" },
+            { chrome: "firstRunStep", name: "onboarding/analytics" },
             { chrome: "firstRunStep", name: "onboarding/first-entry" },
             { chrome: "firstRunStep", name: "onboarding/scan" },
             { chrome: "firstRunStep", name: "onboarding/heard-from" },

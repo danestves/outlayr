@@ -20,7 +20,7 @@ const FADE_MS = 200;
 
 // On short Android phones the three-button bar leaves no room for the keypad,
 // so the step's spacing tightens.
-const SHORT_SCREEN_HEIGHT = 700;
+export const SHORT_SCREEN_HEIGHT = 700;
 
 const RING_SIZES = [220, 340, 480, 640] as const;
 const RING_OPACITY = [1, 0.72, 0.48, 0.28] as const;
