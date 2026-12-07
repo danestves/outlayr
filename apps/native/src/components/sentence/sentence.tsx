@@ -14,8 +14,8 @@ interface SentenceStyle {
     textClassName: string;
 }
 
-/** The two faces the sentence ships: the form's, and the wide form's larger one. */
-export type SentenceSize = "default" | "wide";
+/** The form's face, a smaller one for short screens, and the wide form's larger one. */
+export type SentenceSize = "compact" | "default" | "wide";
 
 const SentenceTextContext = createContext<string | null>(null);
 const SentenceRuleContext = createContext<number | null>(null);
@@ -40,6 +40,10 @@ interface SentenceProps<TSlot extends string> {
 
 // `text-grammar` reaches only the template's connector words: every slot fill names its own colour.
 const SENTENCE_FACES = {
+    compact: {
+        ruleBottom: 5,
+        textClassName: "font-sans-medium text-[20px] leading-[29px] tracking-tight text-grammar",
+    },
     default: {
         ruleBottom: 7,
         textClassName: "font-sans-medium text-[26px] leading-[38px] tracking-tight text-grammar",

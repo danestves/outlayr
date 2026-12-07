@@ -20,6 +20,8 @@ export interface StepCurrencyProps {
     onToggleFavourite: ((code: string, favourite: boolean) => void) | null;
     searchPlaceholder: string;
     selected: string;
+    /** The wide form's left pane has a height of its own, so the list fills it. */
+    wide?: boolean;
 }
 
 // `CurrencyPickerList`, not a fresh list: it holds the virtualisation (165 rows), the per-keystroke cost and the
@@ -31,6 +33,7 @@ export function StepCurrency({
     onToggleFavourite,
     searchPlaceholder,
     selected,
+    wide = false,
 }: StepCurrencyProps) {
     const colors = useColors();
     const largeText = useAccessibilityTextSize();
@@ -42,9 +45,10 @@ export function StepCurrency({
     const listHeight = keyboardUp
         ? Math.round((listMinHeight * (windowHeight - keyboardHeight)) / windowHeight)
         : listMinHeight;
+    const phoneStyle = largeText ? { height: listHeight } : { minHeight: listHeight };
 
     return (
-        <View className="gap-1">
+        <View className={wide ? "flex-1 gap-1" : "gap-1"}>
             <View className="border-border flex-row items-center gap-2 border-b pb-2">
                 <HugeiconsIcon color={colors.muted} icon={Search01Icon} size={16} strokeWidth={2} />
                 <TextInput
@@ -62,13 +66,13 @@ export function StepCurrency({
             </View>
 
             <CurrencyPickerList
-                contentContainerStyle={{ paddingBottom: 8 }}
+                contentContainerStyle={{ paddingBottom: wide ? 8 + keyboardHeight : 8 }}
                 favourites={favourites}
                 onSelect={onSelect}
                 onToggleFavourite={onToggleFavourite}
                 query={query}
                 selected={selected}
-                style={largeText ? { height: listHeight } : { minHeight: listHeight }}
+                style={wide ? undefined : phoneStyle}
             />
         </View>
     );

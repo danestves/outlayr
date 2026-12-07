@@ -66,6 +66,7 @@ import { AccountTile } from "../account-tile";
 import { AmountNumpad } from "../amount-numpad";
 import { CategoryIcon } from "../category-icon";
 import { IdentityFlyUpLayer } from "../identity-fly-up";
+import type { SentenceSize } from "../sentence/sentence";
 import { ThinkingOrb } from "../thinking-orb/thinking-orb";
 import { TransactionFormAmountPad } from "./amount-pad";
 import { AttachmentStrip } from "./attachment-strip";
@@ -128,6 +129,8 @@ const WIDE_KEY_SIZE = 52;
 // a size from the first frame. A window fraction, since the sentence still sits above.
 const CURRENCY_LIST_FRACTION = 0.34;
 
+// Below this the keypad leaves the sentence three lines: the iPhone Duo folded, an iPhone SE.
+const SHORT_WINDOW = 700;
 const MERCHANT_SUGGESTION_LIMIT = 4;
 const RECEIPT_VISIBLE_LINES = 8;
 
@@ -199,6 +202,7 @@ export function TransactionForm(props: TransactionFormProps) {
     const wide = useWideScreen() && !largeText && mode === "create";
     // Swift's `.padding(.horizontal, 20)` content box.
     const contentWidth = screenWidth - 40;
+    const phoneSize = windowHeight < SHORT_WINDOW && !largeText ? "compact" : "default";
     const currencyListHeight = Math.round(screenHeight * CURRENCY_LIST_FRACTION);
     const globalCurrency = useGlobalCurrency(db);
 
@@ -929,6 +933,7 @@ export function TransactionForm(props: TransactionFormProps) {
                             onToggleFavourite={toggleFavourite}
                             searchPlaceholder={t("onboarding.currency.picker.searchPlaceholder")}
                             selected={currency}
+                            wide={wide}
                         />
                     ),
                     title: t("onboarding.currency.picker.title"),
@@ -1133,7 +1138,7 @@ export function TransactionForm(props: TransactionFormProps) {
         ],
     } satisfies Partial<ComponentProps<typeof TransactionSentenceBody>>;
 
-    const sentenceBody = (amount: string, merchantSeed: string, size?: "wide") => {
+    const sentenceBody = (amount: string, merchantSeed: string, size: SentenceSize) => {
         const amountNumber = numpadToNumber(amount);
         return (
             <TransactionSentenceBody
@@ -1169,7 +1174,6 @@ export function TransactionForm(props: TransactionFormProps) {
                         ? {
                               maxLength: MAX_NAME_LENGTH,
                               onChange: handleStageMerchantChange,
-                              onSubmit: () => stageFooter(amountNumber, merchantSeed).onPress(),
                           }
                         : undefined
                 }
@@ -1353,6 +1357,11 @@ export function TransactionForm(props: TransactionFormProps) {
                                         </View>
                                     }
                                     stageMeasured={stageOwnsPad(stageStep)}
+                                    stageTypes={
+                                        stageStep !== "merchant" &&
+                                        stageTakesTyping(stageStep, installmentsNarrowed) &&
+                                        !note.focused
+                                    }
                                     top={WIDE_TOP}
                                 />
                             );
@@ -1373,7 +1382,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                 store={form.store}
                             >
                                 {({ amount, merchantSeed }) => (
-                                    <FormScrollItem>{sentenceBody(amount, merchantSeed)}</FormScrollItem>
+                                    <FormScrollItem>{sentenceBody(amount, merchantSeed, phoneSize)}</FormScrollItem>
                                 )}
                             </SubscribeFields>
 
