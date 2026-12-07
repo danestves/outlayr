@@ -494,6 +494,7 @@ const settings = {
             es: "Tu plan",
             fr: "Ta formule",
             pt: "Seu plano",
+            "pt-PT": "O seu plano",
         }),
         "settings.row.accounts": t({
             en: "Accounts",

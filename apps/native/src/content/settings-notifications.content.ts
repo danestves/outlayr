@@ -177,7 +177,7 @@ const settingsNotifications = {
             fr: "Une notification quand une synchronisation bancaire ajoute des opérations à vérifier. Elle indique combien, pas lesquelles.",
             pt: "Uma notificação quando a sincronização do banco adiciona lançamentos para revisar. Mostra quantos, não quais.",
             "pt-PT":
-                "Uma notificação quando a sincronização do banco adiciona lançamentos para revisar. Mostra quantos, não quais.",
+                "Uma notificação quando a sincronização do banco adiciona registos para rever. Mostra quantos, não quais.",
         }),
         "settings.notifications.reviewToggle": t({
             en: "Bank entries to review",
@@ -186,7 +186,7 @@ const settingsNotifications = {
             "es-ES": "Movimientos del banco por revisar",
             fr: "Opérations bancaires à vérifier",
             pt: "Lançamentos do banco para revisar",
-            "pt-PT": "Lançamentos do banco para revisar",
+            "pt-PT": "Registos do banco para rever",
         }),
         "settings.notifications.section": t({
             en: "Daily reminder",

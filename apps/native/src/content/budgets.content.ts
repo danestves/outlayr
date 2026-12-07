@@ -699,6 +699,7 @@ const budgets = {
             es: "Planificar {year}",
             fr: "Planifier {year}",
             pt: "Planejar {year}",
+            "pt-PT": "Planear {year}",
         }),
         "budgets.plan.action.trim": t({
             en: "Trim",
@@ -783,6 +784,7 @@ const budgets = {
             es: "{month} se pasó {amount} de lo planeado.",
             fr: "{month} a dépassé son plan de {amount}.",
             pt: "{month} passou {amount} do planejado.",
+            "pt-PT": "{month} passou {amount} do planeado.",
         }),
         "budgets.plan.editor.sameEveryMonth": t({
             en: "Same amount every month",
@@ -797,6 +799,7 @@ const budgets = {
             es: "Guardar el plan de {year}",
             fr: "Enregistrer le plan {year}",
             pt: "Salvar o plano de {year}",
+            "pt-PT": "Guardar o plano de {year}",
         }),
         "budgets.plan.editor.spent": t({
             en: "{months} SPENT",
@@ -853,6 +856,7 @@ const budgets = {
             es: "No se pudo guardar el plan",
             fr: "Impossible d’enregistrer le plan",
             pt: "Não foi possível salvar o plano",
+            "pt-PT": "Não foi possível guardar o plano",
         }),
         "budgets.plan.goalBy": t({
             en: "to {target} by {date}",
@@ -930,6 +934,7 @@ const budgets = {
             es: "PLANEADO",
             fr: "PRÉVU",
             pt: "PLANEJADO",
+            "pt-PT": "PLANEADO",
         }),
         "budgets.plan.measure.setAside": t({
             en: "SET ASIDE",
@@ -986,6 +991,7 @@ const budgets = {
             es: "planeado de más para {year}",
             fr: "prévu au-delà des revenus de {year}",
             pt: "planejado além do que entra em {year}",
+            "pt-PT": "planeado além do que entra em {year}",
         }),
         "budgets.plan.range": t({
             en: "{from} to {to}",
@@ -1028,6 +1034,7 @@ const budgets = {
             es: "planeado",
             fr: "prévu",
             pt: "planejado",
+            "pt-PT": "planeado",
         }),
         "budgets.plan.suffix.short": t({
             en: "short",
@@ -1140,6 +1147,7 @@ const budgets = {
             es: "Te recuperas en {month}.",
             fr: "Retour à l’équilibre en {month}.",
             pt: "Você se recupera em {month}.",
+            "pt-PT": "Volta ao equilíbrio em {month}.",
         }),
         "budgets.plan.verdict.clear": t({
             en: "Every month ahead covers its plan.",

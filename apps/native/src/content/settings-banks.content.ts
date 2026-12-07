@@ -117,6 +117,8 @@ const settingsBanks = {
             es: "Los cargos llegan solos como movimientos. Los pendientes se actualizan al asentarse y desaparecen si el banco los anula.",
             fr: "Les débits arrivent seuls comme écritures. Ceux en attente se mettent à jour une fois passés et disparaissent si la banque les annule.",
             pt: "As cobranças chegam sozinhas como lançamentos. As pendentes se atualizam ao serem lançadas e somem se o banco as cancelar.",
+            "pt-PT":
+                "Os débitos chegam sozinhos como registos. Os pendentes atualizam-se quando são lançados e desaparecem se o banco os cancelar.",
         }),
         "settings.banks.failed": t({
             en: "Linked banks didn't load.",
@@ -298,6 +300,7 @@ const settingsBanks = {
             es: "Si omites una, sus cargos llegan sin cuenta. Puedes elegir una después.",
             fr: "Si vous en passez un, ses débits arrivent sans compte. Vous pourrez en choisir un plus tard.",
             pt: "Se pular uma, as cobranças dela chegam sem conta. Você pode escolher uma depois.",
+            "pt-PT": "Se saltar uma, os débitos dela chegam sem conta. Pode escolher uma depois.",
         }),
         "settings.banks.failure.title": t({
             en: "Nothing was linked",
@@ -438,6 +441,7 @@ const settingsBanks = {
             es: "Dejan de llegar cargos nuevos. Los movimientos ya registrados se quedan donde están.",
             fr: "Les nouveaux débits n'arrivent plus. Les écritures déjà classées restent où elles sont.",
             pt: "Novas cobranças deixam de chegar. Os lançamentos já feitos ficam onde estão.",
+            "pt-PT": "Deixam de chegar novos débitos. Os registos já feitos ficam onde estão.",
         }),
         "settings.banks.unlink.action": t({
             en: "Unlink",

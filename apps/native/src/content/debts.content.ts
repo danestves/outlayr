@@ -878,6 +878,7 @@ const debts = {
             es: "Hola {name}, te recuerdo que me debes {amount}. Enviado desde Outlayr.",
             fr: "Bonjour {name}, petit rappel : tu me dois {amount}. Envoyé depuis Outlayr.",
             pt: "Oi {name}, só lembrando que você me deve {amount}. Enviado pelo Outlayr.",
+            "pt-PT": "Olá {name}, só para lembrar que me deve {amount}. Enviado pelo Outlayr.",
         }),
         "debts.send.messageDue": t({
             en: "Hi {name}, just a reminder that you owe me {amount}, due {date}. Sent from Outlayr.",
@@ -885,6 +886,7 @@ const debts = {
             es: "Hola {name}, te recuerdo que me debes {amount} para el {date}. Enviado desde Outlayr.",
             fr: "Bonjour {name}, petit rappel : tu me dois {amount}, à rembourser d'ici le {date}. Envoyé depuis Outlayr.",
             pt: "Oi {name}, só lembrando que você me deve {amount} até {date}. Enviado pelo Outlayr.",
+            "pt-PT": "Olá {name}, só para lembrar que me deve {amount} até {date}. Enviado pelo Outlayr.",
         }),
         "debts.send.saved": t({
             en: "Saved",
@@ -892,6 +894,7 @@ const debts = {
             es: "Guardado",
             fr: "Enregistré",
             pt: "Salvo",
+            "pt-PT": "Guardado",
         }),
         "debts.settled": t({
             en: "Settled · {count}",

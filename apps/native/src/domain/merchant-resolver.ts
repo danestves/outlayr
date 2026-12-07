@@ -13,6 +13,9 @@ export interface MerchantMatch {
 function resolveAlias(key: string): MerchantEntry | null {
     const tokens = key.split(" ");
     for (const [pattern, entry] of MERCHANT_INDEX) {
+        if (entry.exact) {
+            continue;
+        }
         if (containsTokenSequence(tokens, pattern.split(" "))) {
             return entry;
         }
@@ -60,6 +63,9 @@ function resolveFuzzy(key: string): MerchantEntry | null {
     const firstChar = key.charAt(0);
     const matches = new Set<MerchantEntry>();
     for (const [pattern, entry] of MERCHANT_INDEX) {
+        if (entry.exact) {
+            continue;
+        }
         if (pattern.charAt(0) !== firstChar) {
             continue;
         }

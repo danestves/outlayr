@@ -691,6 +691,7 @@ const log = {
             es: "Por revisar",
             fr: "À vérifier",
             pt: "Para revisar",
+            "pt-PT": "Para rever",
         }),
         "log.review.synced": t({
             en: "{account} · synced {when}",
@@ -705,6 +706,7 @@ const log = {
             es: "Por revisar · {count}",
             fr: "À vérifier · {count}",
             pt: "Para revisar · {count}",
+            "pt-PT": "Para rever · {count}",
         }),
         "log.review.unfiled": t({
             en: "No account",

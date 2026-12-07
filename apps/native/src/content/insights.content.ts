@@ -38,6 +38,7 @@ const insights = {
             es: "Todo lo demás",
             fr: "Tout le reste",
             pt: "Tudo o mais",
+            "pt-PT": "Tudo o resto",
         }),
         "insights.answers.eyebrow": t({
             en: "{period} so far",
@@ -824,6 +825,7 @@ const insights = {
             es: "{logged} de {total} días registrados",
             fr: "{logged} jours sur {total} saisis",
             pt: "{logged} de {total} dias registrados",
+            "pt-PT": "{logged} de {total} dias registados",
         }),
         "insights.recap.card.first": t({
             en: "{month}, tracked",
@@ -831,6 +833,7 @@ const insights = {
             es: "{month}, registrado",
             fr: "{month}, suivi",
             pt: "{month}, registrado",
+            "pt-PT": "{month}, registado",
         }),
         "insights.recap.card.less": t({
             en: "Spent {percent} less than {month}",
@@ -838,6 +841,7 @@ const insights = {
             es: "Gasté un {percent} menos que en {month}",
             fr: "{percent} de dépenses en moins qu'en {month}",
             pt: "Gastei {percent} a menos que em {month}",
+            "pt-PT": "Gastei {percent} menos do que em {month}",
         }),
         "insights.recap.card.more": t({
             en: "Spent {percent} more than {month}",
@@ -845,6 +849,7 @@ const insights = {
             es: "Gasté un {percent} más que en {month}",
             fr: "{percent} de dépenses en plus qu'en {month}",
             pt: "Gastei {percent} a mais que em {month}",
+            "pt-PT": "Gastei {percent} mais do que em {month}",
         }),
         "insights.recap.daysLogged": t({
             en: "Days logged",
@@ -852,6 +857,7 @@ const insights = {
             es: "Días registrados",
             fr: "Jours saisis",
             pt: "Dias registrados",
+            "pt-PT": "Dias registados",
         }),
         "insights.recap.daysOf": t({
             en: "{logged} of {total}",
@@ -866,6 +872,7 @@ const insights = {
             es: "Nada registrado en {month}.",
             fr: "Rien de saisi en {month}.",
             pt: "Nada registrado em {month}.",
+            "pt-PT": "Nada registado em {month}.",
         }),
         "insights.recap.eyebrow": t({
             en: "{month} recap",
@@ -880,6 +887,7 @@ const insights = {
             es: "{logged} de {total} días registrados",
             fr: "{logged} jours sur {total} saisis",
             pt: "{logged} de {total} dias registrados",
+            "pt-PT": "{logged} de {total} dias registados",
         }),
         "insights.recap.inflationLess": t({
             en: "{amount} less at today's rates",
@@ -887,6 +895,7 @@ const insights = {
             es: "{amount} menos a la tasa de hoy",
             fr: "{amount} de moins au taux du jour",
             pt: "{amount} a menos na taxa de hoje",
+            "pt-PT": "{amount} a menos à taxa de hoje",
         }),
         "insights.recap.inflationMore": t({
             en: "{amount} more at today's rates",
@@ -894,6 +903,7 @@ const insights = {
             es: "{amount} más a la tasa de hoy",
             fr: "{amount} de plus au taux du jour",
             pt: "{amount} a mais na taxa de hoje",
+            "pt-PT": "{amount} a mais à taxa de hoje",
         }),
         "insights.recap.rowSummary": t({
             en: "{amount} spent, {change} vs {previous}",
@@ -922,6 +932,7 @@ const insights = {
             es: "Compartir mi {month}",
             fr: "Partager mon {month}",
             pt: "Compartilhar meu {month}",
+            "pt-PT": "Partilhar o meu {month}",
         }),
         "insights.recap.shareTitle": t({
             en: "Share recap",
@@ -929,6 +940,7 @@ const insights = {
             es: "Compartir resumen",
             fr: "Partager le bilan",
             pt: "Compartilhar resumo",
+            "pt-PT": "Partilhar resumo",
         }),
         "insights.recap.showAmounts": t({
             en: "Show amounts",
@@ -957,6 +969,7 @@ const insights = {
             es: "Tu promedio de 3 meses es {amount}",
             fr: "Votre moyenne sur 3 mois est de {amount}",
             pt: "Sua média de 3 meses é {amount}",
+            "pt-PT": "A sua média de 3 meses é {amount}",
         }),
         "insights.savings.belowTitle": t({
             en: "Below your usual {category}",
@@ -1132,6 +1145,7 @@ const insights = {
             es: "Agregar un movimiento",
             fr: "Ajouter une saisie",
             pt: "Adicionar um lançamento",
+            "pt-PT": "Adicionar um registo",
         }),
         "insights.weekRecap.addQuiet": t({
             en: "Add what you spent",

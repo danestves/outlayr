@@ -10,6 +10,8 @@ export type MerchantTag = TagName<TranslationKey>;
 export interface MerchantEntry {
     readonly categoryName: string;
     readonly domain: string | null;
+    /** A word too generic to match inside longer names. */
+    readonly exact?: true;
     readonly id: string;
     /** The brand's own name, spelled and cased the way the brand spells it. */
     readonly label: string;
@@ -880,6 +882,15 @@ export const MERCHANTS: readonly MerchantEntry[] = [
         id: "target",
         label: "Target",
         patterns: ["target"],
+        tags: ["Marketplace"],
+    },
+    {
+        categoryName: "Shopping",
+        domain: "liverpool.com.mx",
+        exact: true,
+        id: "liverpool",
+        label: "Liverpool",
+        patterns: ["liverpool"],
         tags: ["Marketplace"],
     },
     {

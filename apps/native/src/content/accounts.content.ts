@@ -9,6 +9,7 @@ const accounts = {
             es: "Añadir movimiento",
             fr: "Ajouter une opération",
             pt: "Adicionar lançamento",
+            "pt-PT": "Adicionar registo",
         }),
         "accounts.a11y.balanceSign": t({
             en: "Toggle balance sign",
@@ -90,6 +91,8 @@ const accounts = {
             es: "Inicia sesión en {bank} otra vez para que Outlayr muestre el saldo que reporta. Tus movimientos se siguen sincronizando igual.",
             fr: "Reconnectez-vous à {bank} pour qu'Outlayr affiche le solde qu'elle indique. Vos opérations continuent de se synchroniser.",
             pt: "Entre novamente no {bank} para que o Outlayr mostre o saldo que ele informa. Seus lançamentos continuam sincronizando.",
+            "pt-PT":
+                "Inicie sessão de novo no {bank} para que o Outlayr mostre o saldo que ele indica. Os seus registos continuam a sincronizar.",
         }),
         "accounts.bank.balanceTitle": t({
             en: "{bank} balance",
@@ -345,6 +348,7 @@ const accounts = {
             es: "¿Tu banco muestra?",
             fr: "Votre banque affiche-t-elle",
             pt: "Seu banco mostra",
+            "pt-PT": "O seu banco mostra",
         }),
         "accounts.check.has": t({
             en: "Outlayr has",
@@ -686,6 +690,7 @@ const accounts = {
             es: "Tu última cuenta gratis. Pro agrega más.",
             fr: "Votre dernier compte gratuit. Pro en ajoute d'autres.",
             pt: "Sua última conta grátis. O Pro adiciona mais.",
+            "pt-PT": "A sua última conta grátis. O Pro adiciona mais.",
         }),
         "accounts.multiCurrency": t({
             en: "Multi-currency",
