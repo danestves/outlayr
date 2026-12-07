@@ -56,7 +56,9 @@ fi
 # Store builds run on GitHub Actions (.github/workflows/eas-build.yml), and rnd
 # stamps the platform and profile into each run's name. `rnd build:list` fetches
 # three runs per result before it filters, so it can miss a build `gh` sees.
-gh run list --workflow eas-build.yml --status success --limit 100 --json databaseId,number,headSha,displayTitle >"$tmp/builds.json"
+# The --status filter reads a lagging index, so it can omit a finished run.
+gh run list --workflow eas-build.yml --limit 100 --json databaseId,number,headSha,displayTitle,conclusion \
+    --jq '[.[] | select(.conclusion == "success")]' >"$tmp/builds.json"
 read -r newest newest_sha newest_here own_version own_numbers build_run build_sha build_version <<<"$(
     python3 - "$tmp/builds.json" "$platform" "$channel" <<'PY'
 import json, re, sys
@@ -145,8 +147,9 @@ runtime=$(field 'd["hash"]' <"$tmp/fingerprint.json")
 
 base=$build_sha
 ota_run='' ota_sha=''
-ota=$(gh run list --workflow update.yml --status success --limit 100 --json databaseId,headSha,displayTitle |
-    field '" ".join(next(((str(r["databaseId"]), r["headSha"]) for r in d if r["displayTitle"] == "'"$platform $channel update"'"), ()))')
+ota=$(gh run list --workflow update.yml --limit 100 --json databaseId,headSha,displayTitle,conclusion \
+    --jq '[.[] | select(.conclusion == "success")]' |
+    field '" ".join(next(((str(r["databaseId"]), r["headSha"]) for r in d if r["displayTitle"] == "'"$platform $channel update"'" or (r["displayTitle"].startswith("'"$channel update "'") and "'"$platform"'" in r["displayTitle"].split())), ()))')
 if [ -n "$ota" ]; then
     read -r id sha <<<"$ota"
     if git merge-base --is-ancestor "$build_sha" "$sha" && git merge-base --is-ancestor "$sha" HEAD; then
@@ -205,5 +208,5 @@ elif grep -q 'differs from fingerprint' <<<"$fingerprint"; then
     ship
 else
     echo "VERDICT: OTA"
-    echo "gh workflow run update.yml -f channel=$channel -f platform=$platform -f version=$build_version -f notes=\"\$notes\""
+    echo "gh workflow run update.yml --ref main -f channel=$channel -f ${platform}_version=$build_version -f notes=\"\$notes\""
 fi

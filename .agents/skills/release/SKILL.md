@@ -1,18 +1,18 @@
 ---
 name: release
 description: Release what main has merged since the last release on a channel, choosing an OTA update (xprem, from GitHub Actions), a new store build (rnd on GitHub Actions, then TestFlight or Google Play), or a backend-only deploy.
-argument-hint: preview|production [ios|android]
+argument-hint: preview|production [ios|android|both]
 arguments: [channel, platform]
 disable-model-invocation: true
 ---
 
 # Release main to `$channel`
 
-Running `/release preview` or `/release production`, with `android` after it for Android, is the go-ahead. Decide, dispatch, wait, verify, and report without asking again. The only exceptions are the stops this file names.
+Running `/release preview` or `/release production`, with `ios`, `android` or `both` after it, is the go-ahead. Decide, dispatch, wait, verify, and report without asking again. The only exceptions are the stops this file names.
 
 If the channel above isn't exactly `preview` or `production`, ask which one and stop. The build profile, update channel, and GitHub environment share that name, so one word selects all three, including the Convex deployment that receives the functions.
 
-The platform is `$platform`. Empty means `ios`. If it's neither `ios` nor `android`, ask which one and stop. The runtime fingerprint is per platform, so each platform gets its own verdict; to ship both, run the skill once per platform. Both stores have production users, so a change both platforms show needs both runs.
+The platform is `$platform`. Empty means `ios`, and `both` ships both platforms from one run of the skill. If it's none of `ios`, `android` or `both`, ask which one and stop. The runtime fingerprint is per platform, so each platform still gets its own verdict. Both stores have production users, so a change both platforms show needs both.
 
 ## 1. Check out main
 
@@ -26,8 +26,10 @@ git switch --detach origin/main && vp i
 ## 2. Decide
 
 ```sh
-.agents/skills/release/decide.sh $channel $platform
+.agents/skills/release/decide.sh $channel <ios|android>
 ```
+
+For `both`, run it once per platform and read both verdicts before dispatching anything.
 
 The script is read-only. It prints:
 
@@ -48,6 +50,8 @@ The script is read-only. It prints:
 | `FIRST BUILD` | **Stop and ask.** No GitHub store build exists on this channel, so this binary would move testers onto a different backend, and every earlier EAS build stops receiving OTAs from this one on. Run `gh variable get EXPO_PUBLIC_CONVEX_URL --env $channel` and name the backend the binary would call. Check the setup below. |
 
 Before dispatching, read the commit list against the verdict. The file classification is a heuristic, but the fingerprint check is not. On Android it relies on a patched `@expo/fingerprint` that sees the Expo modules; `decide.sh` exits if the fingerprint lists none, and that is a stop to report, never one to work around. If a commit contradicts the verdict, for example a user-visible change that the path rules missed, stop and explain instead of dispatching.
+
+With `both`, combine the two verdicts. Two `OTA` verdicts ship in one `update.yml` run, carrying both versions, so the backend deploys once. A `BACKEND ONLY` beside an `OTA` or a `BUILD` skips the `deploy-backend.yml` dispatch, since the other run deploys the backend. Two `BACKEND ONLY` verdicts need one dispatch. Builds stay one run per platform, and GitHub queues their backend deploys. If the platforms need different notes, dispatch one run per platform and the second waits for the first.
 
 ### Version
 
@@ -115,9 +119,11 @@ Budgets
 From `apps/native`, run the command the verdict printed (with `$notes` from step 3 for an OTA) in a background shell. Every verdict dispatches a GitHub run, which `gh workflow run` prints the URL of; watch it to the end:
 
 ```sh
-gh workflow run update.yml -f channel=$channel -f platform=ios -f version=1.2.4 -f notes="$notes"
+gh workflow run update.yml --ref main -f channel=$channel -f ios_version=1.2.4 -f notes="$notes"
 gh run watch <run id> --exit-status
 ```
+
+When both platforms got `OTA`, add `-f android_version=1.2.5` to that one run. Never pass the version of a platform whose verdict isn't `OTA`. If one platform's publish fails, `gh run rerun <run id> --failed` retries just that platform without another backend deploy. Do that before the next release, since `decide.sh` only counts a run whose every job succeeded.
 
 A `BUILD` dispatches `.github/workflows/eas-build.yml` on `main`, which deploys Convex and then builds. The command names the ref because the checkout is detached; `rnd build` would dispatch the local branch name, `HEAD`, and GitHub rejects it. Watch the run like an OTA, then ship it:
 
@@ -145,10 +151,10 @@ Rough durations: backend about 3 minutes, OTA about 5, a store build about 35 in
 
   ```sh
   curl -s https://ota.hephaestus.sh/manifest -H 'expo-protocol-version: 1' -H 'expo-app-id: f076a9e9-ec12-464d-85eb-772c4d0efce5' \
-    -H "expo-channel-name: $channel" -H "expo-platform: $platform" -H "expo-runtime-version: <build runtime>" | grep -o '"id":"[^"]*"' | head -1
+    -H "expo-channel-name: $channel" -H "expo-platform: <ios|android>" -H "expo-runtime-version: <build runtime>" | grep -o '"id":"[^"]*"' | head -1
   ```
 
-  It must print that id. Anything else means the update landed on a runtime no build has and reached nobody.
+  It must print that platform's id. Anything else means the update landed on a runtime no build has and reached nobody.
 - **Build**: the run's `fingerprint` artifact holds the runtime OTAs target from now on; `decide.sh` reads it. On iOS, `rnd submit:status -p ios` lists the new TestFlight build. On Android, `play.ts status` lists the new versionCode on its track.
 - **Backend**: a `SUCCESS` run is the check.
 
