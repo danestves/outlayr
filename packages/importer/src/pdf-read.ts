@@ -1345,7 +1345,12 @@ export function readPdfPages(bytes: Uint8Array): PdfReadResult {
         if (!head.includes("%PDF-")) {
             return { ok: false, reason: "notPdf" };
         }
-        const source = new PdfSource(latin1(bytes));
+        const text = latin1(bytes);
+        // A download cut short can still hold its page tree, and would import only part of the report.
+        if (!text.includes("%%EOF")) {
+            return { ok: false, reason: "damaged" };
+        }
+        const source = new PdfSource(text);
         source.scan();
         source.expandObjectStreams();
         if (source.isEncrypted) {

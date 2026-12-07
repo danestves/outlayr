@@ -420,10 +420,10 @@ describe("readMoneyProReport", () => {
         expect(readMoneyProReport(pdf, "VES")).toStrictEqual({ error: { kind: "notExport" }, ok: false });
     });
 
-    it("answers an error for truncated bytes without throwing", () => {
-        const truncated = SAMPLE.slice(0, 200);
-        const result = readMoneyProReport(truncated, "VES");
-        expect(result.ok).toBeFalsy();
+    it("refuses a report cut short anywhere, even after its last page", () => {
+        for (const length of [200, SAMPLE.length - "%%EOF\n".length]) {
+            expect(readMoneyProReport(SAMPLE.slice(0, length), "VES").ok).toBeFalsy();
+        }
     });
 
     it("keeps an account ending in a digit out of the amount", () => {
