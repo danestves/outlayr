@@ -124,7 +124,7 @@ function GoalListRow({ colors, currency, entry, onOpen }: GoalListRowProps) {
                     modifiers={[
                         SUBTITLE,
                         monospacedDigit(),
-                        lineLimit(1),
+                        lineLimit(2),
                         minimumScaleFactor(0.6),
                         foregroundStyle(colors.muted),
                     ]}

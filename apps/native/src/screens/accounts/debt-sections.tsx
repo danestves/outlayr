@@ -339,7 +339,18 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
     const { account } = row;
     const selection = useListSelection();
     const selected = selection !== null && selection.selectedId === account.id;
+    const stacked = useAccessibilityTextSize();
     const label = [account.name, plan?.a11y, subtitle].filter(Boolean).join(", ");
+    const amount = (
+        <>
+            {row.exact ? null : (
+                <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
+            )}
+            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(LABEL)]}>
+                {format(Math.abs(row.amount))}
+            </SwiftText>
+        </>
+    );
 
     return (
         <HStack
@@ -360,7 +371,10 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
                 </View>
             </RNHostView>
             <VStack alignment="leading" spacing={1}>
-                <SwiftText modifiers={[PARENT_NAME, lineLimit(2), foregroundStyle(LABEL)]}>{account.name}</SwiftText>
+                <SwiftText modifiers={[PARENT_NAME, ...(stacked ? [] : [lineLimit(2)]), foregroundStyle(LABEL)]}>
+                    {account.name}
+                </SwiftText>
+                {stacked ? <HStack spacing={6}>{amount}</HStack> : null}
                 {plan === null ? null : (
                     <HStack modifiers={[frame({ maxWidth: Number.POSITIVE_INFINITY })]} spacing={8}>
                         <RNHostView matchContents={{ vertical: true }}>
@@ -387,12 +401,7 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
                 )}
             </VStack>
             <Spacer />
-            {row.exact ? null : (
-                <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
-            )}
-            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(LABEL)]}>
-                {format(Math.abs(row.amount))}
-            </SwiftText>
+            {stacked ? null : amount}
             {selection === null ? (
                 <Image color={colors.muted} modifiers={[CHEVRON]} systemName="chevron.right" />
             ) : null}
