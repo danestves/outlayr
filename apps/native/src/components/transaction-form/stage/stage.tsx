@@ -193,8 +193,18 @@ export function TransactionStage({
                         </GlassButton>
                     ) : null}
                     {title == null ? null : (
-                        <View className="absolute right-0 left-0 items-center" pointerEvents="none">
-                            <Text className="font-sans-semibold text-foreground text-callout">{title}</Text>
+                        <View
+                            className={cn("items-center", largeText ? "flex-1 px-2" : "absolute right-0 left-0")}
+                            pointerEvents="none"
+                        >
+                            <Text
+                                className={cn(
+                                    "font-sans-semibold text-foreground text-callout",
+                                    largeText && "text-center"
+                                )}
+                            >
+                                {title}
+                            </Text>
                         </View>
                     )}
                     <StageRightMeta action={rightAction} node={right} />

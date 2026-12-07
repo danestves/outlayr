@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { currencySymbol, symbolPrefix } from "@/domain/money";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 
 import { FlowAmount } from "../../amount-text";
 import { Text } from "../../text";
@@ -104,6 +105,7 @@ export function StepRateField({
     unit,
     value,
 }: StepRateFieldProps) {
+    const largeText = useAccessibilityTextSize();
     const valueClass = cn(
         "font-mono-medium text-[34px] leading-[42px] tracking-tight tabular-nums",
         placeholder ? "text-muted" : "text-foreground"
@@ -111,7 +113,7 @@ export function StepRateField({
     return (
         <View className="gap-2">
             <View accessibilityLiveRegion="polite" className="flex-row items-baseline gap-2">
-                <View className="flex-row items-center">
+                <View className={cn("flex-row items-center", largeText && "shrink")}>
                     {figure !== undefined && !placeholder ? (
                         <FlowAmount
                             amount={figure.amount}
@@ -122,7 +124,13 @@ export function StepRateField({
                             still
                         />
                     ) : (
-                        <Text className={valueClass}>{value}</Text>
+                        <Text
+                            adjustsFontSizeToFit={largeText}
+                            className={cn(valueClass, largeText && "shrink")}
+                            numberOfLines={largeText ? 1 : undefined}
+                        >
+                            {value}
+                        </Text>
                     )}
                     <View className="bg-tint ml-0.5 h-[30px] w-[2.5px] rounded-full" />
                 </View>

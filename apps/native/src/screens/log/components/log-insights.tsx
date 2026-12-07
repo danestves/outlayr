@@ -13,6 +13,7 @@ import type { LogFigures, LogMeasure, NarrowedMeasure } from "@/domain/log-measu
 import type { SparklinePoint } from "@/domain/log-sparkline";
 import { formatTrend, measureTrend } from "@/domain/log-trend";
 import { formatAmount, maskedAmount } from "@/domain/money";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
 import { HEAD_PERIOD_KEY, MEASURE_WORD_KEY, PERIOD_PHRASE_KEY, splitCells, TREND_BASE_KEY } from "../labels";
@@ -64,6 +65,7 @@ export function LogInsights({
     sparkline = null,
 }: LogInsightsProps) {
     const { showCents } = useDisplaySettings().state;
+    const largeText = useAccessibilityTextSize();
     const t = useTranslation();
     const { language } = useLanguage();
     // Falls back to the dominant bucket only when nothing could be placed in `displayCurrency`.
@@ -75,7 +77,7 @@ export function LogInsights({
 
     return (
         <View className="pb-2">
-            <View className="flex-row items-center justify-between gap-2 pt-1">
+            <View className={cn("flex-row items-center justify-between gap-2 pt-1", largeText && "flex-wrap gap-y-0")}>
                 <LogHeadMenu
                     actions={logPeriodActions(period, t)}
                     label={t(HEAD_PERIOD_KEY[period])}
@@ -101,8 +103,8 @@ export function LogInsights({
                 </View>
             </View>
 
-            <View className="flex-row gap-3 pt-0.5 pb-3">
-                <View className="flex-1">
+            <View className={cn("gap-3 pt-0.5 pb-3", !largeText && "flex-row")}>
+                <View className={largeText ? undefined : "flex-1"}>
                     <Text className="text-muted font-sans-medium text-footnote">{t(MEASURE_WORD_KEY[measure])}</Text>
                     <LogHeroNumber
                         code={figures.currencyCode}
@@ -120,7 +122,7 @@ export function LogInsights({
                     ) : null}
                 </View>
                 {sparkline && sparkline.points.length > 1 ? (
-                    <View style={{ marginTop: SPARKLINE_OFFSET }}>
+                    <View style={{ marginTop: largeText ? 0 : SPARKLINE_OFFSET }}>
                         <LogSparkline byMonth={sparkline.byMonth} measure={measure} points={sparkline.points} />
                     </View>
                 ) : null}

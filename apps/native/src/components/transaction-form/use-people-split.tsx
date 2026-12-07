@@ -22,6 +22,7 @@ import {
     typedMine,
 } from "@/domain/people-split";
 import type { PeopleSplitDraft } from "@/domain/people-split";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useOpenPaywall, usePeopleCapped } from "@/hooks/use-pro-gate";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { createPersonCommand } from "@/state/debt-flow-commands";
@@ -36,6 +37,7 @@ import type { TransactionPeopleClause } from "./sentence/transaction-sentence";
 import type { StageNavigation, StageStepContent } from "./stage/stage-steps";
 import { StepPeople } from "./stage/step-people";
 import { StepPersonName } from "./stage/step-person-name";
+import { StepRateField } from "./stage/step-rate";
 
 type ShareTarget = { kind: "friend"; personId: string } | { kind: "mine" } | null;
 
@@ -73,6 +75,7 @@ export function usePeopleSplit({
 }: PeopleSplitArgs) {
     const t = useTranslation();
     const { language } = useLanguage();
+    const largeText = useAccessibilityTextSize();
     const peopleCapped = usePeopleCapped();
     const openPaywall = useOpenPaywall();
     const [initialSplit] = useState(() => {
@@ -121,6 +124,15 @@ export function usePeopleSplit({
 
     const sharesFor = (total: number) =>
         eligible ? peopleSplitShares(draft, total, decimals) : { friends: [], mine: total };
+
+    const shareOf = (target: ShareTarget, total: number) => {
+        const shares = sharesFor(roundToMinorUnits(total, currency));
+        const share =
+            target?.kind === "friend"
+                ? shares.friends.find((friend) => friend.personId === target.personId)?.amount
+                : shares.mine;
+        return Math.max(share ?? 0, 0);
+    };
 
     const openShare = (target: ShareTarget) => {
         setShareTarget(target);
@@ -279,8 +291,9 @@ export function usePeopleSplit({
             footer: { label: t("common.done"), onPress: confirmPerson, tone: "primary" },
             title: t("transaction.people.new"),
         }),
-        share: (): StageStepContent => ({
-            body: (
+        share: (total: number): StageStepContent => {
+            const share = shareOf(shareTarget, total);
+            const numpad = (
                 <AmountNumpad
                     code={currency}
                     minorUnits={decimals}
@@ -288,9 +301,24 @@ export function usePeopleSplit({
                     showDisplay={false}
                     value={shareText}
                 />
-            ),
-            title: shareTitle,
-        }),
+            );
+            return {
+                // At large text the sentence that shows the share has scrolled away.
+                body: largeText ? (
+                    <StepRateField
+                        error={null}
+                        note={null}
+                        placeholder={shareText === ""}
+                        value={formatAmount(share, currency, true, language)}
+                    >
+                        {numpad}
+                    </StepRateField>
+                ) : (
+                    numpad
+                ),
+                title: shareTitle,
+            };
+        },
     };
 
     const refusal = (total: number): string | null => {

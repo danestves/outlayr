@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { AmountsHiddenContext } from "@/components/amount-text";
 import { RowPressable } from "@/components/row-pressable";
-import { Text } from "@/components/text";
+import { FontScaleCapContext, Text } from "@/components/text";
 import { cn } from "@/components/tw";
 import type { NarrowedMeasure } from "@/domain/log-measure";
 import type { MeasureTrend } from "@/domain/log-trend";
@@ -15,6 +15,8 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import { SplitAmount } from "./split-amount";
 
 const CELL_FONT_SIZE = 15;
+/** NumberFlow neither wraps nor shrinks; past this a seven-digit figure leaves the screen. */
+const FONT_SCALE_CAP = 2.643;
 
 export interface LogSplitCell {
     accessibilityHint: string;
@@ -42,13 +44,22 @@ export function LogSplit({ cells, code, showCents }: LogSplitProps) {
                 <View
                     className={cn(
                         !stacked && "flex-1",
-                        index > 0 && (stacked ? "border-border border-t" : "border-border border-l pl-4"),
+                        index > 0 && (stacked ? "border-border mt-2.5 border-t pt-2.5" : "border-border border-l pl-4"),
                         anySelected && !cell.selected && "opacity-50"
                     )}
                     key={cell.measure}
                 >
-                    {cell.selected ? <View className="bg-foreground absolute inset-x-0 -top-2.5 h-0.5" /> : null}
-                    <SplitCell cell={cell} code={code} showCents={showCents} />
+                    {cell.selected ? (
+                        <View
+                            className={cn(
+                                "bg-foreground absolute inset-x-0 h-0.5",
+                                stacked && index > 0 ? "-top-px" : "-top-2.5"
+                            )}
+                        />
+                    ) : null}
+                    <FontScaleCapContext value={FONT_SCALE_CAP}>
+                        <SplitCell cell={cell} code={code} showCents={showCents} />
+                    </FontScaleCapContext>
                 </View>
             ))}
         </View>

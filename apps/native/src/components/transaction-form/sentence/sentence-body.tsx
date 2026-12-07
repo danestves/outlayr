@@ -5,6 +5,7 @@ import Animated from "react-native-reanimated";
 import type { SentenceSize } from "../../sentence/sentence";
 import { revealEntering } from "../../sentence/sentence-motion";
 import type { SentenceFigure } from "../../sentence/sentence-value";
+import { FontScaleCapContext } from "../../text";
 import { FactChips } from "./fact-chips";
 import type { SentenceFactKey, SentenceVerb } from "./fact-glyphs";
 import type { TransactionSentenceMark } from "./slots";
@@ -16,6 +17,9 @@ import type {
     TransactionRateClause,
     TransactionSentenceLabels,
 } from "./transaction-sentence";
+
+// Just above the first accessibility size: any larger leaves a phone one word a line.
+const FONT_SCALE_CAP = 1.8;
 
 const REST_FACTS: ReadonlySet<SentenceFactKey> = new Set(["repeat", "tags"]);
 
@@ -132,39 +136,41 @@ export function TransactionSentenceBody({
             onLayout={(event) => onLayout?.(event.nativeEvent.layout.height)}
             style={{ width: contentWidth }}
         >
-            <TransactionSentence
-                account={account}
-                accountTile={accountTile}
-                activeSlot={activeSlot}
-                amount={amount}
-                amountFigure={amountFigure}
-                amountFlagged={amountFlagged}
-                amountShake={amountShake}
-                category={category}
-                categoryFlagged={categoryFlagged}
-                categoryPending={categoryPending}
-                categoryShake={categoryShake}
-                categoryTile={categoryTile}
-                fee={fee}
-                labels={labels}
-                merchant={merchant}
-                merchantField={merchantField}
-                merchantTile={merchantTile}
-                onAccountPress={onAccountPress}
-                onAmountPress={onAmountPress}
-                onCategoryPress={onCategoryPress}
-                onCurrencyPress={onCurrencyPress}
-                onFeePress={onFeePress}
-                onKindPress={onKindPress}
-                onMerchantPress={onMerchantPress}
-                onWhenPress={onWhenPress}
-                paidVia={paidVia}
-                people={people}
-                rate={rate}
-                size={size}
-                when={when}
-                whenDefault={whenDefault}
-            />
+            <FontScaleCapContext value={FONT_SCALE_CAP}>
+                <TransactionSentence
+                    account={account}
+                    accountTile={accountTile}
+                    activeSlot={activeSlot}
+                    amount={amount}
+                    amountFigure={amountFigure}
+                    amountFlagged={amountFlagged}
+                    amountShake={amountShake}
+                    category={category}
+                    categoryFlagged={categoryFlagged}
+                    categoryPending={categoryPending}
+                    categoryShake={categoryShake}
+                    categoryTile={categoryTile}
+                    fee={fee}
+                    labels={labels}
+                    merchant={merchant}
+                    merchantField={merchantField}
+                    merchantTile={merchantTile}
+                    onAccountPress={onAccountPress}
+                    onAmountPress={onAmountPress}
+                    onCategoryPress={onCategoryPress}
+                    onCurrencyPress={onCurrencyPress}
+                    onFeePress={onFeePress}
+                    onKindPress={onKindPress}
+                    onMerchantPress={onMerchantPress}
+                    onWhenPress={onWhenPress}
+                    paidVia={paidVia}
+                    people={people}
+                    rate={rate}
+                    size={size}
+                    when={when}
+                    whenDefault={whenDefault}
+                />
+            </FontScaleCapContext>
 
             {moveNote === undefined ? null : (
                 <Animated.Text className="text-muted text-subtitle mt-5" entering={revealEntering()}>
