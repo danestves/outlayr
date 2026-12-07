@@ -2,7 +2,9 @@ import { servedPath } from "@outlayr/shared/i18n";
 import { APP_URL } from "@outlayr/shared/urls";
 import { redirect } from "@tanstack/react-router";
 import { createMiddleware, createStart } from "@tanstack/react-start";
-import { defaultLocale } from "intlayer";
+import { defaultLocale, locales } from "intlayer";
+
+import { downloadResponse } from "@/server/download";
 
 const WWW = /^www\./u;
 const TRAILING_SLASH = /(.)\/+$/u;
@@ -10,6 +12,7 @@ const SERVER_FN_PREFIX = "/_serverFn/";
 const APP_PAGE = /^\/(?:app(?:\/|$)|login$|connect$)/u;
 const APP_PREFIX = /^\/app/u;
 const DEFAULT_PREFIX = new RegExp(`^/${defaultLocale}(?=/|$)`, "u");
+const DOWNLOAD = new RegExp(`^(?:/(?<locale>${locales.join("|")}))?/download$`, "u");
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"]);
 const ANALYTICS_ORIGIN = "https://relay.tryoutlayr.com";
 const MOVED_PATHS = new Map([
@@ -61,8 +64,14 @@ const canonicalUrl = createMiddleware().server(({ next, request }) => {
         return next();
     }
     const origin = insecure || WWW.test(host) ? `https://${host.replace(WWW, "")}` : "";
+    const isSafe = SAFE_METHODS.has(request.method);
+    // /download only redirects, so moving /download/ there first would cost a second hop.
+    const download = isSafe ? DOWNLOAD.exec(path) : null;
+    if (download) {
+        return downloadResponse(request, download.groups?.locale, origin);
+    }
     // A 301 turns a POST (/en/a2a, /en/mcp) into a GET; 308 keeps the method and body.
-    const statusCode = SAFE_METHODS.has(request.method) ? 301 : 308;
+    const statusCode = isSafe ? 301 : 308;
     throw redirect({ href: `${origin}${path}${url.search}`, statusCode });
 });
 
