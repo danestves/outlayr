@@ -9,6 +9,7 @@ import {
     inArray,
     isNotNull,
     isNull,
+    ne,
     sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
@@ -32,6 +33,7 @@ import {
     transfers,
 } from "@/db/schema";
 import { transaction } from "@/db/transaction";
+import { usdAtEntryRate } from "@/domain/fee-purchase";
 import { chunkRows } from "@/lib/chunk";
 import type { CloudError } from "@/lib/cloud-error";
 
@@ -734,6 +736,97 @@ const sweepOrphanedLoans = Effect.fn("SyncCore.sweepOrphanedLoans")(function* sw
 });
 
 /**
+ * The entry is the authority on its date: a bank or web correction moves its live loans beside it. Each loan is
+ * stamped one tick past its own `updatedAt`, so the automatic move loses to a later edit another device made.
+ */
+const alignLoans = Effect.fn("SyncCore.alignLoans")(function* alignLoans(db: Database, pulled: ApplyResult) {
+    // A pull of loans alone realigns nothing, or two phones holding different dates would undo each other forever.
+    if (!pulled.tables.includes("transactions")) {
+        return pulled;
+    }
+
+    const moved = yield* transaction(
+        db,
+        // The read queues too: on the shared connection it would otherwise see a date from a save that rolls back.
+        Effect.gen(function* write() {
+            const misaligned = yield* query("read", () =>
+                db
+                    .select({
+                        entryAmount: transactions.amount,
+                        entryAmountUsd: transactions.amountUsd,
+                        entryDate: transactions.date,
+                        entryDay: transactions.day,
+                        entryExchangeRate: transactions.exchangeRate,
+                        entryMonth: transactions.month,
+                        fromAmount: transfers.fromAmount,
+                        fromCurrency: transfers.fromCurrency,
+                        id: transfers.id,
+                        toCurrency: transfers.toCurrency,
+                        updatedAt: transfers.updatedAt,
+                    })
+                    .from(transfers)
+                    .innerJoin(transactions, eq(transactions.id, transfers.splitForId))
+                    .where(
+                        and(
+                            isNull(transfers.deletedAt),
+                            isNull(transactions.deletedAt),
+                            ne(transfers.date, transactions.date)
+                        )
+                    )
+            );
+            const ids: string[] = [];
+            for (const loan of misaligned) {
+                // Null included: any value `writeShares` would not write itself makes the next save reprice the loan.
+                const fromAmountUsd = usdAtEntryRate(
+                    {
+                        amount: loan.entryAmount,
+                        amountUsd: loan.entryAmountUsd,
+                        exchangeRate: loan.entryExchangeRate,
+                    },
+                    loan.fromAmount
+                );
+                const [updated] = yield* query("write", () =>
+                    db
+                        .update(transfers)
+                        .set({
+                            date: loan.entryDate,
+                            day: loan.entryDay,
+                            fromAmountUsd,
+                            month: loan.entryMonth,
+                            updatedAt: new Date(loan.updatedAt.getTime() + 1),
+                            ...(loan.toCurrency === loan.fromCurrency && { toAmountUsd: fromAmountUsd }),
+                        })
+                        // A save outside the transaction queue can land after the read, and keeps its whole row.
+                        .where(
+                            and(
+                                eq(transfers.id, loan.id),
+                                eq(transfers.updatedAt, loan.updatedAt),
+                                isNull(transfers.deletedAt)
+                            )
+                        )
+                        .returning({ id: transfers.id })
+                );
+                if (updated !== undefined) {
+                    ids.push(updated.id);
+                }
+            }
+            return ids;
+        }),
+        failedAt("transaction")
+    );
+
+    return moved.length === 0 ? pulled : { ...pulled, tables: [...new Set([...pulled.tables, "transfers" as const])] };
+});
+
+const settleLoans = Effect.fn("SyncCore.settleLoans")(function* settleLoans(
+    db: Database,
+    pulled: ApplyResult,
+    now: Date
+) {
+    return yield* alignLoans(db, yield* sweepOrphanedLoans(db, pulled, now));
+});
+
+/**
  * Foreign keys go off for the batch: `seq` is last-modified order, so no page ordering resolves every reference.
  * Enforcement returns only if it was on, since `db/client.ts` leaves it off for a store holding orphans.
  */
@@ -850,7 +943,7 @@ export const pullAndApply = Effect.fn("SyncCore.pullAndApply")(function* pullAnd
     const reread = yield* Meta.get(db, "syncReread").pipe(Effect.mapError(failedAt("read")));
     const restores = yield* Meta.get(db, "syncRestoresReread").pipe(Effect.mapError(failedAt("read")));
     if (reread === null && !restores) {
-        return yield* sweepOrphanedLoans(db, main, now);
+        return yield* settleLoans(db, main, now);
     }
     const named = reread?.split(",") ?? [];
     const whole = SYNCED_TABLES.filter((table) => named.includes(table));
@@ -862,7 +955,7 @@ export const pullAndApply = Effect.fn("SyncCore.pullAndApply")(function* pullAnd
             : yield* walkLog(db, pull, 0, now, { markersOnly: new Set(markersOnly), repair: restores, tables });
     yield* Meta.remove(db, ["syncReread", "syncRestoresReread"]).pipe(Effect.mapError(failedAt("write")));
     const pulled = { applied: main.applied + extra.applied, tables: [...new Set([...main.tables, ...extra.tables])] };
-    return yield* sweepOrphanedLoans(db, pulled, now);
+    return yield* settleLoans(db, pulled, now);
 });
 
 const RESTORABLE = {
