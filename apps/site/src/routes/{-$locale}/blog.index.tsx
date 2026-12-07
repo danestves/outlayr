@@ -77,11 +77,12 @@ function Blog() {
                     GitHub
                 </a>
             </p>
-            {byMonth(posts, locale).map((month) => (
+            {byMonth(posts, locale).map((month, index) => (
                 <section
                     aria-labelledby={`month-${month.key}`}
                     className="border-foreground mt-16 grid gap-6 border-t pt-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16"
-                    data-reveal
+                    // The LCP is the newest post's excerpt, so it can't wait for hydration to show.
+                    data-reveal={index === 0 ? "now" : true}
                     key={month.key}
                 >
                     <h2 className="font-mono text-sm font-medium" id={`month-${month.key}`}>
