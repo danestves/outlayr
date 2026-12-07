@@ -1,4 +1,5 @@
 import { isPerson } from "@outlayr/money/account-kind";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Keyboard } from "react-native";
 
@@ -30,7 +31,7 @@ import { AmountNumpad } from "../amount-numpad";
 import { SentenceValue } from "../sentence/sentence-value";
 import { SentenceWord } from "../sentence/sentence-word";
 import type { SentenceVerb } from "./sentence/fact-glyphs";
-import type { TransactionSentenceMark } from "./sentence/slots";
+import type { TransactionPeopleSlot } from "./sentence/slots";
 import type { TransactionPeopleClause } from "./sentence/transaction-sentence";
 import type { StageNavigation, StageStepContent } from "./stage/stage-steps";
 import { StepPeople } from "./stage/step-people";
@@ -128,21 +129,12 @@ export function usePeopleSplit({
         stage.enter("share");
     };
 
-    const markOf = (target: ShareTarget): TransactionSentenceMark | null => {
-        if (target === null) {
-            return null;
-        }
-        if (target.kind === "mine") {
-            return "shareMine";
-        }
-        const index = draft.friends.findIndex((friend) => friend.personId === target.personId);
-        if (index === 0) {
-            return "share1";
-        }
-        return index === 1 ? "share2" : null;
-    };
-
-    const mark = stage.step === "share" ? markOf(shareTarget) : null;
+    const isEditingShare = (target: NonNullable<ShareTarget>) =>
+        stage.step === "share" &&
+        shareTarget !== null &&
+        (target.kind === "mine"
+            ? shareTarget.kind === "mine"
+            : shareTarget.kind === "friend" && shareTarget.personId === target.personId);
 
     const toggle = (personId: string) => {
         onEdit();
@@ -200,19 +192,13 @@ export function usePeopleSplit({
                   name: shareTarget === null ? "" : nameOf(shareTarget.personId),
               });
 
-    const figureSlot = (
-        share: number,
-        label: string,
-        target: ShareTarget,
-        swapKey: string,
-        slotMark: TransactionSentenceMark
-    ) => {
+    const figureSlot = (share: number, label: string, target: NonNullable<ShareTarget>, swapKey: string) => {
         // Amounts print unsigned, so an overdrawn part would read as money owed.
         const amount = Math.max(share, 0);
         return (
             <SentenceValue
                 accessibilityLabel={label}
-                active={mark === slotMark}
+                active={isEditingShare(target)}
                 figure={{ amount, code: currency }}
                 onPress={() => openShare(target)}
                 swapKey={swapKey}
@@ -227,45 +213,39 @@ export function usePeopleSplit({
         }
         // Switching to a currency with fewer decimals keeps the typed digits, and a save rounds them.
         const shares = peopleSplitShares(draft, roundToMinorUnits(total, currency), decimals);
-        const first = draft.friends.length <= 2 ? shares.friends[0] : undefined;
-        const second = draft.friends.length === 2 ? shares.friends[1] : undefined;
         const count = draft.friends.length + 1;
+        const slots: Record<TransactionPeopleSlot, ReactNode> = {
+            count: (
+                <SentenceValue
+                    accessibilityLabel={t("transaction.people.count")}
+                    active={stage.step === "people" || stage.step === "personName"}
+                    onPress={() => stage.enter("people")}
+                    swapKey="peopleCount"
+                    value={`${count}`}
+                />
+            ),
+            mine: figureSlot(shares.mine, t("transaction.people.mine"), { kind: "mine" }, "shareMine"),
+        };
+        const parts = shares.friends.map((friend, index) => {
+            const name = nameOf(friend.personId);
+            slots[`name${index}`] = <SentenceWord>{name}</SentenceWord>;
+            slots[`share${index}`] = figureSlot(
+                friend.amount,
+                t("transaction.people.share", { name }),
+                { kind: "friend", personId: friend.personId },
+                `share:${friend.personId}`
+            );
+            return `{name${index}} {share${index}}`;
+        });
         return {
-            slots: {
-                count: (
-                    <SentenceValue
-                        accessibilityLabel={t("transaction.people.count")}
-                        active={stage.step === "people" || stage.step === "personName"}
-                        onPress={() => stage.enter("people")}
-                        swapKey="peopleCount"
-                        value={`${count}`}
-                    />
-                ),
-                mine: figureSlot(shares.mine, t("transaction.people.mine"), { kind: "mine" }, "shareMine", "shareMine"),
-                name1: first === undefined ? null : <SentenceWord>{nameOf(first.personId)}</SentenceWord>,
-                name2: second === undefined ? null : <SentenceWord>{nameOf(second.personId)}</SentenceWord>,
-                share1:
-                    first === undefined
-                        ? null
-                        : figureSlot(
-                              first.amount,
-                              t("transaction.people.share", { name: nameOf(first.personId) }),
-                              { kind: "friend", personId: first.personId },
-                              `share:${first.personId}`,
-                              "share1"
-                          ),
-                share2:
-                    second === undefined
-                        ? null
-                        : figureSlot(
-                              second.amount,
-                              t("transaction.people.share", { name: nameOf(second.personId) }),
-                              { kind: "friend", personId: second.personId },
-                              `share:${second.personId}`,
-                              "share2"
-                          ),
-            },
-            template: t(clauseKey(draft.friends.length)),
+            slots,
+            template: t("transaction.people.clause", {
+                others: parts
+                    .slice(0, -1)
+                    .map((part) => `, ${part}`)
+                    .join(""),
+                last: parts.at(-1) ?? "",
+            }),
         };
     };
 
@@ -329,18 +309,10 @@ export function usePeopleSplit({
         hidesInstallments: eligible && chosen,
         hidesMove: eligible && chosen,
         initialTotal: initialSplit.total,
-        mark,
         mine: (total: number) => sharesFor(total).mine,
         refusal,
         shares: (total: number): ExpenseShare[] => sharesFor(total).friends,
         steps,
         verb,
     };
-}
-
-function clauseKey(friends: number) {
-    if (friends === 1) {
-        return "transaction.people.clause.one";
-    }
-    return friends === 2 ? "transaction.people.clause.two" : "transaction.people.clause.many";
 }

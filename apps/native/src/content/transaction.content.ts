@@ -945,27 +945,12 @@ const transaction = {
             fr: "virement vers une autre banque",
             pt: "transferência para outro banco",
         }),
-        "transaction.people.clause.many": t({
-            en: "Between {count}: my part is {mine}.",
-            de: "Geteilt durch {count}: mein Anteil ist {mine}.",
-            es: "Entre {count}: mi parte es {mine}.",
-            fr: "À {count} : ma part est de {mine}.",
-            pt: "Entre {count}: minha parte é {mine}.",
-            "pt-PT": "Entre {count}: a minha parte é {mine}.",
-        }),
-        "transaction.people.clause.one": t({
-            en: "Between {count}: me {mine} and {name1} {share1}.",
-            de: "Geteilt durch {count}: ich {mine} und {name1} {share1}.",
-            es: "Entre {count}: yo {mine} y {name1} {share1}.",
-            fr: "À {count} : moi {mine} et {name1} {share1}.",
-            pt: "Entre {count}: eu {mine} e {name1} {share1}.",
-        }),
-        "transaction.people.clause.two": t({
-            en: "Between {count}: me {mine}, {name1} {share1} and {name2} {share2}.",
-            de: "Geteilt durch {count}: ich {mine}, {name1} {share1} und {name2} {share2}.",
-            es: "Entre {count}: yo {mine}, {name1} {share1} y {name2} {share2}.",
-            fr: "À {count} : moi {mine}, {name1} {share1} et {name2} {share2}.",
-            pt: "Entre {count}: eu {mine}, {name1} {share1} e {name2} {share2}.",
+        "transaction.people.clause": t({
+            en: "Between {count}: me {mine}{others} and {last}.",
+            de: "Geteilt durch {count}: ich {mine}{others} und {last}.",
+            es: "Entre {count}: yo {mine}{others} y {last}.",
+            fr: "À {count} : moi {mine}{others} et {last}.",
+            pt: "Entre {count}: eu {mine}{others} e {last}.",
         }),
         "transaction.people.count": t({
             en: "People splitting this",

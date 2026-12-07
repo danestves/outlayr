@@ -1184,7 +1184,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                         categoryShake={flags.category.shake}
                                         categoryTile={categorySlot.tile}
                                         contentWidth={contentWidth}
-                                        activeSlot={resting ? null : (peopleSplit.mark ?? STEP_SLOTS[stageStep])}
+                                        activeSlot={resting ? null : STEP_SLOTS[stageStep]}
                                         onLayout={rest?.onHeight}
                                         feeLine={move.selection === null ? cardFee.line(amountNumber) : undefined}
                                         people={peopleSplit.clause(amountNumber)}

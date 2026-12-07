@@ -30,17 +30,15 @@ export function loadedPeopleSplit(
     // `shareOut` hands odd units to the first parts, and rows come back in id order.
     const shares = [...stored].sort((a, b) => b.amount - a.amount);
     const mine = roundMoney(total - shares.reduce((sum, share) => sum + share.amount, 0), decimals);
-    const even = shareOut(
-        total,
-        Array.from({ length: shares.length + 1 }, () => null),
-        decimals
-    );
-    const storedAsEqual = even[0] === mine && shares.every((share, index) => even[index + 1] === share.amount);
-    if (storedAsEqual) {
-        return { friends: shares.map((share) => ({ amount: null, personId: share.personId })), mine: null };
-    }
+    const scale = 10 ** decimals;
+    const mineMinor = Math.round(mine * scale);
     return {
-        friends: shares.map((share) => ({ amount: roundMoney(share.amount, decimals), personId: share.personId })),
+        friends: shares.map((share) => {
+            const minor = Math.round(roundMoney(share.amount, decimals) * scale);
+            // `shareOut` gives spare units to my part first, so an equal friend can be one unit below.
+            const open = minor === mineMinor || minor === mineMinor - 1;
+            return { amount: open ? null : roundMoney(share.amount, decimals), personId: share.personId };
+        }),
         mine: null,
     };
 }

@@ -85,9 +85,9 @@ export const STEP_SLOTS = {
     rateCustom: "rateSource",
     rateUsd: "converted",
     repeat: "when",
-    share: "shareMine",
+    share: null,
     when: "when",
-} as const satisfies Record<StageStep, TransactionSentenceMark>;
+} as const satisfies Record<StageStep, TransactionSentenceMark | null>;
 
 function nextMissing(answers: GuidedAnswers, after: StageStep): GuidedStep | null {
     return GUIDED_STEPS.slice(guidedIndex(after) + 1).find((step) => !answers[step]) ?? null;

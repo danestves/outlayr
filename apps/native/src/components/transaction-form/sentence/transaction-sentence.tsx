@@ -200,6 +200,7 @@ export function TransactionSentence({
     return (
         <Sentence<TransactionRateSlot | TransactionSentenceSlot | TransactionPeopleSlot | "paidVia" | "rate">
             slots={{
+                ...people?.slots,
                 account:
                     account === null ? (
                         <SentenceBlank
@@ -305,8 +306,6 @@ export function TransactionSentence({
                 ),
                 merchant: merchantSlot,
                 mine: people?.slots.mine ?? null,
-                name1: people?.slots.name1 ?? null,
-                name2: people?.slots.name2 ?? null,
                 paidVia: paidViaSlot,
                 rate:
                     rate === undefined ? null : (
@@ -330,8 +329,6 @@ export function TransactionSentence({
                             value={rate.source}
                         />
                     ),
-                share1: people?.slots.share1 ?? null,
-                share2: people?.slots.share2 ?? null,
                 when: whenDefault ? (
                     <SentenceBlank
                         accessibilityLabel={labels.when.field}
