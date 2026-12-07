@@ -288,7 +288,7 @@ export function useEntryRate({
     };
 
     const steps = {
-        rate: (): StageStepContent => ({
+        rate: (amountNumber: number): StageStepContent => ({
             body: (
                 <StepRate
                     onSelect={selectRateOption}
@@ -297,6 +297,7 @@ export function useEntryRate({
                 />
             ),
             footer: { label: t("common.done"), onPress: () => stage.leave("amount") },
+            rightAction: amountNumber > 0 ? { label: t("transaction.rate.inDollars"), onPress: openUsd } : undefined,
             title: t("transaction.rate.title"),
         }),
         rateCustom: (amountNumber: number): StageStepContent => {
