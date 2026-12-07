@@ -25,6 +25,11 @@ permissions:
 jobs:
     deploy:
         name: Deploy Convex functions
+        # Overlapping pushes make Convex time out loading modules, and a cancelled
+        # pending deploy would cancel its release.
+        concurrency:
+            group: deploy-backend-${{ inputs.environment }}
+            queue: max
         runs-on: ubuntu-26.04
         environment: ${{ inputs.environment }}
         steps:

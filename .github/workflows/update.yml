@@ -1,6 +1,6 @@
 name: Publish an update
 
-run-name: ${{ inputs.platform }} ${{ inputs.channel }} update
+run-name: ${{ inputs.channel }} update${{ inputs.ios_version != '' && format(' ios {0}', inputs.ios_version) || '' }}${{ inputs.android_version != '' && format(' android {0}', inputs.android_version) || '' }}
 
 on:
     workflow_dispatch:
@@ -17,44 +17,73 @@ on:
                 type: string
                 description: What's new sheet notes as a JSON object of app language to lines, every language required ({"en":"First\nSecond","es":"..."}).
                 required: true
-            platform:
-                type: choice
-                description: Platform to publish for.
-                options:
-                    - ios
-                    - android
-                default: ios
-                required: true
-            version:
+            ios_version:
                 type: string
-                description: Version of the build this update targets, as the release skill prints it.
-                required: true
+                description: Version of the iOS store build this update targets, as the release skill prints it. Empty to skip iOS.
+                default: ""
+            android_version:
+                type: string
+                description: Version of the Android store build this update targets, as the release skill prints it. Empty to skip Android.
+                default: ""
 
 permissions:
     contents: read
 
 concurrency:
-    group: update-${{ inputs.platform }}-${{ inputs.channel }}
-    cancel-in-progress: false
+    group: update-${{ inputs.channel }}
+    queue: max
 
 jobs:
+    check:
+        name: Check the versions
+        runs-on: ubuntu-26.04
+        outputs:
+            updates: ${{ steps.versions.outputs.updates }}
+        steps:
+            - name: Check the versions
+              id: versions
+              env:
+                  IOS_VERSION: ${{ inputs.ios_version }}
+                  ANDROID_VERSION: ${{ inputs.android_version }}
+              run: |
+                  if [ -z "$IOS_VERSION" ] && [ -z "$ANDROID_VERSION" ]; then
+                    echo "::error::Set ios_version, android_version, or both."
+                    exit 1
+                  fi
+                  check_version() {
+                    if [ -n "$2" ] && ! [[ "$2" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                      echo "::error::The $1 version must be major.minor.patch, not '$2'."
+                      exit 1
+                    fi
+                  }
+                  check_version ios "$IOS_VERSION"
+                  check_version android "$ANDROID_VERSION"
+                  updates=$(jq -nc --arg ios "$IOS_VERSION" --arg android "$ANDROID_VERSION" \
+                    '[{platform: "ios", version: $ios}, {platform: "android", version: $android}] | map(select(.version != ""))')
+                  echo "updates=$updates" >> "$GITHUB_OUTPUT"
+
     deploy_backend:
+        needs: [check]
         uses: ./.github/workflows/deploy-backend.yml
         with:
             environment: ${{ inputs.channel }}
         secrets: inherit
 
     publish:
-        name: Publish ${{ inputs.platform }} JS to ${{ inputs.channel }}
-        needs: [deploy_backend]
+        name: Publish ${{ matrix.platform }} JS to ${{ inputs.channel }}
+        needs: [check, deploy_backend]
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.check.outputs.updates) }}
         runs-on: ubuntu-26.04
         environment: ${{ inputs.channel }}
         env:
             EAS_BUILD_PROFILE: ${{ inputs.channel }}
             RELEASE_CHANNEL: ${{ inputs.channel }}
             UPDATE_NOTES: ${{ inputs.notes }}
-            UPDATE_PLATFORM: ${{ inputs.platform }}
-            APP_VERSION: ${{ inputs.version }}
+            UPDATE_PLATFORM: ${{ matrix.platform }}
+            APP_VERSION: ${{ matrix.version }}
             POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
             pnpm_config_verify_deps_before_run: "false"
         defaults:
@@ -84,7 +113,12 @@ jobs:
                   message=$(jq -er .en <<<"$UPDATE_NOTES")
                   npx -y eoas@3.2.6 publish --branch "$RELEASE_CHANNEL" --platform "$UPDATE_PLATFORM" \
                     --message "$message" --emitMetadata --nonInteractive
-                  cat dist/xprem-update-metadata.json
+                  # eoas writes no metadata when the server already has this exact update, as on a rerun.
+                  if [ -f dist/xprem-update-metadata.json ]; then
+                    cat dist/xprem-update-metadata.json
+                  else
+                    echo "::warning::No update metadata. Check the eoas output above."
+                  fi
 
             - name: Upload source maps to PostHog
               run: vp exec posthog-cli hermes upload --directory dist --release-name com.tryoutlayr.app --release-version "$APP_VERSION"
