@@ -872,6 +872,82 @@ describe("applyPulledRows", () => {
         await expect(db.select().from(outbox)).resolves.toStrictEqual([]);
     });
 
+    it("moves a split loan to its entry's new date without repricing it, once", async () => {
+        await splitDinner(db);
+        await db.update(transfers).set({ fromCurrency: "GBP", toCurrency: "GBP" });
+        await db.insert(accounts).values({
+            currency: "EUR",
+            dateCreated: AT(1000),
+            id: "e",
+            initialBalanceDate: AT(1000),
+            name: "E",
+            updatedAt: AT(1000),
+        });
+        await db.insert(transfers).values({
+            date: AT(1000),
+            dateCreated: AT(1000),
+            day: AT(1000),
+            exchangeRate: 0.92,
+            exchangeRateType: "official",
+            fromAccountId: "a",
+            fromAmount: 30,
+            fromAmountUsd: 25,
+            fromCurrency: "GBP",
+            id: "loan-eur",
+            month: AT(1000),
+            splitForId: "dinner",
+            toAccountId: "e",
+            toAmount: 27.6,
+            toAmountUsd: 30,
+            toCurrency: "EUR",
+            updatedAt: AT(1000),
+        });
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await db.delete(outbox);
+        const moved = txRow("dinner", 1, 3000, {
+            fields: {
+                amountUsd: 12.5,
+                currency: "GBP",
+                date: 9000,
+                day: 9000,
+                exchangeRate: 0.8,
+                exchangeRateType: "official",
+                month: 9000,
+            },
+        });
+
+        await Effect.runPromise(pullAndApply(db, pages([moved])));
+
+        const byId = new Map((await db.select().from(transfers)).map((row) => [row.id, row]));
+        const loan = byId.get("loan");
+        const eur = byId.get("loan-eur");
+        if (loan === undefined || eur === undefined) {
+            throw new Error("expected both loans");
+        }
+        expect(loan.date.getTime()).toBe(9000);
+        expect(loan.day.getTime()).toBe(9000);
+        expect(loan.month.getTime()).toBe(9000);
+        expect(loan.updatedAt.getTime()).toBe(1001);
+        expect([loan.fromAmount, loan.toAmount, loan.fromAmountUsd, loan.toAmountUsd]).toStrictEqual([40, 40, 50, 50]);
+
+        expect(eur.date.getTime()).toBe(9000);
+        expect(eur.updatedAt.getTime()).toBe(1001);
+        expect(eur.fromAmountUsd).toBe(37.5);
+        expect([eur.toAmount, eur.toAmountUsd, eur.exchangeRate]).toStrictEqual([27.6, 30, 0.92]);
+
+        await expect(
+            db.select({ localId: outbox.localId, tableName: outbox.tableName }).from(outbox).orderBy(outbox.localId)
+        ).resolves.toStrictEqual([
+            { localId: "loan", tableName: "transfers" },
+            { localId: "loan-eur", tableName: "transfers" },
+        ]);
+
+        await db.delete(outbox);
+        await Effect.runPromise(pullAndApply(db, pages([moved])));
+
+        await expect(db.select().from(outbox)).resolves.toStrictEqual([]);
+    });
+
     it("keeps a restored split loan that arrives a page before its restored entry", async () => {
         await splitDinner(db);
         await db.update(transactions).set({ deletedAt: AT(3000) });
@@ -1414,6 +1490,95 @@ describe("two devices against one account", () => {
         expect(row).toMatchObject({ amountUsd: null, exchangeRate: null, exchangeRateType: "custom" });
         await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(2);
         await expect(Effect.runPromise(outboxPendingCount(db))).resolves.toBe(0);
+    });
+
+    it("keeps the entry and its loan on the same date when a bank correction and an offline edit race", async () => {
+        const alpha = makeDb();
+        const beta = makeDb();
+        const server = makeServer();
+        await Effect.runPromise(setSyncEnabled(alpha, true));
+        await Effect.runPromise(setSyncEnabled(beta, true));
+        await splitDinner(alpha);
+        await splitDinner(beta);
+        for (const db of [alpha, beta]) {
+            await Effect.runPromise(runSync(db, server.transport));
+        }
+        await Effect.runPromise(runSync(alpha, server.transport));
+
+        // The bank moves only the date; beta's later offline edit keeps the whole old row.
+        await server.push({
+            deviceId: "device-bank",
+            rows: [
+                txRow("dinner", 0, 1002, {
+                    deviceId: "device-bank",
+                    fields: { date: 9000, day: 9000, month: 9000 },
+                }),
+            ],
+        });
+        await beta
+            .update(transactions)
+            .set({ note: "edited offline", updatedAt: AT(3000) })
+            .where(eqId("dinner"));
+
+        await Effect.runPromise(runSync(alpha, server.transport));
+
+        const [pulledEntry] = await alpha.select().from(transactions).where(eqId("dinner"));
+        const [alignedLoan] = await alpha.select().from(transfers).where(eq(transfers.id, "loan"));
+        expect(pulledEntry?.date.getTime()).toBe(9000);
+        expect(alignedLoan?.date.getTime()).toBe(9000);
+
+        await Effect.runPromise(runSync(alpha, server.transport));
+        expect(server.rows.get("transfers loan")?.fields.date).toBe(9000);
+
+        await Effect.runPromise(runSync(beta, server.transport));
+        await Effect.runPromise(runSync(beta, server.transport));
+        for (let round = 0; round < 3; round += 1) {
+            await Effect.runPromise(runSync(alpha, server.transport));
+            await Effect.runPromise(runSync(beta, server.transport));
+        }
+
+        for (const db of [alpha, beta]) {
+            await expect(Effect.runPromise(runSync(db, server.transport))).resolves.toMatchObject({ pushed: 0 });
+            const [entry] = await db.select().from(transactions).where(eqId("dinner"));
+            const [loan] = await db.select().from(transfers).where(eq(transfers.id, "loan"));
+            if (entry === undefined || loan === undefined) {
+                throw new Error("expected the split");
+            }
+            expect(entry.date.getTime()).toBe(1000);
+            expect(entry.note).toBe("edited offline");
+            expect(loan.date.getTime()).toBe(1000);
+            expect(loan.day.getTime()).toBe(1000);
+            expect(loan.month.getTime()).toBe(1000);
+            expect(loan.fromAmount).toBe(40);
+            expect(loan.toAmount).toBe(40);
+        }
+        expect(server.rows.get("transactions dinner")?.fields.date).toBe(1000);
+        expect(server.rows.get("transfers loan")?.fields.date).toBe(1000);
+        expect(server.rows.get("transfers loan")?.fields.fromAmount).toBe(40);
+    });
+
+    it("settles a split loan between two phones that hold different dates for its entry", async () => {
+        const alpha = makeDb();
+        const beta = makeDb();
+        const server = makeServer();
+        for (const db of [alpha, beta]) {
+            await Effect.runPromise(setSyncEnabled(db, true));
+            await splitDinner(db);
+            await Effect.runPromise(runSync(db, server.transport));
+        }
+        await beta
+            .update(transactions)
+            .set({ date: AT(9000) })
+            .where(eqId("dinner"));
+        await beta.delete(outbox);
+        await server.push({ deviceId: "device-web", rows: [txRow("lunch", 0, 2000)] });
+
+        for (let round = 0; round < 5; round += 1) {
+            await Effect.runPromise(runSync(beta, server.transport));
+            await Effect.runPromise(runSync(alpha, server.transport));
+        }
+
+        expect(server.rows.get("transfers loan")?.updatedAt).toBe(1001);
     });
 
     it("replicates an account, dates as epochs and the local path withheld", async () => {

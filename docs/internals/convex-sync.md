@@ -418,7 +418,9 @@ splitting the same expense offline write one row, and re-adding a removed person
 its tombstone instead of minting a second loan. A pull also tombstones every live loan
 whose `splitForId` points at a locally tombstoned entry, stamped with that entry's
 `deletedAt`, so the entry's undo lifts the pair together even when the writer that deleted
-the expense never knew its loans.
+the expense never knew its loans. The entry is the authority on its date, so a pull that
+changes an entry moves each live loan beside its own without changing what the friend owes.
+The move stamps the loan one tick past its own `updatedAt`, so it loses to any later edit.
 
 **Builds that predate it.** An old build pushes no `restoredAt` and keeps the absorbing
 rule. It rejects a restored row it pulls and moves its cursor past it, so it shows the
