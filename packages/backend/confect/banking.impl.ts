@@ -1590,6 +1590,26 @@ const linkTarget = Effect.fn("Banking.linkTarget")(function* linkTarget(filing: 
                 .lte("date", entry.date + LINK_SPAN_MS)
         )
         .collect();
+    // A split expense's rows hold only my share; the bank charges the whole table. One bounded read per new
+    // entry, since each entry has its own window and the filing has no ledger copy to cache.
+    const loans = yield* reader
+        .table("transfers")
+        .index("by_user_and_deletedAt_and_date", (q) =>
+            q
+                .eq("userId", filing.userId)
+                .eq("deletedAt", null)
+                .gte("date", entry.date - LINK_SPAN_MS)
+                .lte("date", entry.date + LINK_SPAN_MS)
+        )
+        .collect();
+    const lentByEntry = new Map<string, number>();
+    for (const loan of loans) {
+        if (loan.splitForId == null) {
+            continue;
+        }
+        lentByEntry.set(loan.splitForId, (lentByEntry.get(loan.splitForId) ?? 0) + loan.fromAmount);
+    }
+    const paidAmount = (row: TransactionsDoc) => row.amount + (lentByEntry.get(row.localId) ?? 0);
     const candidates = rows.filter((row) => {
         if (row.income !== entry.income || row.currency !== entry.currency) {
             return false;
@@ -1622,7 +1642,8 @@ const linkTarget = Effect.fn("Banking.linkTarget")(function* linkTarget(filing: 
         .filter((row) => {
             const span = row.onceRecurring ? LINK_SPAN_MS : EXACT_SPAN_MS;
             return (
-                Math.abs(row.amount - entry.amount) <= LINK_AMOUNT_EPSILON && Math.abs(row.date - entry.date) <= span
+                Math.abs(paidAmount(row) - entry.amount) <= LINK_AMOUNT_EPSILON &&
+                Math.abs(row.date - entry.date) <= span
             );
         })
         .sort(

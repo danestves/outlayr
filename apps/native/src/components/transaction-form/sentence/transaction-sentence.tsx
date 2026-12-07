@@ -9,7 +9,12 @@ import { SentenceValue } from "../../sentence/sentence-value";
 import type { SentenceFigure } from "../../sentence/sentence-value";
 import { CurrencyCode } from "./currency-code";
 import { continueSentence } from "./slots";
-import type { TransactionRateSlot, TransactionSentenceMark, TransactionSentenceSlot } from "./slots";
+import type {
+    TransactionPeopleSlot,
+    TransactionRateSlot,
+    TransactionSentenceMark,
+    TransactionSentenceSlot,
+} from "./slots";
 
 export interface TransactionSentenceLabels {
     account: { blank: string; field: string };
@@ -50,6 +55,11 @@ export interface TransactionPaidViaClause {
     value: string | null;
 }
 
+export interface TransactionPeopleClause {
+    slots: Readonly<Record<TransactionPeopleSlot, ReactNode>>;
+    template: string;
+}
+
 interface TransactionSentenceProps {
     account: string | null;
     accountTile?: ReactNode;
@@ -79,6 +89,7 @@ interface TransactionSentenceProps {
     onMerchantPress: () => void;
     onWhenPress: () => void;
     paidVia?: TransactionPaidViaClause;
+    people?: TransactionPeopleClause;
     rate?: TransactionRateClause;
     when: string;
     /** Today is the default, not an answer: drawn like an optional blank so it reads as changeable. */
@@ -113,6 +124,7 @@ export function TransactionSentence({
     onMerchantPress,
     onWhenPress,
     paidVia,
+    people,
     rate,
     when,
     whenDefault,
@@ -181,9 +193,12 @@ export function TransactionSentence({
                 />
             );
     }
+    if (people !== undefined) {
+        template = `${template} ${people.template}`;
+    }
 
     return (
-        <Sentence<TransactionRateSlot | TransactionSentenceSlot | "paidVia" | "rate">
+        <Sentence<TransactionRateSlot | TransactionSentenceSlot | TransactionPeopleSlot | "paidVia" | "rate">
             slots={{
                 account:
                     account === null ? (
@@ -269,6 +284,7 @@ export function TransactionSentence({
                             {categoryTile}
                         </SentenceValue>
                     ),
+                count: people?.slots.count ?? null,
                 converted:
                     rate?.converted == null ? null : (
                         <SentenceValue
@@ -288,6 +304,9 @@ export function TransactionSentence({
                     />
                 ),
                 merchant: merchantSlot,
+                mine: people?.slots.mine ?? null,
+                name1: people?.slots.name1 ?? null,
+                name2: people?.slots.name2 ?? null,
                 paidVia: paidViaSlot,
                 rate:
                     rate === undefined ? null : (
@@ -311,6 +330,8 @@ export function TransactionSentence({
                             value={rate.source}
                         />
                     ),
+                share1: people?.slots.share1 ?? null,
+                share2: people?.slots.share2 ?? null,
                 when: whenDefault ? (
                     <SentenceBlank
                         accessibilityLabel={labels.when.field}

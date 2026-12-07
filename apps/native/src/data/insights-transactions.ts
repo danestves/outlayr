@@ -1,13 +1,13 @@
 import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
-import { transactions } from "@/db/schema";
+import { transactions, transfers } from "@/db/schema";
 
 import { useCategoryMeta } from "./categories";
 import { useLiveQuery } from "./live-query";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
-import { unsentInOutbox } from "./transactions-core";
+import { lentInTransfers, unsentInOutbox } from "./transactions-core";
 
 export interface WindowTransactionsQuery {
     /** A top-level category and its children; `null` keeps all. */
@@ -44,12 +44,13 @@ export function useWindowTransactions(db: Database, query: WindowTransactionsQue
     const contributingKey = contributingIds?.join(",") ?? "";
 
     const data = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () => {
             if (!enabled) {
                 return db
                     .select({
                         ...getTableColumns(transactions),
+                        lent: lentInTransfers(transactions.id),
                         unsent: unsentInOutbox("transactions", transactions.id),
                     })
                     .from(transactions)
@@ -57,7 +58,11 @@ export function useWindowTransactions(db: Database, query: WindowTransactionsQue
                     .limit(0);
             }
             return db
-                .select({ ...getTableColumns(transactions), unsent: unsentInOutbox("transactions", transactions.id) })
+                .select({
+                    ...getTableColumns(transactions),
+                    lent: lentInTransfers(transactions.id),
+                    unsent: unsentInOutbox("transactions", transactions.id),
+                })
                 .from(transactions)
                 .where(
                     and(

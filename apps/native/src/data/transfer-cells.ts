@@ -247,6 +247,7 @@ export function settledTransferRowQuery(
             fromAmountUsd: transfers.fromAmountUsd,
             fromCurrency: transfers.fromCurrency,
             id: transfers.id,
+            splitForId: transfers.splitForId,
             toAccountId: transfers.toAccountId,
             toAmount: transfers.toAmount,
             toAmountUsd: transfers.toAmountUsd,

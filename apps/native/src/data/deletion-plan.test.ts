@@ -4,7 +4,7 @@ import {
     deletionPlan,
     purchaseDeletionPlan,
 } from "@outlayr/money/entry-deletion";
-import { and, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
@@ -32,6 +32,7 @@ import { commitDeferredDelete } from "./deferred-delete-registry";
 import { kept, NO_PENDING_DELETES } from "./deletion-plan";
 import type { DeletionTable, PendingDeletes } from "./deletion-plan";
 import { livePlansQuery, planPaymentsQuery } from "./installments-core";
+import { transactionsRepo } from "./transactions-core";
 import { settledOutsideMovesQuery, settledOutsidePaymentsQuery, settledTransfersQuery } from "./transfer-cells";
 
 const AT = new Date(Date.UTC(2026, 10, 8, 12));
@@ -131,18 +132,26 @@ async function seeded() {
             entry("loan fee", { accountId: "cash", feeForId: "loan" }),
             entry("old loan", { accountId: "ana", deletedAt: EARLIER }),
             entry("lend fee", { accountId: "ana", transferId: "lend" }),
+            entry("dinner", { accountId: "cash", amount: 20, categoryId: "food" }),
+            entry("dinner loan fee", { accountId: "cash", transferId: "dinner loan" }),
         ]);
-    await db
-        .insert(transfers)
-        .values([
-            transfer("move"),
-            transfer("still here"),
-            transfer("gone move", { deletedAt: EARLIER }),
-            transfer("payoff", { fromAccountId: "cash", installmentPlanId: "groceries plan", toAccountId: "card" }),
-            transfer("plan payment", { installmentPlanId: "groceries plan" }),
-            transfer("tagged move"),
-            transfer("lend", { fromAccountId: "cash", toAccountId: "ana" }),
-        ]);
+    await db.insert(transfers).values([
+        transfer("move"),
+        transfer("still here"),
+        transfer("gone move", { deletedAt: EARLIER }),
+        transfer("payoff", { fromAccountId: "cash", installmentPlanId: "groceries plan", toAccountId: "card" }),
+        transfer("plan payment", { installmentPlanId: "groceries plan" }),
+        transfer("tagged move"),
+        transfer("lend", { fromAccountId: "cash", toAccountId: "ana" }),
+        transfer("dinner loan", {
+            fromAccountId: "cash",
+            fromAmount: 40,
+            splitForId: "dinner",
+            toAccountId: "ana",
+            toAmount: 40,
+        }),
+        transfer("payback", { fromAccountId: "ana", toAccountId: "cash" }),
+    ]);
     await db.insert(installmentPlans).values([
         { accountId: "a", dateCreated: AT, id: "plan", transactionId: "financed", updatedAt: AT },
         { accountId: "a", dateCreated: AT, id: "other plan", transactionId: "coffee2", updatedAt: AT },
@@ -294,6 +303,7 @@ const CASES: [string, Kind, string][] = [
     ["a financed purchase, with its plan and payments", "row", "financed"],
     ["a transfer and its fees", "row", "move"],
     ["a transfer already gone, whose live fee still goes", "row", "gone move"],
+    ["a split expense, whose loan and its fee go but the payback stays", "row", "dinner"],
     ["an outside move", "row", "cash adjustment"],
     ["a category with a financed purchase, a fee in another category and a subcategory", "category", "food"],
     ["a category holding a transfer's fee, which takes the transfer", "category", "tagged"],
@@ -326,5 +336,33 @@ describe("native's deletion plan against the pure one", () => {
         expect(held).not.toStrictEqual(await figures(db, NO_PENDING_DELETES));
         await Effect.runPromise(commitDeferredDelete(kind, db, id));
         expect(held).toStrictEqual(await figures(db, NO_PENDING_DELETES));
+    });
+
+    it("keeps the split expense when its person is deleted", async () => {
+        const db = await seeded();
+        const plan = PLANS.account(await booksOf(db), "ana");
+        expect(plan.transactions.has("dinner")).toBe(false);
+        expect(plan.transfers.has("dinner loan")).toBe(true);
+    });
+
+    it("restores a split expense's loan and its fee, leaving the payback", async () => {
+        const db = await seeded();
+        await Effect.runPromise(commitDeferredDelete("row", db, "dinner"));
+
+        await Effect.runPromise(transactionsRepo.restore(db, "dinner"));
+
+        const rows = await db.select({ deletedAt: transactions.deletedAt, id: transactions.id }).from(transactions);
+        const loan = await db
+            .select({ deletedAt: transfers.deletedAt })
+            .from(transfers)
+            .where(eq(transfers.id, "dinner loan"));
+        const payback = await db
+            .select({ deletedAt: transfers.deletedAt })
+            .from(transfers)
+            .where(eq(transfers.id, "payback"));
+        expect(rows.find((row) => row.id === "dinner")?.deletedAt).toBeNull();
+        expect(rows.find((row) => row.id === "dinner loan fee")?.deletedAt).toBeNull();
+        expect(loan[0]?.deletedAt).toBeNull();
+        expect(payback[0]?.deletedAt).toBeNull();
     });
 });

@@ -91,6 +91,10 @@ export const transfers = sqliteTable(
         installmentPlanId: text("installmentPlanId"),
         month: integer("month", { mode: "timestamp_ms" }).notNull(),
         note: text("note").notNull().default(""),
+        /** The last lift from Recently Deleted; split loans come back with their expense. */
+        restoredAt: integer("restoredAt", { mode: "timestamp_ms" }),
+        /** The split expense this loan belongs to. No foreign key, for the same restore-order reason as above. */
+        splitForId: text("splitForId"),
         toAccountId: text("toAccountId")
             .notNull()
             .references(() => accounts.id, { onDelete: "cascade" }),
@@ -107,6 +111,9 @@ export const transfers = sqliteTable(
         index("transfers_installmentPlanId_idx")
             .on(table.installmentPlanId)
             .where(sql`${table.installmentPlanId} IS NOT NULL`),
+        index("transfers_splitForId_idx")
+            .on(table.splitForId)
+            .where(sql`${table.splitForId} IS NOT NULL`),
     ]
 );
 

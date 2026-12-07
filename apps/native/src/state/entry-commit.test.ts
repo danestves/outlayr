@@ -96,7 +96,7 @@ describe("commitEntry", () => {
             tags: { pendingNames: ["Trip"], tagIds: [] },
         });
 
-        expect(outcome).toStrictEqual({ kind: "failed", missingCategory: false });
+        expect(outcome).toStrictEqual({ kind: "failed", missingCategory: false, missingRate: false });
         await expect(db.select().from(transactions)).resolves.toStrictEqual([]);
         await expect(db.select().from(tags)).resolves.toStrictEqual([]);
     });

@@ -426,7 +426,7 @@ describe("push table coverage", () => {
         expect(tag?.fields).toMatchObject({ name: "festival", sortOrder: 0 });
     });
 
-    it("keeps a transfer's installment link when a build that predates it edits the transfer", async () => {
+    it("keeps a transfer's links when a build that predates them edits the transfer", async () => {
         const t = harness();
         const owner = await seedProUser(t);
         const transfer = (updatedAt: number, fields: Partial<Arm<"transfers">["fields"]>): Arm<"transfers"> => ({
@@ -454,11 +454,15 @@ describe("push table coverage", () => {
             updatedAt,
         });
 
-        await pushAs(t, owner, DEVICE_A, [transfer(1, { installmentPlanId: "plan-1" })]);
+        await pushAs(t, owner, DEVICE_A, [transfer(1, { installmentPlanId: "plan-1", splitForId: "dinner-1" })]);
         await pushAs(t, owner, DEVICE_B, [transfer(2, { note: "cuota 2" })]);
 
         const [row] = (await pullAs(t, owner, 0)).rows;
-        expect(row?.fields).toMatchObject({ installmentPlanId: "plan-1", note: "cuota 2" });
+        expect(row?.fields).toMatchObject({
+            installmentPlanId: "plan-1",
+            note: "cuota 2",
+            splitForId: "dinner-1",
+        });
     });
 
     it("keeps a late fee's cuota link when a build that predates it edits the fee", async () => {

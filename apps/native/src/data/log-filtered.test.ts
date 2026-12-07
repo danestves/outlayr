@@ -29,6 +29,7 @@ function carrier(overrides: Partial<TransactionWithCategory> & { date: Date }): 
         imageUri: null,
         income: false,
         installmentId: null,
+        lent: 0,
         note: "Netflix",
         recurringAnchorDay: null,
         recurringCoefficient: 1,

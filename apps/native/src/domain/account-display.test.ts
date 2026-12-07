@@ -3,7 +3,7 @@ import type { AccountCellRow, OverviewAccount } from "@outlayr/money/account-ove
 import { buildRateTable } from "@outlayr/money/valuation";
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatSignedAmount } from "./account-display";
+import { formatSignedAmount, paidFromAccount } from "./account-display";
 
 const NOW = new Date("2026-10-18T12:00:00Z");
 
@@ -44,6 +44,32 @@ describe("formatSignedAmount", () => {
         expect(formatSignedAmount(-0.004, "USD", false)).toBe("$0");
         expect(formatSignedAmount(-0.4, "USD", false)).toBe("-$0.40");
         expect(formatSignedAmount(-0.6, "USD", false)).toBe("-$1");
+    });
+});
+
+describe("paidFromAccount", () => {
+    it("shows what left the account for a split expense, not the share the row keeps", () => {
+        expect(paidFromAccount({ amount: 20, amountUsd: 20, currency: "USD", lent: 40, note: "Dinner" })).toStrictEqual(
+            { amount: 60, amountUsd: 60, currency: "USD", lent: 0, note: "Dinner" }
+        );
+    });
+
+    it("scales a frozen USD figure and keeps a null one null", () => {
+        expect(paidFromAccount({ amount: 10, amountUsd: 5, currency: "VES", lent: 30 }).amountUsd).toBe(20);
+        expect(
+            paidFromAccount({ amount: 1, amountUsd: 0.006667, currency: "JPY", exchangeRate: 150, lent: 59_999 })
+                .amountUsd
+        ).toBe(400);
+        expect(paidFromAccount({ amount: 10, amountUsd: null, currency: "VES", lent: 30 }).amountUsd).toBeNull();
+        expect(paidFromAccount({ amount: 0, amountUsd: 5, currency: "USD", lent: 10 })).toMatchObject({
+            amount: 10,
+            amountUsd: 5,
+        });
+    });
+
+    it("leaves a row with no loans alone", () => {
+        const row = { amount: 20, amountUsd: 20, currency: "USD", lent: 0 };
+        expect(paidFromAccount(row)).toBe(row);
     });
 });
 

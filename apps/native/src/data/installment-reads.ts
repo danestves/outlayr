@@ -135,6 +135,7 @@ export function useOutsidePaymentRows(
               imageUri: null,
               income: true,
               installmentId: null,
+              lent: 0,
               moved: {
                   arrived: row.amount,
                   arrivedCurrency: account.currency,
@@ -148,6 +149,7 @@ export function useOutsidePaymentRows(
               recurringCoefficient: 1,
               recurringEndDate: null,
               recurringType: 0,
+              share: null,
               sign: "+",
               transferId: row.id,
               unreviewed: false,

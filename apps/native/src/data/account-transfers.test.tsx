@@ -6,7 +6,7 @@ import { Text } from "react-native";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { accounts, transactions, transfers } from "@/db/schema";
+import { accounts, categories, transactions, transfers } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 import { groupByDay } from "@/domain/day-sections";
 import { mergeByRecency } from "@/domain/transfer-log-rows";
@@ -19,7 +19,12 @@ const AUG_9 = new Date(Date.UTC(2026, 7, 9, 12));
 
 const makeDb = migratedDatabase;
 
-async function addAccount(db: Database, id: string, name: string): Promise<void> {
+async function addAccount(
+    db: Database,
+    id: string,
+    name: string,
+    extra: Partial<typeof accounts.$inferInsert> = {}
+): Promise<void> {
     await db.insert(accounts).values({
         currency: "USD",
         dateCreated: AUG_9,
@@ -27,6 +32,7 @@ async function addAccount(db: Database, id: string, name: string): Promise<void>
         initialBalanceDate: AUG_9,
         name,
         updatedAt: AUG_9,
+        ...extra,
     });
 }
 
@@ -148,5 +154,45 @@ describe("an account's transfers", () => {
         await addTransfer(db, { deletedAt: AUG_9, fromAccountId: "checking", id: "tr1", toAccountId: "savings" });
 
         await expect(readTransfers(db, "savings")).resolves.toStrictEqual([]);
+    });
+
+    it("folds a split loan out of the payer's list and draws it as the expense on the person's", async () => {
+        await addAccount(db, "ana", "Ana", { kind: "person" });
+        await db.insert(categories).values({ id: "food", name: "Food", updatedAt: AUG_9 });
+        await db.insert(transactions).values({
+            accountId: "checking",
+            amount: 20,
+            currency: "USD",
+            date: AUG_9,
+            day: AUG_9,
+            id: "dinner",
+            income: false,
+            categoryId: "food",
+            month: AUG_9,
+            note: "Dinner",
+            updatedAt: AUG_9,
+        });
+        await addTransfer(db, {
+            fromAccountId: "checking",
+            id: "loan",
+            splitForId: "dinner",
+            toAccountId: "ana",
+        });
+        await addTransfer(db, { fromAccountId: "ana", id: "payback", toAccountId: "checking" });
+
+        const payer = await readTransfers(db, "checking");
+        const person = await readTransfers(db, "ana");
+
+        expect(payer.map((row) => row.id)).toStrictEqual(["payback"]);
+        expect(person.map((row) => row.id).sort()).toStrictEqual(["loan", "payback"]);
+        const loan = person.find((row) => row.id === "loan");
+        expect(loan).toMatchObject({
+            amount: 40,
+            categoryName: "Food",
+            ends: null,
+            note: "Dinner",
+            sign: "+",
+        });
+        expect(loan?.share).toStrictEqual({ currency: "USD", entryId: "dinner", paid: 60 });
     });
 });

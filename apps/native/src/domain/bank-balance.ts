@@ -22,6 +22,8 @@ export interface BankBalanceRow {
     foreign: boolean;
     /** In the account's currency; null when no rate prices it. */
     signed: number | null;
+    /** A loan waits with the split expense it belongs to. */
+    splitForId?: string | null;
 }
 
 export interface BankBalanceGap {
@@ -101,7 +103,7 @@ export function bankBalanceGap({
                 return null;
             }
             after += row.signed;
-        } else if (pending.has(row.localId)) {
+        } else if (pending.has(row.localId) || (row.splitForId != null && pending.has(row.splitForId))) {
             pendingAtSnapshot += row.signed;
         }
     }

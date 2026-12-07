@@ -3,7 +3,7 @@ import { RECURRING_TYPE, landingDate } from "@outlayr/money/recurrence";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
-import { transactions } from "@/db/schema";
+import { transactions, transfers } from "@/db/schema";
 import type { LogFilter } from "@/domain/log-filter";
 import { cursorEnd, cursorStart } from "@/domain/log-period-cursor";
 
@@ -72,7 +72,7 @@ export function useFilteredTransactions(db: Database, nowMs: number, scope: LogF
     const now = new Date(nowMs);
     const where = filterPredicate(scope, now, categoryIds);
     const rows = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () =>
             where
                 ? db
@@ -123,7 +123,7 @@ export function useUpcomingTransactions(
 ): UpcomingTransactions {
     const now = new Date(nowMs);
     const rows = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () => {
             if (!enabled) {
                 return NO_READ;

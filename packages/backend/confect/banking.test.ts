@@ -2157,6 +2157,60 @@ describe("bank transaction linking", () => {
         expect((await nextSeqOf(t, "user-1"))?.nextSeq).toBe(1000);
     });
 
+    it("links a split expense by its loans to the full bank charge instead of filing another", async () => {
+        const t = setup();
+        await seedLedger(t, "user-1", {
+            accounts: [accountRow("user-1", "checking"), accountRow("user-1", "ana", { kind: "person" })],
+        });
+        await insertEntry(
+            t,
+            transactionRow("user-1", "dinner", {
+                amount: 20,
+                amountUsd: 20,
+                date: at("2027-01-03T15:00:00Z"),
+                day: at("2027-01-03T00:00:00Z"),
+                note: "Dinner",
+            })
+        );
+        await t.run((ctx) =>
+            ctx.db.insert("transfers", {
+                ...envelope("dinner-loan", "user-1"),
+                date: at("2027-01-03T15:00:00Z"),
+                dateCreated: at("2027-01-03T15:00:00Z"),
+                day: at("2027-01-03T00:00:00Z"),
+                exchangeRate: 1,
+                exchangeRateType: null,
+                fromAccountId: "checking",
+                fromAmount: 40,
+                fromAmountUsd: 40,
+                fromCurrency: "USD",
+                installmentPlanId: null,
+                month: at("2027-01-01T00:00:00Z"),
+                note: "Dinner",
+                splitForId: "dinner",
+                toAccountId: "ana",
+                toAmount: 40,
+                toAmountUsd: 40,
+                toCurrency: "USD",
+            })
+        );
+        const id = await insertBank(t, "user-1");
+        const lease = await claimLease(t, id);
+
+        await file(t, id, lease, [bank({ amountMinor: -6000, description: "Dinner" })]);
+
+        await expect(t.run((ctx) => ctx.db.query("transactions").collect())).resolves.toHaveLength(1);
+        await expect(storedEntry(t, "user-1", "dinner")).resolves.toMatchObject({ amount: 20 });
+        await expect(bankRecord(t, "user-1", "bank:stripe:tx_1")).resolves.toMatchObject({
+            localId: "dinner",
+            origin: "linked",
+        });
+
+        await file(t, id, lease, [bank({ amountMinor: -7000, description: "Dinner" })]);
+
+        await expect(storedEntry(t, "user-1", "dinner")).resolves.toMatchObject({ amount: 20 });
+    });
+
     it("files a new row when the user's row is outside the match window", async () => {
         const t = setup();
         await seedLedger(t, "user-1");

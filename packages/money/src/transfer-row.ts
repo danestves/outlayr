@@ -22,6 +22,8 @@ export interface TransferInput {
     /** Absent leaves an edited transfer's link alone, so an editor that never shows it cannot unlink it. */
     installmentPlanId?: string | null;
     note?: string;
+    /** Absent leaves an edited home for the loan alone, like {@link installmentPlanId}. */
+    splitForId?: string | null;
     toAccountId: string;
     toAmount: number;
     toCurrency: string;
@@ -77,6 +79,7 @@ export function legColumns(
         toCurrency: input.toCurrency,
         updatedAt: now,
         ...(input.installmentPlanId !== undefined && { installmentPlanId: input.installmentPlanId }),
+        ...(input.splitForId !== undefined && { splitForId: input.splitForId }),
     };
 }
 

@@ -1,5 +1,16 @@
 import { occurrenceId } from "@outlayr/money/occurrence";
-import { and, asc, eq, extractExtendedColumnType, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
+import {
+    and,
+    asc,
+    eq,
+    exists,
+    extractExtendedColumnType,
+    getTableColumns,
+    inArray,
+    isNotNull,
+    isNull,
+    sql,
+} from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-orm/effect-schema";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
@@ -18,6 +29,7 @@ import {
     outsidePayments,
     transactions,
     transactionTags,
+    transfers,
 } from "@/db/schema";
 import { transaction } from "@/db/transaction";
 import { chunkRows } from "@/lib/chunk";
@@ -695,6 +707,33 @@ const reconcileMainBudget = Effect.fn("SyncCore.reconcileMainBudget")(function* 
 });
 
 /**
+ * A loan stays live when the writer that tombstoned its entry never knew about loans (bank void, web, MCP, an older
+ * build). The entry's own stamp lets its undo lift both together. Only after the whole pull: a restored loan can
+ * arrive a page before its restored entry.
+ */
+const sweepOrphanedLoans = Effect.fn("SyncCore.sweepOrphanedLoans")(function* sweepOrphanedLoans(
+    db: Database,
+    pulled: ApplyResult,
+    now: Date
+) {
+    const dead = db
+        .select({ id: transactions.id })
+        .from(transactions)
+        .where(and(eq(transactions.id, transfers.splitForId), isNotNull(transactions.deletedAt)));
+    const swept = yield* query("write", () =>
+        db
+            .update(transfers)
+            .set({
+                deletedAt: sql`(SELECT ${transactions.deletedAt} FROM ${transactions} WHERE ${transactions.id} = ${transfers.splitForId})`,
+                updatedAt: now,
+            })
+            .where(and(isNull(transfers.deletedAt), exists(dead)))
+            .returning({ id: transfers.id })
+    );
+    return swept.length === 0 ? pulled : { ...pulled, tables: [...new Set([...pulled.tables, "transfers" as const])] };
+});
+
+/**
  * Foreign keys go off for the batch: `seq` is last-modified order, so no page ordering resolves every reference.
  * Enforcement returns only if it was on, since `db/client.ts` leaves it off for a store holding orphans.
  */
@@ -811,7 +850,7 @@ export const pullAndApply = Effect.fn("SyncCore.pullAndApply")(function* pullAnd
     const reread = yield* Meta.get(db, "syncReread").pipe(Effect.mapError(failedAt("read")));
     const restores = yield* Meta.get(db, "syncRestoresReread").pipe(Effect.mapError(failedAt("read")));
     if (reread === null && !restores) {
-        return main;
+        return yield* sweepOrphanedLoans(db, main, now);
     }
     const named = reread?.split(",") ?? [];
     const whole = SYNCED_TABLES.filter((table) => named.includes(table));
@@ -822,7 +861,8 @@ export const pullAndApply = Effect.fn("SyncCore.pullAndApply")(function* pullAnd
             ? nothingApplied()
             : yield* walkLog(db, pull, 0, now, { markersOnly: new Set(markersOnly), repair: restores, tables });
     yield* Meta.remove(db, ["syncReread", "syncRestoresReread"]).pipe(Effect.mapError(failedAt("write")));
-    return { applied: main.applied + extra.applied, tables: [...new Set([...main.tables, ...extra.tables])] };
+    const pulled = { applied: main.applied + extra.applied, tables: [...new Set([...main.tables, ...extra.tables])] };
+    return yield* sweepOrphanedLoans(db, pulled, now);
 });
 
 const RESTORABLE = {
@@ -832,6 +872,7 @@ const RESTORABLE = {
     outsidePayments,
     transactionTags,
     transactions,
+    transfers,
 } as const;
 
 /**

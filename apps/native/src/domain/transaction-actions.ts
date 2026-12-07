@@ -1,4 +1,9 @@
+import { decimalsFor } from "@outlayr/money/currency";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
+import { roundMoney } from "@outlayr/money/round";
+
+import { loadedPeopleSplit } from "./people-split";
+import type { PeopleSplitDraft } from "./people-split";
 
 export interface TransactionRowActionContext {
     /** The row's stored date, which for a carrier is its last charge, not its next. */
@@ -42,11 +47,20 @@ export interface LogAgainDraft {
     icon: string | null;
     income: boolean;
     note: string;
+    /** The same people and their shares, so the copy starts from what was paid rather than my share. */
+    people?: PeopleSplitDraft;
 }
 
-export function logAgainDraft(source: LogAgainDraft): LogAgainDraft {
+/** `shares` are the live loans behind the entry, in its currency. */
+export function logAgainDraft(
+    source: LogAgainDraft,
+    shares: readonly { amount: number; personId: string }[] = [],
+    decimals?: number
+): LogAgainDraft {
+    const places = decimals ?? decimalsFor(source.currency ?? "USD");
+    const amount = roundMoney(source.amount + shares.reduce((sum, share) => sum + share.amount, 0), places);
     return {
-        amount: source.amount,
+        amount,
         categoryId: source.categoryId,
         currency: source.currency,
         customColor: source.customColor,
@@ -55,5 +69,6 @@ export function logAgainDraft(source: LogAgainDraft): LogAgainDraft {
         icon: source.icon,
         income: source.income,
         note: source.note,
+        ...(shares.length > 0 && { people: loadedPeopleSplit(amount, shares, places) }),
     };
 }

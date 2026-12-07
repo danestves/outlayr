@@ -14,10 +14,13 @@ export type StageStep =
     | "feeCategory"
     | "merchant"
     | "paidVia"
+    | "people"
+    | "personName"
     | "rate"
     | "rateCustom"
     | "rateUsd"
     | "repeat"
+    | "share"
     | "when";
 
 // One value: a step and its direction must change in the same commit, or a return slides in as a forward move.
@@ -55,6 +58,9 @@ export function backStepOf(step: StageStep): StageStep {
     if (step === "feeCategory") {
         return "fee";
     }
+    if (step === "personName") {
+        return "people";
+    }
     return step === "rateCustom" ? "rate" : "amount";
 }
 
@@ -73,10 +79,13 @@ export const STEP_SLOTS = {
     feeCategory: "fee",
     merchant: "merchant",
     paidVia: "paidVia",
+    people: "people",
+    personName: "people",
     rate: "rateSource",
     rateCustom: "rateSource",
     rateUsd: "converted",
     repeat: "when",
+    share: "shareMine",
     when: "when",
 } as const satisfies Record<StageStep, TransactionSentenceMark>;
 

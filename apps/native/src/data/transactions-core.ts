@@ -1,19 +1,22 @@
 import { addDays, deviceCalendar, startOfDay } from "@outlayr/money/calendar";
 import { keptFeeValue } from "@outlayr/money/card-fee";
 import type { CardFeeInput } from "@outlayr/money/card-fee";
+import { decimalsFor } from "@outlayr/money/currency";
 import { entryRow, keptAccount, keptCanonical, keptLead } from "@outlayr/money/entry-row";
 import type { EntryInput } from "@outlayr/money/entry-row";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
-import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
+import { roundMoney } from "@outlayr/money/round";
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, sql, sum } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
-import { accounts, categories, installments, outbox, transactions } from "@/db/schema";
+import { accounts, categories, installments, outbox, transactions, transfers } from "@/db/schema";
 import { transaction } from "@/db/transaction";
+import { feePurchase, usdAtEntryRate } from "@/domain/fee-purchase";
 import { newId } from "@/domain/ids";
 import type { PaidVia } from "@/domain/paid-via";
 import type { LastEntry } from "@/domain/reminder";
@@ -45,6 +48,13 @@ export function unsentInOutbox(tableName: "transactions" | "transfers", id: SQLi
     );
 }
 
+/** What a split entry lent out: its live loans' sender legs, zero when it has none. */
+export function lentInTransfers(entryId: SQLiteColumn) {
+    return sql<number>`COALESCE((SELECT SUM(${transfers.fromAmount}) FROM ${transfers} WHERE ${transfers.splitForId} = ${entryId} AND ${transfers.deletedAt} IS NULL), 0)`.mapWith(
+        Number
+    );
+}
+
 /** Narrow on purpose: `details` is unbounded free text and the list never paints it. */
 export const LOG_COLUMNS = {
     amount: transactions.amount,
@@ -65,6 +75,7 @@ export const LOG_COLUMNS = {
     imageUri: transactions.imageUri,
     income: transactions.income,
     installmentId: transactions.installmentId,
+    lent: lentInTransfers(transactions.id),
     note: transactions.note,
     recurringAnchorDay: transactions.recurringAnchorDay,
     recurringCoefficient: transactions.recurringCoefficient,
@@ -187,6 +198,8 @@ export type Transaction = typeof transactions.$inferSelect;
 export interface TransactionInput extends EntryInput {
     fee?: CardFeeInput | null;
     paidVia?: PaidVia | null;
+    /** Everything the purchase cost, when a split put only my share on the row. Never stored. */
+    paidTotal?: number;
 }
 
 const TransactionsOperation = Schema.Literals([
@@ -221,6 +234,15 @@ const read = <A>(operation: typeof TransactionsOperation.Type, run: () => A) =>
     Effect.try({ catch: failedAt(operation), try: run });
 
 type FeeValues = Effect.Success<ReturnType<typeof cardFeeValues>>;
+
+function liveLoanTotal(db: Database, entryId: string): number {
+    const [row] = db
+        .select({ total: sum(transfers.fromAmount) })
+        .from(transfers)
+        .where(and(eq(transfers.splitForId, entryId), isNull(transfers.deletedAt)))
+        .all();
+    return Number(row?.total ?? 0);
+}
 
 const writeFee = Effect.fn("Transactions.writeFee")(function* writeFee(
     db: Database,
@@ -314,7 +336,8 @@ export const transactionsRepo = {
     ) {
         const id = options.id ?? newId();
         const row = yield* toRow(db, id, input);
-        const fee = input.fee == null ? null : yield* cardFeeValues(db, id, row, input.fee);
+        const fee =
+            input.fee == null ? null : yield* cardFeeValues(db, id, feePurchase(row, input.paidTotal), input.fee);
         const { inSameTransaction } = options;
         const write = Effect.gen(function* write() {
             yield* query("create", () =>
@@ -564,9 +587,22 @@ export const transactionsRepo = {
         const previous = yield* read("update", () => getTransactionById(db, id));
         const row = yield* toRow(db, id, input);
         const { id: _omit, uncleared: _uncleared, ...rest } = row;
-        const kept = keptCanonical(row, previous, input);
+        const loanTotal = previous === null ? 0 : yield* read("update", () => liveLoanTotal(db, id));
+        // Undefined shares leave the loans alone, so the total still carries them.
+        const paidTotal = input.paidTotal ?? row.amount + loanTotal;
+        const decimals = decimalsFor(row.currency);
+        const paidSame =
+            previous !== null && roundMoney(previous.amount + loanTotal, decimals) === roundMoney(paidTotal, decimals);
+        // Splitting what was already paid moves only the share: an old quote may be gone, so it keeps the frozen rate.
+        const frozen = paidSame
+            ? { ...previous, amount: row.amount, amountUsd: usdAtEntryRate(previous, row.amount) }
+            : previous;
+        const kept = keptCanonical(row, frozen, input);
         const accountId = keptAccount(previous, input);
-        const fee = input.fee == null ? null : yield* cardFeeValues(db, id, { ...row, ...kept, accountId }, input.fee);
+        const fee =
+            input.fee == null
+                ? null
+                : yield* cardFeeValues(db, id, feePurchase({ ...row, ...kept, accountId }, input.paidTotal), input.fee);
         // One transaction: a stamp moved for an UPDATE that then failed would never match the row again.
         yield* transaction(
             db,
@@ -614,7 +650,7 @@ export const transactionsRepo = {
                         .where(eq(transactions.id, id))
                 );
                 if (input.fee !== undefined && previous != null && previous.deletedAt == null) {
-                    yield* writeFee(db, id, fee, row.updatedAt, "update", kept !== null);
+                    yield* writeFee(db, id, fee, row.updatedAt, "update", kept !== null && paidSame);
                 }
                 if (inSameTransaction) {
                     yield* inSameTransaction(id);

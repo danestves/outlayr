@@ -80,4 +80,20 @@ describe("logAgainDraft", () => {
             note: "Flat white",
         });
     });
+
+    it("starts a copied split from the total paid and keeps the same people", () => {
+        const draft = logAgainDraft(row, [
+            { amount: 2, personId: "ana" },
+            { amount: 1, personId: "luis" },
+        ]);
+
+        expect(draft.amount).toBe(7.75);
+        expect(draft.people).toStrictEqual({
+            friends: [
+                { amount: 2, personId: "ana" },
+                { amount: 1, personId: "luis" },
+            ],
+            mine: null,
+        });
+    });
 });

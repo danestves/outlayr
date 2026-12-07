@@ -1,11 +1,12 @@
 import { cardFeeValues as cardFeeRow, savedFeeInput } from "@outlayr/money/card-fee";
 import type { CardFeeInput } from "@outlayr/money/card-fee";
-import { and, desc, eq, gte, isNotNull, isNull, max, ne } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, max, ne, sum } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
-import { transactions } from "@/db/schema";
+import { transactions, transfers } from "@/db/schema";
+import { feePurchase } from "@/domain/fee-purchase";
 import { paidViaMemory } from "@/domain/paid-via";
 import type { PaidViaMemory } from "@/domain/paid-via";
 import { translateNow } from "@/i18n/runtime";
@@ -224,7 +225,16 @@ export const settlePendingFees = Effect.fn("CardFees.settlePendingFees")(functio
         if (purchase === undefined || purchase.deletedAt !== null || fee.feeRate === null || fee.currency === null) {
             continue;
         }
-        const values = yield* cardFeeValues(db, purchase.id, purchase, {
+        // The row holds only my share of a split, and the card charged the whole thing.
+        const [loaned] = yield* attemptSync("settle", () =>
+            db
+                .select({ total: sum(transfers.fromAmount) })
+                .from(transfers)
+                .where(and(eq(transfers.splitForId, purchase.id), isNull(transfers.deletedAt)))
+                .all()
+        );
+        const paidTotal = purchase.amount + Number(loaned?.total ?? 0);
+        const values = yield* cardFeeValues(db, purchase.id, feePurchase(purchase, paidTotal), {
             amount: null,
             categoryId: fee.categoryId,
             currency: fee.currency,

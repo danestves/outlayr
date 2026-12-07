@@ -149,7 +149,9 @@ export function keptCanonical(
     if (previous.exchangeRateType !== requestedRateType) {
         return null;
     }
-    if (input.exchangeRate !== undefined && previous.exchangeRate !== input.exchangeRate) {
+    // A form sends no rate for dollars, which are stored at 1.
+    const repriced = !isUsdValued(next.currency) && input.exchangeRate !== undefined;
+    if (repriced && previous.exchangeRate !== input.exchangeRate) {
         return null;
     }
     if (previous.amountUsd === null && !isTransactionRateNeeded(previous)) {

@@ -53,6 +53,11 @@ function makeDb() {
 			updatedAt integer NOT NULL,
 			deletedAt integer
 		);
+		CREATE TABLE transfers (
+			deletedAt integer,
+			fromAmount real NOT NULL,
+			splitForId text
+		);
 		CREATE TABLE outbox (
 			enqueuedAt integer NOT NULL,
 			localId text NOT NULL,

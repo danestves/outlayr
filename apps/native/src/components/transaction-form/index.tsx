@@ -39,6 +39,7 @@ import { computeCurtainHues } from "@/domain/curtain-hues";
 import { suggestMerchants } from "@/domain/merchant-suggest";
 import { formatAmount, minorUnitsFor } from "@/domain/money";
 import { numpadToNumber } from "@/domain/numpad";
+import type { PeopleSplitDraft } from "@/domain/people-split";
 import type { LogAgainDraft } from "@/domain/transaction-actions";
 import { ctaKey, transactionWhenLabel, whenIsToday } from "@/domain/transaction-form-labels";
 import { transactionFormErrors } from "@/domain/transaction-form-validate";
@@ -101,6 +102,7 @@ import { useEntryUncleared } from "./use-entry-uncleared";
 import { useInstallmentOrder } from "./use-installment-order";
 import { useMerchantLookup } from "./use-merchant-lookup";
 import { useMissingFlags } from "./use-missing-flags";
+import { usePeopleSplit } from "./use-people-split";
 import { useSplitDraft } from "./use-split-draft";
 
 const HERO_REST_TOP = 88;
@@ -117,6 +119,7 @@ export interface TransactionFormDraft extends LookupSources {
     attachments: AttachmentDraft[];
     identity: IdentitySelection;
     notes: string;
+    people: PeopleSplitDraft;
     splitAllocations: Allocation[];
     values: TransactionFormValues;
 }
@@ -208,11 +211,14 @@ export function TransactionForm(props: TransactionFormProps) {
             // Read fresh: a chip pick submits from the render before its logo committed.
             identity: identityReads.draft(),
             ledgerCurrency: globalCurrency,
+            mine: (total) => peopleSplit.mine(total),
             paidVia: cardFee.savedPaidVia(value.paidVia),
             receipt: seed?.receipt,
         });
-        const { amount } = entry;
-        const refusal = split.refusal(amount, entry.currency) ?? installmentOrder.problem(amount);
+        const { amount, draft: entryDraft } = entry;
+        const myShare = entryDraft.amount;
+        const refusal =
+            peopleSplit.refusal(amount) ?? split.refusal(myShare, entry.currency) ?? installmentOrder.problem(amount);
         if (refusal !== null) {
             haptics("error");
             setSaveFailure(refusal);
@@ -270,11 +276,16 @@ export function TransactionForm(props: TransactionFormProps) {
                 initial,
                 installments: (input, writeExtras) => installmentOrder.save(input, amount, writeExtras),
                 pendingCategory: entry.pendingCategory,
+                shares: peopleSplit.shares(amount),
                 source: "form",
                 splits: entry.splits,
                 tags: tags.commitOf(value),
             },
             onMissingCategory: () => flags.flag("category"),
+            onMissingRate: () => {
+                haptics("error");
+                setSaveFailure(t("transaction.people.missingRate"));
+            },
             onSaveFailed: () => {
                 // Say so: un-dimming the CTA in silence reads as a missed tap. Pinned under the header, since a toast
                 // would sit under this sheet and the footer must stay pressable.
@@ -284,7 +295,7 @@ export function TransactionForm(props: TransactionFormProps) {
             onSaved: () => {
                 haptics("success");
                 if (mode === "create") {
-                    announceSaved(value, amount);
+                    announceSaved(value, myShare);
                 }
                 onDone();
                 return mode === "create" && !installmentOrder.afterDone();
@@ -420,7 +431,7 @@ export function TransactionForm(props: TransactionFormProps) {
     const stageStep = stage.step;
     const largeText = useAccessibilityTextSize();
     // The name's chips are one short row, so even at large text they stay pinned over the keyboard.
-    const stageInline = largeText && stageStep !== "merchant";
+    const stageInline = largeText && stageStep !== "merchant" && stageStep !== "personName";
     const [stageTurn, setStageTurn] = useState(0);
     const stageTarget = `stage-${stageTurn}`;
     // Bumped by every tap and step change: a pending pick presses only while it is the latest thing the user did.
@@ -547,7 +558,7 @@ export function TransactionForm(props: TransactionFormProps) {
         initial,
         mode,
         onEdit: () => setEdited(true),
-        readAmount: () => numpadToNumber(form.state.values.amount),
+        readAmount: () => peopleSplit.mine(numpadToNumber(form.state.values.amount)),
         restored: restore?.splitAllocations,
     });
     const installmentsNarrowed = seed?.installments === true && !income;
@@ -642,6 +653,24 @@ export function TransactionForm(props: TransactionFormProps) {
         isCreate: mode === "create",
         isSubscription,
     });
+    const peopleSplit = usePeopleSplit({
+        account,
+        currency,
+        db,
+        income,
+        initial,
+        installmentDrafting: installmentOrder.drafting,
+        installmentPurchase: installmentOrder.planned,
+        isSubscription,
+        moveSelected: move.selection !== null,
+        onEdit: () => setEdited(true),
+        reportSaveFailure: (message) => {
+            haptics("error");
+            setSaveFailure(message);
+        },
+        restored: restore?.people ?? copyOf?.people,
+        stage: navigation,
+    });
     const displayAccount = move.selection?.account ?? account;
     const displayAccountTile = displayAccount ? <AccountTile account={displayAccount} size={20} /> : undefined;
 
@@ -690,6 +719,7 @@ export function TransactionForm(props: TransactionFormProps) {
         attachments,
         identity,
         notes: note.read(),
+        people: peopleSplit.draft,
         splitAllocations: split.allocations,
         values: form.state.values,
     });
@@ -790,7 +820,7 @@ export function TransactionForm(props: TransactionFormProps) {
         now: new Date(nowMs),
     });
 
-    const moduleSteps = { ...cardFee.steps, ...rate.steps, ...schedule.steps };
+    const moduleSteps = { ...cardFee.steps, ...rate.steps, ...schedule.steps, ...peopleSplit.steps };
 
     const pickAccount = (picked: Account | null, amountNumber: number, merchant: string) => {
         move.clear();
@@ -827,7 +857,7 @@ export function TransactionForm(props: TransactionFormProps) {
                         accounts={installmentsNarrowed ? liabilities : allAccounts}
                         after={apps}
                         allowNone={!installmentsNarrowed}
-                        moveBlock={move.block}
+                        moveBlock={peopleSplit.hidesMove ? "hidden" : move.block}
                         onOtherSelect={(profile, picked) => pickOtherAccount(profile, picked, amountNumber, merchant)}
                         onSelect={(picked) => pickAccount(picked, amountNumber, merchant)}
                         otherProfiles={move.targets}
@@ -1066,9 +1096,10 @@ export function TransactionForm(props: TransactionFormProps) {
         // Installments sits up front: in the last row it wrapped below the fold and people never found it.
         verbs: [
             iconVerb,
-            ...installmentOrder.verbs(hasAmount, installmentPrice),
+            ...(peopleSplit.hidesInstallments ? [] : installmentOrder.verbs(hasAmount, installmentPrice)),
             tags.verb,
             split.verb,
+            ...(peopleSplit.verb === null ? [] : [peopleSplit.verb]),
             schedule.verb,
             note.verb,
             attachmentDraft.verb,
@@ -1153,9 +1184,10 @@ export function TransactionForm(props: TransactionFormProps) {
                                         categoryShake={flags.category.shake}
                                         categoryTile={categorySlot.tile}
                                         contentWidth={contentWidth}
-                                        activeSlot={resting ? null : STEP_SLOTS[stageStep]}
+                                        activeSlot={resting ? null : (peopleSplit.mark ?? STEP_SLOTS[stageStep])}
                                         onLayout={rest?.onHeight}
                                         feeLine={move.selection === null ? cardFee.line(amountNumber) : undefined}
+                                        people={peopleSplit.clause(amountNumber)}
                                         rate={rate.clause(amountNumber)}
                                         amountFlagged={flags.amount.flagged}
                                         amountShake={flags.amount.shake}
@@ -1209,7 +1241,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                 <ReceiptLines
                                     {...storedReceipt}
                                     currency={initial.currency ?? globalCurrency}
-                                    total={initial.amount}
+                                    total={peopleSplit.initialTotal}
                                     visibleLines={RECEIPT_VISIBLE_LINES}
                                 />
                             </View>
@@ -1247,7 +1279,7 @@ export function TransactionForm(props: TransactionFormProps) {
                     {({ amount }) => (
                         <>
                             {installmentOrder.sheet(numpadToNumber(amount))}
-                            {split.sheet(numpadToNumber(amount))}
+                            {split.sheet(peopleSplit.mine(numpadToNumber(amount)))}
                         </>
                     )}
                 </SubscribeFields>
@@ -1282,7 +1314,12 @@ function merchantNames(query: string, recent: readonly string[]) {
 }
 
 function stageTakesTyping(step: StageStep, installmentsNarrowed: boolean) {
-    return step === "merchant" || step === "currency" || (step === "account" && installmentsNarrowed);
+    return (
+        step === "merchant" ||
+        step === "personName" ||
+        step === "currency" ||
+        (step === "account" && installmentsNarrowed)
+    );
 }
 
 function categorySlotOf(

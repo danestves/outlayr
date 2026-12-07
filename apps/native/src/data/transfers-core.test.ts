@@ -70,7 +70,7 @@ function makeDb(): Database {
 			fromAccountId text NOT NULL, toAccountId text NOT NULL,
 			fromAmount real NOT NULL, fromCurrency text NOT NULL, fromAmountUsd real,
 			toAmount real NOT NULL, toCurrency text NOT NULL, toAmountUsd real,
-			exchangeRate real, exchangeRateType text, installmentPlanId text,
+			exchangeRate real, exchangeRateType text, installmentPlanId text, splitForId text, restoredAt integer,
 			date integer NOT NULL, day integer NOT NULL, month integer NOT NULL,
 			note text DEFAULT '' NOT NULL,
 			dateCreated integer NOT NULL, updatedAt integer NOT NULL, deletedAt integer

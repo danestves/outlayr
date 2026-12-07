@@ -16,11 +16,30 @@ export interface TransferLogSource {
     fromCurrency: string;
     id: string;
     note: string;
+    splitForId?: string | null;
     toAccountId: string;
     toAmount: number;
     toAmountUsd: number | null;
     toCurrency: string;
     unsent?: boolean;
+}
+
+export interface AccountTransferLogSource extends TransferLogSource {
+    categoryColor?: string | null;
+    categoryEmoji?: string | null;
+    categoryIcon?: string | null;
+    categoryName?: string | null;
+    entryAmount?: number | null;
+    entryCategoryId?: string | null;
+    entryCurrency?: string | null;
+    entryCustomColor?: string | null;
+    entryEmoji?: string | null;
+    entryIcon?: string | null;
+    entryId?: string | null;
+    entryImageColor?: string | null;
+    entryImageUri?: string | null;
+    entryLent?: number | null;
+    entryNote?: string | null;
 }
 
 export interface TransferLogFee {
@@ -38,38 +57,47 @@ export interface TransferMove {
     sent: number;
 }
 
+export interface TransferShare {
+    currency: string;
+    entryId: string;
+    /** The whole charge: the entry's share plus every live loan linked to it, in `currency`. */
+    paid: number;
+}
+
 export interface TransferLogRow {
     adjustment?: boolean;
     amount: number;
     amountUsd: number | null;
-    categoryColor: null;
-    categoryEmoji: null;
-    categoryIcon: null;
-    categoryId: null;
-    categoryName: null;
+    categoryColor: string | null;
+    categoryEmoji: string | null;
+    categoryIcon: string | null;
+    categoryId: string | null;
+    categoryName: string | null;
     createdBy: string | null;
     currency: string;
-    customColor: null;
+    customColor: string | null;
     date: Date;
     day: Date;
-    emoji: null;
+    emoji: string | null;
     ends: { from: TransferEnd; to: TransferEnd } | null;
     exchangeRate: null;
     exchangeRateType: null;
     excludedFromTotals: boolean;
     feeForId: null;
-    icon: null;
+    icon: string | null;
     id: string;
-    imageColor: null;
-    imageUri: null;
+    imageColor: string | null;
+    imageUri: string | null;
     income: boolean;
     installmentId: null;
+    lent: number;
     moved?: TransferMove;
     note: string;
     recurringAnchorDay: number | null;
     recurringCoefficient: number;
     recurringEndDate: null;
     recurringType: number;
+    share: TransferShare | null;
     sign?: "+" | "-";
     transferId: string;
     uncleared: false;
@@ -137,6 +165,7 @@ export function toTransferLogRow(
         imageUri: null,
         income: false,
         installmentId: null,
+        lent: 0,
         moved: fees === undefined ? undefined : transferMove(transfer, fees.get(transfer.id)),
         note:
             transfer.note === "" ? `${from?.name ?? UNKNOWN_ACCOUNT} → ${to?.name ?? UNKNOWN_ACCOUNT}` : transfer.note,
@@ -144,6 +173,7 @@ export function toTransferLogRow(
         recurringCoefficient: 1,
         recurringEndDate: null,
         recurringType: 0,
+        share: null,
         transferId: transfer.id,
         uncleared: false,
         unreviewed: false,
@@ -152,7 +182,7 @@ export function toTransferLogRow(
 }
 
 export function toAccountTransferRow(
-    transfer: TransferLogSource,
+    transfer: AccountTransferLogSource,
     accountId: string,
     accounts: ReadonlyMap<string, TransferEnd>,
     fees: ReadonlyMap<string, readonly TransferLogFee[]>
@@ -162,13 +192,42 @@ export function toAccountTransferRow(
         return { ...row, sign: "-" };
     }
     const { arrived } = transferMove(transfer, fees.get(transfer.id));
+    const moved = { arrived, arrivedCurrency: transfer.toCurrency, fees: [], outside: null, sent: arrived };
+    if (transfer.entryId != null) {
+        return {
+            ...row,
+            amount: transfer.toAmount,
+            amountUsd: transfer.toAmountUsd,
+            categoryColor: transfer.categoryColor ?? null,
+            categoryEmoji: transfer.categoryEmoji ?? null,
+            categoryIcon: transfer.categoryIcon ?? null,
+            categoryId: transfer.entryCategoryId ?? null,
+            categoryName: transfer.categoryName ?? null,
+            currency: transfer.toCurrency,
+            customColor: transfer.entryCustomColor ?? null,
+            emoji: transfer.entryEmoji ?? null,
+            ends: null,
+            icon: transfer.entryIcon ?? null,
+            imageColor: transfer.entryImageColor ?? null,
+            imageUri: transfer.entryImageUri ?? null,
+            income: true,
+            moved,
+            note: transfer.entryNote ?? row.note,
+            share: {
+                currency: transfer.entryCurrency ?? transfer.toCurrency,
+                entryId: transfer.entryId,
+                paid: (transfer.entryAmount ?? 0) + (transfer.entryLent ?? 0),
+            },
+            sign: "+",
+        };
+    }
     return {
         ...row,
         amount: transfer.toAmount,
         amountUsd: transfer.toAmountUsd,
         currency: transfer.toCurrency,
         income: true,
-        moved: { arrived, arrivedCurrency: transfer.toCurrency, fees: [], outside: null, sent: arrived },
+        moved,
         sign: "+",
     };
 }

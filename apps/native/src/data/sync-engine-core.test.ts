@@ -15,6 +15,7 @@ import {
     tags,
     transactions,
     transactionTags,
+    transfers,
 } from "@/db/schema";
 import { migratedDatabase, transactionalDatabase } from "@/db/test-database";
 import { asCloudCall } from "@/lib/fake-cloud";
@@ -104,6 +105,52 @@ async function addTransaction(
         note: id,
         updatedAt: AT(1000),
         ...overrides,
+    });
+}
+
+async function splitDinner(db: Database) {
+    await db.insert(accounts).values([
+        {
+            currency: "USD",
+            dateCreated: AT(1000),
+            id: "a",
+            initialBalanceDate: AT(1000),
+            name: "A",
+            updatedAt: AT(1000),
+        },
+        {
+            currency: "USD",
+            dateCreated: AT(1000),
+            id: "b",
+            initialBalanceDate: AT(1000),
+            name: "B",
+            updatedAt: AT(1000),
+        },
+    ]);
+    await addTransaction(db, "dinner");
+    await db.insert(transfers).values({
+        date: AT(1000),
+        dateCreated: AT(1000),
+        day: AT(1000),
+        fromAccountId: "a",
+        fromAmount: 40,
+        fromCurrency: "USD",
+        id: "loan",
+        month: AT(1000),
+        splitForId: "dinner",
+        toAccountId: "b",
+        toAmount: 40,
+        toCurrency: "USD",
+        updatedAt: AT(1000),
+    });
+}
+
+function pages(...served: PulledRow[][]): PullFn {
+    let cursor = 0;
+    return asCloudCall(async () => {
+        const rows = served[cursor] ?? [];
+        cursor += 1;
+        return { cursor, hasMore: cursor < served.length, rows };
     });
 }
 
@@ -803,6 +850,71 @@ describe("applyPulledRows", () => {
         await Effect.runPromise(applyPulledRows(db, { cursor: 7, rows: [txRow("t2", 7, 5000)] }));
 
         await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(7);
+    });
+
+    it("tombstones a split loan with its entry's stamp, once, and queues it", async () => {
+        await splitDinner(db);
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await db.delete(outbox);
+
+        await Effect.runPromise(pullAndApply(db, pages([txRow("dinner", 1, 3000, { deletedAt: 3000 })])));
+
+        const [loan] = await db.select().from(transfers).where(eq(transfers.id, "loan"));
+        expect(loan?.deletedAt?.getTime()).toBe(3000);
+        expect(loan?.updatedAt.getTime()).toBeGreaterThan(3000);
+        await expect(
+            db.select({ localId: outbox.localId, tableName: outbox.tableName }).from(outbox)
+        ).resolves.toStrictEqual([{ localId: "loan", tableName: "transfers" }]);
+
+        await db.delete(outbox);
+        await Effect.runPromise(pullAndApply(db, pages([txRow("dinner", 1, 3000, { deletedAt: 3000 })])));
+
+        await expect(db.select().from(outbox)).resolves.toStrictEqual([]);
+    });
+
+    it("keeps a restored split loan that arrives a page before its restored entry", async () => {
+        await splitDinner(db);
+        await db.update(transactions).set({ deletedAt: AT(3000) });
+        await db.update(transfers).set({ deletedAt: AT(3000) });
+        await Effect.runPromise(setSyncEnabled(db, true));
+        await db.delete(outbox);
+        const restored = { deletedAt: null, deviceId: "device-b", restoredAt: 4000, updatedAt: 4000 };
+
+        await Effect.runPromise(
+            pullAndApply(
+                db,
+                pages(
+                    [
+                        {
+                            ...restored,
+                            fields: {
+                                date: 1000,
+                                dateCreated: 1000,
+                                day: 1000,
+                                fromAccountId: "a",
+                                fromAmount: 40,
+                                fromCurrency: "USD",
+                                month: 1000,
+                                note: "Dinner",
+                                splitForId: "dinner",
+                                toAccountId: "b",
+                                toAmount: 40,
+                                toCurrency: "USD",
+                            },
+                            localId: "loan",
+                            seq: 1,
+                            table: "transfers",
+                        },
+                    ],
+                    [txRow("dinner", 2, 4000, { restoredAt: 4000 })]
+                )
+            )
+        );
+
+        await expect(db.select({ deletedAt: transfers.deletedAt }).from(transfers)).resolves.toStrictEqual([
+            { deletedAt: null },
+        ]);
+        await expect(db.select().from(outbox)).resolves.toStrictEqual([]);
     });
 
     it("keeps an unsent local meta value rather than taking the incoming one", async () => {

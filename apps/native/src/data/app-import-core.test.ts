@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import { presetLabel } from "@/data/categories-core";
-import { accounts, budgets, categories, transactions } from "@/db/schema";
+import { accounts, budgets, categories, transactions, transfers } from "@/db/schema";
 import { transactionalDatabase } from "@/db/test-database";
 import { buildMoneyManagerFixture } from "@/domain/app-import/fixture";
 
@@ -137,6 +137,47 @@ describe("applyAppImport", () => {
             transactions: 0,
             transfers: 0,
         });
+    });
+
+    it("undoes the loans written for a split of an imported entry", async () => {
+        const db = transactionalDatabase();
+        const record = await Effect.runPromise(applyAppImport(db, "moneyManager", planFromFixture()));
+        const { cash } = record.accountKeys;
+        const [entryId] = record.transactionIds;
+        if (cash == null || entryId == null) {
+            throw new Error("import did not create cash or an entry");
+        }
+        const now = new Date();
+        await db.insert(accounts).values({
+            currency: "USD",
+            dateCreated: now,
+            id: "ana",
+            initialBalanceDate: now,
+            kind: "person",
+            name: "Ana",
+            updatedAt: now,
+        });
+        await db.insert(transfers).values({
+            date: now,
+            dateCreated: now,
+            day: now,
+            fromAccountId: cash,
+            fromAmount: 5,
+            fromCurrency: "USD",
+            id: "loan",
+            month: now,
+            splitForId: entryId,
+            toAccountId: "ana",
+            toAmount: 5,
+            toCurrency: "USD",
+            updatedAt: now,
+        });
+
+        const counts = await Effect.runPromise(undoAppImport(db));
+
+        expect(counts.transfers).toBe(record.transferIds.length + 1);
+        const [loan] = await db.select().from(transfers).where(eq(transfers.id, "loan"));
+        expect(loan?.deletedAt).not.toBeNull();
     });
 
     it("renames an untouched seeded category to the Money Manager name and undo puts it back", async () => {

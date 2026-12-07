@@ -20,7 +20,7 @@ import { getCalendars } from "expo-localization";
 import { useMemo } from "react";
 
 import type { Database } from "@/db/client";
-import { budgets, mainBudget, transactions } from "@/db/schema";
+import { budgets, mainBudget, transactions, transfers } from "@/db/schema";
 import { buildBurndown } from "@/domain/budget-burndown";
 import type { Burndown } from "@/domain/budget-burndown";
 import { translateNow } from "@/i18n/runtime";
@@ -34,7 +34,7 @@ import { useCategoryMeta } from "./categories";
 import { useLiveQuery } from "./live-query";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
-import { unsentInOutbox } from "./transactions-core";
+import { lentInTransfers, unsentInOutbox } from "./transactions-core";
 import { usePendingDeletes } from "./use-deferred-delete";
 import { useValuation } from "./use-valuation";
 
@@ -490,10 +490,14 @@ export function useBudgetContributions(
     const contributingKey = contributingIds?.join(",") ?? "";
 
     const data = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () =>
             db
-                .select({ ...getTableColumns(transactions), unsent: unsentInOutbox("transactions", transactions.id) })
+                .select({
+                    ...getTableColumns(transactions),
+                    lent: lentInTransfers(transactions.id),
+                    unsent: unsentInOutbox("transactions", transactions.id),
+                })
                 .from(transactions)
                 .where(
                     and(

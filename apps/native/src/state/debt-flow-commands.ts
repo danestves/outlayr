@@ -1,6 +1,7 @@
 import * as Effect from "effect/Effect";
 
 import { accountsRepo } from "@/data/accounts-core";
+import { createPerson } from "@/data/debts-core";
 import { dropNotificationDebt } from "@/data/notification-debts";
 import { personDebtAt } from "@/data/payoff-plans";
 import type { Database } from "@/db/client";
@@ -56,6 +57,12 @@ export const saveDebtCommand = createRuntimeCommand(appRuntime, {
 export const saveOweCommand = createRuntimeCommand(appRuntime, {
     execute: saveOwe,
     label: "debt-flow:save-owe",
+});
+
+export const createPersonCommand = createRuntimeCommand(appRuntime, {
+    execute: (input: { currency: string; db: Database; name: string }) =>
+        createPerson(input.db, { currency: input.currency, name: input.name }),
+    label: "debt-flow:create-person",
 });
 
 export const personDebtCommand = createRuntimeCommand(appRuntime, {

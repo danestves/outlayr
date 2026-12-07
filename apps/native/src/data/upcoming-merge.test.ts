@@ -31,6 +31,7 @@ function transaction(
         imageColor: null,
         imageUri: null,
         income: false,
+        lent: 0,
         installmentId: null,
         note: "Netflix",
         recurringAnchorDay: null,

@@ -54,6 +54,20 @@ describe("the gap between the bank's balance and Outlayr's", () => {
         ).toBeNull();
     });
 
+    it("counts a split expense's loan as pending with it", () => {
+        expect(
+            gap({
+                bank: usd(-100_000),
+                pendingIds: ["dinner"],
+                rows: [
+                    { date: 500, foreign: false, localId: "dinner", signed: -20 },
+                    { date: 500, foreign: false, localId: "dinner loan", signed: -40, splitForId: "dinner" },
+                ],
+                total: -1060,
+            })
+        ).toBeNull();
+    });
+
     it("does not offset a pending charge dated after the snapshot twice", () => {
         expect(
             gap({
