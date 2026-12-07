@@ -1482,7 +1482,8 @@ function widePadHidden(step: StageStep, installmentsNarrowed: boolean) {
         step === "rate" ||
         step === "rateCustom" ||
         step === "rateUsd" ||
-        step === "fee"
+        step === "fee" ||
+        step === "share"
     );
 }
 
