@@ -28,15 +28,19 @@ interface WideTransactionLayoutProps {
     pad: ReactNode;
     sentence: ReactNode;
     stage: ReactNode;
+    /** A step that must show whole (its own pad, or a footer action) keeps its height on the card; lists fill. */
+    stageMeasured: boolean;
     /** Clears the screen's transparent header: the title and close sit at the same top as the phone form's
      * hero rest. */
     top: number;
 }
 
 /** Sentence over a stage pane and a docked pad, as on iPhone Duo's open display. */
-export function WideTransactionLayout({ cta, pad, sentence, stage, top }: WideTransactionLayoutProps) {
+export function WideTransactionLayout({ cta, pad, sentence, stage, stageMeasured, top }: WideTransactionLayoutProps) {
     const { separator } = useColors();
     const [dockHeight, setDockHeight] = useState(0);
+    const [stageHeight, setStageHeight] = useState(0);
+    const panesHeight = Math.max(dockHeight, stageMeasured ? stageHeight : 0) + PANES_TOP;
     return (
         <View className="bg-background flex-1 px-5 pb-6" style={{ paddingTop: top }}>
             {/* Repeat and note lines grow the sentence, so it scrolls before it pushes the pad past the card. */}
@@ -47,8 +51,15 @@ export function WideTransactionLayout({ cta, pad, sentence, stage, top }: WideTr
             >
                 {sentence}
             </ScrollView>
-            <View className="flex-1 flex-row pt-2" style={{ minHeight: dockHeight + PANES_TOP }}>
-                <ScreenPane style={styles.left}>{stage}</ScreenPane>
+            <View className="flex-1 flex-row pt-2" style={{ minHeight: panesHeight }}>
+                <ScreenPane style={styles.left}>
+                    <View
+                        onLayout={({ nativeEvent: { layout } }) => setStageHeight(layout.height)}
+                        style={stageMeasured ? undefined : styles.fill}
+                    >
+                        {stage}
+                    </View>
+                </ScreenPane>
                 <View style={[styles.separator, { backgroundColor: separator }]} />
                 <View style={styles.rightGap}>
                     <ScreenPane style={styles.right}>
@@ -212,6 +223,7 @@ export function WideStageAction({
 }
 
 const styles = StyleSheet.create({
+    fill: { flex: 1 },
     left: { flex: 1, maxWidth: LEFT_PANE_MAX },
     right: { width: RIGHT_PANE },
     sentence: { flexGrow: 0, flexShrink: 1 },
