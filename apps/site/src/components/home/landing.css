@@ -191,3 +191,8 @@
     align-items: center;
     justify-content: center;
 }
+
+/* A phone far from the viewport skips style, layout and paint until someone scrolls near it. */
+.ld-page [data-app-replica] {
+    content-visibility: auto;
+}

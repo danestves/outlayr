@@ -25,6 +25,7 @@ interface Canvas {
 
 type Draw = (replicas: Replicas, canvas: Canvas) => ReactNode;
 
+const entry: Draw = ({ NewEntryScreen }, canvas) => <NewEntryScreen {...canvas} />;
 const log: Draw = ({ LogScreen }, canvas) => <LogScreen {...canvas} />;
 const accounts: Draw = ({ AccountsScreen }, canvas) => <AccountsScreen {...canvas} />;
 
@@ -72,7 +73,7 @@ const SCREENS = new Map<string, Draw>([
     ["type", ({ TypeFilm }, canvas) => <TypeFilm {...canvas} />],
 ]);
 
-export function FeaturePhone({ id }: { id: string }) {
+export function FeaturePhone({ id, still }: { id: string; still: boolean }) {
     const dark = useDarkTheme();
     const theme: Theme = dark ? "dark" : "light";
     const finish = dark ? "black" : "silver";
@@ -88,7 +89,7 @@ export function FeaturePhone({ id }: { id: string }) {
             <DeviceFrame device="iphone" finish={finish}>
                 <div className="ld-springboard" data-theme={theme}>
                     <StatusBar />
-                    <Replica>
+                    <Replica theme={theme}>
                         {({ MediumWidget, SmallWidget }, locale) => (
                             <>
                                 <div className="ld-spring-w ld-spring-w-m" style={{ "--d": "0" }}>
@@ -113,15 +114,20 @@ export function FeaturePhone({ id }: { id: string }) {
     if (id === "web") {
         return (
             <div className="ld-feat-browser" data-theme={theme}>
-                <Replica>{({ WebScreen }, locale) => <WebScreen locale={locale} theme={theme} />}</Replica>
+                <Replica theme={theme}>
+                    {({ WebScreen }, locale) => <WebScreen locale={locale} theme={theme} />}
+                </Replica>
             </div>
         );
     }
-    const draw = SCREENS.get(id) ?? log;
+    const unplayed = still && id === "type";
+    const draw = unplayed ? entry : (SCREENS.get(id) ?? log);
     return (
         <DeviceFrame device="iphone" finish={finish}>
             <div className="contents" data-take="play">
-                <Replica>{(replicas, locale) => draw(replicas, { fit: true, locale, theme })}</Replica>
+                <Replica key={unplayed ? "still" : "film"} theme={theme}>
+                    {(replicas, locale) => draw(replicas, { fit: true, locale, theme })}
+                </Replica>
             </div>
         </DeviceFrame>
     );

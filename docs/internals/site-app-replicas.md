@@ -35,11 +35,12 @@ A replica is static, so a page sends its HTML and none of its code. `apps/site/s
 
 - `replicas.ts` exports the replicas the page shows. Nothing imports it but one dynamic `import()`, so they build into a chunk of their own.
 - The home route awaits `loadReplicas()` in `beforeLoad`. On the server that always loads the chunk, and every replica renders into the HTML.
-- In the browser, `Replica` renders an empty `dangerouslySetInnerHTML` with `suppressHydrationWarning` until the chunk is loaded. On hydration, that keeps the server's markup as it is, so the chunk is never fetched.
-- `loadReplicas()` does nothing while kept replicas are on screen. A link to a section of the same page then costs nothing. A visitor who arrives from another page gets the chunk first, on hover, and the replicas render in the browser.
+- In the browser, `Replica` renders an empty `dangerouslySetInnerHTML` with `suppressHydrationWarning` while it keeps the server's markup. Hydration leaves that markup as it is, so a light-theme load fetches no chunk.
+- `loadReplicas()` does nothing while the page still holds kept replicas. A link to a section of the same page then costs nothing. A visitor who arrives from another page gets the chunk first, on hover, and the replicas render in the browser.
 - A `Replica` that mounts with no server markup to keep loads the chunk itself. That covers a remount after an error, a fast refresh, or a change of locale without a document load.
+- A film stacks one whole screen per beat, about 250 KB of HTML. Only the hero sends one. The Ways and Features sections send a still, and `useReplicasLoaded` swaps the film in once someone scrolls there.
 
-A slot renders `<Replica>{({ LogScreen }, locale) => <LogScreen locale={locale} theme={theme} />}</Replica>`. Kept markup never renders again, so whatever else a slot passes must stay the same while the page is mounted. `replica.tsx` imports `app-theme.css`, because the stylesheet must load even when the chunk does not.
+A slot renders `<Replica theme={theme}>{({ LogScreen }, locale) => <LogScreen locale={locale} theme={theme} />}</Replica>`. Kept markup stays until its locale or `theme` prop changes, so whatever else a slot passes must stay the same while the page is mounted. Pass `theme` to `Replica` when it follows the visitor's theme: the server always draws light, and a dark visitor's replica redraws as it nears the viewport. `replica.tsx` imports `app-theme.css`, because the stylesheet must load even when the chunk does not.
 
 The dev server works the same way, so an edit to a replica shows on the home page only after a reload. Use the viewer while porting.
 

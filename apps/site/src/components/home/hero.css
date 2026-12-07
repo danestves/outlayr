@@ -180,7 +180,7 @@
         scale(calc(0.82 + 0.05 * var(--ld-c)));
 }
 
-.ld-fan-slot[data-away] :is([data-take], [data-take] *) {
+.ld-fan-slot[data-away] :is([data-film], [data-cue], [data-flash], [data-sweep]) {
     animation-play-state: paused;
 }
 

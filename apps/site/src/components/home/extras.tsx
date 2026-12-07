@@ -9,6 +9,7 @@ import { FeaturePhone } from "./feature-phone";
 import { NearProvider } from "./feature-screens/kit";
 import { FEATURE_STEP_MS } from "./feature-screens/timing";
 import type { ItemId } from "./feature-screens/timing";
+import { useReplicasLoaded } from "./replica";
 
 import "./sections.css";
 import { useNear } from "./use-clock";
@@ -93,6 +94,7 @@ export function Features() {
     const [state, setState] = useState({ at: 0, take: 0 });
     const [held, setHeld] = useState(false);
     const [hovered, setHovered] = useState(false);
+    const loaded = useReplicasLoaded(near);
     const reduced = useReducedMotion();
     const index = state.at;
     const current = FLAT[index] ?? { group: LOG.id, item: FIRST };
@@ -228,7 +230,7 @@ export function Features() {
                                     {on ? (
                                         <span aria-hidden="true" className="ld-feat-track">
                                             <span
-                                                data-away={near ? undefined : ""}
+                                                data-away={near && loaded ? undefined : ""}
                                                 data-still={reduced ? "" : undefined}
                                                 key={step}
                                                 onAnimationEnd={onBarEnd}
@@ -243,7 +245,7 @@ export function Features() {
                     <div aria-hidden="true" className="ld-feat-phone ld-r" style={{ "--i": "1" }}>
                         <div className="ld-feat-pop" key={`${step}-${current.item.id}`}>
                             <NearProvider near={near}>
-                                <FeaturePhone id={current.item.id} />
+                                <FeaturePhone id={current.item.id} still={!loaded} />
                             </NearProvider>
                         </div>
                     </div>
