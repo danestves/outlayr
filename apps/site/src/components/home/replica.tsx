@@ -1,4 +1,5 @@
 import type { Locale } from "@outlayr/shared/i18n";
+import { useMirror } from "@outlayr/shared/lifecycle";
 import { createContext, use, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocale } from "react-intlayer";
@@ -6,6 +7,7 @@ import { useLocale } from "react-intlayer";
 import "@/components/app-ui/app-theme.css";
 import "@/stageshow/phone.css";
 
+import type { AppTheme } from "@/components/app-ui/canvas";
 import type { DemoCast } from "@/components/app-ui/cast";
 
 export type Replicas = typeof import("./replicas");
@@ -40,30 +42,78 @@ export async function loadReplicas() {
     }
 }
 
-export function Replica({ children }: { children: (replicas: Replicas, locale: Locale) => ReactNode }) {
+// Starts false on the server too, so a section can send a still and swap in its film once someone scrolls there.
+export function useReplicasLoaded(wanted: boolean) {
+    const [loaded, setLoaded] = useState(false);
+    useMirror([wanted], ([on]) => {
+        if (on) {
+            void load()
+                .then(() => setLoaded(true))
+                .catch(() => null);
+        }
+        return undefined;
+    });
+    return loaded;
+}
+
+function onApproach(target: Element, run: () => void) {
+    const observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry?.isIntersecting) {
+                observer.disconnect();
+                run();
+            }
+        },
+        { rootMargin: "100% 0px" }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+}
+
+interface ReplicaProps {
+    children: (replicas: Replicas, locale: Locale) => ReactNode;
+    /** Pass it when it follows the visitor's theme: the server always draws light. */
+    theme?: AppTheme;
+}
+
+export function Replica({ children, theme }: ReplicaProps) {
     const { locale } = useLocale();
     const cast = use(CastContext);
-    const [, setLive] = useState(false);
+    const look = `${locale} ${theme}`;
+    const [served, setServed] = useState(replicas ? null : look);
     if (!cast) {
         throw new Error("Replicas render inside CastContext.");
     }
-    if (replicas) {
+    if (replicas && served !== look) {
         return (
             <div className="contents" key="live">
                 <replicas.DemoCastContext value={cast}>{children(replicas, locale)}</replicas.DemoCastContext>
             </div>
         );
     }
+    const goLive = (island: HTMLDivElement) => {
+        void load()
+            .then(() => setServed(null))
+            .catch(() => {
+                if (island.isConnected) {
+                    reloadOnce();
+                }
+            });
+    };
     const hold = (island: HTMLDivElement | null) => {
-        const held = island?.firstChild ? 1 : 0;
-        kept += held;
-        if (held === 0) {
-            void load()
-                .then(() => setLive(true))
-                .catch(reloadOnce);
+        if (!island) {
+            return;
         }
+        const drawn = island.firstElementChild;
+        if (!drawn) {
+            goLive(island);
+            return;
+        }
+        kept += 1;
+        const stop = served === look ? undefined : onApproach(drawn, () => goLive(island));
         return () => {
-            kept -= held;
+            kept -= 1;
+            stop?.();
         };
     };
     return (

@@ -139,7 +139,7 @@ export function Close() {
                     <div className="ld-close-phone ld-r" style={{ "--i": "1" }}>
                         <DeviceFrame device="iphone" finish={dark ? "black" : "silver"}>
                             <div className="ld-close-screen">
-                                <Replica>
+                                <Replica theme={theme}>
                                     {(replicas, replicaLocale) => (
                                         <replicas.LogScreen fit locale={replicaLocale} scrollY={-64} theme={theme} />
                                     )}

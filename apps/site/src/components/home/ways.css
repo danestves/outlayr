@@ -69,8 +69,8 @@
 
 .ld-ways-b-list[data-away] i,
 .ld-ways-b[data-hold] .ld-ways-b-list i,
-.ld-ways-b-phone[data-away] :is([data-take], [data-take] *),
-.ld-ways-b[data-hold] .ld-ways-b-phone :is([data-take], [data-take] *) {
+.ld-ways-b-phone[data-away] :is([data-film], [data-cue], [data-flash], [data-sweep]),
+.ld-ways-b[data-hold] .ld-ways-b-phone :is([data-film], [data-cue], [data-flash], [data-sweep]) {
     animation-play-state: paused;
 }
 

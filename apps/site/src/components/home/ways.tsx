@@ -6,8 +6,8 @@ import { CAPTURE_WAYS, FILM_SECONDS } from "@/components/app-ui/capture-timing";
 import type { CaptureWay } from "@/components/app-ui/capture-timing";
 
 import { DeviceFrame } from "./device-frame";
-import { Replica } from "./replica";
-import { useNear } from "./use-clock";
+import { Replica, useReplicasLoaded } from "./replica";
+import { useNear, useSeen } from "./use-clock";
 import { useDarkTheme } from "./use-dark-theme";
 
 import "./ways.css";
@@ -26,6 +26,10 @@ function Film({ way }: { way: CaptureWay }) {
             }}
         </Replica>
     );
+}
+
+function Still() {
+    return <Replica>{({ NewEntryScreen }, locale) => <NewEntryScreen fit locale={locale} theme="light" />}</Replica>;
 }
 
 function nextTab(key: string, at: number): number | null {
@@ -55,13 +59,10 @@ export function Ways() {
     const { ways } = useIntlayer("landingSections");
     const { ref, near } = useNear<HTMLDivElement>();
     const [state, setState] = useState({ at: 0, take: 0 });
-    const [started, setStarted] = useState(false);
+    const { ref: phone, seen } = useSeen<HTMLDivElement>();
+    const play = useReplicasLoaded(seen || state.take > 0);
     const [held, setHeld] = useState(false);
-    if (near && !started) {
-        setStarted(true);
-    }
     const way = CAPTURE_WAYS[state.at] ?? "type";
-    const play = started || state.take > 0;
     const select = (at: number) => setState((current) => ({ at, take: current.take + 1 }));
     const ended = (event: AnimationEvent<HTMLDivElement>) => {
         if (event.animationName !== "capture-clock") {
@@ -146,6 +147,7 @@ export function Ways() {
                         data-away={near ? undefined : ""}
                         id="ways-panel"
                         onAnimationEnd={ended}
+                        ref={phone}
                         role="tabpanel"
                         style={{ "--i": "1" }}
                         tabIndex={0}
@@ -154,9 +156,9 @@ export function Ways() {
                             <div
                                 className="contents"
                                 data-take={play ? "play" : undefined}
-                                key={`${way}-${state.take}`}
+                                key={play ? `${way}-${state.take}` : "still"}
                             >
-                                <Film way={way} />
+                                {play ? <Film way={way} /> : <Still />}
                             </div>
                         </DeviceFrame>
                     </div>

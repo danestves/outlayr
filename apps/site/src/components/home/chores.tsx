@@ -107,7 +107,7 @@ function BentoGrid() {
             <Tile className="ld-bento-bills" copy={chores.bills} index={0}>
                 <Push />
                 <div className="ld-bento-crop">
-                    <Replica>
+                    <Replica theme={theme}>
                         {({ UpcomingListFragment }, locale) => (
                             <UpcomingListFragment fit locale={locale} theme={theme} />
                         )}
@@ -116,7 +116,7 @@ function BentoGrid() {
             </Tile>
             <Tile className="ld-bento-accounts" copy={chores.accounts} index={1}>
                 <div className="ld-bento-crop">
-                    <Replica>
+                    <Replica theme={theme}>
                         {({ AccountsListFragment }, locale) => (
                             <AccountsListFragment fit locale={locale} theme={theme} />
                         )}
@@ -131,7 +131,7 @@ function BentoGrid() {
             </Tile>
             <Tile className="ld-bento-widgets" copy={chores.widgets} index={4}>
                 <div className="ld-bento-home">
-                    <Replica>
+                    <Replica theme={theme}>
                         {({ MediumWidget, SmallWidget }, locale) => (
                             <>
                                 <div className="ld-bento-w ld-bento-w-m" style={{ "--d": "0" }}>
