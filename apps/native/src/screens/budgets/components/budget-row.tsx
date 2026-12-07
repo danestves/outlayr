@@ -63,6 +63,9 @@ const DELETE_ACTION = "delete";
 
 const SPARK_HEIGHT = 40;
 const FALLBACK_COLOR = "#767676";
+/** Full width of the 340pt list, cancelling the scroll content's 20pt gutter like the category rows do. */
+export const SELECTED_ROW_CLASS = "bg-surface-secondary -mx-5 px-5";
+const SELECTED_BLEED = 20;
 
 export function BudgetRow({ compact = false, selected = false, ...rest }: BudgetRowProps) {
     return compact ? <CompactBudgetRow {...rest} selected={selected} /> : <FullBudgetRow {...rest} />;
@@ -102,6 +105,7 @@ interface RowFrameProps {
     menuItems?: readonly ActionMenuItem[];
     onDelete: (id: string) => void;
     onPress: (id: string) => void;
+    selected?: boolean;
 }
 
 function RowFrame({
@@ -114,6 +118,7 @@ function RowFrame({
     menuItems,
     onDelete,
     onPress,
+    selected,
 }: RowFrameProps) {
     const haptics = useHaptics();
     const t = useTranslation();
@@ -145,6 +150,8 @@ function RowFrame({
             ref={swipeRef}
             renderRightActions={renderRightActions}
             rightThreshold={40}
+            // The swipeable clips its child, so the selected ground bleeds to the pane edges from out here.
+            containerStyle={selected ? { marginHorizontal: -SELECTED_BLEED } : undefined}
         >
             <Animated.View className="bg-background">
                 <ActionMenu items={menuItems ?? []}>
@@ -218,11 +225,12 @@ function CompactBudgetRow({
             budget={budget}
             className={cn(
                 "bg-background flex-row items-center gap-3 rounded-xl py-2.5 active:opacity-70",
-                selected && "bg-surface-secondary -mx-2 px-2"
+                selected && "bg-surface-secondary px-5"
             )}
             menuItems={menuItems}
             onDelete={onDelete}
             onPress={onPress}
+            selected={selected}
         >
             {tile ?? (
                 <CategoryIconTile

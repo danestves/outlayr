@@ -36,7 +36,7 @@ const GUTTER = 20;
 const NARROW_FIGURE = 40;
 const WIDE_FIGURE = 56;
 // The card's transparent header draws over its own top; this clears the close and title on the open display.
-const WIDE_HEADER_TOP = 76;
+const WIDE_HEADER_TOP = 92;
 
 function DaysGrid({ days, gutter = GUTTER, label }: { days: readonly boolean[]; gutter?: number; label: string }) {
     const { width } = useScreenSize();

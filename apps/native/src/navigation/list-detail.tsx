@@ -49,7 +49,7 @@ export function ListDetail({
                 <DetailPaneContext value>{detail}</DetailPaneContext>
             </ScreenPane>
             <View style={[styles.separator, { backgroundColor: separator }]} />
-            <ScreenPane style={styles.list}>
+            <ScreenPane style={styles.list} width={LIST_WIDTH}>
                 <ListSelectionContext value={selection}>{list}</ListSelectionContext>
             </ScreenPane>
         </View>

@@ -36,7 +36,8 @@ export function PickerRow<T extends PickerValue>({
     const narrow = useScreenSize().width < INLINE_MIN_WIDTH;
     const stacked = useAccessibilityTextSize() || narrow;
     const picker = (
-        <Host matchContents>
+        // A row scrolled under the large title keeps the bar's inset after it scrolls back, drawing the menu 82pt low.
+        <Host ignoreSafeArea="container" matchContents>
             <Picker
                 modifiers={[pickerStyle("menu"), tint(attention ? colors.danger : colors.muted)]}
                 onSelectionChange={(next) => {

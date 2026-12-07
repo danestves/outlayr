@@ -1,7 +1,7 @@
 import { BottomSheetModal, BottomSheetTextInput } from "@expo/ui/community/bottom-sheet";
 import { useState } from "react";
 import type { Ref } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSheetBottomPadding } from "@/components/use-sheet-insets";
@@ -9,6 +9,7 @@ import { useLocalData } from "@/contexts/local-data-context";
 import { useFavouriteCurrencies } from "@/data/favourite-currencies";
 import { useToggleFavouriteCurrency } from "@/hooks/use-toggle-favourite-currency";
 import { useTranslation } from "@/i18n/context";
+import { WIDE_MIN_WIDTH } from "@/navigation/screen-frame";
 import { useColors } from "@/theme/use-colors";
 
 import { AppSymbol } from "./app-symbol";
@@ -24,6 +25,8 @@ interface CurrencyPickerSheetProps {
 }
 
 const SHORT_DETENT = 0.55;
+/** On the open Duo the window fraction is 368pt and shows barely two rows; this opens tall on that display. */
+const WIDE_PICKER_HEIGHT = 560;
 /** `@expo/ui` pads the sheet's content box out from the drag indicator. */
 export const SHEET_TOP_PADDING = 16;
 /** The gap iOS leaves above a sheet's card. */
@@ -33,12 +36,16 @@ const SEARCH_HEIGHT = 52;
 
 export function CurrencyPickerSheet({ selected, onSelect, ref }: CurrencyPickerSheetProps) {
     const colors = useColors();
-    const { height } = useWindowDimensions();
+    const { height, width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
+    // The window, not the host's column: the modal presents over the whole screen.
+    // Android's Compose sheet keeps its own partial height, so only iOS grows.
+    const wide = Platform.OS === "ios" && width >= WIDE_MIN_WIDTH;
+    const detent = wide ? Math.min(1, Math.max(SHORT_DETENT, WIDE_PICKER_HEIGHT / height)) : SHORT_DETENT;
     // A fraction detent is a fraction of the sheet's own height, not the window's, so this errs under: too tall hangs
     // the list past the short detent, too short only shows the sheet's background for a frame.
     const listFloor =
-        (height - insets.top - insets.bottom - SHEET_CARD_GAP) * SHORT_DETENT -
+        (height - insets.top - insets.bottom - SHEET_CARD_GAP) * detent -
         SHEET_TOP_PADDING -
         TITLE_HEIGHT -
         SEARCH_HEIGHT;
@@ -58,7 +65,7 @@ export function CurrencyPickerSheet({ selected, onSelect, ref }: CurrencyPickerS
             enableDynamicSizing={false}
             enablePanDownToClose
             ref={ref}
-            snapPoints={[`${SHORT_DETENT * 100}%`, "100%"]}
+            snapPoints={[`${detent * 100}%`, "100%"]}
         >
             <SheetGestureRoot fill>
                 <View className="bg-background flex-1">

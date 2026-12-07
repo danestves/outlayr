@@ -1316,7 +1316,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                         </View>
                                     }
                                     stage={
-                                        <View className="flex-1">
+                                        <View className={stageOwnsPad(stageStep) ? undefined : "flex-1"}>
                                             <StageTabs active={stageStep} onSelect={enterStep} wide />
                                             {stageContent?.rightAction ? (
                                                 <View className="flex-row justify-end pt-3">
@@ -1326,7 +1326,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                                     />
                                                 </View>
                                             ) : null}
-                                            <View className="flex-1 pt-4">
+                                            <View className={stageOwnsPad(stageStep) ? "pt-4" : "flex-1 pt-4"}>
                                                 {stageStep === "amount" ? (
                                                     <WideAmountStage
                                                         amount={amountNumber}
@@ -1348,6 +1348,7 @@ export function TransactionForm(props: TransactionFormProps) {
                                             </View>
                                         </View>
                                     }
+                                    stageMeasured={stageOwnsPad(stageStep)}
                                     top={WIDE_TOP}
                                 />
                             );
@@ -1475,15 +1476,13 @@ function stageTakesTyping(step: StageStep, installmentsNarrowed: boolean) {
     );
 }
 
+function stageOwnsPad(step: StageStep) {
+    return step === "rate" || step === "rateCustom" || step === "rateUsd" || step === "fee" || step === "share";
+}
+
 // These steps own the keyboard or a pad of their own, so the docked one would fight them.
 function widePadHidden(step: StageStep, installmentsNarrowed: boolean) {
-    return (
-        stageTakesTyping(step, installmentsNarrowed) ||
-        step === "rate" ||
-        step === "rateCustom" ||
-        step === "rateUsd" ||
-        step === "fee"
-    );
+    return stageTakesTyping(step, installmentsNarrowed) || stageOwnsPad(step);
 }
 
 function categorySlotOf(
