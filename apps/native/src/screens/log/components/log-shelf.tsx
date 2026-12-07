@@ -90,6 +90,7 @@ function ShelfCard({
     width,
 }: ShelfCardProps) {
     const colors = useColors();
+    const largeText = useAccessibilityTextSize();
     return (
         <Pressable
             accessibilityHint={accessibilityHint}
@@ -118,7 +119,7 @@ function ShelfCard({
             </Text>
             <View className="min-h-5 flex-row items-center justify-between gap-1.5">
                 {cap ?? (
-                    <Text className="font-sans-medium text-label text-muted shrink" numberOfLines={1}>
+                    <Text className="font-sans-medium text-label text-muted shrink" numberOfLines={largeText ? 2 : 1}>
                         {unit}
                     </Text>
                 )}

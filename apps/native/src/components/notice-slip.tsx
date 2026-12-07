@@ -9,13 +9,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TransactionIdentity } from "@/domain/transaction-identity";
 import type { TransferEnd } from "@/domain/transfer-log-rows";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
 import { useIsDark } from "@/theme/use-is-dark";
 
 import { CategoryIconTile } from "./category-icon-tile";
 import { MonoLabel } from "./mono-label";
-import { Text } from "./text";
+import { FontScaleCapContext, Text } from "./text";
 import { TILE_RADIUS, TILE_SIZE, TransferTile } from "./transfer-tile";
 import { cn } from "./tw";
 
@@ -125,56 +126,74 @@ function Mark({ hue, tone }: { hue: string | null; tone: NoticeTone }) {
     }
 }
 
+/** A notice floats over the screen it reports on, so it stops growing before it covers it. */
+const FONT_SCALE_CAP = 2;
+
 export function NoticeSlip({ actionLabel, amount, body, onAction, onDismiss, stamp, title, tone }: NoticeSlipProps) {
+    const largeText = useAccessibilityTextSize();
     const hue = hueOf(tone, useColors());
     const action = actionLabel ? (
         <Pressable accessibilityRole="button" className="active:opacity-70" hitSlop={12} onPress={onAction}>
             <Text className="font-sans-semibold text-subtitle text-tint">{actionLabel}</Text>
         </Pressable>
     ) : null;
+    const figure = amount ? (
+        <Text
+            accessibilityLabel={amount.label}
+            adjustsFontSizeToFit={largeText}
+            className={cn(
+                "font-sans-medium text-title tabular-nums",
+                tone.kind === "entry" && tone.income ? "text-income" : "text-foreground"
+            )}
+            numberOfLines={1}
+        >
+            {amount.text}
+        </Text>
+    ) : null;
 
     return (
-        <View
-            accessibilityRole="alert"
-            className="overflow-hidden"
-            onAccessibilityEscape={onDismiss}
-            style={{ borderRadius: RADIUS }}
-        >
-            <Ground hue={hue} />
-            <View className="flex-row items-center gap-3 px-4 pt-3.5 pb-3">
-                <Mark hue={hue} tone={tone} />
-                <View className="flex-1 gap-0.5">
-                    <Text className="font-sans-medium text-callout text-foreground" numberOfLines={amount ? 1 : 2}>
-                        {title}
-                    </Text>
-                    {body ? (
-                        <Text className="font-sans-medium text-subtitle text-muted" numberOfLines={3}>
-                            {body}
+        <FontScaleCapContext value={FONT_SCALE_CAP}>
+            <View
+                accessibilityRole="alert"
+                className="overflow-hidden"
+                onAccessibilityEscape={onDismiss}
+                style={{ borderRadius: RADIUS }}
+            >
+                <Ground hue={hue} />
+                <View className={cn("flex-row gap-3 px-4 pt-3.5 pb-3", largeText ? "items-start" : "items-center")}>
+                    <Mark hue={hue} tone={tone} />
+                    <View className="flex-1 gap-0.5">
+                        <Text
+                            className="font-sans-medium text-callout text-foreground"
+                            numberOfLines={amount && !largeText ? 1 : 2}
+                        >
+                            {title}
                         </Text>
-                    ) : null}
+                        {largeText ? figure : null}
+                        {body ? (
+                            <Text className="font-sans-medium text-subtitle text-muted" numberOfLines={3}>
+                                {body}
+                            </Text>
+                        ) : null}
+                        {largeText && !stamp ? action : null}
+                    </View>
+                    {largeText ? null : figure}
+                    {stamp || largeText ? null : action}
                 </View>
-                {amount ? (
-                    <Text
-                        accessibilityLabel={amount.label}
+                {stamp ? (
+                    <View
                         className={cn(
-                            "font-sans-medium text-title tabular-nums",
-                            tone.kind === "entry" && tone.income ? "text-income" : "text-foreground"
+                            "border-foreground/10 gap-3 border-t px-4 py-2.5",
+                            largeText ? "items-start" : "flex-row items-center"
                         )}
-                        numberOfLines={1}
                     >
-                        {amount.text}
-                    </Text>
+                        <MonoLabel className={largeText ? undefined : "flex-1"} numberOfLines={1}>
+                            {stamp}
+                        </MonoLabel>
+                        {action}
+                    </View>
                 ) : null}
-                {stamp ? null : action}
             </View>
-            {stamp ? (
-                <View className="border-foreground/10 flex-row items-center gap-3 border-t px-4 py-2.5">
-                    <MonoLabel className="flex-1" numberOfLines={1}>
-                        {stamp}
-                    </MonoLabel>
-                    {action}
-                </View>
-            ) : null}
-        </View>
+        </FontScaleCapContext>
     );
 }

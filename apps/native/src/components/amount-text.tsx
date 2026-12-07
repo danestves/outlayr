@@ -10,7 +10,7 @@ import { rowAmountLabel } from "@/domain/amount-label";
 import type { RowAmountLabelInput } from "@/domain/amount-label";
 import { AMOUNT_MASK, amountDigits, amountParts, formatAmount, maskedAmount, withCurrencySymbol } from "@/domain/money";
 import type { NumberLocale } from "@/domain/money";
-import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+import { LARGEST_STANDARD_FONT_SCALE, useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
 import { useScreenSize } from "@/navigation/screen-frame";
@@ -65,6 +65,7 @@ export function FlowFigure({
     if (text !== undefined) {
         return (
             <Text
+                adjustsFontSizeToFit={fontScale > LARGEST_STANDARD_FONT_SCALE}
                 className={className}
                 numberOfLines={1}
                 style={[size == null ? undefined : { fontSize: size }, fontFamily == null ? undefined : { fontFamily }]}
@@ -342,8 +343,9 @@ export function DayTotal({ totals, showCents = true, sizeClass = "text-footnote"
     const t = useTranslation();
     const { language } = useLanguage();
     const hidden = use(AmountsHiddenContext);
+    const largeText = useAccessibilityTextSize();
     return (
-        <View className="flex-row items-baseline gap-1.5">
+        <View className={cn("flex-row items-baseline gap-1.5", largeText && "flex-wrap")}>
             {totals.map((bucket, index) => {
                 const amount = signedAmount(bucket.amount, bucket.currencyCode, showCents, language, hidden);
                 return (
@@ -351,6 +353,7 @@ export function DayTotal({ totals, showCents = true, sizeClass = "text-footnote"
                         {index > 0 ? <Text className={cn(ROW_TYPE.subtotal, "text-subtle", sizeClass)}>/</Text> : null}
                         <Text
                             accessibilityLabel={hidden ? t("log.amounts.hidden") : amount}
+                            adjustsFontSizeToFit={largeText}
                             className={cn(ROW_TYPE.subtotal, "text-muted tabular-nums", sizeClass)}
                             numberOfLines={1}
                         >

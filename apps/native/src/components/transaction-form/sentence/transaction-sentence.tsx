@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
+
 import { Sentence } from "../../sentence/sentence";
 import type { SentenceSize } from "../../sentence/sentence";
 import { SentenceBlank } from "../../sentence/sentence-blank";
@@ -8,6 +10,7 @@ import { SentenceInput } from "../../sentence/sentence-input";
 import { SentenceToggle } from "../../sentence/sentence-toggle";
 import { SentenceValue } from "../../sentence/sentence-value";
 import type { SentenceFigure } from "../../sentence/sentence-value";
+import { cn } from "../../tw";
 import { CurrencyCode } from "./currency-code";
 import { continueSentence } from "./slots";
 import type {
@@ -132,6 +135,7 @@ export function TransactionSentence({
     when,
     whenDefault,
 }: TransactionSentenceProps) {
+    const largeText = useAccessibilityTextSize();
     let { template } = labels;
     if (rate !== undefined) {
         template = rate.missing ? `${template} ${rate.template}` : continueSentence(template, rate.template);
@@ -225,7 +229,7 @@ export function TransactionSentence({
                         </SentenceValue>
                     ),
                 amount: (
-                    <View className="flex-row items-baseline gap-1.5">
+                    <View className={cn("flex-row items-baseline gap-1.5", largeText && "flex-wrap")}>
                         {amount === null ? (
                             <SentenceBlank
                                 accessibilityLabel={labels.amount.field}

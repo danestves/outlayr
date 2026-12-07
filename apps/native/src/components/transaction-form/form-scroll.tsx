@@ -2,6 +2,7 @@ import { Host, RNHostView, ScrollView, useNativeState, VStack } from "@expo/ui/s
 import {
     animation,
     blur,
+    defaultScrollAnchorForRole,
     id as scrollId,
     onAppear,
     padding,
@@ -61,7 +62,13 @@ export function FormScroll({ blurred, bottomInset, children, curtainHues, failur
                         animation(blurred ? FLY_UP : FLY_BACK, blurred),
                         // The note's return key writes a newline, so a drag is the only way to put the keyboard away.
                         scrollDismissesKeyboard("immediately"),
-                        ...(followsStage ? [scrollPosition(stageScroll, { anchor: "top" })] : []),
+                        ...(followsStage
+                            ? [
+                                  scrollPosition(stageScroll, { anchor: "top" }),
+                                  // The sentence above rewraps as an amount is typed, which would push the keys off.
+                                  defaultScrollAnchorForRole("bottom", "sizeChanges"),
+                              ]
+                            : []),
                     ]}
                 >
                     <VStack

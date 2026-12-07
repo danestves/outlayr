@@ -296,7 +296,7 @@ function RowTitle({
                     "shrink",
                     future ? "text-future" : "text-foreground"
                 )}
-                numberOfLines={stacked ? 2 : 1}
+                numberOfLines={stacked ? 3 : 1}
             >
                 {note}
             </Text>

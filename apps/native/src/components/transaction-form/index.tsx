@@ -1006,6 +1006,8 @@ export function TransactionForm(props: TransactionFormProps) {
                         flags.clear("amount");
                     }}
                     onCodePress={() => enterStep("currency")}
+                    // Inline, the sentence that shows the amount has scrolled away.
+                    showDisplay={stageInline}
                     stepKey="amount"
                     value={amountText}
                 />
@@ -1423,7 +1425,8 @@ export function TransactionForm(props: TransactionFormProps) {
                                 keyboardVerticalOffset={keyboardOffset}
                                 enabled={stageTakesTyping(stageStep, installmentsNarrowed) && !stageInline}
                             >
-                                <StagePartContext value="pinned">{stageFields}</StagePartContext>
+                                {/* With no inline part to hold the body, the pinned one draws the whole step. */}
+                                <StagePartContext value={stageInline ? "pinned" : null}>{stageFields}</StagePartContext>
                             </KeyboardAvoidingView>
                         )}
                     </>

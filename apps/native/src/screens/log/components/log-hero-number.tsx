@@ -4,7 +4,8 @@ import { useWindowDimensions, View } from "react-native";
 import { AmountsHiddenContext } from "@/components/amount-text";
 import { HERO_TYPE } from "@/components/hero-type";
 import { amountHeroLength } from "@/domain/amount-hero-size";
-import { amountDigits, amountParts, withCurrencySymbol } from "@/domain/money";
+import { AMOUNT_MASK, amountDigits, amountParts, withCurrencySymbol } from "@/domain/money";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
 import { SplitAmount } from "./split-amount";
@@ -26,14 +27,17 @@ export function LogHeroNumber({ magnitude, code, positive, showCents }: LogHeroN
     const { language } = useLanguage();
     const hidden = use(AmountsHiddenContext);
     const { fontScale } = useWindowDimensions();
+    const largeText = useAccessibilityTextSize();
     const [width, setWidth] = useState(0);
     const parts = amountParts(magnitude, code, showCents, language);
     const sign = positive ? "+" : "-";
-    const characters = amountHeroLength(magnitude, parts.minorUnits) + 1 + parts.symbol.length;
+    const figureLength = hidden ? AMOUNT_MASK.length : amountHeroLength(magnitude, parts.minorUnits);
+    const characters = figureLength + 1 + parts.symbol.length;
+    const floor = largeText ? FONT_FLOOR / fontScale : FONT_FLOOR;
     const size =
-        hidden || width === 0
+        width === 0 || (hidden && !largeText)
             ? FONT_SIZE
-            : Math.max(FONT_FLOOR, Math.min(FONT_SIZE, Math.floor(width / (characters * BOLD_ADVANCE * fontScale))));
+            : Math.max(floor, Math.min(FONT_SIZE, Math.floor(width / (characters * BOLD_ADVANCE * fontScale))));
 
     return (
         <View
