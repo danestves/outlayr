@@ -19,7 +19,6 @@ export const Route = createFileRoute("/{-$locale}/help/$slug")({
         const locale = localeFromParam(params.locale);
         const page = getIntlayer("help", locale).articles[slug];
         const path = `/help/${slug}`;
-        const questions = [{ answer: page.lead, question: page.title }, ...("faq" in page ? page.faq : [])];
         return {
             head: {
                 meta: pageMeta(page.meta.title, page.meta.description, { kind: "help", locale }),
@@ -32,7 +31,8 @@ export const Route = createFileRoute("/{-$locale}/help/$slug")({
                             headline: page.title,
                         })
                     ),
-                    ldJson(faqPage(questions, LANGUAGES[locale].lang)),
+                    // /faq marks up the title and lead of every article.
+                    ...("faq" in page ? [ldJson(faqPage(page.faq, LANGUAGES[locale].lang))] : []),
                     ldJson(answerTrail(locale, "help", slug, page.title)),
                 ],
             },
