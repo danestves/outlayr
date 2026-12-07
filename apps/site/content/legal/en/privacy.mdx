@@ -143,7 +143,7 @@ Sync is part of Outlayr Pro. When you’re signed in with Pro, Outlayr copies yo
 - Your phone’s time zone, so a connected AI assistant dates your entries the way the app does.
 - A random ID for each device, used to order edits made on different devices.
 
-Settings tied to one phone stay on it: notifications, app lock, number entry, and light or dark mode. Share analytics is also set on each phone, but while you’re signed in the app tells our server whether it’s on, so our server can follow it for [AI assistants](#ai-assistants). Signing out on that phone while it’s online removes it, and so does deleting your account.
+Settings tied to one phone stay on it: notifications, app lock, number entry, and light or dark mode. Share analytics is also set on each phone, but while you’re signed in the app tells our server whether it’s on, so our server can follow it for [AI assistants](#ai-assistants). When you sign out on that phone, the app asks our server to remove it, which needs a connection. Deleting your account also removes it.
 
 A profile you share syncs to everyone in it. See [Shared profiles](#shared-profiles).
 
@@ -301,7 +301,7 @@ What the assistant reads, and what you tell it, goes to the company that runs it
 
 Each time the assistant uses one of Outlayr's tools, such as reading balances or adding an entry, our server tells PostHog which tool it was, how long it took, and whether it failed, with a random ID for that connection so its calls stay together. The record never includes what the assistant asked for or what it read.
 
-If **Settings › Share analytics** is on in the app, the record is linked to your account: instead of the connection ID, it carries your account ID, name, and email, so we can see who uses assistants and help when one fails. If it’s off on any phone that has told our server its setting, or none has yet, the record carries only the connection ID. Turning it off stops the linking as soon as that phone reaches our server. Records already linked, and the name and email with them, stay until you delete your account.
+If **Settings › Share analytics** is on in the app, the record is linked to your account: instead of the connection ID, it carries your account ID, name, and email, so we can see who uses assistants, help when one fails, and follow up when you ask for a feature or report a bug. If it’s off on any phone, or in any profile, that has told our server its setting, or none has yet, the record carries only the connection ID. Turning it off stops the linking as soon as that phone reaches our server. Records already linked, and the name and email with them, stay until you delete your account.
 
 To keep the connection working, we store the assistant's name and web address, your approval and what it may do, when it last used its access, and its access keys, which we keep only as a one-way hash. Access keys last one hour, and the assistant renews them while you stay connected. A renewal key that goes unused for 30 days expires. An assistant connected from a link gets a one-hour key it can't renew. If you remove Outlayr from the assistant, its access expires within 30 days. Deleting your account removes it at once, and you can write to [support@tryoutlayr.com](mailto:support@tryoutlayr.com) to have it removed sooner.
 
@@ -369,11 +369,11 @@ Open Exchange Rates, CotizaVE, and Binance publish the exchange rates our server
 
 ## No ads or tracking
 
-Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), the [AI assistant tool calls](#ai-assistants), and the [Pro offers](#outlayr-pro) the app reports to RevenueCat, which we use to fix crashes, learn which features to improve, compare offers, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites.
+Outlayr contains no advertising software. Its only analytics are the PostHog events described [above](#what-the-app-sends-even-without-an-account), the [records of AI requests](#records-of-ai-requests), the [AI assistant tool calls](#ai-assistants), and the [Pro offers](#outlayr-pro) the app reports to RevenueCat, which we use to fix crashes, learn which features to improve, follow up on feature requests and bug reports, compare offers, and keep AI costs in check. Outlayr doesn’t use your device’s advertising identifier and doesn’t track you across other companies’ apps or websites.
 
 We publish totals from these events, our servers, RevenueCat, and GitHub on [tryoutlayr.com/open](https://tryoutlayr.com/open), such as how many installs opened the app this week, how many entries were saved, and from how many countries. They are counts across everyone, never anything about one person.
 
-We don’t sell your personal information, share it for targeted advertising, or use it to build a profile of you. We don’t use your data to train AI models.
+We don’t sell your personal information, share it for targeted advertising, or use it to build an advertising profile of you. We don’t use your data to train AI models.
 
 ## This website
 

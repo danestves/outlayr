@@ -143,7 +143,7 @@ La sincronización es parte de Outlayr Pro. Si iniciaste sesión y tienes Pro, O
 - La zona horaria de tu celular, para que un asistente de IA conectado vea las fechas de tus entradas igual que la app.
 - Un ID aleatorio para cada dispositivo, que se usa para ordenar las ediciones hechas en distintos dispositivos.
 
-La configuración ligada a un celular se queda en él: notificaciones, bloqueo de la app, escritura de montos y modo claro u oscuro. Compartir analíticas también se elige en cada celular, pero mientras tengas la sesión iniciada la app le dice a nuestro servidor si está activado, para que lo respete con los [asistentes de IA](#asistentes-de-ia). Ese dato se borra al cerrar sesión en ese celular con conexión a internet o al eliminar tu cuenta.
+La configuración ligada a un celular se queda en él: notificaciones, bloqueo de la app, escritura de montos y modo claro u oscuro. Compartir analíticas también se elige en cada celular, pero mientras tengas la sesión iniciada la app le dice a nuestro servidor si está activado, para que lo respete con los [asistentes de IA](#asistentes-de-ia). Cuando cierras sesión en ese celular, la app le pide a nuestro servidor que borre ese dato, para lo que necesita conexión. También se borra al eliminar tu cuenta.
 
 Un perfil que compartes se sincroniza con todos los que están en él. Consulta [Perfiles compartidos](#perfiles-compartidos).
 
@@ -301,7 +301,7 @@ Lo que el asistente lee, y lo que le cuentas, va a la empresa que lo opera y se 
 
 Cada vez que el asistente usa una de las herramientas de Outlayr, como leer saldos o agregar una entrada, nuestro servidor le dice a PostHog qué herramienta fue, cuánto tardó y si falló, con un ID aleatorio para esa conexión para que sus llamadas queden juntas. El registro nunca incluye lo que el asistente pidió ni lo que leyó.
 
-Si **Configuración › Compartir analíticas** está activado en la app, el registro queda vinculado a tu cuenta: en lugar del ID de conexión, lleva tu ID de cuenta, tu nombre y tu correo electrónico, para que podamos ver quién usa asistentes y ayudar cuando uno falla. Si está desactivado en algún celular que le haya dicho su ajuste a nuestro servidor, o si ninguno lo ha hecho aún, el registro lleva solo el ID de conexión. Al desactivarlo, dejamos de vincular en cuanto ese celular se comunica con nuestro servidor. Los registros ya vinculados, con el nombre y el correo, se quedan hasta que elimines tu cuenta.
+Si **Configuración › Compartir analíticas** está activado en la app, el registro queda vinculado a tu cuenta: en lugar del ID de conexión, lleva tu ID de cuenta, tu nombre y tu correo electrónico, para que podamos ver quién usa asistentes, ayudar cuando uno falla y darte seguimiento cuando pides una función o reportas un error. Si está desactivado en algún celular, o en algún perfil, que le haya dicho su ajuste a nuestro servidor, o si ninguno lo ha hecho aún, el registro lleva solo el ID de conexión. Al desactivarlo, dejamos de vincular en cuanto ese celular se comunica con nuestro servidor. Los registros ya vinculados, con el nombre y el correo, se quedan hasta que elimines tu cuenta.
 
 Para que la conexión siga funcionando, guardamos el nombre y la dirección web del asistente, tu aprobación y lo que puede hacer, cuándo usó su acceso por última vez y sus claves de acceso, que guardamos solo como un hash irreversible. Las claves de acceso duran una hora, y el asistente las renueva mientras sigas conectado. Una clave de renovación que pasa 30 días sin usarse vence. Un asistente conectado desde un enlace recibe una clave de una hora que no puede renovar. Si quitas Outlayr del asistente, su acceso vence en un máximo de 30 días. Eliminar tu cuenta lo quita de inmediato, y puedes escribir a [support@tryoutlayr.com](mailto:support@tryoutlayr.com) para que lo quitemos antes.
 
@@ -369,11 +369,11 @@ Open Exchange Rates, CotizaVE y Binance publican las tasas de cambio que lee nue
 
 ## Sin anuncios ni rastreo
 
-Outlayr no contiene software de publicidad. Sus únicas analíticas son los eventos de PostHog descritos [arriba](#lo-que-la-app-envía-incluso-sin-cuenta), los [registros de solicitudes de IA](#registros-de-solicitudes-de-ia), las [llamadas de asistentes de IA a herramientas](#asistentes-de-ia) y las [ofertas de Pro](#outlayr-pro) que la app le indica a RevenueCat, que usamos para corregir fallas, saber qué funciones mejorar, comparar ofertas y controlar lo que cuesta la IA. Outlayr no usa el identificador de publicidad de tu dispositivo y no te rastrea en apps ni sitios web de otras empresas.
+Outlayr no contiene software de publicidad. Sus únicas analíticas son los eventos de PostHog descritos [arriba](#lo-que-la-app-envía-incluso-sin-cuenta), los [registros de solicitudes de IA](#registros-de-solicitudes-de-ia), las [llamadas de asistentes de IA a herramientas](#asistentes-de-ia) y las [ofertas de Pro](#outlayr-pro) que la app le indica a RevenueCat, que usamos para corregir fallas, saber qué funciones mejorar, dar seguimiento a solicitudes de funciones y reportes de errores, comparar ofertas y controlar lo que cuesta la IA. Outlayr no usa el identificador de publicidad de tu dispositivo y no te rastrea en apps ni sitios web de otras empresas.
 
 Publicamos totales de estos eventos, de nuestros servidores, de RevenueCat y de GitHub en [tryoutlayr.com/open](https://tryoutlayr.com/es/open), como cuántas instalaciones abrieron la app esta semana, cuántos registros se guardaron y desde cuántos países. Son conteos de todas las personas, nunca algo sobre una sola.
 
-No vendemos tu información personal, no la compartimos para publicidad dirigida ni la usamos para crear un perfil tuyo. No usamos tus datos para entrenar modelos de IA.
+No vendemos tu información personal, no la compartimos para publicidad dirigida ni la usamos para crear un perfil publicitario tuyo. No usamos tus datos para entrenar modelos de IA.
 
 ## Este sitio web
 

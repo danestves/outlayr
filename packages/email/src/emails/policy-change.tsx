@@ -10,6 +10,7 @@ export type LegalDocument = "privacy" | "terms";
 export interface NoticeFraming {
     aside?: Omit<NoteSection, "link">;
     lead: readonly string[];
+    optional?: boolean;
     preview: string;
     subject: string;
 }
@@ -198,7 +199,7 @@ export default function PolicyChangeEmail({
     const date = formatDate(effectiveAtMs, language, timeZone);
     return (
         <Note
-            after={[copy.after, copy.keepUsing, copy.reply].join(" ")}
+            after={[copy.after, ...(framing?.optional ? [] : [copy.keepUsing]), copy.reply].join(" ")}
             facts={[[copy.takesEffect, date]]}
             footer={copy.footer(email)}
             language={language}

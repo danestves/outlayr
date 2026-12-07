@@ -33,7 +33,7 @@ export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 // Everything left unemailed since the November 30 notice, sent in one email on this day.
 const DECEMBER_6_NOTICE_AT_MS = Date.UTC(2026, 11, 6);
 
-const DECEMBER_7_NOTICE_AT_MS = Date.UTC(2026, 11, 7);
+export const DECEMBER_7_NOTICE_AT_MS = Date.UTC(2026, 11, 7);
 
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 

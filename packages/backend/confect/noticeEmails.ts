@@ -1,7 +1,7 @@
 import type { Language } from "@outlayr/email/language";
 import type { NoticeFraming } from "@outlayr/email/policy-change";
 
-import { noticeKey, US_HOSTING_AT_MS } from "./legal";
+import { DECEMBER_7_NOTICE_AT_MS, noticeKey, US_HOSTING_AT_MS } from "./legal";
 
 export const NOTICE_FRAMINGS: ReadonlyMap<string, Record<Language, NoticeFraming>> = new Map([
     [
@@ -103,6 +103,113 @@ export const NOTICE_FRAMINGS: ReadonlyMap<string, Record<Language, NoticeFraming
                 ],
                 preview: "Por que mudamos nossos servidores e o que continua igual.",
                 subject: "Seus dados do Outlayr agora ficam nos Estados Unidos",
+            },
+        },
+    ],
+    [
+        noticeKey({ document: "privacy", effectiveAtMs: DECEMBER_7_NOTICE_AT_MS }),
+        {
+            en: {
+                aside: {
+                    intro: "What stays the same:",
+                    items: [
+                        { label: "We never sell your personal information or share it for advertising." },
+                        {
+                            label: "Analytics never see what an assistant asked for or read, such as your amounts, merchants or notes.",
+                        },
+                        { label: "Your data travels over encrypted connections." },
+                    ],
+                },
+                lead: [
+                    "If Share analytics is on and you connect an AI assistant like Claude to Outlayr, our analytics now link the tools it uses to your account, with your name and email. Until now, that only carried a random ID.",
+                    "This helps us build better features. When you ask for one or report a bug, we can tell it's you and get back to you.",
+                    "Prefer not to? Turn off Share analytics in the app's Settings whenever you like. Outlayr works the same without it.",
+                ],
+                optional: true,
+                preview: "What changes, why, and how to turn it off.",
+                subject: "A change to analytics in Outlayr",
+            },
+            de: {
+                aside: {
+                    intro: "Was gleich bleibt:",
+                    items: [
+                        { label: "Wir verkaufen deine persönlichen Daten nie und geben sie nie für Werbung weiter." },
+                        {
+                            label: "Analysen sehen nie, worum ein Assistent gebeten oder was er gelesen hat, etwa deine Beträge, Händler oder Notizen.",
+                        },
+                        { label: "Deine Daten werden verschlüsselt übertragen." },
+                    ],
+                },
+                lead: [
+                    "Wenn „Analysedaten teilen“ eingeschaltet ist und du einen KI-Assistenten wie Claude mit Outlayr verbindest, verknüpfen unsere Analysen die Werkzeuge, die er nutzt, jetzt mit deinem Konto, samt Name und E-Mail-Adresse. Bisher war damit nur eine zufällige ID verbunden.",
+                    "Das hilft uns, bessere Funktionen zu bauen. Wenn du dir eine wünschst oder einen Fehler meldest, erkennen wir, dass du es bist, und können uns bei dir melden.",
+                    "Du möchtest das nicht? Schalte „Analysedaten teilen“ jederzeit in den Einstellungen der App aus. Outlayr funktioniert auch ohne diese Einstellung wie gewohnt.",
+                ],
+                optional: true,
+                preview: "Was sich ändert, warum, und wie du es ausschaltest.",
+                subject: "Eine Änderung bei den Analysen in Outlayr",
+            },
+            es: {
+                aside: {
+                    intro: "Lo que no cambia:",
+                    items: [
+                        { label: "Nunca vendemos tu información personal ni la compartimos con fines publicitarios." },
+                        {
+                            label: "Las analíticas nunca ven lo que un asistente pidió o leyó, como tus montos, comercios o notas.",
+                        },
+                        { label: "Tus datos viajan por conexiones cifradas." },
+                    ],
+                },
+                lead: [
+                    "Si tienes activado Compartir analíticas y conectas a Outlayr un asistente de IA como Claude, nuestras analíticas ahora vinculan las herramientas que usa con tu cuenta, con tu nombre y tu correo. Hasta ahora eso solo llevaba un ID aleatorio.",
+                    "Esto nos ayuda a crear mejores funciones. Cuando pides una o reportas un error, podemos saber que eres tú y responderte.",
+                    "¿Prefieres que no? Desactiva Compartir analíticas en la Configuración de la app cuando quieras. Outlayr funciona igual sin eso.",
+                ],
+                optional: true,
+                preview: "Qué cambia, por qué y cómo desactivarlo.",
+                subject: "Un cambio en las analíticas de Outlayr",
+            },
+            fr: {
+                aside: {
+                    intro: "Ce qui ne change pas :",
+                    items: [
+                        {
+                            label: "Nous ne vendons jamais vos informations personnelles et ne les partageons jamais à des fins publicitaires.",
+                        },
+                        {
+                            label: "Les analyses ne voient jamais ce qu’un assistant a demandé ou lu, comme vos montants, commerçants ou notes.",
+                        },
+                        { label: "Vos données circulent sur des connexions chiffrées." },
+                    ],
+                },
+                lead: [
+                    "Si Partager les données d’analyse est activé et que vous connectez à Outlayr un assistant IA comme Claude, nos analyses associent désormais les outils qu’il utilise à votre compte, avec votre nom et votre adresse e-mail. Jusqu’ici, cela ne comportait qu’un identifiant aléatoire.",
+                    "Cela nous aide à créer de meilleures fonctionnalités. Quand vous en demandez une ou signalez un bug, nous pouvons savoir que c’est vous et vous répondre.",
+                    "Vous préférez l’éviter ? Désactivez Partager les données d’analyse dans les Réglages de l’app quand vous voulez. Outlayr fonctionne tout aussi bien sans.",
+                ],
+                optional: true,
+                preview: "Ce qui change, pourquoi, et comment le désactiver.",
+                subject: "Un changement dans les analyses d’Outlayr",
+            },
+            pt: {
+                aside: {
+                    intro: "O que continua igual:",
+                    items: [
+                        { label: "Nunca vendemos suas informações pessoais nem as compartilhamos para publicidade." },
+                        {
+                            label: "As análises nunca veem o que um assistente pediu ou leu, como seus valores, estabelecimentos ou notas.",
+                        },
+                        { label: "Seus dados trafegam por conexões criptografadas." },
+                    ],
+                },
+                lead: [
+                    "Se Compartilhar análises estiver ativado e você conectar ao Outlayr um assistente de IA como o Claude, nossas análises agora vinculam as ferramentas que ele usa à sua conta, com seu nome e e-mail. Até agora, isso só levava um ID aleatório.",
+                    "Isso nos ajuda a criar recursos melhores. Quando você pede um ou relata um problema, conseguimos saber que é você e responder.",
+                    "Prefere que não? Desative Compartilhar análises nos Ajustes do app quando quiser. O Outlayr funciona do mesmo jeito sem isso.",
+                ],
+                optional: true,
+                preview: "O que muda, por quê e como desativar.",
+                subject: "Uma mudança nas análises do Outlayr",
             },
         },
     ],
