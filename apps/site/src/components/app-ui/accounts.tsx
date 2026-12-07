@@ -2,12 +2,10 @@ import type { Locale } from "@outlayr/shared/i18n";
 import { getIntlayer } from "intlayer";
 import type { CSSProperties, ReactNode } from "react";
 
-import add from "../../../../native/assets/toolbar-symbols/add.svg?url";
-import reorder from "../../../../native/assets/toolbar-symbols/reorder.svg?url";
 import { displayOrder } from "../../../../native/src/domain/account-order";
 import { AppFragment, AppScreen, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
-import { SymbolMask, SystemText, TabBar } from "./chrome";
+import { SymbolMask, SystemText, TabBar, TOOLBAR_SYMBOLS } from "./chrome";
 import type { AccountId, DemoAccount, Ledger } from "./ledger";
 import { formatAmount, formatSignedAmount } from "./money";
 import { interpolate } from "./strings";
@@ -349,7 +347,7 @@ function Header() {
                     top: TOOLBAR.top,
                 }}
             >
-                {[reorder, add].map((symbol) => (
+                {[TOOLBAR_SYMBOLS.reorder, TOOLBAR_SYMBOLS.add].map((symbol) => (
                     <div
                         className="items-center justify-center"
                         key={symbol}

@@ -8,7 +8,6 @@ import type { Locale } from "@outlayr/shared/i18n";
 import { getIntlayer } from "intlayer";
 import type { CSSProperties, ReactNode } from "react";
 
-import add from "../../../../native/assets/toolbar-symbols/add.svg?url";
 import { amountHeroFontSize } from "../../../../native/src/domain/amount-hero-size";
 import { FlowFigure } from "./amount";
 import {
@@ -28,7 +27,7 @@ import type { CategoryBudget, MainBudget } from "./budgets-data";
 import { AppFragment, AppScreen, SCREEN, useLedger, useReplica } from "./canvas";
 import type { AppTheme, CanvasProps } from "./canvas";
 import { BurndownChart } from "./chart-burndown";
-import { GlassCircle, SymbolMask, SystemText, TabBar } from "./chrome";
+import { GlassCircle, SymbolMask, SystemText, TabBar, TOOLBAR_SYMBOLS } from "./chrome";
 import { dayMonth, monthLongTitle } from "./dates";
 import { DEMO_NOW } from "./ledger";
 import type { Ledger } from "./ledger";
@@ -82,7 +81,7 @@ export function BalancesHeader() {
                 </SystemText>
             </div>
             <GlassCircle left={BAR_BUTTON.left} size={BAR_BUTTON.size} top={BAR_BUTTON.top}>
-                <SymbolMask color="var(--glass-ink)" size={BAR_BUTTON.iconSize} src={add} />
+                <SymbolMask color="var(--glass-ink)" size={BAR_BUTTON.iconSize} src={TOOLBAR_SYMBOLS.add} />
             </GlassCircle>
         </>
     );
