@@ -87,11 +87,7 @@ function Proof() {
         parts.push(
             <LocalizedLink key="entries" to="/open">
                 {fill(hero.proofLink.value, {
-                    entries: (
-                        <b className="ld-num" data-count={week.entries}>
-                            {format.format(week.entries)}
-                        </b>
-                    ),
+                    entries: <b className="ld-num">{format.format(week.entries)}</b>,
                 })}
             </LocalizedLink>,
             <span key="people">
@@ -113,7 +109,7 @@ function Proof() {
         return null;
     }
     return (
-        <p className="ld-proof ld-fadeup" data-live data-step="3">
+        <p className="ld-proof ld-settle" data-step="3">
             {parts.map((part, index) => (
                 <Fragment key={index}>
                     {index > 0 ? <span aria-hidden="true">{" · "}</span> : null}
@@ -142,7 +138,7 @@ const SIDES = [
 function SourcePill() {
     const { source } = useIntlayer("landingHero");
     return (
-        <a className="ld-source-pill ld-fadeup" data-step="0" href={SOURCE_URL}>
+        <a className="ld-source-pill ld-settle" data-step="0" href={SOURCE_URL}>
             <svg
                 aria-hidden="true"
                 fill="none"
@@ -189,10 +185,10 @@ export function Hero() {
                             </span>
                         </span>
                     </h1>
-                    <p className="ld-hero-lead ld-fadeup" data-step="1">
+                    <p className="ld-hero-lead ld-settle" data-step="1">
                         {lead}
                     </p>
-                    <div className="ld-actions ld-fadeup" data-step="2">
+                    <div className="ld-actions ld-settle" data-step="2">
                         <StoreBadges lead="app-store" placement="hero" />
                         <QrButton placement="hero" />
                     </div>

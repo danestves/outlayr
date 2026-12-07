@@ -190,10 +190,9 @@
     }
 }
 
-@keyframes ld-fade-up {
+@keyframes ld-settle {
     from {
-        opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(var(--ld-from, 14px));
     }
 }
 
@@ -216,20 +215,21 @@
         animation-delay: 120ms;
     }
 
-    .ld-fadeup {
-        animation: ld-fade-up 800ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+    /* Visible from the first frame: fading from opacity 0 holds LCP until the fade runs. */
+    .ld-settle {
+        animation: ld-settle 1s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .ld-fadeup[data-step="0"] {
-        animation-delay: 0ms;
+    .ld-settle[data-step="0"] {
+        --ld-from: 8px;
     }
 
-    .ld-fadeup[data-step="2"] {
-        animation-delay: 500ms;
+    .ld-settle[data-step="2"] {
+        --ld-from: 18px;
     }
 
-    .ld-fadeup[data-step="3"] {
-        animation-delay: 620ms;
+    .ld-settle[data-step="3"] {
+        --ld-from: 22px;
     }
 
     .ld-hero-head,
