@@ -16,6 +16,7 @@ import * as Schema from "effect/Schema";
 import type { Database } from "@/db/client";
 import { accounts, categories, installments, outbox, transactions, transfers } from "@/db/schema";
 import { transaction } from "@/db/transaction";
+import { feePurchase, usdAtEntryRate } from "@/domain/fee-purchase";
 import { newId } from "@/domain/ids";
 import type { PaidVia } from "@/domain/paid-via";
 import type { LastEntry } from "@/domain/reminder";
@@ -26,7 +27,6 @@ import { cardFeeFor, cardFeeValues, suggestedCardFee } from "./card-fees-core";
 import { getCategoryById } from "./categories-core";
 import { restoreEntry, tombstone } from "./deletion-plan";
 import { ERASED_DATE } from "./erase-core";
-import { feePurchase, usdAtEntryRate } from "./fee-purchase";
 import {
     forgetLogoDismissal,
     isLogoCandidate,
@@ -587,7 +587,7 @@ export const transactionsRepo = {
         const previous = yield* read("update", () => getTransactionById(db, id));
         const row = yield* toRow(db, id, input);
         const { id: _omit, uncleared: _uncleared, ...rest } = row;
-        const loanTotal = previous === null ? 0 : liveLoanTotal(db, id);
+        const loanTotal = previous === null ? 0 : yield* read("update", () => liveLoanTotal(db, id));
         // Undefined shares leave the loans alone, so the total still carries them.
         const paidTotal = input.paidTotal ?? row.amount + loanTotal;
         const decimals = decimalsFor(row.currency);

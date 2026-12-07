@@ -6,13 +6,13 @@ import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
 import { transactions, transfers } from "@/db/schema";
+import { feePurchase } from "@/domain/fee-purchase";
 import { paidViaMemory } from "@/domain/paid-via";
 import type { PaidViaMemory } from "@/domain/paid-via";
 import { translateNow } from "@/i18n/runtime";
 
 import { Meta } from "./app-meta-core";
 import { getCategoryById } from "./categories-core";
-import { feePurchase } from "./fee-purchase";
 import { localRateLookup } from "./rates";
 
 type Row = typeof transactions.$inferSelect;

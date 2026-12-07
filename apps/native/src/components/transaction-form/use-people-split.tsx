@@ -225,7 +225,8 @@ export function usePeopleSplit({
         if (!eligible || !chosen || total <= 0) {
             return undefined;
         }
-        const shares = peopleSplitShares(draft, total, decimals);
+        // Switching to a currency with fewer decimals keeps the typed digits, and a save rounds them.
+        const shares = peopleSplitShares(draft, roundToMinorUnits(total, currency), decimals);
         const first = draft.friends.length <= 2 ? shares.friends[0] : undefined;
         const second = draft.friends.length === 2 ? shares.friends[1] : undefined;
         const count = draft.friends.length + 1;

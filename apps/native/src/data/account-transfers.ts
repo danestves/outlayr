@@ -54,7 +54,9 @@ function accountTransfersQuery(db: SpendDb, accountId: string) {
 
 export function useAccountTransfers(db: Database, accountId: string): TransferLogRow[] {
     const accounts = useAccounts(db);
-    const rows = useLiveQuery([transactions, transfers], () => accountTransfersQuery(db, accountId), [accountId]);
+    const rows = useLiveQuery([categories, transactions, transfers], () => accountTransfersQuery(db, accountId), [
+        accountId,
+    ]);
     const fees = useTransferFees(db);
     const byId = new Map(accounts.map((account) => [account.id, account]));
     return rows.map((row) => toAccountTransferRow(row, accountId, byId, fees));

@@ -4,6 +4,7 @@ import { roundMoney } from "@outlayr/money/round";
 import type { Language } from "@/i18n/languages";
 import { runtimeLanguage } from "@/i18n/runtime";
 
+import { usdAtEntryRate } from "./fee-purchase";
 import { amountDigits, amountParts, withCurrencySymbol } from "./money";
 
 /** "-" only when the figure shown is below zero; never a "+". */
@@ -23,7 +24,13 @@ export function formatSignedAmount(
  * it; the loans are already transfers off the same account.
  */
 export function paidFromAccount<
-    T extends { amount: number; amountUsd: number | null; currency?: string | null; lent: number },
+    T extends {
+        amount: number;
+        amountUsd: number | null;
+        currency?: string | null;
+        exchangeRate?: number | null;
+        lent: number;
+    },
 >(row: T): T {
     if (row.lent === 0) {
         return row;
@@ -32,7 +39,7 @@ export function paidFromAccount<
     return {
         ...row,
         amount,
-        amountUsd: row.amountUsd === null || row.amount === 0 ? row.amountUsd : (row.amountUsd * amount) / row.amount,
+        amountUsd: usdAtEntryRate(row, amount),
         lent: 0,
     };
 }

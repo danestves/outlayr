@@ -56,6 +56,10 @@ describe("paidFromAccount", () => {
 
     it("scales a frozen USD figure and keeps a null one null", () => {
         expect(paidFromAccount({ amount: 10, amountUsd: 5, currency: "VES", lent: 30 }).amountUsd).toBe(20);
+        expect(
+            paidFromAccount({ amount: 1, amountUsd: 0.006667, currency: "JPY", exchangeRate: 150, lent: 59_999 })
+                .amountUsd
+        ).toBe(400);
         expect(paidFromAccount({ amount: 10, amountUsd: null, currency: "VES", lent: 30 }).amountUsd).toBeNull();
         expect(paidFromAccount({ amount: 0, amountUsd: 5, currency: "USD", lent: 10 })).toMatchObject({
             amount: 10,

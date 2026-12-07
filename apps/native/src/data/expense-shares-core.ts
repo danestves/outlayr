@@ -13,11 +13,11 @@ import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
 import { transfers } from "@/db/schema";
+import { usdAtEntryRate } from "@/domain/fee-purchase";
 
 import { getAccountById } from "./accounts-core";
 import type { Account } from "./accounts-core";
 import { Meta } from "./app-meta-core";
-import { usdAtEntryRate } from "./fee-purchase";
 import { localRateLookup } from "./rates";
 import { restoreStamp } from "./sync-engine-core";
 import { getTransactionById } from "./transactions-core";
