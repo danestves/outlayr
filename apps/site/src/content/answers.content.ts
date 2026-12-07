@@ -8075,8 +8075,8 @@ const answers = {
                         name: "Outlayr",
                         slug: "outlayr",
                         summary: t({
-                            en: "Outlayr fits when you already know which subscriptions you pay and want their monthly cost and a reminder before each charge, without giving an app access to your bank.",
-                            es: "Outlayr encaja cuando ya sabes qué suscripciones pagas y quieres ver cuánto te cuestan al mes y recibir un aviso antes de cada cobro, aunque sea en dólares y sin darle acceso a tu banco a ninguna app.",
+                            en: "Outlayr fits when you already know which subscriptions you pay and want to see their monthly cost and set reminders before they charge you, without giving an app access to your bank.",
+                            es: "Outlayr encaja cuando ya sabes qué suscripciones pagas y quieres ver cuánto te cuestan al mes y poner recordatorios antes de que te cobren, aunque sea en dólares y sin darle acceso a tu banco a ninguna app.",
                         }),
                     },
                     {
@@ -8674,8 +8674,8 @@ const answers = {
                         name: "Outlayr",
                         slug: "outlayr",
                         summary: t({
-                            en: "Outlayr fits when you live, earn, or travel between currencies and want past totals to stay put: each purchase keeps the rate from the day you paid, in any of 165 currencies, with no bank to link.",
-                            es: "Outlayr encaja cuando vives, cobras o viajas entre monedas y no quieres que se muevan los totales de meses pasados: cada compra guarda la tasa del día en que pagaste, en cualquiera de 165 monedas y sin vincular un banco.",
+                            en: "Outlayr fits when you live, earn, or travel between currencies: each purchase keeps the currency you paid in and the rate from that day, or one you type, in any of 165 currencies and with no bank to link.",
+                            es: "Outlayr encaja cuando vives, cobras o viajas entre monedas: cada compra guarda la moneda en que pagaste y la tasa de ese día, o la que escribas, en cualquiera de 165 monedas y sin vincular un banco.",
                         }),
                     },
                     {
