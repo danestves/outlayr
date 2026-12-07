@@ -1,7 +1,7 @@
 import serif from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
 import mono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import rounded from "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url";
-import { LANGUAGES, localeFromParam } from "@outlayr/shared/i18n";
+import { localeFromParam } from "@outlayr/shared/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntlayer } from "intlayer";
 
@@ -19,7 +19,7 @@ import { Ways } from "@/components/home/ways";
 import { getDemoCast } from "@/lib/demo-cast";
 import { scanMotion } from "@/lib/motion";
 import { getHomeStats } from "@/lib/open-stats";
-import { faqPage, ldJson, pageMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { getStoreRating } from "@/lib/store-rating";
 
 const AGENT_LINKS = [
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/{-$locale}/")({
     headers: () => ({ Link: AGENT_LINKS }),
     head: ({ params }) => {
         const locale = localeFromParam(params.locale);
-        const { faq, meta } = getIntlayer("home", locale);
+        const { meta } = getIntlayer("home", locale);
         return {
             links: [serif, mono, rounded].map((href) => ({
                 as: "font",
@@ -54,7 +54,6 @@ export const Route = createFileRoute("/{-$locale}/")({
                 type: "font/woff2",
             })),
             meta: pageMeta(meta.title, meta.description, { kind: "home", locale }),
-            scripts: [ldJson(faqPage(faq, LANGUAGES[locale].lang))],
         };
     },
 });
