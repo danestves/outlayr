@@ -142,6 +142,10 @@ jobs:
             - name: Tests
               run: vp run $TEST test
 
+            - name: React Compiler
+              if: needs.changes.outputs.native == 'true'
+              run: vp run --filter @outlayr/native test:compiler
+
     bundle:
         name: expo export (ios)
         needs: changes

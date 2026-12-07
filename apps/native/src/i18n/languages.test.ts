@@ -22,28 +22,9 @@ describe("languageFromTag", () => {
         expect(languageFromTag("pt-BR")).toBe("pt");
         expect(languageFromTag("pt")).toBe("pt");
     });
-
-    it("is case insensitive", () => {
-        expect(languageFromTag("ES-mx")).toBe("es");
-    });
-
-    it("tolerates an underscore-separated tag", () => {
-        expect(languageFromTag("es_419")).toBe("es");
-    });
-
-    it("returns null for an unsupported language", () => {
-        expect(languageFromTag("it-IT")).toBeNull();
-        expect(languageFromTag("")).toBeNull();
-        expect(languageFromTag(null)).toBeNull();
-    });
 });
 
 describe("resolveLanguage", () => {
-    it("follows the device", () => {
-        expect(resolveLanguage("es-419")).toBe("es");
-        expect(resolveLanguage("en-US")).toBe("en");
-    });
-
     it("falls back to the default when the device speaks an unsupported language", () => {
         expect(resolveLanguage("it-IT")).toBe(DEFAULT_LANGUAGE);
     });

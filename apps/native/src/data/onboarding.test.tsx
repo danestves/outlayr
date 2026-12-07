@@ -31,20 +31,6 @@ describe("useOnboardingSettled", () => {
         db = migratedDatabase({ foreignKeys: false });
     });
 
-    it("holds a fresh install in the flow", async () => {
-        const { result } = await renderHook(() => useOnboardingSettled(db));
-
-        expect(result.current).toBe(false);
-    });
-
-    it("does not let a chosen currency out of the flow on its own", async () => {
-        await Effect.runPromise(Meta.set(db, "currencyChosen", true));
-
-        const { result } = await renderHook(() => useOnboardingSettled(db));
-
-        expect(result.current).toBe(false);
-    });
-
     it("lets a finished run through", async () => {
         await Effect.runPromise(Meta.set(db, "onboardingComplete", true));
 

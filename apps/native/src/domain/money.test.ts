@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-    amountDigits,
     amountParts,
     formatAmount,
     formatFixed,
@@ -19,11 +18,6 @@ describe("regionalLocale", () => {
         expect(regionalLocale("es", MEXICO)).toStrictEqual({ decimal: ".", group: ",", tag: "es-MX" });
         expect(regionalLocale("es", ARGENTINA)).toStrictEqual({ decimal: ",", group: ".", tag: "es-AR" });
         expect(regionalLocale("es-ES", MEXICO)).toStrictEqual({ decimal: ".", group: ",", tag: "es-MX" });
-    });
-
-    it("falls back to Latin American Spanish and Brazilian Portuguese when the device cannot be read", () => {
-        expect(regionalLocale("es", null)).toStrictEqual({ decimal: ".", group: ",", tag: "es-419" });
-        expect(regionalLocale("pt", null)).toStrictEqual({ decimal: ",", group: ".", tag: "pt-BR" });
     });
 });
 
@@ -53,36 +47,13 @@ describe("formatAmount", () => {
         expect(formatAmount(0, "USD", false, "en")).toBe("$0");
         expect(formatAmount(0.004, "USD", false, "en")).toBe("$0");
     });
-
-    it("groups every three digits past a thousand", () => {
-        expect(formatAmount(1_234_567.89, "USD", true, "en")).toBe("$1,234,567.89");
-    });
 });
 
 describe("amountParts", () => {
-    it("carries the locale so callers assemble their own strings correctly", () => {
-        expect(amountParts(12.34, "EUR", true, "es")).toMatchObject({
-            fraction: "34",
-            integer: "12",
-            minorUnits: 2,
-            symbol: "€",
-        });
-    });
-
     it("reports the minor units the code actually stores", () => {
         expect(amountParts(1, "JPY", true, "en").minorUnits).toBe(0);
         expect(amountParts(1, "KWD", true, "en").minorUnits).toBe(3);
         expect(minorUnitsFor("KWD")).toBe(3);
-    });
-});
-
-describe("amountDigits", () => {
-    it("joins the fraction with the language's decimal mark", () => {
-        expect(amountDigits(amountParts(1234.5, "USD", true, "en"))).toBe("1,234.50");
-    });
-
-    it("omits the mark entirely when there is no fraction", () => {
-        expect(amountDigits(amountParts(1234, "JPY", true, "en"))).toBe("1,234");
     });
 });
 

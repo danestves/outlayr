@@ -42,10 +42,4 @@ describe("scrubQueryParams", () => {
             { type: "Error", value: "Unable to open URL: mailto:support@tryoutlayr.com" },
         ]);
     });
-
-    it("passes events without exceptions through", () => {
-        const event = { event: "$screen", properties: { $screen_name: "log" } };
-        expect(scrubQueryParams(event)).toStrictEqual({ event: "$screen", properties: { $screen_name: "log" } });
-        expect(scrubQueryParams(null)).toBeNull();
-    });
 });

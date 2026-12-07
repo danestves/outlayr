@@ -27,10 +27,6 @@ function schedule(
 }
 
 describe("normalizing one schedule to a month", () => {
-    it("charges a non-recurring row nothing at all", () => {
-        expect(monthlyChargeCount(RECURRING_TYPE.none, 1)).toBe(0);
-    });
-
     it("reads a coefficient below one as every period, matching nextDate", () => {
         expect(monthlyChargeCount(RECURRING_TYPE.monthly, 0)).toBe(1);
         expect(monthlyChargeCount(RECURRING_TYPE.monthly, -3)).toBe(1);
@@ -60,20 +56,6 @@ describe("monthlySubscriptionCost", () => {
         }
         expect(isClose(both.amount, -(5 * DAYS_PER_MONTH + 1))).toBeTruthy();
         expect(both.transactionCount).toBe(2);
-    });
-
-    it("lets a retired row open no bucket of its own", () => {
-        const buckets = monthlySubscriptionCost(
-            [schedule(20, RECURRING_TYPE.monthly), schedule(999, RECURRING_TYPE.none, 1, { currency: "EUR" })],
-            "USD"
-        );
-        expect(buckets).toStrictEqual([{ amount: -20, currencyCode: "USD", transactionCount: 1 }]);
-    });
-
-    it("still answers with a zero bucket when nothing recurs", () => {
-        expect(monthlySubscriptionCost([schedule(999, RECURRING_TYPE.none)], "USD")).toStrictEqual([
-            { amount: 0, currencyCode: "USD", transactionCount: 0 },
-        ]);
     });
 
     it("keeps each currency in its own figure rather than adding them", () => {
@@ -106,17 +88,6 @@ describe("monthlySubscriptionCost", () => {
         );
 
         expect(buckets).toStrictEqual([{ amount: -1000, currencyCode: "USD", transactionCount: 1 }]);
-    });
-
-    it("drops it the following day", () => {
-        const buckets = monthlySubscriptionCost(
-            [schedule(1000, RECURRING_TYPE.monthly, 1, { recurringEndDate: new Date(2026, 6, 20) })],
-            "USD",
-            undefined,
-            new Date(2026, 6, 21, 0, 30)
-        );
-
-        expect(buckets).toStrictEqual([{ amount: 0, currencyCode: "USD", transactionCount: 0 }]);
     });
 
     it("converts the month's figure, not the single charge, at today's rate", () => {

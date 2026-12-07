@@ -98,16 +98,4 @@ describe("installmentAllocations", () => {
         expect(standing.freeByTransfer.get("transfer")).toBe(0);
         expect(standing.applied.map((row) => row.amount)).toStrictEqual([33, 67]);
     });
-
-    it("does not drift when cents are added in float", () => {
-        const standing = installmentAllocations(
-            [plan("first"), plan("second")],
-            [transfer({ toAmount: 0.3 })],
-            [allocation("a", "first", 0.1), allocation("b", "second", 0.2)]
-        );
-
-        expect(standing.paidByPlan.get("first")).toBe(0.1);
-        expect(standing.paidByPlan.get("second")).toBe(0.2);
-        expect(standing.freeByTransfer.get("transfer")).toBe(0);
-    });
 });

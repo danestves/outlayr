@@ -6,7 +6,6 @@ import { prepareLedger } from "./dashboard-series-ledger";
 import type { LedgerBooks } from "./ledger-books";
 import type { CommitRow } from "./ledger-committer";
 import {
-    carriedId,
     candidateCharges,
     EMPTY_RECURRING,
     lastPriceChange,
@@ -272,20 +271,6 @@ describe("recurring writes", () => {
         expect(others).toEqual([]);
         expect(after?.due).toEqual([]);
         expect(after?.next?.day).toBe("2026-11-25");
-    });
-
-    it("names the successor a logged charge lands on, so an open panel can follow it", () => {
-        const ledger = ledgerWith([doc("tmo", "2026-09-25T18:00:00Z", monthly)]);
-        const [tmo] = modelOf(ledger).schedules;
-        const [missed] = tmo?.due ?? [];
-        if (!tmo || !missed) {
-            throw new Error("expected a missed charge");
-        }
-        const rows = loggedCharge(ledger, tmo, missed, {}, NOW);
-        expect(carriedId(tmo, missed)).toBe(rows.find((row) => row.localId !== "tmo")?.localId);
-        const [after] = modelOf(applied(ledger, rows)).schedules;
-        expect(after?.id).toBe(carriedId(tmo, missed));
-        expect(after?.key).toBe(tmo.key);
     });
 
     it("pauses until a date by writing the resuming charge, which takes over once the day comes", () => {

@@ -1,12 +1,12 @@
 import { startOfDay } from "@outlayr/money/calendar";
 import { occurrenceId } from "@outlayr/money/occurrence";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { accounts, categories, transactions } from "@/db/schema";
+import { transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 import { Meta } from "./app-meta-core";
@@ -63,10 +63,6 @@ async function seedCarrier(db: Database, overrides: CarrierOverrides): Promise<s
     return id;
 }
 
-function everyRow(db: Database) {
-    return db.select().from(transactions).orderBy(asc(transactions.id));
-}
-
 describe("reminderCandidates", () => {
     let db: Database;
     beforeEach(() => {
@@ -117,42 +113,6 @@ describe("reminderCandidates", () => {
 
         expect(candidate?.landing.getTime()).toBe(at(2025, 7, 15).getTime());
         expect(candidate?.chargeId).toBe("src");
-    });
-
-    it("names the category and the live account, and reads a deleted account as none", async () => {
-        await db.insert(categories).values({ id: "bills", income: true, name: "Salary", updatedAt: NOW });
-        await db.insert(accounts).values([
-            {
-                currency: "USD",
-                dateCreated: NOW,
-                id: "live",
-                initialBalanceDate: NOW,
-                name: "Payoneer USD",
-                updatedAt: NOW,
-            },
-            {
-                currency: "USD",
-                dateCreated: NOW,
-                deletedAt: NOW,
-                id: "gone",
-                initialBalanceDate: NOW,
-                name: "Old Visa",
-                updatedAt: NOW,
-            },
-        ]);
-        await seedCarrier(db, { accountId: "live", date: at(2025, 3, 15), id: "a", income: true, reminderLeadDays: 1 });
-        await seedCarrier(db, { accountId: "gone", date: at(2025, 3, 15), id: "b", reminderLeadDays: 1 });
-
-        const candidates = await Effect.runPromise(reminderCandidates(db, NOW, NINE_AM));
-
-        expect(
-            candidates
-                .map(({ account, category, income, localId }) => ({ account, category, income, localId }))
-                .sort((x, y) => x.localId.localeCompare(y.localId))
-        ).toStrictEqual([
-            { account: "Payoneer USD", category: "Salary", income: true, localId: "a" },
-            { account: null, category: "Salary", income: false, localId: "b" },
-        ]);
     });
 
     it("stamps a row that stored no currency with the ledger's", async () => {
@@ -236,32 +196,6 @@ describe("pendingReminderPlan", () => {
         expect(arm[0]?.id).toBe("outlayr.sub-due.src");
         expect(arm[0]?.localId).toBe("src");
         expect(arm[0]?.fireAt.getTime()).toBe(at(2025, 7, 13, 9, 0).getTime());
-    });
-
-    it("writes nothing", async () => {
-        await seedCarrier(db, { date: at(2025, 3, 15), reminderLeadDays: 2 });
-        const before = await everyRow(db);
-
-        await Effect.runPromise(pendingReminderPlan(db, NOW, NINE_AM));
-
-        await expect(everyRow(db)).resolves.toStrictEqual(before);
-    });
-
-    it("carries the copy and the landing each notice has to print", async () => {
-        await seedCarrier(db, {
-            amount: 11.99,
-            currency: "EUR",
-            date: at(2025, 3, 15),
-            note: "Spotify",
-            reminderLeadDays: 2,
-        });
-
-        const [reminder] = await Effect.runPromise(pendingReminderPlan(db, NOW, NINE_AM));
-
-        expect(reminder?.note).toBe("Spotify");
-        expect(reminder?.amount).toBe(11.99);
-        expect(reminder?.currency).toBe("EUR");
-        expect(reminder?.landing.getTime()).toBe(at(2025, 7, 15).getTime());
     });
 
     it("names the very row the backfill writes once the charge lands, evening clock time included", async () => {

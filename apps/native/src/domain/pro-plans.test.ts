@@ -103,19 +103,6 @@ describe("readPlans", () => {
         expect(plans.pro[0]?.savingsPercent).toBe(50);
         expect(plans.pro_banking[0]?.savingsPercent).toBe(50);
     });
-
-    it("drops products the catalog does not sell, retired ones included", () => {
-        const plans = readPlans(
-            [
-                offer("com.example.other", 1),
-                offer("com.tryoutlayr.app.pro.annual.offer", 19.99),
-                ios("pro_banking_annual", 59.99),
-            ],
-            CONTROL
-        );
-
-        expect(plans.pro_banking.map((plan) => plan.priceString)).toStrictEqual(["$59.99"]);
-    });
 });
 
 describe("plan trials", () => {

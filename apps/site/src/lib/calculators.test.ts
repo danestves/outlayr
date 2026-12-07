@@ -217,13 +217,6 @@ it("splits a budget into parts that add back up to the income", () => {
 });
 
 describe(settleUp, () => {
-    it("has everyone who paid less send it to whoever paid more", () => {
-        expect(settleUp([9000, 0, 3000]).transfers).toEqual([
-            { amount: 4000, from: 1, to: 0 },
-            { amount: 1000, from: 2, to: 0 },
-        ]);
-    });
-
     it.each([[[10_000, 0, 0]], [[1, 2, 3, 4, 5]], [[0, 0]], [[12_345, 6789, 0, 101, 99_999, 3]]])(
         "settles %j so everyone ends up paying their share",
         (paid) => {

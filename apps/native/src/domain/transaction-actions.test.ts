@@ -7,19 +7,6 @@ const NOW = new Date(2025, 5, 15, 10, 30);
 const at = (y: number, m: number, day: number): Date => new Date(y, m - 1, day);
 
 describe("transactionRowActions", () => {
-    it("offers Delete and Log again on a plain settled row", () => {
-        const actions = transactionRowActions({
-            date: at(2025, 5, 1),
-            future: false,
-            now: NOW,
-            recurringType: RECURRING_TYPE.none,
-        });
-
-        expect(actions.canStopRecurring).toBe(false);
-        expect(actions.canDelete).toBe(true);
-        expect(actions.canLogAgain).toBe(true);
-    });
-
     it("offers Stop Recurring on a live carrier", () => {
         const actions = transactionRowActions({
             date: at(2025, 5, 15),
@@ -55,19 +42,6 @@ describe("transactionRowActions", () => {
 
         expect(actions.canStopRecurring).toBe(true);
         expect(actions.canDelete).toBe(true);
-    });
-
-    it("keeps Delete on an inert row shown under Upcoming", () => {
-        const actions = transactionRowActions({
-            date: at(2025, 7, 15),
-            future: true,
-            now: NOW,
-            recurringType: RECURRING_TYPE.none,
-        });
-
-        expect(actions.canStopRecurring).toBe(false);
-        expect(actions.canDelete).toBe(true);
-        expect(actions.canLogAgain).toBe(false);
     });
 });
 

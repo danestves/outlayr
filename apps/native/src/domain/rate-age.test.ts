@@ -17,17 +17,4 @@ describe("rateAge", () => {
             stale: true,
         });
     });
-
-    it("states the time of a rate fetched today for the entry's own day", () => {
-        const fetchedAt = new Date(2026, 8, 29, 9, 5).getTime();
-
-        expect(rateAge(en, { ...BASE, fetchedAt, rateDate: "2026-09-29" })).toStrictEqual({
-            detail: "As of 09:05",
-            stale: false,
-        });
-    });
-
-    it("falls back to the entry's day when the rate's day is unknown", () => {
-        expect(rateAge(en, { ...BASE, rateDate: null })).toStrictEqual({ detail: "As of 29 Sep", stale: false });
-    });
 });

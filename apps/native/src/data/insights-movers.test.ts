@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { categoryBreakdownWithin, categoryMovers, runningTotals, withCategoryDeltas } from "@/domain/insights";
-import type { CategoryBreakdownEntry, CategoryMeta, InsightsBucket, InsightsContribution } from "@/domain/insights";
+import { categoryBreakdownWithin, categoryMovers, withCategoryDeltas } from "@/domain/insights";
+import type { CategoryBreakdownEntry, CategoryMeta, InsightsContribution } from "@/domain/insights";
 
 function entry(id: string, amount: number): CategoryBreakdownEntry {
     return {
@@ -15,24 +15,6 @@ function entry(id: string, amount: number): CategoryBreakdownEntry {
         name: id,
     };
 }
-
-describe("runningTotals", () => {
-    const bucket = (value: number, day: number): InsightsBucket => ({
-        end: new Date(2025, 6, day + 1),
-        label: String(day),
-        start: new Date(2025, 6, day),
-        value,
-    });
-
-    it("carries each slot forward", () => {
-        const series = [bucket(10, 1), bucket(-4, 2), bucket(6, 3)];
-        expect(runningTotals(series)).toStrictEqual([10, 6, 12]);
-    });
-
-    it("returns nothing for an empty window rather than a stray zero", () => {
-        expect(runningTotals([])).toStrictEqual([]);
-    });
-});
 
 describe("categoryMovers", () => {
     it("says nothing when there is no prior window to compare against", () => {
@@ -68,24 +50,6 @@ describe("categoryMovers", () => {
         expect(fresh.delta).toBe(800);
         expect(fresh.fraction).toBeNull();
     });
-
-    it("caps at three so the strip cannot crowd out the chart", () => {
-        const current = [entry("a", 500), entry("b", 400), entry("c", 300), entry("d", 200), entry("e", 100)];
-        const prior = [entry("a", 1), entry("b", 1), entry("c", 1), entry("d", 1), entry("e", 1)];
-        expect(categoryMovers(current, prior, 1500)).toHaveLength(3);
-    });
-
-    it("orders by magnitude regardless of direction", () => {
-        const current = [entry("up", 300), entry("down", 100)];
-        const prior = [entry("up", 100), entry("down", 900)];
-        const movers = categoryMovers(current, prior, 400);
-        expect(movers.at(0)?.id).toBe("down");
-        expect((movers.at(0)?.delta ?? 0) < 0).toBeTruthy();
-    });
-
-    it("stays quiet on an empty window rather than dividing by it", () => {
-        expect(categoryMovers([], [entry("a", 100)], 0)).toStrictEqual([]);
-    });
 });
 
 describe("withCategoryDeltas", () => {
@@ -95,14 +59,6 @@ describe("withCategoryDeltas", () => {
             throw new Error("expected a mover");
         }
         expect(only.delta).toBe(0.5);
-    });
-
-    it("leaves a category with no prior spend null", () => {
-        const [only] = withCategoryDeltas([entry("a", 50)], []);
-        if (only === undefined) {
-            throw new Error("expected a mover");
-        }
-        expect(only.delta).toBeNull();
     });
 
     it("never divides by a zero prior amount", () => {

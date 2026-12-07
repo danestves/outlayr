@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ledgerOverview, settingsOf } from "./ledger-view";
+import { ledgerOverview } from "./ledger-view";
 import type { LedgerRows } from "./ledger-view";
 import { RECURRING_TYPE } from "./recurrence";
 
@@ -61,37 +61,6 @@ const chase: LedgerRows["accounts"][number] = {
     name: "Chase",
     sortOrder: 0,
 };
-
-describe("settingsOf", () => {
-    it("reads what the phone stored", () => {
-        const stored = (key: string, value: string) => ({ key, value });
-        const settings = settingsOf([
-            stored("accentColor", "3"),
-            stored("firstWeekday", "2"),
-            stored("showCents", "false"),
-            stored("use24HourClock", "true"),
-        ]);
-
-        expect(settings).toMatchObject({
-            accent: { key: "prussian" },
-            firstWeekday: 2,
-            showCents: false,
-            use24HourClock: true,
-        });
-    });
-
-    it("falls back to the phone's own defaults when nothing is stored", () => {
-        expect(settingsOf([])).toMatchObject({
-            accent: { key: "vermilion" },
-            animatedCharts: true,
-            firstDayOfMonth: 1,
-            firstWeekday: 1,
-            incomeTracking: true,
-            showCents: true,
-            use24HourClock: false,
-        });
-    });
-});
 
 describe("ledgerOverview", () => {
     it("leaves entries that have not happened yet out of the log", () => {

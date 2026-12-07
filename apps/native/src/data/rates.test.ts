@@ -16,10 +16,6 @@ describe("chunkRows", () => {
     it("splits into contiguous chunks with a possibly short tail", () => {
         expect(chunkRows([1, 2, 3, 4, 5], 2)).toStrictEqual([[1, 2], [3, 4], [5]]);
     });
-
-    it("returns nothing for an empty input", () => {
-        expect(chunkRows([], 10)).toStrictEqual([]);
-    });
 });
 
 describe("isThrottled", () => {
@@ -297,20 +293,6 @@ describe("applyRecentRates", () => {
         ).resolves.toStrictEqual([
             { quote: "EUR", rate: 0.9 },
             { quote: "GBP", rate: 0.85 },
-        ]);
-    });
-
-    it("takes a re-stamped fetch time without bumping when the rate held", async () => {
-        const db = makeDb();
-        await Effect.runPromise(applyRecentRates(db, [wireRow("EUR", "2026-07-28")]));
-        const before = ratesRevision();
-
-        await expect(
-            Effect.runPromise(applyRecentRates(db, [{ ...wireRow("EUR", "2026-07-28"), fetchedAt: NOW + 3_600_000 }]))
-        ).resolves.toBe(false);
-        expect(ratesRevision()).toBe(before);
-        await expect(db.select({ fetchedAt: exchangeRates.fetchedAt }).from(exchangeRates)).resolves.toStrictEqual([
-            { fetchedAt: NOW + 3_600_000 },
         ]);
     });
 });

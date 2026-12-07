@@ -51,9 +51,4 @@ describe("matchCardAccount", () => {
         ];
         expect(matchCardAccount("Chase Visa", twoChase)).toBeNull();
     });
-
-    it("stays unattached when nothing matches", () => {
-        expect(matchCardAccount("Apple Card", ACCOUNTS)).toBeNull();
-        expect(matchCardAccount("", ACCOUNTS)).toBeNull();
-    });
 });

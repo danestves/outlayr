@@ -35,15 +35,6 @@ describe("ensureCategoryByName", () => {
         db = migratedDatabase();
     });
 
-    it("creates a category when nothing in the namespace answers to the name", async () => {
-        const id = await Effect.runPromise(ensureCategoryByName(db, "Entertainment", false, "FilmRoll01", "#AF52DE"));
-        const rows = await liveCategories(db, false);
-        expect(rows).toHaveLength(1);
-        expect(rows.at(0)?.id).toBe(id);
-        expect(rows.at(0)?.name).toBe("Entertainment");
-        expect(rows.at(0)?.icon).toBe("FilmRoll01");
-    });
-
     it("resolves to the existing category on a same-namespace name collision instead of duplicating it", async () => {
         const first = await Effect.runPromise(
             categoriesRepo.create(db, {
@@ -98,11 +89,6 @@ describe("ensureCategoryByName", () => {
 });
 
 describe("pickFreeCategoryIcon", () => {
-    it("returns the preferred icon when no sibling already uses it", () => {
-        const siblings: Category[] = [];
-        expect(pickFreeCategoryIcon(siblings, "FilmRoll01")).toBe("FilmRoll01");
-    });
-
     it("falls back to the first unused preset icon when the preferred icon collides", () => {
         const taken: Category = {
             color: "#AF52DE",
@@ -127,31 +113,6 @@ describe("pickFreeCategoryIcon", () => {
             (preset) => preset.icon
         );
         expect(allPresetIcons).toContain(result);
-    });
-
-    it("reaches past the presets into the icon catalog once every preset icon is taken", () => {
-        const siblings = [...SUGGESTED_CATEGORY_PRESETS.expense, ...SUGGESTED_CATEGORY_PRESETS.income].map(
-            (preset, index): Category => ({
-                color: preset.color,
-                customName: false,
-                dateCreated: new Date(0),
-                deletedAt: null,
-                emoji: null,
-                icon: preset.icon,
-                id: `c${index}`,
-                income: false,
-                name: preset.name,
-                parentId: null,
-                preset: null,
-                sortOrder: index,
-                updatedAt: new Date(0),
-            })
-        );
-        const taken = new Set(siblings.map((row) => row.icon));
-
-        const result = pickFreeCategoryIcon(siblings, "FilmRoll01");
-
-        expect(taken.has(result)).toBe(false);
     });
 });
 

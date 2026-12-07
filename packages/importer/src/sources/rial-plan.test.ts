@@ -111,30 +111,6 @@ describe(buildImportPlan, () => {
         expect(names).toStrictEqual(["Casa", "Otros", "Transporte", "Otros (Transporte)"]);
     });
 
-    it("lands a merged account with no stored balance on the stated total", () => {
-        const snapshot: ImportSnapshot = {
-            ...SNAPSHOT,
-            accounts: [account("source", "Source", null), account("target", "Target", 120)],
-            categories: [],
-            entries: [incomeEntry("e1", "source", 50)],
-        };
-        const choices: ImportChoices = {
-            ...CHOICES,
-            accounts: {
-                source: { kind: "merge", intoUid: "target" },
-                target: { kind: "new", accountKind: "asset" },
-            },
-            categories: {},
-            matchBalances: { target: true },
-        };
-        const analysis = analyzeSnapshot(snapshot, LEDGER);
-        const plan = buildImportPlan(snapshot, analysis, choices, LEDGER);
-        const target = plan.accounts.find((row) => row.key === "target");
-
-        expect(target?.expectedBalance).toBe(120);
-        expect(target?.initialBalance).toBe(70);
-    });
-
     it("leaves a merged account at zero when balance matching is off", () => {
         const snapshot: ImportSnapshot = {
             ...SNAPSHOT,

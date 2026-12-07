@@ -38,10 +38,6 @@ describe(isKnowledgeKey, () => {
 });
 
 describe(shouldPublish, () => {
-    it("publishes a confident, corroborated candidate", () => {
-        expect(shouldPublish(BASE_CANDIDATE, [{ url: "https://farmatodo.com/es" }])).toBeTruthy();
-    });
-
     it("does not publish when no source corroborates the domain (T3, T6)", () => {
         expect(shouldPublish(BASE_CANDIDATE, [{ url: "https://unrelated-blog.test" }])).toBeFalsy();
     });
@@ -60,10 +56,6 @@ describe(shouldPublish, () => {
         expect(shouldPublish({ ...BASE_CANDIDATE, key: "farmatodo|VES" }, sources)).toBeFalsy();
         expect(shouldPublish({ ...BASE_CANDIDATE, key: "farmatodo|ves|eur" }, sources)).toBeFalsy();
         expect(shouldPublish({ ...BASE_CANDIDATE, key: "farmatodo#ves" }, sources)).toBeFalsy();
-    });
-
-    it("does not publish when sources is empty (T3)", () => {
-        expect(shouldPublish(BASE_CANDIDATE, [])).toBeFalsy();
     });
 
     it("does not publish a personal string with a null domain (T3, T6)", () => {

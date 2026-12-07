@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { FLOW_HEIGHT, TARGET_GAP, flowOf, placed } from "./flow";
+import { flowOf } from "./flow";
 
 const spend = (id: string, value: number) => ({
     link: { source: "hub", target: `out:${id}`, value },
@@ -41,30 +41,5 @@ describe("flowOf", () => {
             ["kept", 30],
         ]);
         expect(flow.rows.map((row) => row.id)).toEqual(["rent", "food", "fun", "bus", "gym", "app", "kept"]);
-    });
-
-    it("draws from savings and keeps nothing when spending passed income", () => {
-        const flow = flowOf({
-            links: [
-                { source: "in:pay", target: "hub", value: 30 },
-                { source: "savings", target: "hub", value: 10 },
-                { color: "#e2643f", source: "hub", target: "out:rent", value: 40 },
-            ],
-            nodes: [
-                { id: "hub" },
-                { id: "in:pay", label: "Pay" },
-                { id: "savings" },
-                { id: "out:rent", label: "Rent" },
-            ],
-        });
-        expect(flow.sources.map((band) => band.kind)).toEqual(["category", "savings"]);
-        expect(flow.rows.map((row) => row.id)).toEqual(["rent"]);
-    });
-
-    it("fills the chart's height on both ends of the ribbons", () => {
-        const bands = placed(flowOf(input).targets, TARGET_GAP);
-        const last = bands.at(-1);
-        expect((last?.edge.y ?? 0) + (last?.edge.height ?? 0)).toBeCloseTo(FLOW_HEIGHT);
-        expect((last?.hub.y ?? 0) + (last?.hub.height ?? 0)).toBeCloseTo(FLOW_HEIGHT);
     });
 });

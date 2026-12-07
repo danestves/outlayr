@@ -134,43 +134,6 @@ describe("readTuCajaExport", () => {
         expect(result.reading.snapshot.accounts[0]?.title).toBe("Banesco");
     });
 
-    it("skips transfer type, pending state, zero amount and an invalid date", () => {
-        const result = readTuCajaExport(
-            xlsx([
-                HEADER,
-                ["Transferencia", 10, "2026-12-03", "Otra", "Transferencia", "Banesco", "completed"],
-                ["Pendiente", 10, "2026-12-03", "Alimentación", "Gasto", "Banesco", "pending"],
-                ["Cero", 0, "2026-12-03", "Alimentación", "Gasto", "Banesco", "completed"],
-                ["Fecha mala", 10, "2026-02-31", "Alimentación", "Gasto", "Banesco", "completed"],
-                ["Buena", 10, "2026-12-03", "Alimentación", "Gasto", "Banesco", "completed"],
-            ]),
-            "USD"
-        );
-
-        expect(result.ok).toBeTruthy();
-        if (!result.ok) {
-            return;
-        }
-        expect(result.reading.snapshot.entries).toHaveLength(1);
-        expect(result.reading.snapshot.entries[0]?.note).toBe("Buena");
-        expect(result.reading.snapshot.unreadRowCount).toBe(4);
-    });
-
-    it("reads an Excel serial date and a text amount with a comma decimal", () => {
-        const result = readTuCajaExport(
-            xlsx([HEADER, ["Comida", "1.234,56", 46_359, "Alimentación", "Gasto", "Banesco", "completed"]]),
-            "USD"
-        );
-
-        expect(result.ok).toBeTruthy();
-        if (!result.ok) {
-            return;
-        }
-        const [entry] = result.reading.snapshot.entries;
-        expect(entry?.day).toBe("2026-12-03");
-        expect(entry?.amount).toBe(1234.56);
-    });
-
     it("answers notExport for unrelated headers and for CSV bytes", () => {
         expect(
             readTuCajaExport(

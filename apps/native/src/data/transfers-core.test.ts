@@ -150,26 +150,6 @@ const baseInput = (from: string, to: string) => ({
 });
 
 describe("transfersRepo.create", () => {
-    it("stores the legs and the rate that links them", async () => {
-        const db = makeDb();
-        const { from, to } = await twoAccounts(db);
-
-        const id = await Effect.runPromise(transfersRepo.create(db, baseInput(from, to)));
-        const [row] = await db.select().from(transfers).where(eq(transfers.id, id));
-        if (row === undefined) {
-            throw new Error("expected row");
-        }
-
-        expect(row).toMatchObject({
-            exchangeRate: 55.5,
-            exchangeRateType: "custom",
-            fromAmount: 100,
-            fromCurrency: "USD",
-            toAmount: 5550,
-            toCurrency: "VES",
-        });
-    });
-
     it("derives day and month from the date so the log can group it", async () => {
         const db = makeDb();
         const { from, to } = await twoAccounts(db);

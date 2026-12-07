@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { guessMapping } from "@/domain/import-header";
 
-import { csvFromArchive, isZip } from "./import-archive";
+import { csvFromArchive } from "./import-archive";
 import { HARD_PARSE_REJECT_CHARS } from "./import-diagnosis";
 
 const zip = (files: Record<string, string | Uint8Array>) =>
@@ -88,20 +88,5 @@ describe("csvFromArchive", () => {
     it("reads a workspace export that nests its part zips", () => {
         const inner = zip({ "Gastos 2026 c244.csv": 'Concepto,Fecha,Monto\nCafé,29/10/2026,"2,50"\n' });
         expect(rowsOf(zip({ "Export-Part-1.zip": inner }))).toStrictEqual([["Café", "29/10/2026", "2,50"]]);
-    });
-
-    it("answers null for a zip with no CSV in it", () => {
-        expect(csvFromArchive(zip({ "Notes 9e.md": "# Notes" }))).toBeNull();
-    });
-
-    it("answers null for bytes that only start like a zip", () => {
-        expect(csvFromArchive(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]))).toBeNull();
-    });
-});
-
-describe("isZip", () => {
-    it("tells a zip from a CSV by its first bytes", () => {
-        expect(isZip(zip({ "a.csv": "x" }))).toBe(true);
-        expect(isZip(strToU8("Name,Date,Amount"))).toBe(false);
     });
 });

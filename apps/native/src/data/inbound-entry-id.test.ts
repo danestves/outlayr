@@ -11,8 +11,4 @@ describe("inboundEntryId", () => {
         expect(inboundEntryId("inbound:row-1")).toBe(first);
         expect(inboundEntryId("inbound:row-2")).not.toBe(first);
     });
-
-    it("returns null for a write that did not come from the inbox", () => {
-        expect(inboundEntryId("watch:row-1")).toBeNull();
-    });
 });

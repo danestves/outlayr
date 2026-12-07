@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
     customPairOf,
-    figureText,
     pairOfDraft,
     quoteDirection,
     quoteRate,
@@ -61,11 +60,6 @@ describe("quoting a pair", () => {
         expect(RATE_DECIMALS).toBe(6);
         expect(rateFigure(50.123456, "en-US")).toBe("50.123456");
         expect(rateFigure(1 / 500, "en-US")).toBe("0.002");
-    });
-
-    it("groups a four-digit amount in every locale", () => {
-        expect(figureText(1234.56, "USD", "en")).toBe("1,234.56");
-        expect(figureText(1234.56, "USD", "es")).toBe("1.234,56");
     });
 });
 

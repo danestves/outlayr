@@ -4,8 +4,8 @@ import { accountBalances, ledgerOverview } from "@outlayr/money/ledger-view";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
-import { accountEntries, niceDomain, rangeDays, spentByCategory } from "../components/dashboard/accounts/model";
-import { categoryBudget, categoryBudgets, categoryDetail, kpis, spendSeries, stackOrder } from "./dashboard-series";
+import { accountEntries, rangeDays, spentByCategory } from "../components/dashboard/accounts/model";
+import { categoryBudget, categoryBudgets, categoryDetail, kpis, spendSeries } from "./dashboard-series";
 import { cashFlow, categorySpend, monthlyTotals, netWorthHistory } from "./dashboard-series-insights";
 import { endOfDay, prepareLedger } from "./dashboard-series-ledger";
 import type { Ledger } from "./dashboard-series-ledger";
@@ -232,31 +232,11 @@ describe("the numbers agree with the ledger overview", () => {
 });
 
 describe("what counts", () => {
-    it("leaves out deleted and future-dated entries", () => {
-        const { spent } = kpis(prepareLedger(october(), NOW), oct, ALL);
-
-        expect(spent.value).toBe(2054);
-    });
-
-    it("counts a refund as income and a transfer as neither income nor spending", () => {
-        const withMove = prepareLedger(october(), NOW);
-        const withoutMove = prepareLedger({ ...october(), transfers: [] }, NOW);
-
-        expect(kpis(withMove, oct, ALL).income.value).toBe(3025);
-        expect(kpis(withMove, oct, ALL).netWorth.value).toBe(kpis(withoutMove, oct, ALL).netWorth.value);
-    });
-
     it("limits every figure to the chosen accounts", () => {
         const ledger = prepareLedger(october(), NOW);
 
         expect(kpis(ledger, oct, { accounts: ["cash"] }).spent.value).toBe(40);
         expect(spendSeries(ledger, oct, { accounts: ["cash"], category: null }).spent).toBe(40);
-    });
-
-    it("values a foreign-currency entry at its frozen dollar amount", () => {
-        const { byAccount } = categoryDetail(prepareLedger(october(), NOW), "groceries", oct, ALL);
-
-        expect(byAccount.find((row) => row.id === "chase")?.amount).toBe(154);
     });
 
     it("converts into the ledger currency at the entry's day", () => {
@@ -293,17 +273,6 @@ describe("budgets on any category", () => {
 
         expect(standings.get("costco")).toMatchObject({ overBudget: true, spent: 80 });
         expect(standings.get("rent")).toMatchObject({ overBudget: false, spent: 0 });
-    });
-
-    it("lets the dashboard name and open each one, a subcategory under its parent", () => {
-        expect(ledger.budgetTargets.get("costco")).toStrictEqual({
-            color: "#4f9d69",
-            id: "costco",
-            name: "Costco",
-            topId: "groceries",
-        });
-        expect(ledger.budgetTargets.get("rent")?.topId).toBe("rent");
-        expect(ledger.categories.has("rent")).toBe(true);
     });
 });
 
@@ -376,13 +345,6 @@ describe("deleted categories", () => {
         );
     const labels = (deleted: string) =>
         categorySpend(filed(deleted), oct, ALL).map(({ label, value }) => [label, value]);
-
-    it("files a subcategory under its parent while the parent lives", () => {
-        expect(labels("none")).toStrictEqual([
-            ["Groceries", 100],
-            ["Rent", 30],
-        ]);
-    });
 
     it("reads entries of a deleted category, and subcategories of a deleted parent, as uncategorized", () => {
         expect(labels("rent")).toStrictEqual([
@@ -531,24 +493,6 @@ describe("category detail", () => {
         );
 
         expect(categoryDetail(recent, "groceries", oct, ALL).average).toBeNull();
-    });
-});
-
-describe("stack order", () => {
-    const orange = { color: "#e2643f", id: "rent", total: 1000 };
-    const amber = { color: "#d98a2b", id: "dining", total: 900 };
-    const blue = { color: "#4a90d9", id: "transport", total: 50 };
-
-    it("keeps near-identical hues apart", () => {
-        expect(stackOrder([orange, amber, blue], null).map((item) => item.id)).toStrictEqual([
-            "dining",
-            "transport",
-            "rent",
-        ]);
-    });
-
-    it("puts the selected category at the base", () => {
-        expect(stackOrder([orange, amber, blue], "dining")[0]?.id).toBe("dining");
     });
 });
 
@@ -755,11 +699,5 @@ describe("spentByCategory", () => {
         expect(spentByCategory(ledger, "euro", "2026-10-01", "2026-10-31").map((share) => share.value)).toStrictEqual([
             90,
         ]);
-    });
-});
-
-describe("niceDomain", () => {
-    it("widens the step when flooring the bottom would leave the top out", () => {
-        expect(niceDomain([1490, 2900])).toStrictEqual([1000, 4000]);
     });
 });

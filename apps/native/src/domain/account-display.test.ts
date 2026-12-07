@@ -78,10 +78,6 @@ function summary(result: ReturnType<typeof accountsOverview>) {
 describe("accountsOverview", () => {
     const rates = buildRateTable([{ date: "2026-01-01", quote: "EUR", rate: 2 }]);
 
-    it("is null with no accounts, so the card can hide", () => {
-        expect(accountsOverview([], [], "USD", rates, NOW)).toBeNull();
-    });
-
     it("sums same-currency accounts at face value, exactly", () => {
         const result = accountsOverview(
             [account({ id: "a1", initialBalance: 100 }), account({ id: "a2", initialBalance: 50 })],

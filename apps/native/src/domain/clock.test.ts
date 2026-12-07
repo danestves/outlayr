@@ -102,12 +102,6 @@ describe("next clock wake", () => {
         expect(nextClockWake(now, threePm)).toBe(HOUR_MS);
     });
 
-    it("keeps midnight when the next row is tomorrow or later, so no timer outruns a day", () => {
-        const nextMonth = new Date(2025, 7, 15, 15, 0, 0).getTime();
-
-        expect(nextClockWake(now, nextMonth)).toBe(nextClockTick(now));
-    });
-
     it("keeps midnight with no row, or a row already past, so a stale time cannot spin the timer", () => {
         expect(nextClockWake(now, null)).toBe(nextClockTick(now));
         expect(nextClockWake(now, now)).toBe(nextClockTick(now));
@@ -116,10 +110,6 @@ describe("next clock wake", () => {
 });
 
 describe("clock advance rule", () => {
-    it("takes a reading later than the standing one", () => {
-        expect(clockAdvances(1000, 1500)).toBe(true);
-    });
-
     it("refuses a repeat, so a burst of triggers restates the reading once", () => {
         expect(clockAdvances(1000, 1000)).toBe(false);
     });

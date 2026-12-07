@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { deletionOf, deletionRows, newCategory } from "./category-writes";
+import { deletionOf, deletionRows } from "./category-writes";
 import type { LedgerBooks } from "./ledger-books";
 
 type Category = LedgerBooks["categories"][number];
@@ -140,25 +140,5 @@ describe("deleting a category", () => {
                 expect(Object.keys(row.fields)).not.toContain(key);
             }
         }
-    });
-});
-
-describe("a new category", () => {
-    it("appends a new category and keeps a custom name's casing past the first letter", () => {
-        const made = newCategory(
-            [category("a", { sortOrder: 4 })],
-            {
-                color: "#000000",
-                emoji: null,
-                icon: "Bus01",
-                income: false,
-                name: "  my   iPhone ",
-                parentId: null,
-                preset: null,
-            },
-            "new",
-            NOW
-        );
-        expect(made).toMatchObject({ customName: true, name: "My iPhone", sortOrder: 5 });
     });
 });

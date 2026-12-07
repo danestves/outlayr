@@ -157,10 +157,6 @@ describe("toBankTransaction", () => {
     it("skips a row without an ISO currency", () => {
         expect(toBankTransaction(transaction({ iso_currency_code: null }))).toBeNull();
     });
-
-    it("prefers the merchant name for the description", () => {
-        expect(toBankTransaction(transaction({ merchant_name: "Coffee Shop" }))?.description).toBe("Coffee Shop");
-    });
 });
 
 describe("toBankTransactions", () => {

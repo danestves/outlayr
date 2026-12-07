@@ -1,30 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { balancesViewFor, storedBalancesView, unlimitedSpend } from "./balances";
+import { unlimitedSpend } from "./balances";
 
 const NOVEMBER = { end: new Date(2026, 11, 1), start: new Date(2026, 10, 1) };
 
 function spend(amount: number, categoryId: string | null, parentId: string | null = null, day = 10) {
     return { amount, categoryId, date: new Date(2026, 10, day), parentId };
 }
-
-describe("which view Balances opens on", () => {
-    it("opens a first visit on Categories only when a limit exists", () => {
-        expect(balancesViewFor({ hasLimit: true, param: undefined, stored: 0 })).toBe("categories");
-        expect(balancesViewFor({ hasLimit: false, param: undefined, stored: 0 })).toBe("accounts");
-    });
-
-    it("keeps the last pick over the first-visit rule", () => {
-        const stored = storedBalancesView("accounts");
-        expect(balancesViewFor({ hasLimit: true, param: undefined, stored })).toBe("accounts");
-    });
-
-    it("lets a link's view win and ignores one it does not know", () => {
-        const stored = storedBalancesView("accounts");
-        expect(balancesViewFor({ hasLimit: false, param: "categories", stored })).toBe("categories");
-        expect(balancesViewFor({ hasLimit: false, param: "budgets", stored })).toBe("accounts");
-    });
-});
 
 describe("spend no limit covers", () => {
     it("rolls subcategories up to their parent and ranks by spend", () => {

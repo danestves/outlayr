@@ -15,7 +15,8 @@
         "i18n:test": "intlayer test",
         "ios": "expo run:ios",
         "start": "vp run i18n:build && expo start",
-        "test": "vp run i18n:build && vp test run"
+        "test": "vp run i18n:build && vp test run",
+        "test:compiler": "NODE_ENV=test node --import vite-plus/register scripts/react-compiler.ts"
     },
     "dependencies": {
         "@better-auth/expo": "catalog:",

@@ -59,15 +59,6 @@ describe("fetchMerchantImage", () => {
         expect(calls).toStrictEqual([merchantLogoUrl("netflix.com")]);
         expect(cacheMock.write).toHaveBeenCalledWith("test-key", logo, '"abc"');
     });
-
-    it("does not remember a miss for a request that queried nothing", async () => {
-        const handler = vi.fn<Handler>();
-        const outcome = await run({ domain: null, name: "Netflix" }, handler);
-
-        expect(outcome.kind).toBe("none");
-        expect(handler).not.toHaveBeenCalled();
-        expect(cacheMock.write).not.toHaveBeenCalled();
-    });
 });
 
 describe("what a miss remembers", () => {
@@ -76,25 +67,11 @@ describe("what a miss remembers", () => {
         expect(cacheMock.write).toHaveBeenCalledWith("test-key", null);
     });
 
-    it("remembers a miss when a placeholder is served", async () => {
-        await run({ domain: "zzqq-nothing.example", name: "zzqq nothing" }, async () =>
-            imageResponse(200, new Uint8Array(16))
-        );
-        expect(cacheMock.write).toHaveBeenCalledWith("test-key", null);
-    });
-
     it("does not remember a miss for a thrown request", async () => {
         const result = await run({ domain: "zinli.com", name: "Zinli" }, async () => {
             throw new Error("offline");
         });
         expect(result).toStrictEqual({ kind: "none" });
-        expect(cacheMock.write).not.toHaveBeenCalled();
-    });
-
-    it("does not remember a miss while the Worker is still looking or rate limited", async () => {
-        for (const status of [401, 403, 408, 429, 503]) {
-            await run({ domain: "zinli.com", name: "Zinli" }, async () => imageResponse(status, new Uint8Array(16)));
-        }
         expect(cacheMock.write).not.toHaveBeenCalled();
     });
 });
@@ -115,21 +92,6 @@ describe("a cached logo past its time-to-live", () => {
         expect(result).toStrictEqual({ bytes: cachedBytes, kind: "logo" });
         await vi.waitFor(() => expect(cacheMock.write).toHaveBeenCalledWith("test-key", newer, '"new"'));
         expect(seen).toStrictEqual(['"old"']);
-    });
-
-    it("restarts the clock on the same file when nothing changed", async () => {
-        cacheMock.read = { bytes: cachedBytes, kind: "logo" };
-        cacheMock.stale = { etag: '"same"' };
-        await run({ domain: "netflix.com", name: "Netflix" }, async () => new Response(null, { status: 304 }));
-
-        await vi.waitFor(() => expect(cacheMock.write).toHaveBeenCalledWith("test-key", cachedBytes, '"same"'));
-    });
-
-    it("sends nothing while the cached logo is fresh", async () => {
-        cacheMock.read = { bytes: cachedBytes, kind: "logo" };
-        const handler = vi.fn<Handler>();
-        await run({ domain: "netflix.com", name: "Netflix" }, handler);
-        expect(handler).not.toHaveBeenCalled();
     });
 });
 

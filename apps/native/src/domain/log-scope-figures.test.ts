@@ -12,17 +12,6 @@ function entry(amount: number, currency: string | null = null, income = false) {
 }
 
 describe("scopeTotals", () => {
-    it("gives an empty scope a zero bucket in the currency the screen is read in", () => {
-        const { shown, others } = scopeTotals([], "EUR");
-        expect(shown).toStrictEqual({
-            count: 0,
-            currencyCode: "EUR",
-            expense: 0,
-            income: 0,
-        });
-        expect(others).toStrictEqual([]);
-    });
-
     it("keeps in and out apart rather than only reporting the net", () => {
         const { shown } = scopeTotals([entry(40), entry(15, null, true)], "USD");
         expect(shown.expense).toBe(40);

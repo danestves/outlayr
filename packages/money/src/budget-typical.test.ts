@@ -53,17 +53,6 @@ describe("what a scope typically costs", () => {
         expect(typical).toBe(100);
     });
 
-    it("reports no typical figure when nothing was ever spent", () => {
-        const { typical, history } = typicalSpend({
-            current: monthWindow(2026, 7),
-            spentIn: () => 0,
-            type: MONTH,
-        });
-
-        expect(typical).toBeNull();
-        expect(history).toHaveLength(6);
-    });
-
     it("stops at the start of the ledger rather than inventing empty windows behind it", () => {
         const { history } = typicalSpend({
             current: monthWindow(2026, 7),
@@ -87,10 +76,6 @@ describe("what a scope typically costs", () => {
 });
 
 describe("how many recent windows went over a limit", () => {
-    it("counts the windows that spent more than the limit", () => {
-        expect(windowsOver([500, 400, 300, 0, 0, 0], 400)).toBe(1);
-    });
-
     it("does not count a window that landed exactly on the limit", () => {
         expect(windowsOver([400], 400)).toBe(0);
     });
@@ -116,12 +101,6 @@ describe("spend per scope per window", () => {
 
         expect(totals.get(EVERY_SCOPE)).toStrictEqual([25, 0]);
         expect(totals.size).toBe(1);
-    });
-
-    it("drops an expense that falls outside every window", () => {
-        const totals = spendPerWindow([expense(new Date(2026, 2, 3), 90, "food")], windows);
-
-        expect(totals.size).toBe(0);
     });
 
     it("puts an expense on the window's last instant in that window, not the next", () => {

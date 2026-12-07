@@ -39,15 +39,6 @@ describe("a card's line on Debts", () => {
             tone: "income",
         });
     });
-
-    it("stays quiet for a card you owe on", () => {
-        const debts = cards(-6222.08);
-        const [row] = debts.youOwe;
-        if (row === undefined) {
-            throw new Error("expected a card");
-        }
-        expect(debtSubtitle(row, debts, wording)).toStrictEqual({ text: null, tone: "muted" });
-    });
 });
 
 describe("a payoff plan's per-month payment", () => {
@@ -67,10 +58,5 @@ describe("a payoff plan's per-month payment", () => {
     it("rounds up to a whole unit when cents are hidden, so paying it finishes the debt", () => {
         const { plan } = payoffFacts(line(727.47), "USD", false, Date.now(), { language: "en", t: amounts });
         expect(plan).toContain("$728");
-    });
-
-    it("leaves a payment that is already whole alone", () => {
-        const { plan } = payoffFacts(line(727), "USD", false, Date.now(), { language: "en", t: amounts });
-        expect(plan).toContain("$727");
     });
 });

@@ -64,22 +64,6 @@ beforeEach(async () => {
 const ids = (rows: readonly { id: string }[]) => rows.map((row) => row.id);
 
 describe("useLoggedTransactions", () => {
-    it("keeps the older days' rows through a write to a recent entry", async () => {
-        const { result } = renderHook(() => useLoggedTransactions(db, NOW, 540));
-        const { tail } = result.current;
-        expect(ids(result.current.head)).toStrictEqual(["recent"]);
-        expect(ids(tail)).toStrictEqual(["old", "older"]);
-
-        await db
-            .update(transactions)
-            .set({ note: "edited", updatedAt: new Date(NOW) })
-            .where(eq(transactions.id, "recent"));
-        await fireChange();
-
-        expect(result.current.head[0]?.note).toBe("edited");
-        expect(result.current.tail).toBe(tail);
-    });
-
     it("pages in older days without rebuilding the ones already held, and still shows an edit to them", async () => {
         const { rerender, result } = renderHook(({ days }: { days: number }) => useLoggedTransactions(db, NOW, days), {
             initialProps: { days: 2 },

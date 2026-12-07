@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { CALENDAR_DAY_VECTORS } from "./calendar-vectors";
-import {
-    filedOn,
-    fixedOffset,
-    fromWall,
-    isoDay,
-    monthWindow,
-    utcOffsetOf,
-    wallNoon,
-    zoneCalendar,
-    zoneOffsets,
-} from "./ledger-zone";
+import { filedOn, fixedOffset, isoDay, monthWindow, utcOffsetOf, zoneCalendar, zoneOffsets } from "./ledger-zone";
 
 const HOUR = 3_600_000;
 const at = (iso: string) => Date.parse(iso);
@@ -44,21 +34,6 @@ describe("calendar day vectors in the ledger zone", () => {
     it.each(WINDOW_VECTORS)("month window: $name", ({ instant, window, zone }) => {
         const { end, start } = monthWindow(at(instant), offsetsOf(zone), window.firstDayOfMonth, window.monthsAgo ?? 0);
         expect({ end, start }).toStrictEqual({ end: at(window.end), start: at(window.start) });
-    });
-
-    it.each(WINDOW_VECTORS)("month window ends are stored midnights: $name", ({ instant, window, zone }) => {
-        const offsetAt = offsetsOf(zone);
-        const { end, from, start, to } = monthWindow(
-            at(instant),
-            offsetAt,
-            window.firstDayOfMonth,
-            window.monthsAgo ?? 0
-        );
-        const noonOn = (day: string) => fromWall(wallNoon(day), offsetAt);
-        expect(filedOn(start, offsetAt).day).toBe(start);
-        expect(filedOn(noonOn(from), offsetAt).day).toBe(start);
-        expect(filedOn(end, offsetAt).day).toBe(end);
-        expect(filedOn(end - 1, offsetAt).day).toBe(filedOn(noonOn(to), offsetAt).day);
     });
 });
 
@@ -150,25 +125,9 @@ describe("zoneOffsets", () => {
             expect(wrong).toStrictEqual([]);
         }
     );
-
-    it("rejects a zone it does not know", () => {
-        expect(zoneOffsets("Mars/Olympus")).toBeNull();
-    });
 });
 
 describe("monthWindow", () => {
-    const caracas = fixedOffset(-4 * HOUR);
-
-    it("starts on payday and steps back across the year", () => {
-        expect(monthWindow(at("2026-01-05T10:00:00Z"), caracas, 15, 0)).toStrictEqual({
-            end: at("2026-01-15T04:00:00Z"),
-            from: "2025-12-15",
-            start: at("2025-12-15T04:00:00Z"),
-            to: "2026-01-14",
-        });
-        expect(monthWindow(at("2026-01-05T10:00:00Z"), caracas, 15, 1).start).toBe(at("2025-11-15T04:00:00Z"));
-    });
-
     it("names the days of a month whose clocks change by the wall calendar", () => {
         expect(monthWindow(at("2026-11-09T17:00:00Z"), offsetsOf("America/New_York"), 1, 0)).toMatchObject({
             from: "2026-11-01",

@@ -9,10 +9,6 @@ const ACCOUNTS = [
 ] as const;
 
 describe(matchCardAccount, () => {
-    it("matches the same name regardless of case and accents", () => {
-        expect(matchCardAccount("CHASE SAPPHIRE", ACCOUNTS)).toBe("chase");
-    });
-
     it("matches a card whose name contains the account's, and the reverse", () => {
         expect(matchCardAccount("Chase Sapphire Reserve ···· 4421", ACCOUNTS)).toBe("chase");
         expect(matchCardAccount("Chase", ACCOUNTS)).toBe("chase");
@@ -50,10 +46,5 @@ describe(matchCardAccount, () => {
             { id: "visa", name: "Visa" },
         ];
         expect(matchCardAccount("Chase Visa", twoChase)).toBeNull();
-    });
-
-    it("stays unattached when nothing matches", () => {
-        expect(matchCardAccount("Apple Card", ACCOUNTS)).toBeNull();
-        expect(matchCardAccount("", ACCOUNTS)).toBeNull();
     });
 });

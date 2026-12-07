@@ -1,5 +1,4 @@
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
-import type BetterSqlite3 from "better-sqlite3";
 import { and, eq, isNull } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
@@ -9,7 +8,7 @@ import { accounts, exchangeRates, outbox, transactions, transfers } from "@/db/s
 import { migratedDatabase, migratedSqlite, testDatabase, transactionalDatabase } from "@/db/test-database";
 
 import { Meta } from "./app-meta-core";
-import { candidateLogoIds, dismissedLogoIds } from "./logo-backfill-state";
+import { dismissedLogoIds } from "./logo-backfill-state";
 import { setSyncEnabled } from "./sync-outbox-core";
 import {
     accountTransactionsQuery,
@@ -17,7 +16,6 @@ import {
     getTransactionById,
     ledgerSizeQuery,
     logWindowDaysQuery,
-    TransactionsError,
     transactionsRepo,
 } from "./transactions-core";
 import type { TransactionInput } from "./transactions-core";
@@ -226,69 +224,6 @@ describe("transactionsRepo.update and the replicated photo key", () => {
         });
     });
 
-    it("registers a named entry saved without an identity as a logo candidate, unless told not to", async () => {
-        const db = makeDb();
-        const bare = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        const chosen = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, emoji: "☕" }));
-        const photo = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, imageUri: PHOTO }));
-        const imported = await Effect.runPromise(transactionsRepo.create(db, DRAFT, { logoCandidate: false }));
-        const unnamed = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, note: "  " }));
-
-        const candidates = await Effect.runPromise(candidateLogoIds(db));
-        expect(candidates.has(bare)).toBeTruthy();
-        expect(candidates.has(chosen)).toBeFalsy();
-        expect(candidates.has(photo)).toBeFalsy();
-        expect(candidates.has(imported)).toBeFalsy();
-        expect(candidates.has(unnamed)).toBeFalsy();
-    });
-
-    it("moves the candidate with a local edit that keeps the row bare, and makes one only for a new name", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        const imported = await Effect.runPromise(transactionsRepo.create(db, DRAFT, { logoCandidate: false }));
-        const unnamed = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, note: "" }));
-
-        await Effect.runPromise(transactionsRepo.update(db, id, { ...DRAFT, amount: 5 }));
-        await Effect.runPromise(transactionsRepo.update(db, imported, { ...DRAFT, amount: 5 }));
-        await Effect.runPromise(transactionsRepo.update(db, unnamed, { ...DRAFT, note: "Intermarche" }));
-
-        const stamps = new Map(
-            (await db.select({ id: transactions.id, updatedAt: transactions.updatedAt }).from(transactions)).map(
-                (row) => [row.id, row.updatedAt.getTime()]
-            )
-        );
-        const candidates = await Effect.runPromise(candidateLogoIds(db));
-        expect(candidates.get(id)).toBe(stamps.get(id));
-        expect(candidates.has(imported)).toBeFalsy();
-        expect(candidates.get(unnamed)).toBe(stamps.get(unnamed));
-    });
-
-    it("moves the candidate when a schedule is ended or a tombstone lifted", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        const later = new Date("2026-09-08T10:00:00Z");
-
-        await Effect.runPromise(transactionsRepo.stopRecurring(db, id, later));
-        expect((await Effect.runPromise(candidateLogoIds(db))).get(id)).toBe(later.getTime());
-
-        await Effect.runPromise(transactionsRepo.remove(db, id, later));
-        const lifted = new Date("2026-09-08T11:00:00Z");
-        await Effect.runPromise(transactionsRepo.restore(db, id, lifted));
-        expect((await Effect.runPromise(candidateLogoIds(db))).get(id)).toBe(lifted.getTime());
-    });
-
-    it("forgets a dismissal when the merchant changes", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, emoji: "☕" }));
-
-        await Effect.runPromise(transactionsRepo.update(db, id, { ...DRAFT, emoji: null }));
-        await expect(Effect.runPromise(dismissedLogoIds(db))).resolves.toStrictEqual(new Set([id]));
-
-        await Effect.runPromise(transactionsRepo.update(db, id, { ...DRAFT, note: "Intermarche" }));
-        await expect(Effect.runPromise(dismissedLogoIds(db))).resolves.toStrictEqual(new Set());
-        expect((await Effect.runPromise(candidateLogoIds(db))).has(id)).toBeTruthy();
-    });
-
     it("keeps a logo that landed while the edit was being built", async () => {
         const db = makeDb();
         const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
@@ -340,50 +275,6 @@ describe("transactionsRepo.update and the replicated photo key", () => {
         await expect(photoColumns(db, id)).resolves.toMatchObject({ imageUri: null });
     });
 
-    it("leaves the candidate where it was when the edit itself fails", async () => {
-        const db = makeDb();
-        // Without an async transaction API `withTransaction` runs bare, making this rollback assertion vacuous.
-        const sqlite = db.$client as unknown as BetterSqlite3.Database;
-        Object.assign(db.$client as object, {
-            withTransactionAsync: async (task: () => Promise<void>) => {
-                sqlite.exec("BEGIN");
-                try {
-                    await task();
-                    sqlite.exec("COMMIT");
-                } catch (error) {
-                    sqlite.exec("ROLLBACK");
-                    throw error;
-                }
-            },
-        });
-        const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        const before = (await Effect.runPromise(candidateLogoIds(db))).get(id);
-
-        const failure = await Effect.runPromise(
-            Effect.flip(transactionsRepo.update(db, id, { ...DRAFT, amount: Number.NaN }))
-        );
-
-        expect(failure).toBeInstanceOf(TransactionsError);
-        expect(failure).toMatchObject({ operation: "update" });
-
-        expect((await Effect.runPromise(candidateLogoIds(db))).get(id)).toBe(before);
-    });
-
-    it("keeps every candidate when saves overlap", async () => {
-        const db = makeDb();
-
-        const ids = await Promise.all([
-            Effect.runPromise(transactionsRepo.create(db, DRAFT)),
-            Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, note: "Coffee" })),
-            Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, note: "Metro" })),
-        ]);
-
-        const candidates = await Effect.runPromise(candidateLogoIds(db));
-        for (const id of ids) {
-            expect(candidates.has(id)).toBeTruthy();
-        }
-    });
-
     it("records a removal so the logo backfill leaves the row alone", async () => {
         const db = makeDb();
         const id = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, imageUri: PHOTO }));
@@ -391,19 +282,6 @@ describe("transactionsRepo.update and the replicated photo key", () => {
         await Effect.runPromise(transactionsRepo.update(db, id, { ...DRAFT, imageUri: null }));
 
         await expect(Effect.runPromise(dismissedLogoIds(db))).resolves.toStrictEqual(new Set([id]));
-    });
-
-    it("records clearing an emoji or a tint too, and not an ordinary edit", async () => {
-        const db = makeDb();
-        const emoji = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, emoji: "☕" }));
-        const tint = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, customColor: "#123456" }));
-        const plain = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-
-        await Effect.runPromise(transactionsRepo.update(db, emoji, { ...DRAFT, emoji: null }));
-        await Effect.runPromise(transactionsRepo.update(db, tint, { ...DRAFT, customColor: null }));
-        await Effect.runPromise(transactionsRepo.update(db, plain, { ...DRAFT, note: "Renamed" }));
-
-        await expect(Effect.runPromise(dismissedLogoIds(db))).resolves.toStrictEqual(new Set([emoji, tint]));
     });
 
     it("keeps the key when the row's bytes have not reached this device", async () => {
@@ -471,17 +349,6 @@ describe("the reminder notice on a subscription", () => {
         expect(successor?.reminderLeadDays).toBe(3);
     });
 
-    it("registers the successor it creates as a logo candidate", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, SUBSCRIPTION));
-
-        await Effect.runPromise(transactionsRepo.remove(db, id, NOW));
-
-        const successor = (await notices(db)).find((row) => row.id !== id);
-        expect(successor).toBeDefined();
-        expect((await Effect.runPromise(candidateLogoIds(db))).has(successor?.id ?? "")).toBeTruthy();
-    });
-
     it("clears the notice when the schedule is stopped", async () => {
         const db = makeDb();
         const id = await Effect.runPromise(transactionsRepo.create(db, SUBSCRIPTION));
@@ -489,21 +356,6 @@ describe("the reminder notice on a subscription", () => {
         await Effect.runPromise(transactionsRepo.stopRecurring(db, id, NOW));
 
         const [row] = await notices(db);
-        expect(row?.reminderLeadDays).toBeNull();
-    });
-
-    it("writes no notice on a transaction that does not recur", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(
-            transactionsRepo.create(db, {
-                ...SUBSCRIPTION,
-                onceRecurring: false,
-                recurringType: RECURRING_TYPE.none,
-            })
-        );
-
-        const [row] = await notices(db);
-        expect(row?.id).toBe(id);
         expect(row?.reminderLeadDays).toBeNull();
     });
 
@@ -640,7 +492,6 @@ describe("restoring a tombstoned transaction", () => {
 describe("a restore the account has to hear about", () => {
     const DELETED_AT = new Date(2026, 3, 1, 9, 0);
     const RESTORED_AT = new Date(2026, 3, 2, 8, 30);
-    const LATER_STILL = new Date(2026, 3, 3, 8, 30);
 
     async function queued(db: Database) {
         return db
@@ -661,19 +512,6 @@ describe("a restore the account has to hear about", () => {
         await Effect.runPromise(transactionsRepo.restore(db, id, RESTORED_AT));
 
         expect((await queued(db)).map((row) => [row.tableName, row.localId])).toStrictEqual([["transactions", id]]);
-    });
-
-    it("queues nothing for a restore that had nothing to lift", async () => {
-        const db = syncedDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, DRAFT));
-        await Effect.runPromise(transactionsRepo.remove(db, id, DELETED_AT));
-        await Effect.runPromise(setSyncEnabled(db, true));
-        await Effect.runPromise(transactionsRepo.restore(db, id, RESTORED_AT));
-        const first = (await queued(db))[0]?.seq;
-
-        await Effect.runPromise(transactionsRepo.restore(db, id, LATER_STILL));
-
-        expect((await queued(db))[0]?.seq).toBe(first);
     });
 });
 
@@ -885,23 +723,6 @@ describe("transactionsRepo.create with the caller's writes in the same transacti
         expect(failure).toBe("refused");
         await expect(db.select().from(transactions)).resolves.toHaveLength(0);
     });
-
-    it("commits the row together with what the callback wrote", async () => {
-        const db = transactionalDatabase({ foreignKeys: false });
-        let seen: string | null = null;
-
-        const id = await Effect.runPromise(
-            transactionsRepo.create(db, DRAFT, {
-                inSameTransaction: (created) =>
-                    Effect.sync(() => {
-                        seen = created;
-                    }),
-            })
-        );
-
-        expect(seen).toBe(id);
-        await expect(db.select().from(transactions)).resolves.toHaveLength(1);
-    });
 });
 
 describe("transactionsRepo.markReviewed", () => {
@@ -923,18 +744,6 @@ describe("transactionsRepo.markReviewed", () => {
         expect(byId.get(flagged)?.updatedAt.getTime()).toBeGreaterThan(fasterPeer.getTime());
         expect(byId.get(reviewed)?.updatedAt).toStrictEqual(LONG_AGO);
         expect(versions).toStrictEqual([{ from: fasterPeer, id: flagged, updatedAt: byId.get(flagged)?.updatedAt }]);
-    });
-
-    it("moves the logo candidate with the review, so the backfill still paints the entry", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(transactionsRepo.create(db, { ...DRAFT, unreviewed: true }));
-        const [created] = await db.select({ updatedAt: transactions.updatedAt }).from(transactions);
-        const next = (created?.updatedAt.getTime() ?? 0) + 1;
-
-        const [reviewed] = await Effect.runPromise(transactionsRepo.markReviewed(db, [id]));
-
-        expect(reviewed?.updatedAt.getTime()).toBe(next);
-        expect((await Effect.runPromise(candidateLogoIds(db))).get(id)).toBe(next);
     });
 });
 

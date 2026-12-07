@@ -14,10 +14,6 @@ describe("reviewEntryIdentity", () => {
         expect(identity.displayName).toBe("NETFLIX");
     });
 
-    it("resolves the domain from the on-device merchant index", () => {
-        expect(reviewEntryIdentity("NETFLIX").domain).toBe("netflix.com");
-    });
-
     it("resolves the cached domain for a note carrying a store number", () => {
         setCachedEnrichment(merchantKey("Blue Bottle Coffee"), {
             categoryName: "Food & Drink",

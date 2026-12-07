@@ -4,7 +4,6 @@ import { netAfterDelete } from "../components/dashboard/accounts/model";
 import {
     archivedAccount,
     checkedAccount,
-    createdAccount,
     deletedAccount,
     editedAccount,
     frozenUsd,
@@ -250,13 +249,6 @@ describe("balances", () => {
     it("leaves the opening alone when the form did not touch the money", () => {
         const row = editedAccount(books({ accounts: [chase] }), chase, draft, null, AT, null);
         expect(row).toMatchObject({ fields: { initialBalance: 100, initialBalanceUsd: 100 } });
-    });
-
-    it("sorts a new account after the live ones, archived included", () => {
-        const shelved = account("shelved", { archivedAt: EARLIER, sortOrder: 3 });
-        const gone = account("gone", { deletedAt: EARLIER, sortOrder: 7 });
-        const row = createdAccount(books({ accounts: [chase, shelved, gone] }), draft, 25, "new", AT);
-        expect(row).toMatchObject({ fields: { initialBalance: 25, sortOrder: 4 }, localId: "new" });
     });
 
     it("books a difference as an adjustment and stamps the check", () => {

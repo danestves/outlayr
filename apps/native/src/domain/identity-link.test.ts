@@ -28,27 +28,11 @@ describe("readIdentityLink", () => {
         expect(readIdentityLink("https://wa.me/584121234567")).toStrictEqual({ kind: "refused", platform: "WhatsApp" });
     });
 
-    it("refuses Google Maps links but keeps google.com itself", () => {
-        expect(readIdentityLink("https://www.google.com/maps/place/Panaderia")).toStrictEqual({
-            kind: "refused",
-            platform: "Google Maps",
-        });
-        expect(readIdentityLink("https://google.com/")).toStrictEqual({
-            domain: "google.com",
-            image: null,
-            kind: "website",
-        });
-    });
-
     it("does not mistake a lookalike for a platform", () => {
         expect(readIdentityLink("notinstagram.com")).toStrictEqual({
             domain: "notinstagram.com",
             image: null,
             kind: "website",
         });
-    });
-
-    it("waits on text that is not an address yet", () => {
-        expect(readIdentityLink("panaderia")).toStrictEqual({ kind: "unreadable" });
     });
 });

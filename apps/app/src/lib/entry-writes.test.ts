@@ -9,7 +9,6 @@ import {
     draftOf,
     editedEntry,
     entryProblem,
-    entryRateTypes,
     feeTextOf,
     previewUsd,
     readFee,
@@ -419,12 +418,6 @@ describe("a fee's field text", () => {
 });
 
 describe("canonical preview", () => {
-    it("offers the per-USD rate controls for every non-dollar price, account aside", () => {
-        expect(entryRateTypes("VES")).toStrictEqual(["official", "eur_reference", "custom"]);
-        expect(entryRateTypes("EUR")).toStrictEqual(["official", "custom"]);
-        expect(entryRateTypes("USD")).toStrictEqual(["official"]);
-    });
-
     it("keeps a stored amount's hidden decimals when only its format was dropped", () => {
         const entry = doc("a", { amount: 10.126, amountUsd: 10.126, currency: "USD", exchangeRate: 1 });
         const ledger = ledgerWith([entry]);

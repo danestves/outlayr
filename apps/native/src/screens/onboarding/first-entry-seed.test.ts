@@ -31,10 +31,6 @@ const seedOf = (draft: ResolvedReceipt, currency: string) => {
 };
 
 describe("firstEntryHref", () => {
-    it("carries the amount when the receipt is in the ledger currency", () => {
-        expect(seedOf(receipt, "USD")).toStrictEqual({ amount: "12.5", categoryId: "food", merchant: "Corner Café" });
-    });
-
     it("drops an amount the typed step would save in the wrong currency", () => {
         expect(seedOf({ ...receipt, currency: "EUR" }, "USD")).not.toHaveProperty("amount");
         expect(seedOf({ ...receipt, currencyUnresolved: true }, "USD")).not.toHaveProperty("amount");

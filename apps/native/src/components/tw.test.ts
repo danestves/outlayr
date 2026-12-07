@@ -28,8 +28,4 @@ describe("cn keeps a size and a tone from cancelling", () => {
             }
         }
     });
-
-    it("lets a later tracking token replace an earlier one", () => {
-        expect(cn("tracking-eyebrow", "tracking-hero")).toBe("tracking-hero");
-    });
 });

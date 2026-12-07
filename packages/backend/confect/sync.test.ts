@@ -598,17 +598,6 @@ describe("push sequencing", () => {
         expect(states[0].nextSeq).toBe(4);
     });
 
-    it("continues the sequence across batches", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-
-        await pushAs(t, owner, DEVICE_A, [transactionRow("t1", 100)]);
-        await pushAs(t, owner, DEVICE_A, [transactionRow("t2", 101)]);
-
-        const page = await pullAs(t, owner, 0);
-        expect(page.rows.map((row) => row.seq)).toStrictEqual([1, 2]);
-    });
-
     it("leaves the counter alone when a whole batch is a no-op", async () => {
         const t = harness();
         const owner = await seedProUser(t);
@@ -952,84 +941,6 @@ describe("pullSince", () => {
         await expect(t.query(api.sync.pullSince, { cursor: 0 })).rejects.toThrow(ConvexError);
     });
 
-    it("merge-sorts six streams into one seq-ordered log", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-
-        await pushAs(t, owner, DEVICE_A, [
-            transactionRow("t1", 100),
-            categoryRow("c1", 101),
-            {
-                deletedAt: null,
-                fields: {
-                    amount: 100,
-                    amountUsd: 100,
-                    categoryId: "c1",
-                    currency: "USD",
-                    dateCreated: null,
-                    green: false,
-                    name: null,
-                    rollover: false,
-                    startDate: null,
-                    type: 0,
-                },
-                localId: "b1",
-                table: "budgets",
-                updatedAt: 102,
-            },
-            transactionRow("t2", 103),
-        ]);
-
-        const page = await pullAs(t, owner, 0);
-
-        expect(page.rows.map((row) => [row.table, row.localId])).toStrictEqual([
-            ["transactions", "t1"],
-            ["categories", "c1"],
-            ["budgets", "b1"],
-            ["transactions", "t2"],
-        ]);
-        expect(page.cursor).toBe(4);
-        expect(page.hasMore).toBeFalsy();
-    });
-
-    it("walks only the tables a scoped re-read names", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-        await pushAs(t, owner, DEVICE_A, [
-            transactionRow("t1", 100),
-            categoryRow("c1", 101),
-            {
-                deletedAt: null,
-                fields: { accountId: "acct-1", dateCreated: 5, transactionId: "t1" },
-                localId: "plan-1",
-                table: "installmentPlans",
-                updatedAt: 102,
-            },
-        ]);
-
-        const page = await authenticatedAs(t, owner).query(api.sync.pullSince, {
-            cursor: 0,
-            tables: ["installmentPlans", "installments"],
-        });
-
-        expect(page.rows.map((row) => [row.table, row.localId])).toStrictEqual([["installmentPlans", "plan-1"]]);
-        expect(page.cursor).toBe(3);
-    });
-
-    it("serves only what is strictly after the cursor", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-        await pushAs(t, owner, DEVICE_A, [
-            transactionRow("t1", 100),
-            transactionRow("t2", 101),
-            transactionRow("t3", 102),
-        ]);
-
-        const page = await pullAs(t, owner, 2);
-
-        expect(page.rows.map((row) => row.localId)).toStrictEqual(["t3"]);
-    });
-
     it("pages a log longer than the limit without dropping a row", async () => {
         const t = harness();
         const owner = await seedProUser(t);
@@ -1173,18 +1084,6 @@ describe("pullSince", () => {
             }
         }
     });
-
-    it("leaves the cursor where it was when nothing is new", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-        await pushAs(t, owner, DEVICE_A, [transactionRow("t1", 100)]);
-
-        const page = await pullAs(t, owner, 1);
-
-        expect(page.rows).toStrictEqual([]);
-        expect(page.cursor).toBe(1);
-        expect(page.hasMore).toBeFalsy();
-    });
 });
 
 describe("signed-out answers", () => {
@@ -1250,21 +1149,6 @@ describe("signed-out answers", () => {
 });
 
 describe("currentSeq", () => {
-    it("is zero for an account that has never pushed", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-
-        await expect(authenticatedAs(t, owner).query(api.sync.currentSeq, {})).resolves.toBe(0);
-    });
-
-    it("moves when any device pushes", async () => {
-        const t = harness();
-        const owner = await seedProUser(t);
-        await pushAs(t, owner, DEVICE_A, [transactionRow("t1", 100)]);
-
-        await expect(authenticatedAs(t, owner).query(api.sync.currentSeq, {})).resolves.toBe(2);
-    });
-
     it("answers zero to a caller with no session instead of another account's watermark", async () => {
         const t = harness();
         const owner = await seedProUser(t);

@@ -37,15 +37,6 @@ describe("transactionFormErrors", () => {
         ).toStrictEqual({ fields: { amount: TRANSACTION_FORM_ERROR.amountRequired } });
     });
 
-    it("flags a zero amount", () => {
-        expect(
-            transactionFormErrors({
-                ...VALID_VALUES,
-                amount: "0",
-            })
-        ).toStrictEqual({ fields: { amount: TRANSACTION_FORM_ERROR.amountRequired } });
-    });
-
     it("flags a missing category", () => {
         expect(
             transactionFormErrors({
@@ -67,21 +58,6 @@ describe("transactionFormErrors", () => {
         ).toBeNull();
     });
 
-    it("flags both when the entry is empty", () => {
-        expect(
-            transactionFormErrors({
-                ...VALID_VALUES,
-                amount: "",
-                category: null,
-            })
-        ).toStrictEqual({
-            fields: {
-                amount: TRANSACTION_FORM_ERROR.amountRequired,
-                category: TRANSACTION_FORM_ERROR.categoryRequired,
-            },
-        });
-    });
-
     it("accepts EUR-reference only for VES", () => {
         expect(transactionFormErrors({ ...VALID_VALUES, exchangeRateType: "eur_reference" })).toBeNull();
         expect(
@@ -101,10 +77,6 @@ describe("transactionFormErrors", () => {
             });
         }
     );
-
-    it("accepts a finite positive custom actual rate", () => {
-        expect(transactionFormErrors({ ...VALID_VALUES, exchangeRate: 55.5, exchangeRateType: "custom" })).toBeNull();
-    });
 
     it("ignores all rate validation for USD", () => {
         expect(

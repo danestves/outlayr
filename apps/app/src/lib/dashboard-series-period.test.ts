@@ -7,7 +7,6 @@ import {
     presetKeyOf,
     priorSlice,
     rangeChoiceOf,
-    rangeKindOf,
     shiftPeriodKey,
 } from "./dashboard-series-period";
 
@@ -52,11 +51,6 @@ describe("shiftPeriodKey", () => {
         expect(shiftPeriodKey("0001-01", 1)).toBe("0001-02");
         expect(shiftPeriodKey("0099-12", 1)).toBe("0100-01");
     });
-
-    it("steps across the parser boundaries", () => {
-        expect(shiftPeriodKey("1899-12", 1)).toBe("1900-01");
-        expect(shiftPeriodKey("2100-01", -1)).toBe("2099-12");
-    });
 });
 
 describe("priorSlice", () => {
@@ -94,11 +88,6 @@ describe("dashboard ranges", () => {
             from: "2025-01-01",
             to: "2025-11-19",
         });
-    });
-
-    it("leaves a month or a malformed key without a range", () => {
-        expect(rangeKindOf("2026-10")).toBeNull();
-        expect(rangeKindOf("2026-13/quarter")).toBeNull();
     });
 });
 

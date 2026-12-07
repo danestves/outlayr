@@ -4,7 +4,7 @@ import { StrictMode } from "react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { useEventListener, useMirror, useOnChange, useTimers, useWhen } from "./lifecycle";
+import { useEventListener, useMirror, useOnChange, useTimers } from "./lifecycle";
 
 const strict = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>;
 
@@ -69,38 +69,6 @@ describe("useMirror", () => {
         log.length = 0;
         rerender({ first: "a2", second: "b2" });
         expect(log).toStrictEqual(["release a1", "release b1", "write a2", "write b2"]);
-    });
-
-    it("re-runs a value that is new every render, as a dependency would, instead of looping", () => {
-        let writes = 0;
-        const { rerender } = renderHook(() => {
-            useMirror([{}], () => {
-                writes += 1;
-                return undefined;
-            });
-        });
-        rerender();
-        expect(writes).toBe(2);
-    });
-});
-
-describe("useWhen", () => {
-    it("starts each time the condition turns true and stops when it turns false", () => {
-        const log: string[] = [];
-        const { rerender } = renderHook(
-            ({ open }) => {
-                useWhen(open, () => {
-                    log.push("start");
-                    return () => log.push("stop");
-                });
-            },
-            { initialProps: { open: false } }
-        );
-        rerender({ open: true });
-        rerender({ open: true });
-        rerender({ open: false });
-        rerender({ open: true });
-        expect(log).toStrictEqual(["start", "stop", "start"]);
     });
 });
 

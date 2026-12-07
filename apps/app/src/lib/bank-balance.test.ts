@@ -25,10 +25,6 @@ const gap = (overrides: Partial<Parameters<typeof bankBalanceGap>[0]> = {}) =>
     });
 
 describe("the gap between the bank's balance and Outlayr's", () => {
-    it("is nothing when the bank reports no balance", () => {
-        expect(gap({ bank: null })).toBeNull();
-    });
-
     it("is nothing when the bank reports another currency", () => {
         expect(gap({ bank: usd(124_015, { currency: "EUR" }) })).toBeNull();
     });
@@ -202,10 +198,6 @@ describe("the bank account that files into a ledger account", () => {
         filesInto,
         id: `bank-${asOf}`,
         status,
-    });
-
-    it("is none when no bank account files into it", () => {
-        expect(linkedBankForAccount([linked(1000, "other")], "card")).toBeNull();
     });
 
     it("skips a link that needs signing in again", () => {

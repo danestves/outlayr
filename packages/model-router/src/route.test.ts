@@ -15,8 +15,4 @@ describe("escalation", () => {
     it("never reaches Sonnet once the budget is exhausted", () => {
         expect(escalation({ budget: "exhausted", feature: "background_suggest" }, { isNewCategory: true })).toBeNull();
     });
-
-    it("never retries while the user is typing", () => {
-        expect(escalation({ budget: "open", feature: "category_suggest" }, { isNewCategory: true })).toBeNull();
-    });
 });

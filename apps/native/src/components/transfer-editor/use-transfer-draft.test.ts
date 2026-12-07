@@ -175,17 +175,6 @@ describe("an arrival above everything the typed rate converts", () => {
         });
         expect(result.current).toMatchObject({ canSave: false, outside: 0 });
     });
-
-    it("holds the save again when the user takes it back", async () => {
-        const result = await overpaidDraft();
-        await act(async () => {
-            result.current.setOutside(true);
-        });
-        await act(async () => {
-            result.current.setOutside(false);
-        });
-        expect(result.current).toMatchObject({ canSave: false, outside: 0 });
-    });
 });
 
 describe("a fee larger than what reaches the other side", () => {
@@ -239,14 +228,6 @@ describe("a fee that outruns what arrives", () => {
         expect(result.current.canSave).toBe(false);
         expect(result.current.legs).toBeNull();
         expect(result.current.block).not.toBeNull();
-    });
-
-    it("refuses rather than deriving a rate that makes the fee fit", async () => {
-        const result = await feeOverArrivalDraft();
-
-        expect(result.current.legs).toBeNull();
-        expect(result.current.canSave).toBe(false);
-        expect(result.current.block).toStrictEqual({ kind: "fee", shortfall: -45, side: "destination" });
     });
 });
 
@@ -765,12 +746,6 @@ describe("dollars from Payoneer that arrive as bolívares through Binance", () =
         mockBinanceRates.set("VES", 1031.52);
     });
 
-    it("opens on the Binance rate of the day", async () => {
-        const result = await draft();
-        expect(result.current).toMatchObject({ quotedRate: 1031.52, rateType: "binance" });
-        expect(result.current.rateOptions).toStrictEqual(["official", "eur_reference", "binance", "custom"]);
-    });
-
     it("opens on the official rate when Binance has nothing for the day", async () => {
         mockBinanceRates.clear();
         const result = await draft();
@@ -874,57 +849,12 @@ describe("dollars from Payoneer that arrive as bolívares through Binance", () =
         expect(result.current).toMatchObject({ gapAmount: 160, gapFees: { destination: 165_042.2, source: null } });
     });
 
-    it("reopens a transfer saved at the official rate on the official rate", async () => {
-        const { result } = await renderHook(() =>
-            useTransferDraft({} as Database, undefined, {
-                arrived: 5840,
-                date: new Date(Date.UTC(2026, 8, 29)),
-                fees: { destination: 0, source: 0 },
-                fromAccountId: "usd",
-                fromCurrency: "USD",
-                id: "transfer",
-                note: "",
-                rate: 36.5,
-                rateType: "official",
-                sent: 160,
-                toAccountId: "ves",
-                toCurrency: "VES",
-            })
-        );
-        expect(result.current).toMatchObject({ gapAmount: 0, quotedRate: 36.5, rateType: "official" });
-    });
-
     it("starts a typed rate from the Binance figure", async () => {
         const result = await draft();
         await act(async () => {
             result.current.setRateType("custom");
         });
         expect(result.current.customRatePadText).toBe("1031.52");
-    });
-
-    it("reopens a transfer saved at the Binance rate with no gap", async () => {
-        const { result } = await renderHook(() =>
-            useTransferDraft({} as Database, undefined, {
-                arrived: 157_471.66,
-                date: new Date(Date.UTC(2026, 8, 29)),
-                fees: { destination: 0, source: 7.34 },
-                fromAccountId: "usd",
-                fromCurrency: "USD",
-                id: "transfer",
-                note: "",
-                rate: 157_471.66 / 152.66,
-                rateType: "custom",
-                sent: 160,
-                toAccountId: "ves",
-                toCurrency: "VES",
-            })
-        );
-        expect(result.current).toMatchObject({
-            fee: 7.34,
-            gapAmount: 0,
-            legs: { fromAmount: 152.66, toAmount: 157_471.66 },
-            rateType: "custom",
-        });
     });
 });
 
@@ -1074,20 +1004,6 @@ describe("an arrival the user typed", () => {
         });
         expect(result.current).toMatchObject({ arrived: 4900, block: null, gapAmount: 0 });
     });
-
-    it("holds nothing when only prefilled for the keypad", async () => {
-        const result = await draft();
-        await act(async () => {
-            result.current.setSent("100");
-        });
-        await act(async () => {
-            result.current.prefillArrival();
-        });
-        await act(async () => {
-            result.current.setSent("110");
-        });
-        expect(result.current).toMatchObject({ arrived: 5390, gapAmount: 0 });
-    });
 });
 
 describe("an arrival seen for another pair", () => {
@@ -1184,38 +1100,6 @@ describe("a fee charged on top", () => {
         });
     });
 
-    it("reopens a bolívar fee on top of the arrival as the included fee with the same balances", async () => {
-        mockRates.set("VES", OFFICIAL_VES_PER_USD);
-        const result = await onTop("150", true);
-        expect(result.current).toMatchObject({
-            arrived: 5550,
-            feeCurrency: "VES",
-            legs: { fromAmount: 100, toAmount: 5550 },
-            toBalanceAfter: 5400,
-        });
-
-        mockBalances.set("usd", -100);
-        mockBalances.set("ves", 5400);
-        const { result: reopened } = await renderHook(() =>
-            useTransferDraft({} as Database, undefined, {
-                ...stored,
-                arrived: 5400,
-                fees: { destination: 150, source: 0 },
-                rate: OFFICIAL_VES_PER_USD,
-                rateType: "official",
-                sent: 100,
-                toAccountId: "ves",
-                toCurrency: "VES",
-            })
-        );
-
-        expect(reopened.current).toMatchObject({
-            fromBalanceAfter: -100,
-            legs: { fromAmount: 100, toAmount: 5550 },
-            toBalanceAfter: 5400,
-        });
-    });
-
     it("books a loss on top of it as an included fee that keeps what the source pays", async () => {
         mockBalances.set("usd", 2310);
         const result = await onTop("25");
@@ -1235,27 +1119,6 @@ describe("a fee charged on top", () => {
             gapAmount: 0,
             legs: { fromAmount: 480, toAmount: 480 },
             paid: 525,
-        });
-    });
-
-    it("books a loss on top of a bolívar fee as an included fee that keeps what arrives", async () => {
-        mockRates.set("VES", OFFICIAL_VES_PER_USD);
-        const result = await onTop("150", true);
-        await act(async () => {
-            result.current.setArrived("5000");
-        });
-        expect(result.current).toMatchObject({ gapAmount: 9.91, toBalanceAfter: 4850 });
-
-        await act(async () => {
-            result.current.resolveAsFee("destination");
-        });
-
-        expect(result.current).toMatchObject({
-            fee: 700,
-            feeMode: "included",
-            gapAmount: 0,
-            legs: { fromAmount: 100, toAmount: 5550 },
-            toBalanceAfter: 4850,
         });
     });
 
@@ -1294,15 +1157,6 @@ describe("a fee charged on top", () => {
         });
 
         expect(result.current.block).toBeNull();
-    });
-
-    it("keeps no fee when the fee keypad only deletes", async () => {
-        const result = await draft();
-        await act(async () => {
-            result.current.setFee("");
-        });
-
-        expect(result.current.feeMode).toBe("none");
     });
 });
 

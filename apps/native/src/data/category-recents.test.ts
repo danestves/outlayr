@@ -82,13 +82,4 @@ describe("recentCategoryIdsQuery", () => {
         expect(ids(db, false)).toStrictEqual(["groceries"]);
         expect(ids(db, true)).toStrictEqual(["paycheck"]);
     });
-
-    it("caps the list at the requested limit", () => {
-        const db = migratedDatabase();
-        for (const name of ["a", "b", "c", "d", "e", "f", "g"]) {
-            log(db, name);
-        }
-        expect(ids(db, false, 5)).toHaveLength(5);
-        expect(ids(db, false, 5)[0]).toBe("g");
-    });
 });

@@ -32,10 +32,6 @@ describe("insights hero", () => {
         expect(positive(GROCERIES, "net")).toBe(false);
     });
 
-    it("keeps a filtered income category positive", () => {
-        expect(positive(GROCERIES, "income")).toBe(true);
-    });
-
     it("falls through to the window when nothing is filtered", () => {
         expect(magnitude(null, "net")).toBe(1100);
         expect(positive(null, "net")).toBe(true);

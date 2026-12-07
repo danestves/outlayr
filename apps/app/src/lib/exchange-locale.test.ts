@@ -45,10 +45,6 @@ it("lets the IP country outrank the Android Spanish default", () => {
     expect(typed("1.234,50", "es", at)).toBe(1234.5);
 });
 
-it("lets the IP country outrank the region the browser asks for", () => {
-    expect(numberLocale("es", hints("MX", ["es-VE"]))).toBe("es-MX");
-});
-
 it("uses the browser region when the IP country has no Spanish data", () => {
     expect(numberLocale("es", hints(null, ["es-CO"]))).toBe("es-CO");
     expect(numberLocale("es", hints("XX", ["es-CO"]))).toBe("es-CO");

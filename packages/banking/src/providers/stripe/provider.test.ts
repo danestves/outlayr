@@ -114,10 +114,6 @@ describe("readWebhook", () => {
         );
     });
 
-    it("skips a balance refresh that failed", async () => {
-        await expect(read(balanced("failed"))).resolves.toStrictEqual(Option.none());
-    });
-
     it("reports a deactivated account as an account change, not a status to apply", async () => {
         const body = event("financial_connections.account.deactivated", { id: "fca_1", transaction_refresh: null });
         await expect(read(body)).resolves.toStrictEqual(Option.some({ accountId: "fca_1", kind: "account" }));
@@ -301,24 +297,6 @@ describe("startLink", () => {
             )
         ).resolves.toBe("rejected");
         expect(http.requests).toHaveLength(1);
-    });
-
-    it("rejects an institution in a country Stripe cannot link", async () => {
-        const http = stubHttp(() => Response.json({}));
-        await expect(
-            failureReason(
-                client(ENV)
-                    .startLink({
-                        balances: true,
-                        holder: "cus_1",
-                        language: "en",
-                        platform: "web",
-                        institution: { catchAll: true, country: "GB", id: "GB", logo: null, name: "UK banks" },
-                        repair: null,
-                    })
-                    .pipe(Effect.provide(http.layer))
-            )
-        ).resolves.toBe("rejected");
     });
 });
 

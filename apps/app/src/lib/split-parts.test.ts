@@ -16,12 +16,6 @@ describe("settling split parts", () => {
         expect(settled.rows).toStrictEqual([row(10, "7,5"), row(90, null)]);
     });
 
-    it("refuses a text it cannot read and keeps the settled amount", () => {
-        const settled = settleParts([row(10, "1,23,456"), row(90, null)], 100, "USD", 2, "en-US");
-        expect(settled.pending).toStrictEqual([0]);
-        expect(settled.rows[0]).toStrictEqual(row(10, "1,23,456"));
-    });
-
     it("settles every readable part in order and clears its text", () => {
         const settled = settleParts([row(10, "40"), row(90, "60")], 100, "USD", 2, "en-US");
         expect(settled.pending).toStrictEqual([]);

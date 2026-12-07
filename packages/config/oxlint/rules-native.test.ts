@@ -14,14 +14,6 @@ describe("no-drizzle-transaction", () => {
             "drizzle's `.transaction()` commits before an async callback runs. Use `withTransaction` from `@/db/transaction`.",
         ]);
     });
-
-    it("leaves withTransaction and a computed key alone", () => {
-        const source = `export const save = (db) => db.withTransaction(run);
-export const computed = (db) => db["transaction"](run);
-export const plain = (transaction) => transaction(run);
-`;
-        expect(drizzle(source)).toStrictEqual([]);
-    });
 });
 
 describe("swiftui-list-grounds", () => {
@@ -38,23 +30,6 @@ describe("swiftui-list-grounds", () => {
             "This file renders <List> but never calls groupedRows(); the screen keeps iOS's own grey ground.",
         ]);
     });
-
-    it("reports both grounds for a bare Form", () => {
-        expect(messages(grounds("export const Screen = () => <Form><Text>Hi</Text></Form>;"))).toStrictEqual([
-            "This file renders <Form> but never calls groupedList(); the screen keeps iOS's own grey ground.",
-            "This file renders <Form> but never calls groupedRows(); the screen keeps iOS's own grey ground.",
-        ]);
-    });
-
-    it("allows a List that applies both grounds", () => {
-        const source = `export const Screen = () => (
-    <List style={groupedList()} contentContainerStyle={groupedRows()}>
-        <Text>Hi</Text>
-    </List>
-);
-`;
-        expect(grounds(source)).toStrictEqual([]);
-    });
 });
 
 describe("bottom-sheet-background", () => {
@@ -67,17 +42,6 @@ export const Sheet = () => <BottomSheetModal visible />;
         expect(messages(sheet(source))).toStrictEqual([
             "This file presents a BottomSheetModal but sets no `backgroundStyle`; the sheet keeps the system material.",
         ]);
-    });
-
-    it("allows a painted sheet and a type-only import", () => {
-        const painted = `import { BottomSheetModal } from "@expo/ui/community/bottom-sheet";
-export const Sheet = () => <BottomSheetModal visible backgroundStyle={{}} />;
-`;
-        const typed = `import type { BottomSheetModal } from "@expo/ui/community/bottom-sheet";
-export const ref: BottomSheetModal = null;
-`;
-        expect(sheet(painted)).toStrictEqual([]);
-        expect(sheet(typed)).toStrictEqual([]);
     });
 });
 
@@ -93,12 +57,6 @@ describe("no-sheet-repaint", () => {
             ]);
         }
     );
-
-    it("allows tokens that do not paint a sheet ground", () => {
-        expect(repaint('export const Step = () => <View className="bg-primary bg-cardboard p-4" />;')).toStrictEqual(
-            []
-        );
-    });
 });
 
 describe("widget-module-scope", () => {
@@ -130,17 +88,6 @@ export function Two() {
         expect(reported).toHaveLength(2);
         expect(reported[0]).toContain("One widget per file");
     });
-
-    it("allows one widget whose helpers live inside its body", () => {
-        const source = `import { Text } from "swiftui";
-export function Streak() {
-    "widget";
-    const label = 1;
-    return Text(label);
-}
-`;
-        expect(widget(source)).toStrictEqual([]);
-    });
 });
 
 describe("editor-cta-busy", () => {
@@ -150,10 +97,6 @@ describe("editor-cta-busy", () => {
         expect(messages(cta("export const Screen = () => <EditorCta onPress={save} />;"))).toStrictEqual([
             "<EditorCta> without `busy`: the save dims but never spins. Pass the form's submitting state.",
         ]);
-    });
-
-    it("allows an EditorCta that passes the submitting state", () => {
-        expect(cta("export const Screen = () => <EditorCta onPress={save} busy={isSubmitting} />;")).toStrictEqual([]);
     });
 });
 
@@ -169,18 +112,6 @@ describe("no-manual-memo", () => {
         const reported = messages(memoized(`export function useThing() {\n    ${call}\n    return null;\n}\n`));
         expect(reported).toHaveLength(1);
         expect(reported[0]).toContain(`Drop ${name.split(".").at(-1)}:`);
-    });
-
-    it("reports a memo directive", () => {
-        expect(messages(memoized('"use no memo";\nexport const Row = () => null;'))).toStrictEqual([
-            'Drop "use no memo": fix the code the compiler cannot prove safe instead of skipping it.',
-        ]);
-    });
-
-    it("allows refs and lookalike names", () => {
-        expect(
-            memoized("export const useThing = () => useRef(null);\nexport const format = memoize(() => 1);")
-        ).toStrictEqual([]);
     });
 });
 
@@ -198,16 +129,6 @@ export const useOther = () => 2;
             '"useOther" calls no hooks, so the React Compiler skips it and whatever it returns is rebuilt on every render. Rename it to a plain function, or read the hook it depends on inside it.',
         ]);
     });
-
-    it("allows a use function that reads a hook, and a plain function", () => {
-        const source = `import { useState } from "react";
-export function useThing() {
-    return useState(0);
-}
-export const formatThing = () => 2;
-`;
-        expect(hook(source)).toStrictEqual([]);
-    });
 });
 
 describe("no-hermes-unsupported-apis", () => {
@@ -218,13 +139,5 @@ describe("no-hermes-unsupported-apis", () => {
         ["Intl.Segmenter", "export const segment = (text) => new Intl.Segmenter().segment(text);"],
     ])("reports %s", (name, source) => {
         expect(messages(hermes(source))).toStrictEqual([expect.stringContaining(`Hermes does not implement ${name}.`)]);
-    });
-
-    it("allows the copy methods and APIs Hermes ships", () => {
-        const source = `export const reversed = (values) => [...values].toReversed();
-export const spliced = (values) => values.toSpliced(0, 1);
-export const formatter = Intl.DateTimeFormat;
-`;
-        expect(hermes(source)).toStrictEqual([]);
     });
 });

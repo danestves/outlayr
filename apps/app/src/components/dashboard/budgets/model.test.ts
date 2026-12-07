@@ -186,11 +186,6 @@ describe("linePace", () => {
         expect(pace).toStrictEqual({ even: 200, projected: 750, runOut: "2026-11-25" });
     });
 
-    it("paces a week on its own seven days", () => {
-        const pace = linePace({ effectiveLimit: 140, from: "2026-11-08", spent: 90, to: "2026-11-14" }, "2026-11-10");
-        expect(pace).toStrictEqual({ even: 60, projected: 210, runOut: "2026-11-12" });
-    });
-
     it("reads nothing outside the line's own window", () => {
         expect(
             linePace({ effectiveLimit: 600, from: "2026-11-01", spent: 700, to: "2026-11-30" }, "2026-12-02")

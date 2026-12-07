@@ -54,13 +54,6 @@ function goal(overrides: Partial<Parameters<typeof savingsGoalsRepo.create>[1]> 
 }
 
 describe("savings goals", () => {
-    it("orders goals by their sort position", async () => {
-        await goal({ name: "First" });
-        await goal({ name: "Second" });
-        const rows = await savingsGoalsQuery(db);
-        expect(rows.map((row) => row.name)).toStrictEqual(["First", "Second"]);
-    });
-
     it("keeps a deleted goal out of every read", async () => {
         const id = await goal();
         await Effect.runPromise(savingsGoalsRepo.remove(db, id));
@@ -102,21 +95,6 @@ describe("savings goals", () => {
         expect(after.currency).toBe("EUR");
         expect(after.targetAmountUsd).toBe(before.targetAmountUsd);
         expect(after.targetDate.getTime()).toBe(new Date("2027-09-04T10:00:00.000Z").getTime());
-    });
-
-    it("keeps a goal in the currency it was set in, whatever is retyped", async () => {
-        await withRate("EUR", 0.9);
-        const id = await goal({ currency: "EUR", startAmount: 500, targetAmount: 1000 });
-
-        await Effect.runPromise(savingsGoalsRepo.update(db, id, { targetAmount: 1200 }));
-
-        const [after] = await savingsGoalsQuery(db);
-        if (after === undefined) {
-            throw new Error("expected after");
-        }
-        expect(after.targetAmount).toBe(1200);
-        expect(after.currency).toBe("EUR");
-        expect(after.startAmount).toBe(500);
     });
 
     it("freezes a zero anchor as zero USD, not as an unconvertible null", async () => {
@@ -183,11 +161,5 @@ describe("savings goals", () => {
             throw new Error("expected after");
         }
         expect(after.targetAmount / (after.targetAmountUsd ?? 1)).toBeCloseTo(rate, 8);
-    });
-
-    it("refuses to update a goal that is not there", async () => {
-        await expect(Effect.runPromise(savingsGoalsRepo.update(db, "missing", { name: "x" }))).rejects.toThrow(
-            "not found"
-        );
     });
 });

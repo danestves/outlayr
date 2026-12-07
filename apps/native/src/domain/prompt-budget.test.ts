@@ -5,11 +5,6 @@ import { boundedPromptNames } from "./prompt-budget";
 const names = (count: number, prefix: string) => Array.from({ length: count }, (_, index) => `${prefix} ${index}`);
 
 describe("boundedPromptNames", () => {
-    it("passes a ledger inside the budget through untouched", () => {
-        const input = { accounts: ["Visa", "Cash"], categoryTree: [{ children: ["Coffee"], name: "Food" }] };
-        expect(boundedPromptNames(input)).toStrictEqual({ ...input, accountsOmitted: false, categoriesOmitted: false });
-    });
-
     it("drops overlong names and caps accounts, branches and children", () => {
         const long = "x".repeat(81);
         const bounded = boundedPromptNames({

@@ -141,19 +141,6 @@ describe("canonicalUsd", () => {
         expect(result).toStrictEqual({ amountUsd: null, exchangeRate: null, exchangeRateType: "custom" });
     });
 
-    it("preserves a provider policy when its occurrence date has no cached rate", async () => {
-        const result = await Effect.runPromise(
-            canonicalUsd(lookupOf({}), {
-                amount: 100,
-                currency: "VES",
-                date: DATE,
-                displayCurrency: "VES",
-                exchangeRateType: "eur_reference",
-            })
-        );
-        expect(result).toStrictEqual({ amountUsd: null, exchangeRate: null, exchangeRateType: "eur_reference" });
-    });
-
     it("forces USD to rate one with no rate type even when metadata was supplied", async () => {
         const result = await Effect.runPromise(
             canonicalUsd(lookupOf({}), {

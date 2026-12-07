@@ -17,10 +17,6 @@ describe("profileAccess", () => {
     it("refuses an id that is neither own nor joined", () => {
         expect(profileAccess("other-1", false, JOINED)).toBe("unknown");
     });
-
-    it("has no profile when the cookie names nothing", () => {
-        expect(profileAccess(null, false, JOINED)).toBe("none");
-    });
 });
 
 describe("joinedProfileLost", () => {

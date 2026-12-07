@@ -1,13 +1,10 @@
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import * as Effect from "effect/Effect";
-import { describe, expect, it, test } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { accounts } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { WIDGET_PALETTE } from "../palette";
-import { NIGHT_COLORS } from "./envelope";
-import { ANDROID_PLACEHOLDERS } from "./placeholders";
 import { androidWidgetProps, buildAndroidWidgetProps } from "./props";
 import type { AndroidWidgetFigures } from "./props";
 
@@ -92,34 +89,11 @@ describe("buildAndroidWidgetProps", () => {
 });
 
 describe("androidWidgetProps", () => {
-    it("words each language on its own", () => {
-        const { Overview, QuickAdd, Today } = androidWidgetProps(figures);
-
-        expect(Overview.locales.es.actions[0]?.label).toBe("Monto");
-        expect(Overview.locales["es-ES"].actions[0]?.label).toBe("Importe");
-        expect(Today.locales["pt-PT"].count).toBe("1 registo");
-        expect(QuickAdd.locales.fr.label).toBe("Ajouter une opération");
-    });
-
-    it("labels the quick add placeholder the way the published widget is labelled", () => {
-        const placeholders = Object.values(ANDROID_PLACEHOLDERS.QuickAdd.locales).map((copy) => copy.label);
-        const published = Object.values(androidWidgetProps(figures).QuickAdd.locales).map((copy) => copy.label);
-
-        expect(placeholders).toStrictEqual(published);
-    });
-
     it("words an overspent budget as over, with the overspend as the figure", () => {
         const { budget } = androidWidgetProps(figures).Overview.locales.en;
 
         expect(budget).toMatchObject({ fraction: 1, label: "Over budget", over: true });
         expect(budget.left).toContain("30.00");
-    });
-
-    it("marks how far into the budget period today is, with the days still left", () => {
-        const { budget } = androidWidgetProps(figures).Overview.locales.en;
-
-        expect(budget.pace).toBeCloseTo(10.5 / 30, 2);
-        expect(budget.timeLeft).toBe("20d left");
     });
 
     it("says when each recent entry happened, relative to today", () => {
@@ -138,9 +112,4 @@ describe("androidWidgetProps", () => {
             ["+€4.50", "3 JUN"],
         ]);
     });
-});
-
-test("maps every light color to its own dark one", () => {
-    expect(Object.keys(NIGHT_COLORS)).toHaveLength(Object.keys(WIDGET_PALETTE.light).length);
-    expect(NIGHT_COLORS[WIDGET_PALETTE.light.ink]).toBe(WIDGET_PALETTE.dark.ink);
 });

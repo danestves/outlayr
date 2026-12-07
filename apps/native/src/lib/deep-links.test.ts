@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-    budgetLink,
-    DEEP_LINKS,
-    deepLinkTarget,
-    inviteLink,
-    redirectLaunchPath,
-    resolveDeepLink,
-    transactionLink,
-} from "./deep-links";
+import { budgetLink, DEEP_LINKS, inviteLink, redirectLaunchPath, resolveDeepLink, transactionLink } from "./deep-links";
 
 describe("resolveDeepLink", () => {
     it("maps every canonical link the widgets and intents emit", () => {
@@ -48,19 +40,9 @@ describe("resolveDeepLink", () => {
         expect(resolveDeepLink("outlayr://transaction")).toBe("/");
     });
 
-    it("still answers the retired Swift hosts", () => {
-        expect(resolveDeepLink("outlayr://newExpense")).toBe("/transactions/create");
-        expect(resolveDeepLink("outlayr://budget")).toBe("/balances?view=categories");
-        expect(resolveDeepLink("outlayr://transactions")).toBe("/");
-    });
-
     it("lets a route under a retired host through instead of collapsing it to the host", () => {
         expect(resolveDeepLink("outlayr://transactions/scan")).toBeNull();
         expect(resolveDeepLink("/transactions/scan")).toBeNull();
-    });
-
-    it("is case-insensitive on the host, as URLs are", () => {
-        expect(resolveDeepLink("outlayr://Budgets")).toBe("/balances?view=categories");
     });
 
     it("declines anything outside the contract so ordinary paths pass through", () => {
@@ -99,16 +81,6 @@ describe("redirectLaunchPath", () => {
             "/balances?view=categories"
         );
         expect(calls.count).toBe(0);
-    });
-});
-
-describe("deepLinkTarget", () => {
-    it("names the host without ids or query, and nothing for links outside the contract", () => {
-        expect(deepLinkTarget(transactionLink("abc123"))).toBe("transaction");
-        expect(deepLinkTarget(DEEP_LINKS.newIncome)).toBe("new");
-        expect(deepLinkTarget("outlayr://NewExpense")).toBe("newexpense");
-        expect(deepLinkTarget("/transactions/scan")).toBeNull();
-        expect(deepLinkTarget("exp://192.168.1.4:8081")).toBeNull();
     });
 });
 

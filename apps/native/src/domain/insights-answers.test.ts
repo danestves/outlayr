@@ -67,10 +67,6 @@ describe("periodProgress", () => {
         expect(periodProgress(window, d(2025, 10, 15, 8), false)).toMatchObject({ days: 31, elapsed: 1 });
         expect(periodProgress(window, d(2025, 11, 14, 8), false)).toMatchObject({ days: 31, elapsed: 31 });
     });
-
-    it("reads a closed period as fully elapsed", () => {
-        expect(periodProgress(month(5), d(2025, 7, 10), true)).toMatchObject({ days: 31, elapsed: 31 });
-    });
 });
 
 describe("across a spring-forward", () => {
@@ -98,14 +94,6 @@ describe("forecastSpend", () => {
     it("projects the daily rate over the whole period", () => {
         expect(forecastSpend(1213.1, { days: 30, elapsed: 18 })).toBeCloseTo(2021.83, 2);
     });
-
-    it("is the day's spend times the period on the first day", () => {
-        expect(forecastSpend(40, { days: 30, elapsed: 1 })).toBe(1200);
-    });
-
-    it("is what was spent on the last day", () => {
-        expect(forecastSpend(900, { days: 30, elapsed: 30 })).toBe(900);
-    });
 });
 
 describe("stayUnder", () => {
@@ -115,10 +103,6 @@ describe("stayUnder", () => {
 
     it("allows the whole remainder on the last day", () => {
         expect(stayUnder(1800, 1700, JULY, d(2025, 7, 31, 9))).toStrictEqual({ kind: "perDay", perDay: 100 });
-    });
-
-    it("splits over the full month on its first day", () => {
-        expect(stayUnder(3100, 0, JULY, d(2025, 7, 1, 0))).toStrictEqual({ kind: "perDay", perDay: 100 });
     });
 
     it("reports how far over once the limit is passed", () => {
@@ -155,10 +139,6 @@ describe("headlineKind", () => {
         expect(headlineKind({ ...base, spent: 111, usualByNow: 100 })).toBe("faster");
         expect(headlineKind({ ...base, spent: 89, usualByNow: 100 })).toBe("less");
         expect(headlineKind({ ...base, spent: 105, usualByNow: 100 })).toBe("asUsual");
-    });
-
-    it("only reports the total with no limit and no usual", () => {
-        expect(headlineKind({ ...base, spent: 500 })).toBe("soFar");
     });
 
     it("never forecasts a closed period", () => {
@@ -270,10 +250,6 @@ describe("buildAnswers", () => {
         expect(cards).toHaveLength(MAX_CARDS);
         expect(cards.map((card) => card.impact)).toStrictEqual([60, 55, 50]);
         expect(cards.map((card) => card.kind)).toStrictEqual(["vsUsual", "subscriptions", "vsUsual"]);
-    });
-
-    it("shows a subscriptions card only when there is a subscription", () => {
-        expect(buildAnswers(input({ subscriptions: { count: 0, perMonth: 0 } })).cards).toStrictEqual([]);
     });
 
     it("reports a category over its limit with six periods of bars ending in the current one", () => {

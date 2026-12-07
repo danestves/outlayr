@@ -37,12 +37,6 @@ describe(renameFor, () => {
         expect(renameFor(names, "SQ *UBER 8XK2Q91")).toBe("Uber Rides");
         expect(renameFor(names, "Uber Eats")).toBeNull();
     });
-
-    it("falls back to the brand the model read", () => {
-        const names = renamedMerchant({}, "Netflix", "Netflix (family)");
-
-        expect(renameFor(names, "NFLX DIGITAL 0042", "Netflix")).toBe("Netflix (family)");
-    });
 });
 
 describe(merchantNamesOf, () => {

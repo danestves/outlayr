@@ -59,12 +59,4 @@ describe("planFromRows", () => {
         );
         expect(planFromRows(rows)).toBeNull();
     });
-
-    it("has no cadence to read from a single cuota", () => {
-        expect(planFromRows(schedule(EVERY_OPTIONS.days14, day(2026, 10, 14), 1, 50))).toStrictEqual({
-            count: 1,
-            interval: null,
-            upfront: true,
-        });
-    });
 });

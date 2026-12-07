@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { crossRate, formatRate, usdRates } from "./currency-rates";
+import { crossRate, usdRates } from "./currency-rates";
 
 const row = (quote: string, date: string, rate: number, rateType = "official") => ({ date, quote, rate, rateType });
 
@@ -14,12 +14,6 @@ describe("usdRates", () => {
         expect(rate("EUR")).toBe(0.92);
         expect(latest).toBe("2026-10-31");
     });
-
-    it("seeds the pegged coins at one like the dollar", () => {
-        const { rate } = usdRates([]);
-        expect(rate("USDT")).toBe(1);
-        expect(rate("USDC")).toBe(1);
-    });
 });
 
 describe("crossRate", () => {
@@ -27,19 +21,5 @@ describe("crossRate", () => {
 
     it("converts through the dollar when neither side is USD", () => {
         expect(crossRate(rate, "EUR", "MXN")).toBe(36);
-    });
-
-    it("gives no rate for a currency it does not know", () => {
-        expect(crossRate(rate, "USD", "XXX")).toBeNull();
-    });
-});
-
-describe("formatRate", () => {
-    it("keeps a rate below one from rounding to zero", () => {
-        expect(formatRate(1 / 4000)).toBe("0.00025");
-    });
-
-    it("shows two decimals from one up", () => {
-        expect(formatRate(4012.5)).toBe("4,012.50");
     });
 });

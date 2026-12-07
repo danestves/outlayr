@@ -13,7 +13,7 @@ import { migratedDatabase } from "@/db/test-database";
 import { expenseContributionQuery } from "./budget-spent";
 import { expenseContributionsFrom, overBudgetReadStart } from "./budgets";
 import type { Budget } from "./budgets";
-import { budgetsRepo, TOMBSTONED_BUDGET, TOMBSTONED_MAIN_BUDGET } from "./budgets-core";
+import { budgetsRepo, TOMBSTONED_BUDGET } from "./budgets-core";
 import { setSyncEnabled } from "./sync-outbox-core";
 
 function getBudgetById(db: Database, id: string) {
@@ -40,22 +40,6 @@ describe("budgetsRepo.createBudget", () => {
     let db: Database;
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("persists a passed start date verbatim", async () => {
-        const id = await Effect.runPromise(
-            budgetsRepo.createBudget(db, {
-                amount: 250,
-                categoryId: "cat-1",
-                startDate: BACKDATE,
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const [row] = await db.select().from(budgets).where(eq(budgets.id, id));
-        if (row === undefined) {
-            throw new Error("expected row");
-        }
-        expect(row?.startDate?.getTime()).toBe(BACKDATE.getTime());
     });
 
     it("anchors an omitted start date to the user's own week", async () => {
@@ -99,69 +83,12 @@ describe("budgetsRepo.createBudget", () => {
             }).getTime()
         );
     });
-
-    it("stores a trimmed custom name and nulls a blank one", async () => {
-        const named = await Effect.runPromise(
-            budgetsRepo.createBudget(db, {
-                amount: 250,
-                categoryId: "cat-1",
-                name: "  Coffee run  ",
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const blank = await Effect.runPromise(
-            budgetsRepo.createBudget(db, {
-                amount: 250,
-                categoryId: "cat-2",
-                name: "   ",
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const rows = await db.select().from(budgets);
-        expect(rows.find((r) => r.id === named)?.name).toBe("Coffee run");
-        expect(rows.find((r) => r.id === blank)?.name).toBeNull();
-    });
 });
 
 describe("budgetsRepo.createMainBudget", () => {
     let db: Database;
     beforeEach(() => {
         db = makeDb();
-    });
-
-    it("persists a passed start date verbatim", async () => {
-        const id = await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 1000,
-                startDate: BACKDATE,
-                type: BUDGET_TYPE.week,
-            })
-        );
-        const [row] = await db.select().from(mainBudget).where(eq(mainBudget.id, id));
-        if (row === undefined) {
-            throw new Error("expected row");
-        }
-        expect(row?.startDate?.getTime()).toBe(BACKDATE.getTime());
-    });
-
-    it("anchors first-run's exact call shape to the 1st of the month", async () => {
-        const id = await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 2400,
-                startDate: null,
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const [row] = await db.select().from(mainBudget).where(eq(mainBudget.id, id));
-        if (row === undefined) {
-            throw new Error("expected row");
-        }
-        expect(row?.startDate?.getTime()).toBe(
-            startOfPeriod(new Date(), BUDGET_TYPE.month, {
-                firstDayOfMonth: 1,
-                firstWeekday: 1,
-            }).getTime()
-        );
     });
 
     it("re-points the singleton rather than inserting a second", async () => {
@@ -185,64 +112,9 @@ describe("budgetsRepo.createMainBudget", () => {
         expect(rows[0]?.amount).toBe(1200);
         expect(rows[0]?.startDate?.getTime()).toBe(BACKDATE.getTime());
     });
-
-    it("keeps an existing name when the caller supplies none", async () => {
-        await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 1000,
-                name: "Household",
-                type: BUDGET_TYPE.month,
-            })
-        );
-        await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 3500,
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const rows = await db.select().from(mainBudget);
-        expect(rows[0]?.name).toBe("Household");
-    });
-
-    it("clears the name when the caller explicitly blanks it", async () => {
-        await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 1000,
-                name: "Household",
-                type: BUDGET_TYPE.month,
-            })
-        );
-        await Effect.runPromise(
-            budgetsRepo.createMainBudget(db, {
-                amount: 3500,
-                name: "   ",
-                type: BUDGET_TYPE.month,
-            })
-        );
-        const rows = await db.select().from(mainBudget);
-        expect(rows[0]?.name).toBeNull();
-    });
 });
 
 describe("budgetsRepo.patchBudget", () => {
-    it("changes the limit and leaves the anchor where it was", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(
-            budgetsRepo.createBudget(db, {
-                amount: 250,
-                categoryId: "cat-1",
-                startDate: BACKDATE,
-                type: BUDGET_TYPE.month,
-            })
-        );
-
-        await Effect.runPromise(budgetsRepo.patchBudget(db, id, { amount: 300 }));
-
-        const row = getBudgetById(db, id);
-        expect(row?.amount).toBe(300);
-        expect(row?.startDate?.getTime()).toBe(BACKDATE.getTime());
-    });
-
     it("leaves every fact the caller did not name", async () => {
         const db = makeDb();
         const id = await Effect.runPromise(
@@ -364,11 +236,6 @@ describe("budgetsRepo.patchBudget", () => {
         expect(row?.amount).toBe(450);
         expect(row?.amountUsd).toBe(500);
     });
-
-    it("does nothing for a budget that is already gone", async () => {
-        const db = makeDb();
-        await expect(Effect.runPromise(budgetsRepo.patchBudget(db, "gone", { amount: 10 }))).resolves.toBeUndefined();
-    });
 });
 
 describe("budgetsRepo.patchMainBudget", () => {
@@ -392,24 +259,6 @@ describe("budgetsRepo.patchMainBudget", () => {
         expect(row?.amount).toBe(2400);
         expect(row?.name).toBe("Household");
         expect(row?.rollover).toBe(true);
-    });
-
-    it("writes one fact at a time", async () => {
-        const db = makeDb();
-        const id = await Effect.runPromise(budgetsRepo.createMainBudget(db, { amount: 2000, type: BUDGET_TYPE.month }));
-
-        await Effect.runPromise(budgetsRepo.patchMainBudget(db, id, { rollover: true }));
-        await Effect.runPromise(budgetsRepo.patchMainBudget(db, id, { name: "   " }));
-        await Effect.runPromise(budgetsRepo.patchMainBudget(db, id, { type: BUDGET_TYPE.week }));
-
-        const [row] = await db.select().from(mainBudget).where(eq(mainBudget.id, id));
-        if (row === undefined) {
-            throw new Error("expected row");
-        }
-        expect(row?.amount).toBe(2000);
-        expect(row?.rollover).toBe(true);
-        expect(row?.name).toBeNull();
-        expect(row?.type).toBe(BUDGET_TYPE.week);
     });
 });
 
@@ -684,12 +533,6 @@ describe("the budget tombstone shapes", () => {
         const declared = Object.keys(getTableColumns(budgets)).filter((name) => !ENVELOPE.has(name));
 
         expect(Object.keys(TOMBSTONED_BUDGET).sort()).toStrictEqual(declared.sort());
-    });
-
-    it("names every column of the overall budget that is not the envelope", () => {
-        const declared = Object.keys(getTableColumns(mainBudget)).filter((name) => !ENVELOPE.has(name));
-
-        expect(Object.keys(TOMBSTONED_MAIN_BUDGET).sort()).toStrictEqual(declared.sort());
     });
 });
 

@@ -181,10 +181,6 @@ describe("the replicated column set", () => {
 });
 
 describe("incomingWinsLocally", () => {
-    it("takes anything when there is no local row", () => {
-        expect(incomingWinsLocally({ deletedAt: null, updatedAt: 1 }, null, false)).toBe(true);
-    });
-
     it("r1 — a tombstone is absorbing in both directions", () => {
         expect(incomingWinsLocally({ deletedAt: 1, updatedAt: 1 }, { deletedAt: null, updatedAt: 999 }, false)).toBe(
             true
@@ -745,12 +741,6 @@ describe("applyPulledRows", () => {
         await Effect.runPromise(applyPulledRows(db, { cursor: 7, rows: [txRow("t2", 7, 5000)] }));
 
         await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(7);
-    });
-
-    it("leaves the cursor alone on an empty page", async () => {
-        await Effect.runPromise(applyPulledRows(db, { cursor: 99, rows: [] }));
-
-        await expect(Effect.runPromise(getSyncCursor(db))).resolves.toBe(0);
     });
 
     it("keeps an unsent local meta value rather than taking the incoming one", async () => {

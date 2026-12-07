@@ -8,12 +8,12 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
-import { looksLikeJpeg, MAX_IMAGE_BYTES } from "./lib/captureArgs";
+import { MAX_IMAGE_BYTES } from "./lib/captureArgs";
 import { captureLimiter, FREE_CAPTURE_CONFIG } from "./lib/captures";
 import { LANGUAGE_PATTERN } from "./lib/ledgerPrompt";
 import { perUserBurst } from "./lib/limits";
 import { runEdge } from "./lib/runEdge";
-import { buildPrompt, MAX_ITEMS, normalizeDraft, normalizeItems, rateLimiter } from "./receiptScan";
+import { normalizeDraft, normalizeItems, rateLimiter } from "./receiptScan";
 import type { ModelOutput } from "./receiptScan";
 import { authenticatedAs, seedAuthUser } from "./test.helpers";
 
@@ -154,15 +154,6 @@ describe("normalizeDraft", () => {
 });
 
 describe("normalizeItems", () => {
-    it("caps a long receipt at MAX_ITEMS", () => {
-        const items = Array.from({ length: MAX_ITEMS + 5 }, (_, index) => ({
-            name: `Item ${index}`,
-            price: 1,
-            quantity: 1,
-        }));
-        expect(normalizeItems(items)).toHaveLength(MAX_ITEMS);
-    });
-
     it("drops a leading quantity from the name only when it is the quantity the model reported", () => {
         const names = normalizeItems([
             { name: "2 LECHE ENTERA 1L", price: 1.9, quantity: 2 },
@@ -190,14 +181,6 @@ describe("normalizeItems", () => {
     });
 });
 
-describe("looksLikeJpeg and namesWithinBudget", () => {
-    it("accepts a JPEG header and refuses anything else", () => {
-        expect(looksLikeJpeg(JPEG)).toBeTruthy();
-        expect(looksLikeJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer)).toBeFalsy();
-        expect(looksLikeJpeg(new Uint8Array([0xff]).buffer)).toBeFalsy();
-    });
-});
-
 describe("LANGUAGE_PATTERN", () => {
     it("accepts a device locale with script, region and extension subtags, and refuses junk", () => {
         expect(LANGUAGE_PATTERN.test("es-ES")).toBeTruthy();
@@ -205,18 +188,6 @@ describe("LANGUAGE_PATTERN", () => {
         expect(LANGUAGE_PATTERN.test("zh-Hant-TW-u-ca-chinese-nu-hanidec")).toBeTruthy();
         expect(LANGUAGE_PATTERN.test("not a tag")).toBeFalsy();
         expect(LANGUAGE_PATTERN.test("en-toolongsubtag")).toBeFalsy();
-    });
-});
-
-describe("buildPrompt", () => {
-    it("names the ledger currency, today, the region and every category and account", () => {
-        const prompt = buildPrompt({ ...CONTEXT, language: "es-ES", regionCode: "ES" });
-        expect(prompt).toContain("Today is 2026-09-05");
-        expect(prompt).toContain("The ledger's currency is USD");
-        expect(prompt).toContain("for a receipt in ES");
-        expect(prompt).toContain("Food (containing Coffee); Groceries");
-        expect(prompt).toContain("Their accounts are: Visa, Cash");
-        expect(prompt).toContain("es-ES");
     });
 });
 

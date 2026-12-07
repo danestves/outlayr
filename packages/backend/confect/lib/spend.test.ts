@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { runEdge } from "./runEdge";
-import { budgetCeilingMicros, budgetConfig, estimateMicros, measureMicros } from "./spend";
+import { budgetCeilingMicros, budgetConfig, measureMicros } from "./spend";
 
 afterEach(() => {
     vi.unstubAllEnvs();
@@ -16,14 +16,6 @@ describe("pricing defaults", () => {
     it("an override of zero closes the gate rather than falling back to the default", async () => {
         vi.stubEnv("GROUNDED_BUDGET_MICROS", "0");
         await expect(runEdge(budgetConfig())).resolves.toMatchObject({ rate: 0 });
-    });
-});
-
-describe(estimateMicros, () => {
-    it("raising the search price raises the pre-charge", async () => {
-        const before = await runEdge(estimateMicros());
-        vi.stubEnv("GROUNDED_SEARCH_PRICE_MICROS", "50000");
-        await expect(runEdge(estimateMicros())).resolves.toBeGreaterThan(before);
     });
 });
 

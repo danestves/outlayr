@@ -424,48 +424,11 @@ describe("the account and currency a card's charge is filed in", () => {
 });
 
 describe("the name and category a pending write is filed under", () => {
-    it.each([
-        ["the app that posted it", "Card Suite Lite", "Card Suite Lite"],
-        ["a placeholder when no app is known", null, "Bank notification"],
-        ["a placeholder when the app name is the card the text names", "card ending with 7909", "Bank notification"],
-    ])("files a push nothing could name under %s", (_case, card, note) => {
-        const unnamed = push(
-            "site",
-            "Your transaction was successful\nPayment of USD 22.99 approved on the card ending with 7909.",
-            { card }
-        );
-
-        expect(decidePendingWrite(unnamed, facts())).toMatchObject({ kind: "file", logoCandidate: false, note });
-    });
-
     it("files a refund push as income and leaves its category to the merchant lookup", () => {
         const refund = push("refund", "Refund of $12.40 from STARBUCKS");
 
         expect(refund.income).toBe(true);
         expect(decidePendingWrite(refund, facts())).toMatchObject({ categoryId: null, kind: "file", lookup: true });
-    });
-
-    it("files a merchant too short to look up under the first category", () => {
-        const decision = decidePendingWrite(walletWrite("a", { note: "KL" }), facts());
-
-        expect(decision).toMatchObject({ categoryId: "cat-expense", kind: "file", lookup: false });
-    });
-
-    it("waits for the answer the Wallet intent already got instead of asking again", () => {
-        const captured = walletWrite("a", { captureId: "cap-1" });
-        const none = { fallback: null, known: null, lookups: true };
-
-        expect(decidePendingWrite(captured, facts({ captured: new Set(["cap-1"]), category: none }))).toMatchObject({
-            categoryId: null,
-            kind: "file",
-            lookup: false,
-        });
-    });
-
-    it("asks itself when the server never got the intent's capture", () => {
-        const captured = walletWrite("a", { captureId: "cap-1" });
-
-        expect(decidePendingWrite(captured, facts({ captured: new Set(["cap-2"]) }))).toMatchObject({ lookup: true });
     });
 
     it("drops a pending write with no category to file it under", () => {

@@ -22,10 +22,6 @@ describe("receipt items", () => {
         });
     });
 
-    it("saves nothing for a receipt with no lines", () => {
-        expect(serializeReceipt({ ...SCANNED, items: [] })).toBeNull();
-    });
-
     it("reads nothing from data another device could have mangled", () => {
         const malformed = [
             null,

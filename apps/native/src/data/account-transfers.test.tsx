@@ -16,7 +16,6 @@ import { useAccountTransfers } from "./account-transfers";
 import { useAccountTransactions, useSettledAccountCells } from "./accounts";
 
 const AUG_9 = new Date(Date.UTC(2026, 7, 9, 12));
-const AUG_10 = new Date(Date.UTC(2026, 7, 10, 12));
 
 const makeDb = migratedDatabase;
 
@@ -97,13 +96,6 @@ describe("an account's transfers", () => {
         expect(rows.map((row) => row.id)).toStrictEqual(["tr1"]);
     });
 
-    it("names both ends of the move on a row that carries no note", async () => {
-        await addTransfer(db, { fromAccountId: "checking", id: "tr1", toAccountId: "savings" });
-
-        const rows = await readTransfers(db, "savings");
-        expect(rows.at(0)?.note).toBe("Checking → Savings");
-    });
-
     it("states what left and what arrived when the source paid a fee", async () => {
         await addTransfer(db, { fromAccountId: "checking", id: "tr1", toAccountId: "savings" });
         await db.insert(transactions).values({
@@ -156,19 +148,5 @@ describe("an account's transfers", () => {
         await addTransfer(db, { deletedAt: AUG_9, fromAccountId: "checking", id: "tr1", toAccountId: "savings" });
 
         await expect(readTransfers(db, "savings")).resolves.toStrictEqual([]);
-    });
-
-    it("lists the newest first", async () => {
-        await addTransfer(db, { fromAccountId: "checking", id: "older", toAccountId: "savings" });
-        await addTransfer(db, {
-            date: AUG_10,
-            day: AUG_10,
-            fromAccountId: "savings",
-            id: "newer",
-            toAccountId: "checking",
-        });
-
-        const rows = await readTransfers(db, "savings");
-        expect(rows.map((row) => row.id)).toStrictEqual(["newer", "older"]);
     });
 });

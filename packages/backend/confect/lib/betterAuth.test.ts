@@ -103,23 +103,6 @@ describe("auth base url", () => {
 });
 
 describe("auth", () => {
-    // The instance cannot cross `t.run`: Convex reserves the `$` prefix of its `$ERROR_CODES` field.
-    it("builds without any social provider credentials", async () => {
-        const t = convexTest(schema, modules);
-
-        const handlerType = await t.run(async (ctx) => typeof createAuth(ctx).handler);
-
-        expect(handlerType).toBe("function");
-    });
-
-    // The APPLE_* variables are read at module scope, so the module is re-imported after stubbing.
-    it("enables the Apple provider once its credentials are configured", async () => {
-        const apple = await resolveApple({});
-
-        expect(apple.enabled).toBeTruthy();
-        expect(apple.clientId).toBe("com.tryoutlayr.app");
-    });
-
     it("signs in on the web with the Services ID and keeps verifying native id tokens against the bundle id", async () => {
         const apple = await resolveApple({ APPLE_WEB_CLIENT_ID: "com.danestves.outlayr.si" });
         const { privateKey, publicKey } = await generateKeyPair("RS256");

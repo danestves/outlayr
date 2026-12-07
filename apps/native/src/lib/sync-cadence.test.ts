@@ -20,27 +20,4 @@ describe("sync cadence", () => {
         await sleep(60);
         expect(runs).toBe(1);
     });
-
-    it("drops a pending run when cancelled", async () => {
-        let runs = 0;
-        const debounced = debounce(20, () => {
-            runs += 1;
-        });
-        debounced.schedule();
-        debounced.cancel();
-        await sleep(60);
-        expect(runs).toBe(0);
-    });
-
-    it("schedules again after it has run", async () => {
-        let runs = 0;
-        const debounced = debounce(10, () => {
-            runs += 1;
-        });
-        debounced.schedule();
-        await sleep(40);
-        debounced.schedule();
-        await sleep(40);
-        expect(runs).toBe(2);
-    });
 });

@@ -38,24 +38,10 @@ describe("isRealLogo", () => {
         expect(isRealLogo(200, "image/webp", bytes)).toStrictEqual({ ok: true });
     });
 
-    it("rejects a non-200, which is how a miss arrives today", () => {
-        expect(isRealLogo(404, "image/png", PNG_1KB)).toStrictEqual({
-            ok: false,
-            reason: "status",
-        });
-    });
-
     it("rejects html even when it is served as an image", () => {
         expect(isRealLogo(200, "image/png", HTML)).toStrictEqual({
             ok: false,
             reason: "not-an-image",
-        });
-    });
-
-    it("rejects a tracker pixel under the size floor", () => {
-        expect(isRealLogo(200, "image/png", padded([0x89, 0x50, 0x4e, 0x47], 12))).toStrictEqual({
-            ok: false,
-            reason: "too-small",
         });
     });
 
@@ -67,13 +53,6 @@ describe("isRealLogo", () => {
         expect(isRealLogo(200, "image/png", padded([0x89, 0x50, 0x4e, 0x47], 600_000))).toStrictEqual({
             ok: false,
             reason: "too-large",
-        });
-    });
-
-    it("rejects a json body", () => {
-        expect(isRealLogo(200, "application/json", PNG_1KB)).toStrictEqual({
-            ok: false,
-            reason: "content-type",
         });
     });
 

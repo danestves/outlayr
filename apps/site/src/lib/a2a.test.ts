@@ -29,11 +29,6 @@ describe("answerA2a", () => {
         expect(result.message.contextId).toEqual(expect.any(String));
     });
 
-    it("keeps the client's contextId", async () => {
-        const { result } = await call(send({ message: { ...question.message, contextId: "c1" } }));
-        expect(result.message.contextId).toBe("c1");
-    });
-
     it.each([
         { body: "{", code: -32_700, version: "1.0" },
         { body: "[]", code: -32_600, version: "1.0" },

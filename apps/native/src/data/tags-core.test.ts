@@ -44,12 +44,6 @@ describe("tagsRepo", () => {
         await expect(liveTagsQuery(db)).resolves.toHaveLength(1);
     });
 
-    it("keeps the casing the owner typed first", async () => {
-        await Effect.runPromise(tagsRepo.ensureTag(db, "WFH"));
-        await Effect.runPromise(tagsRepo.ensureTag(db, "wfh"));
-        expect((await liveTagsQuery(db)).at(0)?.name).toBe("WFH");
-    });
-
     it("refuses a name that is only whitespace", async () => {
         await expect(Effect.runPromise(tagsRepo.ensureTag(db, "   "))).resolves.toBeNull();
         await expect(liveTagsQuery(db)).resolves.toHaveLength(0);

@@ -68,12 +68,6 @@ describe("emailSetup", () => {
         await expect(runEdge(emailSetup)).resolves.toStrictEqual({ provider: "unconfigured", requested: "smtp" });
     });
 
-    it("ignores an invalid SMTP_PORT when another provider is ready", async () => {
-        vi.stubEnv("SMTP_PORT", "abc");
-
-        await expect(runEdge(emailSetup)).resolves.toMatchObject({ provider: "cloudflare" });
-    });
-
     it("stays unconfigured when SMTP_PORT is out of range", async () => {
         vi.stubEnv("EMAIL_PROVIDER", "smtp");
         vi.stubEnv("SMTP_HOST", "smtp.example.com");

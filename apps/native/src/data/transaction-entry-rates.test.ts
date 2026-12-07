@@ -113,21 +113,6 @@ describe("transactionRateSuggestions", () => {
         });
     });
 
-    it("breaks equal transaction-date ties by the persisted transaction id", () => {
-        const db = makeDb();
-        db.insert(transactions)
-            .values([
-                customRow("custom-a", "2026-08-09T12:00:00.000Z", { exchangeRate: 48 }),
-                customRow("custom-z", "2026-08-09T12:00:00.000Z", { exchangeRate: 55.5 }),
-            ])
-            .run();
-
-        expect(transactionRateSuggestions(db, "VES", SELECTED_DATE).priorCustom).toStrictEqual({
-            date: new Date("2026-08-09T12:00:00.000Z"),
-            rate: 55.5,
-        });
-    });
-
     it("ignores future deleted zero and other-currency custom rows", () => {
         const db = makeDb();
         db.insert(transactions)

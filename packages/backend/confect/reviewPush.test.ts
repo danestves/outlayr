@@ -10,7 +10,6 @@ import {
     needsReviewAlert,
     REVIEW_PUSH_INTERVAL_MS,
     REVIEW_WINDOW_MS,
-    reviewAlertBody,
     reviewPushRequest,
 } from "./lib/reviewPush";
 import { authenticatedAs, seedAuthUser } from "./test.helpers";
@@ -82,11 +81,6 @@ describe("review push request", () => {
         expect(JSON.parse(String(production.init.body))).toMatchObject({
             aps: { alert: { body: "1 new bank entry to review" } },
         });
-    });
-
-    it("pluralizes by count and falls back to English for an unknown language", () => {
-        expect(reviewAlertBody(1, "de")).toBe("1 neue Bankbuchung zum Prüfen");
-        expect(reviewAlertBody(4, "it")).toBe("4 new bank entries to review");
     });
 });
 

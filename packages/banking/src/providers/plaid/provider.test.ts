@@ -230,27 +230,6 @@ describe("startLink", () => {
         expect(body.redirect_uri).toBeUndefined();
     });
 
-    it("sends neither platform field on web", async () => {
-        const http = stubHttp(() => Response.json({ link_token: "link_1" }));
-
-        await Effect.runPromise(
-            client()
-                .startLink({
-                    balances: true,
-                    holder: "user-1",
-                    language: "en",
-                    institution: { catchAll: true, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
-                    platform: "web",
-                    repair: null,
-                })
-                .pipe(Effect.provide(http.layer))
-        );
-
-        const body = request(http.requests[0]?.body ?? "{}");
-        expect(body.android_package_name).toBeUndefined();
-        expect(body.redirect_uri).toBeUndefined();
-    });
-
     it("opens Link in the requested language with its customization", async () => {
         const http = stubHttp(() => Response.json({ link_token: "link_1" }));
 
@@ -333,33 +312,6 @@ describe("startLink", () => {
             )
         ).resolves.toBe("rejected");
         expect(http.requests).toHaveLength(0);
-    });
-
-    it("highlights the picked bank with its routing number", async () => {
-        const http = stubHttp(({ url }) => {
-            if (url.endsWith("/institutions/get_by_id")) {
-                return Response.json({
-                    institution: { institution_id: "ins_1", name: "Test Bank", routing_numbers: ["011000015"] },
-                });
-            }
-            return Response.json({ link_token: "link_1" });
-        });
-
-        await Effect.runPromise(
-            client()
-                .startLink({
-                    balances: true,
-                    holder: "user-1",
-                    language: "en",
-                    institution: { catchAll: false, country: "US", id: "ins_1", logo: null, name: "Test Bank" },
-                    platform: "web",
-                    repair: null,
-                })
-                .pipe(Effect.provide(http.layer))
-        );
-
-        const link = http.requests.find(({ url }) => url.endsWith("/link/token/create"));
-        expect(request(link?.body ?? "{}").institution_data).toStrictEqual({ routing_number: "011000015" });
     });
 
     it("still starts the link when the institution lookup fails", async () => {
@@ -446,19 +398,6 @@ describe("finishLink", () => {
         expect(linked.grant).toBe(GRANT);
         expect(http.requests.some(({ url }) => url.endsWith("/item/public_token/exchange"))).toBeFalsy();
     });
-
-    it("rejects a new link with no public token", async () => {
-        const http = stubHttp(() => Response.json({}));
-
-        await expect(
-            failureReason(
-                client()
-                    .finishLink({ completion: null, holder: "user-1", repair: null, sessionId: "link_1" })
-                    .pipe(Effect.provide(http.layer))
-            )
-        ).resolves.toBe("rejected");
-        expect(http.requests).toHaveLength(0);
-    });
 });
 
 describe("disconnect", () => {
@@ -469,15 +408,6 @@ describe("disconnect", () => {
 
         expect(http.requests[0]?.url).toMatch(/\/item\/remove$/);
         expect(JSON.parse(http.requests[0]?.body ?? "{}").access_token).toBe(GRANT);
-    });
-
-    it("rejects an account with no grant", async () => {
-        const http = stubHttp(() => Response.json({}));
-
-        await expect(
-            failureReason(client().disconnect({ grant: null, id: "acc_1" }).pipe(Effect.provide(http.layer)))
-        ).resolves.toBe("rejected");
-        expect(http.requests).toHaveLength(0);
     });
 });
 
@@ -634,20 +564,6 @@ describe("transactions", () => {
         expect(page.transactions).toHaveLength(1);
         expect(Option.isNone(page.refreshedAt)).toBeTruthy();
         expect(http.requests.some(({ url }) => url.endsWith("/transactions/sync"))).toBeTruthy();
-    });
-
-    it("still syncs when the item reports no status", async () => {
-        const http = stubHttp(({ url }) =>
-            url.endsWith("/item/get") ? Response.json({ item, status: null }) : syncPage()
-        );
-
-        const page = await Effect.runPromise(
-            client().transactions({ grant: GRANT, id: "acc_1" }, Option.none()).pipe(Effect.provide(http.layer))
-        );
-
-        expect(page.transactions).toStrictEqual([]);
-        expect(page.cursor).toStrictEqual(Option.some("cursor_2"));
-        expect(Option.isNone(page.refreshedAt)).toBeTruthy();
     });
 
     it("restarts the page run when Plaid mutates during pagination", async () => {

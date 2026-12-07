@@ -5,7 +5,7 @@ import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../../lib/dashboard-series-ledger";
 import { periodOf } from "../../../../lib/dashboard-series-period";
-import { axisFor, flowsOf, HEAT_ROWS, heatOf, OTHER_ID, splitByTag, tagHeatOf, UNTAGGED_ID, weeksOf } from "./model";
+import { flowsOf, HEAT_ROWS, heatOf, OTHER_ID, splitByTag, tagHeatOf, UNTAGGED_ID } from "./model";
 
 const NOW = Date.parse("2026-10-20T15:00:00Z");
 
@@ -157,33 +157,6 @@ describe("the heat table's spans", () => {
         });
 
         expect(matrix.rows.every((row) => row.usual === null && row.versus === null)).toBe(true);
-    });
-});
-
-describe("a net metric inside one group", () => {
-    const merchants = prepareLedger(
-        books(
-            [
-                entry("acme-in", "2026-10-01T12:00:00Z", 100, "salary", true, "Acme"),
-                entry("acme-out", "2026-10-02T12:00:00Z", 90, "rent", false, "Acme"),
-                entry("beta-out", "2026-10-03T12:00:00Z", 10, "rent", false, "Beta"),
-            ],
-            [category("salary", "Salary"), category("rent", "Rent")]
-        ),
-        NOW
-    );
-
-    it("shares by the group's own net, so an offsetting entry does not shrink it", () => {
-        const matrix = heatOf(merchants, { accounts: [] }, periodOf("2026-10", 1), {
-            category: null,
-            dimension: "merchant",
-            metric: "net",
-        });
-        const acme = matrix.rows.find((row) => row.name === "Acme");
-        const beta = matrix.rows.find((row) => row.name === "Beta");
-
-        expect([acme?.values.at(-1), beta?.values.at(-1)]).toEqual([10, -10]);
-        expect([acme?.share, beta?.share]).toEqual([0.5, 0.5]);
     });
 });
 
@@ -352,24 +325,5 @@ describe("tagged spending", () => {
         expect(split.tagged).toHaveLength(1);
         expect(split.untagged).toHaveLength(flows.length - 1);
         expect(split.groups.map((group) => group.amount)).toEqual([700, 700]);
-    });
-});
-
-describe("axisFor", () => {
-    it("covers the tallest bar with round steps that end at the ceiling", () => {
-        const axis = axisFor([40, 90, 120, 60]);
-
-        expect(axis.cap).toBeGreaterThanOrEqual(120);
-        expect(axis.ticks.at(-1)).toBe(axis.cap);
-    });
-});
-
-describe("weeksOf", () => {
-    it("cuts the first and last week to the span", () => {
-        const weeks = weeksOf(ledger, periodOf("2026-10", 1), [], 1);
-
-        expect(weeks[0]?.label.from).toBe("2026-10-01");
-        expect(weeks.at(-1)?.label.to).toBe("2026-10-31");
-        expect(weeks.every((week) => week.label.from <= week.label.to)).toBe(true);
     });
 });

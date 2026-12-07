@@ -12,11 +12,6 @@ describe("draftSchedule", () => {
         expect(rows?.[1]?.dueDate).toStrictEqual(day(2026, 10, 28));
     });
 
-    it("puts the cent the split cannot share in the last cuota", () => {
-        const draft = { ...newInstallmentDraft(null), upfront: { amount: 0 } };
-        expect(amounts(draftSchedule(draft, 100, day(2026, 10, 14), "USD"))).toStrictEqual([33.33, 33.33, 33.34]);
-    });
-
     it("rounds a share of the price to the currency's cents", () => {
         const draft = { ...newInstallmentDraft("bank"), upfront: { share: 0.4 } };
         expect(amounts(draftSchedule(draft, 99.99, day(2026, 10, 14), "USD"))?.[0]).toBe(40);

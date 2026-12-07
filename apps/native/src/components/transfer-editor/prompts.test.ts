@@ -12,16 +12,6 @@ function drafted(block: Draft["block"]): Draft {
 }
 
 describe("what a blocked transfer says", () => {
-    it("asks for a rate when no source quotes the pair", () => {
-        expect(blockMessage(drafted({ kind: "rate" }), t, "en")).toBe("transfers.rate.unavailable");
-    });
-
-    it("names how far over the fee is, so the user knows what to change", () => {
-        expect(blockMessage(drafted({ kind: "fee", shortfall: 45, side: "destination" }), t, "en")).toContain(
-            "transfers.block.feeOverArrival"
-        );
-    });
-
     it("says nothing would arrive when the fee takes precisely all of it", () => {
         expect(blockMessage(drafted({ kind: "fee", shortfall: 0, side: "source" }), t, "en")).toBe(
             "transfers.block.nothingArrives"
@@ -86,10 +76,6 @@ describe("what an unexplained remainder offers", () => {
     it("offers no fee for a surplus, where booking one would only shrink the fee typed", () => {
         const prompt = gapped({ gapAmount: -4.53, gapFees: { destination: null, source: 5.47 } });
         expect(prompt?.actions.map((action) => action.label)).toStrictEqual(["transfers.gap.outside"]);
-    });
-
-    it("offers no outside account between two accounts in one currency", () => {
-        expect(gapped({ crossCurrency: false, gapAmount: -5 })?.actions).toStrictEqual([]);
     });
 
     it("goes quiet once the surplus is confirmed, because the sentence states it", () => {

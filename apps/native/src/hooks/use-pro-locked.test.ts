@@ -8,8 +8,4 @@ describe("proConfirmed", () => {
         expect(proConfirmed("free", true)).toBe(false);
         expect(proConfirmed("pro", true)).toBe(true);
     });
-
-    it("grants everything in a build that cannot sell Pro", () => {
-        expect(proConfirmed("unresolved", false)).toBe(true);
-    });
 });

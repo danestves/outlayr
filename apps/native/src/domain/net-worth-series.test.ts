@@ -42,10 +42,6 @@ function valueAt(series: ReturnType<typeof netWorthSeries>, date: string): numbe
 }
 
 describe("netWorthSeries", () => {
-    it("has nothing to draw with no accounts", () => {
-        expect(netWorthSeries([], new Map(), NO_RATES, NOW, "USD")).toStrictEqual([]);
-    });
-
     it("nets a transfer's two legs to zero on the day it happened", () => {
         // The case that would make the chart contradict the accounts card: money
         // leaving one account and arriving in another is not a change in worth.

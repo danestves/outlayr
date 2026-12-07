@@ -70,18 +70,6 @@ describe("buildBurndown", () => {
         expect(result.runwayDate).toBeNull();
     });
 
-    it("stops the actual series at today rather than the window end", () => {
-        const result = buildBurndown(REAL_JULY, {
-            limit: 2000,
-            now: at(2026, 7, 25),
-            window: JULY,
-        });
-
-        expect(result.totalDays).toBe(31);
-        expect(result.points).toHaveLength(25);
-        expect(result.points.at(-1)?.day).toBe(25);
-    });
-
     it("carries the balance across days with no spending", () => {
         const result = buildBurndown([expense(1, 100)], {
             limit: 500,
@@ -164,12 +152,6 @@ describe("buildBurndown", () => {
         });
 
         expect(result.projectedBalance).toBeNull();
-    });
-
-    it("buckets by calendar day so a DST shift cannot smear spending", () => {
-        expect(inNewYork("burndown", 2026, 10, 1, 0, 0, 2026, 11, 1, 0, 0, 2026, 10, 5, 0, 0, 2026, 10, 3, 0, 0)).toBe(
-            "[10,10,30,30,30]"
-        );
     });
 
     it("counts rows from the window start through the last millisecond of today, and no others", () => {

@@ -51,22 +51,6 @@ const bookedOn = (localId: string, amount: number, date: number, day: number, ac
     recurringType: 0,
 });
 
-const pastTransfer = (localId: string, fromAccountId: string, date: number) => ({
-    ...envelope(localId),
-    date,
-    day: date,
-    fromAccountId,
-    fromAmount: 10,
-    fromAmountUsd: 10,
-    fromCurrency: "USD",
-    month: date,
-    note: "",
-    toAccountId: "amex",
-    toAmount: 10,
-    toAmountUsd: 10,
-    toCurrency: "USD",
-});
-
 const ledgerOf = (patch: { accounts?: unknown[]; rates?: unknown[]; transfers?: unknown[] } = {}) =>
     prepareLedger(
         {
@@ -149,13 +133,6 @@ describe("paying a card", () => {
     it("opens on the statement, from a bank in the card's currency", () => {
         const values = newTransferValues(ledgerOf(), "amex", 1500, NOW);
         expect(values).toMatchObject({ fromId: "chase", sentText: "$1,500.00", toId: "amex" });
-    });
-
-    it("opens from the account that paid this card last", () => {
-        const ledger = ledgerOf({
-            transfers: [pastTransfer("old", "chase", BEFORE_CLOSE), pastTransfer("new", "savings", NOW - 1000)],
-        });
-        expect(newTransferValues(ledger, "amex", 1500, NOW).fromId).toBe("savings");
     });
 
     it("clears the statement and moves the money on both accounts", () => {

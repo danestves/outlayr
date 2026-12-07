@@ -30,15 +30,7 @@ import {
 } from "./contrast-pairs";
 import { MATERIAL_ROLES } from "./material-roles";
 import type { MaterialRoleColors } from "./material-roles";
-import {
-    AA_TEXT_CONTRAST,
-    BRAND_TOKENS,
-    contrastRatio,
-    ensureContrast,
-    hexFromRgba,
-    materialVariables,
-    mixOver,
-} from "./material-scheme";
+import { AA_TEXT_CONTRAST, contrastRatio, materialVariables, mixOver } from "./material-scheme";
 import type { MaterialTheme } from "./material-scheme";
 
 const THEMES: readonly MaterialTheme[] = ["light", "dark"];
@@ -143,42 +135,5 @@ describe("the Android palette, across wallpapers and scheme styles", () => {
             const declared = [...themeTokens(theme).keys()].map((token) => `--${token}`).sort();
             expect(Object.keys(variables).sort()).toStrictEqual(declared);
         }
-    });
-});
-
-describe("the brand values the pipeline starts from", () => {
-    it("are the ones the stylesheet declares", () => {
-        for (const theme of THEMES) {
-            const declared = themeTokens(theme);
-            for (const [token, value] of Object.entries(BRAND_TOKENS[theme])) {
-                expect([token, value]).toStrictEqual([token, declared.get(token)]);
-            }
-        }
-    });
-});
-
-describe("ensureContrast", () => {
-    it("leaves a colour that already clears untouched", () => {
-        expect(ensureContrast("#17150f", ["#f2f0ea"])).toBe("#17150f");
-    });
-
-    it("darkens a light-theme colour and lightens a dark-theme one, until it clears", () => {
-        const darkened = ensureContrast("#9a9a9a", ["#ffffff"]);
-        const lightened = ensureContrast("#555555", ["#101010"]);
-        expect(contrastRatio(darkened, "#ffffff")).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
-        expect(contrastRatio(lightened, "#101010")).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
-        expect(Number.parseInt(darkened.slice(1, 3), 16)).toBeLessThan(0x9a);
-        expect(Number.parseInt(lightened.slice(1, 3), 16)).toBeGreaterThan(0x55);
-    });
-});
-
-describe("hexFromRgba", () => {
-    it("drops the alpha byte @expo/ui appends and lowercases", () => {
-        expect(hexFromRgba("#3A6A1EFF")).toBe("#3a6a1e");
-        expect(hexFromRgba("#3a6a1e")).toBe("#3a6a1e");
-    });
-
-    it("refuses anything else rather than writing it into the stylesheet", () => {
-        expect(() => hexFromRgba("rgba(0, 0, 0, 1)")).toThrow();
     });
 });

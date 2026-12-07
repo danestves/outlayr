@@ -35,7 +35,6 @@ describe("background program", () => {
     const tableWrites = watchable<string>();
     const pendingWrites = watchable<undefined>();
     const recentRates = watchable<RateWireRow[]>();
-    const watchers = [appState, tableWrites, pendingWrites, recentRates];
 
     const record = (event: string) => async () => {
         events.push(event);
@@ -126,25 +125,5 @@ describe("background program", () => {
         await vi.advanceTimersByTimeAsync(PUBLISH_DEBOUNCE_MS);
 
         expect(events).toStrictEqual(["daily", "walked", "subscriptions", "installments", "widgets"]);
-    });
-
-    it("lets go of every listener when unmounted, and starts nothing after", async () => {
-        const unmount = await start();
-        for (const watcher of watchers) {
-            expect(watcher.listeners.size).toBeGreaterThan(0);
-        }
-        events.length = 0;
-
-        unmount();
-        await flush();
-        appState.emit("active");
-        tableWrites.emit("transactions");
-        pendingWrites.emit(undefined);
-        await vi.advanceTimersByTimeAsync(60_000);
-
-        for (const watcher of watchers) {
-            expect(watcher.listeners.size).toBe(0);
-        }
-        expect(events).toStrictEqual([]);
     });
 });

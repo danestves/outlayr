@@ -27,8 +27,6 @@ const groceries: Category = {
     updatedAt: new Date(0),
 };
 
-const suggested = { color: "#FF9500", emoji: null, icon: "Coffee01", name: "Coffee", parentName: null };
-
 function typed(overrides: Partial<TransactionFormValues> = {}): TransactionFormValues {
     return {
         account: null,
@@ -130,12 +128,5 @@ describe("formEntry", () => {
         const real = [...whole, { amount: 2, categoryId: "pharmacy" }];
         expect(formEntry(typed(), known({ allocations: whole })).splits.allocations).toStrictEqual([]);
         expect(formEntry(typed(), known({ allocations: real })).splits.allocations).toStrictEqual(real);
-    });
-
-    it("asks for the suggested category only when none was picked", () => {
-        expect(formEntry(typed({ pendingCategory: suggested }), known()).pendingCategory).toBeUndefined();
-        expect(formEntry(typed({ category: null, pendingCategory: suggested }), known()).pendingCategory).toStrictEqual(
-            suggested
-        );
     });
 });

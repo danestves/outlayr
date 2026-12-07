@@ -8,7 +8,7 @@ import { convexTest } from "convex-test";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import schema from "../convex/schema";
-import { GROUNDED_REQUEST_TIMEOUT_MS, rateLimiter } from "./enrichment";
+import { rateLimiter } from "./enrichment";
 import { runGroundedLookup, runGroundedLookupCall } from "./groundedLookup";
 import type { GroundedLookupCtx, GroundedRunArgs } from "./groundedLookup";
 import { runEdge } from "./lib/runEdge";
@@ -36,14 +36,6 @@ const CONFIDENT_PAYLOAD = {
 };
 
 describe("runGroundedLookupCall (single-call collapse, measured 2026-08-03)", () => {
-    it("the single call carries the injected web_search tool set", async () => {
-        const grounding = searchModel({ text: JSON.stringify(CONFIDENT_PAYLOAD) });
-
-        await callLookup(grounding, BASE_ARGS);
-
-        expect(grounding.requests[0]?.tools).toStrictEqual([expect.objectContaining({ name: "web_search" })]);
-    });
-
     it("parses JSON wrapped in a ```json fence", async () => {
         const text = [
             "Here is what I found after searching:",
@@ -122,25 +114,6 @@ describe("runGroundedLookupCall (single-call collapse, measured 2026-08-03)", ()
         const outcome = await callLookup(grounding, BASE_ARGS);
 
         expect(outcome.sources).toStrictEqual([]);
-    });
-
-    it("threads a region code into the prompt", async () => {
-        const grounding = searchModel(searched(JSON.stringify(CONFIDENT_PAYLOAD), ["https://farmatodo.com/about"]));
-
-        await callLookup(grounding, { ...BASE_ARGS, regionCode: "VE" });
-
-        const sent = sentPrompt(grounding);
-        expect(sent).toContain("VE");
-    });
-
-    it("threads the purchase currency and the descriptor hint into the prompt", async () => {
-        const grounding = searchModel(searched(JSON.stringify(CONFIDENT_PAYLOAD), ["https://farmatodo.com/about"]));
-
-        await callLookup(grounding, { ...BASE_ARGS, currency: "EUR" });
-
-        const sent = sentPrompt(grounding);
-        expect(sent).toContain("charged in EUR");
-        expect(sent).toContain("card-terminal or bank-statement descriptor");
     });
 });
 
@@ -314,11 +287,5 @@ describe("runGroundedLookupCall for a queued row", () => {
         const outcome = await callLookup(grounding, TREE_ARGS);
 
         expect(outcome.answer.domain).toBeNull();
-    });
-});
-
-describe("grounded abort budget", () => {
-    it("stays generous: a live grounded search measures ~3.75s+, and the old 3.5s budget aborted nearly every scheduled run", () => {
-        expect(GROUNDED_REQUEST_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
     });
 });

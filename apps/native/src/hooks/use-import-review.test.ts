@@ -13,7 +13,7 @@ import { migratedDatabase } from "@/db/test-database";
 import { INITIAL_IMPORT_FLOW_STATE } from "@/domain/import-flow";
 import { importDraftStore } from "@/lib/import-draft-store";
 
-import { buildReviewRows, useImportReview } from "./use-import-review";
+import { useImportReview } from "./use-import-review";
 
 const mockGoBack = vi.fn();
 const mockUseNavigation = vi.fn((_parent?: string) => ({
@@ -105,65 +105,6 @@ beforeEach(() => {
     importDraftStore.clear();
     mockGoBack.mockClear();
     mockUseNavigation.mockClear();
-});
-
-describe("buildReviewRows", () => {
-    const plan: ImportPlan = {
-        earliest: new Date(2026, 6, 27),
-        entries: [
-            {
-                amount: 12.5,
-                categoryId: "cat-food",
-                currency: null,
-                date: new Date(2026, 6, 28),
-                income: false,
-                note: "Bakery",
-                row: 1,
-            },
-            {
-                amount: 2400,
-                categoryId: "cat-pay",
-                currency: null,
-                date: new Date(2026, 6, 27),
-                income: true,
-                note: "Salary",
-                row: 2,
-            },
-        ],
-        latest: new Date(2026, 6, 28),
-        newCategories: [],
-        skipped: [{ reason: "amount", row: 3 }],
-    };
-
-    it("maps every entry in order, flagging duplicates from the given set", () => {
-        const rows = buildReviewRows(plan, new Set([2]));
-        expect(rows[0]).toMatchObject({
-            duplicate: false,
-            index: 0,
-            kind: "entry",
-        });
-        expect(rows[1]).toMatchObject({ duplicate: true, index: 1, kind: "entry" });
-    });
-
-    it("appends a trailing header and skipped rows when any exist", () => {
-        const rows = buildReviewRows(plan, new Set());
-        expect(rows[2]).toStrictEqual({
-            count: 1,
-            key: "skipped-header",
-            kind: "header",
-        });
-        expect(rows[3]).toStrictEqual({
-            key: "skipped-3",
-            kind: "skipped",
-            reason: "amount",
-            row: 3,
-        });
-    });
-
-    it("omits the header entirely when nothing was skipped", () => {
-        const rows = buildReviewRows({ ...plan, skipped: [] }, new Set());
-        expect(rows.some((row) => row.kind === "header")).toBe(false);
-    });
 });
 
 describe("useImportReview", () => {

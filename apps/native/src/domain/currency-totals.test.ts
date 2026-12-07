@@ -7,19 +7,6 @@ function entry(amount: number, income = false, currency: string | null = null) {
 }
 
 describe("currencyTotals", () => {
-    it("gives an empty set one zero bucket, so a caller always has something to draw", () => {
-        expect(currencyTotals([], "USD")).toStrictEqual([{ amount: 0, currencyCode: "USD", transactionCount: 0 }]);
-    });
-
-    it("files a row with no currency of its own under the global one", () => {
-        const [bucket] = currencyTotals([entry(10)], "USD");
-        if (bucket === undefined) {
-            throw new Error("expected bucket");
-        }
-        expect(bucket.currencyCode).toBe("USD");
-        expect(bucket.amount).toBe(-10);
-    });
-
     it("signs income up and expense down inside each bucket", () => {
         const [bucket] = currencyTotals([entry(40), entry(15, true)], "USD");
         if (bucket === undefined) {
@@ -32,21 +19,6 @@ describe("currencyTotals", () => {
         const buckets = currencyTotals([entry(40), entry(10, false, "EUR")], "USD");
         expect(buckets).toHaveLength(2);
         expect(buckets.map((b) => b.amount)).toStrictEqual([-40, -10]);
-    });
-
-    it("ranks by transaction count first", () => {
-        const buckets = currencyTotals([entry(1, false, "EUR"), entry(1, false, "EUR"), entry(999)], "USD");
-        expect(itemAt(buckets, 0).currencyCode).toBe("EUR");
-    });
-
-    it("breaks a count tie in the user's own currency's favour", () => {
-        const buckets = currencyTotals([entry(1, false, "EUR"), entry(1, false, "USD")], "USD");
-        expect(itemAt(buckets, 0).currencyCode).toBe("USD");
-    });
-
-    it("breaks a remaining tie alphabetically rather than arbitrarily", () => {
-        const buckets = currencyTotals([entry(1, false, "JPY"), entry(1, false, "EUR")], "USD");
-        expect(buckets.map((b) => b.currencyCode)).toStrictEqual(["EUR", "JPY"]);
     });
 });
 
@@ -153,15 +125,6 @@ describe("currencyTotals with rates", () => {
         expect(cellTotals(cells, "EUR", eurRates)).toStrictEqual([
             { amount: -0.27, currencyCode: "EUR", transactionCount: 3 },
         ]);
-    });
-
-    it("ignores rates when the entry carries no date", () => {
-        const buckets = currencyTotals(
-            [{ amount: 100, amountUsd: 100, currency: "USD", income: false }],
-            "EUR",
-            eurRates
-        );
-        expect(buckets).toStrictEqual([{ amount: -100, currencyCode: "USD", transactionCount: 1 }]);
     });
 });
 

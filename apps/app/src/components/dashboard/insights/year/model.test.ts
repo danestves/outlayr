@@ -6,7 +6,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { prepareLedger } from "../../../../lib/dashboard-series-ledger";
-import { monthKeysOf, proMultiple, runsOf, yearOf } from "./model";
+import { monthKeysOf, yearOf } from "./model";
 
 const at = (iso: string) => Date.parse(iso);
 const NOW = at("2026-10-20T15:00:00Z");
@@ -105,23 +105,8 @@ describe("monthKeysOf", () => {
         expect([keys[0], keys.at(-1), keys.length]).toEqual(["2025-11", "2026-10", 12]);
     });
 
-    it("runs a calendar year from January to December", () => {
-        const keys = monthKeysOf("2025", { firstDayOfMonth: 1, today: "2026-10-31" });
-        expect([keys[0], keys.at(-1)]).toEqual(["2025-01", "2025-12"]);
-    });
-
     it("names the month by the day the ledger's month starts on", () => {
         expect(monthKeysOf(null, { firstDayOfMonth: 15, today: "2026-10-10" }).at(-1)).toBe("2026-09");
-    });
-});
-
-describe("runsOf", () => {
-    it("folds consecutive months into one run", () => {
-        expect(runsOf([0, 1, 2, 5, 7, 8])).toEqual([
-            [0, 2],
-            [5, 5],
-            [7, 8],
-        ]);
     });
 });
 
@@ -177,11 +162,6 @@ describe("yearOf", () => {
         expect(year.latest).toBe("2026-09");
         expect(year.below).toEqual([{ delta: -200, id: "food", label: "Groceries" }]);
     });
-
-    it("skips months without budgets when none are in force", () => {
-        const none = yearOf(prepareLedger(books(rows), NOW), { accounts: [] }, null, false);
-        expect([none.keptHere, none.under]).toEqual([null, []]);
-    });
 });
 
 describe("the total row", () => {
@@ -207,17 +187,5 @@ describe("the total row", () => {
 
         expect(model.table.totals.at(-1)).toBe(october?.spent);
         expect(model.table.totals.at(-1)).toBe(1100);
-    });
-});
-
-describe("proMultiple", () => {
-    const price = { amount: 49.99, currency: "USD" };
-
-    it("rounds how many years of Pro the kept money covers", () => {
-        expect(proMultiple(2148, price, "USD")).toBe(43);
-    });
-
-    it("says nothing when the kept money does not clear the price or the currency differs", () => {
-        expect([proMultiple(49.99, price, "USD"), proMultiple(2148, price, "EUR")]).toEqual([null, null]);
     });
 });

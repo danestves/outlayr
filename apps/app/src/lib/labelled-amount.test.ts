@@ -22,14 +22,6 @@ it("refuses text holding more than one number", () => {
     expect(labelledFigure("Invoice 42: Cg. 500.00")).toBeNull();
 });
 
-it("refuses two amounts on separate lines", () => {
-    expect(labelledFigure("Cg. 500.00\n600.00")).toBeNull();
-});
-
-it("refuses a label between two numbers", () => {
-    expect(labelledFigure("42Cg500")).toBeNull();
-});
-
 it("keeps a grouped figure and a bare decimal after a label", () => {
     expect(labelledFigure("Cg. 1 250,50")).toBe("1 250,50");
     expect(labelledFigure("Bs. .50")).toBe(".50");

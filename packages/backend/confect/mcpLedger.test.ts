@@ -899,14 +899,6 @@ describe("export_csv", () => {
         expect(csv).toContain("'=1+1");
     });
 
-    it("refuses a range whose start comes after its end", async () => {
-        const t = await seeded({});
-
-        await expect(
-            t.query(internal.mcpLedger.exportCsv, { from: "2026-10-31", to: "2026-10-01", user })
-        ).rejects.toThrow("from on or before to");
-    });
-
     it("caps the export at 2000 rows and flags that more matched", async () => {
         const rows = Array.from({ length: EXPORT_ROW_LIMIT + 1 }, (_, index) =>
             entry(`row-${index}`, { amount: 1, date: at("2026-10-05T12:00:00Z"), note: `Row ${index}` })

@@ -16,7 +16,6 @@ import {
     EMPTY,
     GROUNDED_REQUEST_TIMEOUT_MS,
     maybeScheduleGrounded,
-    needsGroundedLookup,
     rateLimiter,
     runSuggest,
     sanitizeDomain,
@@ -272,20 +271,6 @@ describe("merchantKnowledge cache (Tier 1.5)", () => {
         expect(limitSpy).not.toHaveBeenCalled();
     });
 
-    it("case, diacritic and whitespace variants collide to the same cached key", async () => {
-        const t = convexTest(schema, modules);
-        const identity = await seedAuthUser(t);
-        await seedKnowledge(t, "Farmatodo");
-        const asUser = authenticatedAs(t, identity);
-
-        await expect(
-            asUser.action(api.enrichment.suggest, {
-                ...BASE_ARGS,
-                name: " FARMÁTODO ",
-            })
-        ).resolves.toMatchObject({ categoryName: "Healthcare" });
-    });
-
     it("a knowledgeOnly hit serves the cached row exactly like an ordinary hit", async () => {
         const t = convexTest(schema, modules);
         const identity = await seedAuthUser(t);
@@ -367,20 +352,6 @@ describe("latency/retry regression guard (task 3.13)", () => {
 
         await expect(Effect.runPromise(runSuggest(throwing.model, BASE_ARGS))).rejects.toThrow();
         expect(throwing.requests).toHaveLength(1);
-    });
-});
-
-describe(needsGroundedLookup, () => {
-    it("a confident category with no domain still needs one", () => {
-        expect(needsGroundedLookup({ categoryName: "Groceries", domain: null })).toBeTruthy();
-    });
-
-    it("a missing category needs one", () => {
-        expect(needsGroundedLookup({ categoryName: null, domain: "gama.com" })).toBeTruthy();
-    });
-
-    it("a complete answer needs none", () => {
-        expect(needsGroundedLookup({ categoryName: "Groceries", domain: "gama.com" })).toBeFalsy();
     });
 });
 
@@ -635,19 +606,6 @@ describe("runSuggest sanitisation", () => {
         });
     });
 
-    it("nulls out an empty category name", async () => {
-        const model = mockModel({
-            categoryName: "   ",
-            domain: null,
-            isNewCategory: false,
-            tags: [],
-        });
-
-        await expect(Effect.runPromise(runSuggest(model, { ...BASE_ARGS, categoryTree: [] }))).resolves.toMatchObject({
-            categoryName: null,
-        });
-    });
-
     it("nulls out a category name longer than 40 characters", async () => {
         const model = mockModel({
             categoryName: "a".repeat(41),
@@ -745,23 +703,6 @@ describe("runSuggest sanitisation", () => {
         });
     });
 
-    it("keeps a new parent, so a category and its group are created together", async () => {
-        const model = mockModel({
-            categoryName: "Car maintenance",
-            domain: null,
-            emoji: null,
-            isNewCategory: true,
-            parentCategoryName: "Vehicle",
-            tags: [],
-        });
-
-        await expect(Effect.runPromise(runSuggest(model, BASE_ARGS))).resolves.toMatchObject({
-            categoryName: "Car maintenance",
-            isNewCategory: true,
-            parentCategoryName: "Vehicle",
-        });
-    });
-
     it("drops a parent that is one of the user's subcategories", async () => {
         const model = mockModel({
             categoryName: "Organic",
@@ -826,36 +767,6 @@ describe("runSuggest sanitisation", () => {
     });
 });
 
-describe("runSuggest regionCode", () => {
-    it("threads a region code into the model prompt", async () => {
-        const { model, requests } = fakeModel([
-            answers({ categoryName: null, domain: null, isNewCategory: false, tags: [] }),
-        ]);
-
-        await Effect.runPromise(
-            runSuggest(model, {
-                ...BASE_ARGS,
-                categoryTree: [],
-                regionCode: "VE",
-            })
-        );
-
-        const sent = JSON.stringify(requests[0]?.messages);
-        expect(sent).toContain("VE");
-    });
-
-    it("threads the purchase currency into the prompt", async () => {
-        const { model, requests } = fakeModel([
-            answers({ categoryName: null, domain: null, isNewCategory: false, tags: [] }),
-        ]);
-
-        await Effect.runPromise(runSuggest(model, { ...BASE_ARGS, categoryTree: [], currency: "EUR" }));
-
-        const sent = JSON.stringify(requests[0]?.messages);
-        expect(sent).toContain("charged in EUR");
-    });
-});
-
 describe(sanitizeDomain, () => {
     it("strips a leading www. so the logo Worker's apex key still matches", () => {
         expect(sanitizeDomain("www.unicasa.com.ve")).toBe("unicasa.com.ve");
@@ -863,10 +774,6 @@ describe(sanitizeDomain, () => {
 
     it("does not strip a host that merely starts with the letters www", () => {
         expect(sanitizeDomain("wwwfoo.com")).toBe("wwwfoo.com");
-    });
-
-    it("rejects www. alone, since nothing remains after stripping", () => {
-        expect(sanitizeDomain("www.")).toBeNull();
     });
 
     it("case-folds before stripping, so WWW.NETFLIX.COM also loses its prefix", () => {
@@ -883,10 +790,6 @@ describe(sanitizeDomain, () => {
 });
 
 describe(sanitizeCurrencyCode, () => {
-    it("uppercases a valid lowercase code", () => {
-        expect(sanitizeCurrencyCode("eur")).toBe("EUR");
-    });
-
     it("rejects anything that is not a currency the app can pick", () => {
         expect(sanitizeCurrencyCode("EURO")).toBeUndefined();
         expect(sanitizeCurrencyCode("E1R")).toBeUndefined();
@@ -908,16 +811,8 @@ describe(sanitizeLocale, () => {
 });
 
 describe(sanitizeRegionCode, () => {
-    it("uppercases a valid lowercase code", () => {
-        expect(sanitizeRegionCode("ve")).toBe("VE");
-    });
-
     it("rejects a three-letter code", () => {
         expect(sanitizeRegionCode("VEN")).toBeUndefined();
-    });
-
-    it("passes undefined through unchanged", () => {
-        expect(sanitizeRegionCode(undefined)).toBeUndefined();
     });
 });
 

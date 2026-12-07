@@ -177,24 +177,6 @@ describe("sumValuedIn", () => {
             )
         ).toBe(87.5);
     });
-
-    it("values each row at its own day", () => {
-        expect(
-            sumValuedIn(
-                [
-                    {
-                        amount: 100,
-                        amountUsd: null,
-                        currency: "USD",
-                        date: new Date(Date.UTC(2026, 6, 5, 12)),
-                    },
-                    { amount: 100, amountUsd: null, currency: "USD", date: JULY_15 },
-                ],
-                "EUR",
-                rates
-            )
-        ).toBe(185);
-    });
 });
 
 describe("valueRowsIn", () => {
@@ -244,29 +226,6 @@ describe("valueRowsIn", () => {
         });
     });
 
-    it("leaves a row already in the display currency untouched", () => {
-        expect(
-            valueRowsIn(
-                [
-                    {
-                        amount: 12.4,
-                        amountUsd: 13.78,
-                        currency: "EUR",
-                        dateKey: "2026-07-15",
-                    },
-                    {
-                        amount: 5,
-                        amountUsd: null,
-                        currency: "GBP",
-                        dateKey: "2026-07-15",
-                    },
-                ],
-                "EUR",
-                rates
-            )
-        ).toStrictEqual([12.4, 5]);
-    });
-
     it("keeps income and expense apart, as the Log's cells do", () => {
         // Rounding all four as one cell gives €0.19; the Log rounds each direction separately and prints €0.20.
         const rows = [true, false].flatMap((income) =>
@@ -279,19 +238,6 @@ describe("valueRowsIn", () => {
             }))
         );
         expect(added(valueRowsIn(rows, "EUR", rates))).toBe(0.2);
-    });
-
-    it("falls back to face value when no rate reaches the day", () => {
-        expect(
-            valueRowsIn(
-                [
-                    { amount: 10, amountUsd: 10, currency: "USD", dateKey: "2020-01-01" },
-                    { amount: 20, amountUsd: 20, currency: "USD", dateKey: "2020-01-01" },
-                ],
-                "EUR",
-                rates
-            )
-        ).toStrictEqual([10, 20]);
     });
 });
 

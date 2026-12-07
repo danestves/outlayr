@@ -307,6 +307,7 @@ export default defineConfig({
                     "outlayr/no-manual-memo": "error",
                     "outlayr/swiftui-list-grounds": "error",
                     "outlayr/widget-module-scope": "error",
+                    "react/todo": "error",
                 },
             },
             {
@@ -350,11 +351,7 @@ export default defineConfig({
                 },
             },
             {
-                files: [
-                    "apps/native/src/lib/use-haptics.ts",
-                    "apps/native/src/lib/use-haptics.android.ts",
-                    "apps/native/src/lib/use-haptics.android.test.ts",
-                ],
+                files: ["apps/native/src/lib/use-haptics.ts", "apps/native/src/lib/use-haptics.android.ts"],
                 rules: {
                     "no-restricted-imports": [
                         "error",

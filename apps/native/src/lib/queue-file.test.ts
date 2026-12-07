@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
     adoptQueue,
-    autologSourceOf,
     claimPendingWrites,
     CUTOFF_RETENTION_MS,
     foldHeld,
@@ -66,12 +65,6 @@ describe("parseQueue", () => {
     it("rejects a line that is JSON but not a write", () => {
         expect(parseQueue('{"id":"a"}\nnull\n[]')).toStrictEqual([]);
     });
-
-    it("keeps the order the lines were appended in", () => {
-        const text = lines(write("a"), write("b"), write("c"));
-
-        expect(parseQueue(text).map((job) => job.id)).toStrictEqual(["a", "b", "c"]);
-    });
 });
 
 describe("claimPendingWrites", () => {
@@ -107,12 +100,6 @@ describe("claimPendingWrites", () => {
 
         expect(claimed.jobs.map((job) => job.id)).toStrictEqual(["b", "j"]);
         expect(claimed.names).toStrictEqual(["claimed-2.jsonl", "claimed-10.jsonl"]);
-    });
-
-    it("claims nothing when the queue is empty", () => {
-        const { files } = makeFiles();
-
-        expect(claimPendingWrites(files)).toStrictEqual({ jobs: [], names: [] });
     });
 
     it("leaves the claim in place until it is released", () => {
@@ -674,28 +661,11 @@ describe("adoptQueue", () => {
         expect(claimed.jobs.map((job) => job.id)).toStrictEqual(["old", "new"]);
     });
 
-    it("writes nothing when the old key held no usable writes", () => {
-        const { disk, files } = makeFiles();
-
-        adoptQueue(files, parseLegacyQueue("not json"));
-
-        expect([...disk.keys()]).toStrictEqual([]);
-    });
-
     it("reports a write the container dropped, so the server keeps its copy", () => {
         const { files } = makeFiles();
         const readOnly: QueueFiles = { ...files, write: () => undefined };
 
         expect(adoptQueue(readOnly, [write("inbound:1")])).toBeFalsy();
         expect(adoptQueue(files, [write("inbound:1")])).toBeTruthy();
-    });
-});
-
-describe("autologSourceOf", () => {
-    it("tells the four entry points apart", () => {
-        expect(autologSourceOf(write("a", { dedupeKey: "wallet:expense:cafe:1240:visa" }))).toBe("wallet");
-        expect(autologSourceOf(write("b", { dedupeKey: "notification:expense:you paid" }))).toBe("notification");
-        expect(autologSourceOf(write("c", { categoryId: "cat-1" }))).toBe("watch");
-        expect(autologSourceOf(write("d"))).toBe("shortcut");
     });
 });

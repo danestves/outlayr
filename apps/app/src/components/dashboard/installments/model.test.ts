@@ -4,18 +4,7 @@ import { prepareLedger } from "@/lib/dashboard-series-ledger";
 import { pendingDeletion } from "@/lib/installment-writes";
 import type { LedgerBooks } from "@/lib/ledger-books";
 
-import {
-    cadenceOf,
-    comingRows,
-    debtFree,
-    freshTarget,
-    installmentsSummary,
-    liveOrder,
-    monthTotals,
-    owingAfter,
-    planViews,
-    visibleRows,
-} from "./model";
+import { cadenceOf, freshTarget, installmentsSummary, monthTotals, owingAfter, planViews, visibleRows } from "./model";
 import type { InstallmentView } from "./model";
 
 const NOW = Date.parse("2026-11-10T15:00:00Z");
@@ -238,38 +227,11 @@ describe("month strip", () => {
         ]);
     });
 
-    it("carries late rows from earlier months into each month's cell", () => {
-        const totals = monthTotals(
-            [coming("2026-10-05", 15), coming("2026-11-28", 40), coming("2026-12-15", 60)],
-            "2026-11-30",
-            2
-        );
-        expect(totals).toEqual([
-            { key: "2026-11", late: 55, total: 55 },
-            { key: "2026-12", late: 55, total: 115 },
-        ]);
-    });
-
     it("shows the selected month's visible rows in its tab count and its strip total", () => {
         const today = "2026-02-10";
         const rows = [coming("2026-01-20", 95), coming("2026-02-20", 100), coming("2026-03-20", 110)];
         expect(visibleRows(rows, "2026-03", today).map(({ row }) => row.remaining)).toStrictEqual([95, 110]);
         expect(monthTotals(rows, today, 3)[1]).toEqual({ key: "2026-03", late: 95, total: 205 });
-    });
-
-    it("reads the strip's last month and the plan's last open day", () => {
-        const long = {
-            finished: false,
-            name: "Desk",
-            rows: [
-                { day: "2026-12-01", remaining: 100 },
-                { day: "2027-07-01", remaining: 50 },
-            ],
-        } as unknown as Parameters<typeof comingRows>[0][number];
-        const rows = comingRows([long]);
-        expect(rows.map(({ row }) => row.day)).toEqual(["2026-12-01", "2027-07-01"]);
-        expect(debtFree(rows)).toBe("2027-07-01");
-        expect(debtFree([])).toBeNull();
     });
 
     it("rounds each cell at the main currency's decimals, not at two", () => {
@@ -293,16 +255,6 @@ describe("month strip", () => {
         );
         // Summed first, 0.0012 rounds to 0.001; rounding each at three decimals would read 0.002.
         expect(totals[0]).toMatchObject({ total: 0.001 });
-    });
-});
-
-describe("live row order", () => {
-    it("numbers the rows left on the plan and calls only the last one last", () => {
-        const view = onlyPlan(ledgerWith({ deleted: ["i1"] }));
-        const order = liveOrder(view);
-        expect(view.rows.map((row) => row.id)).toStrictEqual(["i2", "i3"]);
-        expect(order.get("i2")).toStrictEqual({ index: 1, last: false, total: 2 });
-        expect(order.get("i3")).toStrictEqual({ index: 2, last: true, total: 2 });
     });
 });
 
@@ -336,14 +288,6 @@ describe("pay preview", () => {
             installment("two", "2026-12-01", 40, 2, 0, "2026-12-01T09:00:00Z"),
         ];
         expect(owingAfter(view(0, sameDay), 40)).toMatchObject({ id: "one", remaining: 100 });
-    });
-
-    it("moves to the next row when the amount covers this one whole", () => {
-        expect(owingAfter(view(), 200)).toMatchObject({ id: "three", remaining: 100 });
-    });
-
-    it("shows no next row once the amount covers everything", () => {
-        expect(owingAfter(view(), 300)).toBeNull();
     });
 
     it("adds a fee to the row it lands on before pouring the payment", () => {

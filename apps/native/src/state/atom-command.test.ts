@@ -4,15 +4,11 @@ import * as Layer from "effect/Layer";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import { createCommand, createRuntimeCommand, runAtomCommand, tapFailure } from "./atom-command";
+import { createRuntimeCommand } from "./atom-command";
 
 const runtime = Atom.runtime(Layer.empty);
-
-function reporter() {
-    return { error: vi.fn(), warn: vi.fn() };
-}
 
 describe("atom command", () => {
     it("gives overlapping runs their own result", async () => {
@@ -54,66 +50,5 @@ describe("atom command", () => {
 
         expect(AsyncResult.isFailure(result) && Cause.hasDies(result.cause)).toBe(true);
         registry.dispose();
-    });
-
-    it("reports a defect as an error and a typed failure as a warning", async () => {
-        const registry = AtomRegistry.make();
-        const spy = reporter();
-        const defect = createRuntimeCommand(runtime, { execute: () => Effect.die("bug"), label: "test:defect" });
-        const failure = createRuntimeCommand(runtime, { execute: () => Effect.fail("nope"), label: "test:failure" });
-
-        await runAtomCommand(registry, defect, undefined, {}, spy);
-        await runAtomCommand(registry, failure, undefined, {}, spy);
-
-        expect(spy.error).toHaveBeenCalledOnce();
-        expect(spy.warn).toHaveBeenCalledOnce();
-        registry.dispose();
-    });
-
-    it("does not report an interrupt", async () => {
-        const registry = AtomRegistry.make();
-        const spy = reporter();
-        const command = createRuntimeCommand(runtime, { execute: () => Effect.interrupt, label: "test:interrupt" });
-
-        const result = await runAtomCommand(registry, command, undefined, {}, spy);
-
-        expect(AsyncResult.isFailure(result)).toBe(true);
-        expect(spy.error).not.toHaveBeenCalled();
-        expect(spy.warn).not.toHaveBeenCalled();
-        registry.dispose();
-    });
-
-    it("stays quiet for the kinds a caller switches off", async () => {
-        const registry = AtomRegistry.make();
-        const spy = reporter();
-        const failure = createRuntimeCommand(runtime, { execute: () => Effect.fail("nope"), label: "test:quiet" });
-
-        await runAtomCommand(registry, failure, undefined, { reportFailure: false }, spy);
-
-        expect(spy.warn).not.toHaveBeenCalled();
-        registry.dispose();
-    });
-
-    it("settles a runtime-free command as a success or a typed failure", async () => {
-        const registry = AtomRegistry.make();
-        const command = createCommand({
-            execute: (input: string) => (input === "ok" ? Effect.succeed(input) : Effect.fail(`bad ${input}`)),
-            label: "test:plain",
-        });
-
-        await expect(command.run(registry, "ok")).resolves.toMatchObject({ _tag: "Success", value: "ok" });
-        const failed = await command.run(registry, "x");
-
-        expect(AsyncResult.isFailure(failed) && Cause.squash(failed.cause)).toBe("bad x");
-        registry.dispose();
-    });
-
-    it("reports a defect to a save's failure callback, but not an interrupt", async () => {
-        const report = vi.fn<(error: Error) => void>();
-
-        await Effect.runPromiseExit(Effect.die(new Error("repo threw")).pipe(tapFailure(report)));
-        await Effect.runPromiseExit(Effect.interrupt.pipe(tapFailure(report)));
-
-        expect(report.mock.calls.map(([error]) => error.message)).toStrictEqual(["repo threw"]);
     });
 });

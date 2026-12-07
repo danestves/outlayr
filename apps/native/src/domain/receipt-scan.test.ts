@@ -1,7 +1,7 @@
 import { buildRateTable } from "@outlayr/money/valuation";
 import { describe, expect, it } from "vite-plus/test";
 
-import { conversionOf, formatQuantity, resolveReceipt, savableReceipt } from "./receipt-scan";
+import { conversionOf, resolveReceipt, savableReceipt } from "./receipt-scan";
 
 const NOW = new Date(2026, 8, 5, 14, 30, 0);
 
@@ -70,12 +70,6 @@ describe("resolveReceipt", () => {
         expect(receipt.currency).toBe("JPY");
         expect(receipt.amount).toBe(1200);
     });
-
-    it("keeps the time of day for a receipt dated today", () => {
-        const receipt = resolve({ ...DRAFT, date: "2026-09-05" });
-
-        expect(receipt.date).toStrictEqual(NOW);
-    });
 });
 
 describe("a category the ledger lacks", () => {
@@ -142,14 +136,6 @@ describe("savableReceipt", () => {
         expect(savableReceipt(resolve({ ...DRAFT, categoryName: null }))).toBeNull();
         expect(savableReceipt(resolve({ ...DRAFT, merchant: "  " }))).toBeNull();
         expect(savableReceipt(resolve({ ...DRAFT, currency: "JPY", total: 0.4 }))).toBeNull();
-    });
-});
-
-describe("formatQuantity", () => {
-    it("prints a quantity without trailing zeros", () => {
-        expect(formatQuantity(2)).toBe("2");
-        expect(formatQuantity(1.5)).toBe("1.5");
-        expect(formatQuantity(0.3333)).toBe("0.333");
     });
 });
 

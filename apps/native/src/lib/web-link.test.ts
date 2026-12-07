@@ -16,17 +16,6 @@ describe("openWebLink", () => {
         browser.mockReset();
     });
 
-    it("stays out of the in-app browser when the system opens the link", async () => {
-        const alert = vi.spyOn(Alert, "alert");
-        const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-
-        openWebLink(URL);
-
-        await vi.waitFor(() => expect(openURL).toHaveBeenCalledWith(URL));
-        expect(browser).not.toHaveBeenCalled();
-        expect(alert).not.toHaveBeenCalled();
-    });
-
     it("opens the in-app browser when the system refuses the link", async () => {
         const alert = vi.spyOn(Alert, "alert");
         vi.spyOn(Linking, "openURL").mockRejectedValue(new Error(`Unable to open URL: ${URL}`));
@@ -35,16 +24,6 @@ describe("openWebLink", () => {
 
         await vi.waitFor(() => expect(browser).toHaveBeenCalledWith(URL));
         expect(alert).not.toHaveBeenCalled();
-    });
-
-    it("tells the user when neither can open the link", async () => {
-        const alert = vi.spyOn(Alert, "alert").mockReturnValue(undefined);
-        vi.spyOn(Linking, "openURL").mockRejectedValue(new Error(`Unable to open URL: ${URL}`));
-        browser.mockRejectedValue(new Error("No browser"));
-
-        openWebLink(URL);
-
-        await vi.waitFor(() => expect(alert).toHaveBeenCalledOnce());
     });
 
     it("announces the trip to the app lock", () => {

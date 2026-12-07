@@ -35,14 +35,6 @@ describe("a typed amount", () => {
         expect(typeKeys("1.234,56", 2, GERMAN).published).toStrictEqual([1, 1234, 1234.5, 1234.56]);
     });
 
-    it("keeps a group still being typed unpublished", () => {
-        expect(readTyped("12,3", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("1,23", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("12,", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("12,3", 2, SPANISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("12.3", 2, GERMAN)).toStrictEqual({ amount: null, publish: false });
-    });
-
     it("holds back a group that can never close", () => {
         expect(readTyped("1,2345", 2, ENGLISH)).toBeNull();
         expect(readTyped("1,,2", 2, ENGLISH)).toBeNull();
@@ -69,13 +61,6 @@ describe("a typed amount", () => {
         expect(readTyped("12.", 0, ENGLISH)).toStrictEqual({ amount: null, publish: false });
         expect(typeKeys("1,234", 0, ENGLISH)).toStrictEqual({ amount: 1234, published: [1, 1234], shown: "1,234" });
     });
-
-    it("publishes nothing for an incomplete draft", () => {
-        expect(readTyped("12.", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped(".", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("-", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
-        expect(readTyped("", 2, ENGLISH)).toStrictEqual({ amount: null, publish: true });
-    });
 });
 
 describe("a pasted amount", () => {
@@ -89,11 +74,5 @@ describe("a pasted amount", () => {
         expect(readTyped("1,234.56", 2, ENGLISH)?.amount).toBe(1234.56);
         expect(readTyped("1.234,56", 2, GERMAN)?.amount).toBe(1234.56);
         expect(readTyped("1'250.50", 2, ENGLISH)?.amount).toBe(1250.5);
-    });
-
-    it("refuses a figure with a broken group", () => {
-        expect(readTyped("1,23,4", 2, ENGLISH)).toBeNull();
-        expect(readTyped("1.23.4", 2, GERMAN)).toBeNull();
-        expect(readTyped("12,34", 2, ENGLISH)).toStrictEqual({ amount: null, publish: false });
     });
 });

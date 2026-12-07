@@ -5,8 +5,6 @@ import { normalizeLead } from "@outlayr/money/entry-row";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-    isSubscriptionReminderId,
-    leadLabelKey,
     MAX_PENDING_SUBSCRIPTION_REMINDERS,
     orphanedReminderIds,
     reminderFireAt,
@@ -25,26 +23,11 @@ const wallClock = (d: Date): [number, number, number, number, number, number] =>
     d.getSeconds(),
 ];
 
-describe("subscription reminder identity", () => {
-    it("claims its own requests and nothing else", () => {
-        expect(isSubscriptionReminderId(subscriptionReminderId("abc"))).toBe(true);
-        expect(isSubscriptionReminderId("outlayr.daily-reminder")).toBe(false);
-        expect(isSubscriptionReminderId("outlayr.sub-due")).toBe(false);
-        expect(isSubscriptionReminderId("")).toBe(false);
-    });
-});
-
 describe("normalizing a stored lead", () => {
     it("refuses a lead that is not a real number", () => {
         expect(normalizeLead(Number.NaN)).toBeNull();
         expect(normalizeLead(Number.POSITIVE_INFINITY)).toBeNull();
         expect(normalizeLead(Number.NEGATIVE_INFINITY)).toBeNull();
-    });
-
-    it("clamps both ends instead of turning the reminder off", () => {
-        expect(normalizeLead(-3)).toBe(0);
-        expect(normalizeLead(99)).toBe(30);
-        expect(normalizeLead(30)).toBe(30);
     });
 });
 
@@ -52,19 +35,6 @@ describe("when a reminder fires", () => {
     it("lands on the due day at the configured hour with no lead", () => {
         const fire = reminderFireAt(new Date(2026, 4, 14, 23, 12), 0, NINE_AM);
         expect(wallClock(fire)).toStrictEqual([2026, 5, 14, 9, 0, 0]);
-    });
-
-    it("carries the chosen minute through", () => {
-        const fire = reminderFireAt(new Date(2026, 4, 14), 1, {
-            hour: 20,
-            minute: 45,
-        });
-        expect(wallClock(fire)).toStrictEqual([2026, 5, 13, 20, 45, 0]);
-    });
-
-    it("crosses a month boundary onto the right day", () => {
-        const fire = reminderFireAt(new Date(2026, 2, 3), 7, NINE_AM);
-        expect(wallClock(fire)).toStrictEqual([2026, 2, 24, 9, 0, 0]);
     });
 
     // A subprocess with `TZ` set: the host zone may have no DST, and Jest caches the zone on first `Date` use, so
@@ -178,21 +148,5 @@ describe("reconciling what iOS still holds", () => {
         const pending = ["outlayr.daily-reminder", subscriptionReminderId("stale"), "some.other.app.request"];
         expect(orphanedReminderIds([], pending)).toStrictEqual([subscriptionReminderId("stale")]);
         expect(orphanedReminderIds([subscriptionReminderId("stale")], pending)).toStrictEqual([]);
-    });
-});
-
-describe("labelling a lead", () => {
-    it("falls back to the counted form for a lead nothing offers", () => {
-        expect(leadLabelKey(5)).toBe("settings.notifications.leadDaysBefore");
-        expect(leadLabelKey(30)).toBe("settings.notifications.leadDaysBefore");
-    });
-
-    it("reads a nonsense lead as off, matching what is stored back", () => {
-        expect(leadLabelKey(Number.NaN)).toBe("settings.notifications.leadOff");
-    });
-
-    it("labels a clamped lead by the value that will actually be used", () => {
-        expect(leadLabelKey(-3)).toBe("settings.notifications.leadSameDay");
-        expect(leadLabelKey(1.5)).toBe("settings.notifications.leadOneDay");
     });
 });

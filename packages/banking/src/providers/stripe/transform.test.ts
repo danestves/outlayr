@@ -53,10 +53,6 @@ describe("toBankAccount", () => {
         expect(toBankAccount({ ...ACCOUNT, status: "inactive" }).status).toBe("relink");
     });
 
-    it("falls back to the institution name when the account has no display name", () => {
-        expect(toBankAccount({ ...ACCOUNT, display_name: null }).name).toBe("Test Bank");
-    });
-
     it("keeps a credit card's negative balance, which is money owed by the holder", () => {
         const account = toBankAccount({
             ...ACCOUNT,

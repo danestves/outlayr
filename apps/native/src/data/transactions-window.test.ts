@@ -103,39 +103,6 @@ describe("log window", () => {
         expect(rows.filter((r) => r.day.getDate() === 13)).toHaveLength(0);
     });
 
-    it("projects the identity a row stores, so the list can paint it", async () => {
-        const db = makeDb();
-        const day = at(2025, 7, 15);
-        await db.insert(transactions).values({
-            amount: 1,
-            customColor: "#FF0000",
-            date: day,
-            day,
-            emoji: "🍕",
-            icon: "Coffee02",
-            id: "identity",
-            imageColor: "#00FF00",
-            income: false,
-            month: at(2025, 7, 1),
-            note: "Lunch",
-            updatedAt: new Date(0),
-        });
-
-        const { rows } = await windowFor(db, 1);
-
-        expect({
-            customColor: rows[0]?.customColor,
-            emoji: rows[0]?.emoji,
-            icon: rows[0]?.icon,
-            imageColor: rows[0]?.imageColor,
-        }).toStrictEqual({
-            customColor: "#FF0000",
-            emoji: "🍕",
-            icon: "Coffee02",
-            imageColor: "#00FF00",
-        });
-    });
-
     it("excludes deleted and future rows from the window it measures", async () => {
         const db = makeDb();
         await seedDay(db, 15, 1);

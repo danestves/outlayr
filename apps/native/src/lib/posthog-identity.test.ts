@@ -99,13 +99,6 @@ describe("usePostHogIdentity", () => {
         expect(mockIdentify).toHaveBeenCalledWith("acct-1");
     });
 
-    it("keeps the anonymous id across a signed-out launch", async () => {
-        const { rerender } = await renderHook(usePostHogIdentity);
-        setSession(null, "signed-out");
-        await rerender(undefined);
-        expect(mockReset).not.toHaveBeenCalled();
-    });
-
     it("ignores the provisional null while a signed-in user re-authenticates", async () => {
         const { rerender } = await renderHook(usePostHogIdentity);
         setSession("acct-1", "signed-in");

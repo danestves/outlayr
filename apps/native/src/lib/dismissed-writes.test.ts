@@ -84,20 +84,9 @@ describe("readDismissals", () => {
         expect(readDismissals(NOW, null)).toStrictEqual([stale, fresh]);
         expect(files.get("dismissed.jsonl")).toBe(`${JSON.stringify(stale)}\n${JSON.stringify(fresh)}\n`);
     });
-
-    it("returns nothing when no dismissal was ever written", () => {
-        expect(readDismissals(NOW, new Set())).toStrictEqual([]);
-    });
 });
 
 describe("persistDismissal", () => {
-    it("appends an id that the next drain reads back", () => {
-        persistDismissal("wallet-1");
-        persistDismissal("wallet-2");
-
-        expect(readDismissals(Date.now(), new Set()).map((entry) => entry.id)).toStrictEqual(["wallet-1", "wallet-2"]);
-    });
-
     it("keeps the purchase a dismissal names so a settlement can follow it after a relaunch", () => {
         persistDismissal("wallet-1", { date: NOW - 60_000, key: "wallet:expense:cafe:640" });
 

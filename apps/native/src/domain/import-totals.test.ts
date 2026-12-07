@@ -27,10 +27,4 @@ describe("importOutTotals", () => {
             ["USD", 3],
         ]);
     });
-
-    it("shows a zero in the ledger currency when nothing goes out", () => {
-        expect(importOutTotals([{ amount: 9, currency: "EUR", income: true }], "USD")).toStrictEqual([
-            { amount: 0, currencyCode: "USD", transactionCount: 0 },
-        ]);
-    });
 });

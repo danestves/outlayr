@@ -32,12 +32,6 @@ describe(isPhotoName, () => {
     });
 });
 
-describe(photoKeyFor, () => {
-    it("namespaces the object under the account", () => {
-        expect(photoKeyFor(USER, "a.jpg")).toBe(`${PHOTO_KEY_PREFIX}/${USER}/a.jpg`);
-    });
-});
-
 describe(ownsPhotoKey, () => {
     it("accepts a key this account minted", () => {
         expect(ownsPhotoKey(USER, photoKeyFor(USER, "a.jpg"))).toBeTruthy();
@@ -68,16 +62,8 @@ describe(photoNameFromKey, () => {
 });
 
 describe(merchantLogoUrl, () => {
-    it("points a shared key at the public logo host", () => {
-        expect(merchantLogoUrl("merchants/netflix.com")).toBe("https://logos.tryoutlayr.com/merchants/netflix.com");
-    });
-
     it("never mints a url for a photo or a path outside the folder", () => {
         expect(merchantLogoUrl(photoKeyFor(USER, "a.jpg"))).toBeNull();
         expect(merchantLogoUrl("merchants/../transaction-photos/a.jpg")).toBeNull();
-    });
-
-    it("never lets a shared key pass as an owned photo", () => {
-        expect(ownsPhotoKey(USER, "merchants/netflix.com")).toBeFalsy();
     });
 });

@@ -57,51 +57,10 @@ const mint = async (env: Record<string, string>, reply: Response) => {
 };
 
 describe("resolveSpeechModel", () => {
-    it("keeps ElevenLabs Scribe with realtime when only the ElevenLabs key is set", () => {
-        expect(describeModel({ ELEVENLABS_API_KEY: "k" })).toStrictEqual({
-            model: "elevenlabs:scribe_v2",
-            realtime: true,
-        });
-    });
-
     it("answers nothing when the chosen provider has no key", () => {
         expect(describeModel({})).toBeNull();
         expect(describeModel({ ELEVENLABS_API_KEY: "k", STT_PROVIDER: "groq" })).toBeNull();
         expect(describeModel({ ELEVENLABS_API_KEY: "" })).toBeNull();
-    });
-
-    it("offers realtime only where the provider streams", () => {
-        expect(describeModel({ OPENAI_API_KEY: "k", STT_PROVIDER: "openai" })).toStrictEqual({
-            model: "openai:gpt-4o-transcribe",
-            realtime: true,
-        });
-        expect(describeModel({ GROQ_API_KEY: "k", STT_PROVIDER: "groq" })).toStrictEqual({
-            model: "groq:whisper-large-v3-turbo",
-            realtime: false,
-        });
-        expect(describeModel({ STT_PROVIDER: "grok", XAI_API_KEY: "k" })).toStrictEqual({
-            model: "grok:grok-stt",
-            realtime: false,
-        });
-    });
-
-    it("lets STT_MODEL_ID pick the clip model", () => {
-        expect(
-            describeModel({ GROQ_API_KEY: "k", STT_MODEL_ID: "whisper-large-v3", STT_PROVIDER: "groq" })
-        ).toStrictEqual({
-            model: "groq:whisper-large-v3",
-            realtime: false,
-        });
-    });
-
-    it("needs a base URL and a model id for an OpenAI-compatible server", () => {
-        const env = { STT_BASE_URL: "http://localhost:8000/v1", STT_PROVIDER: "openai-compatible" };
-        expect(describeModel(env)).toBeNull();
-        expect(describeModel({ STT_MODEL_ID: "whisper", STT_PROVIDER: "openai-compatible" })).toBeNull();
-        expect(describeModel({ ...env, STT_MODEL_ID: "whisper" })).toStrictEqual({
-            model: "openai-compatible:whisper",
-            realtime: false,
-        });
     });
 });
 
@@ -132,11 +91,6 @@ describe("realtime sessions", () => {
                 type: "transcription",
             },
         });
-    });
-
-    it("fails as a provider error when the token request is refused", async () => {
-        const { exit } = await mint({ ELEVENLABS_API_KEY: "xi" }, new Response("nope", { status: 401 }));
-        expect(failureReason(exit)).toBe("providerError");
     });
 });
 

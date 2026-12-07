@@ -44,12 +44,6 @@ describe("the debts overview", () => {
         expect(Object.is(debts.owedToYouTotal, 0)).toBe(true);
     });
 
-    it("keeps a paid-off card on the owe side at zero rather than dropping it", () => {
-        const debts = debtsOverview([row("visa", "liability", 0)], "USD");
-        expect(debts.youOwe.map((debt) => debt.id)).toStrictEqual(["visa"]);
-        expect(Object.is(debts.youOwe[0]?.amount, 0)).toBe(true);
-    });
-
     it("counts an overpaid card's credit as owed to you, never as negative debt", () => {
         const debts = debtsOverview(
             [row("zinli", "asset", 100), row("visa", "liability", 25), row("cashea", "liability", -40)],

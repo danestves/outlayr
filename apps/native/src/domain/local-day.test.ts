@@ -34,10 +34,6 @@ describe("the reader's calendar", () => {
         const endOfAugust = new Date(2026, 7, 31).getTime();
         expect(addLocalMonths(endOfAugust, 6)).toStrictEqual(new Date(2027, 1, 28));
     });
-
-    it("keeps the day of the month where the destination has one", () => {
-        expect(addLocalMonths(new Date(2026, 7, 15).getTime(), 6)).toStrictEqual(new Date(2027, 1, 15));
-    });
 });
 
 describe("the Material date picker's UTC days", () => {

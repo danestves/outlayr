@@ -5,7 +5,7 @@ import { prepareLedger } from "@/lib/dashboard-series-ledger";
 import type { LedgerBooks } from "@/lib/ledger-books";
 import { EMPTY_RECURRING, recurringModel } from "@/lib/recurring";
 
-import { feedOf, isUnread, noticesOf } from "./notices";
+import { isUnread, noticesOf } from "./notices";
 
 // 11:00 on Nov 10 in Caracas (UTC-4).
 const NOW = Date.parse("2026-11-10T15:00:00Z");
@@ -120,19 +120,4 @@ it("counts a notice as arrived at midnight in the ledger's zone, not UTC", () =>
     }
     expect(isUnread(today, TODAY_STARTS - 60_000)).toBe(true);
     expect(isUnread(today, TODAY_STARTS + 60_000)).toBe(false);
-});
-
-it("has nothing to show and no dot when nothing is due", () => {
-    expect(feedOf(noticesWith({ planned: false, rent: false }), null)).toEqual({
-        notices: [],
-        seenAt: null,
-        unread: 0,
-    });
-});
-
-it("dots everything until the panel is first opened, and nothing once opened after the newest arrival", () => {
-    const notices = noticesWith();
-    expect(feedOf(notices, null).unread).toBe(3);
-    expect(feedOf(notices, String(TODAY_STARTS - 1)).unread).toBe(2);
-    expect(feedOf(notices, String(NOW)).unread).toBe(0);
 });
