@@ -49,9 +49,28 @@ export function rivalChecked(slug: string): Date {
     return hasKey(RIVALS_RECHECKED, slug) ? RIVALS_RECHECKED[slug] : RIVALS_CHECKED;
 }
 
-// A refresh that rewrote one language of a page; the page's other languages keep the shared date.
+// A refresh that rewrote only some languages of a page; its other languages keep the shared date.
 const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
     ["/compare/fintonic", { es: new Date(Date.UTC(2026, 11, 3)) }],
+    ["/guides/best-expense-tracker-apps", { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) }],
+    [
+        "/guides/best-expense-tracker-apps-brazil",
+        { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
+    ],
+    [
+        "/guides/best-expense-tracker-apps-latin-america",
+        { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
+    ],
+    [
+        "/guides/best-multi-currency-budget-apps",
+        { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
+    ],
+    ["/guides/best-open-source-expense-tracker-apps", { es: new Date(Date.UTC(2026, 11, 7)) }],
+    [
+        "/guides/best-subscription-tracker-apps",
+        { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
+    ],
+    ["/guides/ynab-alternatives", { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) }],
     ["/guides/expense-tracker-template", { es: new Date(Date.UTC(2026, 11, 3)) }],
 ]);
 
@@ -146,7 +165,7 @@ export const GUIDES_PUBLISHED = {
     "ynab-alternatives": new Date(Date.UTC(2026, 9, 23)),
 } satisfies Record<keyof Answers["guides"], Date>;
 
-export const COUNTRIES_UPDATED = new Date(Date.UTC(2026, 11, 4));
+export const COUNTRIES_UPDATED = new Date(Date.UTC(2026, 11, 7));
 
 export const HELP_PUBLISHED = new Date(Date.UTC(2026, 10, 17));
 export const HELP_UPDATED = new Date(Date.UTC(2026, 10, 17));
