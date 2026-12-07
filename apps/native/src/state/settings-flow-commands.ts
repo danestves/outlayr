@@ -247,8 +247,8 @@ export const buyPlanCommand = revenueCatFlow(
 
 export const markPaywallSeenCommand = createCommand({
     execute: Effect.fn("Paywall.markSeen")(function* markSeen(db: Database) {
-        yield* Meta.set(db, "paywallSeen", true);
         yield* noteLimitHit(db);
+        yield* Meta.set(db, "paywallSeen", true);
     }),
     label: "paywall:seen",
 });
