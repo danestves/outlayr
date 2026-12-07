@@ -1,5 +1,6 @@
 import File01Icon from "@hugeicons-pro/core-stroke-rounded/File01Icon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
+import type { ImportApp } from "@outlayr/importer/import-app";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -31,10 +32,18 @@ const COPY = {
     realbyte: ["appImport.wrongFile.realbyte", "appImport.wrongFile.realbyteBody"],
 } as const satisfies Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>;
 
-const BLUECOINS_COPY = {
-    damaged: ["appImport.wrongFile.damaged", "appImport.wrongFile.bluecoinsBody"],
-    notExport: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
-} as const satisfies Partial<Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>>;
+const APP_COPY: Partial<
+    Record<ImportApp, Partial<Record<AppImportReadError["kind"], readonly [TranslationKey, TranslationKey]>>>
+> = {
+    bluecoins: {
+        damaged: ["appImport.wrongFile.damaged", "appImport.wrongFile.bluecoinsBody"],
+        notExport: ["appImport.wrongFile.bluecoinsTitle", "appImport.wrongFile.bluecoinsBody"],
+    },
+    moneyPro: {
+        damaged: ["appImport.wrongFile.damaged", "appImport.wrongFile.moneyProBody"],
+        notExport: ["appImport.wrongFile.moneyProTitle", "appImport.wrongFile.moneyProBody"],
+    },
+};
 
 export function AppImportWrongFile() {
     const db = useDatabase();
@@ -59,9 +68,7 @@ export function AppImportWrongFile() {
         SILENT
     );
     const kind = failure?.error.kind ?? "notBackup";
-    const override =
-        app === "bluecoins" && (kind === "damaged" || kind === "notExport") ? BLUECOINS_COPY[kind] : undefined;
-    const [titleKey, bodyKey] = override ?? COPY[kind];
+    const [titleKey, bodyKey] = APP_COPY[app]?.[kind] ?? COPY[kind];
     const appName = IMPORT_APP_NAMES[app];
 
     return (

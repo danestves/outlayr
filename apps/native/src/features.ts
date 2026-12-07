@@ -337,6 +337,16 @@ export const features = {
             { see: "The file starts with Bluecoins and ends in .fydb" },
         ],
     },
+    "import-money-pro": {
+        link: "/import",
+        proves: "Money Pro is an import source and its intro explains how to export the transactions PDF.",
+        says: ["import from Money Pro", "bring my Money Pro data", "move from Money Pro"],
+        steps: [
+            { press: 'id="import-source-money-pro"' },
+            { see: "Export your transactions first" },
+            { see: "The Transactions report, saved as a PDF" },
+        ],
+    },
     categories: {
         link: "/settings/categories",
         proves: "The categories list opens and its New category action opens the create sheet.",

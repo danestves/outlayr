@@ -1,8 +1,17 @@
+import type { ImportSource } from "./store";
+
 export interface HandOff {
     file: File;
     /** Notion tables arrive as a CSV the flow reads like any other, but history should still say Notion. */
     source: "file" | "notion";
 }
+
+export type ImportRoute =
+    | "/import/file"
+    | "/import/money-manager"
+    | "/import/tu-caja"
+    | "/import/bluecoins"
+    | "/import/money-pro";
 
 let waiting: HandOff | null = null;
 
@@ -23,15 +32,18 @@ const PDF = /\.pdf$/i;
 const XLSX = /\.xlsx$/i;
 // Bluecoins' backup is a plain SQLite database, so only the extension can route it.
 const BLUECOINS = /\.fydb$/i;
+// Money Pro reports share the .pdf extension with bank statements, so the name or the selected source tells them apart.
+const MONEY_PRO = /^Money Pro\b.*\.pdf$/i;
 
-export function routeOf(
-    file: File
-): "/import/file" | "/import/money-manager" | "/import/tu-caja" | "/import/bluecoins" {
+export function routeOf(file: File, source: ImportSource | null = null): ImportRoute {
     if (MM_BACKUP.test(file.name)) {
         return "/import/money-manager";
     }
     if (BLUECOINS.test(file.name)) {
         return "/import/bluecoins";
+    }
+    if (MONEY_PRO.test(file.name) || (source === "moneyPro" && kindOf(file) === "pdf")) {
+        return "/import/money-pro";
     }
     return XLSX.test(file.name) ? "/import/tu-caja" : "/import/file";
 }

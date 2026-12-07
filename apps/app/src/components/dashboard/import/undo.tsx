@@ -69,7 +69,10 @@ export function useUndoImport() {
         }
         const now = Date.now();
         const kept =
-            target.source === "moneyManager" || target.source === "tuCaja" || target.source === "bluecoins"
+            target.source === "moneyManager" ||
+            target.source === "tuCaja" ||
+            target.source === "bluecoins" ||
+            target.source === "moneyPro"
                 ? keptImported(target.id)
                 : null;
         const { rows } = kept

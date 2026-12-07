@@ -205,6 +205,7 @@ const READ_BY: Record<ImportSource, "readByAi" | "readByDevice" | "readByNotion"
     bluecoins: "readByDevice",
     csv: "readByDevice",
     moneyManager: "readByDevice",
+    moneyPro: "readByDevice",
     notion: "readByNotion",
     pdf: "readByAi",
     tuCaja: "readByDevice",
@@ -364,7 +365,7 @@ interface Filters {
     span: Span;
 }
 
-const SOURCES: readonly ImportSource[] = ["csv", "pdf", "notion", "moneyManager", "tuCaja", "bluecoins"];
+const SOURCES: readonly ImportSource[] = ["csv", "pdf", "notion", "moneyManager", "tuCaja", "bluecoins", "moneyPro"];
 
 function FilterChip({
     active,
@@ -421,6 +422,7 @@ export function HistoryView({ records, store }: { records: readonly ImportRecord
         bluecoins: sources.bluecoins,
         csv: sources.csv,
         moneyManager: sources.moneyManager,
+        moneyPro: sources.moneyPro,
         notion: sources.notion,
         pdf: sources.pdf,
         tuCaja: sources.tuCaja,

@@ -4,13 +4,15 @@ import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager
 import type { MoneyManagerArchiveError } from "@outlayr/importer/sources/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
 import type { SqlAll } from "@outlayr/importer/sources/money-manager/snapshot";
+import { readMoneyProReport } from "@outlayr/importer/sources/money-pro";
+import type { MoneyProReadError } from "@outlayr/importer/sources/money-pro";
 import { readTuCajaExport } from "@outlayr/importer/sources/tu-caja";
 import type { TuCajaReadError } from "@outlayr/importer/sources/tu-caja";
 import type { ImportSnapshot } from "@outlayr/importer/types";
 
 import type { WebImportApp } from "@/components/dashboard/import/app/model";
 
-export type AppImportReadError = MoneyManagerArchiveError | TuCajaReadError | BluecoinsReadError;
+export type AppImportReadError = MoneyManagerArchiveError | TuCajaReadError | BluecoinsReadError | MoneyProReadError;
 
 /** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
 export type BackupReading =
@@ -113,5 +115,13 @@ export async function readBackupFile(file: File, app: WebImportApp, fallbackCurr
     if (app === "tuCaja") {
         return readTuCaja(bytes, fallbackCurrency);
     }
-    return app === "bluecoins" ? readBluecoins(bytes) : readMoneyManager(bytes);
+    if (app === "bluecoins") {
+        return readBluecoins(bytes);
+    }
+    if (app === "moneyPro") {
+        await paint();
+        const reading = readMoneyProReport(bytes, fallbackCurrency);
+        return reading.ok ? { currencyGuesses: {}, ok: true, snapshot: reading.snapshot } : reading;
+    }
+    return readMoneyManager(bytes);
 }

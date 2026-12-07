@@ -337,6 +337,12 @@ export function Overview({ draft, onCancel, onImport, onOpen, onStart }: Props) 
                             <span className="dash-figure">{skipped.toLocaleString()}</span>
                         </div>
                     ) : null}
+                    {analysis.unreadRowCount > 0 ? (
+                        <div className="text-app-label flex min-h-9 items-center gap-3 border-b">
+                            <span className="text-muted-foreground flex-1">{overview.unreadRows}</span>
+                            <span className="dash-figure">{analysis.unreadRowCount.toLocaleString()}</span>
+                        </div>
+                    ) : null}
                     <div className="text-app-label flex min-h-9 items-center gap-3 border-b">
                         <span className="text-muted-foreground flex-1">{shell.railFirst}</span>
                         <span className="dash-figure text-muted-foreground">

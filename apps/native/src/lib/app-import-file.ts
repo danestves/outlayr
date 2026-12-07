@@ -4,6 +4,8 @@ import type { BluecoinsReadError } from "@outlayr/importer/sources/bluecoins";
 import { readMoneyManagerArchive } from "@outlayr/importer/sources/money-manager/archive";
 import type { MoneyManagerArchiveError } from "@outlayr/importer/sources/money-manager/archive";
 import { readMoneyManagerSnapshot } from "@outlayr/importer/sources/money-manager/snapshot";
+import { readMoneyProReport } from "@outlayr/importer/sources/money-pro";
+import type { MoneyProReadError } from "@outlayr/importer/sources/money-pro";
 import { readRialExport } from "@outlayr/importer/sources/rial";
 import type { RialReadError } from "@outlayr/importer/sources/rial";
 import { readTuCajaExport } from "@outlayr/importer/sources/tu-caja";
@@ -32,7 +34,12 @@ export interface BackupSource {
     uri: string;
 }
 
-export type AppImportReadError = MoneyManagerArchiveError | RialReadError | TuCajaReadError | BluecoinsReadError;
+export type AppImportReadError =
+    | MoneyManagerArchiveError
+    | RialReadError
+    | TuCajaReadError
+    | BluecoinsReadError
+    | MoneyProReadError;
 
 /** `currencyGuesses` is empty for the sources whose accounts already name their currency. */
 export type BackupReading =
@@ -96,6 +103,12 @@ export const readBackupFile = Effect.fn("AppImportFile.read")(function* readBack
                 database?.closeSync();
             }
         });
+    }
+    if (source.app === "moneyPro") {
+        const reading = readMoneyProReport(bytes, fallbackCurrency);
+        return reading.ok
+            ? ({ currencyGuesses: {}, ok: true, snapshot: reading.snapshot } satisfies BackupReading)
+            : reading;
     }
     const archive = readMoneyManagerArchive(bytes);
     if (!archive.ok) {
