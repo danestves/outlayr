@@ -134,6 +134,49 @@ describe("loadedPeopleSplit", () => {
         expect(sharesOf(draft, 60).mine).toBe(30);
     });
 
+    it("keeps a friend equal to me open so a changed total does not land on my part alone", () => {
+        const draft = loadedPeopleSplit(
+            100,
+            [
+                { amount: 40, personId: "ana" },
+                { amount: 30, personId: "luis" },
+            ],
+            2
+        );
+        expect(sharesOf(draft, 130)).toStrictEqual({
+            friends: [
+                { amount: 40, personId: "ana" },
+                { amount: 45, personId: "luis" },
+            ],
+            mine: 45,
+        });
+    });
+
+    it("keeps a friend one cent below me open, so an odd-cent split still follows a changed total", () => {
+        const draft = loadedPeopleSplit(
+            100.01,
+            [
+                { amount: 40, personId: "ana" },
+                { amount: 30, personId: "luis" },
+            ],
+            2
+        );
+        expect(sharesOf(draft, 100.01)).toStrictEqual({
+            friends: [
+                { amount: 40, personId: "ana" },
+                { amount: 30, personId: "luis" },
+            ],
+            mine: 30.01,
+        });
+        expect(sharesOf(draft, 120)).toStrictEqual({
+            friends: [
+                { amount: 40, personId: "ana" },
+                { amount: 40, personId: "luis" },
+            ],
+            mine: 40,
+        });
+    });
+
     it("is empty without stored shares", () => {
         expect(loadedPeopleSplit(60, [], 2)).toStrictEqual(EMPTY_PEOPLE_SPLIT);
     });

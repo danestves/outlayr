@@ -16,9 +16,7 @@ import {
 const expected = [...TRANSACTION_SENTENCE_SLOTS].sort();
 
 const PEOPLE_SLOTS = {
-    "transaction.people.clause.many": ["count", "mine"],
-    "transaction.people.clause.one": ["count", "mine", "name1", "share1"],
-    "transaction.people.clause.two": ["count", "mine", "name1", "name2", "share1", "share2"],
+    "transaction.people.clause": ["count", "last", "mine", "others"],
 } as const satisfies Record<(typeof TRANSACTION_PEOPLE_SENTENCE_KEYS)[number], readonly string[]>;
 
 const languageKeys = <Key extends string>(keys: readonly Key[]) =>
