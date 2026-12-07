@@ -75,7 +75,10 @@ export function billedInStatement(
         return false;
     }
     const closeKey = localDayKey(cycle.closedOn.getTime());
-    return localDayKey(purchase.purchasedOn.getTime()) <= closeKey && dueDate.getTime() <= cycle.dueOn.getTime();
+    return (
+        localDayKey(purchase.purchasedOn.getTime()) <= closeKey &&
+        localDayKey(dueDate.getTime()) <= localDayKey(cycle.dueOn.getTime())
+    );
 }
 
 export function notYetBilled(

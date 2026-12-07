@@ -461,7 +461,7 @@ export const writePulledRows = Effect.fn("SyncCore.writePulledRows")(function* w
                     isWireEpoch(recurringType) &&
                     recurringType > 0 &&
                     isWireEpoch(date) &&
-                    successor.localId === occurrenceId(carrier.localId, new Date(date))
+                    successor.localId === occurrenceId(carrier.localId, DateTime.toDate(DateTime.makeUnsafe(date)))
                 ) {
                     carriedLeads.set(successor.localId, lead);
                 }

@@ -17,7 +17,7 @@ import { useUpcomingTransactions } from "@/data/log-filtered";
 import { usePaymentDues } from "@/data/payment-dues";
 import { usePurchaseIdentities } from "@/data/purchase-identities";
 import { useSubscriptionSuggestions } from "@/data/subscription-suggestions";
-import { monthDueTotals } from "@/data/upcoming-merge";
+import { monthDueTotals, transactionsWithoutDues } from "@/data/upcoming-merge";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import { useValuation } from "@/data/use-valuation";
@@ -163,7 +163,7 @@ export function Upcoming() {
                         onPressDue={openDue}
                         purchaseIdentities={purchaseIdentities}
                         rates={rates}
-                        transactions={upcoming}
+                        transactions={transactionsWithoutDues(upcoming, dues)}
                     />
                 </View>
             ) : (

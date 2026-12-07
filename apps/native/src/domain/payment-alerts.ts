@@ -13,7 +13,7 @@ export interface PaymentAlertAsk {
     onboardingPending: boolean;
     /** A payment lands in the next 7 days. */
     paymentInWeek: boolean;
-    /** The chosen reminder prompt has not been handled yet. */
+    /** The chosen reminder prompt is on its way or on screen. */
     reminderPending: boolean;
     /** The person asked from a form and the request is waiting for the tabs. */
     requested: boolean;

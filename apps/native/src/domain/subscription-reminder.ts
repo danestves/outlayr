@@ -22,6 +22,8 @@ export const DEFAULT_PAYMENT_ALERT_LEAD_DAYS = 1;
 
 export interface EffectiveLeadInput {
     cadence: number;
+    /** Every how many of the cadence. */
+    every: number;
     income: boolean;
     leadDays: number | null;
     paymentAlerts: boolean;
@@ -29,9 +31,9 @@ export interface EffectiveLeadInput {
 
 /**
  * A lead the person chose wins, including {@link REMINDER_LEAD_OFF}, which silences the entry. A lead never chosen
- * follows payment alerts, and only for a repeating expense: income and a daily cadence would both be noise.
+ * follows payment alerts, and only for a repeating expense: income and an every-day cadence would both be noise.
  */
-export function effectiveLead({ cadence, income, leadDays, paymentAlerts }: EffectiveLeadInput): number | null {
+export function effectiveLead({ cadence, every, income, leadDays, paymentAlerts }: EffectiveLeadInput): number | null {
     const lead = normalizeLead(leadDays);
     if (lead === REMINDER_LEAD_OFF) {
         return null;
@@ -39,7 +41,8 @@ export function effectiveLead({ cadence, income, leadDays, paymentAlerts }: Effe
     if (lead !== null) {
         return lead;
     }
-    if (!paymentAlerts || income || cadence === RECURRING_TYPE.none || cadence === RECURRING_TYPE.daily) {
+    const everyDay = cadence === RECURRING_TYPE.daily && every <= 1;
+    if (!paymentAlerts || income || cadence === RECURRING_TYPE.none || everyDay) {
         return null;
     }
     return DEFAULT_PAYMENT_ALERT_LEAD_DAYS;

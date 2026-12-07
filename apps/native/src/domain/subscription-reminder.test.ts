@@ -41,25 +41,55 @@ describe("the effective lead", () => {
     const { monthly } = RECURRING_TYPE;
 
     it("uses a lead the person chose even with payment alerts on", () => {
-        expect(effectiveLead({ cadence: monthly, income: false, leadDays: 3, paymentAlerts: true })).toBe(3);
+        expect(effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: 3, paymentAlerts: true })).toBe(3);
     });
 
     it("keeps an explicit off when payment alerts are on", () => {
         expect(
-            effectiveLead({ cadence: monthly, income: false, leadDays: REMINDER_LEAD_OFF, paymentAlerts: true })
+            effectiveLead({
+                cadence: monthly,
+                every: 1,
+                income: false,
+                leadDays: REMINDER_LEAD_OFF,
+                paymentAlerts: true,
+            })
         ).toBeNull();
     });
 
     it("gives an untouched repeating expense a day when payment alerts are on", () => {
-        expect(effectiveLead({ cadence: monthly, income: false, leadDays: null, paymentAlerts: true })).toBe(1);
+        expect(effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: null, paymentAlerts: true })).toBe(
+            1
+        );
     });
 
-    it("leaves an untouched entry off without payment alerts, for income, and for a daily cadence", () => {
-        expect(effectiveLead({ cadence: monthly, income: false, leadDays: null, paymentAlerts: false })).toBeNull();
-        expect(effectiveLead({ cadence: monthly, income: true, leadDays: null, paymentAlerts: true })).toBeNull();
+    it("leaves an untouched entry off without payment alerts, for income, and for an every-day cadence", () => {
         expect(
-            effectiveLead({ cadence: RECURRING_TYPE.daily, income: false, leadDays: null, paymentAlerts: true })
+            effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: null, paymentAlerts: false })
         ).toBeNull();
+        expect(
+            effectiveLead({ cadence: monthly, every: 1, income: true, leadDays: null, paymentAlerts: true })
+        ).toBeNull();
+        expect(
+            effectiveLead({
+                cadence: RECURRING_TYPE.daily,
+                every: 1,
+                income: false,
+                leadDays: null,
+                paymentAlerts: true,
+            })
+        ).toBeNull();
+    });
+
+    it("alerts on a bill that repeats every ten days, which is stored as a daily cadence", () => {
+        expect(
+            effectiveLead({
+                cadence: RECURRING_TYPE.daily,
+                every: 10,
+                income: false,
+                leadDays: null,
+                paymentAlerts: true,
+            })
+        ).toBe(1);
     });
 });
 

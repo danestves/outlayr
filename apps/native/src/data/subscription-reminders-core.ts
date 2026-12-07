@@ -152,6 +152,7 @@ export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandi
         }
         const lead = effectiveLead({
             cadence: row.recurringType,
+            every: row.recurringCoefficient,
             income: row.income,
             leadDays: row.reminderLeadDays,
             paymentAlerts: alertsOn,

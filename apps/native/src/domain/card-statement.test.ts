@@ -86,7 +86,7 @@ describe("cuotas billed after this statement", () => {
                 currency: "USD",
                 purchasedOn: day(2026, 10, 15),
                 rows: [
-                    { dueDate: day(2026, 11, 10), remaining: 91.58 },
+                    { dueDate: new Date(2026, 10, 10, 12), remaining: 91.58 },
                     { dueDate: day(2026, 12, 10), remaining: 91.58 },
                     { dueDate: day(2027, 1, 10), remaining: 50 },
                 ],

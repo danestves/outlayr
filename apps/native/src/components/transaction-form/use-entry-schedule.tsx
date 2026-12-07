@@ -59,6 +59,7 @@ export function useEntrySchedule({
     });
     const effectiveLeadDays = effectiveLead({
         cadence: isSubscription ? recurringType : RECURRING_TYPE.none,
+        every: coefficient,
         income,
         leadDays,
         paymentAlerts,
@@ -94,6 +95,7 @@ export function useEntrySchedule({
         form.setFieldValue("isSubscription", true);
         const next = effectiveLead({
             cadence: type,
+            every,
             income,
             leadDays,
             paymentAlerts,

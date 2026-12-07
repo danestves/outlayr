@@ -4,7 +4,7 @@ import * as Cause from "effect/Cause";
 import { useSegments } from "expo-router";
 import { BottomSheet } from "panelui-native/components/bottom-sheet";
 import { Button } from "panelui-native/components/button";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -45,6 +45,7 @@ import { WEEK_AHEAD_DAYS } from "@/domain/upcoming";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useAuthSession } from "@/lib/auth-session";
+import { freshEntries } from "@/lib/fresh-entries";
 import { useTimers, useWhen } from "@/lib/lifecycle";
 import { policyNoticesAtom } from "@/lib/policy-notices";
 import { reviewRequestedThisSession } from "@/lib/review-prompt";
@@ -90,7 +91,9 @@ export function PaymentAlertsSheet() {
     const reminderChosen = useMeta(db, "reminderChosen");
     const reminderAsked = useMeta(db, "reminderAsked");
     const notificationsAnswered = useMetaHas(db, "showNotifications");
-    const reminderPending = reminderChosen && !reminderAsked && !notificationsAnswered;
+    // The daily reminder's OS prompt only follows an entry saved this session.
+    const savedThisSession = useSyncExternalStore(freshEntries.subscribe, freshEntries.marked);
+    const reminderPending = savedThisSession && reminderChosen && !reminderAsked && !notificationsAnswered;
     const paymentAlertsAnswered = useMetaHas(db, "paymentAlerts");
     const installmentRemindersAnswered = useMetaHas(db, "installmentReminders");
     const neverAnswered = !paymentAlertsAnswered && !installmentRemindersAnswered;

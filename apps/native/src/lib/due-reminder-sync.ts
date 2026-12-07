@@ -9,7 +9,7 @@ import * as Stream from "effect/Stream";
 import { subscribeToSettingChanges } from "@/data/database-changes";
 import type { Database } from "@/db/client";
 
-import { signals } from "./app-events";
+import { listen, signals, WatchTableWrites } from "./app-events";
 import { PUBLISH_DEBOUNCE_MS } from "./sync-cadence";
 
 const DUE_REMINDER_SETTINGS = [
@@ -67,6 +67,7 @@ const attempt = (reminder: typeof DueReminder.Type, db: Database) =>
 
 export const make = Effect.gen(function* make() {
     const inFlight = yield* Semaphore.make(1);
+    const watchTableWrites = yield* WatchTableWrites;
 
     // Cuotas take the headroom the subscription notices leave, so they wait for that pass. Whole passes chain, or
     // one pass's cuotas could count the queue while another's subscriptions are mid re-arm.
@@ -79,7 +80,10 @@ export const make = Effect.gen(function* make() {
     });
 
     const run = Effect.fn("DueReminderSync.run")(function* run(db: Database) {
-        yield* signals((listener) => subscribeToSettingChanges(db, listener, DUE_REMINDER_SETTINGS)).pipe(
+        yield* Stream.merge(
+            listen(watchTableWrites, (tableName) => tableName === "transactions"),
+            signals((listener) => subscribeToSettingChanges(db, listener, DUE_REMINDER_SETTINGS))
+        ).pipe(
             Stream.debounce(RESYNC_DEBOUNCE),
             Stream.runForEach(() => reconcile(db))
         );
