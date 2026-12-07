@@ -13,6 +13,7 @@ import { signals } from "./app-events";
 import { PUBLISH_DEBOUNCE_MS } from "./sync-cadence";
 
 const DUE_REMINDER_SETTINGS = [
+    "paymentAlerts",
     "subscriptionReminders",
     "installmentReminders",
     "hideAmounts",

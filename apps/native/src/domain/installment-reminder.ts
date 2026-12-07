@@ -66,11 +66,14 @@ export function cuotaReminders<Cuota extends { dueDate: Date; installmentId: str
 }
 
 export interface CuotaNoticeInput {
-    account: string;
     amount: number;
+    count: number;
     currency: string;
+    dueOn: Date;
     fireAt: Date;
     id: string;
+    /** 0 is the upfront; its title is only the order's name. */
+    index: number;
     order: string;
     planId: string;
 }
@@ -82,17 +85,20 @@ export function cuotaNotice(
 ): DatedReminder {
     const say = (key: TranslatableKey, params: TranslationParams) =>
         translate(key, { catalog: CATALOGS[language], fallback: EN, params });
+    const named =
+        cuota.index === 0
+            ? cuota.order
+            : say("installments.reminder.title", {
+                  count: cuota.count,
+                  index: cuota.index,
+                  order: cuota.order,
+              });
     return {
-        body: hideAmounts
-            ? say("installments.reminder.bodyHidden", { account: cuota.account })
-            : say("installments.reminder.body", {
-                  account: cuota.account,
-                  amount: formatAmount(cuota.amount, cuota.currency, true, language),
-              }),
+        body: say("reminder.due.body", { date: formatSentenceDate(cuota.dueOn, language) }),
         data: { open: "installment", plan: cuota.planId },
         fireAt: cuota.fireAt,
         id: cuota.id,
-        title: say("installments.reminder.title", { order: cuota.order }),
+        title: hideAmounts ? named : `${formatAmount(cuota.amount, cuota.currency, true, language)} · ${named}`,
     };
 }
 
@@ -119,9 +125,11 @@ export interface DebtNoticeInput {
     accountId: string;
     amount: number;
     currency: string;
+    dueOn: Date;
     fireAt: Date;
     id: string;
-    person: string;
+    name: string;
+    person: boolean;
 }
 
 export function debtNotice(
@@ -131,14 +139,13 @@ export function debtNotice(
 ): DatedReminder {
     const say = (key: TranslatableKey, params: TranslationParams) =>
         translate(key, { catalog: CATALOGS[language], fallback: EN, params });
+    const date = formatSentenceDate(debt.dueOn, language);
     return {
-        body: hideAmounts
-            ? say("debts.reminder.bodyHidden", {})
-            : say("debts.reminder.body", { amount: formatAmount(debt.amount, debt.currency, true, language) }),
+        body: say(debt.person ? "reminder.due.body" : "reminder.due.payoffBody", { date }),
         data: { account: debt.accountId, open: "account" },
         fireAt: debt.fireAt,
         id: debt.id,
-        title: say("debts.reminder.title", { person: debt.person }),
+        title: hideAmounts ? debt.name : `${formatAmount(debt.amount, debt.currency, true, language)} · ${debt.name}`,
     };
 }
 
@@ -146,8 +153,8 @@ export interface CardNoticeInput {
     accountId: string;
     amount: number;
     card: string;
-    closedOn: Date;
     currency: string;
+    dueOn: Date;
     fireAt: Date;
 }
 
@@ -158,18 +165,14 @@ export function cardNotice(
 ): DatedReminder {
     const say = (key: TranslatableKey, params: TranslationParams) =>
         translate(key, { catalog: CATALOGS[language], fallback: EN, params });
-    const date = formatSentenceDate(notice.closedOn, language);
     return {
-        body: hideAmounts
-            ? say("accounts.reminder.bodyHidden", { date })
-            : say("accounts.reminder.body", {
-                  amount: formatAmount(notice.amount, notice.currency, true, language),
-                  date,
-              }),
+        body: say("reminder.due.body", { date: formatSentenceDate(notice.dueOn, language) }),
         data: { account: notice.accountId, open: "account" },
         fireAt: notice.fireAt,
         id: `${CARD_REMINDER_PREFIX}${notice.accountId}`,
-        title: say("accounts.reminder.title", { card: notice.card }),
+        title: hideAmounts
+            ? notice.card
+            : `${formatAmount(notice.amount, notice.currency, true, language)} · ${notice.card}`,
     };
 }
 

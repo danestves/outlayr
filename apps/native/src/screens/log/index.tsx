@@ -196,7 +196,11 @@ export function Log() {
     // An account in its undo window must not linger here.
     const { pendingId: pendingAccountId } = useDeferredDelete("account");
     const nowMs = useNow();
-    const { banks: accountsOverview, debts: debtsOverview } = useLogOverviewIn(db, valuation, nowMs, pendingAccountId);
+    const {
+        banks: accountsOverview,
+        debts: debtsOverview,
+        dues,
+    } = useLogOverviewIn(db, valuation, nowMs, pendingAccountId);
     const accountRows = useBankAccounts(db);
     const debts =
         debtsOverview.youOwe.length + debtsOverview.owedToYou.length + debtsOverview.settled.length > 0
@@ -491,6 +495,8 @@ export function Log() {
                                 accounts={accountRows}
                                 overview={accountsOverview}
                                 debts={debts}
+                                dues={dues}
+                                showUpcoming={showUpcomingSection}
                                 currency={currency}
                                 rates={rates}
                                 showCents={showCents}

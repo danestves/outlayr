@@ -120,7 +120,7 @@ export const owedPayoffPlans = Effect.fn("PayoffPlans.owedPayoffPlans")(function
     const planned = new Set(goals.filter(isPayoffPlan).map((goal) => goal.accountId));
     const owed = yield* Effect.all(
         rows
-            .filter((row) => isPerson(row) && planned.has(row.id))
+            .filter((row) => (isPerson(row) || toAccountKind(row.kind) === "liability") && planned.has(row.id))
             .map((row) =>
                 Effect.gen(function* owedBy() {
                     const plans = yield* plansOn(db, row, now);

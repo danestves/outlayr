@@ -18,7 +18,7 @@ import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
 import { saveOweCommand } from "@/state/debt-flow-commands";
 import type { OweDraft } from "@/state/planning-commands";
-import { askForInstallmentReminders, rearmInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { resolvePerson } from "./new-debt-form";
@@ -136,7 +136,7 @@ export function useOweForm({ onDirtyChange, onDone }: OweProps) {
                 haptics("success");
                 onDone();
                 if (targetDate !== null) {
-                    askForInstallmentReminders(db, "debts.reminder.ask");
+                    askForPaymentAlerts(db);
                 }
             },
         },

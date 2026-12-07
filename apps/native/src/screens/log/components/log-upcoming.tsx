@@ -4,10 +4,15 @@ import { View } from "react-native";
 
 import type { ActionMenuItem } from "@/components/action-menu";
 import { intervalPhrase } from "@/components/custom-schedule-sheet";
+import { DuePaymentRow } from "@/components/due-payment-row";
 import { MonoLabel } from "@/components/mono-label";
 import { TransactionRow } from "@/components/transaction-row";
 import { cn } from "@/components/tw";
+import type { Account } from "@/data/accounts-core";
+import type { DuePayment } from "@/data/due-payments";
+import type { PurchaseIdentity } from "@/data/purchase-identities";
 import type { TransactionWithCategory } from "@/data/transactions";
+import { mergeUpcoming } from "@/data/upcoming-merge";
 import { formatDueDay, monthLongTitle } from "@/domain/dates";
 import { foldFees, valueRows } from "@/domain/day-sections";
 import { cadenceLabel } from "@/domain/transaction-form-labels";
@@ -15,13 +20,17 @@ import { groupByMonth } from "@/domain/upcoming";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
 interface UpcomingRowsProps {
+    accounts?: readonly Account[];
     /** First name of whoever logged someone else's entry. */
     authorOf: (createdBy: string | null | undefined, unsent: boolean) => string | null;
     currency: string;
+    dues?: readonly DuePayment[];
     menuItems: (transaction: TransactionWithCategory) => readonly ActionMenuItem[];
     /** Frozen "now", so a row's landing date does not drift mid-session. */
     nowMs: number;
     onPress: (id: string) => void;
+    onPressDue?: (due: DuePayment) => void;
+    purchaseIdentities?: ReadonlyMap<string, PurchaseIdentity>;
     rates: RateTable;
     transactions: TransactionWithCategory[];
 }
@@ -72,7 +81,8 @@ function UpcomingRow({ transaction, currency, rates, nowMs, onPress, menuItems, 
 export function UpcomingList(props: UpcomingRowsProps) {
     const { language } = useLanguage();
     const now = new Date(props.nowMs);
-    const months = groupByMonth(upcomingRows(props), (row) => landingDate(row, now));
+    const accountsById = new Map((props.accounts ?? []).map((account) => [account.id, account]));
+    const months = groupByMonth(mergeUpcoming(upcomingRows(props), props.dues ?? [], now), (entry) => entry.date);
 
     return (
         <View>
@@ -86,9 +96,24 @@ export function UpcomingList(props: UpcomingRowsProps) {
                         </MonoLabel>
                         <View className="bg-border" style={{ borderRadius: 0.65, height: 1.3 }} />
                     </View>
-                    {rows.map((transaction) => (
-                        <UpcomingRow key={transaction.id} transaction={transaction} {...props} />
-                    ))}
+                    {rows.map((entry) =>
+                        entry.kind === "due" ? (
+                            <DuePaymentRow
+                                account={accountsById.get(entry.due.accountId) ?? null}
+                                due={entry.due}
+                                identity={
+                                    entry.due.kind === "cuota" && entry.due.purchase !== null
+                                        ? (props.purchaseIdentities?.get(entry.due.purchase.id) ?? null)
+                                        : null
+                                }
+                                key={entry.id}
+                                nowMs={props.nowMs}
+                                onPress={props.onPressDue ?? (() => undefined)}
+                            />
+                        ) : (
+                            <UpcomingRow key={entry.id} transaction={entry.transaction} {...props} />
+                        )
+                    )}
                 </View>
             ))}
         </View>

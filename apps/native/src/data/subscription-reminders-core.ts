@@ -1,15 +1,20 @@
 import { addDays, startOfDay } from "@outlayr/money/calendar";
-import { normalizeLead } from "@outlayr/money/entry-row";
 import { occurrenceId } from "@outlayr/money/occurrence";
 import { anchorDayOf, nextLanding, RECURRING_TYPE } from "@outlayr/money/recurrence";
-import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, notExists, or } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { Database } from "@/db/client";
-import { accounts, categories, transactions } from "@/db/schema";
+import { accounts, categories, installmentPlans, transactions } from "@/db/schema";
+import { paymentAlertsOn } from "@/domain/reminder";
 import type { TimeOfDay } from "@/domain/reminder";
-import { reminderFireAt, reminderPlan } from "@/domain/subscription-reminder";
+import {
+    DEFAULT_PAYMENT_ALERT_LEAD_DAYS,
+    effectiveLead,
+    reminderFireAt,
+    reminderPlan,
+} from "@/domain/subscription-reminder";
 import type { ArmedReminder, ReminderCandidate } from "@/domain/subscription-reminder";
 
 import { Meta } from "./app-meta-core";
@@ -47,6 +52,7 @@ const CANDIDATE_COLUMNS = {
     category: categories.name,
     currency: transactions.currency,
     date: transactions.date,
+    feeForId: transactions.feeForId,
     id: transactions.id,
     income: transactions.income,
     note: transactions.note,
@@ -55,17 +61,24 @@ const CANDIDATE_COLUMNS = {
     recurringEndDate: transactions.recurringEndDate,
     recurringType: transactions.recurringType,
     reminderLeadDays: transactions.reminderLeadDays,
+    transferId: transactions.transferId,
 } as const;
 
 /**
  * `recurringType > 0` and a null `deletedAt` are load-bearing: `reminderLeadDays` rides whichever row carries the
  * chain's schedule, so it cannot tell a live carrier from a tombstone or retired occurrence (see `db/schema.ts`).
+ * With payment alerts on, a future one-off bill joins as its own notice.
  */
 export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandidates")(function* reminderCandidates(
     db: Database,
     now: Date,
     time: TimeOfDay
 ) {
+    const [installmentReminders, paymentAlerts, subscriptionReminders] = yield* Effect.all(
+        [Meta.get(db, "installmentReminders"), Meta.get(db, "paymentAlerts"), Meta.get(db, "subscriptionReminders")],
+        { concurrency: "unbounded" }
+    );
+    const alertsOn = paymentAlertsOn({ installmentReminders, paymentAlerts, subscriptionReminders });
     const rows = yield* query("rows", () =>
         db
             .select(CANDIDATE_COLUMNS)
@@ -73,11 +86,37 @@ export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandi
             .leftJoin(categories, eq(categories.id, transactions.categoryId))
             .leftJoin(accounts, and(eq(accounts.id, transactions.accountId), isNull(accounts.deletedAt)))
             .where(
-                and(
-                    gt(transactions.recurringType, RECURRING_TYPE.none),
-                    isNull(transactions.deletedAt),
-                    isNotNull(transactions.reminderLeadDays)
-                )
+                alertsOn
+                    ? and(
+                          isNull(transactions.deletedAt),
+                          or(
+                              gt(transactions.recurringType, RECURRING_TYPE.none),
+                              and(
+                                  eq(transactions.recurringType, RECURRING_TYPE.none),
+                                  eq(transactions.income, false),
+                                  isNull(transactions.transferId),
+                                  isNull(transactions.feeForId),
+                                  isNull(transactions.installmentId),
+                                  gt(transactions.day, startOfDay(now)),
+                                  notExists(
+                                      db
+                                          .select({ id: installmentPlans.id })
+                                          .from(installmentPlans)
+                                          .where(
+                                              and(
+                                                  eq(installmentPlans.transactionId, transactions.id),
+                                                  isNull(installmentPlans.deletedAt)
+                                              )
+                                          )
+                                  )
+                              )
+                          )
+                      )
+                    : and(
+                          gt(transactions.recurringType, RECURRING_TYPE.none),
+                          isNull(transactions.deletedAt),
+                          isNotNull(transactions.reminderLeadDays)
+                      )
             )
     );
     if (rows.length === 0) {
@@ -88,6 +127,38 @@ export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandi
     const ledgerCurrency = yield* Meta.get(db, "currency");
 
     const candidates: SubscriptionReminderCandidate[] = rows.flatMap((row) => {
+        const currency = row.currency ?? ledgerCurrency;
+        if (row.recurringType === RECURRING_TYPE.none) {
+            const landing = startOfDay(row.date);
+            return [
+                {
+                    account: row.account,
+                    amount: row.amount,
+                    amountUsd: row.amountUsd,
+                    category: row.category,
+                    chargeId: row.id,
+                    currency,
+                    income: row.income,
+                    landing,
+                    leadDays: DEFAULT_PAYMENT_ALERT_LEAD_DAYS,
+                    localId: row.id,
+                    note: row.note,
+                },
+            ];
+        }
+        // A transfer's fee row is not a bill of its own, and a lead merely never chosen must not turn one into one.
+        if (row.reminderLeadDays === null && (row.transferId !== null || row.feeForId !== null)) {
+            return [];
+        }
+        const lead = effectiveLead({
+            cadence: row.recurringType,
+            income: row.income,
+            leadDays: row.reminderLeadDays,
+            paymentAlerts: alertsOn,
+        });
+        if (lead === null) {
+            return [];
+        }
         const landingAfter = (day: Date) =>
             nextLanding(
                 row.date,
@@ -97,10 +168,9 @@ export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandi
                 day,
                 anchorDayOf(row)
             );
-        const lead = normalizeLead(row.reminderLeadDays);
         const soonest = landingAfter(addDays(now, -1));
         const charge =
-            soonest !== null && lead !== null && reminderFireAt(soonest, lead, time).getTime() > now.getTime()
+            soonest !== null && reminderFireAt(soonest, lead, time).getTime() > now.getTime()
                 ? soonest
                 : landingAfter(now);
         if (charge == null) {
@@ -113,10 +183,10 @@ export const reminderCandidates = Effect.fn("SubscriptionReminders.reminderCandi
                 amountUsd: row.amountUsd,
                 category: row.category,
                 chargeId: charge.getTime() === row.date.getTime() ? row.id : occurrenceId(row.id, charge),
-                currency: row.currency ?? ledgerCurrency,
+                currency,
                 income: row.income,
                 landing: startOfDay(charge),
-                leadDays: row.reminderLeadDays,
+                leadDays: lead,
                 localId: row.id,
                 note: row.note,
             },

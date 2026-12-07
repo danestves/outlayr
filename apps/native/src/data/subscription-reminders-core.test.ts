@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { transactions } from "@/db/schema";
+import { installmentPlans, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 import { Meta } from "./app-meta-core";
@@ -19,6 +19,12 @@ const at = (y: number, m: number, day: number, hour = 0, minute = 0): Date => ne
 
 const makeDb = () => migratedDatabase({ foreignKeys: false });
 
+async function enablePaymentAlerts(db: Database): Promise<void> {
+    await Effect.runPromise(Meta.set(db, "paymentAlerts", true));
+    await Effect.runPromise(Meta.set(db, "installmentReminders", true));
+    await Effect.runPromise(Meta.set(db, "subscriptionReminders", true));
+}
+
 interface CarrierOverrides {
     accountId?: string | null;
     amount?: number;
@@ -27,14 +33,17 @@ interface CarrierOverrides {
     date: Date;
     day?: Date;
     deletedAt?: Date | null;
+    feeForId?: string | null;
     id?: string;
     income?: boolean;
+    installmentId?: string | null;
     note?: string;
     recurringAnchorDay?: number | null;
     recurringCoefficient?: number;
     recurringEndDate?: Date | null;
     recurringType?: number;
     reminderLeadDays?: number | null;
+    transferId?: string | null;
 }
 
 async function seedCarrier(db: Database, overrides: CarrierOverrides): Promise<string> {
@@ -48,8 +57,10 @@ async function seedCarrier(db: Database, overrides: CarrierOverrides): Promise<s
         day: overrides.day ?? startOfDay(overrides.date),
         deletedAt: overrides.deletedAt ?? null,
         details: null,
+        feeForId: overrides.feeForId ?? null,
         id,
         income: overrides.income ?? false,
+        installmentId: overrides.installmentId ?? null,
         month: startOfDay(overrides.date),
         note: overrides.note ?? "Netflix",
         onceRecurring: true,
@@ -58,6 +69,7 @@ async function seedCarrier(db: Database, overrides: CarrierOverrides): Promise<s
         recurringEndDate: overrides.recurringEndDate ?? null,
         recurringType: overrides.recurringType ?? RECURRING_TYPE.monthly,
         reminderLeadDays: overrides.reminderLeadDays ?? null,
+        transferId: overrides.transferId ?? null,
         updatedAt: NOW,
     });
     return id;
@@ -175,6 +187,114 @@ describe("reminderCandidates", () => {
         });
 
         await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+    });
+
+    it("gives a repeating expense with no lead of its own a day of notice under payment alerts", async () => {
+        await enablePaymentAlerts(db);
+        await seedCarrier(db, { date: at(2025, 3, 15), reminderLeadDays: null });
+
+        const [candidate] = await Effect.runPromise(reminderCandidates(db, NOW, NINE_AM));
+
+        expect(candidate?.leadDays).toBe(1);
+        expect(candidate?.landing.getTime()).toBe(at(2025, 7, 15).getTime());
+    });
+
+    it("keeps a stored off silent under payment alerts", async () => {
+        await enablePaymentAlerts(db);
+        await seedCarrier(db, { date: at(2025, 3, 15), reminderLeadDays: -1 });
+
+        await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+    });
+
+    it("adds no default notice for income, a daily cadence, a transfer or a fee", async () => {
+        await enablePaymentAlerts(db);
+        await seedCarrier(db, { date: at(2025, 3, 15), id: "income", income: true, reminderLeadDays: null });
+        await seedCarrier(db, {
+            date: at(2025, 3, 15),
+            id: "daily",
+            recurringType: RECURRING_TYPE.daily,
+            reminderLeadDays: null,
+        });
+        await seedCarrier(db, { date: at(2025, 3, 15), id: "transfer", reminderLeadDays: null, transferId: "t" });
+        await seedCarrier(db, { date: at(2025, 3, 15), feeForId: "fee", id: "fee", reminderLeadDays: null });
+
+        await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+    });
+
+    it("covers a future one-off bill only with payment alerts, and never income, a transfer or today", async () => {
+        await enablePaymentAlerts(db);
+        await seedCarrier(db, {
+            date: at(2025, 6, 20),
+            id: "bill",
+            note: "Electricity",
+            recurringType: RECURRING_TYPE.none,
+        });
+        await seedCarrier(db, {
+            date: at(2025, 6, 20),
+            id: "income",
+            income: true,
+            recurringType: RECURRING_TYPE.none,
+        });
+        await seedCarrier(db, {
+            date: at(2025, 6, 20),
+            id: "transfer",
+            recurringType: RECURRING_TYPE.none,
+            transferId: "t",
+        });
+        await seedCarrier(db, { date: at(2025, 6, 15), id: "today", recurringType: RECURRING_TYPE.none });
+        await seedCarrier(db, { date: at(2025, 6, 10), id: "past", recurringType: RECURRING_TYPE.none });
+
+        const candidates = await Effect.runPromise(reminderCandidates(db, NOW, NINE_AM));
+
+        expect(
+            candidates.map(({ chargeId, landing, leadDays, localId }) => ({
+                chargeId,
+                day: landing.getTime(),
+                leadDays,
+                localId,
+            }))
+        ).toStrictEqual([{ chargeId: "bill", day: at(2025, 6, 20).getTime(), leadDays: 1, localId: "bill" }]);
+    });
+
+    it("leaves a future one-off bill alone with payment alerts off", async () => {
+        await seedCarrier(db, { date: at(2025, 6, 20), recurringType: RECURRING_TYPE.none, reminderLeadDays: null });
+
+        await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+    });
+
+    it("adds no default notice while one alerts key is off", async () => {
+        await Effect.runPromise(Meta.set(db, "paymentAlerts", true));
+        await Effect.runPromise(Meta.set(db, "subscriptionReminders", true));
+        await Effect.runPromise(Meta.set(db, "installmentReminders", false));
+        await seedCarrier(db, { date: at(2025, 3, 15), id: "repeat", reminderLeadDays: null });
+        await seedCarrier(db, { date: at(2025, 6, 20), id: "one-off", recurringType: RECURRING_TYPE.none });
+
+        await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+    });
+
+    it("leaves a future one-off purchase to its cuotas while its plan is live", async () => {
+        await enablePaymentAlerts(db);
+        await seedCarrier(db, { date: at(2025, 6, 20), id: "purchase", recurringType: RECURRING_TYPE.none });
+        await seedCarrier(db, {
+            date: at(2025, 6, 20),
+            id: "cuota",
+            installmentId: "installment",
+            recurringType: RECURRING_TYPE.none,
+        });
+        await db.insert(installmentPlans).values({
+            accountId: "visa",
+            dateCreated: NOW,
+            id: "plan",
+            transactionId: "purchase",
+            updatedAt: NOW,
+        });
+
+        await expect(Effect.runPromise(reminderCandidates(db, NOW, NINE_AM))).resolves.toStrictEqual([]);
+
+        await db.update(installmentPlans).set({ deletedAt: NOW }).where(eq(installmentPlans.id, "plan"));
+        const candidates = await Effect.runPromise(reminderCandidates(db, NOW, NINE_AM));
+
+        expect(candidates.map((candidate) => candidate.localId)).toStrictEqual(["purchase"]);
     });
 });
 

@@ -1,3 +1,4 @@
+import { occurrenceId } from "@outlayr/money/occurrence";
 import { eq, sql } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
@@ -618,6 +619,67 @@ describe("applyPulledRows", () => {
             throw new Error("expected row");
         }
         expect(row.reminderLeadDays).toBeNull();
+    });
+
+    it("moves the local notice to the successor a peer creates, but not over its own", async () => {
+        const freshLanding = AT(2_000_000);
+        const keptLanding = AT(3_000_000);
+        const freshSuccessor = occurrenceId("fresh", freshLanding);
+        const keptSuccessor = occurrenceId("kept", keptLanding);
+        await addTransaction(db, "fresh", {
+            onceRecurring: true,
+            recurringType: 3,
+            reminderLeadDays: -1,
+            updatedAt: AT(1000),
+        });
+        await addTransaction(db, "kept", {
+            onceRecurring: true,
+            recurringType: 3,
+            reminderLeadDays: 3,
+            updatedAt: AT(1000),
+        });
+        await addTransaction(db, keptSuccessor, {
+            date: keptLanding,
+            day: keptLanding,
+            month: keptLanding,
+            onceRecurring: true,
+            recurringType: 3,
+            reminderLeadDays: 2,
+            updatedAt: AT(1000),
+        });
+
+        await Effect.runPromise(
+            applyPulledRows(db, {
+                cursor: 1,
+                rows: [
+                    txRow("fresh", 1, 9000, { fields: { onceRecurring: true, recurringType: 0 } }),
+                    txRow(freshSuccessor, 2, 9000, {
+                        fields: {
+                            date: freshLanding.getTime(),
+                            day: freshLanding.getTime(),
+                            month: freshLanding.getTime(),
+                            onceRecurring: true,
+                            recurringType: 3,
+                        },
+                    }),
+                    txRow("kept", 3, 9000, { fields: { onceRecurring: true, recurringType: 0 } }),
+                    txRow(keptSuccessor, 4, 9000, {
+                        fields: {
+                            date: keptLanding.getTime(),
+                            day: keptLanding.getTime(),
+                            month: keptLanding.getTime(),
+                            onceRecurring: true,
+                            recurringType: 3,
+                        },
+                    }),
+                ],
+            })
+        );
+
+        const [fresh] = await db.select().from(transactions).where(eqId(freshSuccessor));
+        const [kept] = await db.select().from(transactions).where(eqId(keptSuccessor));
+        expect(fresh?.reminderLeadDays).toBe(-1);
+        expect(kept?.reminderLeadDays).toBe(2);
     });
 
     it("clears the local notice when a peer deletes the row", async () => {

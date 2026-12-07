@@ -94,6 +94,15 @@ export function reminderReconcile(enabled: boolean, permission: ReminderPermissi
     return permission === "granted" ? "schedule" : "disable";
 }
 
+/** The one switch reads on only while every pass it turned on is still on. */
+export function paymentAlertsOn(alerts: {
+    installmentReminders: boolean;
+    paymentAlerts: boolean;
+    subscriptionReminders: boolean;
+}): boolean {
+    return alerts.paymentAlerts && alerts.installmentReminders && alerts.subscriptionReminders;
+}
+
 const SECOND_ENTRY_WINDOW_DAYS = 2;
 
 export interface SecondEntryNudgeInput {

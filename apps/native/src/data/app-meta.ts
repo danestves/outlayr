@@ -20,6 +20,16 @@ export function useMeta<K extends MetaName>(db: Database | null, name: K): MetaV
     return Meta.decode(name, useMetaText(db, name));
 }
 
+/** Live `Meta.hasSync`: whether the row exists at all, not what it holds. */
+export function useMetaHas(db: Database | null, name: MetaName): boolean {
+    return useLiveValue(
+        appMeta,
+        () => (db == null ? NO_READ : db.select({ key: appMeta.key }).from(appMeta).where(eq(appMeta.key, name))),
+        (rows: { key: string }[]) => rows.length > 0,
+        [db, name]
+    );
+}
+
 // Bootstrap writes the value before the splash lifts, so the default is a type-level guard, not a startup state.
 export function useGlobalCurrency(db: Database): string {
     return useMeta(db, "currency");

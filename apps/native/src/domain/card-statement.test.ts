@@ -82,6 +82,8 @@ describe("cuotas billed after this statement", () => {
     it("sums what is left of cuotas due after the payment day, for orders bought by the close", () => {
         const plans = [
             {
+                accountId: "visa",
+                currency: "USD",
                 purchasedOn: day(2026, 10, 15),
                 rows: [
                     { dueDate: day(2026, 11, 10), remaining: 91.58 },
@@ -89,9 +91,19 @@ describe("cuotas billed after this statement", () => {
                     { dueDate: day(2027, 1, 10), remaining: 50 },
                 ],
             },
-            { purchasedOn: day(2026, 10, 30), rows: [{ dueDate: day(2026, 12, 10), remaining: 40 }] },
-            { purchasedOn: null, rows: [{ dueDate: day(2026, 12, 10), remaining: 40 }] },
+            {
+                accountId: "visa",
+                currency: "USD",
+                purchasedOn: day(2026, 10, 30),
+                rows: [{ dueDate: day(2026, 12, 10), remaining: 40 }],
+            },
+            {
+                accountId: "visa",
+                currency: "USD",
+                purchasedOn: null,
+                rows: [{ dueDate: day(2026, 12, 10), remaining: 40 }],
+            },
         ];
-        expect(notYetBilled(plans, cycle)).toBeCloseTo(141.58);
+        expect(notYetBilled(plans, { accountId: "visa", currency: "USD", cycle })).toBeCloseTo(141.58);
     });
 });

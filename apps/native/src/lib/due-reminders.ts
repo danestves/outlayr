@@ -5,16 +5,42 @@ import { Alert } from "react-native";
 import { Meta } from "@/data/app-meta-core";
 import type { Database } from "@/db/client";
 import { enableReminderStep } from "@/domain/reminder";
-import type { TranslatableKey } from "@/i18n/catalog";
 import { translateNow } from "@/i18n/runtime";
 
 import { openNotificationSettings, Reminders } from "./reminders";
 
 /**
- * Counted from the form's `onDone`, so the question lands on the screen behind the sheet, not over it. shortcut: no
- * event reaches JS when a native sheet finishes dismissing, so this is timed; listen for one if that changes.
+ * Counted from the answer press, so the permission alert lands after the sheet is gone. shortcut: no event reaches JS
+ * when a native sheet finishes dismissing, so this is timed; listen for one if that changes.
  */
 const AFTER_SHEET = Duration.millis(600);
+
+/** Resolves false when turning on ended without a grant, so nothing was written. */
+const askForReminderPermission = Effect.fn("DueReminders.askPermission")(function* askForReminderPermission() {
+    const reminders = yield* Reminders;
+    const existing = yield* reminders.permission();
+    if (enableReminderStep(existing) === "open-settings") {
+        yield* Effect.sync(() => {
+            Alert.alert(
+                translateNow("settings.notifications.deniedTitle"),
+                translateNow("settings.notifications.deniedBody"),
+                [
+                    {
+                        style: "cancel",
+                        text: translateNow("settings.notifications.notNow"),
+                    },
+                    {
+                        onPress: openNotificationSettings,
+                        text: translateNow("settings.notifications.openSettings"),
+                    },
+                ]
+            );
+        });
+        return false;
+    }
+    const granted = existing === "granted" ? existing : yield* reminders.request();
+    return granted === "granted";
+});
 
 /** Resolves false when turning on ended without a grant, so nothing was written. */
 export const setDueReminders = Effect.fn("DueReminders.set")(function* setDueReminders(
@@ -22,63 +48,40 @@ export const setDueReminders = Effect.fn("DueReminders.set")(function* setDueRem
     key: "installmentReminders" | "subscriptionReminders" | "weeklyRecap",
     next: boolean
 ) {
-    if (next) {
-        const reminders = yield* Reminders;
-        const existing = yield* reminders.permission();
-        if (enableReminderStep(existing) === "open-settings") {
-            yield* Effect.sync(() => {
-                Alert.alert(
-                    translateNow("settings.notifications.deniedTitle"),
-                    translateNow("settings.notifications.deniedBody"),
-                    [
-                        {
-                            style: "cancel",
-                            text: translateNow("settings.notifications.notNow"),
-                        },
-                        {
-                            onPress: openNotificationSettings,
-                            text: translateNow("settings.notifications.openSettings"),
-                        },
-                    ]
-                );
-            });
-            return false;
-        }
-        const granted = existing === "granted" ? existing : yield* reminders.request();
-        if (granted !== "granted") {
-            return false;
-        }
+    if (next && !(yield* askForReminderPermission())) {
+        return false;
     }
     yield* Meta.set(db, key, next);
     return true;
 });
 
-export const turnOnInstallmentReminders = Effect.fn("DueReminders.turnOnInstallments")(
-    function* turnOnInstallmentReminders(db: Database) {
-        if (!(yield* setDueReminders(db, "installmentReminders", true))) {
-            yield* Meta.set(db, "installmentReminders", false);
-        }
+/** One switch for the passes it turns on together, so the three keys never disagree after a tap. */
+export const setPaymentAlerts = Effect.fn("DueReminders.setPaymentAlerts")(function* setPaymentAlerts(
+    db: Database,
+    next: boolean
+) {
+    if (next && !(yield* askForReminderPermission())) {
+        return false;
     }
-);
+    yield* Meta.set(db, "paymentAlerts", next);
+    yield* Meta.set(db, "subscriptionReminders", next);
+    yield* Meta.set(db, "installmentReminders", next);
+    return true;
+});
 
-export const declineInstallmentReminders = Effect.fn("DueReminders.declineInstallments")(
-    function* declineInstallmentReminders(db: Database) {
-        yield* Meta.set(db, "installmentReminders", false);
+// The sheet has to be off screen first: UIKit drops a permission alert raised while another is dismissing.
+export const answerPaymentAlerts = Effect.fn("DueReminders.answerPaymentAlerts")(function* answerPaymentAlerts(
+    db: Database,
+    next: boolean
+) {
+    yield* Effect.sleep(AFTER_SHEET);
+    if (!next) {
+        yield* Meta.set(db, "paymentAlerts", false);
+        return false;
     }
-);
-
-export const showInstallmentQuestion = Effect.fn("DueReminders.showInstallmentQuestion")(
-    function* showInstallmentQuestion(input: {
-        onDecline: () => void;
-        onTurnOn: () => void;
-        question: TranslatableKey;
-    }) {
-        yield* Effect.sleep(AFTER_SHEET);
-        yield* Effect.sync(() => {
-            Alert.alert(translateNow(input.question), undefined, [
-                { onPress: input.onDecline, style: "cancel", text: translateNow("settings.notifications.notNow") },
-                { onPress: input.onTurnOn, text: translateNow("installments.reminder.turnOn") },
-            ]);
-        });
+    const on = yield* setPaymentAlerts(db, true);
+    if (!on) {
+        yield* Meta.set(db, "paymentAlerts", false);
     }
-);
+    return on;
+});

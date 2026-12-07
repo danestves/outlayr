@@ -939,13 +939,6 @@ const log = {
             pt: "Abre todos os próximos lançamentos",
             "pt-PT": "Abre todos os próximos registos",
         }),
-        "log.upcoming.perMonth": t({
-            en: "PER MONTH",
-            de: "PRO MONAT",
-            es: "AL MES",
-            fr: "PAR MOIS",
-            pt: "POR MÊS",
-        }),
         "log.widget.amount": t({
             en: "Amount",
             de: "Betrag",

@@ -24,7 +24,7 @@ import { notifyFailure } from "@/lib/notify";
 import { voidAppFlowCommand } from "@/state/entry-commands";
 import { rememberSavedEntry } from "@/state/entry-commit";
 import { placeOrder } from "@/state/installment-orders";
-import { askForInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts } from "@/state/surfaces-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
 
 import { NewPurchasePlan } from "./new-purchase-plan";
@@ -200,7 +200,7 @@ export function NewInstallmentPurchase({
         );
         void runFlow(flow).then((result) => {
             if (AsyncResult.isSuccess(result) && result.value !== null) {
-                askForInstallmentReminders(db);
+                askForPaymentAlerts(db);
                 onDone();
                 return;
             }
