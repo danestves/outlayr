@@ -21,6 +21,8 @@ React Native on iOS rounds every text box up to a device pixel (a third of a poi
 
 Safari rasterizes a composited layer at its own layout size times the device pixel ratio and ignores any scale on its ancestors (WebKit enables root-relative scale only for layer-based SVG). Inside the zoom 3 canvas, one full-screen layer on a 3x iPhone is 3618 × 7866 px, about 110 MB. Any opacity, transform or filter animation or transition, or `will-change`, makes such a layer. The capture films stacked enough of them to crash the tab. So motion inside a replica animates a registered custom property (`--cue`, `--sweep` in `capture.css`), which never composites, and the property it drives reads that variable.
 
+The typing film draws each part once and fades in only what a beat changes, over an opaque cover that hides what was there. Sentences share a grid cell only while they wrap to the same height. Portuguese, French and German lose a line at the first letter, so that beat draws its chips again.
+
 ## Adding a screen or a fragment
 
 1. Port the native component into `<screen>.tsx` with the same structure. Reuse `chrome.tsx` (nav header, tab bar, FAB, glass), `parts.tsx` (sheet, settings section and rows, scope chip, button, home indicator), `list.tsx`, `tile.tsx` and `amount.tsx`.
@@ -38,7 +40,7 @@ A replica is static, so a page sends its HTML and none of its code. `apps/site/s
 - In the browser, `Replica` renders an empty `dangerouslySetInnerHTML` with `suppressHydrationWarning` while it keeps the server's markup. Hydration leaves that markup as it is, so a light-theme load fetches no chunk.
 - `loadReplicas()` does nothing while the page still holds kept replicas. A link to a section of the same page then costs nothing. A visitor who arrives from another page gets the chunk first, on hover, and the replicas render in the browser.
 - A `Replica` that mounts with no server markup to keep loads the chunk itself. That covers a remount after an error, a fast refresh, or a change of locale without a document load.
-- A film stacks one whole screen per beat, about 250 KB of HTML. Only the hero sends one. The Ways and Features sections send a still, and `useReplicasLoaded` swaps the film in once someone scrolls there.
+- A film is the heaviest replica, about 140 KB of HTML for the typing one. Only the hero sends one. The Ways and Features sections send a still, and `useReplicasLoaded` swaps the film in once someone scrolls there.
 
 A slot renders `<Replica theme={theme}>{({ LogScreen }, locale) => <LogScreen locale={locale} theme={theme} />}</Replica>`. Kept markup stays until its locale or `theme` prop changes, so whatever else a slot passes must stay the same while the page is mounted. Pass `theme` to `Replica` when it follows the visitor's theme: the server always draws light, and a dark visitor's replica redraws as it nears the viewport. `replica.tsx` imports `app-theme.css`, because the stylesheet must load even when the chunk does not.
 

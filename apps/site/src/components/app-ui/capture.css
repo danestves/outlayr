@@ -11,15 +11,24 @@
     initial-value: 1;
 }
 
+@property --clear {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
 @property --sweep {
     syntax: "<number>";
     inherits: false;
     initial-value: 0;
 }
 
-[data-cue],
-[data-flash] {
+[data-cue] {
     opacity: var(--cue);
+}
+
+[data-cue="enable"] {
+    opacity: calc(0.4 + 0.6 * var(--cue));
 }
 
 [data-cue="swap"],
@@ -28,6 +37,7 @@
 }
 
 [data-flash] {
+    opacity: calc(var(--cue) * (1 - var(--clear)));
     background: color-mix(in srgb, var(--foreground) 16%, transparent);
 }
 
@@ -43,11 +53,17 @@
     [data-take] [data-cue="swap"] {
         animation:
             capture-in var(--fade, 0.22s) ease-out var(--in) both,
-            capture-out var(--fade-out, 0.16s) ease-in var(--out) forwards;
+            capture-out var(--fade-out, 0.16s) var(--out-ease, ease-in) var(--out) forwards;
     }
 
     [data-take] [data-flash] {
         animation: capture-flash 0.28s ease-out var(--in) both;
+    }
+
+    [data-take] [data-flash="clear"] {
+        animation:
+            capture-flash 0.28s ease-out var(--in) both,
+            capture-clear var(--fade) ease-out var(--out) both;
     }
 
     [data-take] [data-sweep] {
@@ -90,6 +106,16 @@
 
     30% {
         --cue: 1;
+    }
+}
+
+@keyframes capture-clear {
+    from {
+        --clear: 0;
+    }
+
+    to {
+        --clear: 1;
     }
 }
 

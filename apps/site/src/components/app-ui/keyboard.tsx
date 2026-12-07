@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { DeleteLeft } from "./amount-pad";
 import { useReplica } from "./canvas";
 import type { AppTheme } from "./canvas";
 import { SystemText } from "./chrome";
-import { fontAscent } from "./type";
+import { fontAscent, systemTrak, textLineHeight } from "./type";
 
 export const KEYBOARD_TOP = 545.67;
 export const DISPLAY_CORNER = 62;
@@ -76,22 +76,21 @@ function Key({
     );
 }
 
-function Label({
-    baseline = BASELINE,
-    children,
-    size,
-    width = "normal",
-}: {
-    baseline?: number;
-    children: string;
-    size: number;
-    width?: string;
-}) {
+// The letters inherit their type from the keyboard: one style each is most of its markup.
+const letterType = ({ size, width }: { size: number; width: string }): CSSProperties & { "--app-trak": string } => ({
+    "--app-trak": systemTrak(size),
+    fontFamily: "var(--font-system)",
+    fontSize: size,
+    fontVariationSettings: width,
+    fontWeight: 400,
+    lineHeight: `${textLineHeight(size)}px`,
+    whiteSpace: "nowrap",
+});
+
+function Label({ baseline, children, size }: { baseline: number; children: ReactNode; size: number }) {
     return (
         <div className="absolute inset-x-0 items-center" style={{ top: baseline - fontAscent(size) }}>
-            <SystemText size={size} style={{ fontVariationSettings: width }} weight={400}>
-                {children}
-            </SystemText>
+            {children}
         </div>
     );
 }
@@ -161,6 +160,7 @@ export function Keyboard({ upper }: { upper: boolean }) {
         <div
             className="absolute inset-x-0 bottom-0"
             style={{
+                ...letterType(letter),
                 background: `linear-gradient(${palette.rim} ${RIM.start}px, ${palette.fade} ${RIM.fade}px, ${palette.fill} ${RIM.fill}px) ${palette.fill}`,
                 borderRadius: `27px 27px ${DISPLAY_CORNER}px ${DISPLAY_CORNER}px`,
                 boxShadow: `inset 0 0 0 ${RIM.start}px ${palette.edge}`,
@@ -178,8 +178,8 @@ export function Keyboard({ upper }: { upper: boolean }) {
             {LETTER_ROWS.map((row) =>
                 [...row.keys].map((key, column) => (
                     <Key color={palette.key} key={key} left={row.left + column * PITCH} top={row.top - KEYBOARD_TOP}>
-                        <Label size={letter.size} width={letter.width}>
-                            {upper ? key.toUpperCase() : key}
+                        <Label baseline={BASELINE} size={letter.size}>
+                            <span className="pb-0">{upper ? key.toUpperCase() : key}</span>
                         </Label>
                     </Key>
                 ))
@@ -192,7 +192,9 @@ export function Keyboard({ upper }: { upper: boolean }) {
             </Key>
             <Key color={palette.key} left={7.33} top={BOTTOM_ROWS.controls - KEYBOARD_TOP} width={91.33}>
                 <Label baseline={NUMBERS.baseline} size={NUMBERS.size}>
-                    123
+                    <SystemText size={NUMBERS.size} style={{ fontVariationSettings: "normal" }} weight={400}>
+                        123
+                    </SystemText>
                 </Label>
             </Key>
             <Key color={palette.key} left={106} top={BOTTOM_ROWS.controls - KEYBOARD_TOP} width={190} />

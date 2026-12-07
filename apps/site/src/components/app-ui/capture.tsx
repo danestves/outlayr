@@ -1,7 +1,7 @@
 import "./capture.css";
 import type { CSSProperties, ReactNode } from "react";
 
-import { AppScreen, useLedger, useReplica } from "./canvas";
+import { AppScreen, SCREEN, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
 import {
     MODAL,
@@ -16,10 +16,13 @@ import {
 import type { FrameStyle } from "./capture-parts";
 import { FILM_SECONDS } from "./capture-timing";
 import type { CaptureWay } from "./capture-timing";
-import { NewEntrySheet, sheetLabel } from "./entry";
+import { EntryContent, EntryKeyboard, NewEntrySheet, sheetLabel } from "./entry";
+import { EntrySentence } from "./entry-sentence";
+import type { SlotWashes } from "./entry-sentence";
+import { EntryStage } from "./entry-stage";
 import { entryStates } from "./entry-state";
 import type { EntryState, EntryStates } from "./entry-state";
-import { letterKeyAt } from "./keyboard";
+import { DISPLAY_CORNER, Keyboard, letterKeyAt } from "./keyboard";
 import { DEMO_NOW } from "./ledger";
 import { ScanIntro, ScanReading, ScanReview, scanLabel } from "./scan";
 import {
@@ -96,11 +99,6 @@ const PAD_COLUMNS = [20, 143.33, 266.67] as const;
 const PAD_ROWS = [560, 616, 672, 728] as const;
 const LETTER_KEY = { height: 43, radius: 8.5, width: 32.33 } as const;
 
-interface Press {
-    readonly at: number;
-    readonly box: CSSProperties;
-}
-
 const padKey = (row: number, column: number): CSSProperties => ({
     borderRadius: PAD_KEY.radius,
     height: PAD_KEY.height,
@@ -136,37 +134,178 @@ function digitKey(digit: string): CSSProperties | undefined {
     return undefined;
 }
 
+const TYPE = { account: 4.2, category: 3.2, filled: 5.1, name: 1.6 } as const;
+
 interface TypeBeat {
     readonly at: number;
     readonly press?: CSSProperties;
     readonly state: EntryState;
 }
 
-function typeBeats(states: EntryStates): readonly TypeBeat[] {
-    const digits = [...states.NUMPAD.amount];
-    const letters = [...states.NAME_CHIPS.name];
+function digitBeats({ EMPTY, NUMPAD }: EntryStates): TypeBeat[] {
+    const digits = [...NUMPAD.amount];
     const step = Math.min(DIGIT_STEP, (LAST_DIGIT_AT - FIRST_DIGIT_AT) / Math.max(digits.length - 1, 1));
-    return [
-        ...digits.map((digit, index) => ({
-            at: LAST_DIGIT_AT - (digits.length - 1 - index) * step,
-            press: digitKey(digit),
-            state: { ...states.EMPTY, amount: digits.slice(0, index + 1).join("") },
-        })),
-        { at: 1.6, state: states.NAME },
-        ...letters.map((letter, index) => ({
-            at: LETTER_BEATS[index] ?? LETTER_BEATS[1],
-            press: letterKey(letter),
-            state: { ...states.NAME, name: letters.slice(0, index + 1).join("") },
-        })),
-        { at: 3.2, state: states.CATEGORY },
-        { at: 4.2, state: states.ACCOUNT },
-        { at: 5.1, state: states.FILLED },
-    ];
+    return digits.map((digit, index) => ({
+        at: LAST_DIGIT_AT - (digits.length - 1 - index) * step,
+        press: digitKey(digit),
+        state: { ...EMPTY, amount: digits.slice(0, index + 1).join("") },
+    }));
 }
 
-function KeyPress({ press }: { press: Press }) {
-    const style: FrameStyle = { ...press.box, "--in": `${press.at}s` };
-    return <div className="absolute" data-flash="" style={style} />;
+function letterBeats({ NAME, NAME_CHIPS }: EntryStates): TypeBeat[] {
+    const letters = [...NAME_CHIPS.name];
+    return letters.map((letter, index) => ({
+        at: LETTER_BEATS[index] ?? LETTER_BEATS[1],
+        press: letterKey(letter),
+        state: { ...NAME, name: letters.slice(0, index + 1).join("") },
+    }));
+}
+
+/** `clear` fades the flash as its beat lands, for a key that beat does not draw again. */
+function KeyPress({ beat, clear = false }: { beat: TypeBeat; clear?: boolean }) {
+    if (beat.press === undefined) {
+        return null;
+    }
+    const times = clear ? frameTimes(beat.at - KEY_PRESS, beat.at, QUICK) : frameTimes(beat.at - KEY_PRESS);
+    return <div className="absolute" data-flash={clear ? "clear" : ""} style={{ ...beat.press, ...times }} />;
+}
+
+function Cue({
+    at,
+    children,
+    className = "absolute inset-0",
+}: {
+    at: number;
+    children: ReactNode;
+    className?: string;
+}) {
+    const style = frameTimes(at, undefined, QUICK);
+    return (
+        <div className={className} {...frameAttrs(style)} style={style}>
+            {children}
+        </div>
+    );
+}
+
+// Screen y where each cover starts: above everything it has to hide, below what the beat before it keeps.
+const COVER = { account: 530, content: 140, name: 485 } as const;
+
+function Cover({ at, children, from }: { at?: number; children: ReactNode; from: number }) {
+    const cue = at === undefined ? undefined : frameTimes(at, undefined, QUICK);
+    return (
+        <div
+            className="bg-background absolute inset-x-0 bottom-0 overflow-hidden"
+            {...frameAttrs(cue)}
+            style={{
+                borderBottomLeftRadius: DISPLAY_CORNER,
+                borderBottomRightRadius: DISPLAY_CORNER,
+                height: SCREEN.height - from,
+                ...cue,
+            }}
+        >
+            {children}
+        </div>
+    );
+}
+
+// One grid cell, so the chips below sit clear of the tallest sentence. A cover reaches the screen edges to hide a wash.
+function SentenceStack({ beats, state }: { beats: readonly TypeBeat[]; state: EntryState }) {
+    return (
+        <div className="grid *:[grid-area:1/1]">
+            <div>
+                <EntrySentence now={DEMO_NOW} state={state} />
+            </div>
+            {beats.map((beat) => (
+                <Cue at={beat.at} className="bg-background -mx-5 px-5" key={beat.at}>
+                    <EntrySentence now={DEMO_NOW} state={beat.state} />
+                </Cue>
+            ))}
+        </div>
+    );
+}
+
+function TypeNumber({ states }: { states: EntryStates }) {
+    const digits = digitBeats(states);
+    const [first] = digits;
+    return (
+        <>
+            <NewEntrySheet
+                enable={first && frameTimes(first.at, undefined, QUICK)}
+                now={DEMO_NOW}
+                sentence={
+                    <SentenceStack beats={[...digits, { at: TYPE.name, state: states.NAME }]} state={states.EMPTY} />
+                }
+                state={states.EMPTY}
+            />
+            {digits.map((beat) => (
+                <KeyPress beat={beat} clear key={beat.at} />
+            ))}
+        </>
+    );
+}
+
+function TypeName({ states }: { states: EntryStates }) {
+    const [first, ...rest] = letterBeats(states);
+    return (
+        <>
+            <Cue at={TYPE.name}>
+                <Cover from={COVER.name}>
+                    <EntryStage state={states.NAME} />
+                </Cover>
+                <EntryKeyboard state={states.NAME} />
+            </Cue>
+            {first ? (
+                <>
+                    <KeyPress beat={first} />
+                    <Cue at={first.at}>
+                        <Cover from={COVER.content}>
+                            <EntryContent from={COVER.content} state={first.state}>
+                                <SentenceStack beats={rest} state={first.state} />
+                            </EntryContent>
+                            <EntryStage state={first.state} />
+                            {rest.map((beat) => (
+                                <Cover at={beat.at} from={COVER.name} key={beat.at}>
+                                    <EntryStage state={beat.state} />
+                                </Cover>
+                            ))}
+                        </Cover>
+                        <Keyboard upper={false} />
+                    </Cue>
+                </>
+            ) : null}
+            {rest.map((beat) => (
+                <KeyPress beat={beat} clear key={beat.at} />
+            ))}
+        </>
+    );
+}
+
+// The wash that leaves must mirror the one that enters, or the pair dips mid-fade.
+const CROSSFADE: FrameStyle = { "--out-ease": "ease-out" };
+const PICK_WASHES: SlotWashes = {
+    account: { ...frameTimes(TYPE.account, TYPE.filled, QUICK, QUICK), ...CROSSFADE },
+    amount: frameTimes(TYPE.filled, undefined, QUICK),
+    category: { ...frameTimes(0, TYPE.account, 0, QUICK), ...CROSSFADE },
+};
+
+function TypePicks({ states }: { states: EntryStates }) {
+    return (
+        <Cue at={TYPE.category}>
+            <NewEntrySheet
+                backdrop={false}
+                now={DEMO_NOW}
+                sentence={<EntrySentence now={DEMO_NOW} state={states.CATEGORY} washes={PICK_WASHES} />}
+                state={states.CATEGORY}
+            >
+                <Cover at={TYPE.account} from={COVER.account}>
+                    <EntryStage state={states.ACCOUNT} />
+                </Cover>
+                <Cue at={TYPE.filled}>
+                    <EntryStage state={states.FILLED} />
+                </Cue>
+            </NewEntrySheet>
+        </Cue>
+    );
 }
 
 export function TypeFilm(canvas: CanvasProps) {
@@ -175,18 +314,9 @@ export function TypeFilm(canvas: CanvasProps) {
     return (
         <AppScreen {...canvas} label={sheetLabel(ledger, states.FILLED, DEMO_NOW, canvas.locale, "typeFilm")}>
             <Film way="type">
-                <NewEntrySheet now={DEMO_NOW} state={states.EMPTY} />
-                {typeBeats(states).map((beat) => {
-                    const style = frameTimes(beat.at, undefined, QUICK);
-                    return (
-                        <div className="contents" key={beat.at}>
-                            {beat.press ? <KeyPress press={{ at: beat.at - KEY_PRESS, box: beat.press }} /> : null}
-                            <div className="absolute inset-0" {...frameAttrs(style)} style={style}>
-                                <NewEntrySheet backdrop={false} now={DEMO_NOW} state={beat.state} />
-                            </div>
-                        </div>
-                    );
-                })}
+                <TypeNumber states={states} />
+                <TypeName states={states} />
+                <TypePicks states={states} />
             </Film>
         </AppScreen>
     );
