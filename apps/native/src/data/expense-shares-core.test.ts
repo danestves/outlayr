@@ -72,7 +72,7 @@ async function ledger(): Promise<Database> {
 }
 
 async function created(db: Database): Promise<string> {
-    return Effect.runPromise(writeEntry({ db, draft: DRAFT, source: "form" }));
+    return Effect.runPromise(writeEntry<never>({ db, draft: DRAFT, source: "form" }));
 }
 
 function liveLoans(db: Database, entryId: string) {
@@ -298,7 +298,7 @@ describe("writeShares", () => {
         const db = await ledger();
 
         const exit = await Effect.runPromiseExit(
-            writeEntry({
+            writeEntry<never>({
                 db,
                 draft: { ...DRAFT, amount: 20, currency: "VES", date: AT },
                 shares: [{ amount: 10, personId: "euro" }],
@@ -314,7 +314,7 @@ describe("writeShares", () => {
     it("charges a percent card fee on the whole amount paid", async () => {
         const db = await ledger();
         const id = await Effect.runPromise(
-            writeEntry({
+            writeEntry<never>({
                 db,
                 draft: {
                     ...DRAFT,
@@ -332,7 +332,7 @@ describe("writeShares", () => {
 
         const initial = getTransactionById(db, id) ?? undefined;
         await Effect.runPromise(
-            writeEntry({
+            writeEntry<never>({
                 db,
                 draft: {
                     ...DRAFT,
@@ -354,7 +354,7 @@ describe("writeShares", () => {
         const db = await ledger();
         const fee = () => ({ amount: null, categoryId: null, currency: "USD", note: "Card fee", rate: 0.03 });
         const id = await Effect.runPromise(
-            writeEntry({
+            writeEntry<never>({
                 db,
                 draft: { ...DRAFT, fee },
                 shares: [{ amount: 40, personId: "ana" }],
@@ -363,7 +363,9 @@ describe("writeShares", () => {
         );
         const initial = getTransactionById(db, id) ?? undefined;
 
-        await Effect.runPromise(writeEntry({ db, draft: { ...DRAFT, fee }, initial, shares: [], source: "form" }));
+        await Effect.runPromise(
+            writeEntry<never>({ db, draft: { ...DRAFT, fee }, initial, shares: [], source: "form" })
+        );
 
         const [repriced] = await db.select().from(transactions).where(eq(transactions.feeForId, id));
         expect(repriced?.amount).toBe(0.6);
@@ -384,12 +386,14 @@ describe("writeShares", () => {
             currency: "VES",
             fee: () => ({ amount: null, categoryId: null, currency: "USD", note: "Card fee", rate: 0.03 }),
         };
-        const id = await Effect.runPromise(writeEntry({ db, draft: { ...draft, amount: 8000 }, source: "form" }));
+        const id = await Effect.runPromise(
+            writeEntry<never>({ db, draft: { ...draft, amount: 8000 }, source: "form" })
+        );
         await db.delete(exchangeRates);
         const initial = getTransactionById(db, id) ?? undefined;
 
         await Effect.runPromise(
-            writeEntry({
+            writeEntry<never>({
                 db,
                 draft: { ...draft, amount: 2000 },
                 initial,
@@ -420,12 +424,12 @@ describe("writeShares", () => {
             exchangeRateType: null,
             fee: () => ({ amount: null, categoryId: null, currency: "VES", note: "Card fee", rate: 0.03 }),
         };
-        const id = await Effect.runPromise(writeEntry({ db, draft: { ...draft, amount: 60 }, source: "form" }));
+        const id = await Effect.runPromise(writeEntry<never>({ db, draft: { ...draft, amount: 60 }, source: "form" }));
         await db.delete(exchangeRates);
         const initial = getTransactionById(db, id) ?? undefined;
 
         await Effect.runPromise(
-            writeEntry({ db, draft, initial, shares: [{ amount: 40, personId: "ana" }], source: "form" })
+            writeEntry<never>({ db, draft, initial, shares: [{ amount: 40, personId: "ana" }], source: "form" })
         );
 
         const [fee] = await db.select().from(transactions).where(eq(transactions.feeForId, id));
