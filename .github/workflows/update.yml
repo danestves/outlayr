@@ -113,7 +113,12 @@ jobs:
                   message=$(jq -er .en <<<"$UPDATE_NOTES")
                   npx -y eoas@3.2.6 publish --branch "$RELEASE_CHANNEL" --platform "$UPDATE_PLATFORM" \
                     --message "$message" --emitMetadata --nonInteractive
-                  cat dist/xprem-update-metadata.json
+                  # eoas writes no metadata when the server already has this exact update, as on a rerun.
+                  if [ -f dist/xprem-update-metadata.json ]; then
+                    cat dist/xprem-update-metadata.json
+                  else
+                    echo "::warning::No update metadata. Check the eoas output above."
+                  fi
 
             - name: Upload source maps to PostHog
               run: vp exec posthog-cli hermes upload --directory dist --release-name com.tryoutlayr.app --release-version "$APP_VERSION"

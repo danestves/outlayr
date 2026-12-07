@@ -51,7 +51,7 @@ The script is read-only. It prints:
 
 Before dispatching, read the commit list against the verdict. The file classification is a heuristic, but the fingerprint check is not. On Android it relies on a patched `@expo/fingerprint` that sees the Expo modules; `decide.sh` exits if the fingerprint lists none, and that is a stop to report, never one to work around. If a commit contradicts the verdict, for example a user-visible change that the path rules missed, stop and explain instead of dispatching.
 
-With `both`, combine the two verdicts. Two `OTA` verdicts ship in one `update.yml` run, carrying both versions, so the backend deploys once. A `BACKEND ONLY` beside an `OTA` or a `BUILD` skips the `deploy-backend.yml` dispatch, since the other run deploys the backend. Two `BACKEND ONLY` verdicts need one dispatch. Builds stay one run per platform, and GitHub queues their backend deploys. If the platforms need different notes, dispatch one run per platform and the second waits for the first.
+With `both`, combine the two verdicts. `NOTHING TO SHIP` skips only its own platform. Two `OTA` verdicts ship in one `update.yml` run, carrying both versions, so the backend deploys once. A `BACKEND ONLY` beside an `OTA` or a `BUILD` skips the `deploy-backend.yml` dispatch, since the other run deploys the backend. Two `BACKEND ONLY` verdicts need one dispatch. Builds stay one run per platform, and GitHub queues their backend deploys. If the platforms need different notes, dispatch one run per platform and the second waits for the first.
 
 ### Version
 
