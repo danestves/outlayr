@@ -9,6 +9,7 @@ import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
 import { useDatabase } from "@/contexts/local-data-context";
 import { useMeta } from "@/data/app-meta";
+import { META } from "@/data/app-meta-registry";
 import { formatTimeOfDay, REMINDER_EVENING, reminderTime } from "@/domain/reminder";
 import { useTranslation } from "@/i18n/context";
 import { SILENT } from "@/state/atom-command";
@@ -47,8 +48,10 @@ export function OnboardingRhythm() {
     const next = () => {
         if (shareAnalytics) {
             router.push("/onboarding/heard-from");
-        } else {
+        } else if (META.shareAnalytics.default) {
             router.push("/onboarding/spend");
+        } else {
+            router.push("/onboarding/analytics");
         }
     };
     const choosing = useRef(false);

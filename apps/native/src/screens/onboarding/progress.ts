@@ -8,6 +8,7 @@ export const STEP_PROGRESS = {
     scan: 0.55,
     "smart-features": 0.6,
     rhythm: 0.65,
+    analytics: 0.67,
     "heard-from": 0.7,
     spend: 0.75,
     build: 0.85,

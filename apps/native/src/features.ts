@@ -33,6 +33,16 @@ export const features = {
             { see: "What did you last pay for?" },
         ],
     },
+    "onboarding-analytics": {
+        link: "/onboarding/analytics",
+        proves: "Declining the analytics question carries on to monthly spend.",
+        says: ["share usage analytics", "the analytics question in onboarding", "opt out of analytics"],
+        steps: [
+            { see: "Share how you use Outlayr?" },
+            { press: 'label="Don\'t share"' },
+            { see: "Roughly what goes out in a month?" },
+        ],
+    },
     "onboarding-spend": {
         link: "/onboarding/spend",
         proves: "The monthly spend step fits its keypad and Continue on screen, even on a small phone.",
