@@ -38,7 +38,8 @@ function registerTools(modelContext: ModelContext, router: Router, locale: Local
     const controller = new AbortController();
     const options = { signal: controller.signal };
     registerCalculators(modelContext, options);
-    void modelContext.registerTool(
+    void registerTool(
+        modelContext,
         {
             annotations: { readOnlyHint: true },
             description:
@@ -58,7 +59,8 @@ function registerTools(modelContext: ModelContext, router: Router, locale: Local
         },
         options
     );
-    void modelContext.registerTool(
+    void registerTool(
+        modelContext,
         {
             description: "Open a page of tryoutlayr.com in this tab. Takes a path returned by search_pages.",
             execute: async ({ path }: { path: string }) => {
@@ -81,7 +83,8 @@ function registerTools(modelContext: ModelContext, router: Router, locale: Local
         },
         options
     );
-    void modelContext.registerTool(
+    void registerTool(
+        modelContext,
         {
             annotations: { readOnlyHint: true },
             description:
@@ -99,9 +102,25 @@ function registerTools(modelContext: ModelContext, router: Router, locale: Local
     return controller;
 }
 
+async function registerTool<Input>(
+    modelContext: ModelContext,
+    tool: ModelContextTool<Input>,
+    options: { signal: AbortSignal }
+) {
+    try {
+        await modelContext.registerTool(tool, options);
+    } catch (error) {
+        // Re-registering aborts the previous registrations, and any still pending reject.
+        if (!options.signal.aborted) {
+            throw error;
+        }
+    }
+}
+
 function registerCalculators(modelContext: ModelContext, options: { signal: AbortSignal }) {
     for (const spec of CALCULATOR_SPECS) {
-        void modelContext.registerTool(
+        void registerTool(
+            modelContext,
             {
                 ...spec,
                 annotations: { readOnlyHint: true },
