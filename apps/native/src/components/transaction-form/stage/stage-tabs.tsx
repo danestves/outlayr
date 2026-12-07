@@ -18,8 +18,9 @@ const TABS: readonly { key: TranslationKey; step: StageStep; tab: StageTab }[] =
     { key: "transaction.field.when", step: "when", tab: "when" },
 ];
 
-// The sub-steps are entered from a slot or a chip, so the strip keeps their parent lit while they are open.
-function tabOfStep(step: StageStep): StageTab {
+// The sub-steps are entered from a slot or a chip, so the strip keeps their parent lit while they are open. Splitting
+// with people belongs to no tab.
+function tabOfStep(step: StageStep): StageTab | null {
     switch (step) {
         case "merchant": {
             return "merchant";
@@ -37,6 +38,11 @@ function tabOfStep(step: StageStep): StageTab {
         case "repeat":
         case "when": {
             return "when";
+        }
+        case "people":
+        case "personName":
+        case "share": {
+            return null;
         }
         default: {
             return "amount";

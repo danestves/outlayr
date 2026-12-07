@@ -25,7 +25,6 @@ interface SentenceInputProps {
     children?: ReactNode;
     maxLength: number;
     onChange: (next: string) => void;
-    onSubmit: () => void;
     placeholder: string;
     value: string;
 }
@@ -37,7 +36,6 @@ export function SentenceInput({
     children,
     maxLength,
     onChange,
-    onSubmit,
     placeholder,
     value,
 }: SentenceInputProps) {
@@ -79,15 +77,13 @@ export function SentenceInput({
                     )}
                     maxLength={maxLength}
                     onChangeText={onChange}
-                    onSubmitEditing={onSubmit}
-                    returnKeyType="next"
+                    returnKeyType="done"
                     selectionColor={colors.tint}
                     style={
                         overflowing
                             ? { color: colors.foreground, right: 0 }
                             : { color: INVISIBLE_INK, right: -FIELD_OVERHANG }
                     }
-                    submitBehavior="submit"
                     testID="sentence-merchant-field"
                     value={value}
                 />

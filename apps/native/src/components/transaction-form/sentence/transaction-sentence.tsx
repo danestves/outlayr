@@ -37,7 +37,6 @@ export interface TransactionSentenceLabels {
 export interface TransactionMerchantField {
     maxLength: number;
     onChange: (next: string) => void;
-    onSubmit: () => void;
 }
 
 export interface TransactionRateClause {
@@ -147,7 +146,6 @@ export function TransactionSentence({
                 accessibilityLabel={labels.merchant.field}
                 maxLength={merchantField.maxLength}
                 onChange={merchantField.onChange}
-                onSubmit={merchantField.onSubmit}
                 placeholder={labels.merchant.placeholder}
                 value={merchant ?? ""}
             >

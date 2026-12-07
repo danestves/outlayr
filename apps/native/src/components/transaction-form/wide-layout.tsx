@@ -14,6 +14,8 @@ import { ScreenPane } from "@/navigation/screen-frame";
 import { SANS_BY_WEIGHT } from "@/theme/body-fonts";
 import { useColors } from "@/theme/use-colors";
 
+import { useKeyboardShown } from "./stage/use-keyboard-shown";
+
 const LEFT_PANE_MAX = 500;
 const RIGHT_PANE = 208;
 const RIGHT_GAP = 32;
@@ -30,13 +32,24 @@ interface WideTransactionLayoutProps {
     stage: ReactNode;
     /** A step that must show whole (its own pad, or a footer action) keeps its height on the card; lists fill. */
     stageMeasured: boolean;
+    /** The stage holds the field being typed in, so the sentence makes way for it over the keyboard. */
+    stageTypes: boolean;
     /** Clears the screen's transparent header: the title and close sit at the same top as the phone form's
      * hero rest. */
     top: number;
 }
 
 /** Sentence over a stage pane and a docked pad, as on iPhone Duo's open display. */
-export function WideTransactionLayout({ cta, pad, sentence, stage, stageMeasured, top }: WideTransactionLayoutProps) {
+export function WideTransactionLayout({
+    cta,
+    pad,
+    sentence,
+    stage,
+    stageMeasured,
+    stageTypes,
+    top,
+}: WideTransactionLayoutProps) {
+    const keyboardShown = useKeyboardShown();
     const { separator } = useColors();
     const [dockHeight, setDockHeight] = useState(0);
     const [stageHeight, setStageHeight] = useState(0);
@@ -47,7 +60,7 @@ export function WideTransactionLayout({ cta, pad, sentence, stage, stageMeasured
             <ScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
-                style={styles.sentence}
+                style={[styles.sentence, stageTypes && keyboardShown && styles.hidden]}
             >
                 {sentence}
             </ScrollView>
@@ -224,6 +237,7 @@ export function WideStageAction({
 
 const styles = StyleSheet.create({
     fill: { flex: 1 },
+    hidden: { display: "none" },
     left: { flex: 1, maxWidth: LEFT_PANE_MAX },
     right: { width: RIGHT_PANE },
     sentence: { flexGrow: 0, flexShrink: 1 },
