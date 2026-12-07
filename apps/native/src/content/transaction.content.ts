@@ -813,6 +813,7 @@ const transaction = {
             es: "Las cuotas no se pueden mover a otro perfil.",
             fr: "Les versements échelonnés ne peuvent pas être déplacés vers un autre profil.",
             pt: "Parcelas não podem ser movidas para outro perfil.",
+            "pt-PT": "As prestações não podem ser movidas para outro perfil.",
         }),
         "transaction.move.blockedRepeat": t({
             en: "Repeating entries can't move to another profile.",
