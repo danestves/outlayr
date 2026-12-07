@@ -2,11 +2,13 @@ import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 import type { Locale } from "@outlayr/shared/i18n";
 import { getIntlayer } from "intlayer";
+import type { ReactNode } from "react";
 
 import done from "../../../../native/assets/toolbar-symbols/done.svg?url";
 import { curtainShade, withAlpha } from "../../../../native/src/theme/shade";
 import { AppFragment, AppScreen, SCREEN, useLedger, useReplica } from "./canvas";
 import type { CanvasProps } from "./canvas";
+import type { FrameStyle } from "./capture-parts";
 import { GlassCircle, SymbolMask } from "./chrome";
 import { formatDayTitle, formatTime } from "./dates";
 import { EntrySentence, FactChips, sentenceText } from "./entry-sentence";
@@ -83,28 +85,64 @@ export function sheetLabel(
     });
 }
 
-export function NewEntrySheet({ backdrop = true, now, state }: { backdrop?: boolean; now: Date; state: EntryState }) {
+export function EntryContent({
+    children,
+    enable,
+    from,
+    state,
+}: {
+    children: ReactNode;
+    enable?: FrameStyle;
+    from: number;
+    state: EntryState;
+}) {
+    return (
+        <div className="absolute inset-x-0 px-5 pt-8" style={{ top: CONTENT_TOP - from }}>
+            {children}
+            <FactChips enable={enable} state={state} />
+        </div>
+    );
+}
+
+export function EntryKeyboard({ glass, state }: { glass?: string; state: EntryState }) {
+    return (
+        <>
+            <GlassCircle fill={glass} left={DONE.left} size={DONE.size} top={DONE.top}>
+                <SymbolMask color="var(--subtle)" size={DONE.icon} src={done} />
+            </GlassCircle>
+            <Keyboard upper={state.name === ""} />
+        </>
+    );
+}
+
+export function NewEntrySheet({
+    backdrop = true,
+    children,
+    enable,
+    now,
+    sentence,
+    state,
+}: {
+    backdrop?: boolean;
+    children?: ReactNode;
+    enable?: FrameStyle;
+    now: Date;
+    sentence?: ReactNode;
+    state: EntryState;
+}) {
     const { t } = useReplica();
     const glass = useCurtainGlass(state);
-    const keyboard = state.surface === "keyboard";
     return (
         <>
             <Sheet backdrop={backdrop} bottomRadius={DISPLAY_CORNER} glass={glass} title={t("transaction.new.title")}>
                 <Curtain state={state} />
-                <div className="absolute inset-x-0 px-5 pt-8" style={{ top: CONTENT_TOP - SHEET.top }}>
-                    <EntrySentence now={now} state={state} />
-                    <FactChips state={state} />
-                </div>
+                <EntryContent enable={enable} from={SHEET.top} state={state}>
+                    {sentence ?? <EntrySentence now={now} state={state} />}
+                </EntryContent>
                 <EntryStage state={state} />
+                {children}
             </Sheet>
-            {keyboard ? (
-                <>
-                    <GlassCircle fill={glass} left={DONE.left} size={DONE.size} top={DONE.top}>
-                        <SymbolMask color="var(--subtle)" size={DONE.icon} src={done} />
-                    </GlassCircle>
-                    <Keyboard upper={state.name === ""} />
-                </>
-            ) : null}
+            {state.surface === "keyboard" ? <EntryKeyboard glass={glass} state={state} /> : null}
         </>
     );
 }

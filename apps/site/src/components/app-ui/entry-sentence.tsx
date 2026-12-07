@@ -15,8 +15,10 @@ import type { Locale } from "@outlayr/shared/i18n";
 import type { CSSProperties, ReactNode } from "react";
 
 import { useReplica } from "./canvas";
+import { frameAttrs } from "./capture-parts";
+import type { FrameStyle } from "./capture-parts";
 import { accountOf, amountOf, CATEGORY_KEYS, merchantIdentity, symbolIsShared, whenLabel } from "./entry-state";
-import type { EntryState } from "./entry-state";
+import type { EntrySlot, EntryState } from "./entry-state";
 import { solidCategoryIcon } from "./icons";
 import { categoryStyle } from "./ledger";
 import type { Ledger } from "./ledger";
@@ -98,11 +100,12 @@ export function parseSentence(template: string): readonly (readonly SentenceAtom
     return clusters;
 }
 
-function Wash() {
+function Wash({ cue }: { cue?: FrameStyle }) {
     return (
         <div
             className="absolute"
-            style={{ background: WASH, borderRadius: 7, bottom: 2, left: -5, right: -5, top: 5 }}
+            {...frameAttrs(cue)}
+            style={{ background: WASH, borderRadius: 7, bottom: 2, left: -5, right: -5, top: 5, ...cue }}
         />
     );
 }
@@ -129,10 +132,20 @@ function Blank({ active, label, optional }: { active: boolean; label: string; op
     );
 }
 
-function Value({ active, children, value }: { active: boolean; children?: ReactNode; value: string }) {
+function Value({
+    active,
+    children,
+    value,
+    wash,
+}: {
+    active: boolean;
+    children?: ReactNode;
+    value: string;
+    wash?: FrameStyle;
+}) {
     return (
         <div>
-            {active ? <Wash /> : null}
+            {active || wash ? <Wash cue={wash} /> : null}
             <div className="flex-row items-baseline gap-1.5">
                 {children}
                 <Words className="text-foreground">{value}</Words>
@@ -193,7 +206,15 @@ export function sentenceText(ledger: Ledger, state: EntryState, now: Date, local
     });
 }
 
-function AmountSlot({ state }: { state: EntryState }) {
+/** When a film lights each slot of one sentence, instead of drawing the sentence again per slot. */
+export type SlotWashes = Partial<Record<EntrySlot, FrameStyle>>;
+
+interface SlotProps {
+    state: EntryState;
+    wash?: FrameStyle;
+}
+
+function AmountSlot({ state, wash }: SlotProps) {
     const { ledger, locale } = useReplica();
     const code = ledger.currency;
     const value = amountOf(state);
@@ -204,7 +225,7 @@ function AmountSlot({ state }: { state: EntryState }) {
             {amount === null ? (
                 <Blank active={active} label={formatAmount(0, code, locale)} optional={false} />
             ) : (
-                <Value active={active} value={amount} />
+                <Value active={active} value={amount} wash={wash} />
             )}
             {symbolIsShared(code) ? (
                 <div>
@@ -217,7 +238,7 @@ function AmountSlot({ state }: { state: EntryState }) {
     );
 }
 
-function MerchantSlot({ state }: { state: EntryState }) {
+function MerchantSlot({ state, wash }: SlotProps) {
     const { ledger, t } = useReplica();
     const identity = merchantIdentity(ledger, state.name);
     const tile = identity?.logo ? (
@@ -235,13 +256,13 @@ function MerchantSlot({ state }: { state: EntryState }) {
         return <Blank active={state.active === "merchant"} label={t("transaction.sentence.blank.merchant")} optional />;
     }
     return (
-        <Value active={state.active === "merchant"} value={state.name}>
+        <Value active={state.active === "merchant"} value={state.name} wash={wash}>
             {tile}
         </Value>
     );
 }
 
-function CategorySlot({ state }: { state: EntryState }) {
+function CategorySlot({ state, wash }: SlotProps) {
     const { t } = useReplica();
     const active = state.active === "category";
     if (state.category === null) {
@@ -249,13 +270,13 @@ function CategorySlot({ state }: { state: EntryState }) {
     }
     const style = categoryStyle(state.category);
     return (
-        <Value active={active} value={t(CATEGORY_KEYS[state.category])}>
+        <Value active={active} value={t(CATEGORY_KEYS[state.category])} wash={wash}>
             <HugeiconsIcon color={style.color} icon={solidCategoryIcon(style.icon)} size={TILE} />
         </Value>
     );
 }
 
-function AccountSlot({ state }: { state: EntryState }) {
+function AccountSlot({ state, wash }: SlotProps) {
     const { ledger, t } = useReplica();
     const account = accountOf(ledger, state.account);
     const active = state.active === "account";
@@ -263,7 +284,7 @@ function AccountSlot({ state }: { state: EntryState }) {
         return <Blank active={active} label={t("transaction.sentence.blank.account")} optional />;
     }
     return (
-        <Value active={active} value={account.name}>
+        <Value active={active} value={account.name} wash={wash}>
             <CategoryIconTile
                 color={ledger.imageColor(account.logo) ?? account.color}
                 icon={account.icon}
@@ -274,22 +295,22 @@ function AccountSlot({ state }: { state: EntryState }) {
     );
 }
 
-function slotFor(name: string, state: EntryState, when: string, verb: string): ReactNode {
+function slotFor(name: string, state: EntryState, when: string, verb: string, washes: SlotWashes): ReactNode {
     switch (name) {
         case "kind": {
             return <Toggle value={verb} />;
         }
         case "amount": {
-            return <AmountSlot state={state} />;
+            return <AmountSlot state={state} wash={washes.amount} />;
         }
         case "merchant": {
-            return <MerchantSlot state={state} />;
+            return <MerchantSlot state={state} wash={washes.merchant} />;
         }
         case "category": {
-            return <CategorySlot state={state} />;
+            return <CategorySlot state={state} wash={washes.category} />;
         }
         case "account": {
-            return <AccountSlot state={state} />;
+            return <AccountSlot state={state} wash={washes.account} />;
         }
         case "when": {
             return <Value active={false} value={when} />;
@@ -300,7 +321,17 @@ function slotFor(name: string, state: EntryState, when: string, verb: string): R
     }
 }
 
-export function EntrySentence({ now, state }: { now: Date; state: EntryState }) {
+const NO_WASHES: SlotWashes = {};
+
+export function EntrySentence({
+    now,
+    state,
+    washes = NO_WASHES,
+}: {
+    now: Date;
+    state: EntryState;
+    washes?: SlotWashes;
+}) {
     const { locale, t } = useReplica();
     const when = whenLabel(state, now, locale, t);
     const verb = t("transaction.sentence.kind.expense");
@@ -314,7 +345,7 @@ export function EntrySentence({ now, state }: { now: Date; state: EntryState }) 
                     {cluster.map((atom, atomIndex) =>
                         atom.kind === "slot" ? (
                             <div className="shrink" key={`${atomIndex}:${atom.value}`}>
-                                {slotFor(atom.value, state, when, verb)}
+                                {slotFor(atom.value, state, when, verb, washes)}
                             </div>
                         ) : (
                             <Words className="text-grammar" key={`${atomIndex}:${atom.value}`}>
@@ -395,15 +426,20 @@ function DashedOutline() {
     );
 }
 
-export function FactChips({ state }: { state: EntryState }) {
+export function FactChips({ enable, state }: { enable?: FrameStyle; state: EntryState }) {
     const { ledger, t } = useReplica();
     return (
         <div className="mt-7 flex-row flex-wrap gap-2">
             {factChips(ledger, state, t).map((chip) => (
                 <div
                     className={`min-h-[34px] flex-row items-center gap-[7px] self-start rounded-full border px-3.5 ${chip.closable ? "pe-1" : ""} ${chip.active ? "border-tint bg-tint" : ""} ${chip.disabled ? "opacity-40" : ""}`}
+                    data-cue={chip.disabled && enable ? "enable" : undefined}
                     key={chip.key}
-                    style={chip.active ? undefined : { borderColor: "transparent" }}
+                    style={
+                        chip.active
+                            ? undefined
+                            : { borderColor: "transparent", ...(chip.disabled ? enable : undefined) }
+                    }
                 >
                     {chip.active ? null : <DashedOutline />}
                     <HugeiconsIcon
