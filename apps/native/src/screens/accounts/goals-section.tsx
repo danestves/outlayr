@@ -9,6 +9,7 @@ import {
     foregroundStyle,
     frame,
     lineLimit,
+    minimumScaleFactor,
     monospacedDigit,
     onTapGesture,
 } from "@expo/ui/swift-ui/modifiers";
@@ -113,14 +114,23 @@ function GoalListRow({ colors, currency, entry, onOpen }: GoalListRowProps) {
             ]}
             spacing={12}
         >
-            <VStack alignment="leading" spacing={4}>
-                <HStack spacing={8}>
-                    <SwiftText modifiers={[PARENT_NAME, lineLimit(1), foregroundStyle(LABEL)]}>{goal.name}</SwiftText>
-                    <Spacer />
-                    <SwiftText modifiers={[SUBTITLE, monospacedDigit(), lineLimit(1), foregroundStyle(colors.muted)]}>
-                        {figure}
-                    </SwiftText>
-                </HStack>
+            <VStack
+                alignment="leading"
+                modifiers={[frame({ alignment: "leading", maxWidth: Number.POSITIVE_INFINITY })]}
+                spacing={4}
+            >
+                <SwiftText modifiers={[PARENT_NAME, lineLimit(2), foregroundStyle(LABEL)]}>{goal.name}</SwiftText>
+                <SwiftText
+                    modifiers={[
+                        SUBTITLE,
+                        monospacedDigit(),
+                        lineLimit(1),
+                        minimumScaleFactor(0.6),
+                        foregroundStyle(colors.muted),
+                    ]}
+                >
+                    {figure}
+                </SwiftText>
                 {exact ? (
                     <RNHostView matchContents={{ vertical: true }}>
                         <View>
