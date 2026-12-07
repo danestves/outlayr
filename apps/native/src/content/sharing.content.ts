@@ -350,7 +350,7 @@ const sharing = {
             es: "Tú",
             fr: "Vous",
             pt: "Você",
-            "pt-PT": "Você",
+            "pt-PT": "Eu",
         }),
         "sharing.profile.title": t({
             en: "Profile",

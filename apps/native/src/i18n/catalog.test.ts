@@ -6,6 +6,7 @@ import { SUPPORTED_LANGUAGES } from "./languages";
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 const PLURAL_SUFFIX = /_(one|other)$/;
+const BRAZILIAN_WORDS = /registr|compartilh|planej|você|revis(?:ar|e)\b|\bsalv(?:ar|e|o|a|ou)\b|lançamento/iu;
 
 function placeholders(template: string): Set<string> {
     return new Set([...template.matchAll(PLACEHOLDER)].map((match) => match[1] as string));
@@ -85,5 +86,11 @@ describe("catalog parity", () => {
                 expect(value.trim().length > 0).toBeTruthy();
             }
         }
+    });
+
+    // A pt-PT key left out falls back to the Brazilian text, so the parity checks above all pass.
+    it("shows no Brazilian wording in European Portuguese", () => {
+        const brazilian = Object.entries(CATALOGS["pt-PT"]).filter(([, value]) => BRAZILIAN_WORDS.test(value));
+        expect(brazilian).toStrictEqual([]);
     });
 });

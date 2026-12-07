@@ -47,15 +47,24 @@ const NOW = Date.now();
 // Upcoming schedules reach into next month, so the quotes run through its end.
 const RATES_THROUGH = Date.UTC(new Date(NOW).getFullYear(), new Date(NOW).getMonth() + 2, 0);
 
+const TODAY = new Date(NOW);
 // Authored as September 2026, moved to the current month with rows from mid-month so the Log shows this week.
-const SHIFT_MONTHS = (new Date(NOW).getFullYear() - 2026) * 12 + new Date(NOW).getMonth() - 8;
-// Rows run to day 11, so on day 12 or later every fixture row is already in the past.
-const SHIFT_DAYS = Math.max(0, Math.min(14, new Date(NOW).getDate() - 12));
+const SHIFT_MONTHS = (TODAY.getFullYear() - 2026) * 12 + TODAY.getMonth() - 8;
+const LAST_AUTHORED_DAY = 11;
+// Rows run to day 11; below day 12 `shifted` compresses the current month so every row lands on or before today.
+const SHIFT_DAYS = Math.max(0, Math.min(14, TODAY.getDate() - 12));
 function shifted(year, month, day) {
     const index = year * 12 + month - 1 + SHIFT_MONTHS;
     const y = Math.floor(index / 12);
     const m = (index % 12) + 1;
-    return { d: Math.min(day + SHIFT_DAYS, new Date(y, m, 0).getDate()), month: m, year: y };
+    const d = Math.min(day + SHIFT_DAYS, new Date(y, m, 0).getDate());
+    const inCurrentMonth = y === TODAY.getFullYear() && m === TODAY.getMonth() + 1;
+    const compressed =
+        inCurrentMonth && TODAY.getDate() < LAST_AUTHORED_DAY
+            ? Math.ceil((d * TODAY.getDate()) / LAST_AUTHORED_DAY)
+            : d;
+    // `anchor` keeps the uncompressed day, so a subscription still recurs on the day it was authored for.
+    return { anchor: d, d: compressed, month: m, year: y };
 }
 const FRAME = shifted(2026, 9, 1);
 // Amazon Prime, authored for November 2025, is the earliest fixture row.
@@ -188,6 +197,61 @@ async function dominantColorSharp(bytes) {
     return scoreColors(counted);
 }
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function isIco(bytes) {
+    return bytes.length >= 6 && bytes.readUInt16LE(0) === 0 && bytes.readUInt16LE(2) === 1;
+}
+
+function largestIcoFrame(bytes) {
+    const count = bytes.readUInt16LE(4);
+    let best = null;
+    for (let index = 0; index < count; index += 1) {
+        const entry = 6 + index * 16;
+        const width = bytes[entry] === 0 ? 256 : bytes[entry];
+        const height = bytes[entry + 1] === 0 ? 256 : bytes[entry + 1];
+        const size = bytes.readUInt32LE(entry + 8);
+        const offset = bytes.readUInt32LE(entry + 12);
+        if (!best || width * height > best.width * best.height) {
+            best = { data: bytes.subarray(offset, offset + size), height, width };
+        }
+    }
+    return best;
+}
+
+/** sharp cannot read ICO, so turn the chosen frame into a PNG for the steps that do. */
+async function icoToPng(bytes) {
+    const frame = largestIcoFrame(bytes);
+    if (!frame) {
+        throw new Error("ICO has no frames");
+    }
+    if (frame.data.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
+        return frame.data;
+    }
+    const headerSize = frame.data.readUInt32LE(0);
+    const bitDepth = frame.data.readUInt16LE(14);
+    if (bitDepth !== 32) {
+        throw new Error(`ICO frame is ${bitDepth}-bit`);
+    }
+    const height = frame.data.readInt32LE(8) / 2;
+    const pixels = frame.data.subarray(headerSize, headerSize + frame.width * height * 4);
+    const rgba = Buffer.alloc(frame.width * height * 4);
+    for (let row = 0; row < height; row += 1) {
+        const source = (height - 1 - row) * frame.width * 4;
+        const target = row * frame.width * 4;
+        for (let x = 0; x < frame.width * 4; x += 4) {
+            rgba[target + x] = pixels[source + x + 2];
+            rgba[target + x + 1] = pixels[source + x + 1];
+            rgba[target + x + 2] = pixels[source + x];
+            rgba[target + x + 3] = pixels[source + x + 3];
+        }
+    }
+    const { default: sharp } = await import("sharp");
+    return await sharp(rgba, { raw: { channels: 4, height, width: frame.width } })
+        .png()
+        .toBuffer();
+}
+
 async function flattenToJpeg(png, bytes, jpg) {
     if (HAS_MAGICK) {
         execFileSync("magick", [
@@ -238,16 +302,18 @@ async function brandFor(domain) {
     }
     const bytes = Buffer.from(await response.arrayBuffer());
     const png = join(tmp, `${domain.replaceAll(/[^a-z0-9]/gi, "-")}.png`);
-    writeFileSync(png, bytes);
-
     const jpg = join(tmp, `${domain.replaceAll(/[^a-z0-9]/gi, "-")}.jpg`);
+    let brand;
     try {
-        await flattenToJpeg(png, bytes, jpg);
-    } catch {
+        const image = isIco(bytes) ? await icoToPng(bytes) : bytes;
+        writeFileSync(png, image);
+        await flattenToJpeg(png, image, jpg);
+        brand = { color: HAS_MAGICK ? dominantColorMagick(png) : await dominantColorSharp(image), jpg };
+    } catch (error) {
+        console.warn(`No logo for ${domain}: ${error instanceof Error ? error.message : error}`);
         brandCache.set(domain, null);
         return null;
     }
-    const brand = { color: HAS_MAGICK ? dominantColorMagick(png) : await dominantColorSharp(bytes), jpg };
 
     const key = logoCacheKey(domain, domain);
     writeFileSync(join(logoCacheDir, key), bytes);
@@ -472,7 +538,7 @@ for (const entry of entries) {
 
     const account = accountForRole(entry.a);
     const amount = scaled(account, entry.amt);
-    const date = atMs(entry.year, entry.month, entry.d, entry.h, entry.min ?? 0);
+    const date = Math.min(atMs(entry.year, entry.month, entry.d, entry.h, entry.min ?? 0), NOW);
     const income = entry.inc ? 1 : 0;
     const rate = rateOf(account.currency);
     const amountUsd = amount / rate;
@@ -494,7 +560,7 @@ const transferRate = rateOf(transferTo.currency);
 const transferToAmount = TRANSFER_USD * transferRate;
 statements.push(
     `INSERT INTO transfers (id, date, dateCreated, day, month, deletedAt, exchangeRate, exchangeRateType, fromAccountId, fromAmount, fromAmountUsd, fromCurrency, note, toAccountId, toAmount, toAmountUsd, toCurrency, updatedAt)
-   VALUES (${q(randomUUID())}, ${atMs(TRANSFER_DAY.year, TRANSFER_DAY.month, TRANSFER_DAY.d, 9, 30)}, ${NOW}, ${dayMs(TRANSFER_DAY.year, TRANSFER_DAY.month, TRANSFER_DAY.d)}, ${monthMs(TRANSFER_DAY.year, TRANSFER_DAY.month)}, NULL, ${transferRate}, 'official', ${q(transferFrom.id)}, ${TRANSFER_USD}, ${TRANSFER_USD}, 'USD', ${q(region.transferNote)}, ${q(transferTo.id)}, ${transferToAmount}, ${TRANSFER_USD}, ${q(transferTo.currency)}, ${NOW});`
+   VALUES (${q(randomUUID())}, ${Math.min(atMs(TRANSFER_DAY.year, TRANSFER_DAY.month, TRANSFER_DAY.d, 9, 30), NOW)}, ${NOW}, ${dayMs(TRANSFER_DAY.year, TRANSFER_DAY.month, TRANSFER_DAY.d)}, ${monthMs(TRANSFER_DAY.year, TRANSFER_DAY.month)}, NULL, ${transferRate}, 'official', ${q(transferFrom.id)}, ${TRANSFER_USD}, ${TRANSFER_USD}, 'USD', ${q(region.transferNote)}, ${q(transferTo.id)}, ${transferToAmount}, ${TRANSFER_USD}, ${q(transferTo.currency)}, ${NOW});`
 );
 balanceDelta[transferFrom.id] -= TRANSFER_USD;
 balanceDelta[transferTo.id] += transferToAmount;

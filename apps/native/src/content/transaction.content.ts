@@ -820,6 +820,7 @@ const transaction = {
             es: "Lo que se repite no se puede mover a otro perfil.",
             fr: "Les opérations récurrentes ne peuvent pas être déplacées vers un autre profil.",
             pt: "Lançamentos recorrentes não podem ser movidos para outro perfil.",
+            "pt-PT": "Os registos recorrentes não podem ser movidos para outro perfil.",
         }),
         "transaction.move.cta": t({
             en: "Save and move",
@@ -827,6 +828,7 @@ const transaction = {
             es: "Guardar y mover",
             fr: "Enregistrer et déplacer",
             pt: "Salvar e mover",
+            "pt-PT": "Guardar e mover",
         }),
         "transaction.move.failed": t({
             en: "Couldn't move it.",
@@ -862,6 +864,7 @@ const transaction = {
             es: "Perfil compartido",
             fr: "Profil partagé",
             pt: "Perfil compartilhado",
+            "pt-PT": "Perfil partilhado",
         }),
         // Not `transaction.field.name`: the sentence's inline field carries that label and both are on screen at once.
         "transaction.new.title": t({

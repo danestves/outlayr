@@ -137,6 +137,7 @@ const appImport = {
             es: "Su movimiento entra sin cuenta.",
             fr: "Son opération arrive sans compte.",
             pt: "O lançamento entra sem conta.",
+            "pt-PT": "O registo entra sem conta.",
         }),
         "appImport.accountSheet.leaveOutDetail.other": t({
             en: "Its {shown} entries come in with no account.",
@@ -144,6 +145,7 @@ const appImport = {
             es: "Sus {shown} movimientos entran sin cuenta.",
             fr: "Ses {shown} opérations arrivent sans compte.",
             pt: "Os {shown} lançamentos entram sem conta.",
+            "pt-PT": "Os {shown} registos entram sem conta.",
         }),
         "appImport.accountSheet.newIn": t({
             en: "New account in",
@@ -172,6 +174,7 @@ const appImport = {
             es: "Muestra {computed}, la suma de sus movimientos.",
             fr: "Affiche {computed}, la somme de ses opérations.",
             pt: "Mostra {computed}, a soma dos lançamentos.",
+            "pt-PT": "Mostra {computed}, a soma dos registos.",
         }),
         "appImport.balances.matchOn": t({
             en: "Opens at {opening}, so today it shows {stored}.",
@@ -200,6 +203,7 @@ const appImport = {
             es: "Los movimientos suman",
             fr: "Les opérations totalisent",
             pt: "Os lançamentos somam",
+            "pt-PT": "Os registos somam",
         }),
         "appImport.budgets.footer": t({
             en: "They start this month, so what you already spent in it counts.",
@@ -287,6 +291,7 @@ const appImport = {
             es: "Sus movimientos entran sin categoría.",
             fr: "Ses opérations arrivent sans catégorie.",
             pt: "Os lançamentos entram sem categoria.",
+            "pt-PT": "Os registos entram sem categoria.",
         }),
         "appImport.categorySheet.new": t({
             en: "A new category",
@@ -386,6 +391,7 @@ const appImport = {
             es: "{shown} movimiento",
             fr: "{shown} opération",
             pt: "{shown} lançamento",
+            "pt-PT": "{shown} registo",
         }),
         "appImport.count.entries.other": t({
             en: "{shown} entries",
@@ -393,6 +399,7 @@ const appImport = {
             es: "{shown} movimientos",
             fr: "{shown} opérations",
             pt: "{shown} lançamentos",
+            "pt-PT": "{shown} registos",
         }),
         "appImport.currentBalances.footer": t({
             en: "Type what each account holds today. Blank ones start from their movements.",
@@ -400,6 +407,7 @@ const appImport = {
             es: "Escribe lo que tiene cada cuenta hoy. Las que dejes en blanco empiezan desde sus movimientos.",
             fr: "Saisissez ce que chaque compte contient aujourd'hui. Les comptes vides partent de leurs opérations.",
             pt: "Digite o que cada conta tem hoje. As contas em branco começam pelos lançamentos.",
+            "pt-PT": "Introduza o que cada conta tem hoje. As contas em branco começam pelos registos.",
         }),
         "appImport.done.allMatch.one": t({
             en: "Balance · it matches",
@@ -464,6 +472,7 @@ const appImport = {
             es: "Saldos · {shown} por revisar",
             fr: "Soldes · {shown} à vérifier",
             pt: "Saldos · {shown} para revisar",
+            "pt-PT": "Saldos · {shown} a verificar",
         }),
         "appImport.done.shows": t({
             en: "{app} shows {amount}",
@@ -485,6 +494,7 @@ const appImport = {
             es: "Igual al saldo que pusiste",
             fr: "Correspond au solde saisi",
             pt: "Igual ao saldo que você informou",
+            "pt-PT": "Igual ao saldo que indicou",
         }),
         "appImport.importing.balanceCheck": t({
             en: "Balance check",
@@ -530,6 +540,7 @@ const appImport = {
             es: "de {total} movimientos",
             fr: "sur {total} opérations",
             pt: "de {total} lançamentos",
+            "pt-PT": "de {total} registos",
         }),
         "appImport.intro.choose": t({
             en: "Choose the backup",
@@ -585,6 +596,7 @@ const appImport = {
             es: "Elegir el archivo",
             fr: "Choisir le fichier",
             pt: "Escolher o arquivo",
+            "pt-PT": "Escolher o ficheiro",
         }),
         "appImport.intro.rial.fileHint": t({
             en: "The file starts with rial-movimientos and ends in .csv",
@@ -593,6 +605,7 @@ const appImport = {
             "es-ES": "El archivo empieza con rial-movimientos y termina en .csv",
             fr: "Le fichier commence par rial-movimientos et se termine par .csv",
             pt: "O arquivo começa com rial-movimientos e termina em .csv",
+            "pt-PT": "O ficheiro começa por rial-movimientos e termina em .csv",
         }),
         "appImport.intro.rial.step1": t({
             en: "In Rial, open Menú › Exportar datos.",
@@ -617,6 +630,7 @@ const appImport = {
             "es-ES": "Guárdalo en Archivos y selecciónalo abajo.",
             fr: "Enregistrez-le dans Fichiers et choisissez-le ci-dessous.",
             pt: "Salve no Arquivos e escolha abaixo.",
+            "pt-PT": "Guarde-o em Ficheiros e escolha-o abaixo.",
         }),
         "appImport.intro.rial.title": t({
             en: "Export your movements first",
@@ -625,6 +639,7 @@ const appImport = {
             "es-ES": "Primero exporta tus movimientos",
             fr: "Exportez d'abord vos mouvements",
             pt: "Primeiro exporte seus movimentos",
+            "pt-PT": "Primeiro exporte os seus movimentos",
         }),
         "appImport.intro.tuCaja.detail": t({
             en: "Three steps in Tu Caja",
@@ -641,6 +656,7 @@ const appImport = {
             "es-ES": "El archivo empieza con transacciones y termina en .xlsx",
             fr: "Le fichier commence par transacciones et se termine par .xlsx",
             pt: "O arquivo começa com transacciones e termina em .xlsx",
+            "pt-PT": "O ficheiro começa por transacciones e termina em .xlsx",
         }),
         "appImport.intro.tuCaja.step1": t({
             en: "In Tu Caja, open Export transactions.",
@@ -665,6 +681,7 @@ const appImport = {
             "es-ES": "Guárdalo en Archivos y selecciónalo abajo.",
             fr: "Enregistrez-le dans Fichiers et choisissez-le ci-dessous.",
             pt: "Salve no Arquivos e escolha abaixo.",
+            "pt-PT": "Guarde-o em Ficheiros e escolha-o abaixo.",
         }),
         "appImport.intro.tuCaja.title": t({
             en: "Export your transactions first",
@@ -673,6 +690,7 @@ const appImport = {
             "es-ES": "Primero exporta tus transacciones",
             fr: "Exportez d'abord vos transactions",
             pt: "Primeiro exporte suas transações",
+            "pt-PT": "Primeiro exporte as suas transações",
         }),
         "appImport.intro.bluecoins.detail": t({
             en: "Three steps in Bluecoins",
@@ -689,6 +707,7 @@ const appImport = {
             "es-ES": "El archivo empieza con Bluecoins y termina en .fydb",
             fr: "Le fichier commence par Bluecoins et se termine par .fydb",
             pt: "O arquivo começa com Bluecoins e termina em .fydb",
+            "pt-PT": "O ficheiro começa por Bluecoins e termina em .fydb",
         }),
         "appImport.intro.bluecoins.step1": t({
             en: "In Bluecoins, open Settings › Data Management › Phone Storage.",
@@ -737,6 +756,7 @@ const appImport = {
             "es-ES": "El reporte de transacciones, guardado en PDF",
             fr: "Le rapport des transactions, enregistré en PDF",
             pt: "O relatório de transações, salvo em PDF",
+            "pt-PT": "O relatório de transações, guardado em PDF",
         }),
         "appImport.intro.moneyPro.step1": t({
             en: "In Money Pro, open Reports and choose Transactions.",
@@ -761,6 +781,7 @@ const appImport = {
             "es-ES": "Guárdalo en Archivos y selecciónalo abajo.",
             fr: "Enregistrez-le dans Fichiers et choisissez-le ci-dessous.",
             pt: "Salve no Arquivos e escolha abaixo.",
+            "pt-PT": "Guarde-o em Ficheiros e escolha-o abaixo.",
         }),
         "appImport.intro.moneyPro.title": t({
             en: "Export your transactions first",
@@ -769,6 +790,7 @@ const appImport = {
             "es-ES": "Primero exporta tus transacciones",
             fr: "Exportez d'abord vos transactions",
             pt: "Primeiro exporte suas transações",
+            "pt-PT": "Primeiro exporte as suas transações",
         }),
         "appImport.intro.step1": t({
             en: "In Money Manager, open Settings and find Backup.",
@@ -897,7 +919,7 @@ const appImport = {
             fr: "Outlayr supprime son accès à cet espace de travail. Les opérations déjà importées restent. Reconnectez-vous quand vous voulez avec Pro.",
             pt: "O Outlayr apaga o acesso a este espaço de trabalho. Os lançamentos que você já importou ficam. Conecte de novo quando quiser com o Pro.",
             "pt-PT":
-                "O Outlayr apaga o acesso a este espaço de trabalho. Os lançamentos que já importou ficam. Ligue de novo quando quiser com o Pro.",
+                "O Outlayr apaga o acesso a este espaço de trabalho. Os registos que já importou ficam. Ligue de novo quando quiser com o Pro.",
         }),
         "appImport.notion.confirmTitle": t({
             en: "Disconnect Notion?",
@@ -1258,6 +1280,7 @@ const appImport = {
             es: "Movimientos eliminados",
             fr: "Opérations supprimées",
             pt: "Lançamentos apagados",
+            "pt-PT": "Registos apagados",
         }),
         "appImport.overview.gapDetail": t({
             en: "Off by {amount}",
@@ -1286,6 +1309,7 @@ const appImport = {
             es: "Importar {shown} movimiento",
             fr: "Importer {shown} opération",
             pt: "Importar {shown} lançamento",
+            "pt-PT": "Importar {shown} registo",
         }),
         "appImport.overview.import.other": t({
             en: "Import {shown} entries",
@@ -1293,6 +1317,7 @@ const appImport = {
             es: "Importar {shown} movimientos",
             fr: "Importer {shown} opérations",
             pt: "Importar {shown} lançamentos",
+            "pt-PT": "Importar {shown} registos",
         }),
         "appImport.overview.leftBehind": t({
             en: "Left behind",
@@ -1307,6 +1332,7 @@ const appImport = {
             es: "Por revisar",
             fr: "À vérifier",
             pt: "Para revisar",
+            "pt-PT": "A verificar",
         }),
         "appImport.overview.optional": t({
             en: "Optional",
@@ -1611,7 +1637,7 @@ const appImport = {
             es: "Tus movimientos de Outlayr desde entonces quedan como están.",
             fr: "Vos opérations Outlayr depuis cette date restent telles quelles.",
             pt: "Seus lançamentos do Outlayr desde então ficam como estão.",
-            "pt-PT": "Os seus lançamentos do Outlayr desde então ficam como estão.",
+            "pt-PT": "Os seus registos do Outlayr desde então ficam como estão.",
         }),
         "appImport.start.eyebrow": t({
             en: "Both have entries from {day}",
@@ -1619,6 +1645,7 @@ const appImport = {
             es: "Ambos tienen movimientos desde el {day}",
             fr: "Les deux ont des opérations depuis le {day}",
             pt: "Os dois têm lançamentos desde {day}",
+            "pt-PT": "Ambos têm registos desde {day}",
         }),
         "appImport.start.skipMatches": t({
             en: "Bring everything, skip matches",
@@ -1651,6 +1678,7 @@ const appImport = {
             es: "Movimientos desde entonces: {mm} en {app}, {outlayr} en Outlayr.",
             fr: "Opérations depuis : {mm} dans {app}, {outlayr} dans Outlayr.",
             pt: "Lançamentos desde então: {mm} no {app}, {outlayr} no Outlayr.",
+            "pt-PT": "Registos desde então: {mm} no {app}, {outlayr} no Outlayr.",
         }),
         "appImport.target.chooseDestination": t({
             en: "Choose destination",
@@ -1728,6 +1756,7 @@ const appImport = {
             es: "Sin movimientos",
             fr: "Aucune opération",
             pt: "Sem lançamentos",
+            "pt-PT": "Sem registos",
         }),
         "appImport.uncategorized.caption": t({
             en: "Expenses {expense} · income {income}",
@@ -1828,6 +1857,7 @@ const appImport = {
             es: "Marcarlos para revisar",
             fr: "Les marquer à vérifier",
             pt: "Marcar para revisar",
+            "pt-PT": "Marcar para rever",
         }),
         "appImport.uncategorized.reviewDetail": t({
             en: "Each stays flagged on the Log until you pick a category.",
@@ -1930,6 +1960,7 @@ const appImport = {
             "es-ES": "En Money Pro, abre Informes › Transacciones, expórtalo en PDF y elige ese archivo.",
             fr: "Dans Money Pro, ouvrez Rapports › Transactions, exportez-le en PDF et choisissez ce fichier.",
             pt: "No Money Pro, abra Relatórios › Transações, exporte em PDF e escolha esse arquivo.",
+            "pt-PT": "No Money Pro, abra Relatórios › Transações, exporte em PDF e escolha esse ficheiro.",
         }),
         "appImport.wrongFile.moneyProTitle": t({
             en: "This isn't a Money Pro report",
@@ -2007,6 +2038,7 @@ const appImport = {
             es: "Exporta tus movimientos de {app} otra vez y elige ese archivo.",
             fr: "Exportez à nouveau vos mouvements depuis {app} et choisissez ce fichier.",
             pt: "Exporte seus movimentos do {app} de novo e escolha esse arquivo.",
+            "pt-PT": "Exporte de novo os seus movimentos do {app} e escolha esse ficheiro.",
         }),
         "appImport.wrongFile.realbyte": t({
             en: "This backup is from a different Money Manager",

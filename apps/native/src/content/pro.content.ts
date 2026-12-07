@@ -755,6 +755,7 @@ const pro = {
             es: "Movimientos registrados",
             fr: "Saisies enregistrées",
             pt: "Lançamentos registrados",
+            "pt-PT": "Registos feitos",
         }),
         "pro.year.keep": t({
             en: "Keep Pro",
@@ -832,6 +833,7 @@ const pro = {
             es: "Tu año",
             fr: "Votre année",
             pt: "Seu ano",
+            "pt-PT": "O seu ano",
         }),
         "pro.year.underBudget": t({
             en: "Months under budget",

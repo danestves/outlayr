@@ -18,6 +18,11 @@ describe("alias and token containment", () => {
     it("does not match an unrelated word that merely shares a prefix", () => {
         expect(resolveMerchant("Appliance")).toBeNull();
     });
+
+    it("matches an exact-only entry only when the whole name is the store", () => {
+        expect(resolveMerchant("Liverpool")?.domain).toBe("liverpool.com.mx");
+        expect(resolveMerchant("Cafe Nero Liverpool")).toBeNull();
+    });
 });
 
 describe("fuzzy matching", () => {

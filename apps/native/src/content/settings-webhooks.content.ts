@@ -114,6 +114,7 @@ const settingsWebhooks = {
             es: "Lo que publique con él dejará de funcionar. Puedes crear un token nuevo después.",
             fr: "Ce qui publie avec cesse de fonctionner. Vous pourrez créer un nouveau jeton ensuite.",
             pt: "O que publicar com ele deixa de funcionar. Você pode criar um token novo depois.",
+            "pt-PT": "O que publicar com ele deixa de funcionar. Pode criar um token novo depois.",
         }),
         "settings.webhooks.revokeAction": t({
             en: "Revoke",
@@ -135,6 +136,8 @@ const settingsWebhooks = {
             es: "Cada registro nuevo de una compra de la última semana envía un evento entry.filed firmado a estas direcciones.",
             fr: "Chaque nouvelle entrée pour un achat de la semaine passée envoie un événement entry.filed signé à ces adresses.",
             pt: "Cada novo registro de uma compra da última semana envia um evento entry.filed assinado para estes endereços.",
+            "pt-PT":
+                "Cada novo registo de uma compra da última semana envia um evento entry.filed assinado para estes endereços.",
         }),
         "settings.webhooks.test": t({
             en: "Send test",
@@ -177,6 +180,7 @@ const settingsWebhooks = {
             es: "Dejará de recibir cada registro que guardes.",
             fr: "Elle ne recevra plus chacune de vos opérations.",
             pt: "Ele deixa de receber cada lançamento que você salvar.",
+            "pt-PT": "Deixa de receber cada registo que guardar.",
         }),
         "settings.webhooks.removeAction": t({
             en: "Remove",
@@ -247,6 +251,8 @@ const settingsWebhooks = {
             es: "Cada registro de una compra de la última semana que guardes desde ahora envía su monto, moneda, fecha, nota, categoría y nombre de cuenta a esta dirección. Solo añade una dirección que controles o en la que confíes.",
             fr: "Chaque entrée pour un achat de la semaine passée que vous enregistrez désormais envoie son montant, sa devise, sa date, sa note, sa catégorie et le nom du compte à cette adresse. N'ajoutez qu'une adresse que vous contrôlez ou à laquelle vous faites confiance.",
             pt: "Cada registro de uma compra da última semana que você salvar a partir de agora envia valor, moeda, data, nota, categoria e nome da conta para este endereço. Adicione apenas um endereço que você controle ou em que confie.",
+            "pt-PT":
+                "Cada registo de uma compra da última semana que guardar a partir de agora envia o valor, a moeda, a data, a nota, a categoria e o nome da conta para este endereço. Adicione apenas um endereço que controle ou em que confie.",
         }),
         "settings.webhooks.add.field": t({
             en: "Address",
@@ -275,6 +281,7 @@ const settingsWebhooks = {
             es: "Puedes añadir hasta 5 direcciones",
             fr: "Vous pouvez ajouter jusqu'à 5 adresses",
             pt: "Você pode adicionar até 5 endereços",
+            "pt-PT": "Pode adicionar até 5 endereços",
         }),
         "settings.webhooks.add.failed": t({
             en: "Could not add the address. Try again.",
@@ -310,6 +317,7 @@ const settingsWebhooks = {
             es: "Cópialo ahora. No lo volverás a ver.",
             fr: "Copiez-le maintenant. Vous ne le reverrez plus.",
             pt: "Copie agora. Você não vai vê-lo de novo.",
+            "pt-PT": "Copie agora. Não vai voltar a vê-lo.",
         }),
         "settings.webhooks.secret.copy": t({
             en: "Copy",
