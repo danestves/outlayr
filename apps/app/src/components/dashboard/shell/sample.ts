@@ -224,6 +224,7 @@ function sampleBooks(now: number): LedgerBooks {
         mainBudget: [],
         outsideMoves: [],
         outsidePayments: plan.outsidePayments,
+        transactionSplits: [],
         transactions: [...past, ...recent, income, ...charges, purchase],
         transfers: [],
     };

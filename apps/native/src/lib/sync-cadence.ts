@@ -8,7 +8,7 @@ export const PUBLISH_DEBOUNCE_MS = 750;
 export const SPOTLIGHT_DEBOUNCE_MS = 20_000;
 
 /** `appMeta` reaches both surfaces via `subscribeToSettingChanges`, so sync bookkeeping there does not re-arm them. */
-const WIDGET_TABLES = new Set(["transactions", "budgets", "mainBudget", "categories"]);
+const WIDGET_TABLES = new Set(["transactions", "transactionSplits", "budgets", "mainBudget", "categories"]);
 
 /** No `mainBudget`: the index never lists the overall-budget singleton, so it would rewrite identical items. */
 const SPOTLIGHT_TABLES = new Set(["transactions", "budgets", "categories"]);

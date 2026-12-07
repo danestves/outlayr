@@ -9,6 +9,7 @@ import type { MonthRecap, RecapRow } from "@/domain/month-recap";
 import { useLanguage } from "@/i18n/context";
 
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
 import { useValuation } from "./use-valuation";
 
 export function useMonthRecap(db: Database, nowMs: number, month: Date): MonthRecap {
@@ -27,6 +28,7 @@ export function useMonthRecap(db: Database, nowMs: number, month: Date): MonthRe
                     date: transactions.date,
                     exchangeRate: transactions.exchangeRate,
                     exchangeRateType: transactions.exchangeRateType,
+                    id: transactions.id,
                     income: transactions.income,
                 })
                 .from(transactions)
@@ -59,6 +61,7 @@ export function useMonthRecap(db: Database, nowMs: number, month: Date): MonthRe
         ...row,
         parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
+    const parts = useParts(db, categoriesById);
 
-    return monthRecap({ categoriesById, language, month, now: new Date(nowMs), rows, valuation });
+    return monthRecap({ categoriesById, language, month, now: new Date(nowMs), parts, rows, valuation });
 }

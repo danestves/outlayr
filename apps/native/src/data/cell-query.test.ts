@@ -3,11 +3,11 @@ import { buildRateTable } from "@outlayr/money/valuation";
 import BetterSqlite3 from "better-sqlite3";
 import { describe, expect, it } from "vite-plus/test";
 
-import { transactions } from "@/db/schema";
-import { testSpendDb } from "@/db/test-database";
+import { transactionSplits, transactions } from "@/db/schema";
+import { migratedDatabase, testSpendDb } from "@/db/test-database";
 
 import type { SpendDb } from "./budget-spent";
-import { logCellQuery, toCurrencyCells } from "./cell-query";
+import { categoryCellQuery, logCellQuery, toCurrencyCells } from "./cell-query";
 
 function makeDb() {
     const sqlite = new BetterSqlite3(":memory:");
@@ -213,5 +213,33 @@ describe("logCellQuery", () => {
         await expect(figures(db, "EUR")).resolves.toStrictEqual([
             { count: 0, currencyCode: "EUR", expense: 0, income: 0 },
         ]);
+    });
+});
+
+describe("the category cells", () => {
+    it("give only a split entry a cell of its own", async () => {
+        const db = migratedDatabase({ foreignKeys: false });
+        const entry = { amount: 10, categoryId: "food", date: NOW, day: NOW, month: NOW, updatedAt: NOW };
+        await db.insert(transactions).values([
+            { ...entry, id: "a", income: false },
+            { ...entry, id: "b", income: false },
+            { ...entry, id: "split", income: false },
+            { ...entry, id: "unsplit", income: false },
+        ]);
+        const part = { amount: 5, categoryId: "home", sortOrder: 0, updatedAt: NOW };
+        await db.insert(transactionSplits).values([
+            { ...part, id: "p1", transactionId: "split" },
+            { ...part, id: "p2", transactionId: "split" },
+            { ...part, deletedAt: NOW, id: "p3", transactionId: "unsplit" },
+        ]);
+
+        const cells = categoryCellQuery(db).all();
+
+        expect(new Map(cells.map((cell) => [cell.splitId, Number(cell.total)]))).toStrictEqual(
+            new Map([
+                [null, 30],
+                ["split", 10],
+            ])
+        );
     });
 });

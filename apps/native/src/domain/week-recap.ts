@@ -1,5 +1,6 @@
 import { addDays, startOfDay, startOfWeek } from "@outlayr/money/calendar";
-import { valueDatedRowsIn } from "@outlayr/money/valuation";
+import { valuedByPart } from "@outlayr/money/split";
+import type { PartsByEntry } from "@outlayr/money/split";
 import type { RateTable } from "@outlayr/money/valuation";
 
 import { aggregateInsightsWindows, categoryMovers, DEFAULT_INSIGHTS_CALENDAR } from "@/domain/insights";
@@ -16,6 +17,7 @@ export interface WeekRecapInput {
     firstWeekday: number;
     language?: Language;
     now: Date;
+    parts: PartsByEntry;
     rows: readonly RecapRow[];
     valuation: { displayCurrency: string; rates: RateTable };
     week: Date;
@@ -40,6 +42,7 @@ export function weekRecap({
     firstWeekday,
     language,
     now,
+    parts,
     rows,
     valuation,
     week,
@@ -52,13 +55,14 @@ export function weekRecap({
     const ref = new Date(Math.min(now.getTime(), endMs - 1));
     const priorStartMs = startOfDay(addDays(start, -WEEK_DAYS)).getTime();
 
-    const valued = valueDatedRowsIn(rows, displayCurrency, rates);
-    const contributions: InsightsContribution[] = rows.map((row, index) => ({
-        amount: valued[index] ?? 0,
+    // Only the category sums expand: entries, logged days and the spent figure stay one per entry.
+    const expanded = valuedByPart(rows, parts, displayCurrency, rates);
+    const contributions: InsightsContribution[] = expanded.map((row) => ({
+        amount: row.amount,
         categoryId: row.categoryId,
         date: row.date,
         income: row.income,
-        parentId: row.parentId,
+        parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
     const aggregate = aggregateInsightsWindows(
         contributions,

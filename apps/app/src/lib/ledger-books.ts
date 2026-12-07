@@ -19,6 +19,7 @@ export interface LedgerBooks extends LedgerRows {
     outsideMoves: readonly Doc<"outsideMoves">[];
     outsidePayments: readonly Doc<"outsidePayments">[];
     savingsGoals: readonly Doc<"savingsGoals">[];
+    transactionSplits: readonly Doc<"transactionSplits">[];
     transactions: readonly Doc<"transactions">[];
     transfers: readonly Doc<"transfers">[];
 }

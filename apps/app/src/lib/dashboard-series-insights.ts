@@ -3,7 +3,7 @@ import type { SankeyLink, SankeyNode } from "panelui-web/sankey-chart";
 
 import { categoriesOf } from "./dashboard-series";
 import type { SeriesCategory } from "./dashboard-series";
-import { endOfDay, inScope, round, rowsBetween, total } from "./dashboard-series-ledger";
+import { endOfDay, inScope, partsBetween, round, rowsBetween, total } from "./dashboard-series-ledger";
 import type { Ledger, Scope } from "./dashboard-series-ledger";
 import { netWorthPoints } from "./dashboard-series-net-worth";
 import { periodOf, shiftPeriodKey } from "./dashboard-series-period";
@@ -22,9 +22,11 @@ interface CategorySpend {
 }
 
 export function categorySpend(ledger: Ledger, period: Period, scope: Scope): CategorySpend[] {
-    const rows = rowsBetween(ledger, scope, period.from, lastDayOf(ledger, period), false);
+    const last = lastDayOf(ledger, period);
+    const rows = rowsBetween(ledger, scope, period.from, last, false);
+    const parts = partsBetween(ledger, scope, period.from, last, false);
     const spent = total(ledger, rows);
-    return largestFirst(categoriesOf(ledger, rows, null))
+    return largestFirst(categoriesOf(ledger, parts, null))
         .filter((category) => category.total > 0)
         .map((category) => ({
             color: category.color,
@@ -47,10 +49,12 @@ export function cashFlow(ledger: Ledger, period: Period, scope: Scope): CashFlow
     const last = lastDayOf(ledger, period);
     const earned = rowsBetween(ledger, scope, period.from, last, true);
     const spend = rowsBetween(ledger, scope, period.from, last, false);
+    const earnedParts = partsBetween(ledger, scope, period.from, last, true);
+    const spendParts = partsBetween(ledger, scope, period.from, last, false);
     const income = total(ledger, earned);
     const spent = total(ledger, spend);
-    const sources = largestFirst(categoriesOf(ledger, earned, null));
-    const targets = largestFirst(categoriesOf(ledger, spend, null));
+    const sources = largestFirst(categoriesOf(ledger, earnedParts, null));
+    const targets = largestFirst(categoriesOf(ledger, spendParts, null));
     const nodes: SankeyNode[] = [{ id: "hub" }];
     const links: SankeyLink[] = [];
     for (const source of sources) {

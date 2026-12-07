@@ -94,6 +94,7 @@ const ledgerWith = (transactions: unknown[], accounts: unknown[] = [USD_ACCOUNT]
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions,
             transfers: [],
         } as unknown as LedgerBooks,

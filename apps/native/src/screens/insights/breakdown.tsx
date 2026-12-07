@@ -509,7 +509,7 @@ function MeasureWidgets({ code, measure, nowMs, onOpen, result, showCents }: Mea
                 <MeasureWidget
                     className={stacked ? undefined : "flex-1"}
                     code={code}
-                    count={entryCount(result.rows, alternative === "income", bounds, nowMs)}
+                    count={entryCount(result.entries, alternative === "income", bounds, nowMs)}
                     entries={
                         alternative === "net"
                             ? []

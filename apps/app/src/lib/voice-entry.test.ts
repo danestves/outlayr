@@ -51,6 +51,7 @@ const ledgerWith = (accounts: unknown[], categories: unknown[] = []) =>
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [],
             transfers: [],
         } as unknown as LedgerBooks,

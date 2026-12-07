@@ -1,6 +1,6 @@
 import type { CategoryBudget } from "../../../lib/dashboard-series";
 import type { MonthTotal } from "../../../lib/dashboard-series-insights";
-import { round, rowsBetween, total } from "../../../lib/dashboard-series-ledger";
+import { foldParts, partsBetween, round, total } from "../../../lib/dashboard-series-ledger";
 import type { Ledger, Scope } from "../../../lib/dashboard-series-ledger";
 import { periodOf, shiftPeriodKey } from "../../../lib/dashboard-series-period";
 import type { Period } from "../../../lib/dashboard-series-period";
@@ -42,7 +42,7 @@ export function usualSpend(ledger: Ledger, period: Period, scope: Scope): Usual 
     const active = new Map<string, number>();
     for (const { cut, prior } of windows) {
         const spend = (to: string) =>
-            Map.groupBy(rowsBetween(ledger, scope, prior.from, to, false), (row) => row.topId);
+            Map.groupBy(partsBetween(ledger, scope, prior.from, to, false), (row) => row.topId);
         for (const [id, rows] of spend(cut)) {
             sums.set(id, (sums.get(id) ?? 0) + total(ledger, rows));
         }
@@ -94,19 +94,19 @@ export type Standout =
 
 function biggestPurchase(ledger: Ledger, scope: Scope, budget: CategoryBudget, categoryId: string) {
     const to = earlier(budget.to, ledger.today);
-    return rowsBetween(ledger, scope, budget.from, to, false)
-        .filter((row) => row.categoryId === categoryId || row.parentId === categoryId)
-        .reduce<BiggestPurchase | null>(
-            (top, row) =>
-                top === null || row.amount > top.amount
-                    ? { amount: row.amount, day: row.day, note: row.note.trim() }
-                    : top,
-            null
-        );
+    return foldParts(
+        partsBetween(ledger, scope, budget.from, to, false).filter(
+            (row) => row.categoryId === categoryId || row.parentId === categoryId
+        )
+    ).reduce<BiggestPurchase | null>(
+        (top, row) =>
+            top === null || row.amount > top.amount ? { amount: row.amount, day: row.day, note: row.note.trim() } : top,
+        null
+    );
 }
 
 const spentByCategory = (ledger: Ledger, period: Period, scope: Scope) =>
-    Map.groupBy(rowsBetween(ledger, scope, period.from, earlier(period.to, ledger.today), false), (row) => row.topId);
+    Map.groupBy(partsBetween(ledger, scope, period.from, earlier(period.to, ledger.today), false), (row) => row.topId);
 
 export interface Move {
     categoryId: string;

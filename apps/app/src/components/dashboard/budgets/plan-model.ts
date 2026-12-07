@@ -1,4 +1,5 @@
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
+import { allocationsFor, partsByEntry } from "@outlayr/money/split";
 import { limitIn } from "@outlayr/money/valuation";
 import {
     monthKey,
@@ -153,7 +154,7 @@ export function yearPlanOf(
         meta.set(id, { color: NEUTRAL_COLOR, id, income, name: null, plannable: false });
     }
 
-    const flows: PlanFlow[] = ledger.rows
+    const flows: PlanFlow[] = ledger.parts
         .filter((row) => row.day >= lookback)
         .map((row) => ({
             amount: row.amount,
@@ -163,13 +164,19 @@ export function yearPlanOf(
         }));
 
     // From tomorrow: whatever lands today has been logged already, or will be by the sweep.
+    const splitParts = partsByEntry(ledger.books.transactionSplits);
     const scheduled: PlanFlow[] = schedules.flatMap((schedule) =>
-        upcomingCharges(schedule, ledger, yearEnd).map((charge) => ({
-            amount: schedule.worth,
-            categoryId: topLevel(schedule.seed.categoryId, schedule.seed.income),
-            date: localDay(charge.day),
-            income: schedule.seed.income,
-        }))
+        upcomingCharges(schedule, ledger, yearEnd).flatMap((charge) =>
+            allocationsFor(
+                { amount: schedule.worth, categoryId: schedule.seed.categoryId },
+                splitParts.get(schedule.seed.localId) ?? []
+            ).map((part) => ({
+                amount: part.amount,
+                categoryId: topLevel(part.categoryId, schedule.seed.income),
+                date: localDay(charge.day),
+                income: schedule.seed.income,
+            }))
+        )
     );
 
     // Rates are keyed by the UTC day of the instant, so the month opens in the ledger's zone, not the browser's.

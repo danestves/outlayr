@@ -1,4 +1,4 @@
-import { contributesTo } from "@outlayr/money/budget-spent";
+import { amountToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { median } from "@outlayr/money/stats";
@@ -39,8 +39,9 @@ export interface DaySlotsOptions {
 export function categoryMedian(rows: readonly ExpenseContribution[], categoryId: string | null = null): number | null {
     const amounts: number[] = [];
     for (const row of rows) {
-        if (row.amount > 0 && contributesTo(row, categoryId)) {
-            amounts.push(row.amount);
+        const amount = amountToward(row, categoryId);
+        if (amount > 0) {
+            amounts.push(amount);
         }
     }
     return median(amounts);
@@ -54,7 +55,7 @@ export function buildDaySlots(rows: readonly ExpenseContribution[], options: Day
 
     const inWindow = rows
         .filter((row) => {
-            if (row.amount <= 0 || !contributesTo(row, categoryId)) {
+            if (amountToward(row, categoryId) <= 0) {
                 return false;
             }
             const at = row.date.getTime();
@@ -66,13 +67,14 @@ export function buildDaySlots(rows: readonly ExpenseContribution[], options: Day
     let spent = 0;
     let overflow = 0;
     for (const row of inWindow) {
+        const amount = amountToward(row, categoryId);
         const start = spent;
-        spent += row.amount;
+        spent += amount;
         const over = spent > limit;
         if (over) {
             overflow += 1;
         }
-        blocks.push({ amount: row.amount, over, start });
+        blocks.push({ amount, over, start });
     }
 
     const typicalAmount = categoryMedian(rows, categoryId);

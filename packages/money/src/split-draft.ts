@@ -45,7 +45,7 @@ export function setPartCategory(
     return allocations.map((one, at) => (at === index ? { ...one, categoryId } : { ...one }));
 }
 
-// A single part is stored as no split, so `allocationsFor` keeps returning the implicit whole.
+// A single part is stored as no split: `allocationsFor` reads it as the implicit whole.
 export function isRealSplit(allocations: readonly Allocation[]): boolean {
     return allocations.length > 1;
 }

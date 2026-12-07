@@ -68,7 +68,7 @@ export function androidWidgetProps(figures: AndroidWidgetFigures): AndroidWidget
             return day === yesterday ? t("common.yesterday") : formatUpcomingDate(date, language);
         };
 
-        const ledgerHeaders = buildLedgerHeaders(figures.contributions, now, figures.calendar, whole);
+        const ledgerHeaders = buildLedgerHeaders(figures.wholeContributions, now, figures.calendar, whole);
         const header = (period: EntriesPeriod): EntriesCopy["headers"][EntriesPeriod] => {
             const caption = (measure: EntriesMeasure) =>
                 `${periodCaption(period)} · ${t(`insights.measure.${measure}`).toLocaleLowerCase()}`;

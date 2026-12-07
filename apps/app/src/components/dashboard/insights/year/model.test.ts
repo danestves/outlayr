@@ -84,6 +84,7 @@ const books = (transactions: LedgerBooks["transactions"]): LedgerBooks => ({
     installmentPlans: [],
     installments: [],
     savingsGoals: [],
+    transactionSplits: [],
     mainBudget: [],
     outsideMoves: [],
     outsidePayments: [],

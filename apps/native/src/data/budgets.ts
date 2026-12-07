@@ -1,6 +1,7 @@
 import { useAtomMount } from "@effect/atom-react/Hooks";
 import { categoryBudgetFigures, overallBudgetFigures } from "@outlayr/money/budget-figures";
 import { carryWindows } from "@outlayr/money/budget-rollover";
+import { contributionsOf } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import {
     advanceBudgetWindow,
@@ -11,16 +12,18 @@ import {
 } from "@outlayr/money/budget-window";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { utcDateString } from "@outlayr/money/dates";
+import { allocationsFor } from "@outlayr/money/split";
+import type { PartsByEntry } from "@outlayr/money/split";
 import { sumValuedIn, valueDatedRowsIn } from "@outlayr/money/valuation";
 import type { DatedValuable, RateTable } from "@outlayr/money/valuation";
-import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 import { getCalendars } from "expo-localization";
 import { useMemo } from "react";
 
 import type { Database } from "@/db/client";
-import { budgets, mainBudget, transactions, transfers } from "@/db/schema";
+import { budgets, mainBudget, transactionSplits, transactions, transfers } from "@/db/schema";
 import { buildBurndown } from "@/domain/budget-burndown";
 import type { Burndown } from "@/domain/budget-burndown";
 import { translateNow } from "@/i18n/runtime";
@@ -32,6 +35,8 @@ import { expenseContributionQuery } from "./budget-spent";
 import { budgetsRepo } from "./budgets-core";
 import { useCategoryMeta } from "./categories";
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
+import { categoryScopedRows, partInScope } from "./splits-core";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
 import { lentInTransfers, unsentInOutbox } from "./transactions-core";
@@ -144,19 +149,19 @@ export function earliestDate(rows: readonly { date: Date }[]): Date | null {
 }
 
 export function expenseContributionsFrom(
-    rows: readonly (DatedValuable & { categoryId: string | null })[],
+    rows: readonly (DatedValuable & { categoryId: string | null; id: string })[],
+    parts: PartsByEntry,
     categoryMeta: ReadonlyMap<string, { parentId: string | null }>,
     displayCurrency: string,
     rates: RateTable
 ): ExpenseContribution[] {
-    const valued = valueDatedRowsIn(rows, displayCurrency, rates);
-    return rows.map((row, index) => ({
-        // `amount` is the valued amount from here down, not the row's stored one.
-        amount: valued[index] ?? 0,
-        categoryId: row.categoryId,
-        date: row.date,
-        parentId: row.categoryId ? (categoryMeta.get(row.categoryId)?.parentId ?? null) : null,
-    }));
+    const values = valueDatedRowsIn(rows, displayCurrency, rates);
+    return rows.flatMap((row, index) => {
+        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date: row.date };
+        return contributionsOf(whole, allocationsFor(whole, parts.get(row.id) ?? []), (categoryId) =>
+            categoryId ? (categoryMeta.get(categoryId)?.parentId ?? null) : null
+        );
+    });
 }
 
 // `useLiveQuery` registers a listener per call: call this once per screen and thread the result down, or one insert
@@ -167,6 +172,8 @@ export function useExpenseContributions(
     sinceMs: number | null = null
 ): ExpenseContribution[] {
     const pending = usePendingDeletes();
+    const categoryMeta = useCategoryMeta(db);
+    const parts = useParts(db, categoryMeta);
     const data = useLiveQuery(
         transactions,
         () => expenseContributionQuery(db, new Date(nowMs), sinceMs === null ? null : new Date(sinceMs), pending),
@@ -174,10 +181,9 @@ export function useExpenseContributions(
         nowMs
     );
 
-    const categoryMeta = useCategoryMeta(db);
     const valuation = useValuation(db);
 
-    return expenseContributionsFrom(data, categoryMeta, valuation.displayCurrency, valuation.rates);
+    return expenseContributionsFrom(data, parts, categoryMeta, valuation.displayCurrency, valuation.rates);
 }
 
 // Null means no budget is set, never "not read yet": the read runs in render. Only the current window is written
@@ -438,7 +444,7 @@ function useEarliestContribution(db: Database, categoryId: string | null): Date 
     const contributingKey = contributingIds?.join(",") ?? "";
 
     const rows = useLiveQuery(
-        transactions,
+        [transactions, transactionSplits],
         () =>
             db
                 .select({ date: transactions.date })
@@ -447,7 +453,9 @@ function useEarliestContribution(db: Database, categoryId: string | null): Date 
                     and(
                         eq(transactions.income, false),
                         isNull(transactions.deletedAt),
-                        contributingIds ? inArray(transactions.categoryId, contributingIds) : undefined
+                        contributingIds
+                            ? or(inArray(transactions.categoryId, contributingIds), partInScope(db, contributingIds))
+                            : undefined
                     )
                 )
                 .orderBy(asc(transactions.date))
@@ -489,8 +497,10 @@ export function useBudgetContributions(
 
     const contributingKey = contributingIds?.join(",") ?? "";
 
+    const parts = useParts(db, categoryMeta);
+
     const data = useLiveQuery(
-        [transactions, transfers],
+        [transactions, transactionSplits, transfers],
         () =>
             db
                 .select({
@@ -505,12 +515,14 @@ export function useBudgetContributions(
                         isNull(transactions.deletedAt),
                         gte(transactions.date, new Date(startMs)),
                         lte(transactions.date, new Date(endMs)),
-                        contributingIds ? inArray(transactions.categoryId, contributingIds) : undefined
+                        contributingIds
+                            ? or(inArray(transactions.categoryId, contributingIds), partInScope(db, contributingIds))
+                            : undefined
                     )
                 )
                 .orderBy(desc(transactions.date), asc(transactions.feeForId)),
         [contributingKey, startMs, endMs]
     );
 
-    return useDecoratedRows(db, data);
+    return useDecoratedRows(db, contributingIds ? categoryScopedRows(data, parts, contributingIds) : data);
 }

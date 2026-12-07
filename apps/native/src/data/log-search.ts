@@ -1,5 +1,5 @@
 import type { Database } from "@/db/client";
-import { transactions, transfers } from "@/db/schema";
+import { transactionSplits, transactions, transfers } from "@/db/schema";
 
 import { useCategoryMeta } from "./categories";
 import { useLiveQuery } from "./live-query";
@@ -25,7 +25,7 @@ export function useSearchedTransactions(db: Database, query: string, nowMs: numb
     }
 
     const rows = useLiveQuery(
-        [transactions, transfers],
+        [transactions, transactionSplits, transfers],
         () => searchedTransactionsQuery(db, { categoryIds, nowMs, query: trimmed }),
         [trimmed, categoryIds.join(","), nowMs],
         nowMs

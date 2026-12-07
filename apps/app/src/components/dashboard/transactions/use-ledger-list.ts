@@ -142,7 +142,7 @@ export function useLedgerList() {
             refine(
                 params,
                 queryRows(
-                    { ...ledger, rows: ledger.upcoming, transfers: [] },
+                    { ...ledger, rows: ledger.upcoming, parts: ledger.upcomingParts, transfers: [] },
                     {
                         accounts: params.accounts,
                         categories: params.categories,

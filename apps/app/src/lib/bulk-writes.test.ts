@@ -86,6 +86,7 @@ const ledgerWith = (transactions: unknown[], installmentPlans: unknown[] = [], e
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions,
             transfers: [],
             // SAFETY: rows carry what these rules read, the validators are not under test.

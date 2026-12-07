@@ -20,6 +20,7 @@ import {
 } from "@outlayr/money/ledger-zone";
 import { P2P_QUOTE, P2P_RATE_TYPES } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
+import { partsByEntry, rowsWithin } from "@outlayr/money/split";
 import { transactionsToCsv } from "@outlayr/money/transaction-csv";
 import type { ExportableTransaction } from "@outlayr/money/transaction-csv";
 import { buildRateTable } from "@outlayr/money/valuation";
@@ -326,7 +327,7 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
     const firstDayOfMonth = Number(yield* setting(userId, "firstDayOfMonth")) || 1;
     const clock = yield* ledgerClock(userId);
     const window = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, Math.max(0, Math.trunc(monthsAgo)));
-    const [transactions, categories, rates] = yield* Effect.all(
+    const [transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
                 .table("transactions")
@@ -339,6 +340,10 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
                 )
                 .collect(),
             reader
+                .table("transactionSplits")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
                 .table("categories")
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
@@ -347,7 +352,7 @@ export const spendingSummaryOf = Effect.fn("McpLedger.spendingSummary")(function
         { concurrency: "unbounded" }
     );
     return spendingSummaryFrom(
-        { categories, transactions },
+        { categories, transactionSplits, transactions },
         { currency, firstDayOfMonth, timeZone: null },
         rates,
         clock,
@@ -369,7 +374,7 @@ export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* sp
     const count = trendMonths(months);
     const oldest = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, count - 1);
     const newest = monthWindow(clock.now, clock.offsetAt, firstDayOfMonth, 0);
-    const [transactions, categories, rates] = yield* Effect.all(
+    const [transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
                 .table("transactions")
@@ -382,6 +387,10 @@ export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* sp
                 )
                 .collect(),
             reader
+                .table("transactionSplits")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
                 .table("categories")
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
@@ -389,15 +398,27 @@ export const spendingTrendOf = Effect.fn("McpLedger.spendingTrend")(function* sp
         ],
         { concurrency: "unbounded" }
     );
-    const scope = categoryId === undefined ? null : categoryScope(categories, categoryId);
+    const scope =
+        categoryId === undefined
+            ? null
+            : categoryScope(
+                  categories.filter((row) => row.deletedAt === null),
+                  categoryId
+              );
     const scoped =
         scope === null
             ? transactions
-            : transactions.filter((row) => row.categoryId !== null && scope.has(row.categoryId));
+            : rowsWithin(
+                  transactions,
+                  partsByEntry(transactionSplits),
+                  (row) => row.localId,
+                  (id) => id !== null && scope.has(id)
+              );
     const monthsOf = [];
     for (let monthsAgo = count - 1; monthsAgo >= 0; monthsAgo -= 1) {
         const view = spendingSummaryFrom(
-            { categories, transactions: scoped },
+            // `scoped` already holds only the parts in scope.
+            { categories, transactionSplits: [], transactions: scoped },
             { currency, firstDayOfMonth, timeZone: null },
             rates,
             clock,
@@ -544,7 +565,7 @@ export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budg
     const reader = yield* DatabaseReader;
     const currency = (yield* setting(userId, "currency")) ?? "USD";
     const clock = yield* ledgerClock(userId);
-    const [mainBudget, budgets, transactions, categories, rates] = yield* Effect.all(
+    const [mainBudget, budgets, transactions, transactionSplits, categories, rates] = yield* Effect.all(
         [
             reader
                 .table("mainBudget")
@@ -561,6 +582,10 @@ export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budg
                 )
                 .collect(),
             reader
+                .table("transactionSplits")
+                .index("by_user_and_seq", (q) => q.eq("userId", userId))
+                .collect(),
+            reader
                 .table("categories")
                 .index("by_user_and_seq", (q) => q.eq("userId", userId))
                 .collect(),
@@ -573,6 +598,7 @@ export const budgetStatusOf = Effect.fn("McpLedger.budgetStatus")(function* budg
             budgets: budgetId === undefined ? budgets : budgets.filter((row) => row.localId === budgetId),
             categories,
             mainBudget: budgetId === undefined ? mainBudget : mainBudget.filter((row) => row.localId === budgetId),
+            transactionSplits,
             transactions,
         },
         currency,

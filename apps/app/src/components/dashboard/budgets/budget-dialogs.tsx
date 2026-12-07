@@ -174,7 +174,7 @@ function useChoices(): readonly Choice[] {
     const scanned = useMemo(() => {
         const overview = budgetsOverview(ledger, monthNow(ledger));
         const spent = new Map(overview.open.map((line) => [line.categoryId, line.spent]));
-        const spentOn = new Set(ledger.rows.filter((row) => !row.income).map((row) => row.topId));
+        const spentOn = new Set(ledger.parts.filter((row) => !row.income).map((row) => row.topId));
         const targets = new Map([...[...ledger.categories].filter(([id]) => spentOn.has(id)), ...ledger.budgetTargets]);
         targets.delete(UNCATEGORIZED_ID);
         return [...targets.values()].map((target) => ({

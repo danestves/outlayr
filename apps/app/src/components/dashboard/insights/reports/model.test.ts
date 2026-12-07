@@ -65,6 +65,15 @@ const entry = (
         ...extra,
     });
 
+const part = (transactionId: string, categoryId: string, amount: number, sortOrder: number) =>
+    docOf<"transactionSplits">({
+        ...envelope(`part-${sortOrder}`),
+        amount,
+        categoryId,
+        sortOrder,
+        transactionId,
+    });
+
 const books = (transactions: LedgerBooks["transactions"], fields: Partial<LedgerBooks> = {}): LedgerBooks => ({
     accounts: [],
     appMeta: [{ key: "timeZone", value: "UTC" }],
@@ -76,6 +85,7 @@ const books = (transactions: LedgerBooks["transactions"], fields: Partial<Ledger
     installmentPlans: [],
     installments: [],
     savingsGoals: [],
+    transactionSplits: [],
     mainBudget: [],
     outsideMoves: [],
     outsidePayments: [],
@@ -115,6 +125,26 @@ describe("buildReport", () => {
         const food = rows.find((row) => row.label.id === "food");
         expect(food?.values).toEqual([100, 200, 340]);
         expect(totals.values).toEqual([1950, 200, 340]);
+    });
+
+    it("splits a category report by part but counts the entry once, and reads another dimension whole", () => {
+        const fields = {
+            categories: [category("food", "Groceries", "#53915a"), category("home", "Home", "#b26c43")],
+            transactionSplits: [part("split", "food", 70, 0), part("split", "home", 30, 1)],
+            transactions: [entry("split", "2026-10-04T12:00:00Z", 100, "food", { note: "Target" })],
+        };
+        const range = { from: "2026-10", to: "2026-10" };
+        const byCategory = report({ range }, fields);
+        const byMerchant = report({ range, rows: "merchant" }, fields);
+
+        expect(byCategory.rows.map((row) => [row.label.id, row.total])).toStrictEqual([
+            ["food", 70],
+            ["home", 30],
+        ]);
+        expect(byCategory.entries).toBe(1);
+        expect(byCategory.totals.total).toBe(100);
+        expect(byMerchant.rows.map((row) => [row.label.id, row.total])).toStrictEqual([["target", 100]]);
+        expect(byMerchant.entries).toBe(1);
     });
 
     it("counts income toward net and nothing else", () => {

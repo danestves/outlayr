@@ -1,9 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
+import type { PartsByEntry } from "@outlayr/money/split";
+import { partsByEntry } from "@outlayr/money/split";
 import { buildRateTable } from "@outlayr/money/valuation";
 import { describe, expect, it } from "vite-plus/test";
 
+import type { CategoryMeta } from "./insights";
 import { monthRecap } from "./month-recap";
 import type { RecapRow } from "./month-recap";
 
@@ -19,17 +22,19 @@ function row(overrides: Partial<RecapRow> = {}): RecapRow {
         categoryId: null,
         currency: "USD",
         date: at(2026, 10, 5),
+        id: "row",
         income: false,
         parentId: null,
         ...overrides,
     };
 }
 
-function recap(rows: RecapRow[], displayCurrency = "USD", rates = buildRateTable([])) {
+function recap(rows: RecapRow[], displayCurrency = "USD", rates = buildRateTable([]), parts: PartsByEntry = new Map()) {
     return monthRecap({
         categoriesById: new Map(),
         month: at(2026, 10, 15),
         now: NOW,
+        parts,
         rows,
         valuation: { displayCurrency, rates },
     });
@@ -79,6 +84,38 @@ describe("monthRecap days", () => {
         expect(result.daysLogged).toBe(2);
         expect(result.entries).toBe(3);
         expect([result.days[0], result.days[30], result.days[15]]).toStrictEqual([true, true, false]);
+    });
+
+    it("counts a split entry once and credits its parts to the parent", () => {
+        const meta = (id: string, parentId: string | null, name: string | null): CategoryMeta => ({
+            color: null,
+            emoji: null,
+            icon: null,
+            id,
+            income: false,
+            name,
+            parentId,
+        });
+        const result = monthRecap({
+            categoriesById: new Map<string, CategoryMeta>([
+                ["food", meta("food", null, "Food")],
+                ["groceries", meta("groceries", "food", null)],
+                ["dining", meta("dining", "food", null)],
+            ]),
+            month: at(2026, 10, 15),
+            now: NOW,
+            parts: partsByEntry([
+                { amount: 70, categoryId: "groceries", transactionId: "dinner" },
+                { amount: 30, categoryId: "dining", transactionId: "dinner" },
+            ]),
+            rows: [row({ amount: 100, categoryId: "food", id: "dinner" })],
+            valuation: { displayCurrency: "USD", rates: buildRateTable([]) },
+        });
+
+        expect(result.entries).toBe(1);
+        expect(result.spent).toBe(100);
+        expect(result.daysLogged).toBe(1);
+        expect(result.topCategories[0]).toMatchObject({ amount: 100, name: "Food" });
     });
 });
 

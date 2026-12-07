@@ -1,10 +1,12 @@
-import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
-import { transactions, transfers } from "@/db/schema";
+import { transactionSplits, transactions, transfers } from "@/db/schema";
 
 import { useCategoryMeta } from "./categories";
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
+import { categoryScopedRows, partInScope } from "./splits-core";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
 import { lentInTransfers, unsentInOutbox } from "./transactions-core";
@@ -42,9 +44,10 @@ export function useWindowTransactions(db: Database, query: WindowTransactionsQue
     }
 
     const contributingKey = contributingIds?.join(",") ?? "";
+    const parts = useParts(db, categoryMeta);
 
     const data = useLiveQuery(
-        [transactions, transfers],
+        [transactions, transactionSplits, transfers],
         () => {
             if (!enabled) {
                 return db
@@ -71,7 +74,9 @@ export function useWindowTransactions(db: Database, query: WindowTransactionsQue
                         lt(transactions.date, new Date(endMs)),
                         lte(transactions.date, new Date(nowMs)),
                         income == null ? undefined : eq(transactions.income, income),
-                        contributingIds ? inArray(transactions.categoryId, contributingIds) : undefined
+                        contributingIds
+                            ? or(inArray(transactions.categoryId, contributingIds), partInScope(db, contributingIds))
+                            : undefined
                     )
                 )
                 .orderBy(desc(transactions.date), asc(transactions.feeForId));
@@ -80,5 +85,5 @@ export function useWindowTransactions(db: Database, query: WindowTransactionsQue
         nowMs
     );
 
-    return useDecoratedRows(db, data);
+    return useDecoratedRows(db, contributingIds ? categoryScopedRows(data, parts, contributingIds) : data);
 }

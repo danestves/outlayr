@@ -53,6 +53,7 @@ const ledger = prepareLedger(
         outsideMoves: [],
         outsidePayments: [],
         savingsGoals: [],
+        transactionSplits: [],
         transactions: [],
         transfers: [],
     } as unknown as LedgerBooks,

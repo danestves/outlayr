@@ -1,6 +1,13 @@
 import { merchantKey } from "@outlayr/money/merchant-key";
 
-import { UNCATEGORIZED_ID, round, rowsBetween, total } from "../../../../lib/dashboard-series-ledger";
+import {
+    UNCATEGORIZED_ID,
+    foldParts,
+    partsBetween,
+    round,
+    rowsBetween,
+    total,
+} from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "../../../../lib/dashboard-series-ledger";
 import { periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
@@ -39,20 +46,25 @@ export interface Flow {
 
 const signed = (metric: Metric, row: LedgerRow) => (metric === "net" && !row.income ? -row.amount : row.amount);
 
-/** The rows a metric reads, from `from` through `to`: spending, income, or both with spending negative. */
+/**
+ * The rows a metric reads, from `from` through `to`: spending, income, or both with spending negative. One per entry,
+ * or per part with `split`.
+ */
 export function flowsOf(
     ledger: Ledger,
     scope: Scope,
     metric: Metric,
     from: string,
     to: string,
-    category: string | null
+    category: string | null,
+    split = false
 ): Flow[] {
     const kinds = metric === "net" ? [false, true] : [metric === "income"];
-    return kinds
-        .flatMap((income) => rowsBetween(ledger, scope, from, to, income))
-        .filter((row) => category === null || row.topId === category)
-        .map((row) => ({ row, value: signed(metric, row) }));
+    const read = split || category !== null ? partsBetween : rowsBetween;
+    const rows = kinds
+        .flatMap((income) => read(ledger, scope, from, to, income))
+        .filter((row) => category === null || row.topId === category);
+    return (split ? rows : foldParts(rows)).map((row) => ({ row, value: signed(metric, row) }));
 }
 
 const sum = (ledger: Ledger, flows: readonly Flow[]) =>
@@ -120,7 +132,7 @@ function groupFlows(ledger: Ledger, flows: readonly Flow[], keyOf: KeyOf): Group
                 amount: sum(ledger, members),
                 categoryId: lead,
                 color: category?.color ?? "",
-                count: members.length,
+                count: new Set(members.map(({ row }) => row.id)).size,
                 id: head?.key ?? "",
                 name: head?.name ?? "",
                 parent: head?.parent ?? null,
@@ -189,7 +201,7 @@ export function splitByTag(ledger: Ledger, flows: readonly Flow[], { links, tags
                     amount: sum(ledger, members),
                     categoryId: UNCATEGORIZED_ID,
                     color: "",
-                    count: members.length,
+                    count: new Set(members.map(({ row }) => row.id)).size,
                     id: tag.localId,
                     name: tag.name,
                     parent: null,
@@ -276,7 +288,12 @@ function columnOf(ledger: Ledger, keyOf: KeyOf, flowsBetween: FlowsBetween, colu
     const last = ledger.today < column.to ? ledger.today : column.to;
     const flows = flowsBetween(column.from, last);
     const groups = new Map(groupFlows(ledger, flows, keyOf).map((group) => [group.id, group]));
-    return { absolute: groupAbsOf(groups), count: flows.length, groups, total: sum(ledger, flows) };
+    return {
+        absolute: groupAbsOf(groups),
+        count: new Set(flows.map(({ row }) => row.id)).size,
+        groups,
+        total: sum(ledger, flows),
+    };
 }
 
 /** The groups of every displayed span, the biggest over all of them first, named by the latest span that held one. */
@@ -407,7 +424,9 @@ export interface HeatQuery {
 export function heatOf(ledger: Ledger, scope: Scope, span: Period, query: HeatQuery): HeatMatrix {
     const { category, dimension, metric } = query;
     const keyOf = keyerFor(ledger, dimension);
-    return matrixOf(ledger, span, metric, keyOf, (from, to) => flowsOf(ledger, scope, metric, from, to, category));
+    return matrixOf(ledger, span, metric, keyOf, (from, to) =>
+        flowsOf(ledger, scope, metric, from, to, category, dimension !== "merchant")
+    );
 }
 
 interface TagColumn extends Column {
@@ -435,7 +454,13 @@ function tagColumnOf(
         name: "",
         parent: null,
     });
-    return { absolute: groupAbsOf(groups), count: flows.length, groups, split, total: sum(ledger, flows) };
+    return {
+        absolute: groupAbsOf(groups),
+        count: new Set(flows.map(({ row }) => row.id)).size,
+        groups,
+        split,
+        total: sum(ledger, flows),
+    };
 }
 
 /** The entries linked to a tag the named rows leave out, each counted once however many of its tags are folded. */
@@ -542,7 +567,7 @@ export function tagCategoryHeatOf(
     const { category, metric, tag } = query;
     const keyOf = keyerFor(ledger, "category");
     return matrixOf(ledger, span, metric, keyOf, (from, to) => {
-        const flows = splitByTag(ledger, flowsOf(ledger, scope, metric, from, to, category), tags);
+        const flows = splitByTag(ledger, flowsOf(ledger, scope, metric, from, to, category, true), tags);
         return flows.byTag.get(tag) ?? [];
     });
 }

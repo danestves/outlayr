@@ -1,5 +1,5 @@
 import type { CategoryBudget } from "../../../../lib/dashboard-series";
-import { round, rowsBetween, total } from "../../../../lib/dashboard-series-ledger";
+import { partsBetween, round, rowsBetween, total } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "../../../../lib/dashboard-series-ledger";
 import type { Period } from "../../../../lib/dashboard-series-period";
 import { standouts } from "../answers";
@@ -203,13 +203,15 @@ export function findingsOf({
     const expenses = rowsBetween(ledger, scope, period.from, through, false).filter((row) => row.amount > 0);
     const biggest = largestExpense(expenses);
     if (biggest !== null) {
+        const parts = partsBetween(ledger, scope, period.from, through, false);
+        const categorized = largestExpense(parts.filter((row) => row.id === biggest.id)) ?? biggest;
         findings.push({
             amount: biggest.amount,
-            categoryId: biggest.topId,
+            categoryId: categorized.topId,
             day: biggest.day,
             days: daysOf(
                 ledger,
-                expenses.filter((row) => row.topId === biggest.topId || row.categoryId === biggest.topId)
+                parts.filter((row) => row.topId === categorized.topId || row.categoryId === categorized.topId)
             ),
             id: "biggest",
             impact: biggest.amount,
@@ -220,7 +222,7 @@ export function findingsOf({
 
     if (usual !== null && closed) {
         const spent = new Map<string, number>();
-        for (const row of rowsBetween(ledger, scope, period.from, through, false)) {
+        for (const row of partsBetween(ledger, scope, period.from, through, false)) {
             spent.set(row.topId, (spent.get(row.topId) ?? 0) + row.amount);
         }
         const compared = [...usual.byCategory].filter(

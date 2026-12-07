@@ -69,6 +69,7 @@ function ledgerWith({
                 planId: "plan",
             })),
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [
                 {
                     ...envelope("desk"),

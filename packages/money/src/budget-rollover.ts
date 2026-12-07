@@ -1,4 +1,4 @@
-import { contributesTo } from "./budget-spent";
+import { amountToward } from "./budget-spent";
 import type { ExpenseContribution } from "./budget-spent";
 import { previousPeriodStart } from "./budget-window";
 import type { BudgetWindow } from "./budget-window";
@@ -63,11 +63,11 @@ export function rolloverCarryFrom(
     const oldestStart = starts.at(-1) ?? Number.POSITIVE_INFINITY;
     for (const row of rows) {
         const at = row.date.getTime();
-        if (at < oldestStart || at >= newestEnd || !contributesTo(row, categoryId)) {
+        if (at < oldestStart || at >= newestEnd) {
             continue;
         }
         const index = starts.findIndex((start) => at >= start);
-        sums[index] = (sums[index] ?? 0) + row.amount;
+        sums[index] = (sums[index] ?? 0) + amountToward(row, categoryId);
     }
     const spentByStart = new Map(starts.map((start, index) => [start, sums[index] ?? 0]));
     return rolloverCarry({ ...input, spentIn: (start) => spentByStart.get(start.getTime()) ?? 0 });

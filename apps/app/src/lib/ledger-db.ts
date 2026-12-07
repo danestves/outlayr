@@ -351,6 +351,7 @@ export function pulledBooks(rows: readonly PulledRow[], exchangeRates: readonly 
         outsideMoves: docsIn("outsideMoves"),
         outsidePayments: docsIn("outsidePayments"),
         savingsGoals: docsIn("savingsGoals"),
+        transactionSplits: docsIn("transactionSplits"),
         transactions: docsIn("transactions"),
         transfers: docsIn("transfers"),
     };
@@ -465,6 +466,7 @@ export const ledgerBooks = (db: DbClient): LedgerBooks => ({
     outsideMoves: rowsOf(db, ledgerCollections.outsideMoves),
     outsidePayments: rowsOf(db, ledgerCollections.outsidePayments),
     savingsGoals: rowsOf(db, ledgerCollections.savingsGoals),
+    transactionSplits: rowsOf(db, ledgerCollections.transactionSplits),
     transactions: rowsOf(db, ledgerCollections.transactions),
     transfers: rowsOf(db, ledgerCollections.transfers),
 });
@@ -483,6 +485,7 @@ export function useLedgerBooks(): LedgerBooks {
     const outsideMoves = useRows(ledgerCollections.outsideMoves);
     const outsidePayments = useRows(ledgerCollections.outsidePayments);
     const savingsGoals = useRows(ledgerCollections.savingsGoals);
+    const transactionSplits = useRows(ledgerCollections.transactionSplits);
     const transactions = useRows(ledgerCollections.transactions);
     const transfers = useRows(ledgerCollections.transfers);
     return useMemo(
@@ -500,6 +503,7 @@ export function useLedgerBooks(): LedgerBooks {
             outsideMoves,
             outsidePayments,
             savingsGoals,
+            transactionSplits,
             transactions,
             transfers,
         }),
@@ -517,6 +521,7 @@ export function useLedgerBooks(): LedgerBooks {
             outsideMoves,
             outsidePayments,
             savingsGoals,
+            transactionSplits,
             transactions,
             transfers,
         ]

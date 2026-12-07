@@ -1,3 +1,4 @@
+import { amountToward } from "./budget-spent";
 import type { ExpenseContribution } from "./budget-spent";
 import { previousPeriodStart } from "./budget-window";
 import type { BudgetWindow } from "./budget-window";
@@ -89,7 +90,7 @@ export function spendPerWindow(
             if (at < window.start.getTime() || at >= window.end.getTime()) {
                 continue;
             }
-            add(EVERY_SCOPE, index, row.amount);
+            add(EVERY_SCOPE, index, amountToward(row, null));
             if (row.categoryId) {
                 add(row.categoryId, index, row.amount);
             }

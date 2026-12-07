@@ -486,9 +486,28 @@ const readHistories: fc.Arbitrary<ReadHistory> = fc.record({
 
 const readExpected = ({ amount, category, decimals, explicit }: ReadHistory) => {
     const given: Part[] = explicit.map((one) => ({ amount: asMajor(one.minor, decimals), categoryId: one.category }));
-    const read: Part[] = explicit.length === 0 ? [{ amount: asMajor(amount, decimals), categoryId: category }] : given;
+    const weight = explicit.reduce((all, one) => all + one.minor, 0);
+    const read: Part[] =
+        explicit.length < 2 || weight === 0
+            ? [{ amount: asMajor(amount, decimals), categoryId: category }]
+            : explicit.map((one) => ({
+                  amount: asMajor(
+                      Number((BigInt(amount) * BigInt(one.minor) * 1_000_000n) / BigInt(weight)) / 1e6,
+                      decimals
+                  ),
+                  categoryId: one.category,
+              }));
     return { callerKept: given, read, real: explicit.length > 1 };
 };
+
+// A share that does not divide evenly differs from the model by float noise, far under a minor unit.
+const settled = (read: unknown, expected: Part[]): unknown =>
+    Array.isArray(read)
+        ? read.map((one: Part, index) => {
+              const wanted = expected[index]?.amount ?? Number.NaN;
+              return Math.abs(one.amount - wanted) < 1e-5 ? { ...one, amount: wanted } : one;
+          })
+        : read;
 
 const readState = (count: number): (typeof readStates)[number] => {
     if (count === 0) {
@@ -510,16 +529,19 @@ describe("split reading", () => {
                             : one
                     ),
                 history: { constructed: "two explicit parts" },
-                law: "an entry reads as its explicit allocations or one implicit whole",
+                law: "an entry reads as its amount shared by its explicit allocations or one implicit whole",
                 name: "reads nothing",
             },
         ],
         check: (_plan, observations, expected) =>
-            failedWith("an entry reads as its explicit allocations or one implicit whole", observations) ??
+            failedWith(
+                "an entry reads as its amount shared by its explicit allocations or one implicit whole",
+                observations
+            ) ??
             differs(
                 "read",
-                "an entry reads as its explicit allocations or one implicit whole",
-                observed(observations, "read")[0],
+                "an entry reads as its amount shared by its explicit allocations or one implicit whole",
+                settled(observed(observations, "read")[0], expected.read),
                 expected.read
             ) ??
             differs(
@@ -536,10 +558,7 @@ describe("split reading", () => {
                     amount: asMajor(one.minor, decimals),
                     categoryId: one.category,
                 }));
-                const result = allocationsFor(
-                    { amount: asMajor(amount, decimals), categoryId: category, id: "entry" },
-                    given
-                );
+                const result = allocationsFor({ amount: asMajor(amount, decimals), categoryId: category }, given);
                 observe(
                     "read",
                     result.map(({ amount: shown, categoryId }) => ({ amount: shown, categoryId }))
@@ -576,6 +595,19 @@ describe("split reading", () => {
                 },
                 {
                     build: (): ReadHistory => ({
+                        amount: 5000,
+                        category: "food",
+                        decimals: 2,
+                        explicit: [
+                            { category: "food", minor: 2500 },
+                            { category: "home", minor: 1500 },
+                        ],
+                    }),
+                    enters: ["explicit"],
+                    name: "an amount moved after the split",
+                },
+                {
+                    build: (): ReadHistory => ({
                         amount: 4000,
                         category: "food",
                         decimals: 3,
@@ -592,10 +624,10 @@ describe("split reading", () => {
         id: "split.reading.implicit-whole",
         law: {
             authority:
-                "split.ts:1 `An entry with no explicit allocations has one implicit allocation: its whole amount to its own categoryId`; split.test.ts `does not hand back the caller's own array to mutate`, `uses the explicit allocations when the entry has them`; split-draft.ts:48 `A single part is stored as no split, so allocationsFor keeps returning the implicit whole`.",
+                "split.ts:1 `An entry with fewer than two explicit allocations has one implicit allocation: its whole amount to its own categoryId`; split.ts `A bank or assistant edit can move the amount without its parts, so they weigh the amount instead of replacing it`; split-draft.ts `A single part is stored as no split: allocationsFor reads it as the implicit whole`.",
             limits: "Only the amounts and categories of the result are observed, not whether the objects are fresh beyond the caller's amounts staying put.",
             statement:
-                "For every entry and every list of explicit allocations, allocationsFor reads one allocation of the entry's whole amount and own category when the list is empty and otherwise the list's own parts, whatever the caller does to the result afterwards leaves the caller's list as it was, and isRealSplit holds from two parts.",
+                "For every entry and every list of explicit allocations, allocationsFor reads one allocation of the entry's whole amount and own category when the list has fewer than two parts or they come to nothing and otherwise the entry's amount in proportion to the list's parts, whatever the caller does to the result afterwards leaves the caller's list as it was, and isRealSplit holds from two parts.",
         },
         model: readExpected,
         owns: ["src/split.ts#allocationsFor", "src/split-draft.ts#isRealSplit"],

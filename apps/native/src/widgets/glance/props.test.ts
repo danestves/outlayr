@@ -45,6 +45,7 @@ const figures: AndroidWidgetFigures = {
     todayCount: 1,
     todaySpent: 12,
     use24HourClock: true,
+    wholeContributions: [],
 };
 
 const entry = (id: string, date: Date, income = false) => ({

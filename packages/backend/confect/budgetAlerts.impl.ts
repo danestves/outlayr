@@ -228,7 +228,7 @@ const check = FunctionImpl.make(
         );
         const main = mainBudget.find((row) => row.deletedAt === null) ?? null;
         const from = budgetAlertReadFrom(budgets, main, offsetAt, now);
-        const [rates, transactions] = yield* Effect.all(
+        const [rates, transactions, transactionSplits] = yield* Effect.all(
             [
                 ratesIn(currency),
                 from === null
@@ -239,13 +239,21 @@ const check = FunctionImpl.make(
                               q.eq("userId", ledgerKey).eq("deletedAt", null).gte("date", from).lte("date", now)
                           )
                           .collect(),
+                from === null
+                    ? Effect.succeed([])
+                    : reader
+                          .table("transactionSplits")
+                          .index("by_user_and_seq", (q) => q.eq("userId", ledgerKey))
+                          .collect(),
             ],
             { concurrency: "unbounded" }
         );
-        const standings = budgetStandings({ budgets, categories, mainBudget, transactions }, currency, rates, {
-            now,
-            offsetAt,
-        });
+        const standings = budgetStandings(
+            { budgets, categories, mainBudget, transactionSplits, transactions },
+            currency,
+            rates,
+            { now, offsetAt }
+        );
         // A budget has one mark; a duplicate can only come from two checks racing, so the spare goes.
         const marksByBudget = new Map<string, (typeof marks)[number]>();
         for (const mark of marks) {

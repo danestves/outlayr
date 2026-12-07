@@ -3,7 +3,15 @@ import type { DayLevel } from "panelui-web/day-grid";
 
 import { categoryBudgets, change, spendSeries } from "../../../lib/dashboard-series";
 import type { CategoryBudget } from "../../../lib/dashboard-series";
-import { endOfDay, rowsBetween, round, startOfDay, total } from "../../../lib/dashboard-series-ledger";
+import {
+    endOfDay,
+    foldParts,
+    partsBetween,
+    rowsBetween,
+    round,
+    startOfDay,
+    total,
+} from "../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "../../../lib/dashboard-series-ledger";
 import { netWorthPoints } from "../../../lib/dashboard-series-net-worth";
 import {
@@ -89,9 +97,11 @@ export function everyMonth(ledger: Ledger, range: Period, scope: Scope, categori
     const picked = new Set(categories);
     const through = ledger.today < range.to ? ledger.today : range.to;
     const months = monthsOf(ledger, range).map((month) => {
-        const rows = rowsBetween(ledger, scope, month.from, month.to < through ? month.to : through, false).filter(
-            (row) => picked.size === 0 || picked.has(row.topId)
-        );
+        const to = month.to < through ? month.to : through;
+        const rows =
+            picked.size === 0
+                ? rowsBetween(ledger, scope, month.from, to, false)
+                : partsBetween(ledger, scope, month.from, to, false).filter((row) => picked.has(row.topId));
         return { amount: total(ledger, rows), key: month.key, started: month.from <= through };
     });
     const year = range.key.slice(0, 4);
@@ -115,7 +125,7 @@ export function everyMonth(ledger: Ledger, range: Period, scope: Scope, categori
 export function categorySpend(ledger: Ledger, period: Period, scope: Scope, categories: readonly string[]) {
     const picked = new Set(categories);
     const split = (from: string, to: string) => {
-        const rows = rowsBetween(ledger, scope, from, to, false);
+        const rows = partsBetween(ledger, scope, from, to, false);
         const value = total(
             ledger,
             rows.filter((row) => picked.has(row.topId))
@@ -172,7 +182,7 @@ export function wholePercents(amounts: readonly number[]) {
 export function spendSplit(ledger: Ledger, period: Period, scope: Scope, categories: readonly string[], shown = 3) {
     const picked = new Set(categories);
     const through = ledger.today < period.to ? ledger.today : period.to;
-    const rows = rowsBetween(ledger, scope, period.from, through, false).filter(
+    const rows = partsBetween(ledger, scope, period.from, through, false).filter(
         (row) => picked.size === 0 || picked.has(row.topId)
     );
     const totals = new Map<string, number>();
@@ -248,24 +258,25 @@ export interface DayCell {
 export function everyDay(ledger: Ledger, period: Period, scope: Scope, categories: readonly string[]) {
     const last = ledger.today < period.to ? ledger.today : period.to;
     const picked = new Set(categories);
-    const rows = rowsBetween(ledger, scope, period.from, last, false).filter(
+    const parts = partsBetween(ledger, scope, period.from, last, false).filter(
         (row) => picked.size === 0 || picked.has(row.topId)
     );
-    const byDay = Map.groupBy(rows, (row) => row.day);
+    const whole = picked.size === 0 ? rowsBetween(ledger, scope, period.from, last, false) : parts;
+    const byDay = Map.groupBy(parts, (row) => row.day);
+    const wholeByDay = Map.groupBy(whole, (row) => row.day);
     const elapsed = daysFrom(period.from, last).length;
-    const spent = total(ledger, rows);
+    const spent = total(ledger, whole);
     const average = elapsed > 0 ? round(ledger, spent / elapsed) : 0;
     const cells: DayCell[] = daysFrom(period.from, period.to).map((day) => {
-        const dayRows = byDay.get(day) ?? [];
-        const amount = total(ledger, dayRows);
-        return { amount, day, level: levelOf(amount, average), topId: biggestCategory(dayRows) };
+        const amount = total(ledger, wholeByDay.get(day) ?? []);
+        return { amount, day, level: levelOf(amount, average), topId: biggestCategory(byDay.get(day) ?? []) };
     });
     const [first, ...rest] = cells.filter((cell) => cell.amount > 0).toSorted((a, b) => b.amount - a.amount);
     const second = first && rest.find((cell) => cell.topId !== first.topId || cell.amount !== first.amount);
     return {
         average,
         cells,
-        entries: foldFees(rows).length,
+        entries: foldFees(foldParts(parts)).length,
         lead: (new Date(wallNoon(period.from)).getUTCDay() - ledger.firstWeekday + 8) % 7,
         measured: cells.slice(0, elapsed),
         runnerUp: second ?? null,
@@ -278,7 +289,9 @@ const isEntry = (row: FoldedRow): row is FoldedRow & LedgerRow => !("fromId" in 
 export function dayEntries(ledger: Ledger, day: string, scope: Scope, categories: readonly string[]) {
     const picked = new Set(categories);
     const rows = foldFees(
-        rowsBetween(ledger, scope, day, day, false).filter((row) => picked.size === 0 || picked.has(row.topId))
+        foldParts(
+            partsBetween(ledger, scope, day, day, false).filter((row) => picked.size === 0 || picked.has(row.topId))
+        )
     ).filter(isEntry);
     return rows
         .map((row) => ({ amount: figureOf(ledger, row).amount, id: row.id, note: row.note, topId: row.topId }))

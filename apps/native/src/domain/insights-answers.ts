@@ -1,3 +1,4 @@
+import { amountToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import { EVERY_SCOPE, spendPerWindow } from "@outlayr/money/budget-typical";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
@@ -82,7 +83,7 @@ export function cumulativeByDay(rows: readonly ExpenseContribution[], progress: 
         }
         const day = Math.min(elapsed - 1, daysBetween(startMs, startOfDay(row.date).getTime()));
         if (day >= 0) {
-            perDay[day] = (perDay[day] ?? 0) + row.amount;
+            perDay[day] = (perDay[day] ?? 0) + amountToward(row, null);
         }
     }
     let running = 0;

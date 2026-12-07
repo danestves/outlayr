@@ -1,3 +1,4 @@
+import { amountToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 
@@ -25,7 +26,7 @@ export function dominantCategory(
         if (at < startMs || at > endMs) {
             continue;
         }
-        total += row.amount;
+        total += amountToward(row, null);
         const key = row.parentId ?? row.categoryId;
         if (key) {
             byCategory.set(key, (byCategory.get(key) ?? 0) + row.amount);

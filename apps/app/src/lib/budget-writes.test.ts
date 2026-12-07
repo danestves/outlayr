@@ -25,6 +25,7 @@ const books = (extra: Partial<LedgerBooks> = {}): LedgerBooks => ({
     outsideMoves: [],
     outsidePayments: [],
     savingsGoals: [],
+    transactionSplits: [],
     transactions: [],
     transfers: [],
     ...extra,

@@ -10,7 +10,7 @@ import * as Schema from "effect/Schema";
 import { Meta } from "@/data/app-meta-core";
 import type { SpendDb } from "@/data/budget-spent";
 import { OVERALL_BUDGET_ID } from "@/data/budgets-core";
-import { loadContributions } from "@/data/insights-contributions";
+import { loadContributionLedger } from "@/data/insights-contributions";
 import { writeIdsByTransaction } from "@/data/pending-writes-core";
 import { loadValuation } from "@/data/valuation-source";
 import type { Valuation } from "@/data/valuation-source";
@@ -296,11 +296,15 @@ export const buildWidgetProps = Effect.fn("Widgets.buildProps")(function* buildW
     const entryMoney = (value: number, code: string | null) => formatAmount(value, code ?? currency, showCents);
 
     const valuation = yield* loadValuation(db);
-    const contributions = yield* loadContributions(db, now, valuation);
+    const {
+        entries: wholeContributions,
+        rows: contributions,
+        wholeById,
+    } = yield* loadContributionLedger(db, now, valuation);
     const categoryRows = yield* loadCategories(db);
     const categoriesById = new Map(categoryRows.map((row) => [row.id, row]));
-    const budgets = yield* budgetFigures(db, now, contributions, valuation);
-    const watchEntries = yield* buildWatchEntries(db, now, categoriesById, entryMoney, contributions, valuation);
+    const budgets = yield* budgetFigures(db, now, contributions, wholeContributions, valuation);
+    const watchEntries = yield* buildWatchEntries(db, now, categoriesById, entryMoney, wholeById, valuation);
 
     return {
         Budget: buildBudget(budgets, now, categoriesById, money, whole),
@@ -334,20 +338,20 @@ export const buildWidgetProps = Effect.fn("Widgets.buildProps")(function* buildW
                 income,
                 note,
             })),
-            headers: buildLedgerHeaders(contributions, now, calendar, money),
+            headers: buildLedgerHeaders(wholeContributions, now, calendar, money),
             url: DEEP_LINKS.log,
         },
         Log: {
             chrome: WIDGET_PALETTE,
-            todayCount: countExpenses(contributions, startOfDay(now), now),
+            todayCount: countExpenses(wholeContributions, startOfDay(now), now),
             todayLabel: translateNow("common.today").toUpperCase(),
-            todaySpent: money(sumExpenses(contributions, startOfDay(now), now)),
+            todaySpent: money(sumExpenses(wholeContributions, startOfDay(now), now)),
             url: DEEP_LINKS.newExpense,
         },
         intentBudgets: buildIntentBudgets(budgets, categoriesById, money, whole),
         showCents,
         watchEntries,
-        week: buildWeek(contributions, now, whole),
+        week: buildWeek(wholeContributions, now, whole),
         zeroSpent: money(0),
     } satisfies WidgetProps;
 });
@@ -361,10 +365,12 @@ const budgetFigures = Effect.fn("Widgets.budgetFigures")(function* budgetFigures
     db: SpendDb,
     now: Date,
     contributions: readonly Contribution[],
+    wholeContributions: readonly Contribution[],
     valuation: Valuation
 ) {
     const at = { displayCurrency: valuation.displayCurrency, now, rates: valuation.rates };
     const expenses = contributions.filter((row) => !row.income);
+    const wholeExpenses = wholeContributions.filter((row) => !row.income);
 
     const [main] = yield* attempt("budgets", () =>
         db.select().from(mainBudgetTable).where(isNull(mainBudgetTable.deletedAt)).limit(1)
@@ -375,7 +381,7 @@ const budgetFigures = Effect.fn("Widgets.budgetFigures")(function* budgetFigures
 
     return {
         categories: categoryRows.map((row) => ({ row, ...categoryBudgetFigures(row, expenses, at) })),
-        main: main ? { row: main, ...overallBudgetFigures(main, expenses, at) } : null,
+        main: main ? { row: main, ...overallBudgetFigures(main, wholeExpenses, at) } : null,
     };
 });
 
@@ -390,12 +396,16 @@ function worstBudget(categories: WidgetBudgets["categories"]) {
 export const loadWidgetFigures = Effect.fn("Widgets.loadFigures")(function* loadWidgetFigures(db: SpendDb, now: Date) {
     const settings = yield* loadSettings(db);
     const valuation = yield* loadValuation(db);
-    const contributions = yield* loadContributions(db, now, valuation);
+    const {
+        entries: wholeContributions,
+        rows: contributions,
+        wholeById,
+    } = yield* loadContributionLedger(db, now, valuation);
     const categoryRows = yield* loadCategories(db);
     const categoriesById = new Map(categoryRows.map((row) => [row.id, row]));
-    const budgets = yield* budgetFigures(db, now, contributions, valuation);
+    const budgets = yield* budgetFigures(db, now, contributions, wholeContributions, valuation);
     const budget = budgets.main ?? worstBudget(budgets.categories);
-    const entries = yield* loadLedgerRows(db, now, categoriesById, contributions, valuation);
+    const entries = yield* loadLedgerRows(db, now, categoriesById, wholeById, valuation);
     return {
         ...settings,
         budget: budget
@@ -411,9 +421,10 @@ export const loadWidgetFigures = Effect.fn("Widgets.loadFigures")(function* load
         categoriesById,
         contributions,
         entries,
-        todayCount: countExpenses(contributions, startOfDay(now), now),
-        todaySpent: sumExpenses(contributions, startOfDay(now), now),
+        todayCount: countExpenses(wholeContributions, startOfDay(now), now),
+        todaySpent: sumExpenses(wholeContributions, startOfDay(now), now),
         valuation,
+        wholeContributions,
     };
 });
 
@@ -611,7 +622,7 @@ const loadLedgerRows = Effect.fn("Widgets.loadLedgerRows")(function* loadLedgerR
     db: SpendDb,
     now: Date,
     categoriesById: ReadonlyMap<string, CategoryRow>,
-    contributions: readonly Contribution[],
+    wholeById: ReadonlyMap<string, number>,
     valuation: Valuation
 ) {
     const rows = yield* attempt("entries", () =>
@@ -634,7 +645,6 @@ const loadLedgerRows = Effect.fn("Widgets.loadLedgerRows")(function* loadLedgerR
             .orderBy(desc(transactionsTable.date))
             .limit(LEDGER_LIMIT)
     );
-    const valuedById = new Map(contributions.map((row) => [row.id, row.amount]));
     const { displayCurrency, rates } = valuation;
 
     return rows.map((row) => {
@@ -643,7 +653,7 @@ const loadLedgerRows = Effect.fn("Widgets.loadLedgerRows")(function* loadLedgerR
         const valued =
             row.currency !== null &&
             isExact({ ...row, dateKey: utcDateString(row.date.getTime()) }, displayCurrency, rates)
-                ? valuedById.get(row.id)
+                ? wholeById.get(row.id)
                 : undefined;
         return {
             amount: valued ?? row.amount,
@@ -669,10 +679,10 @@ const buildWatchEntries = Effect.fn("Widgets.buildWatchEntries")(function* build
     now: Date,
     categoriesById: ReadonlyMap<string, CategoryRow>,
     entryMoney: EntryMoney,
-    contributions: readonly Contribution[],
+    wholeById: ReadonlyMap<string, number>,
     valuation: Valuation
 ) {
-    const rows = yield* loadLedgerRows(db, now, categoriesById, contributions, valuation);
+    const rows = yield* loadLedgerRows(db, now, categoriesById, wholeById, valuation);
     const writeIds = yield* writeIdsByTransaction(db);
     return rows.map(({ amount, currency, date, ...row }): WatchEntryProps => ({
         ...row,

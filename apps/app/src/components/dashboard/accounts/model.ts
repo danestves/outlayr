@@ -10,10 +10,11 @@ import { accountLook } from "@outlayr/money/ledger-log";
 import { accountBalances } from "@outlayr/money/ledger-view";
 import { isoDay } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
+import { allocationsFor } from "@outlayr/money/split";
 import { convertUsdSum, valueDatedRowsIn } from "@outlayr/money/valuation";
 
 import { deletedAccount } from "../../../lib/account-writes";
-import { endOfDay, openAccounts, startOfDay } from "../../../lib/dashboard-series-ledger";
+import { endOfDay, openAccounts, startOfDay, UNCATEGORIZED_ID } from "../../../lib/dashboard-series-ledger";
 import type { Ledger } from "../../../lib/dashboard-series-ledger";
 import { accountFlows, netWorthPoints, ownBalanceAt } from "../../../lib/dashboard-series-net-worth";
 import type { AccountFlow } from "../../../lib/dashboard-series-net-worth";
@@ -1081,11 +1082,22 @@ export interface CategoryShare {
 
 export function spentByCategory(ledger: Ledger, accountId: string, from: string, to: string): CategoryShare[] {
     const rows = new Map(ledger.rows.map((row) => [row.id, row]));
+    const partsOf = Map.groupBy(ledger.parts, (part) => part.id);
     const totals = new Map<string, number>();
     for (const flow of flowsOf(ledger, accountId)) {
         const row = rows.get(flow.id);
         if (flow.leg === "flow" && row && !row.income && row.feeFor === null && flow.day >= from && flow.day <= to) {
-            totals.set(row.topId, (totals.get(row.topId) ?? 0) - flow.value);
+            const parts = (partsOf.get(row.id) ?? []).map((part) => ({
+                amount: part.original,
+                categoryId: part.topId,
+            }));
+            for (const { amount, categoryId } of allocationsFor(
+                { amount: -flow.value, categoryId: row.topId },
+                parts
+            )) {
+                const id = categoryId ?? UNCATEGORIZED_ID;
+                totals.set(id, (totals.get(id) ?? 0) + amount);
+            }
         }
     }
     const decimals = decimalsFor(ledger.accounts.get(accountId)?.currency ?? ledger.currency);

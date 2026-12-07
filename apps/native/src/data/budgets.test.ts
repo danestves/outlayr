@@ -1,4 +1,5 @@
-import { categoryBudgetFigures } from "@outlayr/money/budget-figures";
+import { categoryBudgetFigures, overallBudgetFigures } from "@outlayr/money/budget-figures";
+import { spentForCategory, spentForMain } from "@outlayr/money/budget-spent";
 import { BUDGET_TYPE, startOfPeriod } from "@outlayr/money/budget-window";
 import { firstOfMonth, startOfDay } from "@outlayr/money/calendar";
 import { buildRateTable, limitIn } from "@outlayr/money/valuation";
@@ -7,13 +8,24 @@ import * as Effect from "effect/Effect";
 import { beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { appMeta, budgets, categories, exchangeRates, mainBudget, outbox, transactions } from "@/db/schema";
+import {
+    appMeta,
+    budgets,
+    categories,
+    exchangeRates,
+    mainBudget,
+    outbox,
+    transactionSplits,
+    transactions,
+    transfers,
+} from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
 import { expenseContributionQuery } from "./budget-spent";
 import { expenseContributionsFrom, overBudgetReadStart } from "./budgets";
 import type { Budget } from "./budgets";
 import { budgetsRepo, TOMBSTONED_BUDGET } from "./budgets-core";
+import { livePartsQuery, partsByEntryIn } from "./splits-core";
 import { setSyncEnabled } from "./sync-outbox-core";
 
 function getBudgetById(db: Database, id: string) {
@@ -622,7 +634,7 @@ describe("the tab bar's bounded read", () => {
 
     function figuresReading(rows: Budget[], since: number | null) {
         const read = expenseContributionQuery(db, NOW, since === null ? null : new Date(since)).all();
-        const contributions = expenseContributionsFrom(read, categoryMeta, DISPLAY, rates);
+        const contributions = expenseContributionsFrom(read, new Map(), categoryMeta, DISPLAY, rates);
         const figures = rows.map((row) => {
             const { amount, carry, spent } = categoryBudgetFigures(row, contributions, {
                 displayCurrency: DISPLAY,
@@ -639,5 +651,164 @@ describe("the tab bar's bounded read", () => {
         const bounded = figuresReading(rows, overBudgetReadStart(rows, NOW) ?? NOW.getTime() + 1);
         expect(bounded.figures).toStrictEqual(whole.figures);
         expect(bounded.read).toBeLessThan(whole.read);
+    });
+});
+
+describe("an expense split across categories", () => {
+    const NOW = new Date(2026, 9, 18, 15, 0);
+    let db: Database;
+
+    beforeEach(() => {
+        db = migratedDatabase({ foreignKeys: false });
+    });
+
+    async function seedCategories(): Promise<void> {
+        await db.insert(categories).values([
+            { id: "food", income: false, name: "Food", sortOrder: 0, updatedAt: NOW },
+            { id: "home", income: false, name: "Home", sortOrder: 1, updatedAt: NOW },
+        ]);
+    }
+
+    function contributions() {
+        const categoryIds = new Map([
+            ["food", { parentId: null }],
+            ["home", { parentId: null }],
+        ]);
+        const parts = partsByEntryIn(livePartsQuery(db).all(), categoryIds);
+        return expenseContributionsFrom(
+            expenseContributionQuery(db, NOW).all(),
+            parts,
+            categoryIds,
+            "USD",
+            buildRateTable([])
+        );
+    }
+
+    it("credits each part to its own category and the entry whole overall", async () => {
+        await seedCategories();
+        await db.insert(transactions).values({
+            amount: 100,
+            categoryId: "food",
+            date: NOW,
+            day: NOW,
+            id: "run",
+            income: false,
+            month: NOW,
+            note: "",
+            updatedAt: NOW,
+        });
+        await db.insert(transactionSplits).values([
+            { amount: 70, categoryId: "food", id: "p1", sortOrder: 0, transactionId: "run", updatedAt: NOW },
+            { amount: 30, categoryId: "home", id: "p2", sortOrder: 1, transactionId: "run", updatedAt: NOW },
+        ]);
+
+        const rows = contributions();
+
+        expect(spentForCategory(rows, "food", new Date(2026, 9, 1), NOW)).toBe(70);
+        expect(spentForCategory(rows, "home", new Date(2026, 9, 1), NOW)).toBe(30);
+        expect(spentForMain(rows, new Date(2026, 9, 1), NOW)).toBe(100);
+    });
+
+    it("keeps a split exactly under the overall limit its parts' float sum would exceed", async () => {
+        await seedCategories();
+        await db.insert(transactions).values({
+            amount: 49.99,
+            categoryId: "food",
+            date: NOW,
+            day: NOW,
+            id: "cart",
+            income: false,
+            month: NOW,
+            note: "",
+            updatedAt: NOW,
+        });
+        await db.insert(transactionSplits).values([
+            { amount: 0.58, categoryId: "food", id: "p1", sortOrder: 0, transactionId: "cart", updatedAt: NOW },
+            { amount: 49.41, categoryId: "home", id: "p2", sortOrder: 1, transactionId: "cart", updatedAt: NOW },
+        ]);
+
+        const figures = overallBudgetFigures(
+            {
+                amount: 49.99,
+                amountUsd: 49.99,
+                currency: "USD",
+                dateCreated: NOW,
+                rollover: false,
+                startDate: new Date(2026, 9, 1),
+                type: BUDGET_TYPE.month,
+            },
+            contributions(),
+            { displayCurrency: "USD", now: NOW, rates: buildRateTable([]) }
+        );
+
+        expect(figures.spent).toBe(49.99);
+        expect(figures.overBudget).toBe(false);
+    });
+
+    it("values the entry whole before splitting, so a foreign total does not move", async () => {
+        await seedCategories();
+        await db.insert(transactions).values({
+            amount: 2,
+            amountUsd: 1.234999,
+            categoryId: "food",
+            currency: "EUR",
+            date: NOW,
+            day: NOW,
+            id: "cafe",
+            income: false,
+            month: NOW,
+            note: "",
+            updatedAt: NOW,
+        });
+        const unsplit = spentForMain(contributions(), new Date(2026, 9, 1), NOW);
+
+        await db.insert(transactionSplits).values([
+            { amount: 1, categoryId: "food", id: "p1", sortOrder: 0, transactionId: "cafe", updatedAt: NOW },
+            { amount: 1, categoryId: "home", id: "p2", sortOrder: 1, transactionId: "cafe", updatedAt: NOW },
+        ]);
+
+        expect(spentForMain(contributions(), new Date(2026, 9, 1), NOW)).toBe(unsplit);
+        expect(unsplit).toBe(1.234999);
+    });
+
+    it("counts my share's parts by category and the loan by none", async () => {
+        await seedCategories();
+        // 100 spent, 40 lent to a friend: the entry holds my 60 share, split 40/20.
+        await db.insert(transactions).values({
+            amount: 60,
+            categoryId: "food",
+            date: NOW,
+            day: NOW,
+            id: "dinner",
+            income: false,
+            month: NOW,
+            note: "",
+            updatedAt: NOW,
+        });
+        await db.insert(transactionSplits).values([
+            { amount: 40, categoryId: "food", id: "p1", sortOrder: 0, transactionId: "dinner", updatedAt: NOW },
+            { amount: 20, categoryId: "home", id: "p2", sortOrder: 1, transactionId: "dinner", updatedAt: NOW },
+        ]);
+        await db.insert(transfers).values({
+            date: NOW,
+            dateCreated: NOW,
+            day: NOW,
+            fromAccountId: "checking",
+            fromAmount: 40,
+            fromCurrency: "USD",
+            id: "loan",
+            month: NOW,
+            splitForId: "dinner",
+            toAccountId: "friend",
+            toAmount: 40,
+            toCurrency: "USD",
+            updatedAt: NOW,
+        });
+
+        const rows = contributions();
+
+        expect(spentForCategory(rows, "food", new Date(2026, 9, 1), NOW)).toBe(40);
+        expect(spentForCategory(rows, "home", new Date(2026, 9, 1), NOW)).toBe(20);
+        expect(spentForMain(rows, new Date(2026, 9, 1), NOW)).toBe(60);
     });
 });

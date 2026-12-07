@@ -14,7 +14,7 @@ import { useDashboard } from "@/components/dashboard/shell/dashboard";
 import { SheetContent } from "@/components/ui/sheet-content";
 import type { CategoryBudget } from "@/lib/dashboard-series";
 import { monthlyTotals } from "@/lib/dashboard-series-insights";
-import { NEUTRAL_COLOR, rowsBetween } from "@/lib/dashboard-series-ledger";
+import { NEUTRAL_COLOR, foldParts, partsBetween, rowsBetween } from "@/lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "@/lib/dashboard-series-ledger";
 import { periodOf } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
@@ -98,8 +98,10 @@ function entryRows(ledger: Ledger, finding: Finding, scope: Scope, span: Period)
             const to = finding.budget.to < through ? finding.budget.to : through;
             return {
                 income: false,
-                rows: rowsBetween(ledger, scope, finding.budget.from, to, false).filter(
-                    (row) => row.topId === finding.categoryId || row.categoryId === finding.categoryId
+                rows: foldParts(
+                    partsBetween(ledger, scope, finding.budget.from, to, false).filter(
+                        (row) => row.topId === finding.categoryId || row.categoryId === finding.categoryId
+                    )
                 ),
             };
         }
@@ -107,15 +109,19 @@ function entryRows(ledger: Ledger, finding: Finding, scope: Scope, span: Period)
             const ids = new Set(finding.rows.map((row) => row.categoryId));
             return {
                 income: false,
-                rows: rowsBetween(ledger, scope, span.from, through, false).filter((row) => ids.has(row.topId)),
+                rows: foldParts(
+                    partsBetween(ledger, scope, span.from, through, false).filter((row) => ids.has(row.topId))
+                ),
             };
         }
         case "versus":
         case "biggest": {
             return {
                 income: false,
-                rows: rowsBetween(ledger, scope, span.from, through, false).filter(
-                    (row) => row.topId === finding.categoryId || row.categoryId === finding.categoryId
+                rows: foldParts(
+                    partsBetween(ledger, scope, span.from, through, false).filter(
+                        (row) => row.topId === finding.categoryId || row.categoryId === finding.categoryId
+                    )
                 ),
             };
         }

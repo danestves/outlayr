@@ -1,13 +1,15 @@
 import { valueCell } from "@outlayr/money/currency-totals";
+import { allocationsFor } from "@outlayr/money/split";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { useMemo } from "react";
 
 import type { Database } from "@/db/client";
-import { categories, transactions } from "@/db/schema";
+import { categories, transactionSplits, transactions } from "@/db/schema";
 
 import type { Category, CategoryWithChildren } from "./categories-core";
 import { categoryCellQuery, toCurrencyCell } from "./cell-query";
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
 import { useValuation } from "./use-valuation";
 
 export interface CategoryMetaRow {
@@ -57,16 +59,20 @@ export function useCategoryMeta(db: Database): Map<string, CategoryMetaRow> {
 export function useCategoryTotals(db: Database): Map<string, number> {
     // Grouped in SQL, since reducing every transaction in JS each re-run is too slow. Currency and day stay in the
     // grouping because each part converts at its own day's rate.
-    const rows = useLiveQuery(transactions, () => categoryCellQuery(db));
+    const rows = useLiveQuery([transactions, transactionSplits], () => categoryCellQuery(db));
+    const categoryMeta = useCategoryMeta(db);
+    const parts = useParts(db, categoryMeta);
     const { displayCurrency, rates } = useValuation(db);
     const totals = new Map<string, number>();
     for (const row of rows) {
-        if (row.categoryId == null) {
-            continue;
-        }
         const cell = toCurrencyCell(row);
-        const previous = totals.get(row.categoryId) ?? 0;
-        totals.set(row.categoryId, previous + valueCell(cell, displayCurrency, rates));
+        const whole = { amount: valueCell(cell, displayCurrency, rates), categoryId: row.categoryId };
+        for (const part of allocationsFor(whole, row.splitId === null ? [] : (parts.get(row.splitId) ?? []))) {
+            if (part.categoryId === null) {
+                continue;
+            }
+            totals.set(part.categoryId, (totals.get(part.categoryId) ?? 0) + part.amount);
+        }
     }
     return totals;
 }

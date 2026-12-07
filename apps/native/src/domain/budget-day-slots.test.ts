@@ -63,4 +63,25 @@ describe("buildDaySlots", () => {
         expect(slots.verdict).toBe("over");
         expect(dayVerdictSentence(slots, "Coffee", t)).toBe("One purchase too many in Coffee.");
     });
+
+    it("keeps a split purchase whole in an overall day and by part in its categories", () => {
+        const rows: ExpenseContribution[] = [
+            { amount: 40, categoryId: "food", date: new Date(2026, 6, 25, 9), parentId: null, whole: 100 },
+            { amount: 60, categoryId: "home", date: new Date(2026, 6, 25, 9), parentId: null, whole: 0 },
+        ];
+        const overall = buildDaySlots(rows, { categoryId: null, limit: 200, now: NOW, window: TODAY });
+
+        expect(overall.blocks.map((block) => block.amount)).toStrictEqual([100]);
+        expect(overall.median).toBe(100);
+        expect(
+            buildDaySlots(rows, { categoryId: "food", limit: 200, now: NOW, window: TODAY }).blocks.map(
+                (block) => block.amount
+            )
+        ).toStrictEqual([40]);
+        expect(
+            buildDaySlots(rows, { categoryId: "home", limit: 200, now: NOW, window: TODAY }).blocks.map(
+                (block) => block.amount
+            )
+        ).toStrictEqual([60]);
+    });
 });

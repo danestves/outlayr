@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { BUDGET_TYPE } from "./budget-window";
 import { ledgerOverview } from "./ledger-view";
 import type { LedgerRows } from "./ledger-view";
 import { RECURRING_TYPE } from "./recurrence";
@@ -14,6 +15,7 @@ const NO_BOOKS: LedgerRows = {
     mainBudget: [],
     outsideMoves: [],
     outsidePayments: [],
+    transactionSplits: [],
     transactions: [],
     transfers: [],
 };
@@ -61,6 +63,23 @@ const chase: LedgerRows["accounts"][number] = {
     name: "Chase",
     sortOrder: 0,
 };
+
+const category = (localId: string): LedgerRows["categories"][number] => ({
+    color: null,
+    deletedAt: null,
+    emoji: null,
+    icon: null,
+    localId,
+    name: localId,
+    parentId: null,
+});
+
+const part = (categoryId: string, amount: number, deletedAt: number | null = null) => ({
+    amount,
+    categoryId,
+    deletedAt,
+    transactionId: "owner-groceries run",
+});
 
 describe("ledgerOverview", () => {
     it("leaves entries that have not happened yet out of the log", () => {
@@ -237,5 +256,63 @@ describe("ledgerOverview", () => {
                 now
             ).nextChangeAt
         ).toBe(due);
+    });
+
+    it("counts each part of an entry split across categories under its own category", () => {
+        const now = Date.UTC(2026, 9, 10);
+        const budget = (categoryId: string): LedgerRows["budgets"][number] => ({
+            amount: 100,
+            amountUsd: 100,
+            categoryId,
+            currency: "USD",
+            dateCreated: 0,
+            deletedAt: null,
+            localId: `budget-${categoryId}`,
+            name: null,
+            rollover: false,
+            seq: 1,
+            startDate: Date.UTC(2026, 9, 1),
+            type: BUDGET_TYPE.month,
+        });
+        const { budgets, summary } = ledgerOverview(
+            {
+                ...NO_BOOKS,
+                budgets: [budget("food"), budget("home")],
+                categories: [category("food"), category("home")],
+                transactionSplits: [part("food", 70), part("home", 30), part("home", 50, now)],
+                transactions: [entry("groceries run", { amount: 100, amountUsd: 100, categoryId: "food" })],
+            },
+            now
+        );
+
+        expect(summary.spentByCategory).toStrictEqual([
+            { amount: 70, category: "food" },
+            { amount: 30, category: "home" },
+        ]);
+        expect(budgets.categories.map(({ categoryId, spent }) => [categoryId, spent])).toStrictEqual([
+            ["food", 70],
+            ["home", 30],
+        ]);
+        expect(summary.spent).toBe(100);
+        expect(summary.spentByDay).toStrictEqual([{ amount: 100, date: "2026-10-09" }]);
+    });
+
+    it("files a part left under a deleted category as Uncategorized and leaves spent whole", () => {
+        const now = Date.UTC(2026, 9, 10);
+        const { summary } = ledgerOverview(
+            {
+                ...NO_BOOKS,
+                categories: [category("food"), { ...category("gone"), deletedAt: 0 }],
+                transactionSplits: [part("food", 70), part("gone", 30)],
+                transactions: [entry("groceries run", { amount: 100, amountUsd: 100, categoryId: "food" })],
+            },
+            now
+        );
+
+        expect(summary.spentByCategory).toStrictEqual([
+            { amount: 70, category: "food" },
+            { amount: 30, category: "Uncategorized" },
+        ]);
+        expect(summary.spent).toBe(100);
     });
 });
