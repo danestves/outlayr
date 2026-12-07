@@ -64,7 +64,7 @@ The iOS device menu has **iPhone Duo outer** and **iPhone Duo inner**; the **Ori
 
 Each display *and* orientation is its own deck (`duo-outer`, `duo-outer-landscape`, `duo-inner`, `duo-inner-landscape` in `slidesByDevice`), so turning a deck never rewrites your placements: portrait and landscape keep independent compositions. ZIPs go to `ios/<target>/<WxH>/<locale>/`.
 
-Duo decks have their own placements, based on the first published Duo sets and Apple's guidance. The research and its sources are in [`../iphone-duo.md`](../iphone-duo.md).
+Duo decks have their own placements, based on the first published Duo sets and Apple's guidance.
 
 - **Landscape decks** put the caption across the top and make the device the hero, wide enough that a two-pane capture reads. In **Hero** the device bleeds off the bottom.
 - **Portrait decks** use phone placements sized from the frame's own aspect.
@@ -75,13 +75,13 @@ On a Duo deck, **Two devices** is called **Folded + open**:
 - The outer portrait / inner landscape pair is drawn to physical scale: the closed phone is as tall as the open one and half as wide.
 - The second device takes a capture from the other display and never falls back to the front capture. Without one it stays empty, and export warns.
 
-Duo frames ignore the scene's **Tilt**, because Apple's guidelines ask for straight-on product images. The drawn frame shows the outer display's corner camera and no crease, since captures have none. The starter decks follow the same research. The inner landscape deck leads, opening on the two-pane view and a folded + open screen.
+Duo frames ignore the scene's **Tilt**, because Apple's guidelines ask for straight-on product images. The drawn frame shows the outer display's corner camera and no crease, since captures have none. Outlayr ships `duo-inner-landscape` (six screens) and `duo-outer` (four) in the iPhone deck's style; App Store Connect needs one orientation per display, so the portrait inner and landscape outer decks stay unfilled. The exported sets live in `exports/app-store-duo-inner/<locale>/` and `exports/app-store-duo-outer/<locale>/`.
 
 Use real captures from each display. A capture whose aspect doesn't match the display (an iPhone screenshot on the inner display, a portrait capture in landscape) is **letterboxed, never cropped or stretched**, and both the inspector and the export warning name it.
 
-`../scripts/capture-iphone-duo.sh` takes those captures from the iPhone Duo simulator. It needs Xcode 27.1+ and Device Hub. It sets the 9:41 status bar, drives the Closed, Open, Book and turned poses, and writes into `public/screenshots/apple/duo-*`.
+Captures come from the iPhone Duo simulator at 3x with a normalized status bar: `agent-device fold open` for the inner display (2853 × 2007) and `fold close` for the outer (1398 × 2034). Each locale starts from a fresh install launched with that locale's `-AppleLanguages` and `-AppleLocale` and onboarded with the region's currency, since a localized ledger can't be localized back. Then seed it with `scripts/seed-sim-ledger.mjs <UDID> --subscriptions --region <region>` and `scripts/localize-sim-data.mjs <UDID> <lang>`, and save to `public/screenshots/apple/duo-inner-landscape/<locale>/` and `duo-outer/<locale>/`. agent-device can't turn the simulator yet, so there are no turned captures.
 
-On a real capture the outer display's status and controls sit on a rail below the camera, so Apple's bezel covers nothing. Turned poses are taken with the phone turned left, matching Apple's landscape bezel.
+On a real capture the outer display's status and controls sit on a rail below the camera, so Apple's bezel covers nothing. Turned captures, when they exist, are taken with the phone turned left, matching Apple's landscape bezel.
 
 **Real bezels.** The template ships Apple's product bezels from [Apple Design Resources](https://developer.apple.com/design/resources/) (Product Bezels) in `public/frames/`. Apple licenses them for making mock-ups of apps for Apple platforms, so never use them for other platforms. To change a finish or model, download Apple's pack and replace the file under the same name:
 

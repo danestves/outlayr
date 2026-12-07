@@ -1859,61 +1859,104 @@
     ],
     "duo-outer": [
       {
-        "id": "s_mv1m471m_x",
+        "id": "duo-out-outlayr",
         "layout": "hero",
         "label": {
-          "en": "MEET YOUR APP"
+          "en": "OUTLAYR",
+          "es": "OUTLAYR",
+          "es-ES": "OUTLAYR",
+          "fr": "OUTLAYR",
+          "pt-BR": "OUTLAYR",
+          "pt-PT": "OUTLAYR",
+          "de": "OUTLAYR"
         },
         "headline": {
-          "en": "Everything,\none hand."
+          "en": "Every account.\nOne page.",
+          "es": "Cada cuenta.\nUna página.",
+          "es-ES": "Cada cuenta.\nUna página.",
+          "fr": "Tous vos comptes.\nUne seule page.",
+          "pt-BR": "Todas as contas.\nUma página.",
+          "pt-PT": "Todas as contas.\nUma página.",
+          "de": "Jedes Konto.\nEine Seite."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-outer/{locale}/01.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B"
       },
       {
-        "id": "s_mv1m471m_y",
-        "layout": "device-bottom",
+        "id": "duo-out-log",
+        "layout": "hero",
         "label": {
-          "en": "FEATURE 01"
+          "en": "LOGGING",
+          "es": "REGISTRO",
+          "es-ES": "REGISTRO",
+          "fr": "SAISIE",
+          "pt-BR": "REGISTRO",
+          "pt-PT": "REGISTO",
+          "de": "ERFASSUNG"
         },
         "headline": {
-          "en": "One idea\nper screen."
+          "en": "One line.\nLogged.",
+          "es": "Una línea.\nAnotado.",
+          "es-ES": "Una línea.\nApuntado.",
+          "fr": "Une ligne.\nC'est noté.",
+          "pt-BR": "Uma linha.\nAnotado.",
+          "pt-PT": "Uma linha.\nRegistado.",
+          "de": "Eine Zeile.\nErfasst."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-outer/{locale}/02.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B"
       },
       {
-        "id": "s_mv1m471m_z",
-        "layout": "two-devices",
+        "id": "duo-out-insights",
+        "layout": "hero",
         "label": {
-          "en": "OPEN IT"
+          "en": "INSIGHTS",
+          "es": "ESTADÍSTICAS",
+          "es-ES": "ESTADÍSTICAS",
+          "fr": "STATISTIQUES",
+          "pt-BR": "ESTATÍSTICAS",
+          "pt-PT": "ESTATÍSTICAS",
+          "de": "AUSWERTUNGEN"
         },
         "headline": {
-          "en": "Open it for\nthe full view."
+          "en": "See the month\nbefore it ends.",
+          "es": "Mira el mes\nantes del final.",
+          "es-ES": "Mira el mes\nantes del final.",
+          "fr": "Voyez le mois\navant la fin.",
+          "pt-BR": "Veja o mês\nantes do fim.",
+          "pt-PT": "Veja o mês\nantes de acabar.",
+          "de": "Sieh den Monat,\nbevor er endet."
         },
-        "screenshot": "",
-        "screenshotSecondary": ""
+        "screenshot": "/screenshots/apple/duo-outer/{locale}/03.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B"
       },
       {
-        "id": "s_mv1m471m_10",
-        "layout": "device-top",
+        "id": "duo-out-budgets",
+        "layout": "hero",
         "label": {
-          "en": "FEATURE 02"
+          "en": "BUDGETS",
+          "es": "PRESUPUESTOS",
+          "es-ES": "PRESUPUESTOS",
+          "fr": "BUDGETS",
+          "pt-BR": "ORÇAMENTOS",
+          "pt-PT": "ORÇAMENTOS",
+          "de": "BUDGETS"
         },
         "headline": {
-          "en": "Flip the contrast."
+          "en": "Every category.\nIts own pace.",
+          "es": "Cada categoría.\nA su ritmo.",
+          "es-ES": "Cada categoría.\nA su ritmo.",
+          "fr": "Chaque catégorie.\nSon rythme.",
+          "pt-BR": "Cada categoria.\nNo seu ritmo.",
+          "pt-PT": "Cada categoria.\nAo seu ritmo.",
+          "de": "Jede Kategorie.\nIhr eigenes Tempo."
         },
-        "screenshot": "",
-        "inverted": true
-      },
-      {
-        "id": "s_mv1m471m_11",
-        "layout": "no-device",
-        "label": {
-          "en": "MORE"
-        },
-        "headline": {
-          "en": "And so\nmuch more."
-        },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-outer/{locale}/04.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B"
       }
     ],
     "duo-outer-landscape": [
@@ -2002,61 +2045,202 @@
     ],
     "duo-inner-landscape": [
       {
-        "id": "s_mv1m471m_19",
+        "id": "duo-in-outlayr",
         "layout": "hero",
         "label": {
-          "en": "UNFOLD IT"
+          "en": "OUTLAYR",
+          "es": "OUTLAYR",
+          "es-ES": "OUTLAYR",
+          "fr": "OUTLAYR",
+          "pt-BR": "OUTLAYR",
+          "pt-PT": "OUTLAYR",
+          "de": "OUTLAYR"
         },
         "headline": {
-          "en": "Lead with the two-pane view."
+          "en": "Every account.\nOne page.",
+          "es": "Cada cuenta.\nUna página.",
+          "es-ES": "Cada cuenta.\nUna página.",
+          "fr": "Tous vos comptes.\nUne seule page.",
+          "pt-BR": "Todas as contas.\nUma página.",
+          "pt-PT": "Todas as contas.\nUma página.",
+          "de": "Jedes Konto.\nEine Seite."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/01.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
       },
       {
-        "id": "s_mv1m471m_1a",
-        "layout": "two-devices",
+        "id": "duo-in-budgets",
+        "layout": "hero",
         "label": {
-          "en": "FOLDED + OPEN"
+          "en": "BUDGETS",
+          "es": "PRESUPUESTOS",
+          "es-ES": "PRESUPUESTOS",
+          "fr": "BUDGETS",
+          "pt-BR": "ORÇAMENTOS",
+          "pt-PT": "ORÇAMENTOS",
+          "de": "BUDGETS"
         },
         "headline": {
-          "en": "Same moment, closed and open."
+          "en": "Pick a budget.\nSee its month.",
+          "es": "Elige un presupuesto.\nMira su mes.",
+          "es-ES": "Elige un presupuesto.\nMira su mes.",
+          "fr": "Choisissez un budget.\nVoyez son mois.",
+          "pt-BR": "Escolha um orçamento.\nVeja o mês inteiro.",
+          "pt-PT": "Escolha um orçamento.\nVeja o seu mês.",
+          "de": "Wähl ein Budget.\nSieh seinen Monat."
         },
-        "screenshot": "",
-        "screenshotSecondary": ""
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/02.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
       },
       {
-        "id": "s_mv1m471m_1b",
-        "layout": "split-landscape",
+        "id": "duo-in-insights",
+        "layout": "hero",
         "label": {
-          "en": "FEATURE 02"
+          "en": "INSIGHTS",
+          "es": "ESTADÍSTICAS",
+          "es-ES": "ESTADÍSTICAS",
+          "fr": "STATISTIQUES",
+          "pt-BR": "ESTATÍSTICAS",
+          "pt-PT": "ESTATÍSTICAS",
+          "de": "AUSWERTUNGEN"
         },
         "headline": {
-          "en": "One idea\nper screen."
+          "en": "See the month\nbefore it ends.",
+          "es": "Mira el mes\nantes del final.",
+          "es-ES": "Mira el mes\nantes del final.",
+          "fr": "Voyez le mois\navant la fin.",
+          "pt-BR": "Veja o mês\nantes do fim.",
+          "pt-PT": "Veja o mês\nantes de acabar.",
+          "de": "Sieh den Monat,\nbevor er endet."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/03.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
       },
       {
-        "id": "s_mv1m471m_1c",
-        "layout": "device-top",
+        "id": "duo-in-log",
+        "layout": "hero",
         "label": {
-          "en": "FEATURE 03"
+          "en": "LOGGING",
+          "es": "REGISTRO",
+          "es-ES": "REGISTRO",
+          "fr": "SAISIE",
+          "pt-BR": "REGISTRO",
+          "pt-PT": "REGISTO",
+          "de": "ERFASSUNG"
         },
         "headline": {
-          "en": "Show what only the wide screen can."
+          "en": "One line.\nLogged.",
+          "es": "Una línea.\nAnotado.",
+          "es-ES": "Una línea.\nApuntado.",
+          "fr": "Une ligne.\nC'est noté.",
+          "pt-BR": "Uma linha.\nAnotado.",
+          "pt-PT": "Uma linha.\nRegistado.",
+          "de": "Eine Zeile.\nErfasst."
         },
-        "screenshot": "",
-        "inverted": true
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/04.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
       },
       {
-        "id": "s_mv1m471m_1d",
-        "layout": "no-device",
+        "id": "duo-in-recap",
+        "layout": "hero",
         "label": {
-          "en": "MORE"
+          "en": "RECAP",
+          "es": "RESUMEN",
+          "es-ES": "RESUMEN",
+          "fr": "RÉCAP",
+          "pt-BR": "RESUMO",
+          "pt-PT": "RESUMO",
+          "de": "RÜCKBLICK"
         },
         "headline": {
-          "en": "And so much more."
+          "en": "Last month,\nin one look.",
+          "es": "El mes pasado,\nde un vistazo.",
+          "es-ES": "El mes pasado,\nde un vistazo.",
+          "fr": "Le mois dernier,\nen un coup d'œil.",
+          "pt-BR": "O mês passado,\nde relance.",
+          "pt-PT": "O mês passado,\nnum relance.",
+          "de": "Letzter Monat,\nauf einen Blick."
         },
-        "screenshot": ""
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/05.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
+      },
+      {
+        "id": "duo-in-balances",
+        "layout": "hero",
+        "label": {
+          "en": "BALANCES",
+          "es": "SALDOS",
+          "es-ES": "SALDOS",
+          "fr": "SOLDE",
+          "pt-BR": "SALDOS",
+          "pt-PT": "SALDOS",
+          "de": "KONTOSTÄNDE"
+        },
+        "headline": {
+          "en": "Net worth,\naccount by account.",
+          "es": "Patrimonio,\ncuenta por cuenta.",
+          "es-ES": "Patrimonio,\ncuenta por cuenta.",
+          "fr": "Votre patrimoine,\ncompte par compte.",
+          "pt-BR": "Patrimônio,\nconta por conta.",
+          "pt-PT": "Património,\nconta por conta.",
+          "de": "Nettovermögen,\nKonto für Konto."
+        },
+        "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/06.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 371,
+            "y": 830,
+            "width": 2111,
+            "height": 1534
+          }
+        }
       }
     ],
     "creative-universal": [
