@@ -1,17 +1,31 @@
-import { Button, HStack, Image, Menu, RNHostView, Section, Spacer, Text as SwiftText, VStack } from "@expo/ui/swift-ui";
+import {
+    Button,
+    Divider,
+    HStack,
+    Image,
+    Menu,
+    RNHostView,
+    Section,
+    Spacer,
+    Text as SwiftText,
+    VStack,
+} from "@expo/ui/swift-ui";
 import {
     accessibilityAddTraits,
     accessibilityElement,
     accessibilityLabel,
     accessibilityValue,
     background,
+    fixedSize,
     font,
     foregroundStyle,
     frame,
     lineLimit,
     listRowBackground,
+    minimumScaleFactor,
     monospacedDigit,
     onTapGesture,
+    overlay,
 } from "@expo/ui/swift-ui/modifiers";
 import { useRouter } from "expo-router";
 import { use, useState } from "react";
@@ -27,6 +41,7 @@ import type { DebtsScreenOverview, useDebtsOverview } from "@/data/debts";
 import type { PayoffLine } from "@/data/payoff-plans";
 import { useNow } from "@/data/use-now";
 import { formatSignedAmount } from "@/domain/account-display";
+import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
 import { useListSelection } from "@/navigation/list-detail";
@@ -57,12 +72,14 @@ const CHEVRON = font({ design: "rounded", textStyle: "footnote", weight: "semibo
 const PLAN_DATE = font({ design: "rounded", textStyle: "footnote" });
 const ADD_GLYPH = font({ design: "rounded", textStyle: "body", weight: "semibold" });
 const TILE_RADIUS = 10;
+const TOTAL_MIN_SCALE = 0.6;
 
 export function LedgerTotals({ currency, debts }: SectionsProps) {
     const t = useTranslation();
     const colors = useColors();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
+    const stacked = useAccessibilityTextSize();
     const format = (amount: number) => formatSignedAmount(amount, currency, showCents, language);
     const total = (label: string, amount: number) => (
         <VStack
@@ -71,33 +88,66 @@ export function LedgerTotals({ currency, debts }: SectionsProps) {
             spacing={2}
         >
             <SwiftText modifiers={[TOTAL_LABEL, foregroundStyle(colors.muted)]}>{label}</SwiftText>
-            <SwiftText modifiers={[TOTAL, monospacedDigit(), lineLimit(1), foregroundStyle(LABEL)]}>
+            <SwiftText
+                modifiers={[
+                    TOTAL,
+                    monospacedDigit(),
+                    lineLimit(1),
+                    minimumScaleFactor(TOTAL_MIN_SCALE),
+                    foregroundStyle(LABEL),
+                ]}
+            >
                 {format(amount)}
             </SwiftText>
         </VStack>
     );
-    const line = (label: string, amount: number) => (
-        <HStack
-            modifiers={[accessibilityElement("combine"), accessibilityLabel(label), accessibilityValue(format(amount))]}
-            spacing={4}
-        >
-            <SwiftText modifiers={[SUBTITLE, foregroundStyle(colors.muted)]}>{label}</SwiftText>
-            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), foregroundStyle(LABEL)]}>
-                {format(amount)}
-            </SwiftText>
-        </HStack>
-    );
+    const line = (label: string, amount: number) =>
+        stacked ? (
+            <VStack
+                alignment="leading"
+                modifiers={[
+                    accessibilityElement("combine"),
+                    accessibilityLabel(label),
+                    accessibilityValue(format(amount)),
+                ]}
+                spacing={2}
+            >
+                <SwiftText modifiers={[SUBTITLE, foregroundStyle(colors.muted)]}>{label}</SwiftText>
+                <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(LABEL)]}>
+                    {format(amount)}
+                </SwiftText>
+            </VStack>
+        ) : (
+            <HStack
+                modifiers={[
+                    accessibilityElement("combine"),
+                    accessibilityLabel(label),
+                    accessibilityValue(format(amount)),
+                ]}
+                spacing={4}
+            >
+                <SwiftText modifiers={[SUBTITLE, foregroundStyle(colors.muted)]}>{label}</SwiftText>
+                <Spacer />
+                <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(LABEL)]}>
+                    {format(amount)}
+                </SwiftText>
+            </HStack>
+        );
 
     return (
         <Section modifiers={[groupedRows(colors)]}>
-            <HStack alignment="top" spacing={16}>
+            <VStack
+                alignment="leading"
+                modifiers={[frame({ alignment: "leading", maxWidth: Number.POSITIVE_INFINITY })]}
+                spacing={8}
+            >
                 {total(t("accounts.totals.inAccounts"), debts.inAccounts)}
-                <Spacer />
-                <VStack alignment="trailing" spacing={2}>
+                <Divider modifiers={[overlay({ color: withAlpha(colors.foreground, 0.08) })]} />
+                <VStack alignment="leading" spacing={2}>
                     {debts.owedToYouTotal > 0 ? line(t("accounts.totals.owedToYou"), debts.owedToYouTotal) : null}
                     {line(t("accounts.totals.owe"), debts.youOweTotal)}
                 </VStack>
-            </HStack>
+            </VStack>
             {debts.exact && debts.assetsExact ? null : (
                 <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
             )}
@@ -224,7 +274,7 @@ function AddDebtRow({ colors }: { colors: ThemeColors }) {
                         <SwiftText modifiers={[PARENT_NAME, lineLimit(1), foregroundStyle(colors.tint)]}>
                             {t("debts.add.prompt")}
                         </SwiftText>
-                        <SwiftText modifiers={[SUBTITLE, lineLimit(1), foregroundStyle(colors.muted)]}>
+                        <SwiftText modifiers={[SUBTITLE, lineLimit(2), foregroundStyle(colors.muted)]}>
                             {t("debts.add.hint")}
                         </SwiftText>
                     </VStack>
@@ -289,7 +339,18 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
     const { account } = row;
     const selection = useListSelection();
     const selected = selection !== null && selection.selectedId === account.id;
+    const stacked = useAccessibilityTextSize();
     const label = [account.name, plan?.a11y, subtitle].filter(Boolean).join(", ");
+    const amount = (
+        <>
+            {row.exact ? null : (
+                <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
+            )}
+            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(LABEL)]}>
+                {format(Math.abs(row.amount))}
+            </SwiftText>
+        </>
+    );
 
     return (
         <HStack
@@ -310,7 +371,10 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
                 </View>
             </RNHostView>
             <VStack alignment="leading" spacing={1}>
-                <SwiftText modifiers={[PARENT_NAME, lineLimit(1), foregroundStyle(LABEL)]}>{account.name}</SwiftText>
+                <SwiftText modifiers={[PARENT_NAME, ...(stacked ? [] : [lineLimit(2)]), foregroundStyle(LABEL)]}>
+                    {account.name}
+                </SwiftText>
+                {stacked ? <HStack spacing={6}>{amount}</HStack> : null}
                 {plan === null ? null : (
                     <HStack modifiers={[frame({ maxWidth: Number.POSITIVE_INFINITY })]} spacing={8}>
                         <RNHostView matchContents={{ vertical: true }}>
@@ -337,13 +401,10 @@ function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtit
                 )}
             </VStack>
             <Spacer />
-            {row.exact ? null : (
-                <SwiftText modifiers={[APPROX, foregroundStyle(colors.subtle)]}>{`${currency}?`}</SwiftText>
-            )}
-            <SwiftText modifiers={[AMOUNT, monospacedDigit(), lineLimit(1), foregroundStyle(LABEL)]}>
-                {format(Math.abs(row.amount))}
-            </SwiftText>
-            <Image color={colors.muted} modifiers={[CHEVRON]} systemName="chevron.right" />
+            {stacked ? null : amount}
+            {selection === null ? (
+                <Image color={colors.muted} modifiers={[CHEVRON]} systemName="chevron.right" />
+            ) : null}
         </HStack>
     );
 }

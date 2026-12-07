@@ -330,7 +330,7 @@ function AccountRow({ account, colors, db, onDelete, onOpen }: AccountRowProps) 
                             modifiers={[frame({ alignment: "leading", maxWidth: Number.POSITIVE_INFINITY })]}
                             spacing={1}
                         >
-                            <SwiftText modifiers={[PARENT_NAME, lineLimit(1), foregroundStyle(LABEL)]}>
+                            <SwiftText modifiers={[PARENT_NAME, lineLimit(2), foregroundStyle(LABEL)]}>
                                 {account.name}
                             </SwiftText>
                             {subtitleText}
@@ -339,7 +339,9 @@ function AccountRow({ account, colors, db, onDelete, onOpen }: AccountRowProps) 
                     </>
                 )}
                 {stacked ? <Spacer /> : null}
-                <Image color={colors.muted} modifiers={[CHEVRON]} systemName="chevron.right" />
+                {selection === null ? (
+                    <Image color={colors.muted} modifiers={[CHEVRON]} systemName="chevron.right" />
+                ) : null}
             </HStack>
             <SwipeActions.Actions edge="trailing">
                 {/* A `destructive` role animates the row out before the confirmation is answered, and
