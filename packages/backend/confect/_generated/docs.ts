@@ -3,6 +3,7 @@ import type schemaDefinition from "./schema";
 
 export type AccountDeletionJobsDoc = Document.Document<typeof schemaDefinition, "accountDeletionJobs">;
 export type AccountsDoc = Document.Document<typeof schemaDefinition, "accounts">;
+export type AnalyticsChoicesDoc = Document.Document<typeof schemaDefinition, "analyticsChoices">;
 export type AppMetaDoc = Document.Document<typeof schemaDefinition, "appMeta">;
 export type BankAccountsDoc = Document.Document<typeof schemaDefinition, "bankAccounts">;
 export type BankEntriesDoc = Document.Document<typeof schemaDefinition, "bankEntries">;
@@ -66,6 +67,7 @@ export type WebhookTokensDoc = Document.Document<typeof schemaDefinition, "webho
 export interface Docs {
   accountDeletionJobs: AccountDeletionJobsDoc;
   accounts: AccountsDoc;
+  analyticsChoices: AnalyticsChoicesDoc;
   appMeta: AppMetaDoc;
   bankAccounts: BankAccountsDoc;
   bankEntries: BankEntriesDoc;
