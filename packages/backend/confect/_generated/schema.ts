@@ -2,6 +2,7 @@ import { DatabaseSchema as $DatabaseSchema } from "@confect/server";
 
 import accountDeletionJobs from "./tables/accountDeletionJobs";
 import accounts from "./tables/accounts";
+import analyticsChoices from "./tables/analyticsChoices";
 import appMeta from "./tables/appMeta";
 import bankAccounts from "./tables/bankAccounts";
 import bankEntries from "./tables/bankEntries";
@@ -65,6 +66,7 @@ import webhookTokens from "./tables/webhookTokens";
 const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly accountDeletionJobs: typeof accountDeletionJobs;
   readonly accounts: typeof accounts;
+  readonly analyticsChoices: typeof analyticsChoices;
   readonly appMeta: typeof appMeta;
   readonly bankAccounts: typeof bankAccounts;
   readonly bankEntries: typeof bankEntries;
@@ -127,6 +129,7 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
 }> = $DatabaseSchema.make({
   accountDeletionJobs,
   accounts,
+  analyticsChoices,
   appMeta,
   bankAccounts,
   bankEntries,

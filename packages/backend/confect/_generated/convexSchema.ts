@@ -3,6 +3,7 @@ import { Table as $Table } from "@confect/server";
 
 import accountDeletionJobs from "./tables/accountDeletionJobs";
 import accounts from "./tables/accounts";
+import analyticsChoices from "./tables/analyticsChoices";
 import appMeta from "./tables/appMeta";
 import bankAccounts from "./tables/bankAccounts";
 import bankEntries from "./tables/bankEntries";
@@ -66,6 +67,7 @@ import webhookTokens from "./tables/webhookTokens";
 export default $defineSchema({
   accountDeletionJobs: $Table.tableDefinition(accountDeletionJobs),
   accounts: $Table.tableDefinition(accounts),
+  analyticsChoices: $Table.tableDefinition(analyticsChoices),
   appMeta: $Table.tableDefinition(appMeta),
   bankAccounts: $Table.tableDefinition(bankAccounts),
   bankEntries: $Table.tableDefinition(bankEntries),

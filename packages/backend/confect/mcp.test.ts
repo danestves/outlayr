@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { mcp } from "./mcp";
-import { authenticatedAs, revokePro, seedProUser } from "./test.helpers";
+import { authenticatedAs, revokePro, seedAuthUser, seedProUser } from "./test.helpers";
 import type { SeededIdentity } from "./test.helpers";
 
 const modules = import.meta.glob("../convex/**/*.ts");
@@ -191,6 +191,31 @@ async function seedSavings(t: Client, owner: SeededIdentity, settings: readonly 
 describe("the MCP server", () => {
     it("declares scopes and annotations for every tool", () => {
         expect(mcp.lint()).toStrictEqual([]);
+    });
+
+    it("shares the caller's person only while every device on the account shares analytics", async () => {
+        const t = setup();
+        const owner = await seedAuthUser(t, { email: "owner@example.com", name: "Owner" });
+        const stranger = await seedAuthUser(t, { email: "stranger@example.com", name: "Stranger" });
+        const sharedBy = (userId: string) => t.query(internal.analyticsChoices.sharedBy, { userId });
+        const set = (identity: SeededIdentity, deviceId: string, share: boolean, profileId = "personal") =>
+            authenticatedAs(t, identity).mutation(api.analyticsChoices.set, { deviceId, profileId, share });
+
+        await expect(sharedBy(owner.userId)).resolves.toBeNull();
+        await set(stranger, "phone", true);
+        await expect(sharedBy(owner.userId)).resolves.toBeNull();
+
+        await set(owner, "phone", true);
+        await expect(sharedBy(owner.userId)).resolves.toStrictEqual({ email: "owner@example.com", name: "Owner" });
+
+        await set(owner, "tablet", false);
+        await set(owner, "tablet", true, "work");
+        await expect(sharedBy(owner.userId)).resolves.toBeNull();
+
+        await authenticatedAs(t, owner).mutation(api.analyticsChoices.clear, { deviceId: "tablet" });
+        await expect(sharedBy(owner.userId)).resolves.not.toBeNull();
+        await authenticatedAs(t, owner).mutation(api.analyticsChoices.clear, { deviceId: "phone" });
+        await expect(sharedBy(owner.userId)).resolves.toBeNull();
     });
 
     it("asks for every advertised scope when a device sign-in names none", async () => {

@@ -809,11 +809,11 @@ const landingFeatureScreens = {
                 fr: "Envoyer des données aux fournisseurs d'IA",
             }),
             analyticsNote: t({
-                en: "Anonymous usage to improve the app",
-                de: "Anonyme Nutzung zur Verbesserung der App",
-                es: "Uso anónimo para mejorar la app",
-                pt: "Uso anônimo para melhorar o app",
-                fr: "Usage anonyme pour améliorer l'app",
+                en: "Usage data to improve the app",
+                de: "Nutzungsdaten zur Verbesserung der App",
+                es: "Datos de uso para mejorar la app",
+                pt: "Dados de uso para melhorar o app",
+                fr: "Données d'utilisation pour améliorer l'app",
             }),
             biometric: t({
                 en: "Biometric lock",

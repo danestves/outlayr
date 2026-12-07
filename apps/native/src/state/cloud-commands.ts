@@ -9,6 +9,7 @@ import type { Database, CloseDatabaseError } from "@/db/client";
 import { closeDatabase } from "@/db/client";
 import { runAccountLifecycle } from "@/lib/account-lifecycle";
 import type { AccountLifecycleAction } from "@/lib/account-lifecycle";
+import { forgetAnalyticsChoice } from "@/lib/analytics-choice";
 import { requestUnlock } from "@/lib/app-lock";
 import type { authClient } from "@/lib/auth-client";
 import { forgetBudgetPush } from "@/lib/budget-push";
@@ -70,6 +71,7 @@ export const signOutCommand = createRuntimeCommand(appRuntime, {
                                 forgetCaptureLookup().pipe(
                                     Effect.andThen(forgetReviewPush()),
                                     Effect.andThen(forgetBudgetPush()),
+                                    Effect.andThen(forgetAnalyticsChoice),
                                     Effect.andThen(Effect.tryPromise(() => input.client.signOut())),
                                     Effect.asVoid
                                 )

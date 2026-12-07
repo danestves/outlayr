@@ -33,6 +33,8 @@ export const DECEMBER_NOTICE_AT_MS = Date.UTC(2026, 11, 1);
 // Everything left unemailed since the November 30 notice, sent in one email on this day.
 const DECEMBER_6_NOTICE_AT_MS = Date.UTC(2026, 11, 6);
 
+export const DECEMBER_7_NOTICE_AT_MS = Date.UTC(2026, 11, 7);
+
 export const REMINDER_ANALYTICS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
 
 export const VOICE_KEYTERMS_AT_MS = LATE_NOVEMBER_NOTICE_AT_MS;
@@ -1879,6 +1881,43 @@ export const POLICY_NOTICES: readonly PolicyNotice[] = [
         document: "terms",
         effectiveAtMs: DECEMBER_6_NOTICE_AT_MS,
         postedAtMs: Date.UTC(2026, 11, 7),
+    },
+    {
+        changes: {
+            de: [
+                {
+                    detail: "Bei eingeschaltetem „Analysedaten teilen“ erhält PostHog, wenn ein verbundener Assistent Outlayr nutzt, deine Konto-ID, deinen Namen und deine E-Mail-Adresse, dazu, welches Werkzeug er nutzte, wie lange es dauerte und ob es fehlschlug. Nie, worum er gebeten hat oder was er gelesen hat. Wenn du das nicht möchtest, schalte „Analysedaten teilen“ in den Einstellungen der App aus.",
+                    label: "Die Nutzung von KI-Assistenten wird mit deinem Konto verknüpft",
+                },
+            ],
+            en: [
+                {
+                    detail: "With Share analytics on, when an assistant you connected uses Outlayr, PostHog gets your account ID, name and email along with which tool it used, how long it took and whether it failed. Never what it asked for or read. To keep it unlinked, turn off Share analytics in the app's Settings.",
+                    label: "AI assistant use is linked to your account",
+                },
+            ],
+            es: [
+                {
+                    detail: "Con Compartir analíticas activado, cuando un asistente que conectaste usa Outlayr, PostHog recibe tu ID de cuenta, tu nombre y tu correo electrónico, junto con qué herramienta usó, cuánto tardó y si falló. Nunca lo que pidió ni lo que leyó. Si no quieres que se vincule, desactiva Compartir analíticas en la Configuración de la app.",
+                    label: "El uso de asistentes de IA queda vinculado a tu cuenta",
+                },
+            ],
+            fr: [
+                {
+                    detail: "Avec Partager les données d’analyse activé, quand un assistant que vous avez connecté utilise Outlayr, PostHog reçoit votre identifiant de compte, votre nom et votre adresse e-mail, ainsi que l’outil utilisé, le temps qu’il a pris et s’il a échoué. Jamais ce qu’il a demandé ni ce qu’il a lu. Pour éviter ce lien, désactivez Partager les données d’analyse dans les Réglages de l’app.",
+                    label: "L’utilisation des assistants IA est liée à votre compte",
+                },
+            ],
+            pt: [
+                {
+                    detail: "Com Compartilhar análises ativado, quando um assistente que você conectou usa o Outlayr, o PostHog recebe seu ID de conta, nome e e-mail, junto com qual ferramenta ele usou, quanto tempo levou e se falhou. Nunca o que ele pediu ou leu. Se não quiser esse vínculo, desative Compartilhar análises nos Ajustes do app.",
+                    label: "O uso de assistentes de IA fica vinculado à sua conta",
+                },
+            ],
+        },
+        document: "privacy",
+        effectiveAtMs: DECEMBER_7_NOTICE_AT_MS,
+        postedAtMs: Date.UTC(2026, 11, 8),
     },
 ];
 
