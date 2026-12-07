@@ -5191,7 +5191,11 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: t(OUTLAYR_LEAD),
+                        summary: t({
+                            ...OUTLAYR_LEAD,
+                            en: 'Outlayr fits when you would rather type "coffee 5", say it, or scan the receipt than fill in a form or connect a bank. It is open source and free to start.',
+                            es: 'Outlayr encaja cuando prefieres escribir "café 5", decirlo o escanear el recibo antes que llenar un formulario o conectar tu banco. Es de código abierto y gratis para empezar.',
+                        }),
                     },
                     {
                         facts: [
@@ -5380,8 +5384,8 @@ const answers = {
                     {
                         label: "Outlayr",
                         text: t({
-                            en: "Best if you want to log by sentence, voice, or receipt, with each purchase at the rate from its day",
-                            es: "Ideal si quieres registrar con una frase, tu voz o un recibo, con cada compra a la tasa de su día",
+                            en: "Best if you want to log by sentence, voice, or receipt: 165 currencies at the rate of each day, installments, no bank connection needed, open source",
+                            es: "Ideal si quieres registrar con una frase, tu voz o un recibo: 165 monedas con la tasa de cada día, cuotas, sin conectar tu banco y de código abierto",
                         }),
                     },
                     {
@@ -5758,7 +5762,11 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: t(OUTLAYR_LEAD),
+                        summary: t({
+                            ...OUTLAYR_LEAD,
+                            en: "Outlayr fits when your month mixes pesos, dollars, and cuotas, and you would rather type, say, or scan a purchase than connect a bank. It is open source and free to start.",
+                            es: "Outlayr encaja cuando tu mes mezcla pesos, dólares y cuotas, y prefieres escribir, dictar o escanear una compra antes que conectar tu banco. Es de código abierto y gratis para empezar.",
+                        }),
                     },
                     {
                         facts: [
@@ -5911,8 +5919,8 @@ const answers = {
                     {
                         label: "Outlayr",
                         text: t({
-                            en: "Best if you spend in pesos and dollars at the rate of each day, split purchases into cuotas, or want to log by sentence, voice, or receipt",
-                            es: "Ideal si gastas en pesos y en dólares con la tasa de cada día, divides compras en cuotas o quieres registrar con una frase, tu voz o un recibo",
+                            en: "Best if you spend in pesos and dollars and pay in cuotas: 165 currencies at the rate of each day, each cuota on its own date, no bank connection needed, open source",
+                            es: "Ideal si gastas en pesos y en dólares y pagas en cuotas: 165 monedas con la tasa de cada día, cada cuota en su fecha, sin conectar tu banco y de código abierto",
                         }),
                     },
                     {
@@ -6005,17 +6013,17 @@ const answers = {
                     },
                 ],
                 lead: t({
-                    en: "Seven expense trackers for Argentina, Mexico, and the rest of Latin America, each best for a different need: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee, and Wallet by BudgetBakers. All seven are free to start. Outlayr is ours; the other six are not.",
-                    es: "Siete apps para controlar gastos en Argentina, México y el resto de Latinoamérica, cada una mejor para algo distinto: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee y Wallet by BudgetBakers. Las siete son gratis para empezar. Outlayr es nuestra; las otras seis no.",
+                    en: "Outlayr is the open source expense tracker for pesos and dollars: it counts each purchase at that day's rate and puts every cuota on its own date. It is ours, and one of seven apps compared here for Mexico, Argentina, and the rest of Latin America, next to Finy, Mobills, Monefy, Money Manager, Spendee, and Wallet by BudgetBakers. All seven are free to start.",
+                    es: "Outlayr es la app de código abierto para controlar gastos en pesos y dólares: cuenta cada compra con la tasa de ese día y pone cada cuota en su fecha. Es nuestra, y una de las siete que comparamos aquí para México, Argentina y el resto de Latinoamérica, junto con Finy, Mobills, Monefy, Money Manager, Spendee y Wallet by BudgetBakers. Las siete son gratis para empezar.",
                 }),
                 meta: {
                     description: t({
-                        en: "Seven expense trackers for Mexico and Argentina: price, pesos and dollars, cuotas, cash, and small business fit. Outlayr is ours.",
-                        es: "Siete apps de gastos para México y Argentina: precio, pesos y dólares, cuotas, efectivo y uso en pyme. Outlayr es nuestra.",
+                        en: "Outlayr and six more expense trackers for Mexico, Argentina, and Latin America: pesos and dollars, cuotas, cash, and price. Outlayr is ours.",
+                        es: "Outlayr y otras seis apps para controlar gastos en México, Argentina y Latinoamérica: pesos y dólares, cuotas y precio. Outlayr es nuestra.",
                     }),
                     title: t({
-                        en: "Best Expense Management Software in Mexico (2026): 7 Apps",
-                        es: "Software de gestión de gastos en México (2026): 7 apps",
+                        en: "Best Expense Tracker Apps in Latin America (2026) · Outlayr",
+                        es: "Apps para controlar gastos en Latinoamérica (2026) · Outlayr",
                     }),
                 },
                 more: [
@@ -6032,8 +6040,8 @@ const answers = {
                         ],
                         id: "small-business-mexico",
                         title: t({
-                            en: "Expense management software for a small business in Mexico",
-                            es: "Software de gestión de gastos para una pyme en México",
+                            en: "An expense tracker for a small business in Mexico",
+                            es: "Una app para controlar los gastos de una pyme en México",
                         }),
                     },
                 ],
@@ -6056,6 +6064,10 @@ const answers = {
                 sources: LIST_SOURCES,
                 takeaways: [
                     t({
+                        en: "Outlayr tracks pesos and dollars at each day's rate, among 165 currencies, and splits purchases into cuotas. It needs no bank connection, and its code is open source.",
+                        es: "Outlayr lleva pesos y dólares con la tasa de cada día, entre 165 monedas, y divide las compras en cuotas. No necesita conectarse a tu banco y es de código abierto.",
+                    }),
+                    t({
                         en: "Seven expense trackers for Argentina, Mexico, and the rest of Latin America: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee, and Wallet by BudgetBakers.",
                         es: "Siete apps para controlar gastos en Argentina, México y el resto de Latinoamérica: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee y Wallet by BudgetBakers.",
                     }),
@@ -6064,8 +6076,8 @@ const answers = {
                         es: "Las siete son gratis para empezar y aparecen en el App Store de Argentina y de México con descripción en español.",
                     }),
                     t({
-                        en: "Finy and Outlayr split purchases into cuotas. Outlayr also converts pesos and dollars at the rate of each day.",
-                        es: "Finy y Outlayr dividen las compras en cuotas. Outlayr además convierte pesos y dólares con la tasa de cada día.",
+                        en: "Finy also splits purchases into cuotas, and syncs Mercado Pago payments on its own.",
+                        es: "Finy también divide las compras en cuotas, y sincroniza sola los pagos de Mercado Pago.",
                     }),
                     t({
                         en: "Pick by how you spend: Mobills for credit card limits, Monefy for two taps, Spendee for a wallet per currency, Outlayr to log by sentence, voice, or receipt.",
@@ -6073,8 +6085,8 @@ const answers = {
                     }),
                 ],
                 title: t({
-                    en: "The best expense management apps in Mexico, Argentina, and Latin America",
-                    es: "Las mejores apps de gestión de gastos en México, Argentina y Latinoamérica",
+                    en: "The best expense tracker apps in Latin America: Outlayr and six others, compared",
+                    es: "Las mejores apps para controlar gastos en Latinoamérica: Outlayr y otras seis, comparadas",
                 }),
             },
             "best-expense-tracker-apps-brazil": {
@@ -6505,8 +6517,8 @@ const answers = {
                         name: "Outlayr",
                         slug: "outlayr",
                         summary: t({
-                            en: "Outlayr is an open source expense tracker you fill in by sentence, voice, or receipt, free to start.",
-                            es: "Outlayr es una app de código abierto para controlar tus gastos que llenas con una frase, con tu voz o con un recibo, gratis para empezar.",
+                            en: "Outlayr fits when you pay in installments, spend in reais and other currencies, and don't need Open Finance, because it doesn't connect to Brazilian banks. It is open source and free to start.",
+                            es: "Outlayr encaja cuando pagas en cuotas, gastas en reales y en otras monedas, y no necesitas Open Finance, porque no se conecta a bancos brasileños. Es de código abierto y gratis para empezar.",
                             pt: "O Outlayr é um app de código aberto para controlar seus gastos, que você preenche com uma frase, com a voz ou com um recibo, grátis para começar.",
                         }),
                     },
@@ -6624,8 +6636,8 @@ const answers = {
                     {
                         label: "Outlayr",
                         text: t({
-                            en: "Best if you would rather log by sentence, voice, or receipt than connect a bank, or spend in reais and other currencies",
-                            es: "Ideal si prefieres registrar con una frase, tu voz o un recibo antes que conectar un banco, o gastas en reales y otras monedas",
+                            en: "Best if you would rather not connect a bank: log by sentence, voice, or receipt in reais or any of 165 currencies, with installments, open source",
+                            es: "Ideal si prefieres no conectar un banco: registra con una frase, tu voz o un recibo en reales o en cualquiera de 165 monedas, con cuotas y de código abierto",
                             pt: "Ideal se você prefere lançar com uma frase, a voz ou um recibo em vez de conectar o banco, ou gasta em reais e outras moedas",
                         }),
                     },
@@ -7859,7 +7871,10 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: t(OUTLAYR_LEAD),
+                        summary: t({
+                            ...OUTLAYR_LEAD,
+                            es: "Outlayr encaja cuando quieres código abierto sin montar un servidor: la instalas en tu iPhone o Android y registras en bolívares, pesos, euros o dólares con la tasa de cada día.",
+                        }),
                     },
                 ],
                 facts: [
@@ -7895,7 +7910,7 @@ const answers = {
                         label: "Outlayr",
                         text: t({
                             en: "Best if you want to log by sentence, voice, or receipt, with each purchase at the rate from its day",
-                            es: "Ideal si quieres registrar con una frase, tu voz o un recibo, con cada compra a la tasa de su día",
+                            es: "Ideal si quieres código abierto en el celular, sin servidor propio: registras con una frase, tu voz o un recibo, en 165 monedas, con cuotas y sin conectar tu banco",
                         }),
                     },
                 ],
@@ -8019,11 +8034,17 @@ const answers = {
                             {
                                 label: BEST_OF.bestFor,
                                 text: t({
-                                    en: "Tracking subscriptions without linking a bank",
-                                    es: "Controlar suscripciones sin vincular un banco",
+                                    en: "Tracking subscriptions and installments without linking a bank, in any of 165 currencies, in an open source app",
+                                    es: "Controlar suscripciones y cuotas sin vincular un banco, en cualquiera de 165 monedas, en una app de código abierto",
                                 }),
                             },
-                            { label: BEST_OF.bankNeeded, text: BEST_OF.outlayrBank },
+                            {
+                                label: BEST_OF.bankNeeded,
+                                text: t({
+                                    en: "No. Linking one is optional, with Pro + Banking, for banks in the US and Canada",
+                                    es: "No. Vincularlo es opcional, con Pro + Banking, para bancos de EE. UU. y Canadá",
+                                }),
+                            },
                             { label: LABELS.price, text: OUTLAYR.price },
                             { label: LABELS.entries, text: OUTLAYR.entries },
                             { label: LABELS.subscriptions, text: OUTLAYR_SUBSCRIPTIONS },
@@ -8053,7 +8074,10 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: BEST_OF.outlayr,
+                        summary: t({
+                            en: "Outlayr fits when you already know which subscriptions you pay and want to see their monthly cost and set reminders before they charge you, without giving an app access to your bank.",
+                            es: "Outlayr encaja cuando ya sabes qué suscripciones pagas y quieres ver cuánto te cuestan al mes y poner recordatorios antes de que te cobren, aunque sea en dólares y sin darle acceso a tu banco a ninguna app.",
+                        }),
                     },
                     {
                         facts: [
@@ -8649,7 +8673,10 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: BEST_OF.outlayr,
+                        summary: t({
+                            en: "Outlayr fits when you live, earn, or travel between currencies: each purchase keeps the currency you paid in and the rate from that day, or one you type, in any of 165 currencies and with no bank to link.",
+                            es: "Outlayr encaja cuando vives, cobras o viajas entre monedas: cada compra guarda la moneda en que pagaste y la tasa de ese día, o la que escribas, en cualquiera de 165 monedas y sin vincular un banco.",
+                        }),
                     },
                     {
                         facts: [
@@ -9084,7 +9111,7 @@ const answers = {
                     }),
                     title: t({
                         en: "Best Multi-Currency Budget Apps (2026)",
-                        es: "Mejores apps de presupuesto multimoneda (2026)",
+                        es: "Mejores apps de presupuesto multimoneda (2026) · Outlayr",
                     }),
                 },
                 more: [
@@ -14171,7 +14198,11 @@ const answers = {
                         ],
                         name: "Outlayr",
                         slug: "outlayr",
-                        summary: t(OUTLAYR_LEAD),
+                        summary: t({
+                            ...OUTLAYR_LEAD,
+                            en: "Outlayr fits when you leave YNAB over its price or its one currency per plan: it is open source, free to start, and works in 165 currencies without a bank connection.",
+                            es: "Outlayr encaja cuando dejas YNAB por su precio o por su única moneda por plan: es de código abierto, gratis para empezar y funciona en 165 monedas sin conectar tu banco.",
+                        }),
                     },
                     POCKETGUARD,
                 ],
@@ -14214,8 +14245,8 @@ const answers = {
                     {
                         label: "Outlayr",
                         text: t({
-                            en: "Best if you spend in more than one currency and want to start free, logging by sentence, voice, or receipt",
-                            es: "Ideal si gastas en más de una moneda y quieres empezar gratis, registrando con una frase, tu voz o un recibo",
+                            en: "Best if you spend in more than one currency and want to start free: 165 currencies, installments, no bank connection needed, open source",
+                            es: "Ideal si gastas en más de una moneda y quieres empezar gratis: 165 monedas, cuotas, sin conectar tu banco y de código abierto",
                         }),
                     },
                     {
@@ -14314,6 +14345,10 @@ const answers = {
                 related: ["/compare/ynab", "/guides/best-budget-apps", "/compare/goodbudget"] satisfies PageRef[],
                 sources: LIST_SOURCES,
                 takeaways: [
+                    t({
+                        en: "For an open source YNAB alternative, look at Actual Budget, which is free, or Outlayr, which is free to start.",
+                        es: "Si buscas una alternativa a YNAB de código abierto, mira Actual Budget, que es gratis, u Outlayr, que es gratis para empezar.",
+                    }),
                     t({
                         en: "A YNAB alternative is a budget app you move to when YNAB's $109 a year, its one currency per plan, or its way of budgeting stops fitting.",
                         es: "Una alternativa a YNAB es una app de presupuesto a la que te cambias cuando los US$109 al año de YNAB, su única moneda por plan o su forma de presupuestar dejan de servirte.",

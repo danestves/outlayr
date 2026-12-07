@@ -152,8 +152,8 @@ const countries = {
                     },
                 ],
                 lead: t({
-                    en: "Outlayr is an expense tracker for Venezuela that keeps dollars and bolívares in one place. Log each purchase in the currency you paid, pick the BCV rate or type the one you got, and read every total in your main currency.",
-                    es: "Outlayr es una app para controlar gastos en Venezuela que junta dólares y bolívares en un solo lugar. Registra cada compra en la moneda en que pagaste, elige la tasa del BCV o escribe la que te dieron, y lee todos los totales en tu moneda principal.",
+                    en: "Outlayr is the open source expense tracker for Venezuela that keeps dollars, bolívares, and Cashea installments in one place, without connecting your bank. Log each purchase in the currency you paid, pick the BCV rate or type the one you got, and read every total in your main currency.",
+                    es: "Outlayr es la app de código abierto para controlar gastos en Venezuela que junta dólares, bolívares y tus cuotas de Cashea en un solo lugar, sin conectar tu banco. Registra cada compra en la moneda en que pagaste, elige la tasa del BCV o escribe la que te dieron, y lee todos los totales en tu moneda principal.",
                 }),
                 links: [
                     "/tools/dolar-bcv-hoy",
