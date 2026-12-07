@@ -6,7 +6,7 @@ diff --git a/dist/core/attributes.js b/dist/core/attributes.js
      return name.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
    }
 -  return name === "viewBox" || /^(aria|data)-/.test(name) ? name : name.toLowerCase();
-+  return name === "viewBox" || name === "pathLength" || /^(aria|data)-/.test(name) ? name : name.toLowerCase();
++  return /^(viewBox|pathLength|preserveAspectRatio|maskUnits)$|^(aria|data)-/.test(name) ? name : name.toLowerCase();
  }
  export {
    STRING_BOOLEAN_ATTRS,
