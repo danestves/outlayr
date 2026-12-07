@@ -1,3 +1,4 @@
+import { occurrenceId } from "@outlayr/money/occurrence";
 import { and, asc, eq, extractExtendedColumnType, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-orm/effect-schema";
@@ -441,11 +442,44 @@ export const writePulledRows = Effect.fn("SyncCore.writePulledRows")(function* w
         }
     }
 
+    const carriedLeads = new Map<string, number>();
+    const retiring = winners.filter(
+        (row) => row.table === "transactions" && (row.deletedAt !== null || row.fields.recurringType === 0)
+    );
+    if (retiring.length > 0) {
+        const transactionWinners = winners.filter((row) => row.table === "transactions");
+        for (const carrier of retiring) {
+            const local = existing.get("transactions")?.get(carrier.localId);
+            const lead = local?.reminderLeadDays;
+            if (local === undefined || local.deletedAt != null || local.recurringType === 0 || !isWireEpoch(lead)) {
+                continue;
+            }
+            for (const successor of transactionWinners) {
+                const { date, recurringType } = successor.fields;
+                if (
+                    successor.deletedAt === null &&
+                    isWireEpoch(recurringType) &&
+                    recurringType > 0 &&
+                    isWireEpoch(date) &&
+                    successor.localId === occurrenceId(carrier.localId, DateTime.toDate(DateTime.makeUnsafe(date)))
+                ) {
+                    carriedLeads.set(successor.localId, lead);
+                }
+            }
+        }
+    }
+
     const replicatedVerbatim: PulledRow[] = [];
     // R3 resolution inside writeRow reads the budgets an earlier winner left live, so the winners must be
     // written one at a time.
     for (const row of winners) {
-        const outcome = yield* writeRow(db, row, existing.get(row.table)?.get(row.localId), now);
+        const outcome = yield* writeRow(
+            db,
+            row,
+            existing.get(row.table)?.get(row.localId),
+            now,
+            carriedLeads.get(row.localId)
+        );
         if (outcome === "unchanged") {
             continue;
         }
@@ -582,7 +616,8 @@ const writeRow = Effect.fn("SyncCore.writeRow")(function* writeRow(
     db: Database,
     row: PulledRow,
     local: Row | undefined,
-    now: Date
+    now: Date,
+    carriedLead?: number
 ) {
     const spec = SYNCED_SPECS[row.table];
 
@@ -608,6 +643,10 @@ const writeRow = Effect.fn("SyncCore.writeRow")(function* writeRow(
     if (row.table === "transactions" && retiresSchedule(values)) {
         // Device-local and absent from the wire, so the upsert would keep a reminder on a charge a peer settled.
         values.reminderLeadDays = null;
+    }
+    // The successor inherits the lead the retiring carrier held here, unless it already chose one.
+    if (carriedLead !== undefined && (local === undefined || local.reminderLeadDays == null)) {
+        values.reminderLeadDays = carriedLead;
     }
     if (!rewritten && changesNothing(local, values)) {
         return "unchanged" as const;

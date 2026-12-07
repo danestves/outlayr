@@ -745,20 +745,6 @@ const accounts = {
             fr: "Ouvre tous les comptes",
             pt: "Abre todas as contas",
         }),
-        "accounts.reminder.body": t({
-            en: "{amount} from the {date} statement.",
-            de: "{amount} aus der Abrechnung vom {date}.",
-            es: "{amount} del corte del {date}.",
-            fr: "{amount} du relevé du {date}.",
-            pt: "{amount} da fatura de {date}.",
-        }),
-        "accounts.reminder.bodyHidden": t({
-            en: "From the {date} statement.",
-            de: "Aus der Abrechnung vom {date}.",
-            es: "Del corte del {date}.",
-            fr: "Du relevé du {date}.",
-            pt: "Da fatura de {date}.",
-        }),
         "accounts.reminder.closeBody": t({
             en: "Purchases after tomorrow go on the next statement.",
             de: "Käufe ab übermorgen kommen auf die nächste Abrechnung.",
@@ -772,13 +758,6 @@ const accounts = {
             es: "{card} cierra mañana",
             fr: "{card} se clôture demain",
             pt: "{card} fecha amanhã",
-        }),
-        "accounts.reminder.title": t({
-            en: "{card} is due tomorrow",
-            de: "{card} ist morgen fällig",
-            es: "Mañana vence {card}",
-            fr: "{card} est à payer demain",
-            pt: "{card} vence amanhã",
         }),
         "accounts.reorderTitle": t({
             en: "Reorder Accounts",

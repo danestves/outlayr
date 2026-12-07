@@ -26,11 +26,9 @@ const arm = Effect.fn("ChosenReminder.arm")(function* arm(db: Database) {
         // The read failed or a row is still arriving; the next save tries again rather than spending the ask.
         return;
     }
+    // Marked once the OS prompt is answered: the payment alerts sheet waits on it.
+    const granted = existing === "undetermined" ? yield* reminders.request() : existing;
     yield* Meta.set(db, "reminderAsked", true);
-    if (existing === "denied") {
-        return;
-    }
-    const granted = existing === "granted" ? existing : yield* reminders.request();
     if (granted === "granted") {
         yield* Meta.set(db, "showNotifications", true);
     }

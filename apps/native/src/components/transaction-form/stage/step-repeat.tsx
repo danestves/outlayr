@@ -1,3 +1,4 @@
+import { REMINDER_LEAD_OFF } from "@outlayr/money/entry-row";
 import { SELECTABLE_RECURRING_TYPES } from "@outlayr/money/recurrence";
 import { Pressable, View } from "react-native";
 
@@ -50,7 +51,7 @@ interface StepRepeatProps {
     customLabel?: string;
     endDate: Date | null;
     labels: { ending: string; endingOpen: string; openEnd: string; starting: string };
-    /** Days ahead of a charge; null is off. */
+    /** The lead the picker shows: null is off, including an entry the person silenced with -1. */
     leadDays: number | null;
     onCadenceChange: (type: number) => void;
     onCustomPress: () => void;
@@ -98,7 +99,7 @@ export function StepRepeat({
     }));
 
     const pickLead = (id: string) => {
-        onLeadChange(id === LEAD_OFF_OPTION ? null : Number(id));
+        onLeadChange(id === LEAD_OFF_OPTION ? REMINDER_LEAD_OFF : Number(id));
     };
 
     return (

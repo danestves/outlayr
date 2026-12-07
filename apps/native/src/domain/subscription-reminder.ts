@@ -1,5 +1,6 @@
 import { addDays } from "@outlayr/money/calendar";
-import { normalizeLead } from "@outlayr/money/entry-row";
+import { normalizeLead, REMINDER_LEAD_OFF } from "@outlayr/money/entry-row";
+import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 
 import type { TimeOfDay } from "./reminder";
 
@@ -15,6 +16,37 @@ export function isSubscriptionReminderId(id: string): boolean {
 }
 
 export const REMINDER_LEAD_OPTIONS: readonly number[] = [0, 1, 2, 3, 7];
+
+/** Payment alerts give an untouched repeating expense a day of notice. */
+export const DEFAULT_PAYMENT_ALERT_LEAD_DAYS = 1;
+
+export interface EffectiveLeadInput {
+    cadence: number;
+    /** Every how many of the cadence. */
+    every: number;
+    income: boolean;
+    leadDays: number | null;
+    paymentAlerts: boolean;
+}
+
+/**
+ * A lead the person chose wins, including {@link REMINDER_LEAD_OFF}, which silences the entry. A lead never chosen
+ * follows payment alerts, and only for a repeating expense: income and an every-day cadence would both be noise.
+ */
+export function effectiveLead({ cadence, every, income, leadDays, paymentAlerts }: EffectiveLeadInput): number | null {
+    const lead = normalizeLead(leadDays);
+    if (lead === REMINDER_LEAD_OFF) {
+        return null;
+    }
+    if (lead !== null) {
+        return lead;
+    }
+    const everyDay = cadence === RECURRING_TYPE.daily && every <= 1;
+    if (!paymentAlerts || income || cadence === RECURRING_TYPE.none || everyDay) {
+        return null;
+    }
+    return DEFAULT_PAYMENT_ALERT_LEAD_DAYS;
+}
 
 // Whole days back, then the wall-clock hour set outright, so a DST change in between does not shift it an hour.
 export function reminderFireAt(landing: Date, leadDays: number, time: TimeOfDay): Date {
@@ -50,7 +82,8 @@ export interface ReminderPlan {
 }
 
 // A past fire time is dropped, not nudged: iOS never delivers a past DATE trigger, and moving it would announce a
-// charge already taken. Leads go through `normalizeLead` because a negative one would count forward past the charge.
+// charge already taken. Leads go through `normalizeLead` so a stored off never arms and a positive one never counts
+// forward past the charge.
 export function reminderPlan({
     candidates,
     now,
@@ -60,7 +93,7 @@ export function reminderPlan({
     const arm = candidates
         .flatMap((candidate) => {
             const lead = normalizeLead(candidate.leadDays);
-            if (lead === null) {
+            if (lead === null || lead === REMINDER_LEAD_OFF) {
                 return [];
             }
             return [
@@ -93,6 +126,9 @@ export type LeadLabelKey =
 export function leadLabelKey(lead: number | null): LeadLabelKey {
     switch (normalizeLead(lead)) {
         case null: {
+            return "settings.notifications.leadOff";
+        }
+        case REMINDER_LEAD_OFF: {
             return "settings.notifications.leadOff";
         }
         case 0: {

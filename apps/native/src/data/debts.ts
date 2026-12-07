@@ -21,9 +21,11 @@ import type { Account } from "./accounts-core";
 import { useGlobalCurrency, useMeta } from "./app-meta";
 import { dueWindow, installmentsByAccount } from "./debts-due";
 import type { AccountInstallments, DueWindow } from "./debts-due";
+import type { DuePayment } from "./due-payments";
 import { useInstallmentPlans } from "./installments";
 import type { PlanWithStanding } from "./installments-core";
 import { useLiveQuery } from "./live-query";
+import { paymentDues } from "./payment-dues";
 import { payoffEndedOn, payoffLines } from "./payoff-plans";
 import type { PayoffLine } from "./payoff-plans";
 import { savingsGoalsQuery } from "./savings-goals-core";
@@ -153,6 +155,7 @@ export function useAccountPayoff(
 export interface LogOverview {
     banks: AccountsOverview | null;
     debts: DebtsScreenOverview;
+    dues: DuePayment[];
 }
 
 // Valued once into `valuation`'s currency for both the bank block and the Debts row, so a write re-values once.
@@ -165,14 +168,18 @@ export function useLogOverviewIn(
     const all = useOpenAccounts(db);
     const rows = excludeId == null ? all : all.filter((account) => account.id !== excludeId);
     const { displayCurrency } = valuation;
-    const { overview, rates } = useOverviewOf(db, rows, displayCurrency, nowMs);
+    const { cells, overview, rates } = useOverviewOf(db, rows, displayCurrency, nowMs);
     const plans = useInstallmentPlans(db, nowMs);
     const byHand = useMeta(db, "accountsByHand");
     const assets = (overview?.rows ?? []).filter((row) => row.kind === "asset");
+    const goals = useLiveQuery(savingsGoals, () => savingsGoalsQuery(db));
+    const { pendingId: pendingGoalId } = useDeferredDelete("goal");
+    const liveGoals = goals.filter((goal) => goal.id !== pendingGoalId && isPayoffPlan(goal));
     return {
         // Assets only, matching the Accounts screen's total: cards and loans are already counted under Debts.
         banks: summarizeOverview(displayOrder(assets, byHand, (row) => row.balance)),
         debts: debtsIn(rows, overview, plans, { displayCurrency, rates }, nowMs),
+        dues: paymentDues({ accounts: rows, cells, goals: liveGoals, nowMs, plans, rates }),
     };
 }
 

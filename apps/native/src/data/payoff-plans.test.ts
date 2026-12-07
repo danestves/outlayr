@@ -7,7 +7,7 @@ import type { PlottedCell } from "@/domain/goal-balance-series";
 
 import { getAccountById, accountsRepo } from "./accounts-core";
 import { createPerson, recordDebtMovement } from "./debts-core";
-import { livePayoffPlanCount, payoffEndedOn, payoffLines, setPayoffPlan } from "./payoff-plans";
+import { livePayoffPlanCount, owedPayoffPlans, payoffEndedOn, payoffLines, setPayoffPlan } from "./payoff-plans";
 import { savingsGoalsQuery } from "./savings-goals-core";
 import type { SavingsGoal } from "./savings-goals-core";
 
@@ -204,5 +204,30 @@ describe("setting payoff plans", () => {
             Effect.runPromise(setPayoffPlan(db, account, new Date(Date.now() + 30 * DAY_MS)))
         ).resolves.toBeNull();
         await expect(savingsGoalsQuery(db)).resolves.toHaveLength(0);
+    });
+
+    it("counts a loan's payoff as owed while money a person owes you stays out", async () => {
+        const db = migratedDatabase({ foreignKeys: false });
+        const start = Date.now();
+        const at = (days: number) => new Date(start + days * DAY_MS);
+        const visa = await Effect.runPromise(
+            accountsRepo.create(db, { currency: "USD", initialBalance: -500, kind: "liability", name: "Visa" })
+        );
+        const pedro = await Effect.runPromise(createPerson(db, { currency: "USD", name: "Pedro", openingBalance: 80 }));
+        const account = (id: string) => {
+            const found = getAccountById(db, id);
+            if (found == null) {
+                throw new Error(`No account ${id}`);
+            }
+            return found;
+        };
+
+        await Effect.runPromise(setPayoffPlan(db, account(visa), at(30), at(1)));
+        await Effect.runPromise(setPayoffPlan(db, account(pedro), at(30), at(1)));
+
+        const owed = await Effect.runPromise(owedPayoffPlans(db, at(2)));
+        expect(owed.map(({ account: payoff, owed: amount }) => ({ id: payoff.id, owed: amount }))).toStrictEqual([
+            { id: visa, owed: 500 },
+        ]);
     });
 });

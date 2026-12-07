@@ -14,6 +14,7 @@ import { Text } from "@/components/text";
 import { CurrencyCode } from "@/components/transaction-form/sentence/currency-code";
 import { StageOptionRow } from "@/components/transaction-form/stage/stage-options";
 import { StepMerchant } from "@/components/transaction-form/stage/step-merchant";
+import { useAppSettings } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
 import { formatTargetDate } from "@/domain/dates";
 import { localDayKey } from "@/domain/local-day";
@@ -30,6 +31,7 @@ export function Owe(props: OweProps) {
     const { language } = useLanguage();
     const insets = useSafeAreaInsets();
     const db = useDatabase();
+    const { state: settings } = useAppSettings();
     const form = useOweForm(props);
     const { active, amount, amountSheet, category, categorySheet, currency, currencySheet, days, payBy, person } = form;
 
@@ -180,7 +182,8 @@ export function Owe(props: OweProps) {
                                     value={form.targetDate}
                                 />
                             ) : null}
-                            {form.targetDate !== null &&
+                            {settings.get("installmentReminders") &&
+                            form.targetDate !== null &&
                             localDayKey(form.targetDate.getTime()) !== localDayKey(days.tomorrow.getTime()) ? (
                                 <Text className="text-footnote text-muted">{t("debts.owe.remind")}</Text>
                             ) : null}

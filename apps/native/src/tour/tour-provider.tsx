@@ -18,7 +18,7 @@ import { TourContext } from "./tour-context";
 import type { ActiveTour, TourContextValue, TourStage, TourTargetEntry } from "./tour-context";
 import { slotRect } from "./tour-geometry";
 import { TourOverlay } from "./tour-overlay";
-import { seenToursAtom, sessionToursAtom, writeSeenToursCommand } from "./tour-state";
+import { activeTourAtom, seenToursAtom, sessionToursAtom, writeSeenToursCommand } from "./tour-state";
 import type { TourId } from "./tour-state";
 import { useTourBlocked } from "./use-tour-blocked";
 
@@ -44,12 +44,16 @@ const report = (...[event, properties]: TourEvent) => {
 export function TourProvider({ children }: { children: ReactNode }) {
     const seen = useAtomValue(seenToursAtom);
     const setSeen = useAtomSet(sessionToursAtom);
+    const setActiveTour = useAtomSet(activeTourAtom);
     const writeSeen = useAtomCommand(writeSeenToursCommand);
     const [active, setActive] = useState<ActiveTour | null>(null);
     const [stage, setStage] = useState<TourStage | null>(null);
     const [replayPending, setReplayPending] = useState(false);
     const blocked = useTourBlocked();
     const timers = useTimers();
+    useMirror([active], ([running]) => {
+        setActiveTour(running !== null);
+    });
     const targets = useRef(new Map<string, TourTargetEntry>());
     const reported = useRef<string | null>(null);
     const window = useWindowDimensions();

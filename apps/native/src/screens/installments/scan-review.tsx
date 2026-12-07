@@ -25,7 +25,7 @@ import { useHaptics } from "@/lib/use-haptics";
 import { BottomBar, ScanShell } from "@/screens/transaction/scan";
 import { SILENT } from "@/state/atom-command";
 import { importScannedOrdersCommand } from "@/state/installment-orders";
-import { askForInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
@@ -99,7 +99,7 @@ export function ScanReview({
             onSuccess: () => {
                 haptics("success");
                 onDone();
-                askForInstallmentReminders(db);
+                askForPaymentAlerts(db);
             },
         },
         SILENT

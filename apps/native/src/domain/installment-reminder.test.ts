@@ -49,25 +49,31 @@ describe("cuotaReminders", () => {
 
 describe("cuotaNotice", () => {
     const cuota = {
-        account: "Cashea",
         amount: 13.33,
+        count: 3,
         currency: "USD",
+        dueOn: new Date(2026, 10, 1),
         fireAt: new Date(2026, 9, 31, 8, 0),
         id: installmentReminderId("nov-1"),
+        index: 1,
         order: "Nike Air",
         planId: "plan",
     };
 
-    it("says what is owed to whom, and only to whom when amounts are hidden", () => {
+    it("leads with the amount and names the installment, then when it is due", () => {
         expect(cuotaNotice(cuota, false, "en")).toStrictEqual({
-            body: "$13.33 to Cashea. Tap when it's paid.",
+            body: "Due tomorrow, 1 Nov",
             data: { open: "installment", plan: "plan" },
             fireAt: cuota.fireAt,
             id: cuota.id,
-            title: "Nike Air is due tomorrow",
+            title: "$13.33 · Nike Air, installment 1 of 3",
         });
-        expect(cuotaNotice(cuota, true, "en").body).toBe("Cashea. Tap when it's paid.");
-        expect(cuotaNotice(cuota, true, "es").body).toBe("Cashea. Toca cuando la pagues.");
+        expect(cuotaNotice(cuota, true, "en").title).toBe("Nike Air, installment 1 of 3");
+        expect(cuotaNotice(cuota, true, "es").body).toBe("Vence mañana, 1 nov");
+    });
+
+    it("names only the order for an upfront row", () => {
+        expect(cuotaNotice({ ...cuota, index: 0 }, true, "en").title).toBe("Nike Air");
     });
 });
 

@@ -14,7 +14,7 @@ export interface CardStatement {
 }
 
 export function cardStatement(
-    account: Pick<Account, "currency" | "initialBalance" | "initialBalanceDate" | "paymentDay" | "statementDay">,
+    account: Pick<Account, "currency" | "id" | "initialBalance" | "initialBalanceDate" | "paymentDay" | "statementDay">,
     cells: readonly PlottedCell[],
     rates: RateTable,
     plans: readonly PlanWithStanding[],
@@ -31,11 +31,13 @@ export function cardStatement(
     const later = notYetBilled(
         plans
             .filter(({ plan }) => plan.currency === account.currency)
-            .map(({ purchase, standing }) => ({
+            .map(({ plan, purchase, standing }) => ({
+                accountId: plan.accountId,
+                currency: plan.currency,
                 purchasedOn: purchase?.date ?? null,
                 rows: standing.rows.map((row) => ({ dueDate: row.row.dueDate, remaining: row.remaining })),
             })),
-        cycle
+        { accountId: account.id, currency: account.currency, cycle }
     );
     return { cycle, due: statementBalance(account, cells, rates, cycle.closedOn, later) };
 }

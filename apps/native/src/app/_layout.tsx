@@ -25,6 +25,7 @@ import { AppLockGate, useAppLockOpen } from "@/components/app-lock-gate";
 import { AuthCover, useAuthCovered } from "@/components/auth-cover";
 import { CelebrationConfetti } from "@/components/confetti";
 import { LocalDataError } from "@/components/local-data-error";
+import { PaymentAlertsSheet } from "@/components/payment-alerts-sheet";
 import { PendingInviteLink } from "@/components/pending-invite-link";
 import { PendingProfileJoin } from "@/components/pending-profile-join";
 import { PolicyNoticeSheet } from "@/components/policy-notice-sheet";
@@ -230,6 +231,7 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
                                 <UpdateSheet />
                                 <AiConsentSheet />
                                 <PolicyNoticeSheet />
+                                <PaymentAlertsSheet />
                                 <CelebrationConfetti />
                             </AppLockGate>
                         </AuthCover>

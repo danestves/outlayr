@@ -2,7 +2,10 @@ import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { useState } from "react";
 import { Alert } from "react-native";
 
+import { useAppSettings } from "@/contexts/display-settings-context";
 import type { Database } from "@/db/client";
+import { paymentAlertsOn } from "@/domain/reminder";
+import { effectiveLead } from "@/domain/subscription-reminder";
 import { useTranslation } from "@/i18n/context";
 import { openNotificationSettings } from "@/lib/reminders";
 import { voidAppFlowCommand } from "@/state/entry-commands";
@@ -24,6 +27,7 @@ interface EntryScheduleOptions {
     endDate: Date;
     form: Pick<EntryForm, "setFieldValue">;
     hasEndDate: boolean;
+    income: boolean;
     isSubscription: boolean;
     leadDays: number | null;
     recurringType: number;
@@ -37,16 +41,29 @@ export function useEntrySchedule({
     endDate,
     form,
     hasEndDate,
+    income,
     isSubscription,
     leadDays,
     recurringType,
     stage,
 }: EntryScheduleOptions) {
     const t = useTranslation();
+    const { state: settings } = useAppSettings();
     const runFlow = useAtomCommand(voidAppFlowCommand);
     const [sheetOpen, setSheetOpen] = useState(false);
     const interval = isSubscription ? intervalPhrase(t, recurringType, coefficient) : null;
-
+    const paymentAlerts = paymentAlertsOn({
+        installmentReminders: settings.get("installmentReminders"),
+        paymentAlerts: settings.get("paymentAlerts"),
+        subscriptionReminders: settings.get("subscriptionReminders"),
+    });
+    const effectiveLeadDays = effectiveLead({
+        cadence: isSubscription ? recurringType : RECURRING_TYPE.none,
+        every: coefficient,
+        income,
+        leadDays,
+        paymentAlerts,
+    });
     const confirmLead = () => {
         void runFlow(
             confirmRemindersAllowed(db, {
@@ -67,7 +84,7 @@ export function useEntrySchedule({
 
     const handleLeadChange = (lead: number | null) => {
         form.setFieldValue("leadDays", lead);
-        if (lead !== null && isSubscription) {
+        if (lead !== null && lead >= 0 && isSubscription) {
             confirmLead();
         }
     };
@@ -76,7 +93,14 @@ export function useEntrySchedule({
         form.setFieldValue("recurringType", type);
         form.setFieldValue("coefficient", every);
         form.setFieldValue("isSubscription", true);
-        if (!isSubscription && leadDays !== null) {
+        const next = effectiveLead({
+            cadence: type,
+            every,
+            income,
+            leadDays,
+            paymentAlerts,
+        });
+        if (!isSubscription && next !== null) {
             confirmLead();
         }
     };
@@ -133,7 +157,7 @@ export function useEntrySchedule({
                         openEnd: t("transaction.schedule.openEnd"),
                         starting: t("transaction.schedule.starting"),
                     }}
-                    leadDays={leadDays}
+                    leadDays={effectiveLeadDays}
                     onCadenceChange={(type) => startRepeating(type, 1)}
                     onCustomPress={() => setSheetOpen(true)}
                     onEndDatePress={() => stage.enter("endDate")}

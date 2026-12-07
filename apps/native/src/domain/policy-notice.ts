@@ -27,6 +27,20 @@ const mergeChanges = (newer: Changes, older: Changes): Changes => [
     ...older.filter(({ label }) => !newer.some((change) => change.label === label)),
 ];
 
+export interface PolicyNoticeDue {
+    consentDue: boolean;
+    covered: boolean;
+    hasPending: boolean;
+    lockOpen: boolean;
+    onTabs: boolean;
+    updateDue: boolean;
+}
+
+/** One notice at a time, on the tabs, with nothing else taking the same screen. */
+export function policyNoticeDue(due: PolicyNoticeDue): boolean {
+    return due.hasPending && due.onTabs && due.lockOpen && !due.covered && !due.consentDue && !due.updateDue;
+}
+
 export function pendingNotices(
     notices: readonly PolicyNotice[],
     seenAt: Readonly<Record<PolicyNotice["document"], number>>

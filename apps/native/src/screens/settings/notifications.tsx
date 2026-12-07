@@ -111,6 +111,8 @@ export function Notifications() {
     const scheduled = reminderTime(option, custom);
     const showReviewAlerts = Platform.OS === "ios" && bank.shown && bank.accounts > 0;
     const showBudgetAlerts = Platform.OS === "ios" && cloudAccount;
+    // Every reminder that arms at this time reads it: daily, weekly, subscriptions and installments.
+    const usesTime = enabled || weeklyEnabled || subscriptionsEnabled || installmentsEnabled;
 
     const chooseOption = (next: number) => setNumber({ db, key: "notificationOption", value: next });
 
@@ -127,7 +129,7 @@ export function Notifications() {
                 />
             </SettingsSection>
 
-            {enabled ? (
+            {usesTime ? (
                 <SettingsSection
                     footer={t("settings.notifications.nextAt", {
                         time: formatTimeOfDay(scheduled, use24Hour, language),

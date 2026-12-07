@@ -179,6 +179,21 @@ const alerts = {
             fr: "{count} prélèvements demain",
             pt: "{count} cobranças amanhã",
         }),
+        "reminder.due.body": t({
+            en: "Due tomorrow, {date}",
+            de: "Morgen fällig, {date}",
+            es: "Vence mañana, {date}",
+            fr: "À payer demain, {date}",
+            pt: "Vence amanhã, {date}",
+        }),
+        "reminder.due.payoffBody": t({
+            en: "Your date to pay it off is tomorrow, {date}",
+            de: "Dein Termin zum Abbezahlen ist morgen, {date}",
+            es: "Tu fecha para saldarla es mañana, {date}",
+            fr: "Votre date de remboursement est demain, {date}",
+            pt: "Sua data para saldar é amanhã, {date}",
+            "pt-PT": "A sua data para liquidar é amanhã, {date}",
+        }),
         "reminder.due.untitled": t({
             en: "Subscription",
             de: "Abo",

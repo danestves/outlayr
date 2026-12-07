@@ -38,7 +38,7 @@ import { useHaptics } from "@/lib/use-haptics";
 import { personDeleteNotice } from "@/screens/debts/debts-wording";
 import { saveAccountCommand, setAccountArchivedCommand } from "@/state/accounts-commands";
 import { runAtomCommand, SILENT } from "@/state/atom-command";
-import { askForInstallmentReminders, rearmInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 import { useColors } from "@/theme/use-colors";
 
@@ -237,7 +237,7 @@ export function useAccountForm(props: AccountEditorProps) {
                             haptics("success");
                             router.back();
                             if (input.paymentDay !== null && input.statementDay !== null) {
-                                askForInstallmentReminders(db, "debts.reminder.ask");
+                                askForPaymentAlerts(db);
                             }
                             rearmInstallmentReminders(db);
                         },

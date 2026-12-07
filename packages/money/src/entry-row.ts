@@ -32,7 +32,7 @@ export interface EntryInput {
     recurringEndDate?: Date | null;
     /** Cadence: none=0, daily=1, weekly=2, monthly=3, yearly=4. */
     recurringType?: number;
-    /** Days of notice for the due-date reminder; null is off, 0 is the day itself. */
+    /** Days of notice for the due-date reminder; null was never chosen, -1 is off, 0 is the day itself. */
     reminderLeadDays?: number | null;
     uncleared?: boolean;
     unreviewed?: boolean;
@@ -40,12 +40,16 @@ export interface EntryInput {
 
 const MAX_LEAD_DAYS = 30;
 
-// `null` is off and must stay distinct from `0`, which means "on the due day itself".
+/** Stored when the person silences one entry, distinct from `null`, which was never chosen. */
+export const REMINDER_LEAD_OFF = -1;
+
+// `null` is never chosen and must stay distinct from `0`, which means "on the due day itself".
 export function normalizeLead(raw: number | null): number | null {
     if (raw == null || !Number.isFinite(raw)) {
         return null;
     }
-    return Math.min(MAX_LEAD_DAYS, Math.max(0, Math.floor(raw)));
+    const lead = Math.floor(raw);
+    return lead < 0 ? REMINDER_LEAD_OFF : Math.min(MAX_LEAD_DAYS, lead);
 }
 
 /** The note an entry saves: a blank one falls back to its category's name. */

@@ -87,6 +87,7 @@ const SETTINGS = defineMeta({
     notificationMinute: { default: 0, schema: NumberText, scope: "device" },
     notificationOption: { default: 1, schema: NumberText, scope: "device" },
     numberEntryType: { default: 2, schema: NumberText, scope: "device" },
+    paymentAlerts: { default: false, schema: BoolText, scope: "device" },
     privacyNoticeSeen: { default: 0, schema: NumberText, scope: "device" },
     secondEntryNudgeArmedAt: { default: 0, schema: NumberText, scope: "device" },
     secondEntryNudgeSavedAt: { default: 0, schema: NumberText, scope: "device" },

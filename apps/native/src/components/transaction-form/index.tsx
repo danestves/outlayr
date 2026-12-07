@@ -522,6 +522,7 @@ export function TransactionForm(props: TransactionFormProps) {
         endDate,
         form,
         hasEndDate,
+        income,
         isSubscription,
         leadDays,
         recurringType,

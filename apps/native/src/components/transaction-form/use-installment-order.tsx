@@ -21,7 +21,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import { useMirror } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { placeOrder } from "@/state/installment-orders";
-import { askForInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts } from "@/state/surfaces-commands";
 
 import { InstallmentsSheet } from "./installments-sheet";
 import type { SentenceVerb } from "./sentence/fact-glyphs";
@@ -254,7 +254,7 @@ export function useInstallmentOrder({
     };
 
     /** Fire after the form's `onDone`; true when it asks about cuota notices. */
-    const afterDone = () => ordered.current && askForInstallmentReminders(db);
+    const afterDone = () => ordered.current && askForPaymentAlerts(db);
 
     const sheet = (price: number) => {
         if (!offered || draft === null) {

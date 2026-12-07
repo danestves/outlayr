@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-import { normalizeLead } from "@outlayr/money/entry-row";
+import { normalizeLead, REMINDER_LEAD_OFF } from "@outlayr/money/entry-row";
+import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+    effectiveLead,
     MAX_PENDING_SUBSCRIPTION_REMINDERS,
     orphanedReminderIds,
     reminderFireAt,
@@ -28,6 +30,66 @@ describe("normalizing a stored lead", () => {
         expect(normalizeLead(Number.NaN)).toBeNull();
         expect(normalizeLead(Number.POSITIVE_INFINITY)).toBeNull();
         expect(normalizeLead(Number.NEGATIVE_INFINITY)).toBeNull();
+    });
+
+    it("keeps a negative lead as the explicit off", () => {
+        expect(normalizeLead(-3)).toBe(REMINDER_LEAD_OFF);
+    });
+});
+
+describe("the effective lead", () => {
+    const { monthly } = RECURRING_TYPE;
+
+    it("uses a lead the person chose even with payment alerts on", () => {
+        expect(effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: 3, paymentAlerts: true })).toBe(3);
+    });
+
+    it("keeps an explicit off when payment alerts are on", () => {
+        expect(
+            effectiveLead({
+                cadence: monthly,
+                every: 1,
+                income: false,
+                leadDays: REMINDER_LEAD_OFF,
+                paymentAlerts: true,
+            })
+        ).toBeNull();
+    });
+
+    it("gives an untouched repeating expense a day when payment alerts are on", () => {
+        expect(effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: null, paymentAlerts: true })).toBe(
+            1
+        );
+    });
+
+    it("leaves an untouched entry off without payment alerts, for income, and for an every-day cadence", () => {
+        expect(
+            effectiveLead({ cadence: monthly, every: 1, income: false, leadDays: null, paymentAlerts: false })
+        ).toBeNull();
+        expect(
+            effectiveLead({ cadence: monthly, every: 1, income: true, leadDays: null, paymentAlerts: true })
+        ).toBeNull();
+        expect(
+            effectiveLead({
+                cadence: RECURRING_TYPE.daily,
+                every: 1,
+                income: false,
+                leadDays: null,
+                paymentAlerts: true,
+            })
+        ).toBeNull();
+    });
+
+    it("alerts on a bill that repeats every ten days, which is stored as a daily cadence", () => {
+        expect(
+            effectiveLead({
+                cadence: RECURRING_TYPE.daily,
+                every: 10,
+                income: false,
+                leadDays: null,
+                paymentAlerts: true,
+            })
+        ).toBe(1);
     });
 });
 
@@ -90,15 +152,14 @@ describe("planning what to arm", () => {
         expect(plan.arm).toStrictEqual([]);
     });
 
-    it("clamps a negative lead instead of firing after the charge", () => {
+    it("arms nothing for a stored off instead of firing after the charge", () => {
         const landing = new Date(2026, 2, 12);
         const plan = reminderPlan({
-            candidates: [{ landing, leadDays: -3, localId: "backwards" }],
+            candidates: [{ landing, leadDays: REMINDER_LEAD_OFF, localId: "backwards" }],
             now,
             time: NINE_AM,
         });
-        expect(plan.arm).toHaveLength(1);
-        expect(plan.arm.at(0)?.fireAt).toStrictEqual(new Date(2026, 2, 12, 9, 0));
+        expect(plan.arm).toStrictEqual([]);
     });
 
     it("keeps the soonest charges when it has to truncate", () => {

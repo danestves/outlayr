@@ -480,6 +480,12 @@ export const features = {
         says: ["find my subscriptions", "track repeating charges", "looks recurring"],
         steps: [{ see: "Looks recurring" }, { press: 'label="Track"' }],
     },
+    "payment-alerts": {
+        link: "/settings/upcoming",
+        proves: "Upcoming lists every payment and one switch turns on a reminder before each.",
+        says: ["remind me before a payment", "payment alerts", "when are my bills due"],
+        steps: [{ see: "Remind me before I pay" }],
+    },
     "terms-notice-sheet": {
         link: "/dev/sheets?sheet=terms",
         proves: "The last button of the terms notice sits above the navigation bar even with long content.",

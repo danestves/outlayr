@@ -3,14 +3,8 @@ import type * as Effect from "effect/Effect";
 
 import { Meta } from "@/data/app-meta-core";
 import type { Database } from "@/db/client";
-import type { TranslatableKey } from "@/i18n/catalog";
 import type { ChargeAction } from "@/lib/charge-actions";
-import {
-    declineInstallmentReminders,
-    setDueReminders,
-    showInstallmentQuestion,
-    turnOnInstallmentReminders,
-} from "@/lib/due-reminders";
+import { answerPaymentAlerts, setDueReminders, setPaymentAlerts } from "@/lib/due-reminders";
 import { syncInstallmentReminders } from "@/lib/installment-reminder-sync";
 import { resolveReminderTap, resolveWalletPushTap, settleWalletPushAction } from "@/lib/notification-taps";
 import type { ReminderTap, WalletPushTap } from "@/lib/notification-taps";
@@ -20,6 +14,7 @@ import { appRuntime } from "@/lib/runtime";
 import { createRuntimeCommand, SILENT } from "./atom-command";
 import type { AtomCommand } from "./atom-command";
 import { appAtomRegistry } from "./atom-registry";
+import { paymentAlertsRequestAtom } from "./payment-alerts";
 import { fireAtomCommand } from "./use-atom-action";
 
 const surfacesCommand = <A, E, W = void>(label: string, execute: (input: W) => Effect.Effect<A, E>) =>
@@ -31,21 +26,17 @@ export const setDueRemindersCommand = surfacesCommand(
         setDueReminders(input.db, input.key, input.next)
 );
 
+export const setPaymentAlertsCommand = surfacesCommand("set-payment-alerts", (input: { db: Database; next: boolean }) =>
+    setPaymentAlerts(input.db, input.next)
+);
+
 const syncInstallmentRemindersCommand = surfacesCommand("sync-installment-reminders", (db: Database) =>
     syncInstallmentReminders(db)
 );
 
-const turnOnInstallmentRemindersCommand = surfacesCommand("turn-on-installment-reminders", (db: Database) =>
-    turnOnInstallmentReminders(db)
-);
-
-const declineInstallmentRemindersCommand = surfacesCommand("decline-installment-reminders", (db: Database) =>
-    declineInstallmentReminders(db)
-);
-
-const showInstallmentQuestionCommand = surfacesCommand(
-    "show-installment-question",
-    (input: Parameters<typeof showInstallmentQuestion>[0]) => showInstallmentQuestion(input)
+export const answerPaymentAlertsCommand = surfacesCommand(
+    "answer-payment-alerts",
+    (input: { db: Database; next: boolean }) => answerPaymentAlerts(input.db, input.next)
 );
 
 export const claimOverBudgetMomentCommand = surfacesCommand("claim-over-budget-moment", (key: string) =>
@@ -84,26 +75,13 @@ export function rearmInstallmentReminders(db: Database): void {
 }
 
 /**
- * Asks only while cuota notices were never set either way; an unanswered ask writes nothing, so the next order asks
+ * Asks only while neither alerts key was ever set either way; an unanswered ask writes nothing, so a later one asks
  * again. Returns whether it asks, so other prompts can stand aside.
  */
-export function askForInstallmentReminders(
-    db: Database,
-    question: TranslatableKey = "installments.reminder.ask"
-): boolean {
-    if (Meta.hasSync(db, "installmentReminders")) {
+export function askForPaymentAlerts(db: Database): boolean {
+    if (Meta.hasSync(db, "paymentAlerts") || Meta.hasSync(db, "installmentReminders")) {
         return false;
     }
-    fireLogged(
-        showInstallmentQuestionCommand,
-        {
-            onDecline: () =>
-                fireLogged(declineInstallmentRemindersCommand, db, "Declining installment reminders failed"),
-            onTurnOn: () =>
-                fireLogged(turnOnInstallmentRemindersCommand, db, "Turning on installment reminders failed"),
-            question,
-        },
-        "Asking for installment reminders failed"
-    );
+    appAtomRegistry.set(paymentAlertsRequestAtom, true);
     return true;
 }

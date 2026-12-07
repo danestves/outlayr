@@ -42,7 +42,7 @@ import { useHaptics } from "@/lib/use-haptics";
 import { SILENT } from "@/state/atom-command";
 import { dropNotificationDebtCommand, personDebtCommand, saveDebtCommand } from "@/state/debt-flow-commands";
 import type { DebtDraft } from "@/state/planning-commands";
-import { rearmInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 const MAX_SUGGESTIONS = 4;
@@ -353,6 +353,9 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
                 rearmInstallmentReminders(db);
                 haptics("success");
                 onDone();
+                if (payBackBy !== null) {
+                    askForPaymentAlerts(db);
+                }
             },
         },
         SILENT

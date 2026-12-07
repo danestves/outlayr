@@ -16,7 +16,7 @@ import type { GoalCommit, GoalTarget } from "@/screens/budgets/components/goal-t
 import { useCommitLatch } from "@/screens/budgets/components/use-commit-latch";
 import { SILENT } from "@/state/atom-command";
 import { removeSavingsGoalCommand, setPayoffPlanCommand } from "@/state/planning-commands";
-import { rearmInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 function statedKey(account: Account, balance: number) {
@@ -40,6 +40,7 @@ export function usePayoffPlan(db: Database, account: Account, balance: AccountBa
             onSettled: latch.release,
             onSuccess: () => {
                 rearmInstallmentReminders(db);
+                askForPaymentAlerts(db);
                 haptics("success");
             },
         },

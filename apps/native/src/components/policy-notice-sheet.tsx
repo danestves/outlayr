@@ -21,7 +21,7 @@ import { useDatabase } from "@/contexts/local-data-context";
 import { useMeta } from "@/data/app-meta";
 import { useAiConsent } from "@/data/settings";
 import { formatTargetDate } from "@/domain/dates";
-import { pendingNotices } from "@/domain/policy-notice";
+import { pendingNotices, policyNoticeDue } from "@/domain/policy-notice";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { languageSubtag } from "@/i18n/languages";
 import type { Language } from "@/i18n/languages";
@@ -76,7 +76,14 @@ export function PolicyNoticeSheet() {
         }
     };
     // UIKit drops a sheet asked for over another, and that close would count as Got it for a notice nobody saw.
-    const open = pending.length > 0 && onTabs && lockOpen && !covered && !consentDue && !updateDue;
+    const open = policyNoticeDue({
+        consentDue,
+        covered,
+        hasPending: pending.length > 0,
+        lockOpen,
+        onTabs,
+        updateDue,
+    });
 
     return <PolicyNoticeSheetView notices={shown} onAcknowledge={acknowledge} open={open} />;
 }

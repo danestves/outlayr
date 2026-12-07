@@ -17,6 +17,8 @@ export interface StatementCycle {
 }
 
 export interface BilledLater {
+    accountId: string;
+    currency: string;
     purchasedOn: Date | null;
     rows: readonly { dueDate: Date; remaining: number }[];
 }
@@ -55,15 +57,44 @@ export function statementCycle({ paymentDay, statementDay }: StatementDays, nowM
     };
 }
 
-export function notYetBilled(plans: readonly BilledLater[], cycle: StatementCycle): number {
+/**
+ * Whether a statement already bills this purchase's row: bought by the close and due by the payment day, on this
+ * account and in this currency. `notYetBilled` counts the rest of a purchase made by the close, and the Upcoming
+ * list drops cuotas it catches.
+ */
+export function billedInStatement(
+    card: { accountId: string; currency: string },
+    cycle: { closedOn: Date; dueOn: Date },
+    purchase: { accountId: string; currency: string; purchasedOn: Date | null },
+    dueDate: Date
+): boolean {
+    if (purchase.accountId !== card.accountId || purchase.currency !== card.currency) {
+        return false;
+    }
+    if (purchase.purchasedOn === null) {
+        return false;
+    }
     const closeKey = localDayKey(cycle.closedOn.getTime());
+    return (
+        localDayKey(purchase.purchasedOn.getTime()) <= closeKey &&
+        localDayKey(dueDate.getTime()) <= localDayKey(cycle.dueOn.getTime())
+    );
+}
+
+export function notYetBilled(
+    plans: readonly BilledLater[],
+    card: { accountId: string; currency: string; cycle: StatementCycle }
+): number {
+    const closeKey = localDayKey(card.cycle.closedOn.getTime());
     let total = 0;
-    for (const { purchasedOn, rows } of plans) {
-        if (purchasedOn === null || localDayKey(purchasedOn.getTime()) > closeKey) {
+    for (const plan of plans) {
+        if (plan.purchasedOn === null || localDayKey(plan.purchasedOn.getTime()) > closeKey) {
             continue;
         }
-        for (const row of rows) {
-            total += row.dueDate.getTime() > cycle.dueOn.getTime() ? row.remaining : 0;
+        for (const row of plan.rows) {
+            if (!billedInStatement(card, card.cycle, plan, row.dueDate)) {
+                total += row.remaining;
+            }
         }
     }
     return total;

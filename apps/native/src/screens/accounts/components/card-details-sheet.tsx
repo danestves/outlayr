@@ -22,7 +22,7 @@ import { SheetCommitButton } from "@/screens/budgets/components/sheet-commit-but
 import { MenuRow } from "@/screens/installments/menu-row";
 import { updateAccountCommand } from "@/state/accounts-commands";
 import { SILENT } from "@/state/atom-command";
-import { askForInstallmentReminders, rearmInstallmentReminders } from "@/state/surfaces-commands";
+import { askForPaymentAlerts, rearmInstallmentReminders } from "@/state/surfaces-commands";
 import { useAtomAction } from "@/state/use-atom-action";
 
 interface CardDetailsSheetProps {
@@ -85,7 +85,7 @@ function CardDetailsBody({ account, onClose }: Omit<CardDetailsSheetProps, "ref"
                 haptics("success");
                 onClose();
                 if (statementDay !== null && paymentDay !== null) {
-                    askForInstallmentReminders(db, "debts.reminder.ask");
+                    askForPaymentAlerts(db);
                 }
                 rearmInstallmentReminders(db);
             },

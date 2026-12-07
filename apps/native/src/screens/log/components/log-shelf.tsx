@@ -2,8 +2,8 @@ import ArrowRight01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowRight01Ico
 import PlusSignIcon from "@hugeicons-pro/core-stroke-rounded/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react-native";
 import type { AccountsOverview } from "@outlayr/money/account-overview";
+import { addDays, startOfDay } from "@outlayr/money/calendar";
 import { currencyTotals } from "@outlayr/money/currency-totals";
-import { landingDate } from "@outlayr/money/recurrence";
 import type { RateTable } from "@outlayr/money/valuation";
 import { use } from "react";
 import type { ReactNode } from "react";
@@ -17,16 +17,21 @@ import { TapMenu } from "@/components/tap-menu";
 import { Text } from "@/components/text";
 import { cn } from "@/components/tw";
 import { WIDGET_SIZE } from "@/components/widget-card";
+import { useDatabase } from "@/contexts/local-data-context";
 import type { Account } from "@/data/accounts-core";
 import { DUE_WINDOW_DAYS } from "@/data/debts-due";
+import type { DuePayment } from "@/data/due-payments";
+import { dueBetween } from "@/data/due-payments";
+import { usePurchaseIdentities } from "@/data/purchase-identities";
 import type { SubscriptionSuggestion } from "@/data/subscription-suggestions";
 import type { TransactionWithCategory } from "@/data/transactions";
+import { mergeUpcoming, transactionsWithoutDues } from "@/data/upcoming-merge";
 import { formatSignedAmount } from "@/domain/account-display";
 import { formatDueDay } from "@/domain/dates";
 import { foldFees } from "@/domain/day-sections";
 import { formatAmount, maskedAmount } from "@/domain/money";
 import { resolveTransactionIdentity } from "@/domain/transaction-identity";
-import { chargesInWeekAhead } from "@/domain/upcoming";
+import { chargesInWeekAhead, WEEK_AHEAD_DAYS } from "@/domain/upcoming";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useNewDebtItems } from "@/screens/debts/use-new-debt-items";
@@ -147,7 +152,9 @@ function ShelfCard({
 }
 
 interface UpcomingCardProps {
+    accounts: readonly Account[];
     currency: string;
+    dues: readonly DuePayment[];
     nowMs: number;
     onOpen: () => void;
     rates: RateTable;
@@ -156,14 +163,19 @@ interface UpcomingCardProps {
     width: number;
 }
 
-function UpcomingCard({ rows, currency, rates, nowMs, showCents, onOpen, width }: UpcomingCardProps) {
+function UpcomingCard({ accounts, rows, dues, currency, rates, nowMs, showCents, onOpen, width }: UpcomingCardProps) {
     const t = useTranslation();
     const { language } = useLanguage();
     const colors = useColors();
     const hidden = use(AmountsHiddenContext);
     const tourTarget = useTourTarget("log.subscriptions", 20);
+    const purchaseIdentities = usePurchaseIdentities(useDatabase());
     const now = new Date(nowMs);
-    const due = currencyTotals(chargesInWeekAhead(rows, now), currency, rates);
+    const from = startOfDay(now);
+    const to = addDays(from, WEEK_AHEAD_DAYS);
+    const visibleRows = transactionsWithoutDues(rows, dues);
+    const weekDues = dueBetween(dues, from, to);
+    const due = currencyTotals([...chargesInWeekAhead(visibleRows, now), ...weekDues], currency, rates);
     let figure = formatAmount(0, currency, showCents, language);
     if (hidden) {
         figure = maskedAmount(currency);
@@ -173,17 +185,46 @@ function UpcomingCard({ rows, currency, rates, nowMs, showCents, onOpen, width }
             .join(" / ");
     }
     const unit = t("log.shelf.weekAhead");
-    const next = foldFees(rows).slice(0, CHIPS_SHOWN);
+    const next = mergeUpcoming(foldFees(visibleRows), weekDues, now, { to }).slice(0, CHIPS_SHOWN);
+    const accountsById = new Map(accounts.map((account) => [account.id, account]));
     const title = t("log.upcoming.heading");
-    const spoken = next.map(
-        (row) => `${row.note || row.categoryName}, ${formatDueDay(landingDate(row, now), now, language)}`
+    const spoken = next.map((entry) =>
+        entry.kind === "due"
+            ? `${entry.due.name}, ${formatDueDay(entry.due.dueOn, now, language)}`
+            : `${entry.transaction.note || entry.transaction.categoryName}, ${formatDueDay(entry.date, now, language)}`
     );
 
     return (
         <ShelfCard
             accessibilityHint={t("log.upcoming.openHint")}
             accessibilityLabel={[title, `${hidden ? t("log.amounts.hidden") : figure} ${unit}`, ...spoken].join(", ")}
-            chips={next.map((row) => {
+            chips={next.map((entry) => {
+                if (entry.kind === "due") {
+                    const { due: payment } = entry;
+                    const account = accountsById.get(payment.accountId);
+                    const identity =
+                        payment.kind === "cuota" && payment.purchase !== null
+                            ? purchaseIdentities.get(payment.purchase.id)
+                            : undefined;
+                    return identity === undefined
+                        ? {
+                              color: account?.imageColor ?? account?.customColor ?? colors.foreground,
+                              emoji: account?.emoji,
+                              future: true,
+                              icon: account?.icon,
+                              id: entry.id,
+                              imageUri: account?.imageUri,
+                          }
+                        : {
+                              color: identity.color,
+                              emoji: identity.emoji,
+                              future: true,
+                              icon: identity.icon,
+                              id: entry.id,
+                              imageUri: identity.imageUri,
+                          };
+                }
+                const row = entry.transaction;
                 const identity = resolveTransactionIdentity(row);
                 return {
                     color: row.transferId === row.id ? colors.transfer : identity.color,
@@ -383,6 +424,7 @@ interface LogShelfProps {
     accounts: readonly Account[];
     currency: string;
     debts: DebtsSummary | null;
+    dues: readonly DuePayment[];
     nowMs: number;
     onOpenAccounts: () => void;
     onOpenDebts: () => void;
@@ -391,6 +433,8 @@ interface LogShelfProps {
     overview: AccountsOverview | null;
     rates: RateTable;
     showCents: boolean;
+    /** Off when the person hid upcoming payments from the Log. */
+    showUpcoming: boolean;
     subscriptions: readonly SubscriptionSuggestion[];
     upcoming: readonly TransactionWithCategory[];
 }
@@ -400,6 +444,8 @@ export function LogShelf({
     accounts,
     overview,
     debts,
+    dues,
+    showUpcoming,
     currency,
     rates,
     showCents,
@@ -412,8 +458,11 @@ export function LogShelf({
 }: LogShelfProps) {
     const stacked = useAccessibilityTextSize();
     const { width: screen } = useWindowDimensions();
+    const today = startOfDay(new Date(nowMs));
+    const dueInWeek = dueBetween(dues, today, addDays(today, WEEK_AHEAD_DAYS));
+    const hasUpcoming = upcoming.length > 0 || (showUpcoming && dueInWeek.length > 0);
     // Accounts and Debts always render, so only a third card needs the row to scroll.
-    const cardCount = 2 + (subscriptions.length > 0 ? 1 : 0) + (upcoming.length > 0 ? 1 : 0);
+    const cardCount = 2 + (subscriptions.length > 0 ? 1 : 0) + (hasUpcoming ? 1 : 0);
     const scrolls = !stacked && cardCount > 2;
     let width = (screen - 2 * GUTTER - GAP) / 2;
     if (stacked) {
@@ -435,9 +484,11 @@ export function LogShelf({
                 showCents={showCents}
                 width={width}
             />
-            {upcoming.length > 0 ? (
+            {hasUpcoming ? (
                 <UpcomingCard
+                    accounts={accounts}
                     currency={currency}
+                    dues={dues}
                     nowMs={nowMs}
                     onOpen={onOpenUpcoming}
                     rates={rates}
