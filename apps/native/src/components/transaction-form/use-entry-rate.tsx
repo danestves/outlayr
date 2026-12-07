@@ -15,6 +15,7 @@ import { rateAge } from "@/domain/rate-age";
 import type { RateAge } from "@/domain/rate-age";
 import {
     effectiveEntryRate,
+    entryRateOffered,
     formatQuotedRateFigure,
     pairUnitSymbols,
     RATE_ENTRY_DECIMALS,
@@ -29,6 +30,7 @@ import { AmountNumpad } from "../amount-numpad";
 import { isProviderRate, NO_RATE, rateAfter, rateSelectionOf } from "./entry-rate";
 import type { RateAction, RateEntry, RateSnapshot } from "./entry-rate";
 import type { EntryForm } from "./form-values";
+import type { SentenceVerb } from "./sentence/fact-glyphs";
 import type { TransactionRateClause } from "./sentence/transaction-sentence";
 import type { StageNavigation, StageStepContent } from "./stage/stage-steps";
 import { StepRate, StepRateField } from "./stage/step-rate";
@@ -42,6 +44,7 @@ interface EntryRateOptions {
     flagRate: (announce: boolean) => void;
     form: EntryForm;
     initial: Transaction | undefined;
+    ledgerCurrency: string;
     mode: "create" | "edit";
     rateEntry: RateEntry;
     rateShake: boolean;
@@ -56,6 +59,7 @@ export function useEntryRate({
     flagRate,
     form,
     initial,
+    ledgerCurrency,
     mode,
     rateEntry,
     rateShake,
@@ -125,6 +129,13 @@ export function useEntryRate({
     const rateSelection = rateSelectionOf(rateEntry, exchangeRateType, currency);
     const converts = transactionRateOptions(currency).length > 0;
     const rateInForce = effectiveEntryRate(rateSelection, rateSuggestions);
+    const offersRate = entryRateOffered({
+        currency,
+        hasPriorCustom: rateSuggestions.priorCustom !== null,
+        ledgerCurrency,
+        rateInForce,
+        rateType: rateSelection.exchangeRateType,
+    });
     const rateUnitLabel = t("transaction.rate.unit", pairUnitSymbols("USD", currency));
     const rateFigure = (rate: number) => formatQuotedRateFigure(currency, rate, language);
 
@@ -255,7 +266,7 @@ export function useEntryRate({
         apply({ kind: "restore", snapshot: usdSnapshot.current });
     };
     const rateClause = (amountNumber: number): TransactionRateClause => {
-        const usd = amountInUsd(amountNumber);
+        const usd = amountNumber > 0 || rateInForce === null ? amountInUsd(amountNumber) : 0;
         const type = rateSelection.exchangeRateType;
         const missing = rateInForce === null;
         let template = t("transaction.sentence.rate.provider");
@@ -268,7 +279,7 @@ export function useEntryRate({
             converted: usd === null ? null : { amount: usd, text: formatAmount(usd, "USD", true, language) },
             flagged: rateMissingAfterRefusal,
             missing,
-            onConvertedPress: openUsd,
+            onConvertedPress: amountNumber > 0 ? openUsd : () => stage.leave("amount"),
             onSourcePress: () => stage.enter("rate"),
             shake: rateShake,
             source: t(rateSourceWordKey(type, quotedByBcv(currency))),
@@ -368,9 +379,24 @@ export function useEntryRate({
         },
     };
 
+    const verbs: SentenceVerb[] =
+        converts && !offersRate
+            ? [
+                  {
+                      accessibilityLabel: t("transaction.sentence.add.label", {
+                          fact: t("transaction.sentence.add.rate"),
+                      }),
+                      active: false,
+                      key: "rate",
+                      label: t("transaction.sentence.add.rate"),
+                      onPress: () => stage.enter("rate"),
+                  },
+              ]
+            : [];
+
     return {
         amountInUsd,
-        clause: (amountNumber: number) => (converts && amountNumber > 0 ? rateClause(amountNumber) : undefined),
+        clause: (amountNumber: number) => (offersRate ? rateClause(amountNumber) : undefined),
         flagMissing,
         handleCurrencyChange,
         handleDateChange,
@@ -384,5 +410,6 @@ export function useEntryRate({
                 : null,
         selection: rateSelection,
         steps,
+        verbs,
     };
 }

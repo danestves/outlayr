@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
     effectiveEntryRate,
+    entryRateOffered,
     flipRateForQuote,
     formatQuotedRate,
     formatQuotedRateFigure,
@@ -34,6 +35,23 @@ describe("transaction entry rate policy", () => {
         );
         expect(transactionRateError("VES", { exchangeRate: 0, exchangeRateType: "custom" })).toBe("customRateRequired");
         expect(transactionRateError("VES", { exchangeRate: 55.5, exchangeRateType: "custom" })).toBeNull();
+    });
+
+    it("hides the USD clause only for a plain entry already in the ledger's own currency", () => {
+        const own = {
+            currency: "MXN",
+            hasPriorCustom: false,
+            ledgerCurrency: "MXN",
+            rateInForce: 17.5,
+            rateType: "official",
+        } as const;
+        expect(entryRateOffered(own)).toBe(false);
+        expect(entryRateOffered({ ...own, currency: "EUR" })).toBe(true);
+        expect(entryRateOffered({ ...own, rateType: "custom" })).toBe(true);
+        expect(entryRateOffered({ ...own, hasPriorCustom: true })).toBe(true);
+        expect(entryRateOffered({ ...own, rateInForce: null })).toBe(true);
+        expect(entryRateOffered({ ...own, currency: "VES", ledgerCurrency: "VES" })).toBe(true);
+        expect(entryRateOffered({ ...own, currency: "USD" })).toBe(false);
     });
 
     it("recognises only the nullable custom canonical triple as rate-needed", () => {

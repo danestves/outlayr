@@ -82,6 +82,28 @@ export function transactionRateOptions(currency: string): EntryRateType[] {
     return ENTRY_RATE_TYPES.filter((rateType) => rateType !== "eur_reference" || currency === "VES");
 }
 
+export function entryRateOffered({
+    currency,
+    hasPriorCustom,
+    ledgerCurrency,
+    rateInForce,
+    rateType,
+}: {
+    currency: string;
+    hasPriorCustom: boolean;
+    ledgerCurrency: string;
+    rateInForce: number | null;
+    rateType: EntryRateType;
+}): boolean {
+    if (transactionRateOptions(currency).length === 0) {
+        return false;
+    }
+
+    const ownCurrency = currency === ledgerCurrency && currency !== "VES";
+    const plainRate = rateType !== "custom" && !hasPriorCustom && rateInForce !== null;
+    return !(ownCurrency && plainRate);
+}
+
 // A provider type falls back to its suggestion: selecting "official" without applying it still records official.
 export function effectiveEntryRate(
     selection: TransactionEntryRate,
