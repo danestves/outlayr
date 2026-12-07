@@ -12,17 +12,27 @@ export const BANK_SEARCH_DETENT = 0.62;
 
 /** Mirrors Swift `IdentityHero.pickerHeight`. */
 const PICKER_HEIGHT = 430;
-/** Measured on an iPhone 17 Pro: a 0.5 fraction gave a 423pt sheet on an 874pt window. */
 export const LARGE_SHEET_TOP_INSET = 38;
+/** iPhone Duo has no status bar above its sheets, which still stop 8pt short of the window's top. */
+const MIN_SHEET_TOP = 8;
 
-/** Swift pins the picker to a height; react-native-screens only takes fractions, so this varies per screen size. */
-export function identityPickerDetent(windowHeight: number): number {
-    return heightDetent(PICKER_HEIGHT, windowHeight);
+export interface SheetInsets {
+    bottom: number;
+    top: number;
 }
 
-export function heightDetent(height: number, windowHeight: number): number {
-    const maxDetent = Math.max(1, windowHeight - LARGE_SHEET_TOP_INSET);
-    return Math.min(1, height / maxDetent);
+/** Swift pins the picker to a height; react-native-screens only takes fractions, so this varies per screen size. */
+export function identityPickerDetent(windowHeight: number, insets: SheetInsets): number {
+    return heightDetent(PICKER_HEIGHT, windowHeight, insets);
+}
+
+/**
+ * UIKit scales a fraction over the sheet's height between the status bar and the home indicator, then adds the
+ * indicator's inset back. Fits an iPhone 17 Pro (0.5 gave 423pt on 874pt) and both iPhone Duo displays.
+ */
+export function heightDetent(height: number, windowHeight: number, insets: SheetInsets): number {
+    const maxDetent = Math.max(1, windowHeight - Math.max(insets.top, MIN_SHEET_TOP) - insets.bottom);
+    return Math.min(1, Math.max(0, (height - insets.bottom) / maxDetent));
 }
 
 /**

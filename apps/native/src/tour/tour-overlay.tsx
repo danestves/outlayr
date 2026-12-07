@@ -24,12 +24,14 @@ import { useColors } from "@/theme/use-colors";
 import { useIsDark } from "@/theme/use-is-dark";
 
 import { calloutLayout, holeRect, POINTER_HEIGHT, POINTER_WIDTH, SCREEN_MARGIN } from "./callout-layout";
+import type { CalloutSide } from "./callout-layout";
 import { stepsFor } from "./steps";
 import { useTour } from "./tour-context";
 import type { TourStage } from "./tour-context";
 
 const POINTER_DOWN = `M0 0 L${POINTER_WIDTH} 0 L${POINTER_WIDTH / 2} ${POINTER_HEIGHT} Z`;
 const POINTER_UP = `M0 ${POINTER_HEIGHT} L${POINTER_WIDTH} ${POINTER_HEIGHT} L${POINTER_WIDTH / 2} 0 Z`;
+const POINTER_RIGHT = `M0 0 L0 ${POINTER_WIDTH} L${POINTER_HEIGHT} ${POINTER_WIDTH / 2} Z`;
 // A dark screen under a light-mode dim barely changes, so dark mode dims harder.
 const SCRIM_OPACITY = { dark: 0.6, light: 0.35 } as const;
 
@@ -185,6 +187,33 @@ interface TourBubbleProps {
     stage: TourStage;
 }
 
+function BubblePointer({ color, pointer, side }: { color: string; pointer: number; side: CalloutSide }) {
+    if (side === "leading") {
+        return (
+            <Svg
+                height={POINTER_WIDTH}
+                style={{ position: "absolute", right: -POINTER_HEIGHT, top: pointer - POINTER_WIDTH / 2 }}
+                width={POINTER_HEIGHT}
+            >
+                <Path d={POINTER_RIGHT} fill={color} />
+            </Svg>
+        );
+    }
+    const above = side === "above";
+    return (
+        <Svg
+            height={POINTER_HEIGHT}
+            style={[
+                { left: pointer - POINTER_WIDTH / 2, position: "absolute" },
+                above ? { bottom: -POINTER_HEIGHT } : { top: -POINTER_HEIGHT },
+            ]}
+            width={POINTER_WIDTH}
+        >
+            <Path d={above ? POINTER_DOWN : POINTER_UP} fill={color} />
+        </Svg>
+    );
+}
+
 // Keyed per step: a fresh view always fires onLayout, and the old one fades out while the new one lands.
 function TourBubble({ reduced, stage }: TourBubbleProps) {
     const { complete, next, skip } = useTour();
@@ -206,7 +235,8 @@ function TourBubble({ reduced, stage }: TourBubbleProps) {
         timers.after(delay, () => setLive(true));
     });
     // Drifts toward its target while it lands.
-    const drift = layout?.above ? -BUBBLE_DRIFT : BUBBLE_DRIFT;
+    const drift = layout?.side === "below" ? BUBBLE_DRIFT : -BUBBLE_DRIFT;
+    const driftAxis = layout?.side === "leading" ? "translateX" : "translateY";
     const enterStyle = useAnimatedStyle(() => {
         const progress = entered.get();
         if (reduced) {
@@ -215,7 +245,9 @@ function TourBubble({ reduced, stage }: TourBubbleProps) {
         return {
             opacity: progress,
             transform: [
-                { translateY: (1 - progress) * drift },
+                driftAxis === "translateX"
+                    ? { translateX: (1 - progress) * drift }
+                    : { translateY: (1 - progress) * drift },
                 { scale: BUBBLE_START_SCALE + (1 - BUBBLE_START_SCALE) * progress },
             ],
         };
@@ -256,9 +288,9 @@ function TourBubble({ reduced, stage }: TourBubbleProps) {
                     styles.bubble,
                     {
                         backgroundColor: colors.card,
-                        left: layout?.bubble.x ?? SCREEN_MARGIN,
+                        left: layout?.bubble.x ?? insets.left + SCREEN_MARGIN,
                         maxHeight: height - insets.top - insets.bottom,
-                        maxWidth: width - SCREEN_MARGIN * 2,
+                        maxWidth: width - insets.left - insets.right - SCREEN_MARGIN * 2,
                         top: layout?.bubble.y ?? insets.top,
                     },
                     enterStyle,
@@ -287,18 +319,7 @@ function TourBubble({ reduced, stage }: TourBubbleProps) {
                     </View>
                 </View>
 
-                {layout ? (
-                    <Svg
-                        height={POINTER_HEIGHT}
-                        style={[
-                            { left: layout.pointerX - POINTER_WIDTH / 2, position: "absolute" },
-                            layout.above ? { bottom: -POINTER_HEIGHT } : { top: -POINTER_HEIGHT },
-                        ]}
-                        width={POINTER_WIDTH}
-                    >
-                        <Path d={layout.above ? POINTER_DOWN : POINTER_UP} fill={colors.card} />
-                    </Svg>
-                ) : null}
+                {layout ? <BubblePointer color={colors.card} pointer={layout.pointer} side={layout.side} /> : null}
             </Animated.View>
         </Animated.View>
     );

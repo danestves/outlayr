@@ -7,9 +7,6 @@ import { useSentenceStyle } from "./sentence";
 import { SentenceWash } from "./sentence-wash";
 import { useSentenceShake } from "./use-sentence-shake";
 
-// Matches `SentenceValue`'s rule.
-const RULE_BOTTOM = 7;
-
 interface SentenceBlankProps {
     accessibilityLabel: string;
     active?: boolean;
@@ -33,7 +30,7 @@ export function SentenceBlank({
     optionalHint,
     shake,
 }: SentenceBlankProps) {
-    const { textClassName } = useSentenceStyle();
+    const { ruleBottom, textClassName } = useSentenceStyle();
     const shakeStyle = useSentenceShake(shake);
 
     const tone = () => {
@@ -67,7 +64,7 @@ export function SentenceBlank({
                 <View
                     className={cn("absolute right-0 left-0", rule())}
                     pointerEvents="none"
-                    style={{ bottom: RULE_BOTTOM }}
+                    style={{ bottom: ruleBottom }}
                 />
             </Pressable>
         </Animated.View>

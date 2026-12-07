@@ -9,7 +9,8 @@ import { useColors } from "@/theme/use-colors";
 
 const HEIGHT = 160;
 const TOP = 18;
-const AXIS_Y = 150;
+/** Space between the axis and the label row below the plot. */
+const AXIS_GAP = 10;
 const LABEL_W = 44;
 const DASH = "4 4";
 
@@ -23,6 +24,8 @@ interface AnswersPaceChartProps {
     days: number;
     forecast: number | null;
     forecastLabel: string | null;
+    /** Plot and label height; the wide layout asks for a shorter chart than the phone's. */
+    height?: number;
     limit: number | null;
     limitLabel: string | null;
     ticks: readonly PaceTick[];
@@ -54,6 +57,7 @@ export function AnswersPaceChart({
     days,
     forecast,
     forecastLabel,
+    height = HEIGHT,
     limit,
     limitLabel,
     ticks,
@@ -62,17 +66,18 @@ export function AnswersPaceChart({
     const colors = useColors();
     const [width, setWidth] = useState(0);
     const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+    const axisY = height - AXIS_GAP;
 
     const spent = cumulative.at(-1) ?? 0;
     const top = Math.max(1, limit ?? 0, forecast ?? 0, spent);
     const x = (day: number) => (day / days) * width;
-    const y = (value: number) => AXIS_Y - (value / top) * (AXIS_Y - TOP);
+    const y = (value: number) => axisY - (value / top) * (axisY - TOP);
     const todayX = x(cumulative.length);
     const todayY = y(spent);
     const over = limit != null && forecast != null && forecast > limit;
     const projection = over ? colors.danger : colors.muted;
 
-    const line = [`M 0 ${AXIS_Y}`, ...cumulative.map((value, index) => `L ${x(index + 1)} ${y(value)}`)].join(" ");
+    const line = [`M 0 ${axisY}`, ...cumulative.map((value, index) => `L ${x(index + 1)} ${y(value)}`)].join(" ");
 
     return (
         <View
@@ -81,9 +86,9 @@ export function AnswersPaceChart({
             onLayout={onLayout}
             pointerEvents="none"
         >
-            <View style={{ height: HEIGHT }}>
+            <View style={{ height }}>
                 {width > 0 ? (
-                    <Svg height={HEIGHT} width={width}>
+                    <Svg height={height} width={width}>
                         {limit == null ? null : (
                             <Line
                                 stroke={colors.muted}
@@ -95,7 +100,7 @@ export function AnswersPaceChart({
                                 y2={y(limit)}
                             />
                         )}
-                        <Line stroke={colors.border} strokeWidth={1} x1={0} x2={width} y1={AXIS_Y} y2={AXIS_Y} />
+                        <Line stroke={colors.border} strokeWidth={1} x1={0} x2={width} y1={axisY} y2={axisY} />
                         {forecast == null ? null : (
                             <Path
                                 d={`M ${todayX} ${todayY} L ${width} ${y(forecast)}`}

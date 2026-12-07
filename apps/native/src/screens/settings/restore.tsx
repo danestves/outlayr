@@ -14,6 +14,7 @@ import type { ArchiveDocument } from "@/lib/archive";
 import { TransferError } from "@/lib/data-transfer";
 import { notifyFailure } from "@/lib/notify";
 import { photoFiles, writePhotosBase64 } from "@/lib/photo-storage";
+import { useInDetailPane } from "@/navigation/list-detail";
 import { SILENT } from "@/state/atom-command";
 import { restoreFromArchiveCommand } from "@/state/settings-flow-commands";
 import { pickArchiveFileCommand } from "@/state/transfer-commands";
@@ -23,6 +24,7 @@ export function RestoreData() {
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const [restoring, setRestoring] = useState<number | null>(null);
     const restoreArchive = useAtomAction(
         restoreFromArchiveCommand,
@@ -31,7 +33,12 @@ export function RestoreData() {
                 notifyFailure({ body: t("settings.restore.failedBody"), title: t("settings.restore.failedTitle") });
             },
             onSettled: () => setRestoring(null),
-            onSuccess: () => router.back(),
+            onSuccess: () => {
+                // A detail pane has no screen to pop: it stays, showing the ledger the archive brought back.
+                if (!inDetailPane) {
+                    router.back();
+                }
+            },
         },
         SILENT
     );

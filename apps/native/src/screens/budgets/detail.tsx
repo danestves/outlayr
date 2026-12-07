@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
+import { CategoryIconTile } from "@/components/category-icon-tile";
 import { ScreenHeader } from "@/components/screen-header";
 import { Text } from "@/components/text";
 import { useSetting } from "@/contexts/display-settings-context";
@@ -18,6 +19,7 @@ import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
+import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
 import { BudgetDetailToolbar } from "@/screens/budgets/components/budget-detail-toolbar";
 import { BudgetDetailView } from "@/screens/budgets/components/budget-detail-view";
 import { BudgetEditor } from "@/screens/budgets/components/budget-editor";
@@ -32,6 +34,7 @@ import { useAtomAction } from "@/state/use-atom-action";
 export function BudgetDetail({ db, id, onDone }: { db: Database; id: string; onDone: () => void }) {
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const haptics = useHaptics();
     const currency = useGlobalCurrency(db);
     const latch = useCommitLatch();
@@ -60,7 +63,7 @@ export function BudgetDetail({ db, id, onDone }: { db: Database; id: string; onD
     const firstWeekday = useSetting("firstWeekday");
     const calendar = { firstDayOfMonth, firstWeekday };
 
-    useLeaveWhenGone(budget === null, onDone);
+    useLeaveWhenGone(!inDetailPane && budget === null, onDone);
 
     if (!budget) {
         return <View className="bg-background flex-1" />;
@@ -129,6 +132,12 @@ export function BudgetDetail({ db, id, onDone }: { db: Database; id: string; onD
                         />
                     ) : null
                 }
+                tile={
+                    inDetailPane ? (
+                        <CategoryIconTile color={budget.color} emoji={budget.emoji} icon={budget.icon} size={34} />
+                    ) : undefined
+                }
+                title={inDetailPane ? budget.name : undefined}
                 transactions={transactions}
                 window={budget.window}
             />
@@ -152,8 +161,10 @@ export function BudgetDetail({ db, id, onDone }: { db: Database; id: string; onD
                 }}
             />
 
-            <ScreenHeader title={budget.name} />
-            <BudgetDetailToolbar onDelete={deleteBudget} />
+            <ScreenChrome>
+                <ScreenHeader title={budget.name} />
+                <BudgetDetailToolbar onDelete={deleteBudget} />
+            </ScreenChrome>
         </>
     );
 }

@@ -1,6 +1,7 @@
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import * as Cause from "effect/Cause";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 
 import { useSetting } from "@/contexts/display-settings-context";
 import { useDatabase } from "@/contexts/local-data-context";
@@ -43,6 +44,9 @@ export function Balances() {
     const limits = useLimitFlow({ allBudgets, contributions, currency, nowMs });
     const goals = useGoalFlow();
     const holdTour = useTourAutoStart("balances", true);
+    // One pick per view: switching the toggle returns to what that view was showing.
+    const [accountId, setAccountId] = useState<string | null>(null);
+    const [pickId, setPickId] = useState<string | null>(null);
 
     // Kept in the route too, so a later link's `view` still wins over the last pick.
     const select = (next: BalancesView) => {
@@ -82,7 +86,13 @@ export function Balances() {
     return (
         <>
             {view === "accounts" ? (
-                <Accounts addMenu={addMenu} onAddGoal={goals.start} toggle={toggle} />
+                <Accounts
+                    addMenu={addMenu}
+                    onAddGoal={goals.start}
+                    onSelect={setAccountId}
+                    selectedId={accountId}
+                    toggle={toggle}
+                />
             ) : (
                 <BalancesCategories
                     addMenu={addMenu}
@@ -93,6 +103,8 @@ export function Balances() {
                     nowMs={nowMs}
                     onLimit={limits.openLimit}
                     onPickCategory={limits.pickCategory}
+                    onSelect={setPickId}
+                    selectedId={pickId}
                     toggle={toggle}
                 />
             )}

@@ -14,11 +14,13 @@ import { Alert, Pressable, View } from "react-native";
 
 import { HeroNumber } from "@/components/amount-text";
 import { DaySectionHeader } from "@/components/day-section-header";
+import { DetailActions } from "@/components/detail-actions";
 import { EmptyState } from "@/components/empty-state";
 import { Tile } from "@/components/empty-state-parts";
 import { MonoLabel } from "@/components/mono-label";
 import { ScreenHeader } from "@/components/screen-header";
 import { Text } from "@/components/text";
+import type { ToolbarButtonAction } from "@/components/toolbar-action";
 import { toolbarIcon } from "@/components/toolbar-icons";
 import { TransactionRow } from "@/components/transaction-row";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
@@ -52,6 +54,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import { BANKING_READY } from "@/lib/banking-providers";
 import { notifyFailure, notifyUndoable } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
+import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
 import { DebtTerms } from "@/screens/debts/debt-terms";
 import { PayoffSummary } from "@/screens/debts/payoff-line";
@@ -81,6 +84,7 @@ import { YieldTerms } from "./components/yield-terms";
 export function AccountDetail({ id }: { id: string }) {
     const db = useDatabase();
     const router = useRouter();
+    const inDetailPane = useInDetailPane();
     const accounts = useAccounts(db);
     // Pending counts as gone, or this screen sits on a doomed account and pops on its own after the undo window.
     const { pendingId } = useDeferredDelete("account");
@@ -89,7 +93,8 @@ export function AccountDetail({ id }: { id: string }) {
     const [openedArchived] = useState(account?.archivedAt != null);
     const archivedWhileOpen = account?.archivedAt != null && !openedArchived;
 
-    useLeaveWhenGone(account == null || archivedWhileOpen, () => router.back());
+    // A detail pane has no screen to pop: the list beside it moves its selection instead.
+    useLeaveWhenGone(!inDetailPane && (account == null || archivedWhileOpen), () => router.back());
 
     if (account == null) {
         return null;
@@ -115,8 +120,6 @@ interface PaymentPick {
 }
 
 function AccountDetailLoaded({ account, db }: { account: Account; db: Database }) {
-    const router = useRouter();
-    const t = useTranslation();
     const nowMs = useNow();
     const details = useAccountBalanceDetails(db, account, nowMs);
     if (isPerson(account) || toAccountKind(account.kind) === "liability") {
@@ -135,30 +138,44 @@ function AccountDetailLoaded({ account, db }: { account: Account; db: Database }
                     <YieldTerms account={account} balance={details.balance.total} nowMs={nowMs} />
                 ) : null
             }
-            toolbar={
+            toolbar={<AccountToolbar account={account} />}
+        />
+    );
+}
+
+function AccountToolbar({ account }: { account: Account }) {
+    const router = useRouter();
+    const t = useTranslation();
+    const edit: ToolbarButtonAction = {
+        icon: "pencil",
+        id: "edit",
+        label: t("accounts.a11y.edit"),
+        onPress: () =>
+            router.push({
+                params: { accountId: account.id },
+                pathname: "/accounts/[accountId]/edit",
+            }),
+    };
+    const add: ToolbarButtonAction = {
+        icon: "plus",
+        id: "add",
+        label: t("accounts.a11y.addEntry"),
+        onPress: () => router.push({ params: { accountId: account.id }, pathname: "/transactions/create" }),
+    };
+    return (
+        <>
+            <ScreenChrome>
                 <Stack.Toolbar placement="right">
-                    <Stack.Toolbar.Button
-                        accessibilityLabel={t("accounts.a11y.edit")}
-                        onPress={() =>
-                            router.push({
-                                params: { accountId: account.id },
-                                pathname: "/accounts/[accountId]/edit",
-                            })
-                        }
-                    >
+                    <Stack.Toolbar.Button accessibilityLabel={edit.label} onPress={edit.onPress}>
                         <Stack.Toolbar.Icon {...toolbarIcon("more")} />
                     </Stack.Toolbar.Button>
-                    <Stack.Toolbar.Button
-                        accessibilityLabel={t("accounts.a11y.addEntry")}
-                        onPress={() =>
-                            router.push({ params: { accountId: account.id }, pathname: "/transactions/create" })
-                        }
-                    >
+                    <Stack.Toolbar.Button accessibilityLabel={add.label} onPress={add.onPress}>
                         <Stack.Toolbar.Icon {...toolbarIcon("add")} />
                     </Stack.Toolbar.Button>
                 </Stack.Toolbar>
-            }
-        />
+            </ScreenChrome>
+            <DetailActions actions={[edit, add]} />
+        </>
     );
 }
 
@@ -204,6 +221,7 @@ function DetailBody({
 }: DetailProps & { summary: ReactNode; terms: ReactNode; toolbar: ReactNode }) {
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const colors = useColors();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
@@ -479,9 +497,12 @@ function DetailBody({
 
     return (
         <>
-            <ScreenHeader title={account.name} />
-            <Stack.Screen.BackButton displayMode="minimal" />
-            {toolbar}
+            <ScreenChrome>
+                <ScreenHeader title={account.name} />
+                <Stack.Screen.BackButton displayMode="minimal" />
+            </ScreenChrome>
+            {/* The pane has no header of its own, so its actions ride at the top of the scrolling content. */}
+            {inDetailPane ? null : toolbar}
             <SectionList
                 className="bg-background"
                 contentContainerStyle={{
@@ -500,93 +521,98 @@ function DetailBody({
                     />
                 }
                 ListHeaderComponent={
-                    person ? (
-                        <PersonHero
-                            account={account}
-                            balance={balance.total}
-                            plan={summary}
-                            showCents={showCents}
-                            terms={terms}
-                        />
-                    ) : (
-                        <View className="items-center gap-1 pt-6 pb-4">
-                            <View className="flex-row items-center gap-2">
-                                <HeroNumber
-                                    amount={balance.total}
-                                    code={account.currency}
-                                    showCents={showCents}
-                                    sign={balance.total < 0 ? "-" : ""}
-                                />
-                                {balance.exact ? null : (
-                                    <View className="border-border rounded-[3px] border px-[3px]">
-                                        <MonoLabel className="text-subtle">{`${account.currency}?`}</MonoLabel>
-                                    </View>
-                                )}
-                            </View>
-                            {unclearedIds.size === 0 ? null : (
-                                <Text className="font-sans-medium text-muted text-subtitle">
-                                    {t("accounts.detail.cleared", {
-                                        amount: formatSignedAmount(cleared, account.currency, showCents, language),
-                                        count: unclearedIds.size,
-                                    })}
-                                </Text>
-                            )}
-                            {terms}
-                            {accountLine}
-                            {summary}
-                            <View className="w-full pt-3">
-                                <CheckBalanceCard
-                                    account={account}
-                                    bank={bankSays}
-                                    gap={bankGap}
-                                    nowMs={nowMs}
-                                    onCheck={() => checkSheetRef.current?.present()}
-                                />
-                                {payment === null || paymentFrom === null ? null : (
-                                    <View className="pt-2">
-                                        <CardPaymentCard
-                                            amount={payment.inflow.amount}
-                                            currency={payment.currency}
-                                            date={payment.outflow.date}
-                                            from={paymentFrom.name}
-                                            onPress={openPayment}
-                                        />
-                                    </View>
-                                )}
-                                {relink !== null && BANKING_READY ? (
-                                    <Pressable
-                                        accessibilityRole="button"
-                                        className="flex-row items-center justify-center gap-1 pt-2.5 active:opacity-60"
-                                        hitSlop={8}
-                                        onPress={() => {
-                                            setBalanceSignIn(relink);
-                                            balanceSheetRef.current?.present();
-                                        }}
-                                    >
-                                        <Text className="font-sans-semibold text-subtitle text-tint">
-                                            {t("accounts.bank.showBalance", { bank: relink.institution })}
-                                        </Text>
-                                        <Text className="text-muted text-subtitle">{t("accounts.bank.signIn")}</Text>
-                                        <HugeiconsIcon
-                                            color={colors.tint}
-                                            icon={ArrowRight01Icon}
-                                            size={14}
-                                            strokeWidth={2}
-                                        />
-                                    </Pressable>
-                                ) : null}
-                            </View>
-                            <AccountBalanceChart
+                    <>
+                        {inDetailPane ? toolbar : null}
+                        {person ? (
+                            <PersonHero
                                 account={account}
-                                cells={cells}
-                                projection={projection}
-                                rates={rates}
+                                balance={balance.total}
+                                plan={summary}
                                 showCents={showCents}
+                                terms={terms}
                             />
-                            <YieldEntryRow account={account} balance={balance.total} nowMs={nowMs} />
-                            {liability ? <InstallmentSections account={account} db={db} nowMs={nowMs} /> : null}
-                        </View>
-                    )
+                        ) : (
+                            <View className="items-center gap-1 pt-6 pb-4">
+                                <View className="flex-row items-center gap-2">
+                                    <HeroNumber
+                                        amount={balance.total}
+                                        code={account.currency}
+                                        showCents={showCents}
+                                        sign={balance.total < 0 ? "-" : ""}
+                                    />
+                                    {balance.exact ? null : (
+                                        <View className="border-border rounded-[3px] border px-[3px]">
+                                            <MonoLabel className="text-subtle">{`${account.currency}?`}</MonoLabel>
+                                        </View>
+                                    )}
+                                </View>
+                                {unclearedIds.size === 0 ? null : (
+                                    <Text className="font-sans-medium text-muted text-subtitle">
+                                        {t("accounts.detail.cleared", {
+                                            amount: formatSignedAmount(cleared, account.currency, showCents, language),
+                                            count: unclearedIds.size,
+                                        })}
+                                    </Text>
+                                )}
+                                {terms}
+                                {accountLine}
+                                {summary}
+                                <View className="w-full pt-3">
+                                    <CheckBalanceCard
+                                        account={account}
+                                        bank={bankSays}
+                                        gap={bankGap}
+                                        nowMs={nowMs}
+                                        onCheck={() => checkSheetRef.current?.present()}
+                                    />
+                                    {payment === null || paymentFrom === null ? null : (
+                                        <View className="pt-2">
+                                            <CardPaymentCard
+                                                amount={payment.inflow.amount}
+                                                currency={payment.currency}
+                                                date={payment.outflow.date}
+                                                from={paymentFrom.name}
+                                                onPress={openPayment}
+                                            />
+                                        </View>
+                                    )}
+                                    {relink !== null && BANKING_READY ? (
+                                        <Pressable
+                                            accessibilityRole="button"
+                                            className="flex-row items-center justify-center gap-1 pt-2.5 active:opacity-60"
+                                            hitSlop={8}
+                                            onPress={() => {
+                                                setBalanceSignIn(relink);
+                                                balanceSheetRef.current?.present();
+                                            }}
+                                        >
+                                            <Text className="font-sans-semibold text-subtitle text-tint">
+                                                {t("accounts.bank.showBalance", { bank: relink.institution })}
+                                            </Text>
+                                            <Text className="text-muted text-subtitle">
+                                                {t("accounts.bank.signIn")}
+                                            </Text>
+                                            <HugeiconsIcon
+                                                color={colors.tint}
+                                                icon={ArrowRight01Icon}
+                                                size={14}
+                                                strokeWidth={2}
+                                            />
+                                        </Pressable>
+                                    ) : null}
+                                </View>
+                                <AccountBalanceChart
+                                    account={account}
+                                    cells={cells}
+                                    projection={projection}
+                                    rates={rates}
+                                    showCents={showCents}
+                                />
+                                <YieldEntryRow account={account} balance={balance.total} nowMs={nowMs} />
+                                {liability ? <InstallmentSections account={account} db={db} nowMs={nowMs} /> : null}
+                            </View>
+                        )}
+                    </>
                 }
                 recycleItems={false}
                 renderItem={({ item, section }) => {

@@ -49,6 +49,9 @@ interface BudgetDetailViewProps {
     period: string;
     spent: number;
     stepper?: ReactNode;
+    /** Set in a detail pane, where the pane carries the title the pushed screen's header would. */
+    tile?: ReactNode;
+    title?: string;
     transactions: TransactionWithCategory[];
     window: BudgetWindow;
 }
@@ -70,6 +73,8 @@ export function BudgetDetailView({
     leftPerDayAmount = null,
     closed = false,
     stepper = null,
+    tile = null,
+    title,
     window,
 }: BudgetDetailViewProps) {
     const t = useTranslation();
@@ -111,6 +116,8 @@ export function BudgetDetailView({
                         closed={closed}
                         note={note}
                         stepper={stepper}
+                        tile={tile}
+                        title={title}
                         window={window}
                     />
                 }
@@ -151,6 +158,8 @@ function BudgetSummary({
     closed,
     note,
     stepper,
+    tile,
+    title,
     window,
 }: {
     period: string;
@@ -165,6 +174,8 @@ function BudgetSummary({
     editor: ReactNode;
     note: string | null;
     stepper: ReactNode;
+    tile: ReactNode;
+    title: string | undefined;
     window: BudgetWindow;
 }) {
     const { showCents } = useDisplaySettings().state;
@@ -208,6 +219,19 @@ function BudgetSummary({
 
     return (
         <View onLayout={(event) => setMeasured(event.nativeEvent.layout.width)}>
+            {title ? (
+                <View className="flex-row items-center gap-3 pb-4">
+                    {tile}
+                    <Text
+                        className="text-foreground font-sans-bold flex-1 text-[22px] leading-[28px]"
+                        numberOfLines={1}
+                    >
+                        {title}
+                    </Text>
+                    {stepper}
+                </View>
+            ) : null}
+
             <View className="flex-row items-baseline justify-between">
                 <MonoLabel>{scrubLabel ?? period}</MonoLabel>
                 <MonoLabel>{t("budgets.detail.percentSpent", { percent: spentPct })}</MonoLabel>
@@ -246,7 +270,7 @@ function BudgetSummary({
 
             {note ? <Text className="text-footnote text-muted pt-3">{note}</Text> : null}
 
-            {stepper ? <View className="border-border border-b py-3">{stepper}</View> : null}
+            {stepper && !title ? <View className="border-border border-b py-3">{stepper}</View> : null}
 
             {editor}
 

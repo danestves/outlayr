@@ -1,6 +1,6 @@
 import * as Cause from "effect/Cause";
 import { useState } from "react";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { CloseToolbar } from "@/components/close-toolbar";
 import { EditorCta } from "@/components/editor-cta";
@@ -15,6 +15,7 @@ import { layoutRecapCard } from "@/domain/recap-card";
 import { recapMonth, recapMonthKey } from "@/domain/recap-month";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
+import { useScreenSize } from "@/navigation/screen-frame";
 import { EditorSwitch } from "@/screens/budgets/components/editor-switch";
 import { SILENT } from "@/state/atom-command";
 import { shareRecapCardCommand } from "@/state/transfer-commands";
@@ -29,7 +30,7 @@ export function RecapShare({ month: monthKey }: { month: string | undefined }) {
     const db = useDatabase();
     const t = useTranslation();
     const { language } = useLanguage();
-    const { width } = useWindowDimensions();
+    const { width } = useScreenSize();
     const { showCents } = useDisplaySettings().state;
     const code = useGlobalCurrency(db);
     const nowMs = useNow();

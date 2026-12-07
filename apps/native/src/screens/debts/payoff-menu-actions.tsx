@@ -1,26 +1,21 @@
-import { Stack } from "expo-router";
-
+import type { ToolbarAction } from "@/components/toolbar-action";
+import { stackMenuActions } from "@/components/toolbar-menu";
 import type { TranslateFn } from "@/i18n/context";
 
 import type { PayoffPlanControls } from "./use-payoff-plan";
 
-/** Elements, not a component: the toolbar menu keeps only children that are menu actions themselves. */
-export function payoffMenuActions(plan: PayoffPlanControls, setLabel: string, t: TranslateFn) {
+/** Actions, not elements: a detail pane renders them in its content instead of the header's toolbar. */
+export function payoffMenuItems(plan: PayoffPlanControls, setLabel: string, t: TranslateFn): ToolbarAction[] {
     if (plan.live) {
         return [
-            <Stack.Toolbar.MenuAction icon="calendar" key="change" onPress={plan.open}>
-                {t("debts.plan.change")}
-            </Stack.Toolbar.MenuAction>,
-            <Stack.Toolbar.MenuAction icon="calendar.badge.minus" key="remove" onPress={plan.remove}>
-                {t("debts.plan.remove")}
-            </Stack.Toolbar.MenuAction>,
+            { icon: "calendar", id: "change", label: t("debts.plan.change"), onPress: plan.open },
+            { icon: "calendar.badge.minus", id: "remove", label: t("debts.plan.remove"), onPress: plan.remove },
         ];
     }
-    return plan.canSet
-        ? [
-              <Stack.Toolbar.MenuAction icon="calendar.badge.plus" key="set" onPress={plan.open}>
-                  {setLabel}
-              </Stack.Toolbar.MenuAction>,
-          ]
-        : [];
+    return plan.canSet ? [{ icon: "calendar.badge.plus", id: "set", label: setLabel, onPress: plan.open }] : [];
+}
+
+/** The same actions as a header menu's items. */
+export function payoffMenuActions(plan: PayoffPlanControls, setLabel: string, t: TranslateFn) {
+    return stackMenuActions(payoffMenuItems(plan, setLabel, t));
 }

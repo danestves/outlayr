@@ -62,10 +62,11 @@ export function SavingsRow({
 }
 
 const PRICE_SEGMENT_MIN_WIDTH = 6;
+const BAR_HEIGHT = 6;
 
-export function SavingsBar({ kept, price }: { kept: number; price: number }) {
+export function SavingsBar({ height = BAR_HEIGHT, kept, price }: { height?: number; kept: number; price: number }) {
     return (
-        <View className="h-1.5 flex-row gap-0.5">
+        <View className="flex-row gap-0.5" style={{ height }}>
             <View className="bg-income rounded-full" style={{ flexBasis: 0, flexGrow: kept }} />
             <View
                 className="bg-foreground rounded-full"

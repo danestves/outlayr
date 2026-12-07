@@ -459,12 +459,33 @@ const budgets = {
             fr: "Épuisé le {date}, dernier jour de la période.",
             pt: "Acabou em {date}, no último dia do período.",
         }),
+        "budgets.list.allSpending": t({
+            en: "All spending",
+            de: "Alle Ausgaben",
+            es: "Todo el gasto",
+            fr: "Toutes les dépenses",
+            pt: "Todos os gastos",
+        }),
+        "budgets.list.budgets": t({
+            en: "BUDGETS",
+            de: "BUDGETS",
+            es: "PRESUPUESTOS",
+            fr: "BUDGETS",
+            pt: "ORÇAMENTOS",
+        }),
         "budgets.list.categories": t({
             en: "CATEGORIES",
             de: "KATEGORIEN",
             es: "CATEGORÍAS",
             fr: "CATÉGORIES",
             pt: "CATEGORIAS",
+        }),
+        "budgets.list.everything": t({
+            en: "EVERYTHING",
+            de: "ALLES",
+            es: "TODO",
+            fr: "TOUT",
+            pt: "TUDO",
         }),
         "budgets.measure.limit": t({
             en: "LIMIT",

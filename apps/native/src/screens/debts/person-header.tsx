@@ -5,8 +5,11 @@ import type { ReactNode } from "react";
 import { Alert, Share, View } from "react-native";
 
 import { HeroNumber } from "@/components/amount-text";
+import { DetailActions } from "@/components/detail-actions";
 import { MonoLabel } from "@/components/mono-label";
+import type { ToolbarAction, ToolbarButtonAction } from "@/components/toolbar-action";
 import { toolbarIcon } from "@/components/toolbar-icons";
+import { stackMenuActions } from "@/components/toolbar-menu";
 import type { Account } from "@/data/accounts-core";
 import type { PayoffLine } from "@/data/payoff-plans";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
@@ -17,13 +20,14 @@ import { debtReminderMessage } from "@/domain/debt-reminder";
 import type { TranslationKey } from "@/i18n/catalog";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
+import { ScreenChrome } from "@/navigation/list-detail";
 import { updateAccountCommand } from "@/state/accounts-commands";
 import { SILENT } from "@/state/atom-command";
 import { useAtomAction } from "@/state/use-atom-action";
 
 import { personDeleteNotice } from "./debts-wording";
 import { useInterestRateAction } from "./interest-rate-action";
-import { payoffMenuActions } from "./payoff-menu-actions";
+import { payoffMenuItems } from "./payoff-menu-actions";
 import type { PayoffPlanControls } from "./use-payoff-plan";
 
 const STANDING_LABEL = {
@@ -133,33 +137,46 @@ export function PersonToolbar({
             account.name
         );
 
+    const actions: ToolbarAction[] = [
+        { id: "rename", label: t("debts.person.rename"), onPress: rename },
+        ...payoffMenuItems(plan, t("debts.plan.payBackBy"), t),
+        interest.item,
+        {
+            destructive: true,
+            icon: "trash",
+            id: "delete",
+            label: t("common.delete"),
+            onPress: () => requestDelete(account.id, personDeleteNotice(t, account.name)),
+        },
+    ];
+    const shareAction: ToolbarButtonAction | null = owesYou
+        ? {
+              icon: "square.and.arrow.up",
+              id: "share",
+              label: t("debts.send.action", { name: account.name }),
+              onPress: share,
+          }
+        : null;
+
     return (
         <>
-            <Stack.Toolbar placement="right">
-                {owesYou ? (
-                    <Stack.Toolbar.Button
-                        accessibilityLabel={t("debts.send.action", { name: account.name })}
-                        onPress={share}
-                    >
-                        <Stack.Toolbar.Icon {...toolbarIcon("share")} />
-                    </Stack.Toolbar.Button>
-                ) : null}
-                <Stack.Toolbar.Menu accessibilityLabel={t("debts.a11y.more")}>
-                    <Stack.Toolbar.Icon {...toolbarIcon("more")} />
-                    <Stack.Toolbar.MenuAction icon="pencil" onPress={rename}>
-                        {t("debts.person.rename")}
-                    </Stack.Toolbar.MenuAction>
-                    {payoffMenuActions(plan, t("debts.plan.payBackBy"), t)}
-                    {interest.action}
-                    <Stack.Toolbar.MenuAction
-                        destructive
-                        icon="trash"
-                        onPress={() => requestDelete(account.id, personDeleteNotice(t, account.name))}
-                    >
-                        {t("common.delete")}
-                    </Stack.Toolbar.MenuAction>
-                </Stack.Toolbar.Menu>
-            </Stack.Toolbar>
+            <ScreenChrome>
+                <Stack.Toolbar placement="right">
+                    {shareAction === null ? null : (
+                        <Stack.Toolbar.Button accessibilityLabel={shareAction.label} onPress={shareAction.onPress}>
+                            <Stack.Toolbar.Icon {...toolbarIcon("share")} />
+                        </Stack.Toolbar.Button>
+                    )}
+                    <Stack.Toolbar.Menu accessibilityLabel={t("debts.a11y.more")}>
+                        <Stack.Toolbar.Icon {...toolbarIcon("more")} />
+                        {stackMenuActions(actions)}
+                    </Stack.Toolbar.Menu>
+                </Stack.Toolbar>
+            </ScreenChrome>
+            <DetailActions
+                actions={shareAction === null ? [] : [shareAction]}
+                menu={{ actions, label: t("debts.a11y.more") }}
+            />
             {interest.dialog}
         </>
     );

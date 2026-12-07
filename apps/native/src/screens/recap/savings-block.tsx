@@ -17,7 +17,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 
 import { SavingsBar, SavingsRow, SavingsSection } from "./savings-rows";
 
-export function SavingsBlock({ month, nowMs }: { month: Date; nowMs: number }) {
+export function SavingsBlock({ flush = false, month, nowMs }: { flush?: boolean; month: Date; nowMs: number }) {
     const db = useDatabase();
     const t = useTranslation();
     const router = useRouter();
@@ -37,7 +37,7 @@ export function SavingsBlock({ month, nowMs }: { month: Date; nowMs: number }) {
     const price = proPrice === null ? "" : formatAmount(proPrice, currency, true, language);
 
     return (
-        <View className="pt-6">
+        <View className={flush ? undefined : "pt-6"}>
             <SavingsSection label={monthLongTitle(month, language)} title={t("insights.savings.title")}>
                 {budgetsKept > 0 && underBudgets > 0 ? (
                     <SavingsRow

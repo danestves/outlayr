@@ -1,7 +1,7 @@
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import type { LayoutChangeEvent } from "react-native";
 import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
@@ -20,6 +20,7 @@ import { monthAbbrev } from "@/domain/dates";
 import { formatAmount } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { Language } from "@/i18n/languages";
+import { useScreenSize } from "@/navigation/screen-frame";
 
 import { BudgetBurndownChart } from "./budget-burndown-chart";
 import { BudgetDaySlots } from "./budget-day-slots";
@@ -60,7 +61,7 @@ export function BudgetBurndownHero({
     const { showCents } = useDisplaySettings().state;
     const t = useTranslation();
     const { language } = useLanguage();
-    const { width: windowWidth } = useWindowDimensions();
+    const { width: screenWidth } = useScreenSize();
     const [measured, setMeasured] = useState(0);
     const [scrubDay, setScrubDay] = useState<number | null>(null);
 
@@ -99,7 +100,7 @@ export function BudgetBurndownHero({
     const status = over ? t("budgets.hero.overBudget") : t("budgets.hero.leftPeriod", { period });
     const footnote = scrubLabel ? t("budgets.hero.onDate", { date: scrubLabel, label: status }) : status;
 
-    const chartWidth = measured > 0 ? measured + BLEED * 2 : windowWidth - 24;
+    const chartWidth = measured > 0 ? measured + BLEED * 2 : screenWidth - 24;
 
     const openDetail = useTapGesture({
         onDeactivate: (event) => {

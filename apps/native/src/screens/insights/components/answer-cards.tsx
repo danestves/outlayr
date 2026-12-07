@@ -3,6 +3,8 @@ import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { addDays } from "@outlayr/money/calendar";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
 import { useRouter } from "expo-router";
+import type { ReactElement } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { useBudgetContributions } from "@/data/budgets";
 import type { SubscriptionDetail } from "@/data/use-insights-answers";
@@ -39,11 +41,18 @@ export interface CardsContext {
 interface CardProps<Card> {
     card: Card;
     context: CardsContext;
+    flat: boolean;
     money: Money;
     name: string;
 }
 
-function OverLimitCard({ card, context, money, name }: CardProps<Extract<AnswerCardData, { kind: "overLimit" }>>) {
+function OverLimitCard({
+    card,
+    context,
+    flat,
+    money,
+    name,
+}: CardProps<Extract<AnswerCardData, { kind: "overLimit" }>>) {
     const t = useTranslation();
     const { language } = useLanguage();
     const router = useRouter();
@@ -82,6 +91,7 @@ function OverLimitCard({ card, context, money, name }: CardProps<Extract<AnswerC
     return (
         <AnswerCard
             evidence={evidence}
+            flat={flat}
             kicker={t("insights.answers.limit.kicker", { name })}
             kickerClass="text-danger"
             onSee={budgetId ? () => router.push(`/balances/${budgetId}`) : undefined}
@@ -93,7 +103,7 @@ function OverLimitCard({ card, context, money, name }: CardProps<Extract<AnswerC
     );
 }
 
-function VsUsualCard({ card, context, money, name }: CardProps<Extract<AnswerCardData, { kind: "vsUsual" }>>) {
+function VsUsualCard({ card, context, flat, money, name }: CardProps<Extract<AnswerCardData, { kind: "vsUsual" }>>) {
     const t = useTranslation();
     const { language } = useLanguage();
     const router = useRouter();
@@ -102,6 +112,7 @@ function VsUsualCard({ card, context, money, name }: CardProps<Extract<AnswerCar
 
     return (
         <AnswerCard
+            flat={flat}
             kicker={t(under ? "insights.answers.vs.below" : "insights.answers.vs.above", { name })}
             kickerClass={under ? "text-income" : "text-danger"}
             onSee={() =>
@@ -129,7 +140,7 @@ function VsUsualCard({ card, context, money, name }: CardProps<Extract<AnswerCar
     );
 }
 
-function SubscriptionsCard({ detail, money }: { detail: SubscriptionDetail; money: Money }) {
+function SubscriptionsCard({ detail, flat, money }: { detail: SubscriptionDetail; flat: boolean; money: Money }) {
     const t = useTranslation();
     const { language } = useLanguage();
     const router = useRouter();
@@ -147,6 +158,7 @@ function SubscriptionsCard({ detail, money }: { detail: SubscriptionDetail; mone
                 name: detail.next.name || unnamed,
                 yearly: money.rounded(detail.perMonth * 12),
             })}
+            flat={flat}
             kicker={t("insights.answers.subs.kicker")}
             onSee={() => router.push("/settings/upcoming")}
             seeLabel={t("insights.answers.seeSubscriptions")}
@@ -160,12 +172,21 @@ function SubscriptionsCard({ detail, money }: { detail: SubscriptionDetail; mone
     );
 }
 
-export function AnswerCards({ cards, context }: { cards: readonly AnswerCardData[]; context: CardsContext }) {
+export function AnswerCards({
+    cards,
+    context,
+    layout = "column",
+}: {
+    cards: readonly AnswerCardData[];
+    context: CardsContext;
+    layout?: "column" | "grid";
+}) {
     const money = useMoney(context.code);
-    return cards.map((card) => {
+    const flat = layout === "grid";
+    const rendered = cards.map((card) => {
         if (card.kind === "subscriptions") {
             return context.subscriptions ? (
-                <SubscriptionsCard detail={context.subscriptions} key="subscriptions" money={money} />
+                <SubscriptionsCard detail={context.subscriptions} flat={flat} key="subscriptions" money={money} />
             ) : null;
         }
         const name = context.categories.get(card.categoryId)?.name;
@@ -174,9 +195,32 @@ export function AnswerCards({ cards, context }: { cards: readonly AnswerCardData
         }
         const key = `${card.kind}:${card.categoryId}`;
         return card.kind === "overLimit" ? (
-            <OverLimitCard card={card} context={context} key={key} money={money} name={name} />
+            <OverLimitCard card={card} context={context} flat={flat} key={key} money={money} name={name} />
         ) : (
-            <VsUsualCard card={card} context={context} key={key} money={money} name={name} />
+            <VsUsualCard card={card} context={context} flat={flat} key={key} money={money} name={name} />
         );
     });
+    if (!flat) {
+        return rendered;
+    }
+    const present = rendered.filter((node): node is ReactElement => node !== null);
+    // An odd count leaves the last card alone in its row, so it takes both columns.
+    const lastSpans = present.length % 2 === 1;
+    return (
+        <View className="flex-row flex-wrap gap-x-6 gap-y-8">
+            {present.map((node, index) => (
+                <View
+                    key={node.key ?? index}
+                    style={lastSpans && index === present.length - 1 ? styles.span : styles.half}
+                >
+                    {node}
+                </View>
+            ))}
+        </View>
+    );
 }
+
+const styles = StyleSheet.create({
+    half: { flexBasis: "45%", flexGrow: 1 },
+    span: { flexBasis: "100%" },
+});

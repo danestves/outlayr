@@ -5,7 +5,8 @@ import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import type { RateTable } from "@outlayr/money/valuation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import type { ReactElement, ReactNode } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { AmountsHiddenContext } from "@/components/amount-text";
 import { DaySectionHeader } from "@/components/day-section-header";
@@ -62,9 +63,11 @@ import { useReviewAsk } from "@/hooks/use-review-ask";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { useDayCardShare } from "@/lib/use-day-card-share";
 import { useTransactionRowActions } from "@/lib/use-transaction-row-actions";
+import { ScreenPane, useWideScreen } from "@/navigation/screen-frame";
 import { markReviewedCommand } from "@/state/review-commands";
 import { setNumberSettingCommand } from "@/state/settings-commands";
 import { useAtomCommand } from "@/state/use-atom-command";
+import { useColors } from "@/theme/use-colors";
 import { useTourAutoStart } from "@/tour/use-tour-auto-start";
 
 import { AccountsBlock } from "./components/accounts-block";
@@ -89,6 +92,20 @@ import { useEntryAuthors } from "./use-entry-authors";
 
 // Clears the floating add button and tab bar.
 const FAB_CLEARANCE = 100;
+/** The summary pane on a wide screen; the list takes what is left. */
+const WIDE_SUMMARY_WIDTH = 380;
+const LIST_BOTTOM_PADDING = 24;
+const FAB_SCROLL_CONTENT = { flexGrow: 1, paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
+// No flexGrow: a horizontal ScrollView grows into spare height, which would stretch the shelf cards.
+const SUMMARY_PANE_CONTENT = { paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 };
+const PANE_SCROLL_CONTENT = { flexGrow: 1, paddingHorizontal: 20 };
+
+const styles = StyleSheet.create({
+    listPane: { flex: 1 },
+    separator: { width: StyleSheet.hairlineWidth },
+    summaryPane: { width: WIDE_SUMMARY_WIDTH },
+});
+
 function useSparkline(
     db: Database,
     nowMs: number,
@@ -178,6 +195,71 @@ function listScope(filter: LogMenuFilter, narrowed: NarrowedMeasure | null) {
     return { headMeasure, income: narrowed === "in", listFilter, monthly: narrowed !== null };
 }
 
+/** Summary left, list right; the add button belongs to the summary, not over the list. */
+function WidePanes({ children, separator, summary }: { children: ReactNode; separator: string; summary: ReactNode }) {
+    return (
+        // The header blurs only the first scroll view down the first-subview chain, so the list leads the tree.
+        <View className="bg-background flex-1 flex-row-reverse">
+            <ScreenPane style={styles.listPane}>{children}</ScreenPane>
+            <View style={[styles.separator, { backgroundColor: separator }]} />
+            <ScreenPane style={styles.summaryPane}>
+                <ScrollView
+                    className="bg-background"
+                    contentContainerStyle={SUMMARY_PANE_CONTENT}
+                    contentInsetAdjustmentBehavior="automatic"
+                >
+                    {summary}
+                </ScrollView>
+                <FloatingAddButton />
+            </ScreenPane>
+        </View>
+    );
+}
+
+/** A Log with nothing to list: the empty state takes the list's place. */
+function LogEmptyScreen({
+    amountsHidden,
+    separator,
+    summary,
+    wide,
+}: {
+    amountsHidden: boolean;
+    separator: string;
+    summary: ReactNode;
+    wide: boolean;
+}) {
+    if (wide) {
+        return (
+            <AmountsHiddenContext value={amountsHidden}>
+                <WidePanes separator={separator} summary={summary}>
+                    <ScrollView
+                        className="bg-background"
+                        contentContainerStyle={PANE_SCROLL_CONTENT}
+                        contentInsetAdjustmentBehavior="automatic"
+                    >
+                        <LogEmptyState />
+                    </ScrollView>
+                </WidePanes>
+                <ProfileTitle />
+            </AmountsHiddenContext>
+        );
+    }
+    return (
+        <AmountsHiddenContext value={amountsHidden}>
+            <ScrollView
+                className="bg-background"
+                contentContainerStyle={FAB_SCROLL_CONTENT}
+                contentInsetAdjustmentBehavior="automatic"
+            >
+                {summary}
+                <LogEmptyState />
+            </ScrollView>
+            <FloatingAddButton />
+            <ProfileTitle />
+        </AmountsHiddenContext>
+    );
+}
+
 export function Log() {
     const db = useDatabase();
     useReviewAsk(db);
@@ -185,6 +267,8 @@ export function Log() {
     const markReviewed = useAtomCommand(markReviewedCommand);
     const { access, waiting } = useAutologUsage(db);
     const router = useRouter();
+    const wide = useWideScreen();
+    const { separator } = useColors();
     const t = useTranslation();
     const { language } = useLanguage();
     // Screen state: an `appMeta` setting would change the currency new transactions record in.
@@ -377,176 +461,189 @@ export function Log() {
     const autologBanner =
         listFilter === "all" && waiting > 0 ? <AutologBanner access={access} waiting={waiting} /> : null;
 
+    const summaryHeader = (
+        <>
+            <LogBankRelink />
+            {filter === "all" ? (
+                <LogInsights
+                    insights={insights}
+                    previous={previousInsights}
+                    limit={{
+                        budget: mainBudget,
+                        currency: globalCurrency,
+                        nowMs,
+                        onPress: () => router.push("/balances/overall"),
+                    }}
+                    narrowed={narrowed}
+                    onNarrow={setNarrowed}
+                    period={period}
+                    onPeriod={(next) => {
+                        setNumberSetting({
+                            db,
+                            key: "logInsightsTimeFrame",
+                            value: storedLogPeriod(next),
+                        });
+                    }}
+                    displayCurrency={currency}
+                    currencyOptions={currencyOptions}
+                    onDisplayCurrency={setDisplayOverride}
+                    onManageCurrencies={() => router.push("/settings/currency")}
+                    sparkline={sparkline}
+                />
+            ) : (
+                <LogFilterChip
+                    filter={filter}
+                    detail={detail}
+                    categories={filterableCategories}
+                    categoryId={activeCategoryId}
+                    onCategory={setCategoryId}
+                    cursor={cursor}
+                    onCursor={(next) =>
+                        setCursors((current) => ({
+                            ...current,
+                            // Period filters fetch on a unit's first instant; a raw cursor finds nothing.
+                            [cursorUnit]: cursorStart(cursorUnit, next, firstWeekday),
+                        }))
+                    }
+                    firstWeekday={firstWeekday}
+                    nowMs={nowMs}
+                    onClear={() => setFilter("all")}
+                    totals={scopeFigures}
+                    measure={measure}
+                    onMeasure={onMeasure}
+                    displayCurrency={currency}
+                />
+            )}
+            {listFilter === "all" ? (
+                <LogReview
+                    authorOf={authorOf}
+                    currency={currency}
+                    menuItems={(transaction) => rowMenu(transaction, false)}
+                    nowMs={nowMs}
+                    onConfirm={(ids) => markReviewed({ db, ids })}
+                    onDelete={requestDelete}
+                    onOpenAll={() => router.push("/review")}
+                    onPress={openRow}
+                    rates={rates}
+                    rows={reviewRows}
+                />
+            ) : null}
+            {listFilter === "all" ? (
+                <LogShelf
+                    upcoming={upcomingRows}
+                    accounts={accountRows}
+                    overview={accountsOverview}
+                    debts={debts}
+                    dues={dues}
+                    showUpcoming={showUpcomingSection}
+                    currency={currency}
+                    rates={rates}
+                    showCents={showCents}
+                    nowMs={nowMs}
+                    subscriptions={subscriptions}
+                    onOpenUpcoming={() => router.push("/settings/upcoming")}
+                    onOpenSubscriptions={() => router.push("/subscriptions/suggested")}
+                    onOpenAccounts={() => router.navigate(BALANCES_ACCOUNTS)}
+                    onOpenDebts={() => router.navigate(BALANCES_ACCOUNTS)}
+                />
+            ) : null}
+            {autologBanner}
+        </>
+    );
+
+    const emptySummary = (
+        <>
+            <LogBankRelink />
+            {accountsOverview || debts ? <AccountsBlock {...accountsProps} trailing={<AmountsEyeButton />} /> : null}
+            {autologBanner}
+        </>
+    );
+
+    const listHeaderTail = (
+        <>
+            {filter === "upcoming" ? (
+                <UpcomingList
+                    authorOf={authorOf}
+                    transactions={upcomingRows}
+                    currency={currency}
+                    rates={rates}
+                    onPress={openRow}
+                    menuItems={(transaction) => rowMenu(transaction, true)}
+                    nowMs={nowMs}
+                />
+            ) : null}
+            {emptyResult ? <LogNoResults /> : null}
+        </>
+    );
+
+    const list = (listHeader: ReactElement, bottomPadding: number) => (
+        <SectionList
+            className="bg-background"
+            contentInsetAdjustmentBehavior="automatic"
+            sections={filter === "upcoming" ? [] : listSections}
+            keyExtractor={(item) => item.id}
+            itemsAreEqual={logEntriesEqual}
+            stickySectionHeadersEnabled={false}
+            ItemSeparatorComponent={RowHairline}
+            recycleItems
+            onEndReachedThreshold={0.5}
+            onEndReached={() => {
+                if (listFilter === "all" && !reachedEnd) {
+                    setDays((current) => current + LOG_PAGE_DAYS);
+                }
+            }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: bottomPadding, paddingHorizontal: 20 }}
+            ListHeaderComponent={listHeader}
+            renderSectionHeader={({ section }) => (
+                <DaySectionHeader
+                    section={section}
+                    first={section.first}
+                    plain
+                    label={monthly ? formatMonthTitle(section.day, language) : undefined}
+                    onShare={monthly ? undefined : () => shareDay(section)}
+                />
+            )}
+            renderItem={({ item }) => (
+                <SwipeableTransactionRow
+                    author={authorOf(item.createdBy, item.unsent)}
+                    transaction={item}
+                    currency={currency}
+                    dated={monthly}
+                    rates={rates}
+                    onPress={openRow}
+                    menuItems={rowMenu(item, false)}
+                    onDelete={requestDelete}
+                />
+            )}
+        />
+    );
+
     if (noRows) {
         return (
-            <AmountsHiddenContext value={amountsHidden}>
-                <ProfileTitle />
-                <ScrollView
-                    className="bg-background"
-                    contentContainerStyle={{ flexGrow: 1, paddingBottom: FAB_CLEARANCE, paddingHorizontal: 20 }}
-                    contentInsetAdjustmentBehavior="automatic"
-                >
-                    <LogBankRelink />
-                    {accountsOverview || debts ? (
-                        <AccountsBlock {...accountsProps} trailing={<AmountsEyeButton />} />
-                    ) : null}
-                    {autologBanner}
-                    <LogEmptyState />
-                </ScrollView>
-                <FloatingAddButton />
-            </AmountsHiddenContext>
+            <LogEmptyScreen amountsHidden={amountsHidden} separator={separator} summary={emptySummary} wide={wide} />
         );
     }
 
     return (
         <AmountsHiddenContext value={amountsHidden}>
             {toolbar}
+            {wide ? (
+                <WidePanes separator={separator} summary={summaryHeader}>
+                    {list(listHeaderTail, LIST_BOTTOM_PADDING)}
+                </WidePanes>
+            ) : (
+                <>
+                    {list(
+                        <>
+                            {summaryHeader}
+                            {listHeaderTail}
+                        </>,
+                        FAB_CLEARANCE
+                    )}
+                    <FloatingAddButton />
+                </>
+            )}
             <ProfileTitle />
-            <SectionList
-                className="bg-background"
-                contentInsetAdjustmentBehavior="automatic"
-                sections={filter === "upcoming" ? [] : listSections}
-                keyExtractor={(item) => item.id}
-                itemsAreEqual={logEntriesEqual}
-                stickySectionHeadersEnabled={false}
-                ItemSeparatorComponent={RowHairline}
-                recycleItems
-                onEndReachedThreshold={0.5}
-                onEndReached={() => {
-                    if (listFilter === "all" && !reachedEnd) {
-                        setDays((current) => current + LOG_PAGE_DAYS);
-                    }
-                }}
-                contentContainerStyle={{
-                    flexGrow: 1,
-                    paddingBottom: FAB_CLEARANCE,
-                    paddingHorizontal: 20,
-                }}
-                ListHeaderComponent={
-                    <>
-                        <LogBankRelink />
-                        {filter === "all" ? (
-                            <LogInsights
-                                insights={insights}
-                                previous={previousInsights}
-                                limit={{
-                                    budget: mainBudget,
-                                    currency: globalCurrency,
-                                    nowMs,
-                                    onPress: () => router.push("/balances/overall"),
-                                }}
-                                narrowed={narrowed}
-                                onNarrow={setNarrowed}
-                                period={period}
-                                onPeriod={(next) => {
-                                    setNumberSetting({
-                                        db,
-                                        key: "logInsightsTimeFrame",
-                                        value: storedLogPeriod(next),
-                                    });
-                                }}
-                                displayCurrency={currency}
-                                currencyOptions={currencyOptions}
-                                onDisplayCurrency={setDisplayOverride}
-                                onManageCurrencies={() => router.push("/settings/currency")}
-                                sparkline={sparkline}
-                            />
-                        ) : (
-                            <LogFilterChip
-                                filter={filter}
-                                detail={detail}
-                                categories={filterableCategories}
-                                categoryId={activeCategoryId}
-                                onCategory={setCategoryId}
-                                cursor={cursor}
-                                onCursor={(next) =>
-                                    setCursors((current) => ({
-                                        ...current,
-                                        // Period filters fetch on a unit's first instant; a raw cursor finds nothing.
-                                        [cursorUnit]: cursorStart(cursorUnit, next, firstWeekday),
-                                    }))
-                                }
-                                firstWeekday={firstWeekday}
-                                nowMs={nowMs}
-                                onClear={() => setFilter("all")}
-                                totals={scopeFigures}
-                                measure={measure}
-                                onMeasure={onMeasure}
-                                displayCurrency={currency}
-                            />
-                        )}
-                        {listFilter === "all" ? (
-                            <LogReview
-                                authorOf={authorOf}
-                                currency={currency}
-                                menuItems={(transaction) => rowMenu(transaction, false)}
-                                nowMs={nowMs}
-                                onConfirm={(ids) => markReviewed({ db, ids })}
-                                onDelete={requestDelete}
-                                onOpenAll={() => router.push("/review")}
-                                onPress={openRow}
-                                rates={rates}
-                                rows={reviewRows}
-                            />
-                        ) : null}
-                        {listFilter === "all" ? (
-                            <LogShelf
-                                upcoming={upcomingRows}
-                                accounts={accountRows}
-                                overview={accountsOverview}
-                                debts={debts}
-                                dues={dues}
-                                showUpcoming={showUpcomingSection}
-                                currency={currency}
-                                rates={rates}
-                                showCents={showCents}
-                                nowMs={nowMs}
-                                subscriptions={subscriptions}
-                                onOpenUpcoming={() => router.push("/settings/upcoming")}
-                                onOpenSubscriptions={() => router.push("/subscriptions/suggested")}
-                                onOpenAccounts={() => router.navigate(BALANCES_ACCOUNTS)}
-                                onOpenDebts={() => router.navigate(BALANCES_ACCOUNTS)}
-                            />
-                        ) : null}
-                        {autologBanner}
-                        {filter === "upcoming" ? (
-                            <UpcomingList
-                                authorOf={authorOf}
-                                transactions={upcomingRows}
-                                currency={currency}
-                                rates={rates}
-                                onPress={openRow}
-                                menuItems={(transaction) => rowMenu(transaction, true)}
-                                nowMs={nowMs}
-                            />
-                        ) : null}
-                        {emptyResult ? <LogNoResults /> : null}
-                    </>
-                }
-                renderSectionHeader={({ section }) => (
-                    <DaySectionHeader
-                        section={section}
-                        first={section.first}
-                        plain
-                        label={monthly ? formatMonthTitle(section.day, language) : undefined}
-                        onShare={monthly ? undefined : () => shareDay(section)}
-                    />
-                )}
-                renderItem={({ item }) => (
-                    <SwipeableTransactionRow
-                        author={authorOf(item.createdBy, item.unsent)}
-                        transaction={item}
-                        currency={currency}
-                        dated={monthly}
-                        rates={rates}
-                        onPress={openRow}
-                        menuItems={rowMenu(item, false)}
-                        onDelete={requestDelete}
-                    />
-                )}
-            />
-
-            <FloatingAddButton />
         </AmountsHiddenContext>
     );
 }

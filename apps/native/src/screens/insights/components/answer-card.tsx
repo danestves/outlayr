@@ -11,6 +11,8 @@ import { useColors } from "@/theme/use-colors";
 interface AnswerCardProps {
     children?: ReactNode;
     evidence?: string;
+    /** The wide grid look: a hairline instead of card chrome, and the card itself is the tap target. */
+    flat?: boolean;
     kicker: string;
     kickerClass?: string;
     onSee?: () => void;
@@ -18,18 +20,52 @@ interface AnswerCardProps {
     title: string;
 }
 
-export function AnswerCard({ children, evidence, kicker, kickerClass, onSee, seeLabel, title }: AnswerCardProps) {
-    const colors = useColors();
+function CardBody({
+    children,
+    evidence,
+    kicker,
+    kickerClass,
+    title,
+    titleLines,
+}: Omit<AnswerCardProps, "flat" | "onSee" | "seeLabel"> & { titleLines?: number }) {
     return (
-        <WidgetCard className="p-4">
+        <>
             <MonoLabel className={kickerClass} numberOfLines={1}>
                 {kicker}
             </MonoLabel>
-            <Text accessibilityRole="header" className="font-sans-bold text-headline text-foreground pt-2">
+            <Text
+                accessibilityRole="header"
+                className="font-sans-bold text-headline text-foreground pt-2"
+                numberOfLines={titleLines}
+            >
                 {title}
             </Text>
             {evidence ? <Text className="text-caption text-muted pt-1">{evidence}</Text> : null}
             {children ? <View className="pt-3">{children}</View> : null}
+        </>
+    );
+}
+
+export function AnswerCard({ children, evidence, flat, kicker, kickerClass, onSee, seeLabel, title }: AnswerCardProps) {
+    const colors = useColors();
+    if (flat) {
+        return (
+            <Pressable
+                accessibilityRole={onSee ? "button" : undefined}
+                className="border-border flex-1 border-t pt-3 pb-3 active:opacity-60"
+                onPress={onSee}
+            >
+                <CardBody evidence={evidence} kicker={kicker} kickerClass={kickerClass} title={title} titleLines={2}>
+                    {children}
+                </CardBody>
+            </Pressable>
+        );
+    }
+    return (
+        <WidgetCard className="p-4">
+            <CardBody evidence={evidence} kicker={kicker} kickerClass={kickerClass} title={title}>
+                {children}
+            </CardBody>
             {onSee && seeLabel ? (
                 <Pressable
                     accessibilityRole="button"

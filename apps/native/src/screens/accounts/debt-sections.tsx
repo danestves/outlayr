@@ -9,6 +9,7 @@ import {
     foregroundStyle,
     frame,
     lineLimit,
+    listRowBackground,
     monospacedDigit,
     onTapGesture,
 } from "@expo/ui/swift-ui/modifiers";
@@ -28,6 +29,7 @@ import { useNow } from "@/data/use-now";
 import { formatSignedAmount } from "@/domain/account-display";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
+import { useListSelection } from "@/navigation/list-detail";
 import { debtSubtitle, dueStripWording, payoffRowWording } from "@/screens/debts/debts-wording";
 import { PayoffBar } from "@/screens/debts/payoff-line";
 import { useNewDebtItems } from "@/screens/debts/use-new-debt-items";
@@ -285,15 +287,18 @@ interface DebtRowProps {
 
 function DebtRow({ colors, currency, format, onOpen, plan, row, subtitle, subtitleColor }: DebtRowProps) {
     const { account } = row;
+    const selection = useListSelection();
+    const selected = selection !== null && selection.selectedId === account.id;
     const label = [account.name, plan?.a11y, subtitle].filter(Boolean).join(", ");
 
     return (
         <HStack
             modifiers={[
                 hitArea(outline.rectangle()),
-                onTapGesture(() => onOpen(account.id)),
+                ...(selected ? [listRowBackground(colors.surfaceSecondary)] : []),
+                onTapGesture(() => (selection === null ? onOpen(account.id) : selection.select(account.id))),
                 accessibilityElement("combine"),
-                accessibilityAddTraits(["isButton"]),
+                accessibilityAddTraits(selected ? ["isButton", "isSelected"] : ["isButton"]),
                 accessibilityLabel(label),
                 accessibilityValue(format(Math.abs(row.amount))),
             ]}

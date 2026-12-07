@@ -5,6 +5,7 @@ import { Color, Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
+import { CategoryIconTile } from "@/components/category-icon-tile";
 import { ScreenHeader } from "@/components/screen-header";
 import { Text } from "@/components/text";
 import { toolbarIcon } from "@/components/toolbar-icons";
@@ -19,6 +20,7 @@ import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useTranslation } from "@/i18n/context";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
+import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
 import { BudgetDetailView } from "@/screens/budgets/components/budget-detail-view";
 import { BudgetEditor } from "@/screens/budgets/components/budget-editor";
 import type { LimitCommit } from "@/screens/budgets/components/budget-limit-body";
@@ -34,6 +36,7 @@ import { useColors } from "@/theme/use-colors";
 export function OverallBudgetDetail({ db, onDone }: { db: Database; onDone: () => void }) {
     const router = useRouter();
     const t = useTranslation();
+    const inDetailPane = useInDetailPane();
     const haptics = useHaptics();
     const colors = useColors();
     const currency = useGlobalCurrency(db);
@@ -66,7 +69,7 @@ export function OverallBudgetDetail({ db, onDone }: { db: Database; onDone: () =
         budget ? windowEndMs(budget.window, nowMs) : nowMs
     );
 
-    useLeaveWhenGone(budget === null, onDone);
+    useLeaveWhenGone(!inDetailPane && budget === null, onDone);
 
     if (!budget) {
         return <View className="bg-background flex-1" />;
@@ -135,6 +138,10 @@ export function OverallBudgetDetail({ db, onDone }: { db: Database; onDone: () =
                         />
                     ) : null
                 }
+                tile={
+                    inDetailPane ? <CategoryIconTile color={colors.foreground} icon="Wallet01" size={34} /> : undefined
+                }
+                title={inDetailPane ? budget.name : undefined}
                 transactions={transactions}
                 window={budget.window}
             />
@@ -156,17 +163,19 @@ export function OverallBudgetDetail({ db, onDone }: { db: Database; onDone: () =
                 }}
             />
 
-            <ScreenHeader title={budget.name} />
-            <Stack.Toolbar placement="right">
-                <Stack.Toolbar.Button
-                    accessibilityLabel={t("budgets.action.delete")}
-                    onPress={deleteBudget}
-                    // `Color.ios` answers null off iOS.
-                    tintColor={Color.ios.systemRed ?? colors.danger}
-                >
-                    <Stack.Toolbar.Icon {...toolbarIcon("delete")} />
-                </Stack.Toolbar.Button>
-            </Stack.Toolbar>
+            <ScreenChrome>
+                <ScreenHeader title={budget.name} />
+                <Stack.Toolbar placement="right">
+                    <Stack.Toolbar.Button
+                        accessibilityLabel={t("budgets.action.delete")}
+                        onPress={deleteBudget}
+                        // `Color.ios` answers null off iOS.
+                        tintColor={Color.ios.systemRed ?? colors.danger}
+                    >
+                        <Stack.Toolbar.Icon {...toolbarIcon("delete")} />
+                    </Stack.Toolbar.Button>
+                </Stack.Toolbar>
+            </ScreenChrome>
         </>
     );
 }

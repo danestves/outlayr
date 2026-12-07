@@ -18,11 +18,14 @@ export function LegalRow({
     noCloud,
     onRestore,
     restoring,
+    wrap = false,
 }: {
     disabled: boolean;
     noCloud: boolean;
     onRestore: () => void;
     restoring: boolean;
+    /** A narrow wide-layout offer column: wrap inside it instead of drawing over the orange panel. */
+    wrap?: boolean;
 }) {
     const t = useTranslation();
     const { language } = useLanguage();
@@ -30,7 +33,13 @@ export function LegalRow({
     const { accountId } = useAuthSession();
     return (
         <View className="items-center gap-2 px-5 pt-4">
-            <View className="flex-row items-center justify-center gap-4">
+            <View
+                className={
+                    wrap
+                        ? "w-full flex-row flex-wrap items-center justify-center gap-x-4 gap-y-1"
+                        : "flex-row items-center justify-center gap-4"
+                }
+            >
                 <Pressable accessibilityRole="button" disabled={disabled} onPress={onRestore} testID="paywall-restore">
                     {restoring ? (
                         <BusyText className={MONO_LABEL_CLASS} color={colors.foreground}>

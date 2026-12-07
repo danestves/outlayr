@@ -17,6 +17,7 @@ import type { TourStepTarget } from "./steps";
 import { TourContext } from "./tour-context";
 import type { ActiveTour, TourContextValue, TourStage, TourTargetEntry } from "./tour-context";
 import { slotRect } from "./tour-geometry";
+import type { TourSlotId } from "./tour-geometry";
 import { TourOverlay } from "./tour-overlay";
 import { activeTourAtom, seenToursAtom, sessionToursAtom, writeSeenToursCommand } from "./tour-state";
 import type { TourId } from "./tour-state";
@@ -55,6 +56,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
         setActiveTour(running !== null);
     });
     const targets = useRef(new Map<string, TourTargetEntry>());
+    const slotLeads = useRef(new Map<TourSlotId, number>());
     const reported = useRef<string | null>(null);
     const window = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -103,7 +105,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
     const resolveTarget = (target: TourStepTarget): Promise<ResolvedTarget | null> => {
         if (target.kind === "slot") {
-            const slot = slotRect(target.slot, window, insets);
+            const slot = slotRect(target.slot, window, insets, slotLeads.current.get(target.slot) ?? 0);
             return Promise.resolve({ radius: slot.radius, rect: slot });
         }
         return resolveRegistered(target.id, RESOLVE_ATTEMPTS);
@@ -125,7 +127,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     });
 
     // Unresolvable steps are skipped: the log tour moves on, and a spotlight stays unseen for a later visit.
-    useMirror([active, window.width, window.height, insets.top, insets.bottom], () => {
+    useMirror([active, window.width, window.height, insets.top, insets.bottom, insets.left, insets.right], () => {
         const current = active;
         if (!current) {
             reported.current = null;
@@ -235,6 +237,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
         targets.current.set(id, entry);
     };
 
+    const setSlotLead = (slot: TourSlotId, itemsAbove: number) => {
+        slotLeads.current.set(slot, itemsAbove);
+    };
+
     const unregister = (id: string, node: ViewInstance) => {
         if (targets.current.get(id)?.node === node) {
             targets.current.delete(id);
@@ -250,6 +256,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
         register,
         replay,
         seen: visibleSeen,
+        setSlotLead,
         skip,
         stage,
         start,

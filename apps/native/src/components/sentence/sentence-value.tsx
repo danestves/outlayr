@@ -19,9 +19,6 @@ import { SENTENCE_DRAW, valueEntering } from "./sentence-motion";
 import { SentenceWash } from "./sentence-wash";
 import { useSentenceShake } from "./use-sentence-shake";
 
-// Measured against SF Pro Rounded, not derived: clears the 26pt face's descenders inside the 38pt line box.
-const RULE_BOTTOM = 7;
-
 export interface SentenceFigure {
     amount: number;
     code: string;
@@ -79,12 +76,13 @@ export function SentenceValue({
     flagged,
     onPress,
     pending,
-    ruleBottom = RULE_BOTTOM,
+    ruleBottom: ruleBottomProp,
     shake,
     swapKey,
     value,
 }: SentenceValueProps) {
-    const { textClassName } = useSentenceStyle();
+    const { ruleBottom: sentenceRuleBottom, textClassName } = useSentenceStyle();
+    const ruleBottom = ruleBottomProp ?? sentenceRuleBottom;
     const colors = useColors();
     const shakeStyle = useSentenceShake(shake);
     const identity = swapKey ?? value;

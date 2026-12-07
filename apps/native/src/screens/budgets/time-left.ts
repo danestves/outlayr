@@ -3,7 +3,7 @@ import { budgetTimeLeftLabel } from "@/domain/budget-math";
 import type { TranslateFn } from "@/i18n/context";
 
 export function timeLeftUnlessHeroShows(
-    budget: CategoryBudgetView,
+    budget: Pick<CategoryBudgetView, "type" | "window">,
     heroTimeLeft: string | null,
     now: Date,
     t: TranslateFn

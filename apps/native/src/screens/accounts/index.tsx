@@ -50,6 +50,8 @@ import { formatSignedAmount } from "@/domain/account-display";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { hitArea, outline } from "@/lib/swift-ui-geometry";
+import { ListDetail, useListSelection } from "@/navigation/list-detail";
+import { selectedOrFirst, useWideSplit } from "@/navigation/wide-split";
 import { BalancesViewPicker, BalancesViewToggle } from "@/screens/balances/view-toggle";
 import type { BalancesViewToggleProps } from "@/screens/balances/view-toggle";
 import { useColors } from "@/theme/use-colors";
@@ -58,7 +60,9 @@ import type { ThemeColors } from "@/theme/use-colors";
 import { useSortMenu } from "./add-menu";
 import { listCheckedWording } from "./checked-wording";
 import { DebtSections, LedgerTotals } from "./debt-sections";
+import { AccountDetail } from "./detail";
 import { GoalsSection } from "./goals-section";
+import { withoutInstallmentApps } from "./installment-rows";
 import { useAccountList } from "./use-account-list";
 
 const SUBTITLE = font({
@@ -87,14 +91,17 @@ const TOGGLE_ROW = [listRowInsets({ bottom: 0, leading: 0, top: 0, trailing: 0 }
 interface AccountsProps {
     addMenu: ReactNode;
     onAddGoal: () => void;
+    onSelect: (id: string) => void;
+    selectedId: string | null;
     toggle: BalancesViewToggleProps;
 }
 
 /** The Accounts view of Balances: money held, owed and saved toward goals. */
-export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
+export function Accounts({ addMenu, onAddGoal, onSelect, selectedId, toggle }: AccountsProps) {
     const router = useRouter();
     const t = useTranslation();
     const colors = useColors();
+    const wide = useWideSplit();
     const {
         archivedCount,
         assets,
@@ -111,8 +118,20 @@ export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
     } = useAccountList();
     const sortMenu = useSortMenu(rows.length);
     const rowGround = groupedRows(colors);
+    // The order the list draws: assets, then the debt cards, then people. Everything else leads elsewhere.
+    const selectableIds = [
+        ...assets.map((account) => account.id),
+        ...withoutInstallmentApps(
+            debts.youOwe.filter((row) => row.kind === "liability"),
+            debts.installments
+        ).map((row) => row.account.id),
+        ...debts.youOwe.filter((row) => row.kind === "person").map((row) => row.account.id),
+        ...debts.owedToYou.map((row) => row.account.id),
+        ...debts.settled.map((row) => row.account.id),
+    ];
+    const selected = wide ? selectedOrFirst(selectedId, selectableIds) : null;
 
-    return (
+    const list = (
         <>
             <Stack.Toolbar placement="right">
                 {sortMenu}
@@ -203,6 +222,17 @@ export function Accounts({ addMenu, onAddGoal, toggle }: AccountsProps) {
             )}
         </>
     );
+
+    if (selected === null) {
+        return list;
+    }
+    return (
+        <ListDetail
+            detail={<AccountDetail id={selected} key={selected} />}
+            list={list}
+            selection={{ select: onSelect, selectedId: selected }}
+        />
+    );
 }
 
 const MARK_TILE = 34;
@@ -231,6 +261,8 @@ function AccountRow({ account, colors, db, onDelete, onOpen }: AccountRowProps) 
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const nowMs = useNow();
+    const selection = useListSelection();
+    const selected = selection !== null && selection.selectedId === account.id;
     const balance = useAccountBalance(db, account, nowMs);
     const stacked = useAccessibilityTextSize();
     const currency = isMultiCurrency(balance.composition, account.currency)
@@ -259,10 +291,11 @@ function AccountRow({ account, colors, db, onDelete, onOpen }: AccountRowProps) 
             <HStack
                 modifiers={[
                     hitArea(outline.rectangle()),
-                    onTapGesture(() => onOpen(account.id)),
+                    ...(selected ? [listRowBackground(colors.surfaceSecondary)] : []),
+                    onTapGesture(() => (selection === null ? onOpen(account.id) : selection.select(account.id))),
                     // An `onTapGesture` is invisible to VoiceOver: without these the row cannot be opened.
                     accessibilityElement("combine"),
-                    accessibilityAddTraits(["isButton"]),
+                    accessibilityAddTraits(selected ? ["isButton", "isSelected"] : ["isButton"]),
                     accessibilityLabel(account.name),
                     accessibilityValue(
                         `${subtitle}, ${formatSignedAmount(balance.total, account.currency, showCents, language)}`
