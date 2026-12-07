@@ -6,6 +6,7 @@ import { checkForUpdateAsync, fetchUpdateAsync, reloadAsync } from "expo-updates
 import type { PurchasesPackage, SubscriptionOption } from "react-native-purchases";
 
 import { Meta } from "@/data/app-meta-core";
+import { noteLimitHit } from "@/data/limit-hit-core";
 import { clearReminderChosen, finishOnboarding, markReminderChosen } from "@/data/onboarding-core";
 import type { PhotoFiles } from "@/data/photo-store-core";
 import { setCurrency } from "@/data/settings-core";
@@ -245,7 +246,10 @@ export const buyPlanCommand = revenueCatFlow(
 );
 
 export const markPaywallSeenCommand = createCommand({
-    execute: (db: Database) => Meta.set(db, "paywallSeen", true),
+    execute: Effect.fn("Paywall.markSeen")(function* markSeen(db: Database) {
+        yield* noteLimitHit(db);
+        yield* Meta.set(db, "paywallSeen", true);
+    }),
     label: "paywall:seen",
 });
 

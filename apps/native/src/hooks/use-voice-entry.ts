@@ -286,7 +286,7 @@ const openTakeStream: <Context>(
         return yield* openTakeStream(ports, take, true);
     }
     const reason = FAILURE_FOR[settled.reason];
-    trackCapturesWall(reason);
+    yield* trackCapturesWall(reason, ports.pool?.db);
     fail(ports, take, reason);
     return null;
 });
@@ -343,7 +343,7 @@ const sendTake: <Context>(ports: VoicePorts<Context>, take: number, said: Take, 
             return;
         }
         const reason = FAILURE_FOR[settled.reason];
-        trackCapturesWall(reason);
+        yield* trackCapturesWall(reason, ports.pool?.db);
         fail(ports, take, reason, settled.transcript);
     });
 

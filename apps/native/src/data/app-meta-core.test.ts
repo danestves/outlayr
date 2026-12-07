@@ -98,6 +98,7 @@ const STORED_TODAY = {
         JSON.stringify({ at: 1_762_650_000_000, txId: "tx-1" }),
     ],
     ledgerAdoption: ["user|abc"],
+    limitHitAt: ["0", "1762650000000"],
     logInsightsTimeFrame: ["2"],
     logInsightsType: ["1"],
     logViewLineGraph: BOOL,

@@ -128,6 +128,8 @@ const BOOKKEEPING = defineMeta({
     lastTransactionAccount: { default: null, schema: Schema.String, scope: "device" },
     lastTransferFeeCategory: { default: null, schema: Schema.String, scope: "device" },
     lastWalletEntry: { default: null, schema: Schema.fromJsonString(LastWalletEntry), scope: "device" },
+    // Epoch ms of the last paywall or free-plan limit, so the review ask can wait a day.
+    limitHitAt: { default: 0, schema: NumberText, scope: "device" },
     // Holds the account subject, not a flag, so signing into a different account asks again.
     ledgerAdoption: { default: null, schema: Schema.String, scope: "device" },
     logoBackfillRetries: { default: {}, schema: Schema.fromJsonString(StampedIds), scope: "device" },

@@ -7,6 +7,7 @@ import { posthog } from "@/lib/posthog";
 import type { PendingWrite } from "@/lib/queue-file";
 
 import { Meta } from "./app-meta-core";
+import { noteLimitHit } from "./limit-hit-core";
 
 export const readAutologAccess = (db: Database) => Meta.get(db, "autologAccess");
 
@@ -28,6 +29,7 @@ export const holdAutologWrite = Effect.fn("Autolog.hold")(function* holdAutologW
     if (!monthUsage(usage, at).held) {
         posthog?.capture("limit_hit", { limit: "autolog" });
     }
+    yield* noteLimitHit(db);
     const next = withAutologEntry(usage, at, "held");
     const waiting = yield* readAutologWaiting(db);
     yield* writeAutologWaiting(db, waiting.some((kept) => kept.id === write.id) ? waiting : [...waiting, write]);
