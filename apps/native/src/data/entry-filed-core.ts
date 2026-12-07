@@ -21,7 +21,7 @@ export function usualCardFee(db: Database, entry: FiledPurchase): CardFeeInput |
 interface SavedEntry {
     income: boolean;
     mode: "create" | "edit";
-    inApp?: { has_split: boolean; is_subscription: boolean };
+    inApp?: { has_people: boolean; has_split: boolean; is_subscription: boolean };
     source: AutologSource | "form" | "onboarding" | "scan" | "suggestion" | "voice";
 }
 

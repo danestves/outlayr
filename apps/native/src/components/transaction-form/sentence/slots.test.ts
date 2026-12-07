@@ -6,6 +6,7 @@ import { SUPPORTED_LANGUAGES } from "@/i18n/languages";
 
 import {
     continueSentence,
+    TRANSACTION_PEOPLE_SENTENCE_KEYS,
     TRANSACTION_RATE_SENTENCE_KEYS,
     TRANSACTION_RATE_SLOTS,
     TRANSACTION_SENTENCE_KEYS,
@@ -13,6 +14,12 @@ import {
 } from "./slots";
 
 const expected = [...TRANSACTION_SENTENCE_SLOTS].sort();
+
+const PEOPLE_SLOTS = {
+    "transaction.people.clause.many": ["count", "mine"],
+    "transaction.people.clause.one": ["count", "mine", "name1", "share1"],
+    "transaction.people.clause.two": ["count", "mine", "name1", "name2", "share1", "share2"],
+} as const satisfies Record<(typeof TRANSACTION_PEOPLE_SENTENCE_KEYS)[number], readonly string[]>;
 
 const languageKeys = <Key extends string>(keys: readonly Key[]) =>
     SUPPORTED_LANGUAGES.flatMap((language) => keys.map((key) => [language, key] as const));
@@ -34,4 +41,9 @@ describe("transaction sentence templates", () => {
             expect(clause.startsWith(",") && clause.endsWith(".")).toBe(true);
         }
     );
+
+    it.each(languageKeys(TRANSACTION_PEOPLE_SENTENCE_KEYS))("names each split part once in %s %s", (language, key) => {
+        const template = CATALOGS[language][key] ?? "";
+        expect([...sentenceSlotNames(template)].sort()).toStrictEqual([...PEOPLE_SLOTS[key]].sort());
+    });
 });

@@ -34,7 +34,7 @@ import type { TransactionWithCategory } from "@/data/transactions";
 import { useDeferredDelete } from "@/data/use-deferred-delete";
 import { useNow } from "@/data/use-now";
 import type { Database } from "@/db/client";
-import { formatSignedAmount } from "@/domain/account-display";
+import { formatSignedAmount, paidFromAccount } from "@/domain/account-display";
 import { bankBalanceGap, linkedBankForAccount } from "@/domain/bank-balance";
 import { needsCardDetails } from "@/domain/card-details";
 import { paymentSuggestionFor } from "@/domain/card-payments";
@@ -208,7 +208,7 @@ function DetailBody({
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const accounts = useAccounts(db);
-    const transactionRows = useAccountTransactions(db, account.id);
+    const transactionRows = useAccountTransactions(db, account.id).map(paidFromAccount);
     const transferRows = useAccountTransfers(db, account.id);
     const person = isPerson(account);
     const liability = toAccountKind(account.kind) === "liability";
@@ -360,7 +360,13 @@ function DetailBody({
             : null;
     const relink = balanceSignInFor(bankOverview, account.id, nowMs);
     const rows = mergeByRecency(
-        mergeByRecency(mergeByRecency(transactionRows, transferRows), outsideRows),
+        mergeByRecency(
+            mergeByRecency(
+                transactionRows,
+                transferRows.filter((transfer) => transfer.share?.entryId !== pendingId)
+            ),
+            outsideRows
+        ),
         liveMoves
     ).filter((row) => !pendingPurchase.has(row.id));
     // A check written but not posted, up to today like the balance: grouped top, never doubled into its dated section.
@@ -400,10 +406,20 @@ function DetailBody({
                   ...datedSections,
               ];
     const transferIds = new Set(transferRows.map((transfer) => transfer.id));
+    const shareEntryIds = new Map(
+        transferRows.flatMap((transfer) =>
+            transfer.share === null ? [] : [[transfer.id, transfer.share.entryId] as const]
+        )
+    );
     // A transfer id is not a transaction id: `/transactions/[id]` finds nothing behind it.
     const outsidePlans = new Map(outsideRows.map((row) => [row.id, row.planId]));
     const moveById = new Map(liveMoves.map((row) => [row.id, row]));
     const openRow = (rowId: string) => {
+        const shareEntryId = shareEntryIds.get(rowId);
+        if (shareEntryId !== undefined) {
+            router.push(`/transactions/${shareEntryId}`);
+            return;
+        }
         const move = moveById.get(rowId);
         if (move !== undefined) {
             const amount = `${move.sign ?? ""}${formatAmount(move.amount, move.currency, showCents, language)}`;

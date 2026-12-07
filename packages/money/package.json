@@ -35,6 +35,7 @@
         "./entry-deletion": "./src/entry-deletion.ts",
         "./entry-row": "./src/entry-row.ts",
         "./errors": "./src/errors.ts",
+        "./expense-shares": "./src/expense-shares.ts",
         "./favourite-currencies": "./src/favourite-currencies.ts",
         "./fixed-yield": "./src/fixed-yield.ts",
         "./free-limits": "./src/free-limits.ts",

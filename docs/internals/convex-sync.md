@@ -402,15 +402,23 @@ simply "a tombstone is absorbing"; once the app could restore, that rule left a 
 entry live on the one device that restored it and deleted everywhere else.
 
 **What writes `restoredAt`.** `transactionsRepo.restore`: the entry, the card fees
-lifted with it, and its installment plans, installments and outside payments
-(`restorePlansForTransaction`), all with the entry's stamp. Also the two places a
-retired tag link is revived by re-adding its tag (`tagsRepo.setTags`,
+lifted with it, its split loans, and its installment plans, installments and outside
+payments (`restorePlansForTransaction`), all with the entry's stamp. Also the two
+places a retired tag link is revived by re-adding its tag (`tagsRepo.setTags`,
 `merchant-siblings-core`), which had the same bug. Splits and photos are never
-tombstoned with their entry, and a transfer cannot be restored. The local column exists
-on those five tables only; the wire and Convex carry it on every table, so a table that
-becomes restorable needs the column, the stamp and an entry in `RESTORABLE`. Keeping
-the account's ledger over this device's (`discardAccountLedger`) copies the account's
-`restoredAt` onto the lifted local row, or the lift would lose on era.
+tombstoned with their entry, and a plain transfer still cannot be restored. The local
+column exists on those six tables only; the wire and Convex carry it on every table, so
+a table that becomes restorable needs the column, the stamp and an entry in
+`RESTORABLE`. Keeping the account's ledger over this device's (`discardAccountLedger`)
+copies the account's `restoredAt` onto the lifted local row, or the lift would lose on
+era.
+
+**Split loans.** A loan's id is derived from `(expenseId, personId)`, so two devices
+splitting the same expense offline write one row, and re-adding a removed person revives
+its tombstone instead of minting a second loan. A pull also tombstones every live loan
+whose `splitForId` points at a locally tombstoned entry, stamped with that entry's
+`deletedAt`, so the entry's undo lifts the pair together even when the writer that deleted
+the expense never knew its loans.
 
 **Builds that predate it.** An old build pushes no `restoredAt` and keeps the absorbing
 rule. It rejects a restored row it pulls and moves its cursor past it, so it shows the

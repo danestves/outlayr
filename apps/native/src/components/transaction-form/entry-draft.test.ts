@@ -63,6 +63,7 @@ function known(overrides: Partial<FormEntryFacts> = {}): FormEntryFacts {
         fee: () => null,
         identity: { color: null, emoji: null, icon: null, photoColor: null, photoUri: null },
         ledgerCurrency: "USD",
+        mine: (total) => total,
         paidVia: null,
         receipt: undefined,
         ...overrides,
@@ -91,6 +92,16 @@ describe("formEntry", () => {
             ["Farmatodo", "groceries", 100],
             ["Groceries", null, 12.34],
         ]);
+    });
+
+    it("keeps the typed total and stores only my share", () => {
+        const fee: FormEntryFacts["fee"] = (label, categoryId, amount) => {
+            expect(amount).toBe(60);
+            return null;
+        };
+        const entry = formEntry(typed({ amount: "60" }), known({ fee, mine: () => 20 }));
+        expect([entry.amount, entry.draft.amount]).toStrictEqual([60, 20]);
+        entry.draft.fee?.(null);
     });
 
     it("schedules a subscription, ends it only when an end date was asked for, and schedules nothing for a one-off", () => {

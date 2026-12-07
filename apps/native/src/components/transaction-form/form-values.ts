@@ -6,6 +6,7 @@ import type { IdentitySelection } from "@/components/identity-picker-shared";
 import { getAccountById, getLastUsedAccount } from "@/data/accounts-core";
 import { cardFeeFor } from "@/data/card-fees-core";
 import { getCategoryById } from "@/data/categories-core";
+import { expenseSharesOf } from "@/data/expense-shares-core";
 import type { Transaction } from "@/data/transactions-core";
 import type { Database } from "@/db/client";
 import { feeDraftOf } from "@/domain/card-fee";
@@ -13,7 +14,7 @@ import type { FeeDraft } from "@/domain/card-fee";
 import { pendingCategoryFor } from "@/domain/category-presets";
 import type { PendingCategory } from "@/domain/category-presets";
 import type { InstallmentSeed } from "@/domain/installment-scan";
-import { minorUnitsFor } from "@/domain/money";
+import { minorUnitsFor, roundToMinorUnits } from "@/domain/money";
 import { numberToNumpad } from "@/domain/numpad";
 import { isPaidVia, paidViaCharge } from "@/domain/paid-via";
 import type { LogAgainDraft } from "@/domain/transaction-actions";
@@ -66,15 +67,23 @@ export function initialFormValues({ copyOf, db, globalCurrency, initial, nameSee
     const sourceId = initial?.categoryId ?? copyOf?.categoryId ?? seed?.categoryId;
     const seedCategory = sourceId ? getCategoryById(db, sourceId) : null;
     const currencySeed = initial?.currency ?? copyOf?.currency ?? seed?.currency ?? null;
-    const amountSeed = initial?.amount ?? copyOf?.amount ?? seed?.amount;
     const effectiveCurrency = currencySeed ?? globalCurrency;
+    // The row holds my share: what the user paid is that plus the loans behind it.
+    const initialTotal =
+        initial === undefined
+            ? null
+            : roundToMinorUnits(
+                  initial.amount + expenseSharesOf(db, initial.id).reduce((sum, share) => sum + share.amount, 0),
+                  effectiveCurrency
+              );
+    const amountSeed = initialTotal ?? copyOf?.amount ?? seed?.amount;
     const savedFee = initial ? cardFeeFor(db, initial.id) : null;
     const paidVia = initial && isPaidVia(initial.paidVia) ? initial.paidVia : null;
     const feeFollowsPaidVia =
         initial != null &&
         paidVia !== null &&
         savedFee?.feeRate == null &&
-        (savedFee?.amount ?? null) === paidViaCharge(paidVia, initial.amount);
+        (savedFee?.amount ?? null) === paidViaCharge(paidVia, initialTotal ?? initial.amount);
     const feeSeed: FeeDraft | null = initial && !feeFollowsPaidVia ? feeDraftOf(savedFee) : null;
     // SAFETY: fields that start empty carry the type they end up holding, not the empty literal's.
     return {

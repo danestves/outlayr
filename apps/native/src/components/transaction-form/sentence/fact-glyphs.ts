@@ -7,6 +7,7 @@ import PercentCircleSolidIcon from "@hugeicons-pro/core-solid-rounded/PercentCir
 import RepeatSolidIcon from "@hugeicons-pro/core-solid-rounded/RepeatIcon";
 import SparklesSolidIcon from "@hugeicons-pro/core-solid-rounded/SparklesIcon";
 import Tag01SolidIcon from "@hugeicons-pro/core-solid-rounded/Tag01Icon";
+import UserGroupSolidIcon from "@hugeicons-pro/core-solid-rounded/UserGroupIcon";
 import Attachment01Icon from "@hugeicons-pro/core-stroke-rounded/Attachment01Icon";
 import Calendar03Icon from "@hugeicons-pro/core-stroke-rounded/Calendar03Icon";
 import CircleIcon from "@hugeicons-pro/core-stroke-rounded/CircleIcon";
@@ -17,6 +18,7 @@ import PlusSignIcon from "@hugeicons-pro/core-stroke-rounded/PlusSignIcon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-rounded/RepeatIcon";
 import SparklesIcon from "@hugeicons-pro/core-stroke-rounded/SparklesIcon";
 import Tag01Icon from "@hugeicons-pro/core-stroke-rounded/Tag01Icon";
+import UserGroupIcon from "@hugeicons-pro/core-stroke-rounded/UserGroupIcon";
 import type { IconSvgElement } from "@hugeicons/react-native";
 
 import type { ActionMenuItem } from "@/components/action-menu";
@@ -29,6 +31,7 @@ export const FACT_GLYPHS = {
     icon: { set: SparklesSolidIcon, unset: SparklesIcon },
     installments: { set: Calendar03SolidIcon, unset: Calendar03Icon },
     note: { set: NoteEditSolidIcon, unset: NoteEditIcon },
+    people: { set: UserGroupSolidIcon, unset: UserGroupIcon },
     repeat: { set: RepeatSolidIcon, unset: RepeatIcon },
     split: { set: DivideSignCircleSolidIcon, unset: DivideSignCircleIcon },
     tags: { set: Tag01SolidIcon, unset: Tag01Icon },

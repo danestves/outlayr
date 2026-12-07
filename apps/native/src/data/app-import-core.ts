@@ -435,9 +435,22 @@ export const undoRecordedImport = Effect.fn("AppImport.undoRecorded")(function* 
                     transactionIds.add(fee.id);
                 }
             }
+            // A split entry's loans are part of what the import wrote, even though the record never lists them.
+            const loanIds = new Set<string>();
+            for (const chunk of chunkRows(record.transactionIds, CHUNK)) {
+                const loans = yield* undoQuery(() =>
+                    db
+                        .select({ id: transfers.id })
+                        .from(transfers)
+                        .where(and(isNull(transfers.deletedAt), inArray(transfers.splitForId, chunk)))
+                );
+                for (const loan of loans) {
+                    loanIds.add(loan.id);
+                }
+            }
 
             const removedTransactions = yield* softDelete(db, [...transactionIds], now, "transactions");
-            const removedTransfers = yield* softDelete(db, record.transferIds, now, "transfers");
+            const removedTransfers = yield* softDelete(db, [...record.transferIds, ...loanIds], now, "transfers");
             const removedBudgets = yield* tombstoneBudgets(db, record.budgetIds, now);
             const removedCategories = yield* tombstoneUnusedCategories(db, record.categoryIds, now);
             const removedAccounts = yield* tombstoneUnusedAccounts(db, record.accountIds, now);

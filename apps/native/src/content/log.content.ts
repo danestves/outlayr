@@ -758,6 +758,14 @@ const log = {
             fr: "{amount} depuis un autre compte",
             pt: "{amount} de outra conta",
         }),
+        "log.row.paidTotal": t({
+            en: "you paid {amount}",
+            de: "du hast {amount} bezahlt",
+            es: "pagaste {amount}",
+            fr: "vous avez payé {amount}",
+            pt: "você pagou {amount}",
+            "pt-PT": "pagou {amount}",
+        }),
         "log.row.rateNeeded": t({
             en: "Rate needed",
             de: "Kurs nötig",
@@ -774,6 +782,13 @@ const log = {
             fr: "Le taux de change personnalisé doit être confirmé. Ouvrez cette opération pour le confirmer.",
             pt: "É preciso confirmar a cotação personalizada. Abra este lançamento para confirmá-la.",
             "pt-PT": "É preciso confirmar a cotação personalizada. Abra este registo para a confirmar.",
+        }),
+        "log.row.shareOf": t({
+            en: "Their part of {amount}",
+            de: "Anteil an {amount}",
+            es: "Su parte de {amount}",
+            fr: "Sa part de {amount}",
+            pt: "Parte de {amount}",
         }),
         "log.row.unplaced": t({
             en: "Currency not recorded, shown as {code}",

@@ -14,11 +14,12 @@ import type { AccessibilityActionEvent } from "react-native";
 import { useDisplaySettings } from "@/contexts/display-settings-context";
 import type { TransactionWithCategory } from "@/data/transactions";
 import { formatChargeDate, formatTime, formatUpcomingDate } from "@/domain/dates";
-import { formatAmount } from "@/domain/money";
+import { formatAmount, maskedAmount } from "@/domain/money";
 import { FALLBACK_IDENTITY_COLOR, resolveTransactionIdentity } from "@/domain/transaction-identity";
 import type { TransferLogRow, TransferMove } from "@/domain/transfer-log-rows";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import type { TranslateFn } from "@/i18n/context";
 import { useColors } from "@/theme/use-colors";
 
 import { ActionMenu } from "./action-menu";
@@ -265,6 +266,7 @@ interface TransactionRowProps {
         itemCount?: number;
         fees?: readonly { amount: number; currency: string | null; valued?: number | null }[];
         moved?: TransferMove;
+        share?: TransferLogRow["share"];
         sign?: TransferLogRow["sign"];
         valued?: number | null;
     };
@@ -313,6 +315,26 @@ function withGuessedCategory(
     return swapped ? `${categoryName}?` : `${categoryName}? · ${timeLabel}`;
 }
 
+interface RowBylineFacts {
+    author: string | null | undefined;
+    figure: (amount: number, code: string) => string;
+    share: TransferLogRow["share"];
+    subtitle: string;
+    t: TranslateFn;
+    transaction: { amount: number; code: string; lent: number };
+}
+
+function rowByline({ author, figure, share, subtitle, t, transaction }: RowBylineFacts): string {
+    const { amount, code, lent } = transaction;
+    return [
+        share === null ? subtitle : t("log.row.shareOf", { amount: figure(share.paid, share.currency) }),
+        lent > 0 ? t("log.row.paidTotal", { amount: figure(amount + lent, code) }) : null,
+        author,
+    ]
+        .filter(Boolean)
+        .join(" · ");
+}
+
 function RowTile({
     future,
     isTransfer,
@@ -327,7 +349,8 @@ function RowTile({
     if (transaction.ends) {
         return <TransferTile ends={transaction.ends} future={future} radius={tile.radius} size={tile.size} />;
     }
-    const isFee = transaction.feeForId != null || (transaction.transferId != null && !isTransfer);
+    const isShare = transaction.share != null;
+    const isFee = !isShare && (transaction.feeForId != null || (transaction.transferId != null && !isTransfer));
     const identity = isFee
         ? { color: FALLBACK_IDENTITY_COLOR, emoji: null, icon: null }
         : resolveTransactionIdentity(transaction);
@@ -374,9 +397,11 @@ export function TransactionRow({
     const { language } = useLanguage();
     const stacked = useAccessibilityTextSize();
     const compact = use(CompactRowsContext);
+    const hidden = use(AmountsHiddenContext);
     const date = new Date(transaction.date);
     const future = forcedFuture ?? isFuture(date);
     const code = transaction.currency ?? currency;
+    const share = transaction.share ?? null;
     const isTransfer = transaction.transferId === transaction.id;
     const rateNeeded = isTransactionRateNeeded(transaction);
     const foreignCode = transaction.currency && transaction.currency !== currency ? transaction.currency : null;
@@ -405,7 +430,15 @@ export function TransactionRow({
         ? withGuessedCategory(formatChargeDate(date, undefined, language), transaction, false)
         : withGuessedCategory(timeLabel, transaction, swapTimeLabel);
     const subtitle = future ? (upcomingLabel ?? formatUpcomingDate(date, language)) : pastLabel;
-    const byline = author ? `${subtitle} · ${author}` : subtitle;
+    const byline = rowByline({
+        author,
+        figure: (value, figureCode) =>
+            hidden ? maskedAmount(figureCode) : formatAmount(value, figureCode, showCents, language),
+        share,
+        subtitle,
+        t,
+        transaction: { amount: transaction.amount, code, lent: transaction.lent },
+    });
 
     const amount = (
         <View className={stacked ? "items-start" : "items-end"}>
@@ -454,7 +487,7 @@ export function TransactionRow({
             }
             onPress={() => onPress(transaction.id)}
         >
-            <RowTile future={future} isTransfer={isTransfer} transaction={transaction} />
+            <RowTile future={future} isTransfer={isTransfer && share === null} transaction={transaction} />
             <View className={cn("flex-1", !compact && "gap-0.5")}>
                 <RowTitle
                     future={future}

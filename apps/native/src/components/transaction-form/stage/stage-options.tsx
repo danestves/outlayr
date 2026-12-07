@@ -16,6 +16,8 @@ interface StageOptionRowProps<Id extends string> {
     onSelect: (id: Id) => void;
     options: readonly StageOptionItem<Id>[];
     selectedId?: Id | null;
+    /** Several at once; takes over from `selectedId` when passed. */
+    selectedIds?: readonly Id[];
 }
 
 export function StageOptionRow<Id extends string>({
@@ -23,6 +25,7 @@ export function StageOptionRow<Id extends string>({
     onSelect,
     options,
     selectedId,
+    selectedIds,
 }: StageOptionRowProps<Id>) {
     return (
         <View className="flex-row flex-wrap gap-2">
@@ -34,7 +37,7 @@ export function StageOptionRow<Id extends string>({
                     label={option.label}
                     leading={option.leading}
                     onPress={() => onSelect(option.id)}
-                    selected={option.id === selectedId}
+                    selected={selectedIds === undefined ? option.id === selectedId : selectedIds.includes(option.id)}
                     trailing={option.trailing}
                 />
             ))}

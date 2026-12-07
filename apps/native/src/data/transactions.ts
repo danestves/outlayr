@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import type { Database } from "@/db/client";
-import { transactions } from "@/db/schema";
+import { transactions, transfers } from "@/db/schema";
 import { growing } from "@/domain/growing";
 
 import { useCategoryMeta } from "./categories";
@@ -33,8 +33,17 @@ export interface CategoryDisplay {
     categoryEmoji: string | null;
 }
 
+interface LogComputed {
+    lent: number;
+    unsent: boolean;
+}
+
 type LogRow = {
-    [K in keyof typeof LOG_COLUMNS]: K extends keyof Transaction ? Transaction[K] : boolean;
+    [K in keyof typeof LOG_COLUMNS]: K extends keyof Transaction
+        ? Transaction[K]
+        : K extends keyof LogComputed
+          ? LogComputed[K]
+          : never;
 };
 
 export type TransactionWithCategory = LogRow & CategoryDisplay;
@@ -67,7 +76,7 @@ export function useDecoratedRows<Row extends { categoryId: string | null }>(
 
 export function useArrivedSince(db: Database, sinceMs: number | null, limit: number): TransactionWithCategory[] {
     const rows = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () => (sinceMs === null ? NO_READ : arrivedSinceQuery(db, sinceMs, limit)),
         [sinceMs, limit]
     );
@@ -107,14 +116,14 @@ export function useLoggedTransactions(db: Database, nowMs: number, days: number,
     const headFloorMs = floorMs === null ? null : Math.max(floorMs, splitMs);
 
     const headData = useLiveQuery(
-        transactions,
+        [transactions, transfers],
         () => (enabled ? logWindowRowsQuery(db, nowMs, headFloorMs) : NO_READ),
         [enabled, nowMs, headFloorMs],
         nowMs
     );
     const tailFloorMs = Math.min(floorMs ?? splitMs, splitMs);
     const tailRead = useLiveRead(
-        transactions,
+        [transactions, transfers],
         (previous: LogTail | null): LogTail => {
             if (!enabled) {
                 return { floorMs: tailFloorMs, rows: NO_ROWS, splitMs };

@@ -11,16 +11,18 @@ const OPEN = {
     feeForId: null,
     installmentId: null,
     installmentPurchase: false,
+    loans: false,
     recurringType: 0,
     transferId: null,
 } satisfies MoveBlockInput;
 
 describe("moveBlock", () => {
-    it("hides a new entry, a transfer, a fee and an entry with fees", () => {
+    it("hides a new entry, a transfer, a fee, an entry with fees and a split entry", () => {
         expect(moveBlock({ ...OPEN, creating: true })).toBe("hidden");
         expect(moveBlock({ ...OPEN, transferId: "transfer" })).toBe("hidden");
         expect(moveBlock({ ...OPEN, feeForId: "purchase" })).toBe("hidden");
         expect(moveBlock({ ...OPEN, feeChildren: true })).toBe("hidden");
+        expect(moveBlock({ ...OPEN, loans: true })).toBe("hidden");
     });
 
     it("blocks installments while a plan touches the entry", () => {

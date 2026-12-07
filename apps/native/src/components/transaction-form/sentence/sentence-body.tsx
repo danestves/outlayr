@@ -11,6 +11,7 @@ import { TransactionSentence } from "./transaction-sentence";
 import type {
     TransactionMerchantField,
     TransactionPaidViaClause,
+    TransactionPeopleClause,
     TransactionRateClause,
     TransactionSentenceLabels,
 } from "./transaction-sentence";
@@ -51,6 +52,7 @@ interface SentenceBodyProps {
     onMerchantPress: () => void;
     onWhenPress: () => void;
     paidVia?: TransactionPaidViaClause;
+    people?: TransactionPeopleClause;
     rate?: TransactionRateClause;
     rest?: { addAccessibilityLabel: string; addLabel: string; onWake: () => void };
     verbs: readonly SentenceVerb[];
@@ -91,6 +93,7 @@ export function TransactionSentenceBody({
     onMerchantPress,
     onWhenPress,
     paidVia,
+    people,
     rate,
     rest,
     verbs,
@@ -153,6 +156,7 @@ export function TransactionSentenceBody({
                 onMerchantPress={onMerchantPress}
                 onWhenPress={onWhenPress}
                 paidVia={paidVia}
+                people={people}
                 rate={rate}
                 when={when}
                 whenDefault={whenDefault}

@@ -77,6 +77,28 @@ describe("useLiveValue", () => {
         renders = 0;
     });
 
+    it("re-reads when a write lands in any of the tables it reads", async () => {
+        let reads = 0;
+        const { result } = renderHook(() =>
+            useLiveValue(
+                [appMeta, transactions],
+                () => {
+                    reads += 1;
+                    return db.select().from(appMeta);
+                },
+                (rows) => rows[0]?.value ?? "unset"
+            )
+        );
+        await waitFor(() => expect(result.current).toBe("unset"));
+        const before = reads;
+
+        write(db, "alpha", "one");
+        await fireChange("transactions");
+
+        await waitFor(() => expect(result.current).toBe("one"));
+        expect(reads).toBeGreaterThan(before);
+    });
+
     it("re-renders when the watched value changes", async () => {
         const { getByTestId } = render(<Probe db={db} watch="alpha" />);
         await waitFor(() => expect(getByTestId("probe").textContent).toBe("unset"));

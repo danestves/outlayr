@@ -127,6 +127,7 @@ interface SettledBalanceRow extends BalanceRowInput {
     date: number;
     foreign: boolean;
     localId: string;
+    splitForId?: string | null;
     uncleared: boolean;
 }
 
@@ -173,6 +174,9 @@ function useSettledAccountRows(
         localId: row.id,
         uncleared: row.uncleared,
     }));
+    // A split expense and its loans are one charge at the bank. Read off `entries`, since clearing the expense writes
+    // no transfer for the query above to notice.
+    const unclearedIds = new Set(entries.filter((row) => row.uncleared).map((row) => row.id));
     for (const row of transferRows) {
         const date = row.date.getTime();
         if (row.fromAccountId === account.id) {
@@ -185,7 +189,8 @@ function useSettledAccountRows(
                 foreign: row.fromCurrency !== account.currency,
                 income: false,
                 localId: row.id,
-                uncleared: false,
+                splitForId: row.splitForId,
+                uncleared: row.splitForId != null && unclearedIds.has(row.splitForId),
             });
         }
         if (row.toAccountId === account.id) {
@@ -198,6 +203,7 @@ function useSettledAccountRows(
                 foreign: row.toCurrency !== account.currency,
                 income: true,
                 localId: row.id,
+                splitForId: row.splitForId,
                 uncleared: false,
             });
         }
@@ -238,6 +244,7 @@ export interface AccountBalanceValueRow {
     foreign: boolean;
     localId: string;
     signed: number | null;
+    splitForId?: string | null;
 }
 
 type PlottedRow = Omit<CellRow, "income"> & { plotDay: string };
@@ -310,12 +317,18 @@ export function useAccountBalanceDetails(
         cells,
         cleared: clearedBalance(balance.total, rows, values),
         rates,
-        rows: rows.map((row, index) => ({
-            date: row.date,
-            foreign: row.foreign,
-            localId: row.localId,
-            signed: values[index] ?? null,
-        })),
+        rows: rows.map((row, index) => {
+            const value: AccountBalanceValueRow = {
+                date: row.date,
+                foreign: row.foreign,
+                localId: row.localId,
+                signed: values[index] ?? null,
+            };
+            if (row.splitForId != null) {
+                value.splitForId = row.splitForId;
+            }
+            return value;
+        }),
     };
 }
 
@@ -414,7 +427,7 @@ export function useNetWorth(db: Database, nowMs: number): NetWorth {
 }
 
 export function useAccountTransactions(db: Database, accountId: string): TransactionWithCategory[] {
-    const data = useLiveQuery(transactions, () => accountTransactionsQuery(db, accountId), [accountId]);
+    const data = useLiveQuery([transactions, transfers], () => accountTransactionsQuery(db, accountId), [accountId]);
     return useDecoratedRows(db, data);
 }
 

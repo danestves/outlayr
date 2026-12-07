@@ -1,4 +1,4 @@
-import { and, desc, getTableColumns, gte, isNotNull, isNull, lt, lte } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, gte, isNotNull, isNull, lt, lte, notExists } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
 import { transactions, transfers } from "@/db/schema";
@@ -88,7 +88,7 @@ export function useTransferFees(db: Database, enabled = true) {
 export function useLogTransfers(db: Database, nowMs: number, bounds: TransferBounds | null): TransferLogRow[] {
     const accounts = useAccounts(db);
     const rows = useLiveQuery(
-        transfers,
+        [transactions, transfers],
         () =>
             bounds === null
                 ? NO_READ
@@ -102,7 +102,16 @@ export function useLogTransfers(db: Database, nowMs: number, bounds: TransferBou
                               bounds.since
                                   ? gte(bounds.floorOn === "day" ? transfers.day : transfers.date, bounds.since)
                                   : undefined,
-                              bounds.until ? lt(transfers.date, bounds.until) : undefined
+                              bounds.until ? lt(transfers.date, bounds.until) : undefined,
+                              // A loan is the payer's expense row; only an orphaned loan still shows as a transfer.
+                              notExists(
+                                  db
+                                      .select({ id: transactions.id })
+                                      .from(transactions)
+                                      .where(
+                                          and(eq(transactions.id, transfers.splitForId), isNull(transactions.deletedAt))
+                                      )
+                              )
                           )
                       )
                       .orderBy(desc(transfers.day), desc(transfers.date)),

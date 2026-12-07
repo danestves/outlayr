@@ -37,7 +37,7 @@ const trackSubscriptions = Effect.fn("Subscriptions.track")(function* trackSubsc
             continue;
         }
         captureEntrySaved({
-            inApp: { has_split: false, is_subscription: true },
+            inApp: { has_people: false, has_split: false, is_subscription: true },
             income: false,
             mode: "edit",
             source: "suggestion",

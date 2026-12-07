@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it, test } from "vite-plus/test";
 
 import type { Database } from "@/db/client";
-import { exchangeRates, transactions } from "@/db/schema";
+import { exchangeRates, transactions, transfers } from "@/db/schema";
 import { transactionalDatabase } from "@/db/test-database";
 
 import { backfillCanonicalUsd } from "./canonicalize-backfill";
@@ -142,6 +142,43 @@ describe("a card fee on a purchase", () => {
         await Effect.runPromise(settlePendingFees(db));
 
         expect(cardFeeFor(db, id)).toMatchObject({ amount: 0.44, amountUsd: 0.44 });
+    });
+
+    it("settles a pending fee on the split's whole paid total, not on my share", async () => {
+        const db = makeDb();
+        const id = await Effect.runPromise(
+            transactionsRepo.create(db, { ...GLOVO, exchangeRate: null, exchangeRateType: "official" })
+        );
+        await Effect.runPromise(
+            transactionsRepo.update(db, id, { ...GLOVO, exchangeRate: null, exchangeRateType: "official", fee: FEE })
+        );
+        await db.insert(transfers).values({
+            date: GLOVO.date,
+            dateCreated: GLOVO.date,
+            day: GLOVO.date,
+            fromAccountId: "card",
+            fromAmount: 10,
+            fromCurrency: "EUR",
+            id: "loan",
+            month: GLOVO.date,
+            splitForId: id,
+            toAccountId: "ana",
+            toAmount: 8.7,
+            toCurrency: "USD",
+            updatedAt: GLOVO.date,
+        });
+        await db.insert(exchangeRates).values({
+            date: "2026-09-22",
+            fetchedAt: GLOVO.date.getTime(),
+            quote: "EUR",
+            rate: 1 / 1.1485,
+            rateType: "official",
+            source: "frankfurter",
+        });
+        await Effect.runPromise(backfillCanonicalUsd(db));
+        await Effect.runPromise(settlePendingFees(db));
+
+        expect(cardFeeFor(db, id)).toMatchObject({ amount: 0.84, amountUsd: 0.84 });
     });
 
     it("keeps its price through an edit that leaves the money alone, once the rates are gone", async () => {

@@ -95,6 +95,7 @@ export function useEntryMove({
         feeForId: initial?.feeForId ?? null,
         installmentId: initial?.installmentId ?? null,
         installmentPurchase: context?.flags.installmentPurchase ?? false,
+        loans: context?.flags.loans ?? false,
         recurringType: initial?.recurringType ?? 0,
         transferId: initial?.transferId ?? null,
     });

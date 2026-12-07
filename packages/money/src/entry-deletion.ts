@@ -17,7 +17,7 @@ export interface DeletionBooks {
     installments: readonly (Live & { planId: string })[];
     outsidePayments: readonly (Live & { planId: string })[];
     transactions: readonly Entry[];
-    transfers: readonly Live[];
+    transfers: readonly (Live & { splitForId?: string | null })[];
 }
 
 export interface AccountDeletionBooks extends DeletionBooks {
@@ -70,6 +70,12 @@ export function deletionPlan(books: DeletionBooks, ids: Iterable<string>) {
         gone.transactions.add(entry.id);
         if (entry.transferId != null) {
             moved.add(entry.transferId);
+        }
+    }
+    // A split expense's loans are its other shares: they go with it so the full charge leaves the ledger.
+    for (const transfer of books.transfers) {
+        if (isLive(transfer) && transfer.splitForId != null && wanted.has(transfer.splitForId)) {
+            moved.add(transfer.id);
         }
     }
     for (const id of moved) {

@@ -11,13 +11,15 @@ export interface MoveBlockInput {
     feeForId: string | null;
     installmentId: string | null;
     installmentPurchase: boolean;
+    /** Live loans linked to this entry: moving it would leave them in the old ledger. */
+    loans: boolean;
     recurringType: number;
     transferId: string | null;
 }
 
-// Hidden outranks the other reasons: a transfer, fee or new entry has no single row to move.
+// Hidden outranks the other reasons: a transfer, fee, split entry or new entry has no single row to move.
 export function moveBlock(input: MoveBlockInput): MoveBlock {
-    if (input.creating || input.transferId != null || input.feeForId != null || input.feeChildren) {
+    if (input.creating || input.transferId != null || input.feeForId != null || input.feeChildren || input.loans) {
         return "hidden";
     }
     if (input.installmentId != null || input.installmentPurchase || input.draftInstalls) {

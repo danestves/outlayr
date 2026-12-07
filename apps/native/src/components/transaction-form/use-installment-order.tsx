@@ -282,5 +282,5 @@ export function useInstallmentOrder({
         );
     };
 
-    return { afterDone, drafting: draft !== null, problem, save, sheet, verbs };
+    return { afterDone, drafting: draft !== null, planned: planId !== null, problem, save, sheet, verbs };
 }

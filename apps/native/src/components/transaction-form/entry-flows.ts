@@ -24,6 +24,7 @@ import { logged } from "@/state/entry-save";
 export interface SaveEntryInput<E = never> {
     commit: EntryCommit<E>;
     onMissingCategory: () => void;
+    onMissingRate: () => void;
     onSaveFailed: () => void;
     onSaved: () => boolean;
     onScheduleFailed: () => void;
@@ -34,6 +35,8 @@ export const saveEntry = Effect.fn("TransactionForm.saveEntry")(function* saveEn
     if (outcome.kind === "failed") {
         if (outcome.missingCategory) {
             input.onMissingCategory();
+        } else if (outcome.missingRate) {
+            input.onMissingRate();
         } else {
             input.onSaveFailed();
         }

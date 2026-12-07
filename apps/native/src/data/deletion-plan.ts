@@ -61,6 +61,7 @@ const RESTORED_CHILDREN_FIRST = [
     "outsidePayments",
     "installmentAllocations",
     "installmentPlans",
+    "transfers",
 ] as const;
 
 type Standing = (table: (typeof TABLES)[DeletionTable]) => SQL | undefined;
@@ -99,6 +100,11 @@ function namedGone(named: Named, standing: Standing) {
         .select({ id: transactions.transferId })
         .from(transactions)
         .where(and(standing(transactions), named(transactions.id), isNotNull(transactions.transferId)));
+    // A split expense's loans are its other shares, and their own fees go with them.
+    const loans = subquery
+        .select({ id: transfers.id })
+        .from(transfers)
+        .where(and(standing(transfers), named(transfers.splitForId)));
     const financed = ordersGone(named(installmentPlans.transactionId), standing);
     const cuotas = subquery
         .select({ id: installments.id })
@@ -111,9 +117,10 @@ function namedGone(named: Named, standing: Standing) {
             named(transactions.feeForId),
             named(transactions.transferId),
             inArray(transactions.transferId, carried),
+            inArray(transactions.transferId, loans),
             inArray(transactions.installmentId, cuotas)
         ),
-        transfers: or(named(transfers.id), inArray(transfers.id, carried)),
+        transfers: or(named(transfers.id), inArray(transfers.id, carried), named(transfers.splitForId)),
     };
 }
 

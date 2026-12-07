@@ -10,7 +10,7 @@ import { SYNCED_SPECS } from "@/data/sync-tables";
 import { closeDatabase, openDatabase } from "@/db/client";
 import type { Database } from "@/db/client";
 import { ensureOutboxTriggers } from "@/db/outbox-triggers";
-import { accounts, categories, installmentPlans, transactions } from "@/db/schema";
+import { accounts, categories, installmentPlans, transactions, transfers } from "@/db/schema";
 import { pickerOrder } from "@/domain/account-order";
 import { databaseNameFor } from "@/domain/profiles";
 
@@ -54,6 +54,7 @@ export interface MoveTargetProfile extends MoveTargetDescriptor {
 export interface MoveEntryFlags {
     readonly feeChildren: boolean;
     readonly installmentPurchase: boolean;
+    readonly loans: boolean;
 }
 
 export interface MoveContext {
@@ -105,7 +106,7 @@ export const readMoveContext = Effect.fn("EntryMove.readContext")(function* read
     entryId: string,
     descriptors: readonly MoveTargetDescriptor[]
 ) {
-    const [feeRows, planRows] = yield* Effect.all([
+    const [feeRows, planRows, loanRows] = yield* Effect.all([
         read(() =>
             source
                 .select({ id: transactions.id })
@@ -122,8 +123,20 @@ export const readMoveContext = Effect.fn("EntryMove.readContext")(function* read
                 .limit(1)
                 .all()
         ),
+        read(() =>
+            source
+                .select({ id: transfers.id })
+                .from(transfers)
+                .where(and(eq(transfers.splitForId, entryId), isNull(transfers.deletedAt)))
+                .limit(1)
+                .all()
+        ),
     ]);
-    const flags = { feeChildren: feeRows.length > 0, installmentPurchase: planRows.length > 0 };
+    const flags = {
+        feeChildren: feeRows.length > 0,
+        installmentPurchase: planRows.length > 0,
+        loans: loanRows.length > 0,
+    };
     const targets: (MoveTargetProfile | null)[] = [];
     for (const descriptor of descriptors) {
         targets.push(

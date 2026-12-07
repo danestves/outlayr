@@ -1,6 +1,8 @@
 import type { CardFeeInput } from "@outlayr/money/card-fee";
+import { decimalsFor } from "@outlayr/money/currency";
 import type { EntryRateType } from "@outlayr/money/rates";
 import { RECURRING_TYPE } from "@outlayr/money/recurrence";
+import { roundMoney } from "@outlayr/money/round";
 import type { Allocation } from "@outlayr/money/split";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
@@ -8,11 +10,14 @@ import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 
 import { getAccountById, rememberLastUsedAccount } from "@/data/accounts-core";
+import { Meta } from "@/data/app-meta-core";
 import { attachmentsRepo } from "@/data/attachments-core";
 import type { AttachmentDraft } from "@/data/attachments-core";
 import { ensureCategoryByName, getCategoryById } from "@/data/categories-core";
 import { queueEnrichment } from "@/data/enrichment-queue-core";
 import { captureEntrySaved, usualCardFee } from "@/data/entry-filed-core";
+import { ExpenseSharesError, writeShares } from "@/data/expense-shares-core";
+import type { ExpenseShare } from "@/data/expense-shares-core";
 import { backfillRecurring } from "@/data/recurrence-backfill";
 import { readRemoteEnrichment } from "@/data/settings-core";
 import { splitsRepo } from "@/data/splits-core";
@@ -83,6 +88,7 @@ export interface EntryCommit<E = never> {
         writeExtras: (id: string) => ExtrasWrite
     ) => Effect.Effect<string, E> | null;
     pendingCategory?: PendingCategory;
+    shares?: readonly ExpenseShare[];
     source: "form" | "onboarding" | "scan" | "voice";
     splits?: { allocations: readonly Allocation[]; decimals: number };
     tags?: { pendingNames: readonly string[]; tagIds: readonly string[] };
@@ -98,7 +104,12 @@ function rememberedFee(db: Database, draft: EntryDraft, categoryId: string | nul
     });
 }
 
-function entryInput(db: Database, draft: EntryDraft, categoryId: string | null): TransactionInput {
+function entryInput(
+    db: Database,
+    draft: EntryDraft,
+    categoryId: string | null,
+    shares: readonly ExpenseShare[] | undefined
+): TransactionInput {
     const { schedule } = draft;
     const input: TransactionInput = {
         accountId: draft.accountId,
@@ -124,6 +135,15 @@ function entryInput(db: Database, draft: EntryDraft, categoryId: string | null):
         reminderLeadDays: schedule?.leadDays ?? null,
         uncleared: draft.uncleared ?? false,
     };
+    if (shares !== undefined) {
+        input.paidTotal =
+            shares.length === 0
+                ? draft.amount
+                : roundMoney(
+                      draft.amount + shares.reduce((total, share) => total + share.amount, 0),
+                      decimalsFor(draft.currency ?? Meta.getSync(db, "currency"))
+                  );
+    }
     // Absent, not undefined: an untouched rate keeps what is stored, and `keptCanonical` reads the pair as a unit.
     if (draft.exchangeRate !== undefined) {
         input.exchangeRate = draft.exchangeRate;
@@ -187,6 +207,9 @@ const writeExtras = Effect.fn("EntryCommit.writeExtras")(function* writeExtras<E
     if (commit.attachments !== undefined) {
         yield* attachmentsRepo.writeFor(db, id, commit.attachments);
     }
+    if (commit.shares !== undefined) {
+        yield* writeShares(db, id, commit.shares);
+    }
 });
 
 export const writeEntry = Effect.fn("EntryCommit.write")(function* writeEntry<E>(commit: EntryCommit<E>) {
@@ -195,7 +218,7 @@ export const writeEntry = Effect.fn("EntryCommit.write")(function* writeEntry<E>
         commit.pendingCategory === undefined
             ? draft.categoryId
             : yield* createPendingCategory(db, draft.income, commit.pendingCategory);
-    const entry = entryInput(db, draft, categoryId);
+    const entry = entryInput(db, draft, categoryId, commit.shares);
     const inSameTransaction = (id: string) => writeExtras(commit, id);
 
     const ordering = commit.installments?.(entry, inSameTransaction) ?? null;
@@ -238,11 +261,12 @@ export const commitEntry = Effect.fn("EntryCommit.commit")(function* commitEntry
     if (Exit.isFailure(saved)) {
         const failure = Cause.squash(saved.cause);
         const missingCategory = failure instanceof PendingCategoryError;
+        const missingRate = failure instanceof ExpenseSharesError && failure.reason === "no-rate";
         yield* Effect.logError(
             missingCategory ? "Failed to create the pending category" : "Failed to save transaction",
             failure
         );
-        return { kind: "failed", missingCategory } as const;
+        return { kind: "failed", missingCategory, missingRate } as const;
     }
     const id = saved.value;
     const { db, draft } = commit;
@@ -253,7 +277,11 @@ export const commitEntry = Effect.fn("EntryCommit.commit")(function* commitEntry
     captureEntrySaved({
         income: draft.income,
         mode,
-        inApp: { has_split: (commit.splits?.allocations.length ?? 0) > 0, is_subscription: draft.schedule !== null },
+        inApp: {
+            has_people: (commit.shares?.length ?? 0) > 0,
+            has_split: (commit.splits?.allocations.length ?? 0) > 0,
+            is_subscription: draft.schedule !== null,
+        },
         source: commit.source,
     });
     // The row is committed: nothing below may reopen a form that would write it twice.

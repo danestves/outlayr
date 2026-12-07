@@ -17,6 +17,8 @@ export interface FormEntryFacts {
     fee: (label: string, categoryId: string | null, amount: number) => CardFeeInput | null | undefined;
     identity: IdentitySelection;
     ledgerCurrency: string;
+    /** My share of the total, after anyone the entry is split with. */
+    mine: (total: number) => number;
     paidVia: PaidVia | null;
     receipt: string | undefined;
 }
@@ -32,9 +34,10 @@ export function formEntry(value: TransactionFormValues, facts: FormEntryFacts): 
     // Rounded to the currency's units at save: switching currency mid-entry leaves the typed digits
     // alone, so 12.34 typed in USD would show as ¥12 while the row kept 12.34.
     const amount = roundToMinorUnits(numpadToNumber(value.amount), currency);
+    const mine = roundToMinorUnits(facts.mine(amount), currency);
     const draft: EntryDraft = {
         accountId: value.account?.id ?? null,
-        amount,
+        amount: mine,
         categoryId: value.category?.id ?? null,
         currency: value.txCurrency,
         customColor: identity.color,

@@ -69,6 +69,8 @@ const TRANSFERS_DDL = `
 			exchangeRate real,
 			exchangeRateType text,
 			installmentPlanId text,
+			splitForId text,
+			restoredAt integer,
 			date integer NOT NULL,
 			day integer NOT NULL,
 			month integer NOT NULL,

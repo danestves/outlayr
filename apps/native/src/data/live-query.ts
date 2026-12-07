@@ -12,6 +12,9 @@ export interface SyncQuery<TRow> {
     all: () => TRow[];
 }
 
+/** A read can join tables, so a write to any of them must invalidate it. */
+type LiveTables = SQLiteTable | readonly SQLiteTable[];
+
 export const NO_ROWS: never[] = [];
 export const NO_READ = { all: () => NO_ROWS };
 
@@ -29,39 +32,51 @@ function sameDeps(a: readonly unknown[], b: readonly unknown[]): boolean {
     return a.length === b.length && a.every((value, i) => Object.is(value, b[i]));
 }
 
+function tableNames(tables: LiveTables): string[] {
+    const list: readonly SQLiteTable[] = Array.isArray(tables) ? tables : [tables];
+    return list.map((table) => getTableName(table));
+}
+
 // Reads during render, unlike drizzle's `useLiveQuery` which seeds `[]` from an effect: empty means an empty table.
-// Only writes to `table` invalidate, so rows depending on another table take it through `deps` (see `useCategoryMeta`).
-// `clock` is the query's `useNow()` bound; while it follows that reading, React's change check skips the stale read.
+// Only writes to the listed tables invalidate; a read depending on another table takes it through `deps` (see
+// `useCategoryMeta`). `clock` is the query's `useNow()` bound; the change check skips a stale clocked read.
 export function useLiveQuery<TRow extends object>(
-    table: SQLiteTable,
+    tables: LiveTables,
     build: () => SyncQuery<TRow>,
     deps: readonly unknown[] = [],
     clock?: number
 ): TRow[] {
-    return useLiveRead(table, () => build().all(), deps, sameRows, clock);
+    return useLiveRead(tables, () => build().all(), deps, sameRows, clock);
 }
 
 // `select` must be pure and return something `Object.is` can compare, so a write that leaves the derived value alone
 // re-renders nothing.
 export function useLiveValue<TRow, TValue>(
-    table: SQLiteTable,
+    tables: LiveTables,
     build: () => SyncQuery<TRow>,
     select: (rows: TRow[]) => TValue,
     deps: readonly unknown[] = []
 ): TValue {
-    return useLiveRead(table, () => select(build().all()), deps);
+    return useLiveRead(tables, () => select(build().all()), deps);
 }
 
 // `read` gets its previous value when only `deps` changed with no write reported in between; otherwise null.
 export function useLiveRead<TValue>(
-    table: SQLiteTable,
+    tables: LiveTables,
     read: (previous: TValue | null) => TValue,
     deps: readonly unknown[],
     equal?: (cached: TValue, next: TValue) => boolean,
     clock?: number
 ): TValue {
-    const tableName = getTableName(table);
-    const subscribeTable = (bump: () => void) => subscribeToTableChanges(tableName, bump);
+    const names = tableNames(tables);
+    const subscribeTable = (bump: () => void) => {
+        const releases = names.map((name) => subscribeToTableChanges(name, bump));
+        return () => {
+            for (const release of releases) {
+                release();
+            }
+        };
+    };
     return useRead(subscribeTable, read, deps, equal, clock);
 }
 

@@ -86,6 +86,8 @@ export const transferFields = {
     installmentPlanId: Schema.optional(Schema.NullOr(Schema.String)),
     month: Schema.Number,
     note: Schema.String,
+    /** Optional for older builds; `push` patches, so an absent key leaves the stored split alone. */
+    splitForId: Schema.optional(Schema.NullOr(Schema.String)),
     toAccountId: Schema.String,
     toAmount: Schema.Number,
     toAmountUsd: Schema.NullOr(Schema.Number),
