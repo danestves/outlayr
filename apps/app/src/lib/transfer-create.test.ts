@@ -75,6 +75,7 @@ const ledgerOf = (patch: { accounts?: unknown[]; rates?: unknown[]; transfers?: 
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [bookedOn("chipotle", 300, BEFORE_CLOSE, DAY_OCT_20)],
             transfers: patch.transfers ?? [],
         } as unknown as LedgerBooks,

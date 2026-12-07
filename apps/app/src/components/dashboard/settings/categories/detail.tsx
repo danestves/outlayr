@@ -110,8 +110,8 @@ export function CategoryDetail({ categoryId }: { categoryId: string }) {
         .filter((row) => row.parentId === category.localId)
         .toSorted((a, b) => a.sortOrder - b.sortOrder);
     const childTotal = (id: string) =>
-        figures.rows.filter((row) => row.categoryId === id).reduce((sum, row) => sum + row.amount, 0);
-    const unfiled = figures.rows
+        figures.parts.filter((row) => row.categoryId === id).reduce((sum, row) => sum + row.amount, 0);
+    const unfiled = figures.parts
         .filter((row) => row.categoryId === category.localId)
         .reduce((sum, row) => sum + row.amount, 0);
     const months = figures.months.map((month) => ({

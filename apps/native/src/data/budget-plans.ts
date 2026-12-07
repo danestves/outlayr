@@ -1,7 +1,8 @@
 import { BUDGET_TYPE } from "@outlayr/money/budget-window";
 import { addDays, startOfDay } from "@outlayr/money/calendar";
 import { isPayoffPlan } from "@outlayr/money/savings-goal";
-import { limitIn, valueDatedRowsIn } from "@outlayr/money/valuation";
+import { valuedByPart } from "@outlayr/money/split";
+import { limitIn } from "@outlayr/money/valuation";
 import { monthKey, monthKeyAt, monthKeyWindow, projectYear, shiftMonthKey } from "@outlayr/money/year-plan";
 import type { MonthKey, PlanFlow, YearPlanInput, YearProjection } from "@outlayr/money/year-plan";
 import { and, gte, isNotNull, isNull, lte } from "drizzle-orm";
@@ -16,6 +17,7 @@ import { kept } from "./deletion-plan";
 import { useLiveQuery } from "./live-query";
 import { useUpcomingTransactions } from "./log-filtered";
 import { useSavingsGoals } from "./savings-goals";
+import { useParts } from "./splits";
 import { usePendingDeletes } from "./use-deferred-delete";
 import { useValuation } from "./use-valuation";
 
@@ -101,6 +103,7 @@ export function useYearPlan(db: Database, nowMs: number, year: number): YearPlan
                     date: transactions.date,
                     exchangeRate: transactions.exchangeRate,
                     exchangeRateType: transactions.exchangeRateType,
+                    id: transactions.id,
                     income: transactions.income,
                 })
                 .from(transactions)
@@ -134,6 +137,7 @@ export function useYearPlan(db: Database, nowMs: number, year: number): YearPlan
     const savings = useSavingsGoals(db, nowMs);
 
     const parents = new Map(categoryRows.map((row) => [row.id, row.parentId]));
+    const parts = useParts(db, parents);
     const topLevel = (categoryId: string | null, income: boolean): string => {
         if (categoryId === null || !parents.has(categoryId)) {
             return income ? UNCATEGORIZED_IN : UNCATEGORIZED_OUT;
@@ -163,9 +167,9 @@ export function useYearPlan(db: Database, nowMs: number, year: number): YearPlan
         meta.set(id, { color: null, emoji: null, icon: null, id, income, name: null, plannable: false });
     }
 
-    const valuedLogged = valueDatedRowsIn(logged, displayCurrency, rates);
-    const flows: PlanFlow[] = logged.map((row, index) => ({
-        amount: valuedLogged[index] ?? 0,
+    const expandedLogged = valuedByPart(logged, parts, displayCurrency, rates);
+    const flows: PlanFlow[] = expandedLogged.map((row) => ({
+        amount: row.amount,
         categoryId: topLevel(row.categoryId, row.income),
         date: row.date,
         income: row.income,
@@ -173,9 +177,9 @@ export function useYearPlan(db: Database, nowMs: number, year: number): YearPlan
 
     // From tomorrow: whatever lands today has been logged already, or will be by the sweep.
     const upcoming = occurrencesBetween(schedules, now, addDays(startOfDay(now), 1), yearEnd);
-    const valuedUpcoming = valueDatedRowsIn(upcoming, displayCurrency, rates);
-    const scheduled: PlanFlow[] = upcoming.map((row, index) => ({
-        amount: valuedUpcoming[index] ?? 0,
+    const expandedUpcoming = valuedByPart(upcoming, parts, displayCurrency, rates);
+    const scheduled: PlanFlow[] = expandedUpcoming.map((row) => ({
+        amount: row.amount,
         categoryId: topLevel(row.categoryId, row.income),
         date: row.date,
         income: row.income,

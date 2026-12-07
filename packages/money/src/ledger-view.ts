@@ -4,7 +4,7 @@ import { accentOf } from "./accent";
 import type { AccentColors } from "./accent";
 import { accountBalance } from "./account-balance";
 import { accountsOverview } from "./account-overview";
-import { spentForCategory, spentForMain } from "./budget-spent";
+import { contributionsOf, spentForCategory, spentForMain } from "./budget-spent";
 import type { ExpenseContribution } from "./budget-spent";
 import { budgetStanding } from "./budget-standing";
 import type { StoredBudget } from "./budget-standing";
@@ -31,6 +31,8 @@ import type { OffsetAt } from "./ledger-zone";
 import { P2P_RATE_TYPES } from "./rates";
 import { landingDate, RECURRING_TYPE } from "./recurrence";
 import { roundMoney } from "./round";
+import { allocationsFor, partsByEntry } from "./split";
+import type { StoredPart } from "./split";
 import { monthlySubscriptionCost } from "./subscription-cost";
 import { buildRateTable, isExact, valueDatedRowsIn } from "./valuation";
 import type { RateTable } from "./valuation";
@@ -265,7 +267,15 @@ export function recentTransactions(
 }
 
 export function spendingSummary(
-    { categories, transactions }: { categories: readonly Category[]; transactions: readonly Transaction[] },
+    {
+        categories,
+        transactionSplits,
+        transactions,
+    }: {
+        categories: readonly Category[];
+        transactionSplits: readonly StoredPart[];
+        transactions: readonly Transaction[];
+    },
     settings: Pick<LedgerSettings, "currency" | "firstDayOfMonth" | "timeZone">,
     rates: RateTable,
     { now, offsetAt }: LedgerClock,
@@ -285,7 +295,8 @@ export function spendingSummary(
         currency,
         rates
     );
-    const categoryById = new Map(categories.map((row) => [row.localId, row]));
+    const categoryById = new Map(live(categories).map((row) => [row.localId, row]));
+    const parts = partsByEntry(transactionSplits);
     const decimals = decimalsFor(currency);
     let spent = 0;
     let income = 0;
@@ -303,10 +314,13 @@ export function spendingSummary(
         spent += value;
         const day = isoDay(row.date, offsetAt(row.date));
         byDay.set(day, (byDay.get(day) ?? 0) + value);
-        const category = row.categoryId ? categoryById.get(row.categoryId) : undefined;
-        const top = category?.parentId ? categoryById.get(category.parentId) : category;
-        const name = top?.name ?? "Uncategorized";
-        byCategory.set(name, (byCategory.get(name) ?? 0) + value);
+        const whole = { amount: value, categoryId: row.categoryId };
+        for (const { amount, categoryId } of allocationsFor(whole, parts.get(row.localId) ?? [])) {
+            const category = categoryId ? categoryById.get(categoryId) : undefined;
+            const top = category?.parentId ? categoryById.get(category.parentId) : category;
+            const name = top?.name ?? "Uncategorized";
+            byCategory.set(name, (byCategory.get(name) ?? 0) + amount);
+        }
     }
     return {
         currency,
@@ -474,6 +488,7 @@ export interface BudgetBooks {
     budgets: readonly Budget[];
     categories: readonly Category[];
     mainBudget: readonly MainBudget[];
+    transactionSplits: readonly StoredPart[];
     transactions: readonly Transaction[];
 }
 
@@ -498,12 +513,14 @@ const budgetContext = (
         currency,
         rates
     );
-    const contributions: ExpenseContribution[] = expenses.map((row, index) => ({
-        amount: values[index] ?? 0,
-        categoryId: row.categoryId,
-        date: wall(row.date, offsetAt(row.date)),
-        parentId: row.categoryId ? (categories.get(row.categoryId)?.parentId ?? null) : null,
-    }));
+    const parts = partsByEntry(books.transactionSplits);
+    const contributions: ExpenseContribution[] = expenses.flatMap((row, index) => {
+        const date = wall(row.date, offsetAt(row.date));
+        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date, id: row.localId };
+        return contributionsOf(whole, allocationsFor(whole, parts.get(row.localId) ?? []), (categoryId) =>
+            categoryId ? (categories.get(categoryId)?.parentId ?? null) : null
+        );
+    });
     return { categories, clock: { currency, now: wall(now, offsetAt(now)), offsetAt, rates }, contributions };
 };
 
@@ -735,6 +752,7 @@ export interface LedgerRows {
     mainBudget: readonly MainBudget[];
     outsideMoves: readonly OutsideMove[];
     outsidePayments: readonly OutsidePayment[];
+    transactionSplits: readonly StoredPart[];
     transactions: readonly Transaction[];
     transfers: readonly Transfer[];
 }

@@ -1,6 +1,6 @@
 import { monthlyChargeCount } from "@outlayr/money/subscription-cost";
 
-import { round, rowsBetween, rowsOf, total } from "../../../../lib/dashboard-series-ledger";
+import { partsBetween, round, rowsOf, total } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, Scope } from "../../../../lib/dashboard-series-ledger";
 import { daysFrom, periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
@@ -78,7 +78,7 @@ export function categoryHistory(ledger: Ledger, span: Period, scope: Scope, cate
             key: each.key,
             spent: total(
                 ledger,
-                rowsBetween(ledger, scope, each.from, to, false).filter(
+                partsBetween(ledger, scope, each.from, to, false).filter(
                     (row) => row.topId === categoryId || row.categoryId === categoryId
                 )
             ),

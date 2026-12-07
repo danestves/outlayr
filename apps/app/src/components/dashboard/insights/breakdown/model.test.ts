@@ -68,6 +68,7 @@ const books = (transactions: Doc<"transactions">[], categories: Doc<"categories"
     outsideMoves: [],
     outsidePayments: [],
     savingsGoals: [],
+    transactionSplits: [],
     transactions,
     transfers: [],
 });

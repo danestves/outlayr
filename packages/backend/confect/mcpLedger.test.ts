@@ -945,6 +945,33 @@ describe("spending_trend", () => {
             ],
         });
     });
+
+    it("counts an entry split across categories for the part in the one asked about", async () => {
+        const t = await seeded({
+            categories: [categoryRow("food"), categoryRow("home")],
+            transactions: [entry("run", { amount: 100, categoryId: "food", date: at("2026-10-03T12:00:00Z") })],
+        });
+        await t.run(async (ctx) => {
+            for (const [categoryId, amount] of [
+                ["food", 70],
+                ["home", 30],
+            ] as const) {
+                await ctx.db.insert("transactionSplits", {
+                    ...envelope(`part-${categoryId}`),
+                    amount,
+                    categoryId,
+                    sortOrder: 0,
+                    transactionId: "run",
+                });
+            }
+        });
+        const spent = async (categoryId?: string) =>
+            (await t.query(internal.mcpLedger.spendingTrend, { categoryId, months: 1, user })).months[0]?.spent;
+
+        await expect(spent("food")).resolves.toBe(70);
+        await expect(spent("home")).resolves.toBe(30);
+        await expect(spent()).resolves.toBe(100);
+    });
 });
 
 describe("net_worth_history", () => {

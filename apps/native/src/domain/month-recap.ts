@@ -1,6 +1,8 @@
 import { addMonths, firstOfMonth } from "@outlayr/money/calendar";
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
+import { valuedByPart } from "@outlayr/money/split";
+import type { PartsByEntry } from "@outlayr/money/split";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
 import type { DatedValuable, RateTable } from "@outlayr/money/valuation";
 
@@ -14,6 +16,7 @@ const TOP_CATEGORY_LIMIT = 4;
 
 export interface RecapRow extends DatedValuable {
     categoryId: string | null;
+    id: string;
     income: boolean;
     parentId: string | null;
 }
@@ -23,6 +26,7 @@ export interface RecapInput {
     language?: Language;
     month: Date;
     now: Date;
+    parts: PartsByEntry;
     rows: readonly RecapRow[];
     valuation: { displayCurrency: string; rates: RateTable };
 }
@@ -42,7 +46,7 @@ export interface MonthRecap {
     topCategories: CategoryBreakdownEntry[];
 }
 
-export function monthRecap({ categoriesById, language, month, now, rows, valuation }: RecapInput): MonthRecap {
+export function monthRecap({ categoriesById, language, month, now, parts, rows, valuation }: RecapInput): MonthRecap {
     const { displayCurrency, rates } = valuation;
     const start = firstOfMonth(month);
     const end = addMonths(start, 1);
@@ -50,18 +54,19 @@ export function monthRecap({ categoriesById, language, month, now, rows, valuati
     const endMs = end.getTime();
     const ref = new Date(Math.min(now.getTime(), endMs - 1));
 
-    const valued = valueDatedRowsIn(rows, displayCurrency, rates);
     const valuedToday = valueDatedRowsIn(
         rows.map((row) => ({ ...row, date: now })),
         displayCurrency,
         rates
     );
-    const contributions: InsightsContribution[] = rows.map((row, index) => ({
-        amount: valued[index] ?? 0,
+    // Only the category sums expand: entries, logged days and `spentAtTodayRate` stay one per entry.
+    const expanded = valuedByPart(rows, parts, displayCurrency, rates);
+    const contributions: InsightsContribution[] = expanded.map((row) => ({
+        amount: row.amount,
         categoryId: row.categoryId,
         date: row.date,
         income: row.income,
-        parentId: row.parentId,
+        parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
     const aggregate = aggregateInsightsWindows(
         contributions,

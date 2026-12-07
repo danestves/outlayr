@@ -3,12 +3,14 @@ import { RECURRING_TYPE, landingDate } from "@outlayr/money/recurrence";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 
 import type { Database } from "@/db/client";
-import { transactions, transfers } from "@/db/schema";
+import { transactionSplits, transactions, transfers } from "@/db/schema";
 import type { LogFilter } from "@/domain/log-filter";
 import { cursorEnd, cursorStart } from "@/domain/log-period-cursor";
 
 import { useCategoryMeta } from "./categories";
 import { NO_READ, useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
+import { categoryScopedRows, partInScope } from "./splits-core";
 import { useDecoratedRows } from "./transactions";
 import type { TransactionWithCategory } from "./transactions";
 import { LOG_COLUMNS } from "./transactions-core";
@@ -37,11 +39,11 @@ function categoryScope(categoryId: string, meta: Map<string, { parentId: string 
 }
 
 // Unwindowed on purpose: each scope is bounded by the filter, and a subtotal over the loaded page would be wrong.
-function filterPredicate(scope: LogFilterScope, now: Date, categoryIds: string[] | null) {
+function filterPredicate(db: Database, scope: LogFilterScope, now: Date, categoryIds: string[] | null) {
     switch (scope.filter) {
         case "category": {
             return categoryIds && categoryIds.length > 0
-                ? and(visibleAt(now), inArray(transactions.categoryId, categoryIds))
+                ? and(visibleAt(now), or(inArray(transactions.categoryId, categoryIds), partInScope(db, categoryIds)))
                 : null;
         }
         case "day":
@@ -69,10 +71,11 @@ function filterPredicate(scope: LogFilterScope, now: Date, categoryIds: string[]
 export function useFilteredTransactions(db: Database, nowMs: number, scope: LogFilterScope): TransactionWithCategory[] {
     const meta = useCategoryMeta(db);
     const categoryIds = scope.filter === "category" && scope.categoryId ? categoryScope(scope.categoryId, meta) : null;
+    const parts = useParts(db, meta);
     const now = new Date(nowMs);
-    const where = filterPredicate(scope, now, categoryIds);
+    const where = filterPredicate(db, scope, now, categoryIds);
     const rows = useLiveQuery(
-        [transactions, transfers],
+        [transactions, transactionSplits, transfers],
         () =>
             where
                 ? db
@@ -93,7 +96,7 @@ export function useFilteredTransactions(db: Database, nowMs: number, scope: LogF
         nowMs
     );
 
-    return useDecoratedRows(db, rows);
+    return useDecoratedRows(db, categoryIds ? categoryScopedRows(rows, parts, categoryIds) : rows);
 }
 
 export interface UpcomingTransactions {

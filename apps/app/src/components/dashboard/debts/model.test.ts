@@ -68,6 +68,7 @@ function elena(moves: ReturnType<typeof move>[], goals: unknown[] = []) {
         outsideMoves: moves,
         outsidePayments: [],
         savingsGoals: goals,
+        transactionSplits: [],
         transactions: [],
         transfers: [],
     } as unknown as LedgerBooks;
@@ -141,6 +142,7 @@ describe("due dates", () => {
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [],
             transfers: [],
         } as unknown as LedgerBooks,
@@ -319,6 +321,7 @@ describe("debt schedule", () => {
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [],
             transfers: [],
         } as unknown as LedgerBooks,
@@ -539,6 +542,7 @@ describe("plan pace", () => {
                 targetDate: Date.parse("2027-08-16T12:00:00Z"),
             },
         ],
+        transactionSplits: [],
         transactions: [],
         transfers: [],
     } as unknown as LedgerBooks;

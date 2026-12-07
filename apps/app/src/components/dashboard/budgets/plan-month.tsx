@@ -548,7 +548,7 @@ function InCard({ view }: { view: MonthView }) {
     const { month, period, plan } = view;
     const income = month.categories.filter((entry) => entry.income);
     const arrivals = new Map<string, string>();
-    for (const row of ledger.rows) {
+    for (const row of ledger.parts) {
         if (row.income && row.day >= period.from && row.day <= period.to) {
             const id = row.topId === UNCATEGORIZED_ID ? UNCATEGORIZED_IN : row.topId;
             const seen = arrivals.get(id);

@@ -1,3 +1,4 @@
+import { amountToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import * as Schema from "effect/Schema";
@@ -64,7 +65,7 @@ export function unlimitedSpend(
         if (at < startMs || at >= endMs) {
             continue;
         }
-        total += row.amount;
+        total += amountToward(row, null);
         const key = row.parentId ?? row.categoryId;
         const covered = (row.categoryId && limitedIds.has(row.categoryId)) || (key && limitedIds.has(key));
         if (!covered) {

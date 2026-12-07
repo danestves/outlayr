@@ -40,6 +40,16 @@ const entry = (localId: string, categoryId: string, day: string, amount: number,
         recurringType: 0,
     }) as unknown as Doc<"transactions">;
 
+const part = (transactionId: string, categoryId: string, amount: number, sortOrder: number) =>
+    ({
+        amount,
+        categoryId,
+        deletedAt: null,
+        localId: `part-${sortOrder}`,
+        sortOrder,
+        transactionId,
+    }) as unknown as Doc<"transactionSplits">;
+
 const foodLimit = {
     amount: 300,
     amountUsd: 300,
@@ -71,6 +81,7 @@ const ledgerWith = (budgets: Doc<"budgets">[]) =>
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [
                 entry("sep", "food", "2026-09-12", 200),
                 entry("oct", "food", "2026-10-08", 100),
@@ -204,5 +215,43 @@ describe("linePace", () => {
         );
         expect(pace.runOut).toBeNull();
         expect(pace.projected).toBeLessThanOrEqual(36.05);
+    });
+});
+
+describe("a budget on a split entry", () => {
+    const split = prepareLedger(
+        {
+            accounts: [],
+            appMeta: [{ key: "timeZone", value: "UTC" }],
+            budgetPlans: [],
+            budgets: [foodLimit],
+            categories: [category("food"), category("groceries", "food"), category("market", "food")],
+            exchangeRates: [],
+            installmentAllocations: [],
+            installmentPlans: [],
+            installments: [],
+            mainBudget: [],
+            outsideMoves: [],
+            outsidePayments: [],
+            savingsGoals: [],
+            transactionSplits: [part("run", "groceries", 70, 0), part("run", "market", 30, 1)],
+            transactions: [entry("run", "food", "2026-11-04", 100)],
+            transfers: [],
+        } satisfies LedgerBooks,
+        NOW
+    );
+
+    it("counts each part against the category's limit and lists the entry once", () => {
+        const period = periodOf("2026-11", 1);
+        const overview = budgetsOverview(split, period);
+        const detail = budgetDetail(split, "food", period);
+        if (detail === null) {
+            throw new Error("the food budget should have a detail");
+        }
+
+        expect(overview.lines.map((line) => [line.categoryId, line.standing.spent])).toStrictEqual([["food", 100]]);
+        expect(detail.spent).toBe(100);
+        expect(detail.rows).toHaveLength(1);
+        expect(detail.rows[0]?.amount).toBe(100);
     });
 });

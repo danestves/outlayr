@@ -36,7 +36,11 @@ describe("viewRows", () => {
             sentCurrency: "USD",
             toId: "savings",
         };
-        const ledger = { rows: [row("a", "2026-10-02")], transfers: [transfer] };
+        const ledger = {
+            parts: [row("a", "2026-10-02")],
+            rows: [row("a", "2026-10-02")],
+            transfers: [transfer],
+        };
         const ids = (accounts: string[], category: string | null) =>
             viewRows(ledger, { ...view, accounts, categories: category === null ? [] : [category] }, "largest").map(
                 (each) => each.id
@@ -50,6 +54,12 @@ describe("viewRows", () => {
 
     it("keeps whole days of the period and drops the neighbouring months", () => {
         const ledger = {
+            parts: [
+                row("before", "2026-09-30"),
+                row("first", "2026-10-01"),
+                row("last", "2026-10-31"),
+                row("after", "2026-11-01"),
+            ],
             transfers: [],
             rows: [
                 row("before", "2026-09-30"),
@@ -64,6 +74,12 @@ describe("viewRows", () => {
 
     it("filters by account and by the top category a sub-category rolls into", () => {
         const ledger = {
+            parts: [
+                row("a", "2026-10-02"),
+                row("b", "2026-10-03", { accountId: "amex" }),
+                row("c", "2026-10-04", { categoryId: "milk", parentId: "groceries" }),
+                row("d", "2026-10-05", { categoryId: "rent", topId: "rent" }),
+            ],
             transfers: [],
             rows: [
                 row("a", "2026-10-02"),

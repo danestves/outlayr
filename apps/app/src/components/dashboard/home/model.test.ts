@@ -64,6 +64,7 @@ const ledger = prepareLedger(
         installmentPlans: [],
         installments: [],
         savingsGoals: [],
+        transactionSplits: [],
         mainBudget: [],
         outsideMoves: [],
         outsidePayments: [],

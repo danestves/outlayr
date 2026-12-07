@@ -4,6 +4,7 @@ import { rateTableOf, settingsOf, zoneOf, bySeq } from "@outlayr/money/ledger-vi
 import type { LedgerOpening } from "@outlayr/money/ledger-view";
 import { DAY_MS, dayStart, isoDay, wall, wallMidnight } from "@outlayr/money/ledger-zone";
 import { roundMoney } from "@outlayr/money/round";
+import { partsByEntry, rowsByPart } from "@outlayr/money/split";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
 
 import type { LedgerBooks } from "./ledger-books";
@@ -66,11 +67,13 @@ export interface Ledger {
     now: number;
     offsetAt: (instant: number) => number;
     opening: LedgerOpening | null;
+    parts: readonly LedgerRow[];
     rates: ReturnType<typeof rateTableOf>;
     rows: readonly LedgerRow[];
     today: string;
     transfers: readonly LedgerTransfer[];
     upcoming: readonly LedgerRow[];
+    upcomingParts: readonly LedgerRow[];
 }
 
 /** Live and not archived, in the user's order: the accounts that count toward net worth and fill pickers. */
@@ -109,8 +112,8 @@ export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOp
     const categories = new Map<string, LedgerCategory>([
         [UNCATEGORIZED_ID, { color: NEUTRAL_COLOR, id: UNCATEGORIZED_ID, name: UNCATEGORIZED_NAME }],
     ]);
-    const mapRow = (row: (typeof live)[number], amount: number): LedgerRow => {
-        const category = row.categoryId ? filed.get(row.categoryId) : undefined;
+    const categoryFields = (categoryId: string | null) => {
+        const category = categoryId ? filed.get(categoryId) : undefined;
         const top = category?.parentId ? filed.get(category.parentId) : category;
         if (top && !categories.has(top.localId)) {
             categories.set(top.localId, {
@@ -119,23 +122,36 @@ export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOp
                 name: top.name ?? UNCATEGORIZED_NAME,
             });
         }
-        return {
-            accountId: row.accountId ?? null,
-            amount,
-            at: row.date,
-            categoryId: row.categoryId,
-            day: isoDay(row.date, offsetAt(row.date)),
-            feeFor: row.feeForId ?? row.transferId ?? null,
-            id: row.localId,
-            income: row.income,
-            note: row.note,
-            original: row.amount,
-            parentId: category?.parentId ?? null,
-            topId: top?.localId ?? UNCATEGORIZED_ID,
-        };
+        return { categoryId, parentId: category?.parentId ?? null, topId: top?.localId ?? UNCATEGORIZED_ID };
     };
+    const mapRow = (row: (typeof live)[number], amount: number): LedgerRow => ({
+        accountId: row.accountId ?? null,
+        amount,
+        at: row.date,
+        ...categoryFields(row.categoryId),
+        day: isoDay(row.date, offsetAt(row.date)),
+        feeFor: row.feeForId ?? row.transferId ?? null,
+        id: row.localId,
+        income: row.income,
+        note: row.note,
+        original: row.amount,
+    });
     const rows = happened.map((row, index) => mapRow(row, values[index] ?? 0));
     const upcoming = later.map((row, index) => mapRow(row, laterValues[index] ?? 0));
+    const splits = partsByEntry(books.transactionSplits);
+    // Splits weigh the valued amount and the native amount the same way, so each part keeps both.
+    const expandParts = (entries: readonly LedgerRow[]): LedgerRow[] =>
+        rowsByPart(
+            entries.map((row) => ({ ...row, amountUsd: row.original })),
+            splits,
+            (row) => row.id
+        ).map(({ amountUsd, ...row }): LedgerRow => ({
+            ...row,
+            ...categoryFields(row.categoryId),
+            original: amountUsd,
+        }));
+    const parts = expandParts(rows);
+    const upcomingParts = expandParts(upcoming);
     const moved = books.transfers.filter((row) => row.deletedAt === null && row.date <= now).toSorted(bySeq);
     const movedValues = valueDatedRowsIn(
         moved.map((row) => ({
@@ -184,7 +200,7 @@ export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOp
         });
     }
     const expensesByCategory = new Map<string, Expense[]>();
-    for (const row of rows) {
+    for (const row of parts) {
         if (row.income) {
             continue;
         }
@@ -218,11 +234,13 @@ export function prepareLedger(books: LedgerBooks, now: number, opening: LedgerOp
         now,
         offsetAt,
         opening,
+        parts,
         rates,
         rows,
         today: isoDay(now, offsetAt(now)),
         transfers,
         upcoming,
+        upcomingParts,
     };
 }
 
@@ -235,24 +253,48 @@ export const inScope = (scope: Scope) => {
     return (row: LedgerRow) => chosen.size === 0 || (row.accountId !== null && chosen.has(row.accountId));
 };
 
-const rowsMemo = new WeakMap<Pick<Ledger, "rows">, Map<string, readonly LedgerRow[]>>();
+const scopedMemo = new WeakMap<readonly LedgerRow[], Map<string, readonly LedgerRow[]>>();
 
-export const rowsOf = (ledger: Pick<Ledger, "rows">, scope: Scope, income: boolean): readonly LedgerRow[] => {
-    const memo = rowsMemo.get(ledger) ?? new Map<string, readonly LedgerRow[]>();
-    rowsMemo.set(ledger, memo);
+function scoped(all: readonly LedgerRow[], scope: Scope, income: boolean): readonly LedgerRow[] {
+    const memo = scopedMemo.get(all) ?? new Map<string, readonly LedgerRow[]>();
+    scopedMemo.set(all, memo);
     const key = `${income}|${scope.accounts.join(",")}`;
     const kept = memo.get(key);
     if (kept) {
         return kept;
     }
     const wanted = inScope(scope);
-    const rows = ledger.rows.filter((row) => row.income === income && wanted(row));
+    const rows = all.filter((row) => row.income === income && wanted(row));
     memo.set(key, rows);
     return rows;
-};
+}
+
+export const rowsOf = (ledger: Pick<Ledger, "rows">, scope: Scope, income: boolean) =>
+    scoped(ledger.rows, scope, income);
 
 export const rowsBetween = (ledger: Ledger, scope: Scope, from: string, to: string, income: boolean) =>
     rowsOf(ledger, scope, income).filter((row) => row.day >= from && row.day <= to);
+
+/** One row per split part, so only the figures that group by a category may read it. */
+export const partsOf = (ledger: Pick<Ledger, "parts">, scope: Scope, income: boolean) =>
+    scoped(ledger.parts, scope, income);
+
+export const partsBetween = (ledger: Ledger, scope: Scope, from: string, to: string, income: boolean) =>
+    partsOf(ledger, scope, income).filter((row) => row.day >= from && row.day <= to);
+
+/** The parts of a category, one row per entry, so a list or a count adds up to the category's figure. */
+export function foldParts(rows: readonly LedgerRow[]): LedgerRow[] {
+    const kept = new Map<string, LedgerRow>();
+    for (const row of rows) {
+        const same = kept.get(row.id);
+        if (same === undefined) {
+            kept.set(row.id, row);
+        } else {
+            kept.set(row.id, { ...same, amount: same.amount + row.amount, original: same.original + row.original });
+        }
+    }
+    return [...kept.values()];
+}
 
 export const round = (ledger: Pick<Ledger, "currency">, value: number) =>
     roundMoney(value, decimalsFor(ledger.currency));

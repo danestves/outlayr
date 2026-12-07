@@ -26,6 +26,7 @@ export function expenseContributionQuery(
             date: transactions.date,
             exchangeRate: transactions.exchangeRate,
             exchangeRateType: transactions.exchangeRateType,
+            id: transactions.id,
         })
         .from(transactions)
         .where(

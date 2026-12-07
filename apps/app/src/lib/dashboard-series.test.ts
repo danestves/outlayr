@@ -5,6 +5,8 @@ import { RECURRING_TYPE } from "@outlayr/money/recurrence";
 import { describe, expect, it } from "vite-plus/test";
 
 import { accountEntries, rangeDays, spentByCategory } from "../components/dashboard/accounts/model";
+import { everyDay } from "../components/dashboard/home/model";
+import { heatOf } from "../components/dashboard/insights/breakdown/model";
 import { categoryBudget, categoryBudgets, categoryDetail, kpis, spendSeries } from "./dashboard-series";
 import { cashFlow, categorySpend, monthlyTotals, netWorthHistory } from "./dashboard-series-insights";
 import { endOfDay, prepareLedger } from "./dashboard-series-ledger";
@@ -117,6 +119,15 @@ const transfer = (localId: string, iso: string, amount: number) =>
         toCurrency: "USD",
     });
 
+const part = (transactionId: string, categoryId: string, amount: number, sortOrder = 0) =>
+    docOf<"transactionSplits">({
+        ...envelope(`part-${transactionId}-${sortOrder}`),
+        amount,
+        categoryId,
+        sortOrder,
+        transactionId,
+    });
+
 const budget = (categoryId: string, limit: number) =>
     docOf<"budgets">({
         ...envelope(`budget-${categoryId}`),
@@ -146,6 +157,7 @@ const NO_BOOKS: LedgerBooks = {
     outsideMoves: [],
     outsidePayments: [],
     savingsGoals: [],
+    transactionSplits: [],
     transactions: [],
     transfers: [],
 };
@@ -699,5 +711,90 @@ describe("spentByCategory", () => {
         expect(spentByCategory(ledger, "euro", "2026-10-01", "2026-10-31").map((share) => share.value)).toStrictEqual([
             90,
         ]);
+    });
+
+    it("rolls subcategories up to their parent, split or not", () => {
+        const ledger = prepareLedger(
+            books({
+                accounts: [account("cash", "Cash")],
+                categories: [
+                    category("food", { color: null, name: "Food" }),
+                    category("market", { color: null, name: "Market", parentId: "food" }),
+                    category("home", { color: null, name: "Home" }),
+                ],
+                transactionSplits: [part("run", "market", 70, 0), part("run", "home", 30, 1)],
+                transactions: [
+                    entry("run", "2026-10-04T16:00:00Z", 100, { accountId: "cash", categoryId: "home" }),
+                    entry("fruit", "2026-10-05T16:00:00Z", 5, { accountId: "cash", categoryId: "market" }),
+                ],
+            }),
+            NOW
+        );
+        expect(
+            spentByCategory(ledger, "cash", "2026-10-01", "2026-10-31").map(({ id, value }) => [id, value])
+        ).toStrictEqual([
+            ["food", 75],
+            ["home", 30],
+        ]);
+    });
+});
+
+describe("an entry split across categories", () => {
+    const split = (parts: readonly (readonly [string, number])[]) =>
+        prepareLedger(
+            books({
+                categories: [
+                    category("groceries", { color: null, name: "Groceries" }),
+                    category("home", { color: null, name: "Home" }),
+                ],
+                transactionSplits: parts.map(([categoryId, amount], index) => part("run", categoryId, amount, index)),
+                transactions: [entry("run", "2026-10-04T16:00:00Z", 100, { categoryId: "groceries" })],
+            }),
+            NOW
+        );
+
+    it("counts each part under its own category and the whole entry everywhere else", () => {
+        const ledger = split([
+            ["groceries", 70],
+            ["home", 30],
+        ]);
+
+        expect(kpis(ledger, oct, ALL).spent.value).toBe(100);
+        expect(categorySpend(ledger, oct, ALL).map(({ label, value }) => [label, value])).toStrictEqual([
+            ["Groceries", 70],
+            ["Home", 30],
+        ]);
+        const day = everyDay(ledger, oct, ALL, []).cells.find((cell) => cell.day === "2026-10-04");
+        expect(day?.amount).toBe(100);
+    });
+
+    it("gives a category's merchants only the part filed under it", () => {
+        const ledger = split([
+            ["groceries", 70],
+            ["home", 30],
+        ]);
+        const matrix = heatOf(ledger, ALL, oct, { category: "home", dimension: "merchant", metric: "spent" });
+
+        expect(matrix.rows.map((row) => row.values.at(-1))).toStrictEqual([30]);
+    });
+
+    it("lists a category's entry once and its parts still add up to the figure", () => {
+        const ledger = prepareLedger(
+            books({
+                categories: [
+                    category("groceries", { color: null, name: "Groceries" }),
+                    category("costco", { color: null, name: "Costco", parentId: "groceries" }),
+                    category("market", { color: null, name: "Market", parentId: "groceries" }),
+                ],
+                transactionSplits: [part("run", "costco", 70, 0), part("run", "market", 30, 1)],
+                transactions: [entry("run", "2026-10-04T16:00:00Z", 100, { categoryId: "costco" })],
+            }),
+            NOW
+        );
+        const detail = categoryDetail(ledger, "groceries", oct, ALL);
+
+        expect(detail.spent).toBe(100);
+        expect(detail.count).toBe(1);
+        expect(detail.merchants).toStrictEqual([{ amount: 100, count: 1, name: "Groceries", share: 1 }]);
     });
 });

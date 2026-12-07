@@ -102,6 +102,7 @@ function books(budget: Partial<Doc<"budgets">> = {}): LedgerBooks {
             doc<"outsidePayments">(`payment-${index}`, { ...stamp(), planId: "plan" })
         ),
         savingsGoals: [],
+        transactionSplits: [],
         transactions: Array.from({ length: 4000 }, (_, index) => {
             const categoryId = pick(CATEGORY_IDS);
             return doc<"transactions">(`entry-${index}`, {

@@ -3,7 +3,7 @@ import { merchantKey } from "@outlayr/money/merchant-key";
 import { categoryBudget, change } from "@/lib/dashboard-series";
 import type { CategoryBudget } from "@/lib/dashboard-series";
 import { cashFlow } from "@/lib/dashboard-series-insights";
-import { round, rowsBetween, total } from "@/lib/dashboard-series-ledger";
+import { round, foldParts, partsBetween, rowsBetween, total } from "@/lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "@/lib/dashboard-series-ledger";
 import { periodOf, priorSlice } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
@@ -154,7 +154,9 @@ const entryOf = (row: LedgerRow, fallback: string): FlowEntry => ({
 export function drillOf(ledger: Ledger, span: Period, scope: Scope, categoryId: string, budgeted: boolean): Drill {
     const last = lastDay(ledger, span);
     const fallback = ledger.categories.get(categoryId)?.name ?? "";
-    const rows = rowsBetween(ledger, scope, span.from, last, false).filter((row) => row.topId === categoryId);
+    const rows = foldParts(
+        partsBetween(ledger, scope, span.from, last, false).filter((row) => row.topId === categoryId)
+    );
     const spent = total(ledger, rows);
     const income = total(ledger, rowsBetween(ledger, scope, span.from, last, true));
     const groups = Map.groupBy(
@@ -175,7 +177,7 @@ export function drillOf(ledger: Ledger, span: Period, scope: Scope, categoryId: 
     const before = priorSlice(span, ledger.today, ledger.firstDayOfMonth);
     const priorSpent = total(
         ledger,
-        rowsBetween(ledger, scope, before.from, before.to, false).filter((row) => row.topId === categoryId)
+        partsBetween(ledger, scope, before.from, before.to, false).filter((row) => row.topId === categoryId)
     );
     const opening = ledger.rows.reduce((day, row) => (row.day < day ? row.day : day), ledger.today);
     return {

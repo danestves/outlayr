@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { SpendDb } from "@/data/budget-spent";
-import { budgets, categories, mainBudget, transactions } from "@/db/schema";
+import { budgets, categories, mainBudget, transactionSplits, transactions } from "@/db/schema";
 import { testSpendDb } from "@/db/test-database";
 
 import { buildWidgetProps as buildProps } from "./props";
@@ -109,6 +109,15 @@ function makeDb(): SpendDb {
 			updatedAt integer NOT NULL,
 			deletedAt integer
 		);
+		CREATE TABLE transactionSplits (
+			amount real NOT NULL,
+			categoryId text,
+			deletedAt integer,
+			id text PRIMARY KEY NOT NULL,
+			sortOrder integer NOT NULL DEFAULT 0,
+			transactionId text NOT NULL,
+			updatedAt integer NOT NULL
+		);
 	`);
     return testSpendDb(sqlite);
 }
@@ -178,10 +187,43 @@ describe("the Ledger widget's entries", () => {
             note: "Coffee",
             updatedAt: NOW,
         });
-
         const props = await buildWidgetProps(db, NOW);
 
         expect(props.Ledger.entries[0]?.amount).toBe("$18.50");
+    });
+
+    it("keeps a split entry whole in the ledger while its parts feed the category slices", async () => {
+        const db = makeDb();
+        await db.insert(categories).values([
+            { id: "food", income: false, name: "Food", updatedAt: NOW },
+            { id: "home", income: false, name: "Home", updatedAt: NOW },
+        ]);
+        await db.insert(transactions).values({
+            amount: 100,
+            categoryId: "food",
+            date: NOW,
+            day: NOW,
+            id: "t1",
+            income: false,
+            month: NOW,
+            note: "Run",
+            updatedAt: NOW,
+        });
+        await db.insert(transactionSplits).values([
+            { amount: 70, categoryId: "food", id: "p1", sortOrder: 0, transactionId: "t1", updatedAt: NOW },
+            { amount: 30, categoryId: "home", id: "p2", sortOrder: 1, transactionId: "t1", updatedAt: NOW },
+        ]);
+
+        const props = await buildWidgetProps(db, NOW);
+        const { slices } = props.Insights.windows.month;
+
+        expect(props.Ledger.entries).toHaveLength(1);
+        expect(props.Ledger.entries[0]?.amount).toBe("$100.00");
+        expect(props.Log.todaySpent).toBe("$100.00");
+        expect(slices.map((slice) => [slice.name, slice.amount])).toStrictEqual([
+            ["Food", "$70.00"],
+            ["Home", "$30.00"],
+        ]);
     });
 });
 

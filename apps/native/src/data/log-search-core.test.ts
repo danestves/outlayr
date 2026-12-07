@@ -2,7 +2,7 @@ import BetterSqlite3 from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vite-plus/test";
 
-import { transactions } from "@/db/schema";
+import { transactionSplits, transactions } from "@/db/schema";
 
 import { searchedTransactionsQuery } from "./log-search-core";
 
@@ -65,6 +65,15 @@ function makeDb() {
 			localId text NOT NULL,
 			seq integer PRIMARY KEY AUTOINCREMENT,
 			tableName text NOT NULL
+		);
+		CREATE TABLE transactionSplits (
+			amount real NOT NULL,
+			categoryId text,
+			deletedAt integer,
+			id text PRIMARY KEY NOT NULL,
+			sortOrder integer NOT NULL DEFAULT 0,
+			transactionId text NOT NULL,
+			updatedAt integer NOT NULL
 		);
 	`);
     return drizzle({ client: sqlite });
@@ -133,6 +142,38 @@ describe("search query", () => {
         ]);
 
         await expect(search(db, "food", ["cat-food"])).resolves.toStrictEqual(["in-cat"]);
+    });
+
+    it("matches an entry through a part filed under the matching category", async () => {
+        const db = makeDb();
+        await seed(db, [
+            {
+                categoryId: "cat-other",
+                date: at(2025, 7, 14),
+                id: "split",
+                note: "nothing textual to match",
+            },
+        ]);
+        await db.insert(transactionSplits).values([
+            {
+                amount: 6,
+                categoryId: "cat-food",
+                id: "part-food",
+                sortOrder: 0,
+                transactionId: "split",
+                updatedAt: new Date(0),
+            },
+            {
+                amount: 4,
+                categoryId: "cat-other",
+                id: "part-other",
+                sortOrder: 1,
+                transactionId: "split",
+                updatedAt: new Date(0),
+            },
+        ]);
+
+        await expect(search(db, "food", ["cat-food"])).resolves.toStrictEqual(["split"]);
     });
 
     it("matches an exact amount when the query reads as a number", async () => {

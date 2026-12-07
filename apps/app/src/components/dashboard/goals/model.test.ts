@@ -130,6 +130,7 @@ function views(
         outsideMoves: [],
         outsidePayments: [],
         savingsGoals,
+        transactionSplits: [],
         transactions,
         transfers: extra.transfers ?? [],
     } as unknown as LedgerBooks;

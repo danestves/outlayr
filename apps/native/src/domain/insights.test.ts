@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { loadContributions } from "@/data/insights-contributions";
-import { categories, transactions } from "@/db/schema";
+import { categories, transactionSplits, transactions } from "@/db/schema";
 
 import {
     aggregateInsightsWindows,
@@ -85,6 +85,15 @@ function makeDb() {
 			unreviewed integer NOT NULL DEFAULT 0,
 			updatedAt integer NOT NULL,
 			deletedAt integer
+		);
+		CREATE TABLE transactionSplits (
+			amount real NOT NULL,
+			categoryId text,
+			deletedAt integer,
+			id text PRIMARY KEY NOT NULL,
+			sortOrder integer NOT NULL DEFAULT 0,
+			transactionId text NOT NULL,
+			updatedAt integer NOT NULL
 		);
 	`);
     return drizzle({ client: sqlite });
@@ -242,6 +251,31 @@ describe("loadContributions", () => {
         );
 
         expect(rows.find((row) => row.date.getTime() === pendingDate.getTime())?.amount).toBe(0);
+        expect(periodTotal(aggregateInsightsWindows(rows, new Map(), "month", "spent", NOW).buckets)).toBe(165);
+    });
+
+    it("gives an entry's parts their own categories without moving the window total", async () => {
+        const db = makeDb();
+        await seed(db);
+        await db.insert(transactionSplits).values([
+            { amount: 60, categoryId: "rent", id: "p1", sortOrder: 0, transactionId: "e3", updatedAt: NOW },
+            { amount: 40, categoryId: "food", id: "p2", sortOrder: 1, transactionId: "e3", updatedAt: NOW },
+        ]);
+
+        const rows = await Effect.runPromise(loadContributions(db, NOW));
+        const spent = (categoryId: string) =>
+            rows
+                .filter(
+                    (row) =>
+                        !row.income &&
+                        row.categoryId === categoryId &&
+                        row.date >= at(2025, 7, 1) &&
+                        row.date < at(2025, 8, 1)
+                )
+                .reduce((total, row) => total + row.amount, 0);
+
+        expect(spent("rent")).toBe(90);
+        expect(spent("food")).toBe(55);
         expect(periodTotal(aggregateInsightsWindows(rows, new Map(), "month", "spent", NOW).buckets)).toBe(165);
     });
 });

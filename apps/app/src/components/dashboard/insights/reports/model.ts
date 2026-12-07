@@ -2,7 +2,7 @@ import { CATEGORY_PALETTE } from "@outlayr/money/category-rules";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import * as Schema from "effect/Schema";
 
-import { round, rowsOf, UNCATEGORIZED_ID } from "../../../../lib/dashboard-series-ledger";
+import { partsOf, round, rowsOf, UNCATEGORIZED_ID } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow } from "../../../../lib/dashboard-series-ledger";
 import { periodKeyOf, periodOf, shiftPeriodKey, weekKeyOf } from "../../../../lib/dashboard-series-period";
 import { addDays } from "../../../../lib/ledger";
@@ -109,11 +109,11 @@ export interface TagBooks {
 
 interface Sums {
     earned: number;
-    entries: number;
+    ids: Set<string>;
     spent: number;
 }
 
-const emptySums = (): Sums => ({ earned: 0, entries: 0, spent: 0 });
+const emptySums = (): Sums => ({ earned: 0, ids: new Set<string>(), spent: 0 });
 
 function valueOf(ledger: Pick<Ledger, "currency">, sums: Sums, measure: Measure) {
     switch (measure) {
@@ -127,10 +127,10 @@ function valueOf(ledger: Pick<Ledger, "currency">, sums: Sums, measure: Measure)
             return round(ledger, sums.earned - sums.spent);
         }
         case "count": {
-            return sums.entries;
+            return sums.ids.size;
         }
         default: {
-            return sums.entries === 0 ? 0 : round(ledger, sums.spent / sums.entries);
+            return sums.ids.size === 0 ? 0 : round(ledger, sums.spent / sums.ids.size);
         }
     }
 }
@@ -298,7 +298,7 @@ interface Placed {
 }
 
 const add = (sums: Sums, row: LedgerRow) => {
-    sums.entries += 1;
+    sums.ids.add(row.id);
     if (row.income) {
         sums.earned += row.amount;
     } else {
@@ -355,24 +355,44 @@ export function buildReport({ books, definition, ledger }: ReportInput): Report 
     const labels = new Map<string, Label>();
     const latest = new Map<string, number>();
     const placed: Placed[] = [];
+    const sources: Source[] = [];
+    // Only the dimensions that name a category read a split's parts; every other flow is the whole entry.
+    const split = dimension === "category" || dimension === "subcategory";
+    const columnOfRow = (row: LedgerRow) => {
+        const column = indexOf.get(columnKeyOfDay(grouping, row.day, ledger));
+        if (column === undefined || row.day < first || row.day > last) {
+            return null;
+        }
+        const tagged = context.tagIds.get(row.id) ?? [];
+        return wanted.size > 0 && !tagged.some((id) => wanted.has(id)) ? null : column;
+    };
+    const place = (row: LedgerRow, column: number) => {
+        const found = labelsOf(dimension, row, context);
+        for (const label of found) {
+            if (row.at >= (latest.get(label.id) ?? 0)) {
+                labels.set(label.id, label);
+                latest.set(label.id, row.at);
+            }
+        }
+        placed.push({ column, keys: found.map((label) => label.id), row });
+    };
     for (const income of kinds) {
         for (const row of rowsOf(ledger, { accounts }, income)) {
-            const column = indexOf.get(columnKeyOfDay(grouping, row.day, ledger));
-            const tagged = context.tagIds.get(row.id) ?? [];
-            if (column === undefined || row.day < first || row.day > last) {
-                continue;
-            }
-            if (wanted.size > 0 && !tagged.some((id) => wanted.has(id))) {
-                continue;
-            }
-            const found = labelsOf(dimension, row, context);
-            for (const label of found) {
-                if (row.at >= (latest.get(label.id) ?? 0)) {
-                    labels.set(label.id, label);
-                    latest.set(label.id, row.at);
+            const column = columnOfRow(row);
+            if (column !== null) {
+                sources.push({ column, row });
+                if (!split) {
+                    place(row, column);
                 }
             }
-            placed.push({ column, keys: found.map((label) => label.id), row });
+        }
+        if (split) {
+            for (const row of partsOf(ledger, { accounts }, income)) {
+                const column = columnOfRow(row);
+                if (column !== null) {
+                    place(row, column);
+                }
+            }
         }
     }
     const byKey = Map.groupBy(
@@ -402,14 +422,17 @@ export function buildReport({ books, definition, ledger }: ReportInput): Report 
             color: row.label.color ?? CATEGORY_PALETTE[(index * PALETTE_STEP) % CATEGORY_PALETTE.length] ?? null,
         },
     }));
+    // A category report places parts; its totals still read each entry whole. Every other dimension places whole rows,
+    // including the same entry under each of its tags.
+    const totalsFrom: Placed[] = split ? sources.map(({ column, row }) => ({ column, keys: [], row })) : placed;
     return {
         columns,
-        entries: placed.length,
+        entries: sources.length,
         measure,
         rise: riseOf(ledger, rows),
         rows,
-        sources: placed.map(({ column, row }) => ({ column, row })),
-        totals: rowOf(ledger, measure, special("total", "", "other"), placed, columns.length),
+        sources: split ? placed : sources,
+        totals: rowOf(ledger, measure, special("total", "", "other"), totalsFrom, columns.length),
     };
 }
 

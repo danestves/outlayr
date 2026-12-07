@@ -85,6 +85,7 @@ const books: LedgerBooks = {
     outsideMoves: [],
     outsidePayments: [],
     savingsGoals: [],
+    transactionSplits: [],
     transactions: [
         entry("normal", "2026-12-02T16:00:00Z", 20),
         entry("foreign", "2026-12-03T16:00:00Z", 100, { currency: "VES", amountUsd: 1 }),

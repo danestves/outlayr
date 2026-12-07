@@ -82,6 +82,37 @@ describe("budget alert checks", () => {
         expect(checks[0]?.args).toStrictEqual([{ ledgerKey: owner.userId }]);
     });
 
+    it("schedules a check when only an entry's category split changed", async () => {
+        const t = convexTest(schema, modules);
+        revenuecatTest.register(t);
+        const owner = await seedProUser(t);
+        await t.run((ctx) =>
+            ctx.db.insert("budgetAlertTargets", {
+                deviceId: DEVICE,
+                environment: "development",
+                hideAmounts: false,
+                language: "en",
+                token: TOKEN,
+                userId: owner.userId,
+            })
+        );
+
+        await authenticatedAs(t, owner).mutation(api.sync.push, {
+            deviceId: DEVICE,
+            rows: [
+                {
+                    deletedAt: null,
+                    fields: { amount: 5, categoryId: "food", sortOrder: 0, transactionId: "a" },
+                    localId: "part",
+                    table: "transactionSplits",
+                    updatedAt: 100,
+                },
+            ],
+        });
+
+        await expect(scheduledChecks(t)).resolves.toHaveLength(1);
+    });
+
     it("schedules nothing when no device opted in", async () => {
         const t = convexTest(schema, modules);
         revenuecatTest.register(t);

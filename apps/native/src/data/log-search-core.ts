@@ -5,6 +5,7 @@ import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import { transactions } from "@/db/schema";
 
 import type { SpendDb } from "./budget-spent";
+import { partInScope } from "./splits-core";
 import { LOG_COLUMNS } from "./transactions-core";
 
 function escapeLike(value: string): string {
@@ -58,7 +59,9 @@ export function searchedTransactionsQuery(db: SpendDb, criteria: SearchCriteria)
                     contains(transactions.note, query),
                     contains(transactions.details, query),
                     itemNamed(query),
-                    categoryIds.length > 0 ? inArray(transactions.categoryId, categoryIds) : undefined,
+                    categoryIds.length > 0
+                        ? or(inArray(transactions.categoryId, categoryIds), partInScope(db, categoryIds))
+                        : undefined,
                     Number.isFinite(amount) ? eq(transactions.amount, amount) : undefined
                 )
             )

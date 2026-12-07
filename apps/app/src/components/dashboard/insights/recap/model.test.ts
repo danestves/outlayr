@@ -71,6 +71,7 @@ const books = (transactions: Doc<"transactions">[]): LedgerBooks => ({
     outsideMoves: [],
     outsidePayments: [],
     savingsGoals: [],
+    transactionSplits: [],
     transactions,
     transfers: [],
 });

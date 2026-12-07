@@ -1,7 +1,7 @@
 import { decimalsFor } from "@outlayr/money/currency";
 import { roundMoney } from "@outlayr/money/round";
 
-import { inScope, round } from "../../../lib/dashboard-series-ledger";
+import { foldParts, inScope, round } from "../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, LedgerTransfer } from "../../../lib/dashboard-series-ledger";
 import type { Period } from "../../../lib/dashboard-series-period";
 
@@ -23,14 +23,15 @@ const COMPARERS = {
     oldest: (a: TableRow, b: TableRow) => a.at - b.at || a.id.localeCompare(b.id),
 } satisfies Record<TransactionSort, (a: TableRow, b: TableRow) => number>;
 
-export function viewRows(ledger: Pick<Ledger, "rows" | "transfers">, view: RowsView, sort: TransactionSort) {
+export function viewRows(ledger: Pick<Ledger, "rows" | "parts" | "transfers">, view: RowsView, sort: TransactionSort) {
     const wanted = inScope(view);
     const chosen = new Set(view.accounts);
     const picked = new Set(view.categories);
     const inPeriod = ({ day }: { day: string }) => day >= view.period.from && day <= view.period.to;
-    const entries = ledger.rows.filter(
-        (row) => inPeriod(row) && wanted(row) && (picked.size === 0 || picked.has(row.topId))
-    );
+    const entries =
+        picked.size === 0
+            ? ledger.rows.filter((row) => inPeriod(row) && wanted(row))
+            : foldParts(ledger.parts.filter((row) => inPeriod(row) && wanted(row) && picked.has(row.topId)));
     const transfers =
         picked.size === 0
             ? ledger.transfers.filter(

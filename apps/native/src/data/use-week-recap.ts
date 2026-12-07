@@ -9,6 +9,7 @@ import type { WeekRecap } from "@/domain/week-recap";
 import { useLanguage } from "@/i18n/context";
 
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
 import { useValuation } from "./use-valuation";
 
 export function useWeekRecap(db: Database, nowMs: number, week: Date): WeekRecap {
@@ -29,6 +30,7 @@ export function useWeekRecap(db: Database, nowMs: number, week: Date): WeekRecap
                     date: transactions.date,
                     exchangeRate: transactions.exchangeRate,
                     exchangeRateType: transactions.exchangeRateType,
+                    id: transactions.id,
                     income: transactions.income,
                 })
                 .from(transactions)
@@ -61,12 +63,14 @@ export function useWeekRecap(db: Database, nowMs: number, week: Date): WeekRecap
         ...row,
         parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
+    const parts = useParts(db, categoriesById);
 
     return weekRecap({
         categoriesById,
         firstWeekday,
         language,
         now: new Date(nowMs),
+        parts,
         rows,
         valuation,
         week,

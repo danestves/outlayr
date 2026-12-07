@@ -1,5 +1,5 @@
 import { monthlyBudgets } from "../../../../lib/dashboard-series";
-import { UNCATEGORIZED_ID, round, rowsBetween, total } from "../../../../lib/dashboard-series-ledger";
+import { UNCATEGORIZED_ID, partsBetween, round, rowsBetween, total } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow, Scope } from "../../../../lib/dashboard-series-ledger";
 import { daysFrom, periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
@@ -90,7 +90,7 @@ function savingsOf(ledger: Ledger, scope: Scope, month: Period, spentNow: Map<st
     const skipped = new Set(kept.flatMap(([id]) => [id, parents.get(id) ?? null]).filter((id) => id !== null));
     const priors = Array.from({ length: PRIOR_MONTHS }, (_, index) =>
         periodOf(shiftPeriodKey(month.key, -(index + 1)), ledger.firstDayOfMonth)
-    ).map((prior) => byTop(ledger, rowsBetween(ledger, scope, prior.from, prior.to, false)));
+    ).map((prior) => byTop(ledger, partsBetween(ledger, scope, prior.from, prior.to, false)));
     let drop: Drop | null = null;
     for (const [id, spent] of spentNow) {
         const before = priors.map((amounts) => amounts.get(id) ?? 0);
@@ -126,11 +126,12 @@ export function recapOf(ledger: Ledger, scope: Scope, month: Period): Recap {
     const through = ledger.today < month.to ? ledger.today : month.to;
     const prior = periodOf(shiftPeriodKey(month.key, -1), ledger.firstDayOfMonth);
     const spentRows = rowsBetween(ledger, scope, month.from, through, false);
+    const spentParts = partsBetween(ledger, scope, month.from, through, false);
     const everyRow = [...spentRows, ...rowsBetween(ledger, scope, month.from, through, true)];
-    const now = byTop(ledger, spentRows);
-    const before = byTop(ledger, rowsBetween(ledger, scope, prior.from, prior.to, false));
+    const now = byTop(ledger, spentParts);
+    const before = byTop(ledger, partsBetween(ledger, scope, prior.from, prior.to, false));
     const spent = total(ledger, spentRows);
-    const priorSpent = [...before.values()].reduce((all, amount) => all + amount, 0);
+    const priorSpent = total(ledger, rowsBetween(ledger, scope, prior.from, prior.to, false));
     const ids = new Set([...now.keys(), ...before.keys()]);
     const rows = [...ids]
         .map((id): CategoryRow => {

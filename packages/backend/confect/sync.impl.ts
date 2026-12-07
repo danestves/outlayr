@@ -355,6 +355,7 @@ const pushFor = Effect.fn("Sync.pushFor")(function* pushFor(ctx: ConvexMutationC
         accepted += 1;
         if (
             row.table === "transactions" ||
+            row.table === "transactionSplits" ||
             row.table === "budgets" ||
             row.table === "mainBudget" ||
             row.table === "categories"

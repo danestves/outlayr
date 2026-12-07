@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
+import { partsByEntry } from "@outlayr/money/split";
+import type { PartsByEntry } from "@outlayr/money/split";
 import { buildRateTable } from "@outlayr/money/valuation";
 import { describe, expect, it, test } from "vite-plus/test";
 
@@ -23,17 +25,25 @@ function row(overrides: Partial<RecapRow> = {}): RecapRow {
         categoryId: null,
         currency: "USD",
         date: at(2026, 11, 1),
+        id: "row",
         income: false,
         parentId: null,
         ...overrides,
     };
 }
 
-function recap(rows: RecapRow[], firstWeekday = 1, week = SUNDAY, categoriesById = new Map()) {
+function recap(
+    rows: RecapRow[],
+    firstWeekday = 1,
+    week = SUNDAY,
+    categoriesById = new Map(),
+    parts: PartsByEntry = new Map()
+) {
     return weekRecap({
         categoriesById,
         firstWeekday,
         now: NOW,
+        parts,
         rows,
         valuation: { displayCurrency: "USD", rates: buildRateTable([]) },
         week,
@@ -118,6 +128,40 @@ describe("weekRecap shape", () => {
         expect(result.spent).toBe(30);
         expect(result.entries).toBe(2);
         expect(result.topCategory).toStrictEqual({ amount: 30, name: "Groceries" });
+    });
+
+    it("counts a split entry once and credits its parts to the parent", () => {
+        const meta = (id: string, parentId: string | null, name: string | null): CategoryMeta => ({
+            color: null,
+            emoji: null,
+            icon: null,
+            id,
+            income: false,
+            name,
+            parentId,
+        });
+        const categoriesById = new Map<string, CategoryMeta>([
+            ["food", meta("food", null, "Food")],
+            ["groceries", meta("groceries", "food", null)],
+            ["dining", meta("dining", "food", null)],
+        ]);
+        const parts = partsByEntry([
+            { amount: 70, categoryId: "groceries", transactionId: "dinner" },
+            { amount: 30, categoryId: "dining", transactionId: "dinner" },
+        ]);
+
+        const result = recap(
+            [row({ amount: 100, categoryId: "food", id: "dinner" })],
+            1,
+            SUNDAY,
+            categoriesById,
+            parts
+        );
+
+        expect(result.entries).toBe(1);
+        expect(result.spent).toBe(100);
+        expect(result.daysLogged).toBe(1);
+        expect(result.topCategory).toStrictEqual({ amount: 100, name: "Food" });
     });
 });
 

@@ -86,7 +86,7 @@ export function rowOf(ledger: Pick<Ledger, "rows" | "transfers">, id: string): F
  * found by, so names stay in the caller's language.
  */
 export function queryRows(
-    ledger: Pick<Ledger, "currency" | "rows" | "transfers">,
+    ledger: Pick<Ledger, "currency" | "rows" | "parts" | "transfers">,
     query: LedgerQuery,
     text: (row: FoldedRow) => string
 ): FoldedRow[] {

@@ -85,6 +85,7 @@ const ledgerWith = (transactions: unknown[], now = NOW) =>
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions,
             transfers: [],
         } as unknown as LedgerBooks,

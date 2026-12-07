@@ -1,3 +1,4 @@
+import { contributionsOf } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { describe, expect, it } from "vite-plus/test";
@@ -62,5 +63,43 @@ describe("buildDaySlots", () => {
         expect(slots.remaining).toBe(-7);
         expect(slots.verdict).toBe("over");
         expect(dayVerdictSentence(slots, "Coffee", t)).toBe("One purchase too many in Coffee.");
+    });
+
+    it("keeps a split purchase whole in an overall day and by part in its categories", () => {
+        const rows: ExpenseContribution[] = [
+            { amount: 40, categoryId: "food", date: new Date(2026, 6, 25, 9), parentId: null, whole: 100 },
+            { amount: 60, categoryId: "home", date: new Date(2026, 6, 25, 9), parentId: null, whole: 0 },
+        ];
+        const overall = buildDaySlots(rows, { categoryId: null, limit: 200, now: NOW, window: TODAY });
+
+        expect(overall.blocks.map((block) => block.amount)).toStrictEqual([100]);
+        expect(overall.median).toBe(100);
+        expect(
+            buildDaySlots(rows, { categoryId: "food", limit: 200, now: NOW, window: TODAY }).blocks.map(
+                (block) => block.amount
+            )
+        ).toStrictEqual([40]);
+        expect(
+            buildDaySlots(rows, { categoryId: "home", limit: 200, now: NOW, window: TODAY }).blocks.map(
+                (block) => block.amount
+            )
+        ).toStrictEqual([60]);
+    });
+
+    it("counts a purchase split between two subcategories once in their parent's day", () => {
+        const rows = contributionsOf(
+            { amount: 100, categoryId: "food", date: new Date(2026, 6, 25, 9), id: "lunch" },
+            [
+                { amount: 55, categoryId: "eating-out" },
+                { amount: 45, categoryId: "groceries" },
+            ],
+            () => "food"
+        );
+
+        const slots = buildDaySlots(rows, { categoryId: "food", limit: 50, now: NOW, window: TODAY });
+
+        expect(slots.blocks.map((block) => block.amount)).toStrictEqual([100]);
+        expect(slots.overflow).toBe(1);
+        expect(slots.median).toBe(100);
     });
 });

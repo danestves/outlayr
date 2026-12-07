@@ -6,7 +6,16 @@ import { fromWall, wall } from "@outlayr/money/ledger-zone";
 import { merchantKey } from "@outlayr/money/merchant-key";
 import type { AreaChartDatum } from "panelui-web/area-chart";
 
-import { endOfDay, round, rowsBetween, rowsOf, startOfDay, total } from "./dashboard-series-ledger";
+import {
+    endOfDay,
+    foldParts,
+    partsBetween,
+    partsOf,
+    round,
+    rowsBetween,
+    startOfDay,
+    total,
+} from "./dashboard-series-ledger";
 import type { Expense, Ledger, LedgerRow, Scope } from "./dashboard-series-ledger";
 import { netWorthPoints } from "./dashboard-series-net-worth";
 import { daysFrom, priorSlice, periodOf, shiftPeriodKey } from "./dashboard-series-period";
@@ -116,9 +125,10 @@ interface SpendSeries {
 export function spendSeries(ledger: Ledger, period: Period, scope: DashboardScope): SpendSeries {
     const last = ledger.today < period.to ? ledger.today : period.to;
     const spend = rowsBetween(ledger, scope, period.from, last, false);
+    const spendParts = partsBetween(ledger, scope, period.from, last, false);
     const income = rowsBetween(ledger, scope, period.from, last, true);
-    const categories = categoriesOf(ledger, spend, scope.category);
-    const spendByDay = Map.groupBy(spend, (row) => row.day);
+    const categories = categoriesOf(ledger, spendParts, scope.category);
+    const spendByDay = Map.groupBy(spendParts, (row) => row.day);
     const incomeByDay = Map.groupBy(income, (row) => row.day);
     const running = new Map(categories.map((category) => [category.id, 0]));
     let earned = 0;
@@ -371,7 +381,7 @@ export function categoryDetail(
 ): CategoryDetail {
     const last = ledger.today < period.to ? ledger.today : period.to;
     const category = ledger.categories.get(categoryId);
-    const filed = rowsOf(ledger, scope, false).filter((row) => row.topId === categoryId);
+    const filed = foldParts(partsOf(ledger, scope, false).filter((row) => row.topId === categoryId));
     const within = (from: string, to: string) => filed.filter((row) => row.day >= from && row.day <= to);
     const rows = within(period.from, last);
     const spent = total(ledger, rows);

@@ -1,4 +1,4 @@
-import { contributesTo } from "@outlayr/money/budget-spent";
+import { amountToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { startOfDay } from "@outlayr/money/calendar";
@@ -64,11 +64,11 @@ export function buildBurndown(rows: readonly ExpenseContribution[], options: Bur
     ).getTime();
     for (const row of rows) {
         const ms = row.date.getTime();
-        if (ms < firstMs || ms >= endMs || !contributesTo(row, categoryId)) {
+        if (ms < firstMs || ms >= endMs) {
             continue;
         }
         const day = dayOffset(row.date, window.start);
-        perDay[day] = (perDay[day] ?? 0) + row.amount;
+        perDay[day] = (perDay[day] ?? 0) + amountToward(row, categoryId);
     }
 
     const points: BurndownPoint[] = [];

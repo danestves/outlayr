@@ -9,6 +9,7 @@ import type { CategoryMeta } from "@/domain/insights";
 import { weekRecap } from "@/domain/week-recap";
 import type { Language } from "@/i18n/languages";
 
+import { livePartsQuery, partsByEntryIn } from "./splits-core";
 import { loadValuationIn } from "./valuation-source";
 
 const WeekRecapOperation = Schema.Literals(["categories", "rows"]);
@@ -39,7 +40,7 @@ export const loadWeekRecap = Effect.fn("WeekRecapCore.loadWeekRecap")(function* 
 ) {
     const queryStart = startOfDay(addDays(startOfWeek(week, firstWeekday), -7));
 
-    const [txData, catData, valuation] = yield* Effect.all(
+    const [txData, catData, partData, valuation] = yield* Effect.all(
         [
             Effect.tryPromise({
                 catch: failedAt("rows"),
@@ -53,6 +54,7 @@ export const loadWeekRecap = Effect.fn("WeekRecapCore.loadWeekRecap")(function* 
                             date: transactions.date,
                             exchangeRate: transactions.exchangeRate,
                             exchangeRateType: transactions.exchangeRateType,
+                            id: transactions.id,
                             income: transactions.income,
                         })
                         .from(transactions)
@@ -67,6 +69,10 @@ export const loadWeekRecap = Effect.fn("WeekRecapCore.loadWeekRecap")(function* 
             Effect.tryPromise({
                 catch: failedAt("categories"),
                 try: () => db.select().from(categories).where(isNull(categories.deletedAt)),
+            }),
+            Effect.tryPromise({
+                catch: failedAt("rows"),
+                try: () => livePartsQuery(db),
             }),
             loadValuationIn(db, currency),
         ],
@@ -89,6 +95,7 @@ export const loadWeekRecap = Effect.fn("WeekRecapCore.loadWeekRecap")(function* 
         ...row,
         parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
+    const parts = partsByEntryIn(partData, categoriesById);
 
-    return weekRecap({ categoriesById, firstWeekday, language, now, rows, valuation, week });
+    return weekRecap({ categoriesById, firstWeekday, language, now, parts, rows, valuation, week });
 });

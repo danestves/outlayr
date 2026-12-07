@@ -1,3 +1,4 @@
+import { rowsByPart } from "@outlayr/money/split";
 import { valueDatedRowsIn } from "@outlayr/money/valuation";
 import { and, gte, isNull, lte, min } from "drizzle-orm";
 
@@ -29,6 +30,7 @@ import type {
 import { useLanguage } from "@/i18n/context";
 
 import { useLiveQuery } from "./live-query";
+import { useParts } from "./splits";
 import { useValuation } from "./use-valuation";
 
 export interface UseInsightsResult {
@@ -38,6 +40,8 @@ export interface UseInsightsResult {
     buckets: InsightsBucket[];
     categoriesById: Map<string, CategoryMeta>;
     end: Date;
+    /** One row per entry, whole and valued: counts and category-blind sums read these. */
+    entries: InsightsContribution[];
     /** The empty state turns on this, not on the window being empty. */
     hasHistory: boolean;
     income: number;
@@ -86,6 +90,7 @@ export function useInsights(
                     date: transactions.date,
                     exchangeRate: transactions.exchangeRate,
                     exchangeRateType: transactions.exchangeRateType,
+                    id: transactions.id,
                     income: transactions.income,
                 })
                 .from(transactions)
@@ -127,25 +132,33 @@ export function useInsights(
     }
     // parentId comes from this map, not a join: `useLiveQuery` only invalidates on its watched table, so a joined
     // parentId would survive a re-parent and bucket spend under the old parent.
-    const valued = valueDatedRowsIn(txData, displayCurrency, rates);
-    const rows: InsightsContribution[] = txData.map((row, index) => ({
+    const parts = useParts(db, categoriesById);
+    const values = valueDatedRowsIn(txData, displayCurrency, rates);
+    const entries: InsightsContribution[] = txData.map((row, index) => ({
         // `amount` is the valued amount from here down, not the row's stored one.
-        amount: valued[index] ?? 0,
+        amount: values[index] ?? 0,
+        categoryId: row.categoryId,
+        date: row.date,
+        income: row.income,
+        parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
+    }));
+    const rows: InsightsContribution[] = rowsByPart(
+        txData.map((row, index) => ({ ...row, amount: values[index] ?? 0 })),
+        parts,
+        (row) => row.id
+    ).map((row) => ({
+        amount: row.amount,
         categoryId: row.categoryId,
         date: row.date,
         income: row.income,
         parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
     const now = new Date(nowMs);
-    const {
-        buckets,
-        categories: composition,
-        income,
-        priorCategories: priorComposition,
-        priorIncome,
-        priorSpent,
-        spent,
-    } = aggregateInsightsWindows(rows, categoriesById, period, measure, now, offset, cal, language);
+    const windowsOf = (from: readonly InsightsContribution[]) =>
+        aggregateInsightsWindows(from, categoriesById, period, measure, now, offset, cal, language);
+    // Summing parts drifts by a float: 2.51 + 7.55 is over 10.06, enough to tip an even month into overspent.
+    const { buckets, income, priorIncome, priorSpent, spent } = windowsOf(entries);
+    const { categories: composition, priorCategories: priorComposition } = windowsOf(rows);
     const total = periodTotal(buckets);
     const net = income - spent;
     const divisor = elapsedSlots(period, now, offset, cal);
@@ -167,6 +180,7 @@ export function useInsights(
         buckets,
         categoriesById,
         end: windowEnd(period, now, offset, cal),
+        entries,
         hasHistory: earliest != null,
         income,
         label: windowLabel(period, offset, now, cal, language),

@@ -5,7 +5,7 @@ import type { Budget, BudgetDraft, MainBudget } from "@/lib/budget-writes";
 import { windowAnchorDay } from "@/lib/budget-writes";
 import { periodInstant, standingAt } from "@/lib/dashboard-series";
 import type { CategoryBudget } from "@/lib/dashboard-series";
-import { endOfDay, round, startOfDay, UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
+import { endOfDay, foldParts, round, startOfDay, UNCATEGORIZED_ID } from "@/lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow } from "@/lib/dashboard-series-ledger";
 import { daysFrom, periodKeyOf, periodOf, shiftPeriodKey } from "@/lib/dashboard-series-period";
 import type { Period } from "@/lib/dashboard-series-period";
@@ -314,7 +314,7 @@ export function budgetsOverview(ledger: Ledger, period: Period): BudgetsOverview
     const openSpend = (categoryId: string, from: string, to: string) =>
         round(
             ledger,
-            ledger.rows
+            ledger.parts
                 .filter(
                     (row) =>
                         !row.income &&
@@ -479,12 +479,12 @@ export function budgetDetail(ledger: Ledger, categoryId: string, period: Period)
     const rows =
         phase === "ahead"
             ? []
-            : ledger.rows
-                  .filter(
+            : foldParts(
+                  ledger.parts.filter(
                       (row) =>
                           !row.income && row.day >= window.from && row.day <= through && contributes(row, categoryId)
                   )
-                  .toSorted((a, b) => b.at - a.at);
+              ).toSorted((a, b) => b.at - a.at);
     const spent = line
         ? line.standing.spent
         : round(

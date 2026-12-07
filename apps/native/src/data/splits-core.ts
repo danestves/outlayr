@@ -1,12 +1,14 @@
-import { isBalanced } from "@outlayr/money/split";
-import type { Allocation } from "@outlayr/money/split";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { isBalanced, partsByEntry, rowsWithin } from "@outlayr/money/split";
+import type { Allocation, PartsByEntry, StoredPart } from "@outlayr/money/split";
+import { and, asc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import type { SpendDb } from "@/data/budget-spent";
 import type { Database } from "@/db/client";
-import { transactionSplits } from "@/db/schema";
+import { transactionSplits, transactions } from "@/db/schema";
 import { newId } from "@/domain/ids";
 
 /** Failed, never written: the row and its parts would state different amounts to every category total. */
@@ -43,6 +45,76 @@ export function splitsForQuery(db: Database, transactionId: string) {
         .from(transactionSplits)
         .where(and(eq(transactionSplits.transactionId, transactionId), isNull(transactionSplits.deletedAt)))
         .orderBy(asc(transactionSplits.sortOrder));
+}
+
+/** Every live part at once, for the totals that attribute an entry's amount to its categories. */
+export function livePartsQuery(db: SpendDb) {
+    return db
+        .select({
+            amount: transactionSplits.amount,
+            categoryId: transactionSplits.categoryId,
+            transactionId: transactionSplits.transactionId,
+        })
+        .from(transactionSplits)
+        .where(isNull(transactionSplits.deletedAt));
+}
+
+/** A part filed under a deleted category has no category left to credit. */
+export function partsByEntryIn(
+    rows: readonly StoredPart[],
+    categoriesWithId: { has: (id: string) => boolean }
+): PartsByEntry {
+    return partsByEntry(
+        rows.map((row) => ({
+            ...row,
+            categoryId: row.categoryId !== null && categoriesWithId.has(row.categoryId) ? row.categoryId : null,
+        }))
+    );
+}
+
+/** Matches an entry whose own category is not in scope but a live part of it is. */
+export function partInScope(db: SpendDb, categoryIds: readonly string[]): SQL {
+    return exists(
+        db
+            .select({ one: sql<number>`1` })
+            .from(transactionSplits)
+            .where(
+                and(
+                    eq(transactionSplits.transactionId, transactions.id),
+                    isNull(transactionSplits.deletedAt),
+                    inArray(transactionSplits.categoryId, [...categoryIds])
+                )
+            )
+    );
+}
+
+interface ScopedRow {
+    amount: number;
+    amountUsd?: number | null;
+    categoryId: string | null;
+    id: string;
+    lent: number;
+}
+
+/**
+ * One row per entry with only the amount in scope, its `lent` raised by the rest so the row still says what was paid.
+ */
+export function categoryScopedRows<Row extends ScopedRow>(
+    rows: readonly Row[],
+    parts: PartsByEntry,
+    categoryIds: readonly string[]
+): Row[] {
+    const scope = new Set(categoryIds);
+    const wholeById = new Map(rows.map((row) => [row.id, row]));
+    return rowsWithin(
+        rows,
+        parts,
+        (row) => row.id,
+        (categoryId) => categoryId !== null && scope.has(categoryId)
+    ).map((row) => {
+        const whole = wholeById.get(row.id);
+        return whole === undefined ? row : { ...row, lent: row.lent + (whole.amount - row.amount) };
+    });
 }
 
 export const splitsRepo = {

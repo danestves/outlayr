@@ -77,6 +77,7 @@ function ledgerWith({ deskRepeats = false, planned = true, rent = true } = {}) {
                   ]
                 : [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [
                 entry("desk", "Desk", "2026-09-10", deskRepeats ? RECURRING_TYPE.monthly : RECURRING_TYPE.none),
                 ...(rent ? [entry("rent", "Rent", "2026-10-10", RECURRING_TYPE.monthly)] : []),

@@ -74,6 +74,7 @@ function ledgerWith({
             outsideMoves: [],
             outsidePayments: [],
             savingsGoals: [],
+            transactionSplits: [],
             transactions: [
                 {
                     ...envelope("desk"),

@@ -3,7 +3,7 @@ import { capitalizeCategoryName, detectCategoryCollision } from "@outlayr/money/
 import type { LedgerBooks } from "@/lib/ledger-books";
 
 import { liveCategories } from "../../../../lib/category-writes";
-import { rowsOf, total, UNCATEGORIZED_ID } from "../../../../lib/dashboard-series-ledger";
+import { foldParts, partsOf, rowsOf, total, UNCATEGORIZED_ID } from "../../../../lib/dashboard-series-ledger";
 import type { Ledger, LedgerRow } from "../../../../lib/dashboard-series-ledger";
 import { periodOf, shiftPeriodKey } from "../../../../lib/dashboard-series-period";
 import type { Period } from "../../../../lib/dashboard-series-period";
@@ -63,6 +63,7 @@ export interface CategoryFigures {
     allTime: number;
     count: number;
     months: readonly { amount: number; key: string }[];
+    parts: readonly LedgerRow[];
     rows: readonly LedgerRow[];
     share: number;
     spent: number;
@@ -87,11 +88,11 @@ export const categoryShare = (
 
 export function categoryFigures(ledger: Ledger, category: Category, period: Period): CategoryFigures {
     const pool = rowsOf(ledger, NO_SCOPE, category.income);
-    const mine = pool.filter((row) =>
+    const mine = partsOf(ledger, NO_SCOPE, category.income).filter((row) =>
         category.parentId === null ? row.topId === category.localId : row.categoryId === category.localId
     );
-    const rows = within(mine, period);
-    const spent = total(ledger, rows);
+    const rows = foldParts(within(mine, period));
+    const spent = total(ledger, within(mine, period));
     const firstDay = mine.reduce((first, row) => (row.day < first ? row.day : first), ledger.today);
     const months = Array.from({ length: MONTHS_CHARTED }, (_, index) => {
         const each = periodOf(shiftPeriodKey(period.key, index + 1 - MONTHS_CHARTED), ledger.firstDayOfMonth);
@@ -99,9 +100,10 @@ export function categoryFigures(ledger: Ledger, category: Category, period: Peri
     });
     const compared = months.slice(-1 - MONTHS_COMPARED, -1).filter((month) => month.from >= firstDay);
     return {
-        allTime: mine.length,
+        allTime: new Set(mine.map((row) => row.id)).size,
         count: rows.length,
         months,
+        parts: within(mine, period),
         rows: rows.toSorted((a, b) => b.at - a.at),
         share: shareOf(ledger, pool, period, spent),
         spent,
@@ -116,16 +118,19 @@ export interface CategoryLine {
 }
 
 export function categoryLines(ledger: Ledger, income: boolean, period: Period) {
-    const lines = new Map<string, { entries: number; rows: LedgerRow[] }>();
+    const lines = new Map<string, { ids: Set<string>; entries: number; rows: LedgerRow[] }>();
     const add = (id: string, row: LedgerRow) => {
-        const line = lines.get(id) ?? { entries: 0, rows: [] };
-        line.entries += 1;
+        const line = lines.get(id) ?? { entries: 0, ids: new Set<string>(), rows: [] };
+        if (!line.ids.has(row.id)) {
+            line.ids.add(row.id);
+            line.entries += 1;
+        }
         if (row.day >= period.from && row.day <= period.to) {
             line.rows.push(row);
         }
         lines.set(id, line);
     };
-    for (const row of rowsOf(ledger, NO_SCOPE, income)) {
+    for (const row of partsOf(ledger, NO_SCOPE, income)) {
         if (row.topId !== UNCATEGORIZED_ID) {
             add(row.topId, row);
         }
