@@ -18,6 +18,8 @@ export interface ExpenseContribution {
     amount: number;
     categoryId: string | null;
     date: Date;
+    /** Shared by the parts of one split; unset on an entry that isn't split. */
+    entryId?: string;
     parentId: string | null;
     /** A split's first part holds the entry's whole valued amount; every other part holds 0. */
     whole?: number;
@@ -31,9 +33,25 @@ export function amountToward(row: ExpenseContribution, categoryId: string | null
     return contributesTo(row, categoryId) ? row.amount : 0;
 }
 
+/** One per purchase with something in scope: two parts under one parent are a single purchase there. */
+export function purchasesToward(
+    rows: readonly ExpenseContribution[],
+    categoryId: string | null | undefined
+): { amount: number; date: Date }[] {
+    const purchases = new Map<ExpenseContribution | string, { amount: number; date: Date }>();
+    for (const row of rows) {
+        const amount = amountToward(row, categoryId);
+        if (amount !== 0) {
+            const key = row.entryId ?? row;
+            purchases.set(key, { amount: (purchases.get(key)?.amount ?? 0) + amount, date: row.date });
+        }
+    }
+    return [...purchases.values()];
+}
+
 /** One contribution per allocation; only a split's first part carries the entry's whole amount. */
 export function contributionsOf(
-    entry: { amount: number; categoryId: string | null; date: Date },
+    entry: { amount: number; categoryId: string | null; date: Date; id: string },
     allocations: readonly Allocation[],
     parentOf: (categoryId: string | null) => string | null
 ): ExpenseContribution[] {
@@ -46,6 +64,7 @@ export function contributionsOf(
             parentId: parentOf(categoryId),
         };
         if (split) {
+            row.entryId = entry.id;
             row.whole = index === 0 ? entry.amount : 0;
         }
         return row;

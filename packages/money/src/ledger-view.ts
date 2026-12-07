@@ -516,7 +516,7 @@ const budgetContext = (
     const parts = partsByEntry(books.transactionSplits);
     const contributions: ExpenseContribution[] = expenses.flatMap((row, index) => {
         const date = wall(row.date, offsetAt(row.date));
-        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date };
+        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date, id: row.localId };
         return contributionsOf(whole, allocationsFor(whole, parts.get(row.localId) ?? []), (categoryId) =>
             categoryId ? (categories.get(categoryId)?.parentId ?? null) : null
         );

@@ -56,6 +56,7 @@ export interface BiggestFinding extends FindingBase {
     categoryId: string;
     day: string;
     days: readonly DaySpend[];
+    entryId: string;
     kind: "biggest";
     name: string;
 }
@@ -118,6 +119,12 @@ const percentOf = (part: number, whole: number) => (whole > 0 ? part / whole : 0
 
 const largestExpense = (rows: readonly LedgerRow[]) =>
     rows.reduce<LedgerRow | null>((top, row) => (top === null || row.amount > top.amount ? row : top), null);
+
+/** Largest first, after the purchase a finding names: its part in this category can be smaller than others. */
+export function entriesRanked(finding: Finding, rows: readonly LedgerRow[]): LedgerRow[] {
+    const named = (row: LedgerRow) => Number(finding.kind === "biggest" && finding.entryId === row.id);
+    return rows.toSorted((a, b) => named(b) - named(a) || b.amount - a.amount);
+}
 
 function daysOf(ledger: Ledger, rows: readonly LedgerRow[]): DaySpend[] {
     const sums = new Map<string, number>();
@@ -213,6 +220,7 @@ export function findingsOf({
                 ledger,
                 parts.filter((row) => row.topId === categorized.topId || row.categoryId === categorized.topId)
             ),
+            entryId: biggest.id,
             id: "biggest",
             impact: biggest.amount,
             kind: "biggest",

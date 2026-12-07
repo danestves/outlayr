@@ -1,3 +1,4 @@
+import { contributionsOf } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { describe, expect, it } from "vite-plus/test";
@@ -83,5 +84,22 @@ describe("buildDaySlots", () => {
                 (block) => block.amount
             )
         ).toStrictEqual([60]);
+    });
+
+    it("counts a purchase split between two subcategories once in their parent's day", () => {
+        const rows = contributionsOf(
+            { amount: 100, categoryId: "food", date: new Date(2026, 6, 25, 9), id: "lunch" },
+            [
+                { amount: 55, categoryId: "eating-out" },
+                { amount: 45, categoryId: "groceries" },
+            ],
+            () => "food"
+        );
+
+        const slots = buildDaySlots(rows, { categoryId: "food", limit: 50, now: NOW, window: TODAY });
+
+        expect(slots.blocks.map((block) => block.amount)).toStrictEqual([100]);
+        expect(slots.overflow).toBe(1);
+        expect(slots.median).toBe(100);
     });
 });

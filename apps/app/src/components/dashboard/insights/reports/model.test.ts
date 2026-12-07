@@ -142,6 +142,10 @@ describe("buildReport", () => {
             ["home", 30],
         ]);
         expect(byCategory.entries).toBe(1);
+        expect(byCategory.sources.map(({ row }) => [row.categoryId, row.amount])).toStrictEqual([
+            ["food", 70],
+            ["home", 30],
+        ]);
         expect(byCategory.totals.total).toBe(100);
         expect(byMerchant.rows.map((row) => [row.label.id, row.total])).toStrictEqual([["target", 100]]);
         expect(byMerchant.entries).toBe(1);

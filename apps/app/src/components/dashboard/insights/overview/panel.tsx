@@ -24,6 +24,7 @@ import { PanelAside } from "../../panel-aside";
 import type { Usual } from "../answers";
 import { useInsightsFormat } from "../format";
 import { FIGURE, OnwardButton, Pill, stepStyle } from "../parts";
+import { entriesRanked } from "./findings";
 import type { Finding } from "./findings";
 import { categoryHistory } from "./model";
 import { useFindingWords } from "./words";
@@ -202,7 +203,8 @@ function usePanelData(finding: Finding, usual: Usual | null, budgets: ReadonlyMa
             const category = ledger.categories.get(row.topId);
             return category ? categoryName(category) : "";
         };
-        const entries = rows
+        const entries = entriesRanked(finding, rows)
+            .slice(0, SHOWN_ENTRIES)
             .map((row) => ({
                 account: row.accountId === null ? "" : (ledger.accounts.get(row.accountId)?.name ?? ""),
                 amount: row.amount,
@@ -210,9 +212,7 @@ function usePanelData(finding: Finding, usual: Usual | null, budgets: ReadonlyMa
                 id: row.id,
                 income,
                 name: nameOf(row),
-            }))
-            .toSorted((a, b) => b.amount - a.amount)
-            .slice(0, SHOWN_ENTRIES);
+            }));
         const grouped = new Map<string, Merchant>();
         for (const row of rows) {
             const name = nameOf(row);

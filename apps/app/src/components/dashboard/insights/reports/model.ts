@@ -431,7 +431,7 @@ export function buildReport({ books, definition, ledger }: ReportInput): Report 
         measure,
         rise: riseOf(ledger, rows),
         rows,
-        sources,
+        sources: split ? placed : sources,
         totals: rowOf(ledger, measure, special("total", "", "other"), totalsFrom, columns.length),
     };
 }

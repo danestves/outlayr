@@ -1,5 +1,5 @@
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
-import { amountToward, lastMsBefore, spentForCategory, spentForMain } from "@outlayr/money/budget-spent";
+import { lastMsBefore, purchasesToward, spentForCategory, spentForMain } from "@outlayr/money/budget-spent";
 import { typicalSpend } from "@outlayr/money/budget-typical";
 import { BUDGET_TYPE, periodEnd, startOfPeriod } from "@outlayr/money/budget-window";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
@@ -104,11 +104,8 @@ export function BudgetLimitBody({
         window,
     });
 
-    const sampleSize = contributions.filter(
-        (row) =>
-            row.date.getTime() >= window.start.getTime() &&
-            row.date.getTime() <= nowMs &&
-            amountToward(row, target.categoryId) !== 0
+    const sampleSize = purchasesToward(contributions, target.categoryId).filter(
+        ({ date }) => date.getTime() >= window.start.getTime() && date.getTime() <= nowMs
     ).length;
 
     const [opening] = useState(

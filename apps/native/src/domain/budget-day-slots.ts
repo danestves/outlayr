@@ -1,4 +1,4 @@
-import { amountToward } from "@outlayr/money/budget-spent";
+import { purchasesToward } from "@outlayr/money/budget-spent";
 import type { ExpenseContribution } from "@outlayr/money/budget-spent";
 import type { BudgetWindow } from "@outlayr/money/budget-window";
 import { median } from "@outlayr/money/stats";
@@ -37,14 +37,11 @@ export interface DaySlotsOptions {
 
 /** Over all history, not just the window. Null means no history, and the caller must not guess a slot. */
 export function categoryMedian(rows: readonly ExpenseContribution[], categoryId: string | null = null): number | null {
-    const amounts: number[] = [];
-    for (const row of rows) {
-        const amount = amountToward(row, categoryId);
-        if (amount > 0) {
-            amounts.push(amount);
-        }
-    }
-    return median(amounts);
+    return median(
+        purchasesToward(rows, categoryId)
+            .map(({ amount }) => amount)
+            .filter((amount) => amount > 0)
+    );
 }
 
 export function buildDaySlots(rows: readonly ExpenseContribution[], options: DaySlotsOptions): DaySlots {
@@ -53,21 +50,17 @@ export function buildDaySlots(rows: readonly ExpenseContribution[], options: Day
     const endMs = window.end.getTime();
     const nowMs = now.getTime();
 
-    const inWindow = rows
-        .filter((row) => {
-            if (amountToward(row, categoryId) <= 0) {
-                return false;
-            }
-            const at = row.date.getTime();
-            return at >= startMs && at < endMs && at <= nowMs;
+    const inWindow = purchasesToward(rows, categoryId)
+        .filter(({ amount, date }) => {
+            const at = date.getTime();
+            return amount > 0 && at >= startMs && at < endMs && at <= nowMs;
         })
         .sort((a, b) => a.date.getTime() - b.date.getTime());
 
     const blocks: DayBlock[] = [];
     let spent = 0;
     let overflow = 0;
-    for (const row of inWindow) {
-        const amount = amountToward(row, categoryId);
+    for (const { amount } of inWindow) {
         const start = spent;
         spent += amount;
         const over = spent > limit;

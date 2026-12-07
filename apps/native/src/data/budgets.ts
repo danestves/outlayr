@@ -157,7 +157,7 @@ export function expenseContributionsFrom(
 ): ExpenseContribution[] {
     const values = valueDatedRowsIn(rows, displayCurrency, rates);
     return rows.flatMap((row, index) => {
-        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date: row.date };
+        const whole = { amount: values[index] ?? 0, categoryId: row.categoryId, date: row.date, id: row.id };
         return contributionsOf(whole, allocationsFor(whole, parts.get(row.id) ?? []), (categoryId) =>
             categoryId ? (categoryMeta.get(categoryId)?.parentId ?? null) : null
         );

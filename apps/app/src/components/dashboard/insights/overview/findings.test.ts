@@ -8,7 +8,7 @@ import type { CategoryBudget } from "../../../../lib/dashboard-series";
 import { prepareLedger } from "../../../../lib/dashboard-series-ledger";
 import { periodOf } from "../../../../lib/dashboard-series-period";
 import { usualSpend } from "../answers";
-import { findingsOf } from "./findings";
+import { entriesRanked, findingsOf } from "./findings";
 import { paceOf } from "./model";
 import type { Subscriptions } from "./model";
 
@@ -139,6 +139,21 @@ describe("the biggest finding", () => {
 
         expect(biggest).toMatchObject({ amount: 100, categoryId: "home" });
         expect(biggest?.kind === "biggest" ? biggest.days.reduce((sum, day) => sum + day.spent, 0) : null).toBe(70);
+    });
+
+    it("lists its own entry first when its part is smaller than other purchases", () => {
+        const others = ["a", "b"].map((id) => entry(id, "2026-10-05T12:00:00Z", 60, "food"));
+        const ledger = prepareLedger(
+            booksWith([...others, entry("split", "2026-10-04T12:00:00Z", 100, "food")], {
+                categories: [category("food", "Groceries"), category("home", "Home")],
+                transactionSplits: [part("split", "food", 51, 0), part("split", "home", 49, 1)],
+            }),
+            NOW
+        );
+        const biggest = reportOf(ledger).findings.find((finding) => finding.kind === "biggest");
+        const food = ledger.parts.filter((row) => row.topId === "food");
+
+        expect(biggest && entriesRanked(biggest, food).map((row) => row.amount)).toStrictEqual([51, 60, 60]);
     });
 });
 

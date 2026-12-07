@@ -154,15 +154,11 @@ export function useInsights(
         parentId: row.categoryId ? (categoriesById.get(row.categoryId)?.parentId ?? null) : null,
     }));
     const now = new Date(nowMs);
-    const {
-        buckets,
-        categories: composition,
-        income,
-        priorCategories: priorComposition,
-        priorIncome,
-        priorSpent,
-        spent,
-    } = aggregateInsightsWindows(rows, categoriesById, period, measure, now, offset, cal, language);
+    const windowsOf = (from: readonly InsightsContribution[]) =>
+        aggregateInsightsWindows(from, categoriesById, period, measure, now, offset, cal, language);
+    // Summing parts drifts by a float: 2.51 + 7.55 is over 10.06, enough to tip an even month into overspent.
+    const { buckets, income, priorIncome, priorSpent, spent } = windowsOf(entries);
+    const { categories: composition, priorCategories: priorComposition } = windowsOf(rows);
     const total = periodTotal(buckets);
     const net = income - spent;
     const divisor = elapsedSlots(period, now, offset, cal);
