@@ -307,6 +307,18 @@
         --badge: #ff383c;
         --title-ink: #000;
         --sheet-backdrop: #c2c0bb;
+        --symbol-add: url("../../../../native/assets/toolbar-symbols/add.svg");
+        --symbol-balances: url("../../../../native/assets/tab-symbols/budgets.svg");
+        --symbol-balances-selected: url("../../../../native/assets/tab-symbols/budgets-selected.svg");
+        --symbol-filter: url("../../../../native/assets/toolbar-symbols/filter.svg");
+        --symbol-insights: url("../../../../native/assets/tab-symbols/insights.svg");
+        --symbol-insights-selected: url("../../../../native/assets/tab-symbols/insights-selected.svg");
+        --symbol-log: url("../../../../native/assets/tab-symbols/log.svg");
+        --symbol-log-selected: url("../../../../native/assets/tab-symbols/log-selected.svg");
+        --symbol-reorder: url("../../../../native/assets/toolbar-symbols/reorder.svg");
+        --symbol-search: url("../../../../native/assets/toolbar-symbols/search.svg");
+        --symbol-settings: url("../../../../native/assets/tab-symbols/settings.svg");
+        --symbol-settings-selected: url("../../../../native/assets/tab-symbols/settings-selected.svg");
     }
 
     [data-app-replica][data-app-theme="dark"] {

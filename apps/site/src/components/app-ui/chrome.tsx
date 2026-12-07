@@ -2,26 +2,23 @@ import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { CSSProperties, ReactNode } from "react";
 
-import budgetsSelected from "../../../../native/assets/tab-symbols/budgets-selected.svg?url";
-import budgets from "../../../../native/assets/tab-symbols/budgets.svg?url";
-import insightsSelected from "../../../../native/assets/tab-symbols/insights-selected.svg?url";
-import insights from "../../../../native/assets/tab-symbols/insights.svg?url";
-import logSelected from "../../../../native/assets/tab-symbols/log-selected.svg?url";
-import log from "../../../../native/assets/tab-symbols/log.svg?url";
-import settingsSelected from "../../../../native/assets/tab-symbols/settings-selected.svg?url";
-import settings from "../../../../native/assets/tab-symbols/settings.svg?url";
-import filter from "../../../../native/assets/toolbar-symbols/filter.svg?url";
-import search from "../../../../native/assets/toolbar-symbols/search.svg?url";
 import { useReplica } from "./canvas";
 import type { AppKey } from "./strings";
 import { fontAscent, systemTrak, textLineHeight } from "./type";
 
-export const TOOLBAR_SYMBOLS = { filter, search } as const;
+export const TOOLBAR_SYMBOLS = {
+    add: "var(--symbol-add)",
+    filter: "var(--symbol-filter)",
+    reorder: "var(--symbol-reorder)",
+    search: "var(--symbol-search)",
+} as const;
 
 type CustomStyle = CSSProperties & Record<`--${string}`, string>;
 
+/** A `src` URL is repeated in the HTML of every use; a `var(--symbol-*)` from app-theme.css is sent once. */
 export function SymbolMask({ color, size, src }: { color: string; size: number; src: string }) {
-    const mask = `url("${src}") center / contain no-repeat`;
+    const image = src.startsWith("var(") ? src : `url("${src}")`;
+    const mask = `${image} center / contain no-repeat`;
     return <div style={{ backgroundColor: color, height: size, mask, WebkitMask: mask, width: size }} />;
 }
 
@@ -114,10 +111,10 @@ export function NavHeader({ end, start, title }: { end: string; start: string; t
 }
 
 const TABS = [
-    { icon: log, label: "nav.tab.log", selectedIcon: logSelected },
-    { icon: insights, label: "nav.tab.insights", selectedIcon: insightsSelected },
-    { icon: budgets, label: "nav.tab.balances", selectedIcon: budgetsSelected },
-    { icon: settings, label: "nav.tab.settings", selectedIcon: settingsSelected },
+    { icon: "var(--symbol-log)", label: "nav.tab.log", selectedIcon: "var(--symbol-log-selected)" },
+    { icon: "var(--symbol-insights)", label: "nav.tab.insights", selectedIcon: "var(--symbol-insights-selected)" },
+    { icon: "var(--symbol-balances)", label: "nav.tab.balances", selectedIcon: "var(--symbol-balances-selected)" },
+    { icon: "var(--symbol-settings)", label: "nav.tab.settings", selectedIcon: "var(--symbol-settings-selected)" },
 ] as const satisfies readonly { icon: string; label: AppKey; selectedIcon: string }[];
 
 export type TabName = "log" | "insights" | "balances" | "settings";
