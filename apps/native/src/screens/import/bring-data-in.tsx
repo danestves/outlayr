@@ -113,6 +113,16 @@ export function BringDataIn() {
                     title={IMPORT_APP_NAMES.bluecoins}
                 />
                 <ImportRow
+                    detail={t("appImport.sources.moneyProDetail")}
+                    leading={<SourceLogo source="moneyPro" />}
+                    onPress={() => {
+                        appImportSession.selectApp("moneyPro");
+                        router.push(paths.intro);
+                    }}
+                    testID="import-source-money-pro"
+                    title={IMPORT_APP_NAMES.moneyPro}
+                />
+                <ImportRow
                     detail={notionDetail()}
                     leading={<SourceLogo source="notion" />}
                     onPress={() => {

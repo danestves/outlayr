@@ -41,6 +41,7 @@ import { Route as AccountAppImportIndexRouteImport } from './routes/_account/_ap
 import { Route as AccountAppImportBluecoinsRouteImport } from './routes/_account/_app.import.bluecoins'
 import { Route as AccountAppImportFileRouteImport } from './routes/_account/_app.import.file'
 import { Route as AccountAppImportMoneyManagerRouteImport } from './routes/_account/_app.import.money-manager'
+import { Route as AccountAppImportMoneyProRouteImport } from './routes/_account/_app.import.money-pro'
 import { Route as AccountAppImportTuCajaRouteImport } from './routes/_account/_app.import.tu-caja'
 import { Route as AccountAppInsightsIndexRouteImport } from './routes/_account/_app.insights.index'
 import { Route as AccountAppInsightsBreakdownRouteImport } from './routes/_account/_app.insights.breakdown'
@@ -236,6 +237,12 @@ const AccountAppImportMoneyManagerRoute =
     path: '/money-manager',
     getParentRoute: () => AccountAppImportRoute,
   } as any)
+const AccountAppImportMoneyProRoute =
+  AccountAppImportMoneyProRouteImport.update({
+    id: '/money-pro',
+    path: '/money-pro',
+    getParentRoute: () => AccountAppImportRoute,
+  } as any)
 const AccountAppImportTuCajaRoute = AccountAppImportTuCajaRouteImport.update({
   id: '/tu-caja',
   path: '/tu-caja',
@@ -425,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/import/bluecoins': typeof AccountAppImportBluecoinsRoute
   '/import/file': typeof AccountAppImportFileRoute
   '/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/import/money-pro': typeof AccountAppImportMoneyProRoute
   '/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
@@ -483,6 +491,7 @@ export interface FileRoutesByTo {
   '/import/bluecoins': typeof AccountAppImportBluecoinsRoute
   '/import/file': typeof AccountAppImportFileRoute
   '/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/import/money-pro': typeof AccountAppImportMoneyProRoute
   '/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
@@ -547,6 +556,7 @@ export interface FileRoutesById {
   '/_account/_app/import/bluecoins': typeof AccountAppImportBluecoinsRoute
   '/_account/_app/import/file': typeof AccountAppImportFileRoute
   '/_account/_app/import/money-manager': typeof AccountAppImportMoneyManagerRoute
+  '/_account/_app/import/money-pro': typeof AccountAppImportMoneyProRoute
   '/_account/_app/import/tu-caja': typeof AccountAppImportTuCajaRoute
   '/_account/_app/insights/breakdown': typeof AccountAppInsightsBreakdownRoute
   '/_account/_app/insights/cash-flow': typeof AccountAppInsightsCashFlowRoute
@@ -610,6 +620,7 @@ export interface FileRouteTypes {
     | '/import/bluecoins'
     | '/import/file'
     | '/import/money-manager'
+    | '/import/money-pro'
     | '/import/tu-caja'
     | '/insights/breakdown'
     | '/insights/cash-flow'
@@ -668,6 +679,7 @@ export interface FileRouteTypes {
     | '/import/bluecoins'
     | '/import/file'
     | '/import/money-manager'
+    | '/import/money-pro'
     | '/import/tu-caja'
     | '/insights/breakdown'
     | '/insights/cash-flow'
@@ -731,6 +743,7 @@ export interface FileRouteTypes {
     | '/_account/_app/import/bluecoins'
     | '/_account/_app/import/file'
     | '/_account/_app/import/money-manager'
+    | '/_account/_app/import/money-pro'
     | '/_account/_app/import/tu-caja'
     | '/_account/_app/insights/breakdown'
     | '/_account/_app/insights/cash-flow'
@@ -1000,6 +1013,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountAppImportMoneyManagerRouteImport
       parentRoute: typeof AccountAppImportRoute
     }
+    '/_account/_app/import/money-pro': {
+      id: '/_account/_app/import/money-pro'
+      path: '/money-pro'
+      fullPath: '/import/money-pro'
+      preLoaderRoute: typeof AccountAppImportMoneyProRouteImport
+      parentRoute: typeof AccountAppImportRoute
+    }
     '/_account/_app/import/tu-caja': {
       id: '/_account/_app/import/tu-caja'
       path: '/tu-caja'
@@ -1210,6 +1230,7 @@ interface AccountAppImportRouteChildren {
   AccountAppImportBluecoinsRoute: typeof AccountAppImportBluecoinsRoute
   AccountAppImportFileRoute: typeof AccountAppImportFileRoute
   AccountAppImportMoneyManagerRoute: typeof AccountAppImportMoneyManagerRoute
+  AccountAppImportMoneyProRoute: typeof AccountAppImportMoneyProRoute
   AccountAppImportTuCajaRoute: typeof AccountAppImportTuCajaRoute
   AccountAppImportIndexRoute: typeof AccountAppImportIndexRoute
 }
@@ -1218,6 +1239,7 @@ const AccountAppImportRouteChildren: AccountAppImportRouteChildren = {
   AccountAppImportBluecoinsRoute: AccountAppImportBluecoinsRoute,
   AccountAppImportFileRoute: AccountAppImportFileRoute,
   AccountAppImportMoneyManagerRoute: AccountAppImportMoneyManagerRoute,
+  AccountAppImportMoneyProRoute: AccountAppImportMoneyProRoute,
   AccountAppImportTuCajaRoute: AccountAppImportTuCajaRoute,
   AccountAppImportIndexRoute: AccountAppImportIndexRoute,
 }

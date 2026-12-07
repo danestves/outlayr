@@ -18,6 +18,7 @@ import { useIntlayer } from "react-intlayer";
 
 import bluecoinsLogo from "@/assets/import-sources/bluecoins.jpg";
 import moneyManagerLogo from "@/assets/import-sources/money-manager.jpg";
+import moneyProLogo from "@/assets/import-sources/money-pro.jpg";
 import notionLogo from "@/assets/import-sources/notion.jpg";
 import tuCajaLogo from "@/assets/import-sources/tu-caja.jpg";
 import { Glyph } from "@/components/dashboard/accounts/glyph";
@@ -178,6 +179,7 @@ export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
     bluecoins: DatabaseBackupIcon,
     csv: Note01Icon,
     moneyManager: Wallet01Icon,
+    moneyPro: Pdf01Icon,
     notion: Notion01Icon,
     pdf: Pdf01Icon,
     tuCaja: PackageIcon,
@@ -186,6 +188,7 @@ export const SOURCE_ICON: Record<ImportSource, IconSvgElement> = {
 const SOURCE_LOGO: Partial<Record<ImportSource, string>> = {
     bluecoins: bluecoinsLogo,
     moneyManager: moneyManagerLogo,
+    moneyPro: moneyProLogo,
     notion: notionLogo,
     tuCaja: tuCajaLogo,
 };

@@ -53,6 +53,7 @@ const IMPORT_SOURCE = {
     moneyManager: "money_manager",
     tuCaja: "tu_caja",
     bluecoins: "bluecoins",
+    moneyPro: "money_pro",
 } as const satisfies Record<WebImportApp, string>;
 
 export function AppImport({ app }: { app: WebImportApp }) {

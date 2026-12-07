@@ -7,7 +7,7 @@ import type { ImportApp } from "./import-app";
 export type CategoryPreset = CanonicalCategoryName<"expense" | "income">;
 
 /**
- * Rows from a source app (Money Manager, Rial, Tu Caja, Bluecoins), in major units and resolved currencies.
+ * Rows from a source app (Money Manager, Rial, Tu Caja, Bluecoins, Money Pro), in major units and resolved currencies.
  * Deleted rows are kept, flagged.
  */
 export interface SourceAccount {

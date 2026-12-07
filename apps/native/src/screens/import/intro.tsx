@@ -40,6 +40,11 @@ const STEPS: Record<ImportApp, readonly (readonly [string, TranslationKey])[]> =
         ["02", "appImport.intro.bluecoins.step2"],
         ["03", "appImport.intro.bluecoins.step3"],
     ],
+    moneyPro: [
+        ["01", "appImport.intro.moneyPro.step1"],
+        ["02", "appImport.intro.moneyPro.step2"],
+        ["03", "appImport.intro.moneyPro.step3"],
+    ],
 };
 
 const HEADING: Record<
@@ -69,6 +74,12 @@ const HEADING: Record<
         detail: "appImport.intro.bluecoins.detail",
         fileHint: "appImport.intro.bluecoins.fileHint",
         title: "appImport.intro.bluecoins.title",
+    },
+    moneyPro: {
+        choose: "appImport.intro.chooseFile",
+        detail: "appImport.intro.moneyPro.detail",
+        fileHint: "appImport.intro.moneyPro.fileHint",
+        title: "appImport.intro.moneyPro.title",
     },
 };
 

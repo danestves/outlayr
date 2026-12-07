@@ -1115,6 +1115,136 @@ const dashboardImportApp = {
                     }
                 ),
             },
+            moneyPro: {
+                choose: text(
+                    "Choose the file",
+                    "Datei auswählen",
+                    "Elegir el archivo",
+                    "Choisir le fichier",
+                    "Escolher o arquivo",
+                    {
+                        "pt-PT": "Escolher o ficheiro",
+                        it: "Scegli il file",
+                        nl: "Kies het bestand",
+                        ja: "ファイルを選ぶ",
+                        ko: "파일 선택",
+                    }
+                ),
+                drop: text(
+                    "Drop the report here",
+                    "Lege den Bericht hier ab",
+                    "Suelta el reporte aquí",
+                    "Déposez le rapport ici",
+                    "Solte o relatório aqui",
+                    {
+                        it: "Trascina qui il report",
+                        nl: "Zet het rapport hier neer",
+                        ja: "レポートをここにドロップ",
+                        ko: "보고서를 여기에 놓으세요",
+                    }
+                ),
+                fileHint: text(
+                    "The Transactions report, saved as a PDF",
+                    "Der Transaktionsbericht, gespeichert als PDF",
+                    "El reporte de transacciones, guardado en PDF",
+                    "Le rapport des transactions, enregistré en PDF",
+                    "O relatório de transações, salvo em PDF",
+                    {
+                        it: "Il report delle transazioni, salvato in PDF",
+                        nl: "Het transactierapport, opgeslagen als pdf",
+                        ja: "取引レポートをPDFで保存したもの",
+                        ko: "PDF로 저장한 거래 보고서",
+                    }
+                ),
+                steps: [
+                    text(
+                        "In Money Pro, open Reports and choose Transactions.",
+                        "Öffne in Money Pro Berichte und wähle Transaktionen.",
+                        "En Money Pro, abre Informes y elige Transacciones.",
+                        "Dans Money Pro, ouvrez Rapports et choisissez Transactions.",
+                        "No Money Pro, abra Relatórios e escolha Transações.",
+                        {
+                            it: "In Money Pro, apri Report e scegli Transazioni.",
+                            nl: "Open in Money Pro Rapporten en kies Transacties.",
+                            ja: "Money Proでレポートを開き、取引を選びます。",
+                            ko: "Money Pro에서 보고서를 열고 거래를 선택하세요.",
+                        }
+                    ),
+                    text(
+                        "Pick every date and export it as a PDF.",
+                        "Wähle alle Daten und exportiere sie als PDF.",
+                        "Elige todas las fechas y expórtalo en PDF.",
+                        "Choisissez toutes les dates et exportez-le en PDF.",
+                        "Escolha todas as datas e exporte em PDF.",
+                        {
+                            it: "Scegli tutte le date ed esporta in PDF.",
+                            nl: "Kies alle datums en exporteer als pdf.",
+                            ja: "すべての日付を選び、PDFで書き出します。",
+                            ko: "모든 날짜를 고르고 PDF로 내보내세요.",
+                        }
+                    ),
+                    text(
+                        "Save the file and choose it below.",
+                        "Speichere die Datei und wähle sie unten aus.",
+                        "Guarda el archivo y selecciónalo abajo.",
+                        "Enregistrez le fichier et choisissez-le ci-dessous.",
+                        "Salve o arquivo e escolha-o abaixo.",
+                        {
+                            it: "Salva il file e sceglilo qui sotto.",
+                            nl: "Sla het bestand op en kies het hieronder.",
+                            ja: "ファイルを保存し、下から選んでください。",
+                            ko: "파일을 저장한 뒤 아래에서 선택하세요.",
+                        }
+                    ),
+                ],
+                items: [
+                    text(
+                        "Entries and transfers",
+                        "Einträge und Umbuchungen",
+                        "Movimientos y transferencias",
+                        "Opérations et virements",
+                        "Lançamentos e transferências",
+                        {
+                            "pt-PT": "Registos e transferências",
+                            it: "Movimenti e trasferimenti",
+                            nl: "Transacties en overboekingen",
+                            ja: "記録と振替",
+                            ko: "기록과 이체",
+                        }
+                    ),
+                    text("Accounts", "Konten", "Cuentas", "Comptes", "Contas", {
+                        it: "Conti",
+                        nl: "Rekeningen",
+                        ja: "口座",
+                        ko: "계좌",
+                    }),
+                    text("Categories", "Kategorien", "Categorías", "Catégories", "Categorias", {
+                        it: "Categorie",
+                        nl: "Categorieën",
+                        ja: "カテゴリ",
+                        ko: "카테고리",
+                    }),
+                    text("Currencies", "Währungen", "Monedas", "Devises", "Moedas", {
+                        it: "Valute",
+                        nl: "Valuta",
+                        ja: "通貨",
+                        ko: "통화",
+                    }),
+                ],
+                title: text(
+                    "Export your transactions first",
+                    "Exportiere zuerst deine Transaktionen",
+                    "Primero exporta tus transacciones",
+                    "Exportez d'abord vos transactions",
+                    "Primeiro exporte suas transações",
+                    {
+                        it: "Esporta prima le tue transazioni",
+                        nl: "Exporteer eerst je transacties",
+                        ja: "先に取引をエクスポートしてください",
+                        ko: "먼저 거래 내역을 내보내세요",
+                    }
+                ),
+            },
             tuCaja: {
                 choose: text(
                     "Choose the file",
@@ -2200,6 +2330,32 @@ const dashboardImportApp = {
                     nl: "Dit is geen Bluecoins-back-up",
                     ja: "これはBluecoinsのバックアップではありません",
                     ko: "Bluecoins 백업이 아니에요",
+                }
+            ),
+            moneyProBody: text(
+                "In Money Pro, open Reports › Transactions, export it as a PDF and choose that file.",
+                "Öffne in Money Pro Berichte › Transaktionen, exportiere sie als PDF und wähle diese Datei.",
+                "En Money Pro, abre Informes › Transacciones, expórtalo en PDF y elige ese archivo.",
+                "Dans Money Pro, ouvrez Rapports › Transactions, exportez-le en PDF et choisissez ce fichier.",
+                "No Money Pro, abra Relatórios › Transações, exporte em PDF e escolha esse arquivo.",
+                {
+                    it: "In Money Pro, apri Report › Transazioni, esportalo in PDF e scegli quel file.",
+                    nl: "Open in Money Pro Rapporten › Transacties, exporteer het als pdf en kies dat bestand.",
+                    ja: "Money Proでレポート › 取引を開き、PDFで書き出してそのファイルを選んでください。",
+                    ko: "Money Pro에서 보고서 › 거래를 열고 PDF로 내보낸 뒤 그 파일을 선택하세요.",
+                }
+            ),
+            moneyProTitle: text(
+                "This isn't a Money Pro report",
+                "Das ist kein Money-Pro-Bericht",
+                "Esto no es un reporte de Money Pro",
+                "Ce n'est pas un rapport Money Pro",
+                "Isto não é um relatório do Money Pro",
+                {
+                    it: "Questo non è un report di Money Pro",
+                    nl: "Dit is geen Money Pro-rapport",
+                    ja: "これはMoney Proのレポートではありません",
+                    ko: "Money Pro 보고서가 아니에요",
                 }
             ),
             chooseOther: text(

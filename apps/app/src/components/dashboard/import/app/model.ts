@@ -15,13 +15,14 @@ import type {
 import { capitalizeCategoryName } from "@outlayr/money/category-rules";
 
 /** Rial is not offered on web, so only these reach the wizard. */
-export type WebImportApp = Extract<ImportApp, "moneyManager" | "tuCaja" | "bluecoins">;
+export type WebImportApp = Extract<ImportApp, "moneyManager" | "tuCaja" | "bluecoins" | "moneyPro">;
 
 // Brand names, so every language reads them the way the apps spell them.
 export const IMPORT_APP_NAMES = {
     moneyManager: "Money Manager",
     tuCaja: "Tu Caja",
     bluecoins: "Bluecoins",
+    moneyPro: "Money Pro",
 } as const satisfies Record<WebImportApp, string>;
 
 export interface Draft {

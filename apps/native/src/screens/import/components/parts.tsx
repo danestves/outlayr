@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import bluecoinsLogo from "@/assets/images/import-sources/bluecoins.jpg";
 import moneyManagerLogo from "@/assets/images/import-sources/money-manager.jpg";
+import moneyProLogo from "@/assets/images/import-sources/money-pro.jpg";
 import notionLogo from "@/assets/images/import-sources/notion.jpg";
 import rialLogo from "@/assets/images/import-sources/rial.jpg";
 import tuCajaLogo from "@/assets/images/import-sources/tu-caja.jpg";
@@ -15,6 +16,7 @@ import { useColors } from "@/theme/use-colors";
 const SOURCE_LOGOS = {
     bluecoins: bluecoinsLogo,
     moneyManager: moneyManagerLogo,
+    moneyPro: moneyProLogo,
     notion: notionLogo,
     rial: rialLogo,
     tuCaja: tuCajaLogo,

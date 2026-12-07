@@ -13,11 +13,13 @@ import { AppContextStrip, AppImportBar, NavRow } from "./parts";
 const MONEY_MANAGER_ACCEPT = ".mmbackup";
 const TU_CAJA_ACCEPT = ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const BLUECOINS_ACCEPT = ".fydb";
+const MONEY_PRO_ACCEPT = ".pdf,application/pdf";
 
 const ACCEPT = {
     moneyManager: MONEY_MANAGER_ACCEPT,
     tuCaja: TU_CAJA_ACCEPT,
     bluecoins: BLUECOINS_ACCEPT,
+    moneyPro: MONEY_PRO_ACCEPT,
 } as const satisfies Record<WebImportApp, string>;
 
 export function Intro({
@@ -48,6 +50,14 @@ export function Intro({
             items: intro.items,
             steps: intro.steps,
             title: intro.backupTitle,
+        },
+        moneyPro: {
+            choose: intro.moneyPro.choose,
+            drop: intro.moneyPro.drop,
+            hint: intro.moneyPro.fileHint,
+            items: intro.moneyPro.items,
+            steps: intro.moneyPro.steps,
+            title: intro.moneyPro.title,
         },
         tuCaja: {
             choose: intro.tuCaja.choose,
@@ -165,11 +175,14 @@ export function WrongFile({
         },
         realbyte: { body: wrong.realbyteBody, title: wrong.realbyteTitle },
     }[error.kind];
-    const bluecoinsCopy =
-        error.kind === "damaged" || error.kind === "notExport"
-            ? { body: wrong.bluecoinsBody, title: error.kind === "damaged" ? wrong.damagedTitle : wrong.bluecoinsTitle }
-            : null;
-    const shown = app === "bluecoins" && bluecoinsCopy != null ? bluecoinsCopy : copy;
+    let override: typeof copy | null = null;
+    if ((error.kind === "damaged" || error.kind === "notExport") && (app === "moneyPro" || app === "bluecoins")) {
+        const body = app === "moneyPro" ? wrong.moneyProBody : wrong.bluecoinsBody;
+        const notExportTitle = app === "moneyPro" ? wrong.moneyProTitle : wrong.bluecoinsTitle;
+        const title = error.kind === "damaged" ? wrong.damagedTitle : notExportTitle;
+        override = { body, title };
+    }
+    const shown = override ?? copy;
     return (
         <ImportPage>
             <AppImportBar onBack={onCancel} title={fill(bar.title.value, { app: appName })} />

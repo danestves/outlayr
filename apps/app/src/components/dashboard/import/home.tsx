@@ -31,7 +31,7 @@ function useOpenFile() {
     const { home } = useIntlayer("dashboard-import");
     const notionAllowed = useNotionAllowed();
     const upload = useExportUpload((message) => importToasts.add({ title: message, type: "destructive" }));
-    return (file: File) => {
+    return (file: File, source: ImportSource | null = null) => {
         if (ZIP.test(file.name)) {
             if (notionAllowed) {
                 void upload(file);
@@ -45,7 +45,7 @@ function useOpenFile() {
             return;
         }
         handOff(file);
-        const to = routeOf(file);
+        const to = routeOf(file, source);
         void navigate(
             to === "/import/file"
                 ? { search: { kind: kindOf(file) }, to, viewTransition: viewTransition("push-left") }
@@ -97,6 +97,7 @@ const ACCEPT: Record<Exclude<ImportSource, "notion">, string> = {
     bluecoins: ".fydb",
     csv: ".csv,.tsv,.txt,text/csv",
     moneyManager: ".mmbackup",
+    moneyPro: ".pdf,application/pdf",
     pdf: ".pdf,application/pdf",
     tuCaja: ".xlsx",
 };
@@ -105,6 +106,7 @@ const READ = {
     bluecoins: "readOnDevice",
     csv: "readOnDevice",
     moneyManager: "readOnDevice",
+    moneyPro: "readOnDevice",
     notion: "readByNotionConnection",
     pdf: "readByAiFile",
     tuCaja: "readOnDevice",
@@ -115,21 +117,24 @@ const PICK_ROW =
 
 function SourceSelect({
     onNotion,
+    onSelect,
     onSuggest,
     openFile,
     over,
+    selected,
 }: {
     onNotion: () => void;
+    onSelect: (source: ImportSource) => void;
     onSuggest: () => void;
-    openFile: (file: File) => void;
+    openFile: (file: File, source: ImportSource | null) => void;
     over: boolean;
+    selected: ImportSource;
 }) {
     const { home, sources } = useIntlayer("dashboard-import");
     const notionAllowed = useNotionAllowed();
     const notion = useNotion();
     const records = useImportHistory(useImportStore());
     const day = useRecordDay();
-    const [selected, setSelected] = useState<ImportSource>("moneyManager");
     const workspace = notion.sources.data?.workspaceName ?? null;
     const last = new Map<ImportSource, ImportRecord>();
     for (const record of records) {
@@ -148,6 +153,7 @@ function SourceSelect({
         { hint: sources.pdfHint, source: "pdf", title: sources.pdf },
         { hint: sources.tuCajaHint, source: "tuCaja", title: sources.tuCaja },
         { hint: sources.bluecoinsHint, source: "bluecoins", title: sources.bluecoins },
+        { hint: sources.moneyProHint, source: "moneyPro", title: sources.moneyPro },
     ];
     const active = rows.find((row) => row.source === selected) ?? rows[0];
     if (!active) {
@@ -170,7 +176,7 @@ function SourceSelect({
                                     className={`${PICK_ROW} app-row-in ${row.source === active.source ? "bg-app-tint/10" : "hover:bg-app-fill/50"}`}
                                     // SAFETY: CSS custom properties are legal inline styles.
                                     style={{ "--i": index } as CSSProperties}
-                                    onClick={() => setSelected(row.source)}
+                                    onClick={() => onSelect(row.source)}
                                     type="button"
                                 >
                                     <SourceTile size="md" source={row.source} />
@@ -230,7 +236,7 @@ function SourceSelect({
                     ) : null}
                     <div className="mt-6">
                         {fileSource ? (
-                            <FilePicker accept={ACCEPT[fileSource]} onFile={openFile}>
+                            <FilePicker accept={ACCEPT[fileSource]} onFile={(file) => openFile(file, fileSource)}>
                                 {(open) => (
                                     <div
                                         className={`${DROPZONE} min-h-28 gap-3 px-4 py-5 ${over ? "border-primary bg-primary/6" : ""}`}
@@ -280,7 +286,8 @@ export function ImportHome({
     const [notionOpen, setNotionOpen] = useState(notionReturn && notionAllowed);
     const [suggesting, setSuggesting] = useState(false);
     const openFile = useOpenFile();
-    const drop = useFileDrop(openFile);
+    const [selected, setSelected] = useState<ImportSource>("moneyManager");
+    const drop = useFileDrop((file) => openFile(file, selected));
 
     if (tab === "history") {
         return (
@@ -308,9 +315,11 @@ export function ImportHome({
                     <Card>
                         <SourceSelect
                             onNotion={() => setNotionOpen(true)}
+                            onSelect={setSelected}
                             onSuggest={() => setSuggesting(true)}
                             openFile={openFile}
                             over={drop.over}
+                            selected={selected}
                         />
                     </Card>
                     {records.length > 0 && store ? (
