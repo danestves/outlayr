@@ -57,8 +57,9 @@ import {
   AndroidTabletP,
   IPad,
   LightAndroidPhone,
+  LightIPadLandscape,
   LightPhone,
-  LIGHT_PHONE_ASPECT,
+  LIGHT_ASPECT,
   MacWindow,
   Phone,
 } from "./device-frames";
@@ -398,6 +399,7 @@ function Caption({
   scene,
   onFocus,
   typeUnit,
+  lockupUnit,
 }: {
   cW: number;
   cH: number;
@@ -414,12 +416,15 @@ function Caption({
   onFocus?: () => void;
   /** Typography unit; defaults to the canvas's shorter side. */
   typeUnit?: number;
+  /** Brand lockup unit; defaults to the canvas width. */
+  lockupUnit?: number;
 }) {
   const { fg, accent } = slideColors(theme, { inverted, backgroundColor: slide.backgroundColor });
   const { labelScale, headlineScale } = slideFontScales(slide);
   // Scale typography off the *shorter* dimension so landscape layouts don't
   // produce headlines so tall they overlap the device frame.
   const unit = typeUnit ?? Math.min(cW, cH);
+  const lockup = lockupUnit ?? cW;
   return (
     // "start" rather than "left" so a left-set caption hugs the right edge in RTL.
     <div style={{ textAlign: align === "left" ? "start" : align, position: "relative", width: "100%" }}>
@@ -429,14 +434,14 @@ function Caption({
             display: "flex",
             alignItems: "center",
             justifyContent: align === "left" ? "flex-start" : "center",
-            gap: cW * 0.022,
+            gap: lockup * 0.022,
             marginBottom: unit * 0.032,
           }}
         >
-          <BrandIcon src={appIcon} size={cW * 0.06} accent={accent} fg={fg} fallback={appName} />
+          <BrandIcon src={appIcon} size={lockup * 0.06} accent={accent} fg={fg} fallback={appName} />
           <span
             style={{
-              fontSize: cW * 0.042,
+              fontSize: lockup * 0.042,
               fontWeight: 900,
               lineHeight: 1.1,
               color: fg,
@@ -616,7 +621,7 @@ export function isFeatureGraphicSlide(slide: Slide, device: Device) {
 
 /** The feature graphic phone is drawn as a light or iPhone frame, never the deck's device. */
 export function featureGraphicDeviceAspect(scene: Scene) {
-  return scene.deviceFinish === "light" ? LIGHT_PHONE_ASPECT.iphone : MK_RATIO;
+  return scene.deviceFinish === "light" ? LIGHT_ASPECT.iphone : MK_RATIO;
 }
 
 /** Only placement for the banner's phone: right of the copy, near the top. */
@@ -868,6 +873,15 @@ const CONTAINED_DEVICES: ReadonlySet<Device> = new Set<Device>([
   "tvos", "watchos", "carplay", "mac", "duo-outer-landscape", "duo-inner-landscape",
 ]);
 
+function lightFrameFor(device: Device, orientation: Orientation, scene: Scene) {
+  if (scene.deviceFinish !== "light") return null;
+  if (device === "ipad-landscape") return { Comp: LightIPadLandscape, aspect: LIGHT_ASPECT[device] };
+  if (orientation !== "portrait") return null;
+  if (device === "iphone") return { Comp: LightPhone, aspect: LIGHT_ASPECT.iphone };
+  if (device === "android") return { Comp: LightAndroidPhone, aspect: LIGHT_ASPECT.android };
+  return null;
+}
+
 function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation, scene?: Scene) {
   const { cW, cH } = getCanvas(device, orientation);
   const { Comp: Frame, widthFn, smallWidthFn } = getFrameForDevice(device, orientation);
@@ -892,16 +906,16 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
   const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH) : null;
   // The landscape iPad composes like the Duo landscape decks: caption across the
   // top, device as the hero, Hero bleeding off the bottom.
-  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, frameAspect) : null);
+  const light = lightFrameFor(device, orientation, sceneOf(scene));
+  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, light?.aspect ?? frameAspect) : null);
   const defaults = landscape || getDefaultRects(
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
   );
-  if (!landscape && defaults.device && sceneOf(scene).deviceFinish === "light" && orientation === "portrait" && (device === "iphone" || device === "android")) {
-    const aspect = LIGHT_PHONE_ASPECT[device];
-    defaults.device = { ...defaults.device, height: defaults.device.width / aspect };
+  if (light && defaults.device) {
+    defaults.device = { ...defaults.device, height: defaults.device.width / light.aspect };
     if (defaults.deviceSecondary) {
-      defaults.deviceSecondary = { ...defaults.deviceSecondary, height: defaults.deviceSecondary.width / aspect };
+      defaults.deviceSecondary = { ...defaults.deviceSecondary, height: defaults.deviceSecondary.width / light.aspect };
     }
   }
   if (slide.callout && defaults.device) defaults.callout = defaultCalloutRect(defaults.device, cW, cH);
@@ -1659,6 +1673,7 @@ function SlideElements({
         inverted={inverted}
         scene={scene}
         typeUnit={typeUnit}
+        lockupUnit={device === "ipad-landscape" ? typeUnit : undefined}
         onFocus={() => edit?.onSelectElement?.("caption")}
       />
     );
@@ -1698,25 +1713,15 @@ function SlideElements({
   const companion = isDuoDevice(device) ? DUO_COMPANION[device] : null;
 
   function renderDevice(id: "device" | "deviceSecondary", rect: Rect, src: string, extraStyle?: React.CSSProperties) {
-    const lightFinish =
-      scene.deviceFinish === "light" &&
-      orientation === "portrait" &&
-      !companion &&
-      (device === "iphone" || device === "android");
+    const light = lightFrameFor(device, orientation, scene);
     const DeviceFrame =
       id === "deviceSecondary" && companion
         ? DUO_FRAMES[companion]
-        : lightFinish
-          ? device === "android"
-            ? LightAndroidPhone
-            : LightPhone
-          : Frame;
+        : (light?.Comp ?? Frame);
     const aspect =
       id === "deviceSecondary" && companion
         ? duoGeometry(companion).aspect
-        : lightFinish
-          ? LIGHT_PHONE_ASPECT[device === "android" ? "android" : "iphone"]
-          : frameAspect;
+        : (light?.aspect ?? frameAspect);
     const saved = slide.transforms?.[id];
     const rotation = saved?.rotation ?? 0;
     const zIndex = saved?.zIndex ?? (id === "deviceSecondary" ? 2 : 3);
@@ -1821,6 +1826,7 @@ function SlideElements({
         allowCrossScreen={allowCrossScreen}
         cW={cW}
         cH={cH}
+        cardUnit={typeUnit}
         textColor={colors.fg}
         dark={colors.dark}
       />
@@ -1843,6 +1849,7 @@ function OverlayElements({
   allowCrossScreen,
   cW,
   cH,
+  cardUnit,
   textColor,
   dark,
 }: {
@@ -1858,6 +1865,8 @@ function OverlayElements({
   allowCrossScreen: boolean;
   cW: number;
   cH: number;
+  /** Card scale unit; defaults to the canvas width. */
+  cardUnit?: number;
   textColor: string;
   dark?: boolean;
 }) {
@@ -1998,7 +2007,7 @@ function OverlayElements({
         onSelect={() => edit?.onSelectElement?.(elementId)}
         allowOverflow={allowCrossScreen}
       >
-        <CardElementCanvas element={card} locale={locale} cW={cW} />
+        <CardElementCanvas element={card} locale={locale} cW={cardUnit ?? cW} />
       </Movable>
     );
   }

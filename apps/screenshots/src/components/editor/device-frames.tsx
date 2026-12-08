@@ -224,18 +224,23 @@ export function AndroidTabletL({ src, alt = "", style, hideEmpty }: FrameProps) 
   );
 }
 
-const LIGHT_SCREEN = { iphone: 1320 / 2868, android: 1080 / 2400 };
+const LIGHT_SCREEN = { iphone: 1320 / 2868, android: 1080 / 2400, "ipad-landscape": 2752 / 2064 };
 
-// Sized from the capture so a 3% bezel on every side never crops it.
-export const LIGHT_PHONE_ASPECT = {
+const LIGHT_PHONE = { bezel: 3, radius: 17, screenRadius: 14, edge: 0.46, rim: 1.84 };
+const LIGHT_TABLET = { bezel: 2.3, radius: 4.4, screenRadius: 2.2, edge: 0.2, rim: 0.8 };
+
+// Sized from the capture so the bezel never crops it.
+export const LIGHT_ASPECT = {
   iphone: 1 / (0.94 / LIGHT_SCREEN.iphone + 0.06),
   android: 1 / (0.94 / LIGHT_SCREEN.android + 0.06),
+  "ipad-landscape": 1 / (0.954 / LIGHT_SCREEN["ipad-landscape"] + 0.046),
 };
 
-function DrawnLightPhone({ src, alt = "", style, hideEmpty, android }: FrameProps & { android?: boolean }) {
+function DrawnLightDevice({ src, alt = "", style, hideEmpty, device }: FrameProps & { device: keyof typeof LIGHT_ASPECT }) {
   const resolved = img(src);
-  const screen = android ? LIGHT_SCREEN.android : LIGHT_SCREEN.iphone;
-  const aspect = android ? LIGHT_PHONE_ASPECT.android : LIGHT_PHONE_ASPECT.iphone;
+  const screen = LIGHT_SCREEN[device];
+  const aspect = LIGHT_ASPECT[device];
+  const { bezel, radius, screenRadius, edge, rim } = device === "ipad-landscape" ? LIGHT_TABLET : LIGHT_PHONE;
   return (
     <div style={{ position: "relative", aspectRatio: `${aspect}`, containerType: "size", ...style }}>
       <div
@@ -243,10 +248,10 @@ function DrawnLightPhone({ src, alt = "", style, hideEmpty, android }: FrameProp
           width: "100%",
           height: "100%",
           boxSizing: "border-box",
-          padding: "3%",
-          borderRadius: `17% / ${17 * aspect}%`,
+          padding: `${bezel}%`,
+          borderRadius: `${radius}% / ${radius * aspect}%`,
           background: "#ece8df",
-          boxShadow: "inset 0 0 0 0.46cqw #cfc8ba, inset 0 0 0 1.84cqw #f9f7f2",
+          boxShadow: `inset 0 0 0 ${edge}cqw #cfc8ba, inset 0 0 0 ${rim}cqw #f9f7f2`,
           overflow: "hidden",
         }}
       >
@@ -257,7 +262,7 @@ function DrawnLightPhone({ src, alt = "", style, hideEmpty, android }: FrameProp
             height: "100%",
             overflow: "hidden",
             background: "#000",
-            borderRadius: `14% / ${14 * screen}%`,
+            borderRadius: `${screenRadius}% / ${screenRadius * screen}%`,
           }}
         >
           {resolved ? (
@@ -277,11 +282,15 @@ function DrawnLightPhone({ src, alt = "", style, hideEmpty, android }: FrameProp
 }
 
 export function LightPhone(props: FrameProps) {
-  return <DrawnLightPhone {...props} />;
+  return <DrawnLightDevice device="iphone" {...props} />;
 }
 
 export function LightAndroidPhone(props: FrameProps) {
-  return <DrawnLightPhone android {...props} />;
+  return <DrawnLightDevice device="android" {...props} />;
+}
+
+export function LightIPadLandscape(props: FrameProps) {
+  return <DrawnLightDevice device="ipad-landscape" {...props} />;
 }
 
 // Mac window: title bar + a content area that is exactly 16:10, the Mac App

@@ -153,7 +153,7 @@ These controls build the cream store look. Every one stays off unless you turn i
 - **Headline accent**: **Accent line colour** under the headline paints every line after the first newline in that colour; the first line keeps the headline colour, and the clear button removes the accent. The feature graphic tagline follows the same rule.
 - **Brand lockup**: **Scene → Brand → App icon and name above headlines** draws the project icon and app name above every caption except the feature graphic. The lockup follows the caption's alignment and the caption moves down instead of overlapping it.
 - **Cards**: **Elements → Card** adds a stat, notification or speech bubble card. Pick the variant, fill the per-language copy, choose an icon and its background colour. Cards drag, resize, rotate, restack and cross screen edges like text and images, and are saved per screen as `cardElements`. The exporter waits for a card icon to paint like any other image.
-- **Light device finish**: **Scene → Device depth → Finish → Light** draws iPhone and Android portrait phones as a cream frame with inset silver rings instead of the PNG bezel. Other devices and orientations keep their frame, and the scene shadow still applies.
+- **Light device finish**: **Scene → Device depth → Finish → Light** draws iPhone and Android portrait phones and the landscape iPad as a cream frame with inset silver rings instead of the PNG bezel. Other devices and orientations keep their frame, and the scene shadow still applies.
 
 ### Style Lab
 
