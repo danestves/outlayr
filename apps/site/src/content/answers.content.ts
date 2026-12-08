@@ -336,6 +336,7 @@ const LIST_PICKED_OURS = t({
 });
 
 const LATAM = {
+    bank: t({ en: "Bank connection", es: "Conexión bancaria" }),
     cards: t({ en: "Credit cards", es: "Tarjetas de crédito" }),
     cash: t({ en: "Cash", es: "Efectivo" }),
     cuotas: t({ en: "Installments", es: "Cuotas" }),
@@ -5513,8 +5514,12 @@ const answers = {
                             {
                                 label: LABELS.price,
                                 source: "https://finyapp.io/",
-                                text: t({
+                                short: t({
                                     en: "Free, with ads. Plus is $24.99 a year and Pro $39.99 a year, and new users get 14 days of Pro free",
+                                    es: "Gratis, con publicidad. Plus cuesta US$24.99 al año y Pro US$39.99 al año, y los usuarios nuevos reciben 14 días de Pro gratis",
+                                }),
+                                text: t({
+                                    en: "Free, with ads. Plus is $24.99 a year and Pro $39.99 a year, and new users get 14 days of Pro free, no card",
                                     es: "Gratis, con publicidad. Plus cuesta US$24.99 al año y Pro US$39.99 al año, y los usuarios nuevos reciben 14 días de Pro gratis",
                                 }),
                             },
@@ -5522,8 +5527,8 @@ const answers = {
                                 label: LABELS.entries,
                                 source: "https://finyapp.io/",
                                 text: t({
-                                    en: "By voice, photo, or chat, or by hand without a connection. Mercado Pago payments sync on their own in Argentina, Brazil, Mexico, Colombia, Chile, Peru, and Uruguay",
-                                    es: "Con tu voz, una foto o el chat, o a mano sin conexión. Los pagos de Mercado Pago se sincronizan solos en Argentina, Brasil, México, Colombia, Chile, Perú y Uruguay",
+                                    en: "By voice, photo, or chat, from a bank statement PDF, or by hand without a connection. Mercado Pago payments sync on their own in Argentina, Brazil, Mexico, Colombia, Chile, Peru, and Uruguay",
+                                    es: "Con tu voz, una foto o el chat, desde el PDF de un estado de cuenta, o a mano sin conexión. Los pagos de Mercado Pago se sincronizan solos en Argentina, Brasil, México, Colombia, Chile, Perú y Uruguay",
                                 }),
                             },
                             {
@@ -5536,10 +5541,10 @@ const answers = {
                             },
                             {
                                 label: LATAM.cuotas,
-                                source: "https://finyapp.io/",
+                                source: "https://apps.apple.com/ar/app/id6760370721",
                                 text: t({
-                                    en: "Detects payments in cuotas and splits them automatically. Its site shows a payment of 180,000 in 3 cuotas logged as 3 cuotas of 60,000",
-                                    es: "Detecta los pagos a cuotas y los divide automáticamente. Su sitio muestra un pago de 180.000 en 3 cuotas registrado como 3 cuotas de 60.000",
+                                    en: "Shows how much you have committed in cuotas over the coming months",
+                                    es: "Muestra cuánto tienes comprometido en cuotas los próximos meses",
                                 }),
                             },
                             {
@@ -5553,27 +5558,105 @@ const answers = {
                             {
                                 label: LABELS.platforms,
                                 source: "https://finyapp.io/",
+                                short: t({ en: "iPhone and Android", es: "iPhone y Android" }),
                                 text: t({
-                                    en: "iPhone and Android",
-                                    de: "iPhone und Android",
-                                    es: "iPhone y Android",
-                                    pt: "iPhone e Android",
+                                    en: "iPhone (iOS 15 or later) and Android (12 or later)",
+                                    es: "iPhone (iOS 15 o posterior) y Android (12 o posterior)",
                                 }),
                             },
                             {
                                 label: LABELS.watch,
                                 source: "https://finyapp.io/",
                                 text: t({
-                                    en: "The free plan shows ads and includes 100 transactions a month, 10 AI queries, and 2 scans",
-                                    es: "El plan gratis muestra publicidad e incluye 100 transacciones por mes, 10 consultas a la IA y 2 escaneos",
+                                    en: "The free plan shows ads and includes 100 transactions a month, 10 AI queries, and 2 photos or bank statements",
+                                    es: "El plan gratis muestra publicidad e incluye 100 transacciones por mes, 10 consultas a la IA y 2 fotos o estados de cuenta",
                                 }),
                             },
                         ],
                         name: "Finy",
                         slug: "finy",
                         summary: t({
-                            en: "Finy is a personal finance app in Spanish for iPhone and Android that logs expenses by voice, photo, or chat.",
-                            es: "Finy es una app de finanzas personales en español para iPhone y Android que registra gastos con tu voz, una foto o el chat.",
+                            en: "Finy is a personal finance app in Spanish for iPhone and Android that logs expenses by voice, photo, or chat, or from a bank statement PDF you upload.",
+                            es: "Finy es una app de finanzas personales en español para iPhone y Android que registra gastos con tu voz, una foto o el chat, o desde el PDF de un estado de cuenta.",
+                        }),
+                    },
+                    {
+                        facts: [
+                            {
+                                label: LABELS.price,
+                                short: t({
+                                    en: "Free, with ads. Pro is US$5 a month, US$35 a year, or US$100 as a single payment",
+                                    es: "Gratis, con publicidad. Pro cuesta US$5 al mes, US$35 al año o US$100 en un solo pago",
+                                }),
+                                source: "https://getkesef.app/funciones",
+                                text: t({
+                                    en: "Free to download and use, with ads. Kesef Pro is US$5 a month or US$35 a year, with a 14-day free trial on the yearly plan, or US$100 as a single payment",
+                                    es: "Gratis para descargar y usar, con publicidad. Kesef Pro cuesta US$5 al mes o US$35 al año, con 14 días de prueba gratis en el plan anual, o US$100 en un solo pago",
+                                }),
+                            },
+                            {
+                                label: LABELS.entries,
+                                source: "https://getkesef.app/funciones",
+                                text: t({
+                                    en: "By hand, with no limit on entries. Voice and receipt photos have 3 free uses each, and Pro removes the limit and reads a card statement PDF. With Pro, Mercado Pago payments come in on their own in Argentina, Brazil, Mexico, Colombia, Chile, Peru, and Uruguay",
+                                    es: "A mano, sin límite de movimientos. La voz y las fotos del ticket tienen 3 usos gratis cada una, y Pro quita el límite y lee el estado de cuenta en PDF. Con Pro, los pagos de Mercado Pago entran solos en Argentina, Brasil, México, Colombia, Chile, Perú y Uruguay",
+                                }),
+                            },
+                            {
+                                label: LABELS.currencies,
+                                source: "https://getkesef.app/argentina",
+                                text: t({
+                                    en: "150+, converted to your main currency automatically, free. In Argentina it uses the DolarApp rate at the moment you log the expense, and that rate stays fixed",
+                                    es: "Más de 150, convertidas solas a tu moneda principal, gratis. En Argentina usa la cotización de DolarApp del momento en que cargas el gasto, y esa cotización queda fija",
+                                }),
+                            },
+                            {
+                                label: LATAM.cuotas,
+                                source: "https://getkesef.app/mexico",
+                                text: t({
+                                    en: "You enter the purchase once with the total and the number of cuotas, and it puts each payment in its month, with a reminder the day before each is due. In Mexico it has shortcuts for 3 to 24 meses sin intereses",
+                                    es: "Registras la compra una vez con el total y el número de cuotas, y pone cada pago en su mes, con un aviso el día antes de cada vencimiento. En México tiene atajos de 3 a 24 meses sin intereses",
+                                }),
+                            },
+                            {
+                                label: LATAM.cash,
+                                source: "https://getkesef.app/funciones",
+                                text: t({
+                                    en: "Accounts for each bank, wallet, and cash, each in its own currency. You type the balance; it does not connect to those accounts",
+                                    es: "Cuentas para cada banco, billetera y efectivo, cada una en su moneda. El saldo lo escribes tú: no se conecta a esas cuentas",
+                                }),
+                            },
+                            {
+                                label: LATAM.spanish,
+                                source: "https://apps.apple.com/ar/app/id6758053806",
+                                text: LISTED_IN_SPANISH,
+                            },
+                            {
+                                label: LABELS.platforms,
+                                short: t({
+                                    en: "iPhone and Android",
+                                    es: "iPhone y Android",
+                                }),
+                                source: "https://apps.apple.com/mx/app/id6758053806",
+                                text: t({
+                                    en: "iPhone (iOS 15.1 or later) and Android",
+                                    es: "iPhone (iOS 15.1 o posterior) y Android",
+                                }),
+                            },
+                            {
+                                label: LABELS.watch,
+                                source: "https://getkesef.app/mexico",
+                                text: t({
+                                    en: "Mercado Pago is the only account it brings in on its own, and only with Pro. A purchase in cuotas paid with Mercado Pago arrives as one movement for the total",
+                                    es: "Mercado Pago es la única cuenta que trae sola, y solo con Pro. Una compra en cuotas pagada con Mercado Pago entra como un solo movimiento por el total",
+                                }),
+                            },
+                        ],
+                        name: "Kesef",
+                        slug: "kesef",
+                        summary: t({
+                            en: "Kesef is an expense tracker made in Argentina for iPhone and Android that logs a purchase by hand, by voice, or from a photo of the receipt, and brings in Mercado Pago payments with Pro.",
+                            es: "Kesef es una app para controlar gastos hecha en Argentina, para iPhone y Android, que registra una compra a mano, con tu voz o con una foto del ticket, y con Pro trae solos tus pagos de Mercado Pago.",
                         }),
                     },
                     {
@@ -5638,7 +5721,7 @@ const answers = {
                             },
                             {
                                 label: LABELS.currencies,
-                                source: "https://www.monefy.com/faq/",
+                                source: "https://www.monefy.com/help-center",
                                 text: t({
                                     en: "150+. You type each exchange rate in the settings, and with no rate set it counts 1 to 1",
                                     es: "Más de 150. Tú escribes cada tasa de cambio en los ajustes, y sin tasa cuenta 1 a 1",
@@ -5646,7 +5729,7 @@ const answers = {
                             },
                             {
                                 label: LATAM.cash,
-                                source: "https://www.monefy.com/faq/",
+                                source: "https://www.monefy.com/help-center",
                                 text: t({
                                     en: "Cash, cards, and banks as separate accounts",
                                     es: "Efectivo, tarjetas y bancos como cuentas separadas",
@@ -5738,14 +5821,37 @@ const answers = {
                     },
                     {
                         facts: [
-                            { label: LABELS.price, text: OUTLAYR.price },
+                            {
+                                label: LABELS.price,
+                                short: t({
+                                    en: "Free to start, with no ads. Pro is optional, and your app store shows its price for your country",
+                                    es: "Gratis para empezar, sin publicidad. Pro es opcional, y tu tienda de apps muestra su precio en tu país",
+                                }),
+                                text: t({
+                                    en: "Free to start, with no ads. Pro, which lifts the free plan's limits and adds sync, is optional. Your app store shows its price for your country",
+                                    es: "Gratis para empezar, sin publicidad. Pro, que quita los límites del plan gratis y agrega la sincronización, es opcional. Tu tienda de apps muestra su precio en tu país",
+                                }),
+                            },
                             { label: LABELS.entries, text: OUTLAYR.entries },
-                            { label: LABELS.currencies, text: OUTLAYR.currencies },
+                            {
+                                label: LATAM.bank,
+                                text: t({
+                                    en: "Optional and for banks in the US and Canada only, so in Argentina and Mexico you log by sentence, voice, receipt, or CSV",
+                                    es: "Opcional y solo para bancos de EE. UU. y Canadá, así que en Argentina y México registras con una frase, tu voz, un recibo o un CSV",
+                                }),
+                            },
+                            {
+                                label: LABELS.currencies,
+                                text: t({
+                                    en: "165, converted at the rate of the day. You can type the rate you got",
+                                    es: "165, convertidas con la tasa del día. Puedes escribir la tasa que te dieron",
+                                }),
+                            },
                             {
                                 label: LATAM.cuotas,
                                 text: t({
-                                    en: "Splits a purchase into cuotas: what you pay now, then each payment on its own date, with a reminder the day before it is due. Installment apps such as Kueski Pay and Aplazo in Mexico are in its list",
-                                    es: "Divide una compra en cuotas: lo que pagas hoy y cada pago con su fecha, con un aviso el día antes de cada uno. Las apps de cuotas como Kueski Pay y Aplazo en México están en su lista",
+                                    en: "Splits a purchase into cuotas or meses sin intereses: what you pay now, then each payment on its own date, with a reminder the day before each is due (off until you turn it on). Kueski Pay and Aplazo are in its list of installment apps. Outlayr tracks the cuotas; you still pay them in the other app",
+                                    es: "Divide una compra en cuotas o meses sin intereses: lo que pagas hoy y cada pago con su fecha, con un aviso el día antes de cada vencimiento (apagado hasta que lo actives). Kueski Pay y Aplazo están en su lista de apps de cuotas. Outlayr lleva las cuotas; las sigues pagando en la otra app",
                                 }),
                             },
                             {
@@ -5764,8 +5870,8 @@ const answers = {
                         slug: "outlayr",
                         summary: t({
                             ...OUTLAYR_LEAD,
-                            en: "Outlayr fits when your month mixes pesos, dollars, and cuotas, and you would rather type, say, or scan a purchase than connect a bank. It is open source and free to start.",
-                            es: "Outlayr encaja cuando tu mes mezcla pesos, dólares y cuotas, y prefieres escribir, dictar o escanear una compra antes que conectar tu banco. Es de código abierto y gratis para empezar.",
+                            en: "Outlayr is an open source expense tracker for pesos, dollars, and cuotas: you type, say, or scan a purchase, and it needs no bank connection.",
+                            es: "Outlayr es una app de código abierto para controlar gastos en pesos, dólares y cuotas: escribes, dictas o escaneas una compra, y no necesita conectarse a tu banco.",
                         }),
                     },
                     {
@@ -5773,9 +5879,21 @@ const answers = {
                             {
                                 label: LABELS.price,
                                 source: "https://www.spendee.com/pricing",
+                                short: t({
+                                    en: "Free plan. In the US, Plus is $2.49 a month or $27.99 a year and Premium $5.99 a month or $35.99 a year. The App Store also sells Premium as a single payment. Prices vary by country",
+                                    es: "Plan gratis. En EE. UU., Plus cuesta US$2.49 al mes o US$27.99 al año y Premium US$5.99 al mes o US$35.99 al año. El App Store también vende Premium en un solo pago. Los precios cambian según el país",
+                                }),
                                 text: t({
-                                    en: "Free Basic plan. Plus $3.99 a month or $27.99 a year, Premium $7.99 a month or $44.99 a year, after a 7-day trial. Prices vary by country",
-                                    es: "Plan Basic gratis. Plus US$3.99 al mes o US$27.99 al año, Premium US$7.99 al mes o US$44.99 al año, después de una prueba de 7 días. Los precios cambian según el país",
+                                    en: "Free plan. In the US, Plus is $2.49 a month or $27.99 a year and Premium $5.99 a month or $35.99 a year; a free trial may be offered. Prices are in local currency and depend on your country and store. Its App Store listing also sells Premium as a single in-app payment",
+                                    es: "Plan gratis. En EE. UU., Plus cuesta US$2.49 al mes o US$27.99 al año y Premium US$5.99 al mes o US$35.99 al año; puede haber una prueba gratis. Los precios van en moneda local y dependen de tu país y tu tienda. Su ficha del App Store también vende Premium en un solo pago",
+                                }),
+                            },
+                            {
+                                label: LABELS.free,
+                                source: "https://www.spendee.com/pricing",
+                                text: t({
+                                    en: "Manual entries, backup and sync, one cash wallet, a total budget, and a CSV export of the last 30, 90, or 365 days",
+                                    es: "Registros a mano, respaldo y sincronización, una billetera de efectivo, un presupuesto total y exportación a CSV de los últimos 30, 90 o 365 días",
                                 }),
                             },
                             {
@@ -5801,10 +5919,10 @@ const answers = {
                             },
                             {
                                 label: LABELS.platforms,
-                                source: "https://www.spendee.com/pricing",
+                                source: "https://www.spendee.com/",
                                 text: t({
-                                    en: "iPhone, Android, web. Budgets are on the phone only for now",
-                                    es: "iPhone, Android, web. Por ahora los presupuestos solo están en el celular",
+                                    en: "iPhone, iPad, Android, web",
+                                    es: "iPhone, iPad, Android, web",
                                 }),
                             },
                             {
@@ -5829,16 +5947,16 @@ const answers = {
                                 label: LABELS.price,
                                 source: "https://budgetbakers.com/en/products/wallet/",
                                 text: t({
-                                    en: "Free tier for tracking by hand. Premium comes as a subscription or as a one-time Lifetime plan",
-                                    es: "Plan gratis para registrar a mano. Premium es una suscripción o un plan de por vida de pago único",
+                                    en: "Free tier for tracking by hand. Premium is a subscription, or a single-payment plan",
+                                    es: "Plan gratis para registrar a mano. Premium es una suscripción o un plan de pago único",
                                 }),
                             },
                             {
                                 label: LABELS.entries,
                                 source: "https://budgetbakers.com/en/products/wallet/",
                                 text: t({
-                                    en: "By hand on the free tier. Bank sync in Premium",
-                                    es: "A mano en el plan gratis. Sincronización bancaria en Premium",
+                                    en: "By hand on the free tier. Bank sync in Premium, with 15,000+ banks worldwide listed. Import from CSV, XLS, or OFX files",
+                                    es: "A mano en el plan gratis. Sincronización bancaria en Premium, con más de 15.000 bancos del mundo en su lista. Importa archivos CSV, XLS u OFX",
                                 }),
                             },
                             {
@@ -5896,6 +6014,13 @@ const answers = {
                         }),
                     },
                     {
+                        label: "Kesef",
+                        text: t({
+                            en: "Best if you pay with Mercado Pago and want those payments to come in on their own, with each cuota in its month",
+                            es: "Ideal si pagas con Mercado Pago y quieres que esos pagos entren solos, con cada cuota en su mes",
+                        }),
+                    },
+                    {
                         label: "Mobills",
                         text: t({
                             en: "Best if you want an app in Spanish that keeps each credit card's limit and amount due next to budgets and goals",
@@ -5941,8 +6066,8 @@ const answers = {
                 faq: [
                     {
                         answer: t({
-                            en: "It depends on how you spend. Finy logs by voice, photo, or chat and splits cuotas on its own. Mobills keeps credit cards with their limit and amount due. Monefy logs a purchase in two taps. Money Manager shows the payment amount and the balance left on a card. Spendee keeps a wallet per currency. Wallet by BudgetBakers converts at real-time rates. Outlayr logs by sentence, voice, or receipt and splits purchases into cuotas. All seven are free to start, and all of them are listed in the App Store for Argentina and Mexico with a description in Spanish.",
-                            es: "Depende de cómo gastes. Finy registra con tu voz, una foto o el chat, y divide las cuotas solo. Mobills lleva tus tarjetas de crédito con su límite y el monto a pagar. Monefy registra una compra en dos toques. Money Manager muestra el monto del pago y el saldo restante de una tarjeta. Spendee tiene una billetera por moneda. Wallet by BudgetBakers convierte con tasas en tiempo real. Outlayr registra con una frase, tu voz o un recibo, y divide las compras en cuotas. Las siete son gratis para empezar, y todas aparecen en el App Store de Argentina y de México con su descripción en español.",
+                            en: "It depends on how you spend. Finy logs by voice, photo, or chat. Kesef brings in Mercado Pago payments with Pro. Mobills keeps credit card limits. Monefy takes two taps. Outlayr keeps pesos, dollars, and cuotas together with no bank link. All eight are free to start.",
+                            es: "Depende de cómo gastas. Finy registra con voz, foto o chat. Kesef trae los pagos de Mercado Pago con Pro. Mobills lleva los límites de tus tarjetas. Monefy registra en dos toques. Outlayr junta pesos, dólares y cuotas sin conectar tu banco. Las ocho son gratis para empezar.",
                         }),
                         question: t({
                             en: "What is the best expense tracker app in Argentina or Mexico?",
@@ -5951,60 +6076,69 @@ const answers = {
                     },
                     {
                         answer: t({
-                            en: "Finy supports 40+ currencies, including ARS, MXN, and USD. Monefy supports 150+ and you type each exchange rate. Money Manager uses several at once and lets you update the rate over the internet. Spendee gives each wallet a currency, with your own rate per transaction. Wallet by BudgetBakers converts at real-time rates. The Mobills listing does not describe using more than one currency. Outlayr has 165 and converts each purchase at the rate from its day. Its free plan holds accounts in 2 currencies.",
-                            es: "Finy admite más de 40 monedas, entre ellas ARS, MXN y USD. Monefy admite más de 150 y tú escribes cada tasa de cambio. Money Manager usa varias a la vez y te deja actualizar la tasa por internet. Spendee le da una moneda a cada billetera, con tu propia tasa por movimiento. Wallet by BudgetBakers convierte con tasas en tiempo real. La ficha de Mobills no describe el uso de más de una moneda. Outlayr tiene 165 y convierte cada compra con la tasa de su día. Su plan gratis permite cuentas en 2 monedas.",
+                            en: "Outlayr converts each purchase at the rate from its day, among 165 currencies. Kesef converts 150+ automatically. Monefy has 150+ and you type each rate. Spendee gives each wallet a currency. Wallet by BudgetBakers converts in real time. Finy lists 40+.",
+                            es: "Outlayr convierte cada compra con la tasa de su día, entre 165 monedas. Kesef convierte más de 150 sola. Monefy tiene más de 150 y escribes cada tasa. Spendee da una moneda a cada billetera. Wallet by BudgetBakers convierte en tiempo real. Finy tiene más de 40.",
                         }),
                         question: t({
                             en: "Which expense tracker handles pesos and dollars together?",
-                            es: "¿Qué app para controlar gastos lleva pesos y dólares juntos?",
+                            es: "¿Qué app lleva pesos y dólares juntos?",
                         }),
                     },
                     {
                         answer: t({
-                            en: "Finy detects payments in cuotas and splits them automatically. Outlayr splits a purchase into cuotas, or meses sin intereses: what you pay now, then each payment on its own date, with a reminder the day before it is due. The pages we read for the other five do not describe splitting a purchase into cuotas. Mobills, Money Manager, and Wallet by BudgetBakers describe credit cards, so check how they handle yours.",
-                            es: "Finy detecta los pagos a cuotas y los divide automáticamente. Outlayr divide una compra en cuotas, o en meses sin intereses: lo que pagas hoy y cada pago con su fecha, con un aviso el día antes. Las páginas de las otras cinco apps que revisamos no describen dividir una compra en cuotas. Mobills, Money Manager y Wallet by BudgetBakers describen tarjetas de crédito, así que revisa cómo manejan la tuya.",
+                            en: "Outlayr splits a purchase into cuotas, or meses sin intereses, each payment on its own date, with an optional reminder the day before. Kesef also puts each cuota in its month. Finy shows what you owe in cuotas. The other pages we read don't describe cuotas.",
+                            es: "Outlayr divide una compra en cuotas o meses sin intereses, cada pago con su fecha y un aviso opcional el día antes. Kesef también pone cada cuota en su mes. Finy muestra lo que tienes comprometido en cuotas. Las otras páginas que leímos no hablan de cuotas.",
                         }),
                         question: t({
                             en: "Which app handles cuotas or meses sin intereses?",
-                            es: "¿Qué app maneja cuotas o meses sin intereses?",
+                            es: "¿Qué app lleva las cuotas o los meses sin intereses?",
                         }),
                     },
                     {
                         answer: t({
-                            en: "Monefy keeps cash as its own account, Spendee as a cash wallet, Wallet by BudgetBakers among the money it tracks, and Outlayr as an account in its own currency. The pages we read for Finy, Mobills, and Money Manager do not mention cash.",
-                            es: "Monefy lleva el efectivo como una cuenta aparte, Spendee como una billetera de efectivo, Wallet by BudgetBakers entre el dinero que sigue y Outlayr como una cuenta en su propia moneda. Las páginas de Finy, Mobills y Money Manager que revisamos no mencionan el efectivo.",
+                            en: "Monefy keeps cash as its own account, Spendee as a cash wallet, Wallet by BudgetBakers among the money it tracks, and Kesef and Outlayr as an account in its own currency. The Finy, Mobills, and Money Manager pages we read do not mention cash.",
+                            es: "Monefy lleva el efectivo como una cuenta aparte, Spendee como billetera de efectivo, Wallet by BudgetBakers entre el dinero que registra, y Kesef y Outlayr como una cuenta en su propia moneda. Las páginas de Finy, Mobills y Money Manager que leímos no hablan de efectivo.",
                         }),
                         question: t({
                             en: "Which expense tracker works if I pay in cash?",
-                            es: "¿Qué app para controlar gastos sirve si pago en efectivo?",
+                            es: "¿Qué app sirve si pago en efectivo?",
                         }),
                     },
                     {
                         answer: t({
-                            en: "All seven are free to start. Among the annual prices published in US dollars, Money Manager's sync is $19.99, Finy Plus $24.99, Spendee Plus $27.99, and Outlayr Pro $29.99 in the US. For Mobills, Monefy, and Wallet, and for any price in pesos, check your app store in Mexico.",
-                            es: "Las siete son gratis para empezar. Entre los precios anuales publicados en dólares, la sincronización de Money Manager cuesta US$19.99, Finy Plus US$24.99, Spendee Plus US$27.99 y Outlayr Pro US$29.99 en Estados Unidos. Para Mobills, Monefy y Wallet, y para ver cualquier precio en pesos, revisa tu tienda de apps en México.",
+                            en: "All eight are free to start. Published prices in US dollars: Finy Plus $24.99 a year, Spendee Plus $27.99 a year in the US, Kesef Pro US$35 a year. For the other apps, check your app store in Mexico.",
+                            es: "Las ocho son gratis para empezar. Precios publicados en dólares: Finy Plus US$24.99 al año, Spendee Plus US$27.99 al año en EE. UU. y Kesef Pro US$35 al año. Para las demás, revisa tu tienda de apps en México.",
                         }),
                         question: t({
-                            en: "How much does expense management software cost in Mexico?",
-                            es: "¿Cuánto cuesta un software de gestión de gastos en México?",
+                            en: "How much does an expense tracker cost in Mexico?",
+                            es: "¿Cuánto cuesta una app para controlar gastos en México?",
                         }),
                     },
                     {
                         answer: t({
-                            en: "These seven track spending for a person or an owner-run business. A startup that hands out company cards and needs approvals and accounting per entity needs a corporate spend platform. If you're the founder paying from your own cards in pesos and dollars, pick one of the apps above that handles both currencies.",
-                            es: "Estas siete llevan los gastos de una persona o de un negocio que maneja su dueño. Una startup que reparte tarjetas corporativas y necesita aprobaciones y contabilidad por razón social necesita una plataforma de gastos corporativos. Si eres el fundador y pagas con tus tarjetas en pesos y dólares, elige una de las apps de arriba que maneje las dos monedas.",
+                            en: "These eight track spending for a person or an owner-run business. A startup with company cards, approvals, and accounting per entity needs a corporate spend platform. A founder paying from personal cards in pesos and dollars can pick an app here that handles both.",
+                            es: "Estas ocho llevan los gastos de una persona o de un negocio que maneja su dueño. Una startup con tarjetas corporativas, aprobaciones y contabilidad por entidad necesita una plataforma de gastos corporativos. Si pagas con tarjetas personales en pesos y dólares, aquí hay apps que llevan ambos.",
                         }),
                         question: t({
                             en: "What about a startup or a company with several entities?",
                             es: "¿Y para una startup o una empresa con varias razones sociales?",
                         }),
                     },
-                    COST_FAQ,
+                    {
+                        answer: t({
+                            en: "Outlayr is free to start, with no ads. Outlayr Pro is optional: it lifts the free plan's limits and adds sync. Your app store shows the price for your country, and the pricing page has the details.",
+                            es: "Outlayr es gratis para empezar, sin publicidad. Outlayr Pro es opcional: quita los límites del plan gratis y agrega la sincronización. Tu tienda de apps muestra el precio de tu país, y la página de precios tiene los detalles.",
+                        }),
+                        question: t({
+                            en: "How much does Outlayr cost?",
+                            es: "¿Cuánto cuesta Outlayr?",
+                        }),
+                    },
                     RATE_FAQ,
                     {
                         answer: t({
-                            en: "Yes. Outlayr is listed in the App Store for Argentina and for Mexico with a description in Spanish, and it is offered in 175 countries and regions. Your app store shows the price for your country.",
-                            es: "Sí. Outlayr aparece en el App Store de Argentina y de México con su descripción en español, y se ofrece en 175 países y regiones. Tu tienda de apps muestra el precio de tu país.",
+                            en: "Yes. Outlayr is listed in the App Store for Argentina and for Mexico with a description in Spanish. Linking a bank is US and Canada only, so there you log by sentence, voice, receipt, or CSV. Your app store shows your price.",
+                            es: "Sí. Outlayr aparece en el App Store de Argentina y de México con descripción en español. Conectar un banco solo funciona en EE. UU. y Canadá, así que allí registras con una frase, tu voz, un recibo o un CSV. Tu tienda de apps muestra tu precio.",
                         }),
                         question: t({
                             en: "Is Outlayr available in Argentina and Mexico?",
@@ -6013,8 +6147,8 @@ const answers = {
                     },
                 ],
                 lead: t({
-                    en: "Outlayr is the open source expense tracker for pesos and dollars: it counts each purchase at that day's rate and puts every cuota on its own date. It is ours, and one of seven apps compared here for Mexico, Argentina, and the rest of Latin America, next to Finy, Mobills, Monefy, Money Manager, Spendee, and Wallet by BudgetBakers. All seven are free to start.",
-                    es: "Outlayr es la app de código abierto para controlar gastos en pesos y dólares: cuenta cada compra con la tasa de ese día y pone cada cuota en su fecha. Es nuestra, y una de las siete que comparamos aquí para México, Argentina y el resto de Latinoamérica, junto con Finy, Mobills, Monefy, Money Manager, Spendee y Wallet by BudgetBakers. Las siete son gratis para empezar.",
+                    en: "Outlayr is an open source expense tracker for iPhone and Android that keeps pesos and dollars together, counts each purchase at that day's rate, and puts every cuota on its own date, with no bank connection needed. It is ours, and one of eight expense tracker apps in Latin America compared here, for Mexico, Argentina, and beyond, next to Finy, Kesef, Mobills, Monefy, Money Manager, Spendee, and Wallet by BudgetBakers. All eight are free to start.",
+                    es: "Outlayr es una app de código abierto para controlar gastos en iPhone y Android que lleva pesos y dólares juntos, cuenta cada compra con la tasa de ese día y pone cada cuota en su fecha, sin necesitar conexión a tu banco. Es nuestra, y es una de las ocho apps para controlar gastos en Latinoamérica que comparamos aquí, para México, Argentina y más, junto a Finy, Kesef, Mobills, Monefy, Money Manager, Spendee y Wallet by BudgetBakers. Las ocho son gratis para empezar.",
                 }),
                 meta: {
                     description: t({
@@ -6054,7 +6188,10 @@ const answers = {
                         en: "Every detail about the other apps was read on that app's own site, help center, or App Store listing on the date below the table, and links to the page it came from. These are the facts as each app states them, not results of our own testing. A feature a page does not mention is left out, not marked as missing.",
                         es: "Cada dato de las otras apps se leyó en el sitio, el centro de ayuda o la ficha del App Store de esa app en la fecha que aparece bajo la tabla, y enlaza a la página de donde salió. Son los datos tal como los da cada app, no resultados de pruebas nuestras. Lo que una página no menciona se deja fuera, no se marca como faltante.",
                     }),
-                    LIST_PICKED_OURS,
+                    t({
+                        en: "Outlayr is ours. It gets the same facts as the others, including its own Watch out for row. Kesef is made in Argentina by Gonzalo Nahmías, and we are in touch with him.",
+                        es: "Outlayr es nuestra. Recibe los mismos datos que las demás, incluido su propio punto de cuidado. Kesef la hace en Argentina Gonzalo Nahmías, con quien estamos en contacto.",
+                    }),
                 ],
                 related: [
                     "/guides/best-expense-tracker-apps-brazil",
@@ -6064,20 +6201,20 @@ const answers = {
                 sources: LIST_SOURCES,
                 takeaways: [
                     t({
-                        en: "Outlayr tracks pesos and dollars at each day's rate, among 165 currencies, and splits purchases into cuotas. It needs no bank connection, and its code is open source.",
-                        es: "Outlayr lleva pesos y dólares con la tasa de cada día, entre 165 monedas, y divide las compras en cuotas. No necesita conectarse a tu banco y es de código abierto.",
+                        en: "Outlayr tracks pesos and dollars at each day's rate, among 165 currencies, and puts each cuota on its own date. It needs no bank connection, and its code is open source.",
+                        es: "Outlayr lleva pesos y dólares con la tasa de cada día, entre 165 monedas, y pone cada cuota en su fecha. No necesita conectarse a tu banco y es de código abierto.",
                     }),
                     t({
-                        en: "Seven expense trackers for Argentina, Mexico, and the rest of Latin America: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee, and Wallet by BudgetBakers.",
-                        es: "Siete apps para controlar gastos en Argentina, México y el resto de Latinoamérica: Finy, Mobills, Monefy, Money Manager, Outlayr, Spendee y Wallet by BudgetBakers.",
+                        en: "Eight expense trackers for Argentina, Mexico, and the rest of Latin America: Finy, Kesef, Mobills, Monefy, Money Manager, Outlayr, Spendee, and Wallet by BudgetBakers.",
+                        es: "Ocho apps para controlar gastos en Argentina, México y el resto de Latinoamérica: Finy, Kesef, Mobills, Monefy, Money Manager, Outlayr, Spendee y Wallet by BudgetBakers.",
                     }),
                     t({
-                        en: "All seven are free to start and listed in the App Store for Argentina and Mexico with a description in Spanish.",
-                        es: "Las siete son gratis para empezar y aparecen en el App Store de Argentina y de México con descripción en español.",
+                        en: "All eight are free to start and listed in the App Store for Argentina and Mexico with a description in Spanish.",
+                        es: "Las ocho son gratis para empezar y aparecen en el App Store de Argentina y de México con descripción en español.",
                     }),
                     t({
-                        en: "Finy also splits purchases into cuotas, and syncs Mercado Pago payments on its own.",
-                        es: "Finy también divide las compras en cuotas, y sincroniza sola los pagos de Mercado Pago.",
+                        en: "Finy and Kesef also track cuotas and bring in Mercado Pago payments on their own (Kesef with Pro).",
+                        es: "Finy y Kesef también llevan las cuotas y traen solos los pagos de Mercado Pago (Kesef, con Pro).",
                     }),
                     t({
                         en: "Pick by how you spend: Mobills for credit card limits, Monefy for two taps, Spendee for a wallet per currency, Outlayr to log by sentence, voice, or receipt.",
@@ -6085,8 +6222,8 @@ const answers = {
                     }),
                 ],
                 title: t({
-                    en: "The best expense tracker apps in Latin America: Outlayr and six others, compared",
-                    es: "Las mejores apps para controlar gastos en Latinoamérica: Outlayr y otras seis, comparadas",
+                    en: "The best expense tracker apps in Latin America: Outlayr and seven others, compared",
+                    es: "Las mejores apps para controlar gastos en Latinoamérica: Outlayr y otras siete, comparadas",
                 }),
             },
             "best-expense-tracker-apps-brazil": {

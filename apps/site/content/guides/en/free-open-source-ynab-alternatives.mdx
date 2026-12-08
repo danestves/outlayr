@@ -1,0 +1,131 @@
+---
+title: "Free YNAB alternatives: 5 free and open source budget apps compared"
+description: "A free YNAB alternative costs $0 to start. Five compared, three of them open source, with how to export from YNAB and import your CSV, checked December 8, 2026."
+lead: "A free YNAB alternative is a budget app that costs $0 to start, against YNAB's $109 a year. Three are also open source: Actual Budget, Firefly III and Outlayr, which imports your YNAB transactions as a CSV."
+date: 2026-12-08
+updated: 2026-12-08
+faq:
+    - question: "Is there a free version of YNAB?"
+      answer: "No. YNAB offers a 34-day free trial, no card needed when you sign up on its site, then $109 a year or $14.99 a month. For a $0 plan you need another app, such as the five compared here."
+    - question: "What is the best free open source YNAB alternative?"
+      answer: "Actual Budget if you want YNAB's envelope method and will run a server to sync. Firefly III if you want double-entry bookkeeping on your own server. Outlayr if you want phone apps with nothing to host."
+    - question: "Is Actual Budget really free?"
+      answer: "Yes, the software is free under the MIT license. Syncing between devices needs a server you run yourself or rent from a host such as PikaPods, which charges a fee. Without a server, the desktop apps work on one computer."
+    - question: "Can I move my YNAB history to a free app?"
+      answer: "Yes, mostly. Export your plan from the YNAB web app. Actual Budget imports it as JSON, Outlayr and Goodbudget read a CSV. Targets and category notes are not in YNAB's export, so you rebuild those by hand."
+    - question: "Which free YNAB alternative handles more than one currency?"
+      answer: "Of the five, Firefly III and Outlayr document it. YNAB allows one currency per plan and Actual Budget does not support it natively. Outlayr converts 165 currencies at each purchase's day rate, with 2 account currencies free."
+---
+
+**The short answer:** a free YNAB alternative is a budget app that costs $0 to start, where YNAB charges $109 a year after a 34-day trial. Three of the five apps below are also open source: Actual Budget, Firefly III and Outlayr. Outlayr is a free-to-start, open source expense and budget tracker for iPhone and Android, with no ads on any plan, that imports the transactions file you export from YNAB.
+
+Outlayr is ours; the other four apps are not. They are listed alphabetically, not ranked. Prices and features were read on each app's own pages on December 8, 2026, as each app states them and not as results of our own testing.
+
+## Key takeaways
+
+1. YNAB has no free plan: $109 a year or $14.99 a month after a 34-day trial. Free alternatives trade something for $0, and the trade is different in each one.
+2. Only three of the five are open source: Actual Budget (MIT), Firefly III (AGPL-3.0) and Outlayr (app GPL-3.0, server AGPL-3.0). Goodbudget and EveryDollar are free to start but closed.
+3. Pick by what you will not give up: Actual Budget for envelopes, Firefly III for several currencies on your own server, Outlayr for phone apps with nothing to host.
+
+By Daniel Esteves. Updated December 8, 2026.
+
+## What "free" costs when you leave YNAB
+
+YNAB's [pricing page](https://www.ynab.com/pricing) lists $109 a year ($9.08 a month) or $14.99 a month, after a 34-day trial with no card needed when you sign up directly. "Free" then means different things: a plan with limits (Goodbudget), software that needs a server you run (Actual Budget), a free version whose bank connection is paid (EveryDollar), or an app that is free to start and charges only for more (Outlayr). Open source is a separate question: whether you can read the code and run it yourself.
+
+## How we picked
+
+We kept apps whose own pages say they are free to use, and marked which are open source. Apps with only a trial are left out. For a longer list that includes paid apps, see [YNAB alternatives, by what you need](/guides/ynab-alternatives).
+
+## 7 steps to pick a free YNAB alternative and move
+
+### 1. Name what you are replacing
+
+Decide what to keep from YNAB: its give-every-dollar-a-job method, its bank import, or only the budget limits. Free apps rarely keep all three.
+
+### 2. Decide what "free" means for you
+
+Pick one: $0 with limits, $0 with a server you run, or free to start with an optional upgrade. This removes half the list.
+
+### 3. Check the currency and platform
+
+YNAB allows [one currency per plan](https://www.ynab.com/pricing). If you spend in two currencies, look at Firefly III or Outlayr first. If you only have a phone, Actual Budget's server setup is the hurdle.
+
+### 4. Export from YNAB
+
+In the YNAB web app, click the profile icon to the right of your plan name at the top of the left sidebar, then choose Export Plan. You get two files, your plan and your transactions, as CSV or as TSV for currencies that use a decimal comma. The export leaves out targets and category notes. [YNAB's help article](https://support.ynab.com/en_us/how-to-export-plan-data-Sy_CouWA9) covers exporting only some transactions.
+
+### 5. Import your history
+
+Actual Budget's [migration guide](https://actualbudget.org/docs/migration/nynab/) exports your plan as JSON through your YNAB API token or a community tool, then imports it. In Outlayr, open Settings, then Data, then Import, and choose CSV file; it is free and skips duplicates. Outlayr reads comma-separated files only, so save a TSV as CSV first, and add a Type column with Income or Expense if your file splits outflow and inflow ([details](/compare/ynab)).
+
+### 6. Rebuild what did not come across
+
+Write down your targets and category notes before you leave. In Outlayr, rows whose category matches one of yours by name import on the free plan and the rest are listed as skipped, so create your categories with the same names first.
+
+### 7. Run both for one month, then stop paying YNAB
+
+Log the same month in both apps and compare totals. When they match, end your YNAB subscription from your YNAB account.
+
+## Compare five free YNAB alternatives
+
+| App | Cost to start | Open source | Budget style | Runs on | Bringing in YNAB history |
+| --- | --- | --- | --- | --- | --- |
+| Actual Budget | Free; syncing needs a server you run or rent | Yes, MIT | Envelopes | Windows, Mac, Linux, and the browser through a server | Importer for nYNAB, from a JSON export |
+| EveryDollar | Free version; bank connect is in Premium | No | Zero-based monthly budget | - | - |
+| Firefly III | Free; you host it | Yes, AGPL-3.0 | Budgets, categories and tags, double-entry | Your own server, Docker image | CSV through its Data Importer |
+| Goodbudget | Free plan with limits | No | Envelopes | Web, Android, iPhone | CSV, QFX and OFX import |
+| Outlayr | Free to start; Pro is optional ([pricing](/pricing)) | Yes, app GPL-3.0, server AGPL-3.0 | A limit per category or per month, with carry-over | iPhone and Android, plus the web with Pro | Transactions CSV |
+
+## The five apps
+
+### Actual Budget
+
+Actual Budget is a local-first envelope budgeting app, free and open source under the MIT license ([actualbudget.org](https://actualbudget.org/), [license](https://github.com/actualbudget/actual)). Desktop apps run on Windows, Mac and Linux; to sync devices you self-host its server or pay a host ([install guide](https://actualbudget.org/docs/install/)).
+
+- **Watch out for:** its [docs](https://actualbudget.org/docs/budgeting/multi-currency/) say it does not support multiple currencies, with an experimental rule-based workaround.
+
+### EveryDollar
+
+EveryDollar is a zero-based budget app from Ramsey Solutions. Its [site](https://www.ramseysolutions.com/money/everydollar) says the free version can be used as long as you want, and that bank connect, which pulls transactions in for you, is part of Premium.
+
+- **Watch out for:** bank connect, which pulls in your transactions, needs Premium.
+
+### Firefly III
+
+Firefly III is a self-hosted personal finance manager, free and open source ([firefly-iii.org](https://www.firefly-iii.org/)). Its [features page](https://www.firefly-iii.org/features/) lists double-entry bookkeeping, multiple currencies, budgets with limits in several currencies, a rule engine and a Data Importer. [GitHub](https://github.com/firefly-iii/firefly-iii) shows the AGPL-3.0 license.
+
+- **Watch out for:** its docs describe it as for people who are a bit tech-savvy and will host it themselves.
+
+### Goodbudget
+
+Goodbudget is an envelope budgeting app. Its free version gives you 10 regular envelopes, 10 annual or goal envelopes, 1 account, a budget shared with 2 mobile devices, and 1 year of transaction history ([Goodbudget help](https://goodbudget.com/help/billing/subscribe-to-goodbudget/)). You can import QFX and OFX files, and CSV for advanced users ([help](https://goodbudget.com/help/using-accounts/import/)).
+
+- **Watch out for:** automatic bank sync is in its paid Premium plan, for US banks only.
+
+### Outlayr
+
+Outlayr fits when you leave YNAB over its price and want to start free: it is open source, has no ads on any plan, and works in 165 currencies without a bank connection. You log a purchase by typing a sentence, saying it or scanning the receipt.
+
+- **Price:** Free to start, and the CSV import is free. Pro is optional and lifts the free plan's limits; see [pricing](/pricing).
+- **Bank linking:** optional, US and Canada only, on Pro + Banking; Outlayr never sees your bank login.
+- **Free plan:** 4 accounts and people, 2 category budgets plus one for the month, and accounts in 2 currencies.
+- **Watch out for:** two category budgets are not enough for a YNAB-style budget with many categories; Pro lifts that limit. The budget is a limit per category or per month, not an envelope plan. The web app needs Pro.
+
+## Checklist before you switch
+
+- [ ] I know whether I am keeping YNAB's method, its bank import, or only the budget limits.
+- [ ] I picked a meaning of "free": limits, a server I run, or free to start.
+- [ ] I checked the app handles my currencies.
+- [ ] I exported my plan and transactions from the YNAB web app.
+- [ ] I wrote down my targets and category notes, which the export leaves out.
+- [ ] I saved any TSV file as a CSV before importing it into Outlayr.
+- [ ] I ran both apps for a month and the totals match.
+- [ ] I ended my YNAB subscription from my YNAB account.
+
+## Keep reading
+
+- [YNAB alternatives, by what you need](/guides/ynab-alternatives): seven apps, including paid ones.
+- [Outlayr vs YNAB](/compare/ynab): price, currencies, platforms and the CSV import.
+
+Outlayr is not a financial adviser and is not affiliated with Outlayr, Inc. (outlayr.com), a payments company.

@@ -58,10 +58,6 @@ const REVISED = new Map<string, Partial<Record<Locale, Date>>>([
         { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
     ],
     [
-        "/guides/best-expense-tracker-apps-latin-america",
-        { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
-    ],
-    [
         "/guides/best-multi-currency-budget-apps",
         { en: new Date(Date.UTC(2026, 11, 7)), es: new Date(Date.UTC(2026, 11, 7)) },
     ],
@@ -98,7 +94,7 @@ const LISTS_RECHECKED = {
     "best-budget-apps-france": new Date(Date.UTC(2026, 10, 7)),
     "best-expense-tracker-apps": new Date(Date.UTC(2026, 10, 7)),
     "best-expense-tracker-apps-brazil": new Date(Date.UTC(2026, 10, 7)),
-    "best-expense-tracker-apps-latin-america": new Date(Date.UTC(2026, 10, 3)),
+    "best-expense-tracker-apps-latin-america": new Date(Date.UTC(2026, 11, 8)),
     "best-open-source-expense-tracker-apps": new Date(Date.UTC(2026, 10, 7)),
     "50-30-20-rule": new Date(Date.UTC(2026, 10, 17)),
     "best-multi-currency-budget-apps": new Date(Date.UTC(2026, 10, 17)),

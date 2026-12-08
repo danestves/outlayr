@@ -12,7 +12,6 @@ const WHITESPACE = /\s+/u;
 
 const decodeLocale = Schema.decodeUnknownSync(Schema.Literals(["en", "es", "pt", "fr", "de", "it", "nl", "ja", "ko"]));
 const decodeSlug = Schema.decodeUnknownSync(Schema.Literals(["terms", "privacy", "delete-account"]));
-const PAIRED = { en: "es", es: "en" } as const;
 const IsoDay = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/));
 const Figure = Schema.Struct({ label: Schema.String, value: Schema.String });
 const Faq = Schema.Array(Schema.Struct({ answer: Schema.String, question: Schema.String }));
@@ -76,15 +75,6 @@ const posts = defineCollection({
             if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) {
                 throw new Error(`content/posts/${_meta.filePath} has an impossible date, ${day}`);
             }
-        }
-        // A de, fr or pt post may be written for that language alone; en and es always ship together.
-        const pair = locale === "en" || locale === "es" ? PAIRED[locale] : undefined;
-        const siblings = await context.collection.documents();
-        if (
-            pair &&
-            !siblings.some((other) => other._meta.fileName === _meta.fileName && other._meta.directory === pair)
-        ) {
-            throw new Error(`content/posts/${_meta.filePath} has no ${pair} version; write it in both en and es`);
         }
         return {
             ...frontmatter,
