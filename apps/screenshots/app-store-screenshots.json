@@ -37,7 +37,7 @@
           "es-ES": "Control de gastos.\nEn un solo lugar.",
           "fr": "Suivi des dépenses.\nUn seul endroit.",
           "pt-BR": "Controle de gastos.\nEm um só lugar.",
-          "pt-PT": "Controlo de gastos.\nNum só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
           "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/iphone/{locale}/01.png",
@@ -871,7 +871,7 @@
           "es-ES": "Control de gastos.\nEn un solo lugar.",
           "fr": "Suivi des dépenses.\nUn seul endroit.",
           "pt-BR": "Controle de gastos.\nEm um só lugar.",
-          "pt-PT": "Controlo de gastos.\nNum só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
           "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/android/phone/{locale}/01-log.png",
@@ -1795,7 +1795,7 @@
           "es-ES": "Control de gastos.\nEn un solo lugar.",
           "fr": "Suivi des dépenses.\nUn seul endroit.",
           "pt-BR": "Controle de gastos.\nEm um só lugar.",
-          "pt-PT": "Controlo de gastos.\nNum só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
           "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/iphone/{locale}/01.png",
@@ -1876,7 +1876,7 @@
           "es-ES": "Control de gastos.\nEn un solo lugar.",
           "fr": "Suivi des dépenses.\nUn seul endroit.",
           "pt-BR": "Controle de gastos.\nEm um só lugar.",
-          "pt-PT": "Controlo de gastos.\nNum só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
           "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/duo-outer/{locale}/01.png",
@@ -2065,7 +2065,7 @@
           "es-ES": "Control de gastos.\nEn un solo lugar.",
           "fr": "Suivi des dépenses.\nUn seul endroit.",
           "pt-BR": "Controle de gastos.\nEm um só lugar.",
-          "pt-PT": "Controlo de gastos.\nNum só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
           "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/01.png",
