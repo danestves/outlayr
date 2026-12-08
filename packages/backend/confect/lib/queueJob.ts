@@ -17,7 +17,7 @@ import {
 import { pool } from "../enrichmentQueue";
 import { isPro } from "../revenuecat";
 import { hasAiConsent } from "./aiGate";
-import { authComponent } from "./betterAuth";
+import { authUserById } from "./authUser";
 
 export interface JobArgs {
     readonly aiConsent?: number | undefined;
@@ -41,10 +41,7 @@ export const insertJob = Effect.fn("EnrichmentQueue.insertJob")(function* insert
     if (!hasAiConsent(args) || [...name].length > MAX_NAME_LENGTH || !isMatchableKey(merchantKey(name))) {
         return null;
     }
-    const [user, pro] = yield* Effect.all([
-        Effect.promise(() => authComponent.getAnyUserById(ctx, userId)),
-        isPro(ctx, userId),
-    ]);
+    const [user, pro] = yield* Effect.all([Effect.promise(() => authUserById(ctx, userId)), isPro(ctx, userId)]);
     if (user?.isAnonymous === true && !pro) {
         return null;
     }

@@ -1,6 +1,7 @@
 import { GroupSpec, Spec } from "@confect/core";
 import accountDeletion from "../accountDeletion.spec";
 import analyticsChoices from "../analyticsChoices.spec";
+import bankGrants from "../bankGrants.spec";
 import banking from "../banking.spec";
 import billing from "../billing.spec";
 import binance from "../binance.spec";
@@ -48,6 +49,7 @@ import webhooks from "../webhooks.spec";
 const spec: Spec.Spec<{
   readonly accountDeletion: GroupSpec.NamedAt<typeof accountDeletion, "accountDeletion">;
   readonly analyticsChoices: GroupSpec.NamedAt<typeof analyticsChoices, "analyticsChoices">;
+  readonly bankGrants: GroupSpec.NamedAt<typeof bankGrants, "bankGrants">;
   readonly banking: GroupSpec.NamedAt<typeof banking, "banking">;
   readonly billing: GroupSpec.NamedAt<typeof billing, "billing">;
   readonly binance: GroupSpec.NamedAt<typeof binance, "binance">;
@@ -94,6 +96,7 @@ const spec: Spec.Spec<{
 }> = Spec.fromGroups({
   ["accountDeletion"]: accountDeletion,
   ["analyticsChoices"]: analyticsChoices,
+  ["bankGrants"]: bankGrants,
   ["banking"]: banking,
   ["billing"]: billing,
   ["binance"]: binance,
