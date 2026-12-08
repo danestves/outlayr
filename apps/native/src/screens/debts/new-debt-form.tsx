@@ -19,7 +19,7 @@ import type { PersonDebt } from "@/data/payoff-plans";
 import { useTransferRates } from "@/data/transfer-rates";
 import { useNow } from "@/data/use-now";
 import { comesFromPerson, debtChoices, debtStanding } from "@/domain/debt-choices";
-import { debtTheirSide, newPersonCurrency } from "@/domain/debt-rate";
+import { debtSides, newPersonCurrency } from "@/domain/debt-rate";
 import type { DebtRate } from "@/domain/debt-rate";
 import { debtReminderMessage } from "@/domain/debt-reminder";
 import type { DebtVerb } from "@/domain/debts";
@@ -78,16 +78,18 @@ function readDraft(input: DraftInput) {
     const { category, funding, person, personCurrency, soldOnCredit } = input;
     const before = funding === null && person === null && !soldOnCredit;
     const currency = funding?.currency ?? personCurrency;
-    const amount = roundToMinorUnits(numpadToNumber(input.amountText), currency);
+    const entered = roundToMinorUnits(numpadToNumber(input.amountText), currency);
     const crossCurrency = funding !== null && funding.currency !== personCurrency;
     const side = crossCurrency
-        ? debtTheirSide({
-              amount,
+        ? debtSides({
+              accountCurrency: currency,
+              amount: entered,
               market: input.market,
               personCurrency,
               typed: roundToMinorUnits(numpadToNumber(input.theirText), personCurrency),
           })
         : null;
+    const amount = side?.amount ?? entered;
     const newName = person === null ? input.name.trim() : "";
     const complete =
         amount > 0 &&
@@ -169,13 +171,15 @@ function isDirty(edits: {
     name: string;
     note: string;
     payBackBy: Date | null;
+    theirText: string;
 }) {
     return (
         edits.amountText !== "" ||
         edits.interestRate ||
         edits.name.trim() !== "" ||
         edits.note.trim() !== "" ||
-        edits.payBackBy !== null
+        edits.payBackBy !== null ||
+        edits.theirText !== ""
     );
 }
 
@@ -231,16 +235,12 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
         pushed ? numberToNumpad(pushed.amount, minorUnitsFor(pushed.currency ?? globalCurrency)) : ""
     );
     const [amountTyped, setAmountTyped] = useState(false);
-    const [theirText, setTheirText] = useState("");
-    const setNewCurrency = (code: string) => {
-        setPickedCurrency(code);
-        setTheirText("");
-    };
+    const [theirText, setTheirTextState] = useState("");
     const [date, setDate] = useState(() => (pushed ? new Date(pushed.date) : new Date()));
     const [note, setNoteState] = useState("");
     const [payBackBy, setPayBackByState] = useState<Date | null>(null);
     const interest = useInterestRateField(person, language);
-    const edits = { amountText, interestRate: interest.dirty, name, note, payBackBy };
+    const edits = { amountText, interestRate: interest.dirty, name, note, payBackBy, theirText };
     const edit = (change: Partial<typeof edits>) => {
         onDirtyChange(isDirty({ ...edits, ...change }));
     };
@@ -252,6 +252,14 @@ export function useNewDebtForm({ onDirtyChange, onDone, personId, pushed, verb: 
         setAmountTextState(value);
         setAmountTyped(true);
         edit({ amountText: value });
+    };
+    const setTheirText = (value: string) => {
+        setTheirTextState(value);
+        edit({ theirText: value });
+    };
+    const setNewCurrency = (code: string) => {
+        setPickedCurrency(code);
+        setTheirText("");
     };
     const setNote = (value: string) => {
         setNoteState(value);
