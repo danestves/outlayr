@@ -152,7 +152,9 @@ describe("billing erasure", () => {
     it("erases upstream first, then the mirror, and only then lets auth deletion proceed", async () => {
         const fetchMock = stubUpstream(200);
         const { owner, resumeSecret, t } = await purgedJob();
-        await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).rejects.toThrow("Billing erasure");
+        await expect(t.mutation(api.accountDeletion.advance, { resumeSecret })).resolves.toMatchObject({
+            phase: "purged",
+        });
         await expect(t.run((ctx) => runEdge(isPro(ctx, owner.userId)))).resolves.toBeTruthy();
 
         await expect(t.action(api.accountDeletion.eraseBilling, { resumeSecret })).resolves.toMatchObject({

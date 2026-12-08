@@ -401,7 +401,8 @@ const advance = FunctionImpl.make(
                 return publicStatus({ ...job, phase: "purged" });
             }
             if (job.phase === "purged") {
-                return yield* new DeletionRefused({ reason: "billingErasureRequired" });
+                // A second run of the same deletion can land here while the first one erases billing.
+                return publicStatus(job);
             }
             if (job.phase === "billingErased") {
                 yield* writer.table("accountDeletionJobs").patch(job._id, { phase: "authDeleting" });

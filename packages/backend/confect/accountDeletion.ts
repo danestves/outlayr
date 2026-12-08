@@ -44,7 +44,6 @@ const DeletionRefusal = Schema.Literals([
     "cannotRevokeProviders",
     "missingUserLinkage",
     "revocationRequired",
-    "billingErasureRequired",
     "purgeRequired",
     "cannotRevokeApple",
     "tooManyOpen",
@@ -52,7 +51,6 @@ const DeletionRefusal = Schema.Literals([
 ]);
 
 const REFUSAL_MESSAGES = {
-    billingErasureRequired: "Billing erasure is required before auth deletion",
     cannotRevokeApple: "Deletion job cannot revoke Apple credentials now",
     cannotRevokeProviders: "Deletion job cannot revoke providers now",
     expired: "Deletion job expired; reauthentication is required",
