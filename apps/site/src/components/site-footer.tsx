@@ -13,6 +13,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { LocalizedLink } from "@/components/localized-link";
 import type { LocalizedTo } from "@/components/localized-link";
 import { LogoMark } from "@/components/logo-mark";
+import { NoboriMark } from "@/components/nobori-mark";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { COMPANY, COMPANY_URL, INSTAGRAM_URL, LINKEDIN_URL, SOURCE_URL, TIKTOK_URL, X_URL } from "@/lib/site";
 
@@ -22,13 +23,16 @@ import "./home/landing.css";
 const YEAR = new Date().getUTCFullYear();
 
 const LISTINGS = [
-    { href: "https://peerpush.com/p/outlayr", key: "peerPush" },
-    { href: "https://alternativeto.net/software/outlayr/about/", key: "alternativeTo" },
-    { href: "https://www.producthunt.com/products/outlayr", key: "productHunt" },
-    { href: "https://sellwithboost.com", key: "sellWithBoost" },
+    { href: "https://peerpush.com/p/outlayr", key: "peerPush", logo: "/listings/peerpush.webp" },
+    {
+        href: "https://alternativeto.net/software/outlayr/about/",
+        key: "alternativeTo",
+        logo: "/listings/alternativeto.webp",
+    },
+    { href: "https://www.producthunt.com/products/outlayr", key: "productHunt", logo: "/listings/product-hunt.webp" },
+    { href: "https://sellwithboost.com", key: "sellWithBoost", logo: "/listings/sell-with-boost.webp" },
+    { href: "https://launched.tools/tools/outlayr", key: "launchedTools", logo: "/listings/launched-tools.svg" },
 ] as const;
-
-const LAUNCHED_TOOLS_URL = "https://launched.tools/tools/outlayr";
 
 const SOCIALS = [
     { href: INSTAGRAM_URL, icon: InstagramIcon, name: "Instagram" },
@@ -136,14 +140,21 @@ export function SiteFooter() {
                             ))}
                         </ul>
                         <ul className="ld-foot-find">
-                            {LISTINGS.map(({ href, key }) => (
+                            {LISTINGS.map(({ href, key, logo }) => (
                                 <li key={key}>
-                                    <a href={href}>{footer.listings[key]}</a>
+                                    <a href={href}>
+                                        <img
+                                            alt=""
+                                            className="ld-foot-logo"
+                                            height={14}
+                                            loading="lazy"
+                                            src={logo}
+                                            width={14}
+                                        />
+                                        {footer.listings[key]}
+                                    </a>
                                 </li>
                             ))}
-                            <li>
-                                <a href={LAUNCHED_TOOLS_URL}>{footer.listings.launchedTools}</a>
-                            </li>
                         </ul>
                     </div>
                     <nav aria-label={footer.nav.value} className="ld-foot-cols">
@@ -158,7 +169,10 @@ export function SiteFooter() {
                     <div className="ld-foot-bar ld-r">
                         <p className="ld-foot-copy">
                             © {YEAR} <a href={COMPANY_URL}>{COMPANY}</a> · {footer.designBy}{" "}
-                            <a href="https://www.nobori.studio/">Nobori Studio</a>
+                            <a className="whitespace-nowrap" href="https://www.nobori.studio/">
+                                <NoboriMark className="ld-foot-logo" />
+                                Nobori Studio
+                            </a>
                         </p>
                         <div className="ld-foot-controls">
                             <LanguageSwitch />
