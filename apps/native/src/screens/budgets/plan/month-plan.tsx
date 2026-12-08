@@ -28,6 +28,7 @@ import { useLanguage, useTranslation } from "@/i18n/context";
 import { useTimers } from "@/lib/lifecycle";
 import { notifyFailure } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { setPlanMonthsCommand } from "@/state/planning-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -86,6 +87,7 @@ function MonthPlanView({
     plan: YearPlan;
 }) {
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { language } = useLanguage();
     const haptics = useHaptics();
     const timers = useTimers();
@@ -314,7 +316,7 @@ function MonthPlanView({
             <ScreenHeader title={monthName(month.key, language)} />
             <ScrollView
                 className="bg-background"
-                contentContainerStyle={{ paddingBottom: 48, paddingHorizontal: 20 }}
+                contentContainerStyle={{ paddingBottom: 48, paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
                 style={{ flex: 1 }}
             >

@@ -56,6 +56,7 @@ import { recapRowVisible } from "@/domain/recap-month";
 import { useAccessibilityTextSize } from "@/hooks/use-accessibility-text-size";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import type { TranslateFn } from "@/i18n/context";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { SILENT } from "@/state/atom-command";
 import { setNumberSettingCommand } from "@/state/settings-commands";
 import { useAtomAction } from "@/state/use-atom-action";
@@ -236,6 +237,7 @@ export function InsightsBreakdown() {
         SILENT
     );
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const router = useRouter();
     const currency = useGlobalCurrency(db);
     const { showCents } = useDisplaySettings().state;
@@ -386,10 +388,11 @@ export function InsightsBreakdown() {
             <ScrollView
                 className="bg-background"
                 contentContainerClassName="pb-6"
+                contentContainerStyle={{ paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
                 showsVerticalScrollIndicator={false}
             >
-                <View className="px-5">
+                <View>
                     {recapRowVisible(new Date(nowMs)) ? <RecapRow nowMs={nowMs} /> : null}
                     <View className="flex-row flex-wrap gap-2">
                         <InsightsWindow
@@ -438,7 +441,7 @@ export function InsightsBreakdown() {
                     ) : null}
                 </View>
 
-                <View className="gap-2.5 px-5 pt-5">
+                <View className="gap-2.5 pt-5">
                     <BreakdownSection
                         code={currency}
                         entries={breakdown}

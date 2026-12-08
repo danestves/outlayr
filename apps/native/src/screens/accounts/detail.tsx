@@ -55,6 +55,7 @@ import { BANKING_READY } from "@/lib/banking-providers";
 import { notifyFailure, notifyUndoable } from "@/lib/notify";
 import { useHaptics } from "@/lib/use-haptics";
 import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { GoalTargetSheet } from "@/screens/budgets/components/goal-target-sheet";
 import { DebtTerms } from "@/screens/debts/debt-terms";
 import { PayoffSummary } from "@/screens/debts/payoff-line";
@@ -221,6 +222,7 @@ function DetailBody({
 }: DetailProps & { summary: ReactNode; terms: ReactNode; toolbar: ReactNode }) {
     const router = useRouter();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const inDetailPane = useInDetailPane();
     const colors = useColors();
     const { language } = useLanguage();
@@ -508,7 +510,7 @@ function DetailBody({
                 contentContainerStyle={{
                     flexGrow: 1,
                     paddingBottom: 40,
-                    paddingHorizontal: 20,
+                    paddingHorizontal,
                 }}
                 contentInsetAdjustmentBehavior="automatic"
                 keyExtractor={(item) => item.id}

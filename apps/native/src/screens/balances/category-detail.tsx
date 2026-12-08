@@ -25,6 +25,7 @@ import { formatAmount } from "@/domain/money";
 import { useLeaveWhenGone } from "@/hooks/use-leave-when-gone";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { ScreenChrome, useInDetailPane } from "@/navigation/list-detail";
+import { useReadableGutter } from "@/navigation/screen-frame";
 import { BudgetPeriodStepper } from "@/screens/budgets/components/budget-period-stepper";
 import { withAlpha } from "@/theme/shade";
 import { useColors } from "@/theme/use-colors";
@@ -42,6 +43,7 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
     const db = useDatabase();
     const router = useRouter();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const inDetailPane = useInDetailPane();
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
@@ -91,7 +93,8 @@ export function CategoryDetail({ categoryId, initialMonthOffset }: { categoryId:
         <>
             <ScrollView
                 className="bg-background"
-                contentContainerClassName="px-5 pt-2 pb-safe-offset-10"
+                contentContainerClassName="pt-2 pb-safe-offset-10"
+                contentContainerStyle={{ paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
             >
                 {/* In a pane the list beside it steps the month, and this detail follows. */}

@@ -11,6 +11,7 @@ import { formatTargetMonth } from "@/domain/dates";
 import { startOfLocalDay } from "@/domain/local-day";
 import { formatAmount } from "@/domain/money";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 import { GoalPaceChart } from "./goal-pace-chart";
 import { InlineEditorKeyboard } from "./inline-editor-keyboard";
@@ -28,6 +29,7 @@ const STATED = "font-sans-medium text-[26px] leading-[36px] tracking-tight";
 
 export function GoalDetailView({ currency, editor, entry, nowMs }: GoalDetailViewProps) {
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const [width, setWidth] = useState<number | null>(null);
@@ -96,7 +98,7 @@ export function GoalDetailView({ currency, editor, entry, nowMs }: GoalDetailVie
                 // The editor's name field is last in this scroller; without this the keyboard covers it.
                 automaticallyAdjustKeyboardInsets
                 className="bg-background flex-1"
-                contentContainerStyle={{ paddingBottom: 48, paddingHorizontal: 20 }}
+                contentContainerStyle={{ paddingBottom: 48, paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
                 keyboardDismissMode="on-drag"
             >
