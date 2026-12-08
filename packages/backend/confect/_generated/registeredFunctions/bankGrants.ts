@@ -1,0 +1,12 @@
+import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
+import databaseSchema from "../schema";
+import groupLayer from "../../bankGrants.impl";
+
+const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
+
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../bankGrants.spec")["default"]>(databaseSchema, groupLayer);
+
+export default {
+["seal"]: RegisteredConvexFunction.register({ ...definitions["seal"], handler: forward(definitions["seal"].handler) }),
+["open"]: RegisteredConvexFunction.register({ ...definitions["open"], handler: forward(definitions["open"].handler) }),
+} as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../bankGrants.spec")["default"]>;

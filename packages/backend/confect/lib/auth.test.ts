@@ -3,6 +3,7 @@
 import { convexTest } from "convex-test";
 import { describe, expect, it } from "vite-plus/test";
 
+import { components } from "../../convex/_generated/api";
 import schema from "../../convex/schema";
 import { authenticatedAs, seedAuthUser } from "../test.helpers";
 import { liveIdentity, optionalBillingId, optionalUserId, requireUserId, Unauthenticated } from "./auth";
@@ -68,6 +69,22 @@ describe(optionalUserId, () => {
 });
 
 describe(liveIdentity, () => {
+    it("rejects a token that outlived its expired session", async () => {
+        const t = convexTest(schema, modules);
+        const identity = await seedAuthUser(t);
+        await t.run((ctx) =>
+            ctx.runMutation(components.betterAuth.adapter.updateOne, {
+                input: {
+                    model: "session",
+                    update: { expiresAt: Date.now() - 1 },
+                    where: [{ field: "_id", value: identity.sessionId }],
+                },
+            })
+        );
+
+        await expect(authenticatedAs(t, identity).run((ctx) => runEdge(liveIdentity(ctx)))).resolves.toBeNull();
+    });
+
     it("rejects a token that outlived its revoked session", async () => {
         const t = convexTest(schema, modules);
         const identity = await seedAuthUser(t);

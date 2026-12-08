@@ -54,8 +54,7 @@ import spec from "./banking.spec";
 import { DECEMBER_NOTICE_AT_MS } from "./legal";
 import { PURGE_BATCH } from "./lib/account";
 import { optionalUserId, requireUserId } from "./lib/auth";
-import { openGrant, sealGrant } from "./lib/bankGrant";
-import { authComponent } from "./lib/betterAuth";
+import { authUserById, sessionUser } from "./lib/authUser";
 import { scheduleBudgetAlertCheck } from "./lib/budgetAlerts";
 import { convexSiteUrl, revenueCatSecretKey } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
@@ -128,9 +127,10 @@ const accountRef = Effect.fn("Banking.accountRef")(function* accountRef(row: {
     readonly accountId: string;
     readonly grant?: string | null;
 }) {
-    const grant = row.grant ?? null;
+    const { runQuery } = yield* QueryRunner;
+    const sealed = row.grant ?? null;
     return {
-        grant: grant === null ? null : yield* openGrant(yield* ActionCtx, grant),
+        grant: sealed === null ? null : yield* runQuery(refs.internal.bankGrants.open, { sealed }).pipe(Effect.orDie),
         id: row.accountId,
     };
 });
@@ -295,7 +295,7 @@ const accessForUser = Effect.fn("Banking.accessForUser")(function* accessForUser
 
 const bankingUser = Effect.fn("Banking.user")(function* bankingUser() {
     const ctx = yield* ActionCtx;
-    const user = yield* Effect.promise(() => authComponent.safeGetAuthUser(ctx));
+    const user = yield* Effect.promise(() => sessionUser(ctx));
     return user && user.isAnonymous !== true ? { email: user.email, id: String(user._id) } : null;
 });
 
@@ -872,7 +872,7 @@ const saveHolder = FunctionImpl.make(
         }
         // A completed deletion clears the job's userId, so only the missing auth record still marks the user gone.
         const ctx = yield* MutationCtx;
-        const authUser = yield* Effect.promise(() => authComponent.getAnyUserById(ctx, userId));
+        const authUser = yield* Effect.promise(() => authUserById(ctx, userId));
         if (authUser === null) {
             return { kind: "deleting" as const };
         }
@@ -1128,7 +1128,7 @@ const saveAccounts = FunctionImpl.make(
         }
         // A completed deletion clears the job's userId, so only the missing auth record still marks the user gone.
         const ctx = yield* MutationCtx;
-        const authUser = yield* Effect.promise(() => authComponent.getAnyUserById(ctx, userId));
+        const authUser = yield* Effect.promise(() => authUserById(ctx, userId));
         if (authUser === null) {
             return { kind: "refused" as const };
         }
@@ -1137,7 +1137,8 @@ const saveAccounts = FunctionImpl.make(
         const scheduler = yield* Scheduler;
         const now = yield* Clock.currentTimeMillis;
         const counter = yield* seqCounter(userId);
-        const sealed = grant === null ? null : yield* sealGrant(yield* MutationCtx, grant);
+        const { runMutation } = yield* MutationRunner;
+        const sealed = grant === null ? null : yield* runMutation(refs.internal.bankGrants.seal, { grant });
         const ledgerAccounts = (yield* reader
             .table("accounts")
             .index("by_user_and_seq", (q) => q.eq("userId", userId))

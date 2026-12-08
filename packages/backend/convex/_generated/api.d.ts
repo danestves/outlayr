@@ -10,6 +10,7 @@
 
 import type * as accountDeletion from "../accountDeletion.js";
 import type * as analyticsChoices from "../analyticsChoices.js";
+import type * as bankGrants from "../bankGrants.js";
 import type * as banking from "../banking.js";
 import type * as billing from "../billing.js";
 import type * as binance from "../binance.js";
@@ -65,6 +66,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   accountDeletion: typeof accountDeletion;
   analyticsChoices: typeof analyticsChoices;
+  bankGrants: typeof bankGrants;
   banking: typeof banking;
   billing: typeof billing;
   binance: typeof binance;

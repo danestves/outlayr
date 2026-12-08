@@ -13,7 +13,7 @@ import { components } from "../convex/_generated/api";
 import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
 import { QueryCtx, Scheduler } from "./_generated/services";
-import { authComponent } from "./lib/betterAuth";
+import { authUserById } from "./lib/authUser";
 import { saveState, stateOf } from "./lib/mailState";
 import spec from "./mail.spec";
 
@@ -26,7 +26,7 @@ const decodeProviders = Schema.decodeUnknownOption(Schema.Array(Schema.Struct({ 
 
 const verifiedUser = Effect.fn("Mail.verifiedUser")(function* verifiedUser(userId: string) {
     const ctx = yield* QueryCtx;
-    const user = yield* Effect.tryPromise(() => authComponent.getAnyUserById(ctx, userId)).pipe(
+    const user = yield* Effect.tryPromise(() => authUserById(ctx, userId)).pipe(
         Effect.tapError(() => Console.warn("[mail] no auth user for", userId)),
         Effect.option
     );

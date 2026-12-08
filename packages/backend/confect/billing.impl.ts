@@ -11,7 +11,7 @@ import refs from "./_generated/refs";
 import databaseSchema from "./_generated/schema";
 import { ActionCtx, MutationRunner, QueryRunner } from "./_generated/services";
 import spec from "./billing.spec";
-import { authComponent } from "./lib/betterAuth";
+import { sessionUser } from "./lib/authUser";
 import { revenueCatSecretKey, siteUrl } from "./lib/config";
 import { outboundHttp } from "./lib/http";
 import { zoneOffset } from "./mcpLedger.impl";
@@ -38,7 +38,7 @@ const encodeSubscriber = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown)
 
 const billingUser = Effect.fn("Billing.user")(function* billingUser() {
     const ctx = yield* ActionCtx;
-    const user = yield* Effect.promise(() => authComponent.safeGetAuthUser(ctx));
+    const user = yield* Effect.promise(() => sessionUser(ctx));
     // Stripe is web only, and a guest exists only on a phone.
     return user && user.isAnonymous !== true ? { email: user.email, id: String(user._id), name: user.name } : null;
 });

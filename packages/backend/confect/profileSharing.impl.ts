@@ -10,7 +10,7 @@ import type { MutationCtx as ConvexMutationCtx, QueryCtx as ConvexQueryCtx } fro
 import databaseSchema from "./_generated/schema";
 import { DatabaseReader, DatabaseWriter, MutationCtx, QueryCtx } from "./_generated/services";
 import { optionalUserId, requireUserId } from "./lib/auth";
-import { authComponent } from "./lib/betterAuth";
+import { authUserById } from "./lib/authUser";
 import { profileSharingEnabled } from "./lib/config";
 import { dieAsConvexError } from "./lib/convexError";
 import { activeMembers, currentLook, joinedProfiles, membership, sharingOwner } from "./lib/profileLedger";
@@ -44,7 +44,7 @@ const refuseWhileSharingOff = Effect.gen(function* refuseWhileSharingOff() {
 });
 
 const nameOf = (ctx: ConvexQueryCtx | ConvexMutationCtx, userId: string) =>
-    Effect.promise(() => authComponent.getAnyUserById(ctx, userId)).pipe(Effect.map((user) => firstName(user?.name)));
+    Effect.promise(() => authUserById(ctx, userId)).pipe(Effect.map((user) => firstName(user?.name)));
 
 const enabled = FunctionImpl.make(
     databaseSchema,

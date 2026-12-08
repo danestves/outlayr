@@ -26,3 +26,79 @@ index d856b9d..c772c6d 100644
    account: defineTable({
      accountId: v.string(),
      providerId: v.string(),
+diff --git a/dist/component/_generated/component.d.ts b/dist/component/_generated/component.d.ts
+index 5c0c709..14601ea 100644
+--- a/dist/component/_generated/component.d.ts
++++ b/dist/component/_generated/component.d.ts
+@@ -768,6 +768,15 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
+             onUpdateHandle?: string;
+         }, any, Name>;
+     };
++    session: {
++        activeUser: FunctionReference<"query", "internal", {
++            sessionId: string;
++            userId: string;
++        }, any, Name>;
++        userById: FunctionReference<"query", "internal", {
++            userId: string;
++        }, any, Name>;
++    };
+     testProfiles: {
+         adapterAdditionalFields: {
+             consumeOne: FunctionReference<"mutation", "internal", {
+diff --git a/dist/component/session.js b/dist/component/session.js
+new file mode 100644
+index 0000000..b83c07a
+--- /dev/null
++++ b/dist/component/session.js
+@@ -0,0 +1,22 @@
++import { queryGeneric } from "convex/server";
++import { v } from "convex/values";
++// Kept apart from adapter.js, which evaluates every Better Auth plugin on each call.
++export const userById = queryGeneric({
++    args: { userId: v.string() },
++    handler: async (ctx, args) => {
++        const userId = ctx.db.normalizeId("user", args.userId);
++        return userId === null ? null : await ctx.db.get(userId);
++    },
++});
++export const activeUser = queryGeneric({
++    args: { sessionId: v.string(), userId: v.string() },
++    handler: async (ctx, args) => {
++        const sessionId = ctx.db.normalizeId("session", args.sessionId);
++        const session = sessionId === null ? null : await ctx.db.get(sessionId);
++        if (session === null || session.expiresAt <= Date.now()) {
++            return null;
++        }
++        const userId = ctx.db.normalizeId("user", args.userId);
++        return userId === null ? null : await ctx.db.get(userId);
++    },
++});
+diff --git a/src/component/session.ts b/src/component/session.ts
+new file mode 100644
+index 0000000..47d5701
+--- /dev/null
++++ b/src/component/session.ts
+@@ -0,0 +1,22 @@
++import { queryGeneric } from "convex/server";
++import { v } from "convex/values";
++// Kept apart from adapter.js, which evaluates every Better Auth plugin on each call.
++export const userById = queryGeneric({
++  args: { userId: v.string() },
++  handler: async (ctx, args) => {
++    const userId = ctx.db.normalizeId("user", args.userId);
++    return userId === null ? null : await ctx.db.get(userId);
++  },
++});
++export const activeUser = queryGeneric({
++  args: { sessionId: v.string(), userId: v.string() },
++  handler: async (ctx, args) => {
++    const sessionId = ctx.db.normalizeId("session", args.sessionId);
++    const session = sessionId === null ? null : await ctx.db.get(sessionId);
++    if (session === null || session.expiresAt <= Date.now()) {
++      return null;
++    }
++    const userId = ctx.db.normalizeId("user", args.userId);
++    return userId === null ? null : await ctx.db.get(userId);
++  },
++});

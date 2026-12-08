@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { ActionCtx, MutationCtx, QueryCtx } from "../../convex/_generated/server";
-import { authComponent } from "./betterAuth";
+import { sessionUser } from "./authUser";
 
 export class Unauthenticated extends Schema.TaggedError<Unauthenticated>()("Unauthenticated", {
     message: Schema.String.pipe(
@@ -12,7 +12,7 @@ export class Unauthenticated extends Schema.TaggedError<Unauthenticated>()("Unau
 }) {}
 
 // A revoked or expired session resolves to null here, though `ctx.auth.getUserIdentity()` still decodes its token.
-const authUser = (ctx: ActionCtx | MutationCtx | QueryCtx) => Effect.promise(() => authComponent.safeGetAuthUser(ctx));
+const authUser = (ctx: ActionCtx | MutationCtx | QueryCtx) => Effect.promise(() => sessionUser(ctx));
 
 // Anything that stores account data uses this; a guest only holds a purchase and is deleted on sign-in.
 export const optionalUserId = Effect.fn("Auth.optionalUserId")(function* optionalUserId(

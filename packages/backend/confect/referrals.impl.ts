@@ -26,7 +26,7 @@ import {
     Scheduler,
 } from "./_generated/services";
 import { isGuest, optionalUserId, requireUserId } from "./lib/auth";
-import { authComponent } from "./lib/betterAuth";
+import { authUserById } from "./lib/authUser";
 import { dieAsConvexError } from "./lib/convexError";
 import { outboundHttp } from "./lib/http";
 import {
@@ -79,7 +79,7 @@ const inviter = FunctionImpl.make(
             return null;
         }
         const ctx = yield* QueryCtx;
-        const user = yield* Effect.promise(() => authComponent.getAnyUserById(ctx, owner.userId));
+        const user = yield* Effect.promise(() => authUserById(ctx, owner.userId));
         return user ? { name: firstName(user.name) } : null;
     }, Effect.orDie)
 );
@@ -139,7 +139,7 @@ const overview = FunctionImpl.make(
                 .take(FRIENDS_LIMIT),
             rewardEffect,
             inviteEffect,
-            Effect.promise(() => authComponent.getAnyUserById(ctx, userId)),
+            Effect.promise(() => authUserById(ctx, userId)),
             Effect.promise(() => revenuecat.getAllEntitlements(ctx, { appUserId: userId })),
             mirroredPro(ctx, userId),
         ]);
@@ -189,7 +189,7 @@ const claim = FunctionImpl.make(
         const [redeemed, ownerReferral, user, entitlements] = yield* Effect.all([
             redeemedEffect,
             ownerReferralEffect,
-            Effect.promise(() => authComponent.getAnyUserById(ctx, userId)),
+            Effect.promise(() => authUserById(ctx, userId)),
             Effect.promise(() => revenuecat.getAllEntitlements(ctx, { appUserId: userId })),
         ]);
         const now = yield* Clock.currentTimeMillis;

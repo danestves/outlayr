@@ -8,7 +8,7 @@ import { ActionCtx } from "./_generated/services";
 import { MAX_CONTEXT, captureSurveyEvent, rateLimiter, rejectMatchEvent, surveyEvent } from "./featureRequests";
 import spec from "./featureRequests.spec";
 import type { SubmitStatus, submitArgs } from "./featureRequests.spec";
-import { authComponent } from "./lib/betterAuth";
+import { sessionUser } from "./lib/authUser";
 import { outboundHttp } from "./lib/http";
 
 type SubmitArgs = Schema.Struct<typeof submitArgs>["Type"];
@@ -29,7 +29,7 @@ const admit = Effect.fn("FeatureRequests.admit")(function* admit(userId: string 
 
 const deliver = Effect.fn("FeatureRequests.deliver")(function* deliver(args: SubmitArgs) {
     const ctx = yield* ActionCtx;
-    const user = yield* Effect.promise(() => authComponent.safeGetAuthUser(ctx));
+    const user = yield* Effect.promise(() => sessionUser(ctx));
     const submission = surveyEvent(args, user ? { email: user.email, userId: user._id } : null);
     if (submission === null) {
         return { feature: null, status: "invalid" as const };
