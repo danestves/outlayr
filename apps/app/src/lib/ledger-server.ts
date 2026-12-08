@@ -42,6 +42,7 @@ import type { JoinedProfile, ProfileMembersView } from "./profile-sharing";
 import { keepRateRow, publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
 import { timed } from "./server-timing";
 import { tokenProfile } from "./session";
+import { answerOrThrow, signedOut } from "./sync-answer";
 
 export interface ServerLedger {
     collections: DehydratedDbState["collections"];
@@ -76,17 +77,18 @@ const SessionAnswer = Schema.Struct({
     }),
 });
 
-async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
-    const tables = [...syncedTableNames()];
-    const scope = profileArgs(profileId);
+type PageQuery = (cursor: number, limit: number | undefined) => Promise<PulledPage | null>;
+
+// A null page is a dead session, never a page a smaller retry could finish.
+export const pullPages = async (query: PageQuery): Promise<{ cursor: number; rows: PulledRow[] }> => {
     const rows: PulledRow[] = [];
     let cursor = 0;
     let limit: number | undefined = PULL_PAGE_MAX;
     for (;;) {
-        let page: PulledPage;
+        let page: PulledPage | null;
         try {
             // oxlint-disable-next-line no-await-in-loop -- each page starts at the cursor the last one reached.
-            page = await client.query(api.sync.pullSince, { cursor, limit, tables, ...scope });
+            page = await query(cursor, limit);
         } catch (error) {
             if (limit === undefined) {
                 throw error;
@@ -95,12 +97,22 @@ async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
             limit = undefined;
             continue;
         }
-        rows.push(...page.rows);
-        ({ cursor } = page);
-        if (!page.hasMore) {
-            return { cursor, opening: null, rows };
+        const pulled = answerOrThrow(page);
+        rows.push(...pulled.rows);
+        ({ cursor } = pulled);
+        if (!pulled.hasMore) {
+            return { cursor, rows };
         }
     }
+};
+
+async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
+    const tables = [...syncedTableNames()];
+    const scope = profileArgs(profileId);
+    const { cursor, rows } = await pullPages((at, limit) =>
+        client.query(api.sync.pullSinceV2, { cursor: at, limit, tables, ...scope })
+    );
+    return { cursor, opening: null, rows };
 }
 
 interface LightLoad {
@@ -151,20 +163,20 @@ const sharedRates = async (client: ConvexHttpClient, rows: readonly PulledRow[])
         .map(publicRateRow);
 };
 
-async function pullProfiles(client: ConvexHttpClient, required: boolean) {
+// A null answer is signed out, never an empty registry that reads as every profile gone.
+export const pullProfiles = async (
+    pull: () => Promise<PulledPage | null>,
+    required: boolean
+): Promise<PulledPage | null> => {
     try {
-        return await client.query(api.sync.pullSince, {
-            cursor: 0,
-            limit: PULL_PAGE_MAX,
-            tables: ["profiles"],
-        });
+        return await pull();
     } catch (error) {
         if (required) {
             throw error;
         }
         return EMPTY_PAGE;
     }
-}
+};
 
 // The same request better-auth's own getToken makes: the visitor's cookies, addressed to the Convex site.
 async function authGet<S extends Schema.ConstraintDecoder<unknown>>(
@@ -206,14 +218,27 @@ export const serverLedger = createIsomorphicFn()
             let registryError: Error | null = null;
             const registry = timed(
                 "profiles",
-                () => pullProfiles(client, requestedProfileId !== null),
-                (page) => `${page.rows.length} rows`
+                () =>
+                    pullProfiles(
+                        () =>
+                            client.query(api.sync.pullSinceV2, {
+                                cursor: 0,
+                                limit: PULL_PAGE_MAX,
+                                tables: ["profiles"],
+                            }),
+                        requestedProfileId !== null
+                    ),
+                (page) => `${page?.rows.length ?? 0} rows`
             ).catch((error) => {
                 registryFailed = true;
                 registryError = error instanceof Error ? error : new Error(String(error));
                 return EMPTY_PAGE;
             });
             const profilesPage = await registry;
+            // Null is signed out or unknown, so it never says the requested profile is gone.
+            if (profilesPage === null) {
+                throw signedOut();
+            }
             const own = !registryFailed && profilesOf(profilesPage).some((row) => row.id === requestedProfileId);
             let joined: readonly JoinedProfile[] | null = null;
             let joinedKnown = false;

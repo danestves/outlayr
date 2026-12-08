@@ -59,7 +59,7 @@ const turn = async () => {
 };
 
 function openTab({ held = false, restored }: { held?: boolean; restored?: readonly (number | undefined)[] } = {}) {
-    const pulls: (ReturnType<typeof asked<PulledPage>> & { cursor: number })[] = [];
+    const pulls: (ReturnType<typeof asked<PulledPage | null>> & { cursor: number })[] = [];
     const head = asked<number>();
     const taken: number[] = [];
     const failures: unknown[] = [];
@@ -73,7 +73,7 @@ function openTab({ held = false, restored }: { held?: boolean; restored?: readon
             head: () => head.watch,
             pull: (cursor) => {
                 const before = pulls.findLast((each) => each.cursor === cursor);
-                const pull = { ...asked<PulledPage>(before?.kept()), cursor };
+                const pull = { ...asked<PulledPage | null>(before?.kept()), cursor };
                 pulls.push(pull);
                 return pull.watch;
             },
@@ -185,6 +185,21 @@ describe("ledger sync", () => {
         expect(tab.failures).toStrictEqual([refusal, refusal]);
         expect(tab.pull().left()).toBe(true);
         await expect(tab.sync.synced()).rejects.toBe(refusal);
+        await expect(reached).resolves.toBeUndefined();
+    });
+
+    it("stops on a null page as a refusal: no row taken, no cursor moved, nothing ready", async () => {
+        const tab = openTab({ restored: [4, 4] });
+        const reached = tab.sync.reached(9);
+
+        tab.pull().answer(null);
+
+        expect(tab.taken).toStrictEqual([]);
+        expect(tab.cursors()).toStrictEqual([4]);
+        expect(tab.sync.saved()).toStrictEqual({ cursor: 4 });
+        expect(tab.ready).not.toHaveBeenCalled();
+        expect(tab.failures).toHaveLength(TABLES.length);
+        await expect(tab.sync.synced()).rejects.toBeInstanceOf(ConvexError);
         await expect(reached).resolves.toBeUndefined();
     });
 

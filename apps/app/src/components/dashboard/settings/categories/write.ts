@@ -17,6 +17,7 @@ import {
 import type { CategoryDraft, PlanRow } from "@/lib/category-writes";
 import { convexClient } from "@/lib/convex";
 import { currentProfileId, profileArgs } from "@/lib/profile";
+import { answerOrThrow } from "@/lib/sync-answer";
 
 import type { Category } from "./model";
 
@@ -31,7 +32,8 @@ async function budgetPlansOf(categoryId: string) {
     let more = true;
     while (more) {
         // oxlint-disable-next-line no-await-in-loop -- each page starts at the previous page's cursor.
-        const page = await convexClient().query(api.sync.pullSince, { cursor, tables: ["budgetPlans"], ...scope });
+        const answer = await convexClient().query(api.sync.pullSinceV2, { cursor, tables: ["budgetPlans"], ...scope });
+        const page = answerOrThrow(answer);
         for (const row of page.rows) {
             if (row.deletedAt === null && row.fields.categoryId === categoryId) {
                 plans.push({

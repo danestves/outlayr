@@ -128,7 +128,7 @@ export function ledgerSync(db: DbClient) {
         },
         source: {
             head: () => convex.watchQuery(api.sync.currentSeq, scope),
-            pull: (cursor) => convex.watchQuery(api.sync.pullSince, { cursor, tables: syncedTables, ...scope }),
+            pull: (cursor) => convex.watchQuery(api.sync.pullSinceV2, { cursor, tables: syncedTables, ...scope }),
         },
         tables: syncedTables,
     });

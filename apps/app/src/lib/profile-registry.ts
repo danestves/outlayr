@@ -88,7 +88,7 @@ export function activeProfileOf(profiles: readonly LedgerProfile[], candidate: s
     return profiles.find((profile) => profile.id === candidate) ?? null;
 }
 
-export const profilesQuery = convexQuery(api.sync.pullSince, { cursor: 0, limit: 1000, tables: ["profiles"] });
+export const profilesQuery = convexQuery(api.sync.pullSinceV2, { cursor: 0, limit: 1000, tables: ["profiles"] });
 
 export function useLedgerProfiles(): LedgerProfile[] {
     const { data } = useQuery(profilesQuery);

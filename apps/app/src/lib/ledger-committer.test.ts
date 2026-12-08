@@ -154,6 +154,18 @@ describe("ledger committer", () => {
         expect(committer.getSnapshot()).toStrictEqual({ failed: 1, held: 0, sending: 0 });
     });
 
+    it("treats a null push as a refusal: the row rolls back and the commit fails", async () => {
+        const push = vi.fn<Push>(() => Promise.resolve(null));
+        const db = await openTab(push);
+        const committer = ledgerCommitter(db, "owner");
+
+        const outcome = await committer.commit([entry("a")]).settled;
+
+        expect(outcome.status).toBe("failed");
+        expect(shown(db)).toStrictEqual([]);
+        expect(committer.getSnapshot()).toStrictEqual({ failed: 1, held: 0, sending: 0 });
+    });
+
     it("reports a failed commit only once the batches the server took are in the ledger", async () => {
         const server = fakeConvex();
         let calls = 0;
