@@ -52,6 +52,7 @@ const SITE_PATHS = [
     "/guides/app-para-controlar-gastos-argentina",
     "/guides/cuotas-o-contado",
     "/guides/fintonic-alternatives",
+    "/guides/free-open-source-ynab-alternatives",
     "/guides/income-and-expense-tracker",
     "/guides/meses-sin-intereses",
     "/guides/split-expenses",

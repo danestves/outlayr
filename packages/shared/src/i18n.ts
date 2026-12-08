@@ -129,9 +129,10 @@ const STUDENT_BUDGET_POST = "/blog/student-budget-app";
 const GASTOS_HORMIGA_POST = "/blog/gastos-hormiga";
 const BLOG_PATHS = ["/blog", STUDENT_BUDGET_POST, GASTOS_HORMIGA_POST];
 
-// Posts written for one language's readers, with no English or Spanish version for hreflang to point at.
+// Posts written for one language's readers, with no other version for hreflang to point at.
 const LOCAL_POSTS = {
     de: ["/blog/haushaltsbuch-app", "/blog/abos-verwalten", "/blog/ausgaben-tracker-app"],
+    es: ["/blog/aguinaldo", "/blog/cuesta-de-enero"],
     fr: ["/blog/application-gestion-budget-gratuite", "/blog/suivi-des-abonnements", "/blog/application-depenses"],
     pt: [
         "/blog/controle-financeiro-pelo-app",
@@ -143,7 +144,7 @@ const LOCAL_POSTS = {
 
 // Guides written for one market, served only in that market's language. apps/site/content/guides holds their text.
 export const LOCAL_GUIDES = {
-    en: ["/guides/income-and-expense-tracker"],
+    en: ["/guides/free-open-source-ynab-alternatives", "/guides/income-and-expense-tracker"],
     es: [
         "/guides/app-para-controlar-gastos-argentina",
         "/guides/cuotas-o-contado",
@@ -156,7 +157,9 @@ export const LOCAL_GUIDES = {
 export type LocalGuidePath = (typeof LOCAL_GUIDES)[keyof typeof LOCAL_GUIDES][number];
 
 const LOCAL_PAGE_LOCALE: ReadonlyMap<string, Locale> = new Map([
-    ...(["de", "fr", "pt"] as const).flatMap((locale) => LOCAL_POSTS[locale].map((path) => [path, locale] as const)),
+    ...(["de", "es", "fr", "pt"] as const).flatMap((locale) =>
+        LOCAL_POSTS[locale].map((path) => [path, locale] as const)
+    ),
     ...(["en", "es", "pt"] as const).flatMap((locale) => LOCAL_GUIDES[locale].map((path) => [path, locale] as const)),
 ]);
 

@@ -1,7 +1,8 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { TRANSLATED, isPublished, servedPath } from "@outlayr/shared/i18n";
+import { TRANSLATED, publishedLocales, servedPath } from "@outlayr/shared/i18n";
+import { locales } from "intlayer";
 import { expect, it } from "vite-plus/test";
 
 import about from "../content/about.content";
@@ -128,22 +129,19 @@ it("translates every string a gated page renders", () => {
     }
 });
 
-it("publishes a post written for one language in that language only", () => {
+it("publishes a post in exactly the languages it is written in", () => {
     const posts = join(import.meta.dirname, "../../content/posts");
-    const slugs = (locale: string) => new Set(readdirSync(join(posts, locale)).map((file) => file.replace(MDX, "")));
-    const english = slugs("en");
-    for (const locale of ["de", "fr", "pt"] as const) {
-        const written = slugs(locale);
-        for (const slug of written) {
-            const page = `/blog/${slug}`;
-            expect(isPublished(page, locale), `${page} is not published in ${locale}`).toBe(true);
-            expect(isPublished(page, "en"), `${page} has no English file`).toBe(english.has(slug));
-        }
-        for (const page of TRANSLATED[locale] ?? []) {
-            if (page.startsWith("/blog/")) {
-                expect(written.has(page.slice("/blog/".length)), `${page} has no ${locale} file`).toBe(true);
-            }
-        }
+    const written = new Map(
+        locales.map((locale) => {
+            const directory = join(posts, locale);
+            const files = existsSync(directory) ? readdirSync(directory) : [];
+            return [locale, new Set(files.map((file) => `/blog/${file.replace(MDX, "")}`))] as const;
+        })
+    );
+    const listed = Object.values(TRANSLATED).flatMap((paths) => [...paths].filter((path) => path.startsWith("/blog/")));
+    for (const page of new Set([...listed, ...[...written.values()].flatMap((pages) => [...pages])])) {
+        const inFiles = locales.filter((locale) => written.get(locale)?.has(page));
+        expect(publishedLocales(page), page).toEqual(inFiles);
     }
 });
 
@@ -155,6 +153,10 @@ it.each([
     ["/guides/budget-planner", "de", "/guides/budget-planner"],
     ["/tools/dolar-hoy-bolivia", "de", "/es/tools/dolar-hoy-bolivia"],
     ["/blog/haushaltsbuch-app", "en", "/de/blog/haushaltsbuch-app"],
+    ["/blog/aguinaldo", "pt", "/es/blog/aguinaldo"],
+    ["/blog/52-week-savings-challenge", "es", "/es/blog/52-week-savings-challenge"],
+    ["/blog/52-week-savings-challenge", "de", "/blog/52-week-savings-challenge"],
+    ["/guides/free-open-source-ynab-alternatives", "es", "/guides/free-open-source-ynab-alternatives"],
 ] as const)("moves %s asked for in %s to %s", (path, locale, served) => {
     expect(servedPath(path, locale)).toBe(served);
 });

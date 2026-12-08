@@ -307,8 +307,15 @@ function DocGuide({ doc, slug }: { doc: GuideDoc; slug: string }) {
     );
 }
 
-function textOf(facts: readonly { label: { value: string }; text: { value: string } }[], label: string): string {
-    return facts.find((fact) => fact.label.value === label)?.text.value ?? "";
+interface CellFact {
+    label: { value: string };
+    short?: { value: string };
+    text: { value: string };
+}
+
+function cellText(facts: readonly CellFact[], label: string): string {
+    const fact = facts.find((item) => item.label.value === label);
+    return (fact?.short ?? fact?.text)?.value ?? "";
 }
 
 function Guide() {
@@ -471,7 +478,7 @@ function FieldGuide({ cast, slug }: { cast: Awaited<ReturnType<typeof getPlateCa
                             columns={guide.columns.map((column) => ({ id: column.value, name: column }))}
                             corner={labels.summary.app.value}
                             rows={guide.apps.map((app) => ({
-                                cells: guide.columns.map((column) => textOf(app.facts, column.value)),
+                                cells: guide.columns.map((column) => cellText(app.facts, column.value)),
                                 id: app.slug.value,
                                 label: app.name,
                             }))}
@@ -486,9 +493,9 @@ function FieldGuide({ cast, slug }: { cast: Awaited<ReturnType<typeof getPlateCa
                             corner={labels.summary.app.value}
                             rows={guide.apps.map((app) => ({
                                 cells: [
-                                    textOf(guide.facts, app.name.value),
-                                    textOf(app.facts, labels.summary.price.value),
-                                    textOf(app.facts, labels.summary.platforms.value),
+                                    cellText(guide.facts, app.name.value),
+                                    cellText(app.facts, labels.summary.price.value),
+                                    cellText(app.facts, labels.summary.platforms.value),
                                 ],
                                 id: app.slug.value,
                                 label: app.name,
