@@ -17,22 +17,28 @@ export function newPersonCurrency(accountCurrency: string | null, fallback: stri
     return accountCurrency === DRIFTING_CURRENCY ? STEADY_CURRENCY : accountCurrency;
 }
 
-interface TheirSideInput {
+interface DebtSidesInput {
+    accountCurrency: string;
     amount: number;
     market: number | null;
     personCurrency: string;
     typed: number;
 }
 
-export function debtTheirSide({ amount, market, personCurrency, typed }: TheirSideInput) {
+export function debtSides({ accountCurrency, amount, market, personCurrency, typed }: DebtSidesInput) {
+    if (amount <= 0 && typed > 0 && market !== null) {
+        const converted = roundToMinorUnits(typed / market, accountCurrency);
+        const rate: DebtRate | null = converted > 0 ? { type: "official", personPerAccount: market } : null;
+        return { amount: converted, rate, theirAmount: typed };
+    }
     const prefill = market === null ? 0 : roundToMinorUnits(amount * market, personCurrency);
     const theirAmount = typed > 0 ? typed : prefill;
     if (amount <= 0 || theirAmount <= 0) {
-        return { rate: null, theirAmount };
+        return { amount, rate: null, theirAmount };
     }
     const rate: DebtRate =
         market !== null && theirAmount === prefill
             ? { type: "official", personPerAccount: market }
             : { type: "custom", personPerAccount: theirAmount / amount };
-    return { rate, theirAmount };
+    return { amount, rate, theirAmount };
 }
