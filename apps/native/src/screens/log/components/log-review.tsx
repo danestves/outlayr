@@ -12,6 +12,7 @@ import { useBankOverview } from "@/hooks/use-bank-overview";
 import { useLanguage, useTranslation } from "@/i18n/context";
 import { BANKING_READY } from "@/lib/banking-providers";
 
+import { useLogSelectedId } from "./log-selection";
 import { SwipeableTransactionRow } from "./swipeable-transaction-row";
 
 interface LogReviewProps {
@@ -43,6 +44,7 @@ function ReviewShelf({
     rows,
 }: LogReviewProps) {
     const t = useTranslation();
+    const selectedId = useLogSelectedId();
     const shown = rows.slice(0, SHELF_ROWS);
 
     return (
@@ -77,6 +79,7 @@ function ReviewShelf({
                         onDelete={onDelete}
                         onPress={onPress}
                         rates={rates}
+                        selected={selectedId === row.id}
                         transaction={row}
                     />
                 </View>

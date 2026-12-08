@@ -6,7 +6,12 @@ import type { Database } from "@/db/client";
 import { categories, transactions } from "@/db/schema";
 import { migratedDatabase } from "@/db/test-database";
 
-import { recentMerchantNotesQuery, recentMerchants, rememberedCategoryFor } from "./merchant-history-core";
+import {
+    merchantDetailRows,
+    recentMerchantNotesQuery,
+    recentMerchants,
+    rememberedCategoryFor,
+} from "./merchant-history-core";
 
 let db: Database;
 let clock = 0;
@@ -82,5 +87,28 @@ describe("reading the merchants this ledger already knows", () => {
     it("ignores deleted entries", async () => {
         log("Netflix", "entertainment", { deleted: true });
         await expect(recent()).resolves.toStrictEqual([]);
+    });
+});
+
+describe("the entries a selected entry's history lists", () => {
+    const rows = [
+        { id: "a", note: "Panadería La Mejor" },
+        { id: "b", note: "Panaderia La Mejor" },
+        { id: "c", note: "Netflix" },
+        { id: "d", note: "PANADERIA la mejor" },
+        { id: "e", note: "Panaderia La Mejor" },
+        { id: "f", note: "Panaderia La Mejor" },
+    ];
+
+    it("folds accents and case onto one merchant and skips the selected entry", () => {
+        const matches = merchantDetailRows(rows, merchantKey("Panaderia La Mejor"), "b");
+        expect(matches.map((row) => row.id)).toStrictEqual(["a", "d", "e", "f"]);
+    });
+
+    it("stops at the limit", () => {
+        expect(merchantDetailRows(rows, merchantKey("Panaderia La Mejor"), "a", 2).map((row) => row.id)).toStrictEqual([
+            "b",
+            "d",
+        ]);
     });
 });

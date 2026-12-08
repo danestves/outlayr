@@ -52,10 +52,13 @@ function tabOfStep(step: StageStep): StageTab | null {
 
 export function StageTabs({
     active,
+    hideAmount = false,
     onSelect,
     wide = false,
 }: {
     active: StageStep;
+    /** The pad's columns put the amount on the right, so its tab would open an empty stage. */
+    hideAmount?: boolean;
     onSelect: (step: StageStep) => void;
     /** The wide form's left pane: one scrolling row, since wrapping "When" strands it under the rest. */
     wide?: boolean;
@@ -63,7 +66,7 @@ export function StageTabs({
     const { tint } = useColors();
     const t = useTranslation();
     const current = tabOfStep(active);
-    const tabs = TABS.map(({ key, step, tab }) => {
+    const tabs = TABS.filter(({ tab }) => !(hideAmount && tab === "amount")).map(({ key, step, tab }) => {
         const selected = tab === current;
         return (
             <Pressable

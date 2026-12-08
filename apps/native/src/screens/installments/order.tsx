@@ -17,6 +17,7 @@ import { orderPlanPhrase } from "@/domain/installment-plan-phrase";
 import { formatAmount } from "@/domain/money";
 import { orderName } from "@/domain/order-name";
 import { useLanguage, useTranslation } from "@/i18n/context";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 import { CuotaSheet } from "./cuota-sheet";
 import { FeeSuggestion } from "./fee-suggestion";
@@ -31,6 +32,7 @@ export function InstallmentOrder({ planId }: { planId: string }) {
 function OrderLoaded({ entry, leave, nowMs }: { entry: PlanWithStanding; leave: () => void; nowMs: number }) {
     const db = useDatabase();
     const t = useTranslation();
+    const paddingHorizontal = useReadableGutter(20);
     const { language } = useLanguage();
     const { showCents } = useDisplaySettings().state;
     const { plan, purchase, standing } = entry;
@@ -63,7 +65,7 @@ function OrderLoaded({ entry, leave, nowMs }: { entry: PlanWithStanding; leave: 
             </Stack.Toolbar>
             <ScrollView
                 className="bg-background"
-                contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 20 }}
+                contentContainerStyle={{ paddingBottom: 40, paddingHorizontal }}
                 contentInsetAdjustmentBehavior="automatic"
             >
                 <View className="gap-1 pt-6">

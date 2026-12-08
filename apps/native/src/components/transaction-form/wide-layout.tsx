@@ -97,56 +97,59 @@ export function WideAmountStage({
     code: string;
     onChangeCurrency: () => void;
 }) {
-    const { foreground, muted } = useColors();
     const t = useTranslation();
-    const { language } = useLanguage();
 
     return (
         <View className="gap-4">
             <Text className="text-body text-muted font-sans">{t("transaction.field.amount")}</Text>
-            <Text
-                adjustsFontSizeToFit
-                numberOfLines={1}
-                style={{ color: foreground, fontFamily: SANS_BY_WEIGHT[500], fontSize: 56, fontWeight: "500" }}
-            >
-                {formatAmount(amount, code, true, language)}
-            </Text>
-            <GlassButton
-                accessibilityLabel={t("transaction.amount.changeCurrency")}
-                accessibilityValue={{ text: code }}
-                className="min-h-[42px] self-start rounded-full pr-3 pl-4"
-                onPress={onChangeCurrency}
-            >
-                <Text className="text-callout text-foreground tracking-eyebrow font-mono-medium">{code}</Text>
-                <HugeiconsIcon color={muted} icon={ArrowDown01Icon} size={CURRENCY_CHEVRON} />
-            </GlassButton>
+            <AmountFigure amount={amount} code={code} />
+            <AmountCurrencyButton code={code} onPress={onChangeCurrency} />
         </View>
+    );
+}
+
+/** The amount, shrinking to stay on one line wherever a layout puts it. */
+export function AmountFigure({ amount, code, fontSize = 56 }: { amount: number; code: string; fontSize?: number }) {
+    const { foreground } = useColors();
+    const { language } = useLanguage();
+
+    return (
+        <Text
+            adjustsFontSizeToFit
+            numberOfLines={1}
+            style={{ color: foreground, fontFamily: SANS_BY_WEIGHT[500], fontSize, fontWeight: "500" }}
+        >
+            {formatAmount(amount, code, true, language)}
+        </Text>
+    );
+}
+
+export function AmountCurrencyButton({ code, onPress }: { code: string; onPress: () => void }) {
+    const { muted } = useColors();
+    const t = useTranslation();
+
+    return (
+        <GlassButton
+            accessibilityLabel={t("transaction.amount.changeCurrency")}
+            accessibilityValue={{ text: code }}
+            className="min-h-[42px] self-start rounded-full pr-3 pl-4"
+            onPress={onPress}
+        >
+            <Text className="text-callout text-foreground tracking-eyebrow font-mono-medium">{code}</Text>
+            <HugeiconsIcon color={muted} icon={ArrowDown01Icon} size={CURRENCY_CHEVRON} />
+        </GlassButton>
     );
 }
 
 /** What the right pane shows instead of the pad while a step owns the keyboard or its own pad. */
 export function WideAmountFigure({ amount, code, label }: { amount: number; code: string; label: string }) {
-    const colors = useColors();
-    const { language } = useLanguage();
-
     return (
         <View>
             <View className="items-center pt-2">
                 <Text className="text-body text-muted font-sans">{label}</Text>
             </View>
             <View className="min-h-14 items-center justify-center px-2 pt-2 pb-6">
-                <Text
-                    adjustsFontSizeToFit
-                    numberOfLines={1}
-                    style={{
-                        color: colors.foreground,
-                        fontFamily: SANS_BY_WEIGHT[500],
-                        fontSize: AMOUNT_FIGURE,
-                        fontWeight: "500",
-                    }}
-                >
-                    {formatAmount(amount, code, true, language)}
-                </Text>
+                <AmountFigure amount={amount} code={code} fontSize={AMOUNT_FIGURE} />
             </View>
         </View>
     );

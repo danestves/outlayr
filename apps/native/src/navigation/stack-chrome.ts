@@ -1,5 +1,6 @@
 import type { NativeStackNavigationOptions } from "expo-router";
 
+import { isPad } from "@/lib/is-pad";
 import { LARGE_ONLY } from "@/lib/sheet-detents";
 import type { MaterialRoleColors } from "@/theme/material-roles";
 
@@ -40,16 +41,20 @@ const pickerSheet = (detent: number): Options => ({
     sheetGrabberVisible: true,
 });
 
+const fitSheet = (title: string): Options => ({
+    ...TRANSPARENT_HEADER,
+    ...MINIMAL_BACK,
+    presentation: "formSheet",
+    sheetAllowedDetents: LARGE_ONLY,
+    title,
+});
+
+const modal = (title: string): Options => ({ ...TRANSPARENT_HEADER, ...MINIMAL_BACK, presentation: "modal", title });
+
 const CHROME: StackChrome = {
     bareModal: { headerShown: false, presentation: "modal" },
     entrySheet: { ...TRANSPARENT_HEADER, presentation: "formSheet", title: "" },
-    fitSheet: (title) => ({
-        ...TRANSPARENT_HEADER,
-        ...MINIMAL_BACK,
-        presentation: "formSheet",
-        sheetAllowedDetents: LARGE_ONLY,
-        title,
-    }),
+    fitSheet,
     firstRunStep: {
         animation: "fade",
         headerBackButtonDisplayMode: "minimal",
@@ -59,7 +64,8 @@ const CHROME: StackChrome = {
     },
     headless: { headerShown: false },
     identityPicker: (detent) => ({ ...pickerSheet(detent), sheetLargestUndimmedDetentIndex: 0 }),
-    modal: (title) => ({ ...TRANSPARENT_HEADER, ...MINIMAL_BACK, presentation: "modal", title }),
+    // iPad gives a modal a whole page; a form sheet is the smaller card.
+    modal: isPad ? fitSheet : modal,
     paywall: { ...TRANSPARENT_HEADER, presentation: "modal", sheetGrabberVisible: true, title: "" },
     pickerSheet,
     pushed: {},

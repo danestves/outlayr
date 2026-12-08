@@ -104,8 +104,15 @@ export function lastForeignFeeRate(db: Database, accountId: string, accountCurre
     return purchase === undefined ? null : (cardFeeFor(db, purchase.id)?.feeRate ?? null);
 }
 
+export interface PendingDeleteRow {
+    feeForId: string | null;
+    id: string;
+    installmentId: string | null;
+    transferId: string | null;
+}
+
 export function goesWithPendingDelete(
-    row: { feeForId: string | null; id: string; installmentId: string | null; transferId: string | null },
+    row: PendingDeleteRow,
     pendingId: string | null,
     pendingCuotas: ReadonlySet<string> = new Set()
 ): boolean {

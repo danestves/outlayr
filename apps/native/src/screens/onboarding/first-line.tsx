@@ -77,6 +77,7 @@ export function OnboardingFirstLine() {
         <>
             <FirstRun
                 body={goal === null ? undefined : t(GOAL_BODY[goal])}
+                contentScroll="child"
                 eyebrow={t("onboarding.firstEntry.eyebrow")}
                 progress={STEP_PROGRESS["first-line"]}
                 skip={{ label: t("onboarding.firstLine.type"), onPress: typeInstead }}

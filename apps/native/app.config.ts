@@ -403,6 +403,7 @@ const getConfig = ({ config }: ConfigContext): ExpoConfig => ({
                 },
             ],
         },
+        supportsTablet: true,
         usesAppleSignIn: true,
     },
     locales: {

@@ -7,15 +7,17 @@ import { MonoLabel } from "@/components/mono-label";
 import { ScreenHeader } from "@/components/screen-header";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Text } from "@/components/text";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 import licenses from "./licenses.json";
 
 export function Licenses() {
     const router = useRouter();
+    const paddingHorizontal = useReadableGutter(20);
     return (
         <LegendList
             className="bg-background"
-            contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 20 }}
+            contentContainerStyle={{ paddingBottom: 40, paddingHorizontal }}
             contentInsetAdjustmentBehavior="automatic"
             data={licenses}
             keyExtractor={(license) => license.name}

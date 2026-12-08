@@ -15,7 +15,7 @@ import { useTranslation } from "@/i18n/context";
 import { freshEntries } from "@/lib/fresh-entries";
 import { swipeActivation } from "@/lib/swipe-activation";
 
-interface SwipeableTransactionRowProps {
+export interface SwipeableTransactionRowProps {
     author?: string | null;
     currency: string;
     dated?: boolean;
@@ -25,6 +25,8 @@ interface SwipeableTransactionRowProps {
     onDelete: (id: string) => void;
     onPress: (id: string) => void;
     rates?: RateTable;
+    /** The wide split's pick: the row carries a rounded highlight and its own ground. */
+    selected?: boolean;
     transaction: TransactionWithCategory;
 }
 
@@ -38,6 +40,7 @@ export function SwipeableTransactionRow({
     menuItems,
     onConfirm,
     onDelete,
+    selected = false,
 }: SwipeableTransactionRowProps) {
     const swipeRef = useRef<SwipeableMethods>(null);
     const [swipedId, setSwipedId] = useState<string | null>(null);
@@ -74,7 +77,8 @@ export function SwipeableTransactionRow({
     );
 
     return (
-        <View>
+        // Negative margin plus the same padding bleeds the highlight past the row without moving its text.
+        <View className={selected ? "bg-surface-secondary -mx-2 rounded-xl px-2" : undefined}>
             <ReanimatedSwipeable
                 {...swipeActivation}
                 friction={2}
@@ -98,7 +102,7 @@ export function SwipeableTransactionRow({
                 renderRightActions={renderRightActions}
                 rightThreshold={40}
             >
-                <Animated.View className="bg-background">
+                <Animated.View className={selected ? "bg-surface-secondary" : "bg-background"}>
                     <CompactRowsContext value>
                         <TransactionRow
                             author={author}
@@ -106,6 +110,7 @@ export function SwipeableTransactionRow({
                             dated={dated}
                             menuItems={menuItems}
                             onDelete={onDelete}
+                            selected={selected}
                             onPress={(rowId) => {
                                 // A swipe must not also open the row: in the modal Review sheet
                                 // the press outlived the pan.

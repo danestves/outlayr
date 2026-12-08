@@ -34,6 +34,7 @@ import { AnswerCards } from "./components/answer-cards";
 import { AnswersPaceChart } from "./components/answers-pace-chart";
 import { EverythingElse } from "./components/everything-else";
 import type { EverythingRow } from "./components/everything-else";
+import { InsightsPad, PAD_CHART_HEIGHT } from "./components/insights-pad";
 import { InsightsPeriodMenu } from "./components/insights-period-menu";
 import { InsightsSample } from "./components/insights-sample";
 import { InsightsWide } from "./components/insights-wide";
@@ -44,6 +45,7 @@ import { useMoney } from "./components/use-money";
 import type { Money } from "./components/use-money";
 import { WeekRecapRow } from "./components/week-recap-row";
 import { periodOf } from "./periods";
+import { usePadLayout } from "./use-pad-layout";
 
 const ignoreMeasure = () => undefined;
 /** A shorter plot than the phone's keeps the wide grid band closer to the fold. */
@@ -187,6 +189,7 @@ export function Insights() {
     const { language } = useLanguage();
     const router = useRouter();
     const wide = useWideScreen();
+    const pad = usePadLayout();
     const currency = useGlobalCurrency(db);
     const money = useMoney(currency);
     const nowMs = useNow();
@@ -207,7 +210,12 @@ export function Insights() {
     useTourAutoStart("insights", result.hasHistory);
 
     if (!result.hasHistory) {
-        return <InsightsSample onAddTransaction={() => router.push("/transactions/create")} />;
+        return (
+            <InsightsSample
+                onAddTransaction={() => router.push("/transactions/create")}
+                title={pad ? t("insights.title") : undefined}
+            />
+        );
     }
 
     const selectPeriod = (value: number) => {
@@ -284,13 +292,15 @@ export function Insights() {
         };
     }
     const subLine = sub ? <Sentence {...sub} /> : null;
+    const chartHeight = wide ? WIDE_CHART_HEIGHT : undefined;
+    const cardLayout = wide ? "grid" : "column";
     const chart = (
         <AnswersPaceChart
             cumulative={answers.cumulative}
             days={progress.days}
             forecast={answers.forecast}
             forecastLabel={answers.forecast == null ? null : `≈ ${money.rounded(answers.forecast)}`}
-            height={wide ? WIDE_CHART_HEIGHT : undefined}
+            height={pad ? PAD_CHART_HEIGHT : chartHeight}
             limit={limit}
             limitLabel={limit == null ? null : t("insights.answers.chart.limit", { amount: money.rounded(limit) })}
             ticks={paceTicks(period, progress.window, progress.days, language)}
@@ -314,7 +324,7 @@ export function Insights() {
                 subscriptions: answered.subscriptions,
                 window: progress.window,
             }}
-            layout={wide ? "grid" : "column"}
+            layout={pad ? "stack" : cardLayout}
         />
     );
     const windowStepper = (
@@ -324,6 +334,52 @@ export function Insights() {
             label={result.label}
             onOffset={setOffset}
         />
+    );
+    const smallerScreen = wide ? (
+        <InsightsWide
+            cards={cards}
+            chart={chart}
+            everythingRef={everything}
+            eyebrow={eyebrow}
+            headline={headline}
+            nowMs={nowMs}
+            recapVisible={showRecap}
+            rows={rows}
+            stayUnder={stayUnderLine}
+            sub={subLine}
+            window={windowStepper}
+        />
+    ) : (
+        <>
+            <View className="px-5">
+                <WeekRecapRow nowMs={nowMs} />
+                {showRecap ? <RecapRow nowMs={nowMs} /> : null}
+                <View className="flex-row flex-wrap gap-2">{windowStepper}</View>
+
+                <View className="pt-3.5">
+                    <MonoLabel numberOfLines={1}>{eyebrow}</MonoLabel>
+                    <Text
+                        accessibilityRole="header"
+                        className="font-sans-bold text-foreground pt-1 text-[26px] leading-8 tracking-tight"
+                    >
+                        {headline}
+                    </Text>
+                    {subLine}
+                </View>
+
+                <View className="pt-4">{chart}</View>
+
+                {stayUnderLine ? (
+                    <KeepRow danger={stayUnderLine.danger} label={stayUnderLine.label} value={stayUnderLine.value} />
+                ) : null}
+            </View>
+
+            <View className="gap-2.5 px-5 pt-5">{cards}</View>
+
+            <View className="px-5" ref={everything}>
+                <EverythingElse rows={rows} />
+            </View>
+        </>
     );
 
     return (
@@ -345,8 +401,8 @@ export function Insights() {
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
             >
-                {wide ? (
-                    <InsightsWide
+                {pad ? (
+                    <InsightsPad
                         cards={cards}
                         chart={chart}
                         everythingRef={everything}
@@ -357,43 +413,11 @@ export function Insights() {
                         rows={rows}
                         stayUnder={stayUnderLine}
                         sub={subLine}
+                        title={t("insights.title")}
                         window={windowStepper}
                     />
                 ) : (
-                    <>
-                        <View className="px-5">
-                            <WeekRecapRow nowMs={nowMs} />
-                            {showRecap ? <RecapRow nowMs={nowMs} /> : null}
-                            <View className="flex-row flex-wrap gap-2">{windowStepper}</View>
-
-                            <View className="pt-3.5">
-                                <MonoLabel numberOfLines={1}>{eyebrow}</MonoLabel>
-                                <Text
-                                    accessibilityRole="header"
-                                    className="font-sans-bold text-foreground pt-1 text-[26px] leading-8 tracking-tight"
-                                >
-                                    {headline}
-                                </Text>
-                                {subLine}
-                            </View>
-
-                            <View className="pt-4">{chart}</View>
-
-                            {stayUnderLine ? (
-                                <KeepRow
-                                    danger={stayUnderLine.danger}
-                                    label={stayUnderLine.label}
-                                    value={stayUnderLine.value}
-                                />
-                            ) : null}
-                        </View>
-
-                        <View className="gap-2.5 px-5 pt-5">{cards}</View>
-
-                        <View className="px-5" ref={everything}>
-                            <EverythingElse rows={rows} />
-                        </View>
-                    </>
+                    smallerScreen
                 )}
             </ScrollView>
         </>

@@ -119,6 +119,7 @@ export function HeardFrom({ error, eyebrow, onDone }: HeardFromProps) {
             <FirstRun
                 action={picked === "other" ? { label: t("common.done"), onPress: () => answer("other") } : undefined}
                 centered
+                contentScroll="child"
                 error={error}
                 eyebrow={eyebrow}
                 progress={STEP_PROGRESS["heard-from"]}

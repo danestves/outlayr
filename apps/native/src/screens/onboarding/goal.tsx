@@ -52,7 +52,12 @@ export function OnboardingGoal() {
     };
 
     return (
-        <FirstRun body={t("onboarding.goal.body")} progress={STEP_PROGRESS.goal} title={t("onboarding.goal.title")}>
+        <FirstRun
+            body={t("onboarding.goal.body")}
+            contentScroll="child"
+            progress={STEP_PROGRESS.goal}
+            title={t("onboarding.goal.title")}
+        >
             <ScrollView className="shrink grow-0">
                 <View className="border-border border-t">
                     {GOALS.map((goal) => (

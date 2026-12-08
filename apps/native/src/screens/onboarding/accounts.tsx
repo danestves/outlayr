@@ -154,6 +154,7 @@ export function OnboardingAccounts() {
                 label: slow ? t("onboarding.accounts.creating") : t("common.continue"),
                 onPress: () => save(false),
             }}
+            contentScroll="child"
             error={failed ? t("onboarding.accounts.failed") : null}
             eyebrow={t("onboarding.accounts.eyebrow")}
             footnote={

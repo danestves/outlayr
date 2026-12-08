@@ -13,6 +13,8 @@ interface SplitAmountProps {
     magnitude: number;
     positive: boolean;
     showCents: boolean;
+    /** Overrides the sign `positive` implies, so a transfer can print none. */
+    sign?: "+" | "-" | "";
     size: number;
     toneClass: string;
     typeClass: string;
@@ -24,6 +26,7 @@ export function SplitAmount({
     magnitude,
     positive,
     showCents,
+    sign,
     size,
     toneClass,
     typeClass,
@@ -31,6 +34,7 @@ export function SplitAmount({
     const { language } = useLanguage();
     const hidden = use(AmountsHiddenContext);
     const parts = amountParts(magnitude, code, showCents, language);
+    const shownSign = sign ?? (positive ? "+" : "-");
     const style = fontFamily ? { fontFamily, fontSize: size } : { fontSize: size };
     const whole = Math.trunc(roundMoney(magnitude, parts.minorUnits));
 
@@ -49,7 +53,7 @@ export function SplitAmount({
                 fontFamily={fontFamily}
                 format={{ maximumFractionDigits: 0, useGrouping: true }}
                 locale={parts.locale}
-                prefix={`${positive ? "+" : "-"}${symbolPrefix(parts.symbol)}`}
+                prefix={`${shownSign}${symbolPrefix(parts.symbol)}`}
                 size={size}
                 value={whole}
             />

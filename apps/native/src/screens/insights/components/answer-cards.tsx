@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import type { ReactElement } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { cn } from "@/components/tw";
 import { useBudgetContributions } from "@/data/budgets";
 import type { SubscriptionDetail } from "@/data/use-insights-answers";
 import { useValuation } from "@/data/use-valuation";
@@ -17,6 +18,7 @@ import type { AnswerCard as AnswerCardData } from "@/domain/insights-answers";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
 import { AnswerCard } from "./answer-card";
+import type { AnswerCardFlat } from "./answer-card";
 import { LimitBars, ProofRows, UsualBars } from "./answer-proofs";
 import { useMoney } from "./use-money";
 import type { Money } from "./use-money";
@@ -41,7 +43,7 @@ export interface CardsContext {
 interface CardProps<Card> {
     card: Card;
     context: CardsContext;
-    flat: boolean;
+    flat?: AnswerCardFlat;
     money: Money;
     name: string;
 }
@@ -140,7 +142,15 @@ function VsUsualCard({ card, context, flat, money, name }: CardProps<Extract<Ans
     );
 }
 
-function SubscriptionsCard({ detail, flat, money }: { detail: SubscriptionDetail; flat: boolean; money: Money }) {
+function SubscriptionsCard({
+    detail,
+    flat,
+    money,
+}: {
+    detail: SubscriptionDetail;
+    flat?: AnswerCardFlat;
+    money: Money;
+}) {
     const t = useTranslation();
     const { language } = useLanguage();
     const router = useRouter();
@@ -179,10 +189,10 @@ export function AnswerCards({
 }: {
     cards: readonly AnswerCardData[];
     context: CardsContext;
-    layout?: "column" | "grid";
+    layout?: "column" | "grid" | "stack";
 }) {
     const money = useMoney(context.code);
-    const flat = layout === "grid";
+    const flat: AnswerCardFlat | undefined = layout === "column" ? undefined : layout;
     const rendered = cards.map((card) => {
         if (card.kind === "subscriptions") {
             return context.subscriptions ? (
@@ -200,10 +210,28 @@ export function AnswerCards({
             <VsUsualCard card={card} context={context} flat={flat} key={key} money={money} name={name} />
         );
     });
-    if (!flat) {
+    if (layout === "column") {
         return rendered;
     }
     const present = rendered.filter((node): node is ReactElement => node !== null);
+    if (layout === "stack") {
+        return (
+            <View>
+                {present.map((node, index) => (
+                    <View
+                        className={cn(
+                            "border-border",
+                            index > 0 && "border-t pt-6",
+                            index < present.length - 1 && "pb-6"
+                        )}
+                        key={node.key ?? index}
+                    >
+                        {node}
+                    </View>
+                ))}
+            </View>
+        );
+    }
     // An odd count leaves the last card alone in its row, so it takes both columns.
     const lastSpans = present.length % 2 === 1;
     return (

@@ -3,6 +3,7 @@ import { ScrollView } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from "react-native";
 
 import { Text } from "@/components/text";
+import { useReadableGutter } from "@/navigation/screen-frame";
 
 interface SettingsScreenProps {
     children: ReactNode;
@@ -19,10 +20,12 @@ export function SettingsScreen({
     onScroll,
     scrollRef,
 }: SettingsScreenProps) {
+    const paddingHorizontal = useReadableGutter(20);
     return (
         <ScrollView
             className="bg-background flex-1"
-            contentContainerClassName="px-5 pb-safe-offset-10"
+            contentContainerClassName="pb-safe-offset-10"
+            contentContainerStyle={{ paddingHorizontal }}
             contentInsetAdjustmentBehavior="automatic"
             keyboardShouldPersistTaps={keyboardShouldPersistTaps}
             onScroll={onScroll}

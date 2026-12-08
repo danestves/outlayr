@@ -39,6 +39,7 @@ export function OnboardingSpend() {
                 onPress: () => router.push({ params: { amount: String(amount) }, pathname: "/onboarding/build" }),
             }}
             body={t("onboarding.spend.body")}
+            contentScroll="fill"
             error={failed}
             progress={STEP_PROGRESS.spend}
             skip={{ label: t("onboarding.spend.skip"), onPress: skip }}

@@ -45,6 +45,7 @@ function AutoLogSources() {
     return (
         <FirstRun
             action={{ label: t("common.continue"), onPress: skipUnset }}
+            contentScroll="child"
             eyebrow={t("onboarding.autoLog.eyebrow")}
             progress={STEP_PROGRESS["auto-log"]}
             title={t("onboarding.autoLog.title")}

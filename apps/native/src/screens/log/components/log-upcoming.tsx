@@ -19,6 +19,8 @@ import { cadenceLabel } from "@/domain/transaction-form-labels";
 import { groupByMonth } from "@/domain/upcoming";
 import { useLanguage, useTranslation } from "@/i18n/context";
 
+import { useLogSelectedId } from "./log-selection";
+
 interface UpcomingRowsProps {
     accounts?: readonly Account[];
     /** First name of whoever logged someone else's entry. */
@@ -35,7 +37,12 @@ interface UpcomingRowsProps {
     transactions: TransactionWithCategory[];
 }
 
-function upcomingRows({ transactions, currency, rates, nowMs }: UpcomingRowsProps) {
+export function valueUpcoming(
+    transactions: readonly TransactionWithCategory[],
+    currency: string,
+    rates: RateTable,
+    nowMs: number
+) {
     const now = new Date(nowMs);
     // Valued at the coming charge: a renewal's saved date can predate every held rate.
     const valued = valueRows(
@@ -56,6 +63,8 @@ interface UpcomingRowProps extends Omit<UpcomingRowsProps, "transactions"> {
 function UpcomingRow({ transaction, currency, rates, nowMs, onPress, menuItems, authorOf }: UpcomingRowProps) {
     const t = useTranslation();
     const { language } = useLanguage();
+    const selectedId = useLogSelectedId();
+    const selected = selectedId === transaction.id;
     const now = new Date(nowMs);
     const { recurringCoefficient: every, recurringType } = transaction;
     const day = formatDueDay(landingDate(transaction, now), now, language);
@@ -65,16 +74,19 @@ function UpcomingRow({ transaction, currency, rates, nowMs, onPress, menuItems, 
             : cadenceLabel(t, recurringType);
 
     return (
-        <TransactionRow
-            author={authorOf(transaction.createdBy, transaction.unsent)}
-            currency={currency}
-            future
-            menuItems={menuItems(transaction)}
-            onPress={onPress}
-            rates={rates}
-            transaction={transaction}
-            upcomingLabel={recurringType > 0 ? `${day} · ${cadence}` : day}
-        />
+        <View className={selected ? "bg-surface-secondary -mx-2 rounded-xl px-2" : undefined}>
+            <TransactionRow
+                author={authorOf(transaction.createdBy, transaction.unsent)}
+                currency={currency}
+                future
+                menuItems={menuItems(transaction)}
+                onPress={onPress}
+                rates={rates}
+                selected={selected}
+                transaction={transaction}
+                upcomingLabel={recurringType > 0 ? `${day} · ${cadence}` : day}
+            />
+        </View>
     );
 }
 
@@ -82,7 +94,14 @@ export function UpcomingList(props: UpcomingRowsProps) {
     const { language } = useLanguage();
     const now = new Date(props.nowMs);
     const accountsById = new Map((props.accounts ?? []).map((account) => [account.id, account]));
-    const months = groupByMonth(mergeUpcoming(upcomingRows(props), props.dues ?? [], now), (entry) => entry.date);
+    const months = groupByMonth(
+        mergeUpcoming(
+            valueUpcoming(props.transactions, props.currency, props.rates, props.nowMs),
+            props.dues ?? [],
+            now
+        ),
+        (entry) => entry.date
+    );
 
     return (
         <View>
