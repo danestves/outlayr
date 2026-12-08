@@ -201,7 +201,7 @@ dir=$(mktemp -d) && (
 )
 ```
 
-Push only after that command succeeded and its plan lists just descriptions and keywords:
+Push only after that command succeeded and its plan lists just descriptions, keywords, and any subtitle a commit changed since the last version:
 
 ```sh
 asc metadata push --app 6801652978 --version <version> --platform IOS --dir "$dir"
