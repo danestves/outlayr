@@ -4,6 +4,7 @@ import { api } from "@outlayr/backend/convex/_generated/api";
 
 import { convexClient } from "@/lib/convex";
 import { currentProfileId, profileArgs } from "@/lib/profile";
+import { answerOrThrow } from "@/lib/sync-answer";
 
 import type { PulledRow } from "./model";
 
@@ -14,7 +15,8 @@ export async function pullRows(tables: readonly SyncedTable[] = SYNCED_TABLES) {
     let more = true;
     while (more) {
         // oxlint-disable-next-line no-await-in-loop -- each page starts at the previous page's cursor.
-        const page = await convexClient().query(api.sync.pullSince, { cursor, tables: [...tables], ...scope });
+        const answer = await convexClient().query(api.sync.pullSinceV2, { cursor, tables: [...tables], ...scope });
+        const page = answerOrThrow(answer);
         rows.push(...page.rows);
         ({ cursor } = page);
         more = page.hasMore;

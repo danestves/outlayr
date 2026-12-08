@@ -56,7 +56,7 @@ export function fakeConvex({ pageSize = DEFAULT_PAGE, push, refusal, rows = [] }
         if (name === "sync:currentSeq") {
             return nextSeq;
         }
-        if (name !== "sync:pullSince") {
+        if (name !== "sync:pullSinceV2") {
             return [];
         }
         if (refusal !== undefined) {
@@ -117,7 +117,7 @@ export function fakeConvex({ pageSize = DEFAULT_PAGE, push, refusal, rows = [] }
             name: getFunctionName(query),
             result: undefined,
         };
-        if (watched.name === "sync:pullSince") {
+        if (watched.name === "sync:pullSinceV2") {
             pulls.push(Number(watched.args.cursor));
         }
         return {

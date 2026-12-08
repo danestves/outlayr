@@ -42,6 +42,7 @@ import type { JoinedProfile, ProfileMembersView } from "./profile-sharing";
 import { keepRateRow, publicRateRow, quotedCurrencies, rateCursors, rateWindowAt } from "./public-rates";
 import { timed } from "./server-timing";
 import { tokenProfile } from "./session";
+import { answerOrThrow, signedOut } from "./sync-answer";
 
 export interface ServerLedger {
     collections: DehydratedDbState["collections"];
@@ -83,10 +84,10 @@ async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
     let cursor = 0;
     let limit: number | undefined = PULL_PAGE_MAX;
     for (;;) {
-        let page: PulledPage;
+        let answer: PulledPage | null;
         try {
             // oxlint-disable-next-line no-await-in-loop -- each page starts at the cursor the last one reached.
-            page = await client.query(api.sync.pullSince, { cursor, limit, tables, ...scope });
+            answer = await client.query(api.sync.pullSinceV2, { cursor, limit, tables, ...scope });
         } catch (error) {
             if (limit === undefined) {
                 throw error;
@@ -95,6 +96,7 @@ async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
             limit = undefined;
             continue;
         }
+        const page = answerOrThrow(answer);
         rows.push(...page.rows);
         ({ cursor } = page);
         if (!page.hasMore) {
@@ -153,7 +155,7 @@ const sharedRates = async (client: ConvexHttpClient, rows: readonly PulledRow[])
 
 async function pullProfiles(client: ConvexHttpClient, required: boolean) {
     try {
-        return await client.query(api.sync.pullSince, {
+        return await client.query(api.sync.pullSinceV2, {
             cursor: 0,
             limit: PULL_PAGE_MAX,
             tables: ["profiles"],
@@ -207,13 +209,17 @@ export const serverLedger = createIsomorphicFn()
             const registry = timed(
                 "profiles",
                 () => pullProfiles(client, requestedProfileId !== null),
-                (page) => `${page.rows.length} rows`
+                (page) => `${page?.rows.length ?? 0} rows`
             ).catch((error) => {
                 registryFailed = true;
                 registryError = error instanceof Error ? error : new Error(String(error));
                 return EMPTY_PAGE;
             });
             const profilesPage = await registry;
+            // Null is signed out or unknown, so it never says the requested profile is gone.
+            if (profilesPage === null) {
+                throw signedOut();
+            }
             const own = !registryFailed && profilesOf(profilesPage).some((row) => row.id === requestedProfileId);
             let joined: readonly JoinedProfile[] | null = null;
             let joinedKnown = false;

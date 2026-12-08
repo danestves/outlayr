@@ -29,13 +29,16 @@ export const webhooksQuery = { ...convexQuery(api.webhooks.status, {}), ...kept 
 export const joinedProfilesQuery = { ...convexQuery(api.profileSharing.joinedV2, {}), ...kept };
 
 /**
- * A null answer means signed out or unknown, and caching it would clear every joined profile. Set as a query
- * default because the live watch can answer a server-seeded entry before any observer brings its options.
+ * A null answer means signed out or unknown, and caching it would clear every profile. Set as query defaults because
+ * the live watch can answer a server-seeded entry before any observer brings its options.
  */
-export function guardJoinedProfiles(client: QueryClient) {
+export function guardProfiles(client: QueryClient) {
     client.setQueryDefaults(joinedProfilesQuery.queryKey, {
         structuralSharing: (oldData, newData) =>
             keepKnownJoined(Array.isArray(oldData) ? oldData : undefined, Array.isArray(newData) ? newData : null),
+    });
+    client.setQueryDefaults(profilesQuery.queryKey, {
+        structuralSharing: (oldData, newData) => newData ?? oldData ?? null,
     });
 }
 

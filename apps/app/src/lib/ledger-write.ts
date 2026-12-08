@@ -4,8 +4,9 @@ import type { DbClient } from "@tanstack/react-db";
 import type { FunctionArgs, FunctionReturnType } from "convex/server";
 
 import { PROFILE, PUSHER } from "./db-keys";
+import { answerOrThrow } from "./sync-answer";
 
-type PushRef = typeof api.sync.push;
+type PushRef = typeof api.sync.pushV2;
 
 export interface LedgerPusher {
     mutation: (mutation: PushRef, args: FunctionArgs<PushRef>) => Promise<FunctionReturnType<PushRef>>;
@@ -51,7 +52,8 @@ export async function pushRows(
         const args: FunctionArgs<PushRef> =
             profileId === null ? { deviceId, rows: batch } : { deviceId, profileId, rows: batch };
         // oxlint-disable-next-line no-await-in-loop -- the server hands out seq in push order, so batches go one at a time.
-        const { nextSeq } = await pusher.mutation(api.sync.push, args);
+        const answer = await pusher.mutation(api.sync.pushV2, args);
+        const { nextSeq } = answerOrThrow(answer);
         pushedSeq = nextSeq - 1;
         onPushed?.(Math.min(start + BATCH, rows.length), pushedSeq);
     }

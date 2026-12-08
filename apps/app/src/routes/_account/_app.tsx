@@ -390,8 +390,10 @@ function LiveDashboard({ bare, books, children }: { bare: boolean; books: Ledger
     const profiles = useMemo(() => profilesOf(registry.data), [registry.data]);
     const active = activeProfileOf(profiles, loaded.profileId);
     const joinedLost = joinedProfileLost(joined.data, loaded.profileId);
-    useMirror([active, joined.isSuccess, joinedLost, loaded.profileId, registry.isSuccess], () => {
-        if (registry.isSuccess && joined.isSuccess && joinedLost && loaded.profileId !== null && active === null) {
+    // A null registry is signed out or unknown, so it never says the profile was removed.
+    const registryKnown = registry.isSuccess && registry.data != null;
+    useMirror([active, joined.isSuccess, joinedLost, loaded.profileId, registryKnown], () => {
+        if (registryKnown && joined.isSuccess && joinedLost && loaded.profileId !== null && active === null) {
             noteProfileLost();
             void removeProfileAndSwitch(loaded.profileId);
         }

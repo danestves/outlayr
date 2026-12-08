@@ -5,6 +5,7 @@ import { categoryPush, seededCategories } from "./category-writes";
 import { convexClient } from "./convex";
 import { webDeviceId } from "./ledger-write";
 import type { LedgerProfile } from "./profile-registry";
+import { answerOrThrow } from "./sync-answer";
 
 export interface ProfileIdentity {
     color: string | null;
@@ -15,7 +16,8 @@ export interface ProfileIdentity {
 type ProfileRow = Extract<PushRow, { table: "profiles" }>;
 
 const pushProfileRow = async (row: ProfileRow) => {
-    await convexClient().mutation(api.sync.push, { deviceId: webDeviceId(), rows: [row] });
+    const pushed = await convexClient().mutation(api.sync.pushV2, { deviceId: webDeviceId(), rows: [row] });
+    answerOrThrow(pushed);
 };
 
 const settingsRows = (settings: Readonly<Record<string, string>>, updatedAt: number): PushRow[] =>
@@ -28,7 +30,8 @@ const settingsRows = (settings: Readonly<Record<string, string>>, updatedAt: num
     }));
 
 const pushProfileRows = async (profileId: string, rows: PushRow[]) => {
-    await convexClient().mutation(api.sync.push, { deviceId: webDeviceId(), profileId, rows });
+    const pushed = await convexClient().mutation(api.sync.pushV2, { deviceId: webDeviceId(), profileId, rows });
+    answerOrThrow(pushed);
 };
 
 const fieldsOf = (

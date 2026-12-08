@@ -3,7 +3,9 @@ import type { FunctionReturnType } from "convex/server";
 import { ConvexError } from "convex/values";
 import * as Schema from "effect/Schema";
 
-export type PulledPage = FunctionReturnType<typeof api.sync.pullSince>;
+import { signedOut } from "./sync-answer";
+
+export type PulledPage = NonNullable<FunctionReturnType<typeof api.sync.pullSinceV2>>;
 export type PulledRow = PulledPage["rows"][number];
 
 export interface Watch<Value> {
@@ -13,7 +15,7 @@ export interface Watch<Value> {
 
 export interface SyncSource {
     head: () => Watch<number>;
-    pull: (cursor: number) => Watch<PulledPage>;
+    pull: (cursor: number) => Watch<PulledPage | null>;
 }
 
 export interface SyncSink {
@@ -36,7 +38,7 @@ interface Watching<Value> {
     watch: Watch<Value>;
 }
 
-interface Pulling extends Watching<PulledPage> {
+interface Pulling extends Watching<PulledPage | null> {
     from: number;
     seen: PulledPage | undefined;
 }
@@ -232,7 +234,7 @@ export function createLedgerSync<Table extends string>({
         if (phase !== "running" || !current?.heard) {
             return;
         }
-        let page: PulledPage | undefined;
+        let page: PulledPage | null | undefined;
         try {
             page = current.watch.localQueryResult();
         } catch (error) {
@@ -244,6 +246,10 @@ export function createLedgerSync<Table extends string>({
             return;
         }
         if (page === undefined) {
+            return;
+        }
+        if (page === null) {
+            stop(signedOut());
             return;
         }
         const nextSeq = serverSeq();
