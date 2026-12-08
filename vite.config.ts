@@ -268,7 +268,7 @@ export default defineConfig({
                 rules: {
                     "tailwindcss/no-unknown-classes": [
                         "error",
-                        { allowlist: ["ph-no-capture"], ignorePrefixes: ["ld-"] },
+                        { allowlist: ["ph-no-capture"], ignorePrefixes: ["ld-", "op-"] },
                     ],
                 },
             },
