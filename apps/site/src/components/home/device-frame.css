@@ -1,6 +1,6 @@
 /* Device frames use Apple Design Resources images as is: the bezel is never
-   transformed, and the screen hole is measured from the artwork. Content sits
-   under the bezel, clipped to the hole's rounded corners. */
+   transformed, and the screen hole is measured from the artwork. The iPhone
+   screen rounds less than the hole, so the bezel's own edge cuts its corners. */
 
 .ld-device {
     position: relative;
@@ -19,7 +19,7 @@
     width: 89.796%;
     height: 95.6%;
     overflow: hidden;
-    border-radius: 15.5% / 7.14%;
+    border-radius: 12% / 5.5%;
     background: #000;
     container-type: inline-size;
     isolation: isolate;

@@ -6,17 +6,23 @@ import './phone.css'
 // An iPhone drawn from the real geometry, the iPhone 18 Pro in points, as
 // Apple's iOS 27 UI kit lays it out: screen 402 × 874, status bar 62 tall,
 // Dynamic Island 95 × 37 sitting 14 from the top, home indicator 144 × 5
-// sitting 8 from the bottom. The screen's corner is traced from the cut-out
-// in Apple's own product bezel (the kit's screens are square and the bezel
-// rounds them): a superellipse 71pt across, exponent 2.31, within 0.7pt of
-// Apple's curve all the way round.
+// sitting 8 from the bottom. The corner and the buttons are measured from
+// Apple's iPhone 18 Pro Max product bezel and scaled to this width (the two
+// phones share their proportions): the corner is a superellipse, within 0.2pt
+// of Apple's curve all the way round.
 //
 // The screen is laid out at true points and scaled down as a whole, so type
 // inside it renders at the size iOS uses (15pt, not 8px) and keeps the right
 // letter shapes and spacing. Inside the screen, 1pt is 1px; `--pt` is kept
 // at 1px there so calc(var(--pt) * n) still works.
 const IPHONE = { w: 402, h: 874, r: 64 }
-const CORNER = { a: 71, n: 2.31 }
+const CORNER = { a: 69.4, n: 2.5 }
+// Each button's [top, height] from the screen's top. Camera Control sits flush, so it doesn't show from the front.
+const BUTTONS = {
+  reach: 2.5,
+  left: [[156, 38.5], [222.5, 61.6], [301, 61.6]],
+  right: [[243.7, 97.7]],
+} as const
 // soft: the illustrative phone marketing pages draw, measured from one (a
 // 250 × 527 screen, 28 corners): a little squatter, tighter corners
 const SOFT = { w: 393, h: 829, r: 42 }
@@ -147,7 +153,8 @@ export function Phone({ width, frame: asked = 'pro', time = '9:41', island, stat
         width,
         height: pt(SCREEN.h + edge * 2),
         padding: pt(band),
-        borderRadius: pt(SCREEN.r + edge),
+        // Only the shadow shows it: a circle that stays inside the outline, or the shadow leaves a gap beside the band
+        borderRadius: pt((ios ? CORNER.a : SCREEN.r) + edge),
         ['--ps' as string]: `${s}px`,
         ...style,
       }}
@@ -160,6 +167,13 @@ export function Phone({ width, frame: asked = 'pro', time = '9:41', island, stat
                 <stop key={o} offset={o} style={{ stopColor: `var(--ss-phone-band-${i + 1})` }} />
               ))}
             </linearGradient>
+            {band > 0 && (
+              <linearGradient id={`${id}-button`}>
+                {[2, 1, 4].map((shade, i) => (
+                  <stop key={shade} offset={i * 0.25} style={{ stopColor: `var(--ss-phone-band-${shade})` }} />
+                ))}
+              </linearGradient>
+            )}
             <linearGradient id={`${id}-clay`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" style={{ stopColor: 'var(--ss-phone-clay-top)' }} />
               <stop offset="1" style={{ stopColor: 'var(--ss-phone-clay-bottom)' }} />
@@ -173,6 +187,14 @@ export function Phone({ width, frame: asked = 'pro', time = '9:41', island, stat
             )}
           </defs>
           <g transform={`translate(${pt(edge)} ${pt(edge)})`} strokeLinejoin="round">
+            {band > 0 &&
+              (['left', 'right'] as const).map((side) => (
+                <g key={side} fill={`url(#${id}-button)`} transform={side === 'right' ? `translate(${pt(SCREEN.w)}) scale(-1 1)` : undefined}>
+                  {BUTTONS[side].map(([top, height]) => (
+                    <rect key={top} x={-pt(edge + BUTTONS.reach)} y={pt(top)} width={pt(BUTTONS.reach * 2)} height={pt(height)} rx={pt(1)} />
+                  ))}
+                </g>
+              ))}
             {frame === 'outline' ? (
               <>
                 <rect x={-pt(9)} y={-pt(9)} width={pt(SCREEN.w + 18)} height={pt(SCREEN.h + 18)} mask={`url(#${id}-ring)`} style={{ fill: 'var(--ss-phone-line)' }} />

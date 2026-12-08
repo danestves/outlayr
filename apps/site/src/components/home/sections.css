@@ -127,6 +127,7 @@ p.ld-quote {
     position: relative;
     flex: 0 0 380px;
     height: 640px;
+    padding-inline: 3px; /* Room for the phone's side buttons. */
     overflow: hidden;
     mask-image: linear-gradient(#000 66%, transparent 94%);
 }
