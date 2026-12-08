@@ -19,5 +19,9 @@ export async function sessionUser(ctx: Ctx): Promise<AuthUser | null> {
     if (!identity || !Predicate.isString(sessionId)) {
         return null;
     }
-    return await ctx.runQuery(components.betterAuth.session.activeUser, { sessionId, userId: identity.subject });
+    return await ctx.runQuery(components.betterAuth.session.activeUser, {
+        at: Date.now(),
+        sessionId,
+        userId: identity.subject,
+    });
 }

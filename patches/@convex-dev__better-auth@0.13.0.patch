@@ -27,15 +27,16 @@ index d856b9d..c772c6d 100644
      accountId: v.string(),
      providerId: v.string(),
 diff --git a/dist/component/_generated/component.d.ts b/dist/component/_generated/component.d.ts
-index 5c0c709..14601ea 100644
+index 5c0c709..21b93b4 100644
 --- a/dist/component/_generated/component.d.ts
 +++ b/dist/component/_generated/component.d.ts
-@@ -768,6 +768,15 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
+@@ -768,6 +768,16 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
              onUpdateHandle?: string;
          }, any, Name>;
      };
 +    session: {
 +        activeUser: FunctionReference<"query", "internal", {
++            at: number;
 +            sessionId: string;
 +            userId: string;
 +        }, any, Name>;
@@ -48,10 +49,10 @@ index 5c0c709..14601ea 100644
              consumeOne: FunctionReference<"mutation", "internal", {
 diff --git a/dist/component/session.js b/dist/component/session.js
 new file mode 100644
-index 0000000..b83c07a
+index 0000000..9cb91b9
 --- /dev/null
 +++ b/dist/component/session.js
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +import { queryGeneric } from "convex/server";
 +import { v } from "convex/values";
 +// Kept apart from adapter.js, which evaluates every Better Auth plugin on each call.
@@ -62,12 +63,13 @@ index 0000000..b83c07a
 +        return userId === null ? null : await ctx.db.get(userId);
 +    },
 +});
++// The caller passes the time, so a cached answer never outlives the session.
 +export const activeUser = queryGeneric({
-+    args: { sessionId: v.string(), userId: v.string() },
++    args: { at: v.number(), sessionId: v.string(), userId: v.string() },
 +    handler: async (ctx, args) => {
 +        const sessionId = ctx.db.normalizeId("session", args.sessionId);
 +        const session = sessionId === null ? null : await ctx.db.get(sessionId);
-+        if (session === null || session.expiresAt <= Date.now()) {
++        if (session === null || !(session.expiresAt > args.at)) {
 +            return null;
 +        }
 +        const userId = ctx.db.normalizeId("user", args.userId);
@@ -76,10 +78,10 @@ index 0000000..b83c07a
 +});
 diff --git a/src/component/session.ts b/src/component/session.ts
 new file mode 100644
-index 0000000..47d5701
+index 0000000..c725f05
 --- /dev/null
 +++ b/src/component/session.ts
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +import { queryGeneric } from "convex/server";
 +import { v } from "convex/values";
 +// Kept apart from adapter.js, which evaluates every Better Auth plugin on each call.
@@ -90,12 +92,13 @@ index 0000000..47d5701
 +    return userId === null ? null : await ctx.db.get(userId);
 +  },
 +});
++// The caller passes the time, so a cached answer never outlives the session.
 +export const activeUser = queryGeneric({
-+  args: { sessionId: v.string(), userId: v.string() },
++  args: { at: v.number(), sessionId: v.string(), userId: v.string() },
 +  handler: async (ctx, args) => {
 +    const sessionId = ctx.db.normalizeId("session", args.sessionId);
 +    const session = sessionId === null ? null : await ctx.db.get(sessionId);
-+    if (session === null || session.expiresAt <= Date.now()) {
++    if (session === null || !(session.expiresAt > args.at)) {
 +      return null;
 +    }
 +    const userId = ctx.db.normalizeId("user", args.userId);
