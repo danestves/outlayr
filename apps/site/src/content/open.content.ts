@@ -44,6 +44,35 @@ const open = {
             pt: "A primeira contagem roda hoje à noite. Volte amanhã.",
             fr: "Le premier comptage a lieu ce soir. Revenez demain.",
         }),
+        hero: {
+            lead: insert(
+                t({
+                    en: "From {{countries}} countries. Every Ori here is one of them.",
+                    de: "Aus {{countries}} Ländern. Jeder Ori hier ist eine davon.",
+                    es: "Desde {{countries}} países. Cada Ori de aquí es una de ellas.",
+                    pt: "De {{countries}} países. Cada Ori aqui é uma delas.",
+                    fr: "Depuis {{countries}} pays. Chaque Ori ici est l'une d'elles.",
+                })
+            ),
+            leadScaled: insert(
+                t({
+                    en: "From {{countries}} countries. Every Ori here is {{scale}} of them.",
+                    de: "Aus {{countries}} Ländern. Jeder Ori hier steht für {{scale}} davon.",
+                    es: "Desde {{countries}} países. Cada Ori de aquí son {{scale}} de ellas.",
+                    pt: "De {{countries}} países. Cada Ori aqui são {{scale}} delas.",
+                    fr: "Depuis {{countries}} pays. Chaque Ori ici en représente {{scale}}.",
+                })
+            ),
+            title: insert(
+                t({
+                    en: "{{count}} people opened Outlayr this week",
+                    de: "{{count}} Personen haben Outlayr diese Woche geöffnet",
+                    es: "{{count}} personas abrieron Outlayr esta semana",
+                    pt: "{{count}} pessoas abriram o Outlayr esta semana",
+                    fr: "{{count}} personnes ont ouvert Outlayr cette semaine",
+                })
+            ),
+        },
         lead: t({
             en: "Outlayr is open source, so its numbers are too. Each one links to the code that counts it.",
             de: "Outlayr ist Open Source, und seine Zahlen sind es auch. Jede verlinkt auf den Code, der sie zählt.",
@@ -226,6 +255,15 @@ const open = {
                 fr: "Mis à jour chaque jour · dernier comptage {{date}} UTC",
             })
         ),
+        weeks: {
+            title: t({
+                en: "Week by week",
+                de: "Woche für Woche",
+                es: "Semana a semana",
+                pt: "Semana a semana",
+                fr: "Semaine par semaine",
+            }),
+        },
     },
     key: "open",
 } satisfies Dictionary;

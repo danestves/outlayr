@@ -7,9 +7,10 @@ below comes from them or from the app's own palette. Do not invent new ones.
 ## Type
 
 - One family: Geist (`font-sans`). Geist Mono (`font-mono`) only for figures, labels and data.
-- Display: Fraunces (`Fraunces Variable`, optical size axis) only for the home page's headings, at
-  weight 400 and `-0.035em` tracking. A serif with optical sizing keeps the big sentence headlines
-  warm and readable at 100px, where Geist reads as a UI label. Body copy stays Geist.
+- Display: Fraunces (`Fraunces Variable`, optical size axis) only for the home page's and /open's
+  headings and figures, at weight 400 and `-0.035em` tracking. A serif with optical sizing keeps the
+  big sentence headlines warm and readable at 100px, where Geist reads as a UI label. Body copy stays
+  Geist.
 - Tailwind's default scale only (`text-xs` … `text-9xl`). No arbitrary sizes. The home page is the
   exception: `landing.css` sizes its headings with `clamp()` so they track the viewport.
 - Weights 400, 500, 600, 700. Never 800 or 900. No italics anywhere.
@@ -44,6 +45,8 @@ Backgrounds are flat, with no gradients and no texture layer. Gradients are allo
 only: the closing band of the home page (tint red down to warm sand), the home footer that continues
 it, the tiles behind the home capture films (the app's own new entry wash), and the wash at the top
 of the Get the app dialog.
+
+`/open`'s hero is a flat sun-glow `#f9dc97` ground in both themes.
 
 ### Home page
 
