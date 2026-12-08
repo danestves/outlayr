@@ -1558,6 +1558,206 @@
         "inverted": true
       }
     ],
+    "ipad-landscape": [
+      {
+        "id": "ipad-ls-outlayr",
+        "layout": "hero",
+        "label": {
+          "en": "OUTLAYR",
+          "es": "OUTLAYR",
+          "es-ES": "OUTLAYR",
+          "fr": "OUTLAYR",
+          "pt-BR": "OUTLAYR",
+          "pt-PT": "OUTLAYR",
+          "de": "OUTLAYR"
+        },
+        "headline": {
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
+          "pt-PT": "Controlo de despesas.\nNum só lugar.",
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/01.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      },
+      {
+        "id": "ipad-ls-budgets",
+        "layout": "hero",
+        "label": {
+          "en": "BUDGETS",
+          "es": "PRESUPUESTOS",
+          "es-ES": "PRESUPUESTOS",
+          "fr": "BUDGETS",
+          "pt-BR": "ORÇAMENTOS",
+          "pt-PT": "ORÇAMENTOS",
+          "de": "BUDGETS"
+        },
+        "headline": {
+          "en": "Pick a budget.\nSee its month.",
+          "es": "Elige un presupuesto.\nMira su mes.",
+          "es-ES": "Elige un presupuesto.\nMira su mes.",
+          "fr": "Choisissez un budget.\nVoyez son mois.",
+          "pt-BR": "Escolha um orçamento.\nVeja o mês inteiro.",
+          "pt-PT": "Escolha um orçamento.\nVeja o seu mês.",
+          "de": "Wähl ein Budget.\nSieh seinen Monat."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/02.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      },
+      {
+        "id": "ipad-ls-insights",
+        "layout": "hero",
+        "label": {
+          "en": "INSIGHTS",
+          "es": "ESTADÍSTICAS",
+          "es-ES": "ESTADÍSTICAS",
+          "fr": "STATISTIQUES",
+          "pt-BR": "ESTATÍSTICAS",
+          "pt-PT": "ESTATÍSTICAS",
+          "de": "AUSWERTUNGEN"
+        },
+        "headline": {
+          "en": "See the month\nbefore it ends.",
+          "es": "Mira el mes\nantes del final.",
+          "es-ES": "Mira el mes\nantes del final.",
+          "fr": "Voyez le mois\navant la fin.",
+          "pt-BR": "Veja o mês\nantes do fim.",
+          "pt-PT": "Veja o mês\nantes de acabar.",
+          "de": "Sieh den Monat,\nbevor er endet."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/03.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      },
+      {
+        "id": "ipad-ls-log",
+        "layout": "hero",
+        "label": {
+          "en": "LOGGING",
+          "es": "REGISTRO",
+          "es-ES": "REGISTRO",
+          "fr": "SAISIE",
+          "pt-BR": "REGISTRO",
+          "pt-PT": "REGISTO",
+          "de": "ERFASSUNG"
+        },
+        "headline": {
+          "en": "One line.\nLogged.",
+          "es": "Una línea.\nAnotado.",
+          "es-ES": "Una línea.\nApuntado.",
+          "fr": "Une ligne.\nC'est noté.",
+          "pt-BR": "Uma linha.\nAnotado.",
+          "pt-PT": "Uma linha.\nRegistado.",
+          "de": "Eine Zeile.\nErfasst."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/04.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      },
+      {
+        "id": "ipad-ls-goals",
+        "layout": "hero",
+        "label": {
+          "en": "GOALS",
+          "es": "METAS",
+          "es-ES": "METAS",
+          "fr": "OBJECTIFS",
+          "pt-BR": "METAS",
+          "pt-PT": "METAS",
+          "de": "ZIELE"
+        },
+        "headline": {
+          "en": "Goals that\nactually happen.",
+          "es": "Metas que\nsí se cumplen.",
+          "es-ES": "Metas que\nsí se cumplen.",
+          "fr": "Des objectifs\nvraiment atteints.",
+          "pt-BR": "Metas que\nviram realidade.",
+          "pt-PT": "Metas que\nse concretizam.",
+          "de": "Ziele, die du\nwirklich erreichst."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/05.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      },
+      {
+        "id": "ipad-ls-balances",
+        "layout": "hero",
+        "label": {
+          "en": "BALANCES",
+          "es": "SALDOS",
+          "es-ES": "SALDOS",
+          "fr": "SOLDE",
+          "pt-BR": "SALDOS",
+          "pt-PT": "SALDOS",
+          "de": "KONTOSTÄNDE"
+        },
+        "headline": {
+          "en": "Net worth,\naccount by account.",
+          "es": "Patrimonio,\ncuenta por cuenta.",
+          "es-ES": "Patrimonio,\ncuenta por cuenta.",
+          "fr": "Votre patrimoine,\ncompte par compte.",
+          "pt-BR": "Patrimônio,\nconta por conta.",
+          "pt-PT": "Património,\nconta por conta.",
+          "de": "Nettovermögen,\nKonto für Konto."
+        },
+        "screenshot": "/screenshots/apple/ipad-landscape/{locale}/06.png",
+        "backgroundColor": "#F7F2E9",
+        "headlineAccentColor": "#C2371B",
+        "transforms": {
+          "device": {
+            "x": 366,
+            "y": 800,
+            "width": 2020,
+            "height": 1546
+          }
+        }
+      }
+    ],
     "tvos": [
       {
         "id": "s_mv1m471m_d",

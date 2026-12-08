@@ -53,6 +53,14 @@ Each screen is rendered once per locale at canvas resolution (`src/lib/export-re
 
 CarPlay has no App Store Connect slot of its own: the CarPlay deck is a head-unit frame on a landscape iPhone canvas and exports landscape iPhone sizes for upload into the iPhone slot.
 
+### iPad
+
+The iOS device menu has one **iPad** entry; the **Orientation** menu switches it between a portrait deck (`ipad`) and a landscape deck (`ipad-landscape`, 2752 × 2064). Each orientation keeps its own deck in `slidesByDevice`.
+
+Outlayr ships the landscape deck (six screens) in the iPhone deck's style; App Store Connect needs one orientation, so the portrait deck stays unfilled. The exported set lives in `exports/app-store-ipad/<locale>/`.
+
+Captures come from the 13-inch iPad simulator in landscape at 2x (2752 × 2064) with a normalized status bar, after choosing **Full Screen Apps** in Settings > Multitasking & Gestures, which removes the window controls. Launch each locale with its `-AppleLanguages` and `-AppleLocale`, or amounts keep English separators, and save to `public/screenshots/apple/ipad-landscape/<locale>/`. The normalized status bar always writes its date and "AM" in English, so erase them from the other locales' captures.
+
 ### iPhone Duo
 
 The iOS device menu has **iPhone Duo outer** and **iPhone Duo inner**; the **Orientation** menu switches each between portrait and landscape. App Store Connect lists exactly one size per display and orientation, and each export is that size only:
@@ -88,7 +96,7 @@ On a real capture the outer display's status and controls sit on a rail below th
 | File | Device | Bundled PNG from Apple's pack (screen cutout) |
 |------|--------|-------------------------------------|
 | `iphone-portrait.png` | iPhone, and the iPhone in App Store creatives | iPhone 18 → iPhone 18 Pro Max, Black, Portrait (1320 × 2868) |
-| `ipad-portrait.png` | iPad | iPad Pro (M5) → 13", Space Black, Portrait (2064 × 2752) |
+| `ipad-portrait.png` | iPad (turned for landscape) | iPad Pro (M5) → 13", Space Black, Portrait (2064 × 2752) |
 | `watch.png` | Apple Watch | Apple Watch Ultra 3 → Black + Ocean Band Black (422 × 514) |
 | `tv.png` | Apple TV | Apple TV → Apple TV - 4K (3840 × 2160) |
 | `mac.png` | Mac | MacBook Air M5 → 15-inch Midnight (2880 × 1864) |

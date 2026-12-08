@@ -4,6 +4,7 @@ import type { Device, Orientation, Platform, ScreenshotFontId, SlideLayout, Them
 export const CANVAS: Record<Device, { w: number; h: number; wL?: number; hL?: number }> = {
   iphone:        { w: 1320, h: 2868 },
   ipad:          { w: 2064, h: 2752 },
+  "ipad-landscape": { w: 2752, h: 2064 },
   // iPhone Duo, exactly as App Store Connect lists them (checked 7 Oct 2026).
   // The displays are not scalings of each other, so each is its own canvas.
   "duo-outer":           { w: 1398, h: 2034 },
@@ -45,6 +46,10 @@ export const EXPORT_SIZES: Record<Device, ExportSize[]> = {
   ipad: [
     { label: '13" iPad',       w: 2064, h: 2752 },
     { label: '12.9" iPad Pro', w: 2048, h: 2732 },
+  ],
+  "ipad-landscape": [
+    { label: '13" iPad',       w: 2752, h: 2064 },
+    { label: '12.9" iPad Pro', w: 2732, h: 2048 },
   ],
   // App Store Connect lists exactly one size per Duo display and orientation.
   "duo-outer":           [{ label: "Outer portrait",  w: 1398, h: 2034 }],
@@ -111,6 +116,8 @@ export const EXPORT_SIZES_LANDSCAPE: Partial<Record<Device, ExportSize[]>> = {
 // Targets whose two orientations are separate decks (and separate devices),
 // so portrait and landscape keep independent compositions.
 export const ORIENTATION_PAIRS: Partial<Record<Device, Record<Orientation, Device>>> = {
+  ipad:                  { portrait: "ipad", landscape: "ipad-landscape" },
+  "ipad-landscape":      { portrait: "ipad", landscape: "ipad-landscape" },
   "duo-outer":           { portrait: "duo-outer", landscape: "duo-outer-landscape" },
   "duo-outer-landscape": { portrait: "duo-outer", landscape: "duo-outer-landscape" },
   "duo-inner":           { portrait: "duo-inner", landscape: "duo-inner-landscape" },
@@ -178,6 +185,7 @@ export const MK_RATIO    = 1022 / 2082; // iPhone PNG mockup
 export const TAB_P_RATIO = 0.667;        // tablet portrait
 export const TAB_L_RATIO = 1.5;          // tablet landscape
 export const IPAD_RATIO  = 0.770;        // iPad
+export const IPAD_L_RATIO = 1000 / 770;   // iPad landscape, the portrait frame turned
 export const TV_RATIO    = 16 / 9;       // Apple TV - landscape only
 export const WATCH_RATIO = 422 / 514;    // Apple Watch Ultra, the largest accepted slot
 // CarPlay head units vary by vehicle and Apple ships five presets in CarPlay
@@ -556,7 +564,7 @@ export const PROJECT_SCHEMA_VERSION = 3;
 // Store Connect lists macOS as a separate platform with its own screenshot set.
 export const PLATFORM_DEVICES: Record<Platform, Device[]> = {
   ios: [
-    "iphone", "ipad",
+    "iphone", "ipad", "ipad-landscape",
     "duo-outer", "duo-outer-landscape", "duo-inner", "duo-inner-landscape",
     "tvos", "watchos", "carplay",
     "creative-universal", "creative-header", "creative-search",
@@ -568,6 +576,7 @@ export const PLATFORM_DEVICES: Record<Platform, Device[]> = {
 export const DEVICE_LABEL: Record<Device, string> = {
   iphone: "iPhone",
   ipad: "iPad",
+  "ipad-landscape": "iPad (landscape)",
   "duo-outer": "iPhone Duo outer",
   "duo-outer-landscape": "iPhone Duo outer (landscape)",
   "duo-inner": "iPhone Duo inner",

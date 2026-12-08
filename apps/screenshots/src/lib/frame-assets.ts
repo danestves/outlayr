@@ -37,9 +37,10 @@ const DUO_SOURCES: Record<DuoDevice, { file: FrameFile; rotateFrom?: FrameFile }
  * Which file draws each device, and which portrait file can be turned instead.
  * App Store creatives show an iPhone, so they use the iPhone bezel.
  */
-const FRAME_SOURCES: Partial<Record<Device, { file: FrameFile; rotateFrom?: FrameFile }>> = {
+const FRAME_SOURCES: Partial<Record<Device, { file?: FrameFile; rotateFrom?: FrameFile }>> = {
   iphone: { file: "iphone-portrait" },
   ipad: { file: "ipad-portrait" },
+  "ipad-landscape": { rotateFrom: "ipad-portrait" },
   watchos: { file: "watch" },
   tvos: { file: "tv" },
   mac: { file: "mac" },
@@ -114,8 +115,11 @@ export function isDuoDevice(device: Device): device is DuoDevice {
 export function bezelGeometry(device: Device): FrameGeometry | null {
   if (isDuoDevice(device)) return duoGeometry(device);
   const source = FRAME_SOURCES[device];
-  const frame = source && measured[source.file];
-  return frame ? fromMeasured(frame, false, "none") : null;
+  if (!source) return null;
+  const direct = source.file ? measured[source.file] : undefined;
+  if (direct) return fromMeasured(direct, false, "none");
+  const turned = source.rotateFrom ? measured[source.rotateFrom] : undefined;
+  return turned ? fromMeasured(turned, true, "none") : null;
 }
 
 export function duoGeometry(device: DuoDevice): FrameGeometry {

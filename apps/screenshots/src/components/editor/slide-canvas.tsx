@@ -23,6 +23,7 @@ import {
   centredCrop,
   frameFitW,
   isCreative,
+  IPAD_L_RATIO,
   IPAD_RATIO,
   MAC_RATIO,
   MK_RATIO,
@@ -89,6 +90,7 @@ function getFrameAspect(device: Device, orientation: Orientation) {
     case "iphone":      return MK_RATIO;
     case "android":     return 9 / 19.5;
     case "ipad":        return IPAD_RATIO;
+    case "ipad-landscape": return IPAD_L_RATIO;
     case "tvos":        return TV_RATIO;
     case "watchos":     return WATCH_RATIO;
     case "carplay":     return CARPLAY_RATIO;
@@ -106,6 +108,7 @@ function getFrameAspect(device: Device, orientation: Orientation) {
 const BEZEL_FIT: Partial<Record<Device, { height: number; clamp: number; small: number; smallHeight?: number }>> = {
   iphone: { height: 0.72, clamp: 0.84, small: 0.66 },
   ipad: { height: 0.72, clamp: 0.75, small: 0.6 },
+  "ipad-landscape": { height: 0.58, clamp: 0.86, small: 0.7, smallHeight: 0.46 },
   tvos: { height: 0.72, clamp: 0.58, small: 0.56 },
   watchos: { height: 0.66, clamp: 0.62, small: 0.5 },
   mac: { height: 0.58, clamp: 0.86, small: 0.46 },
@@ -148,6 +151,12 @@ export function getFrameForDevice(device: Device, orientation: Orientation): {
       return { Comp: Phone, widthFn: phoneW, smallWidthFn: phoneWSmall };
     case "ipad":
       return { Comp: IPad, widthFn: ipadW, smallWidthFn: (cW, cH) => ipadW(cW, cH, 0.6) };
+    case "ipad-landscape":
+      return {
+        Comp: AndroidTabletL,
+        widthFn: frameFitW(IPAD_L_RATIO, 0.58, 0.86),
+        smallWidthFn: frameFitW(IPAD_L_RATIO, 0.46, 0.7),
+      };
     case "tvos":
       return { Comp: AppleTV, widthFn: tvW, smallWidthFn: (cW, cH) => tvW(cW, cH, 0.56) };
     case "watchos":
@@ -742,6 +751,46 @@ function physicalCompanionW(device: DuoDevice, primaryW: number) {
   return (canvasPerPixel * CANVAS[companion].w) / (c.screen.W / 100);
 }
 
+/**
+ * Placements shared by landscape decks: a short headline across the top and the
+ * device as the hero, wide enough that the capture reads. Hero bleeds off the bottom.
+ */
+function getLandscapeRects(
+  layout: Slide["layout"],
+  cW: number,
+  cH: number,
+  fa: number,
+): LayoutRects | null {
+  const topCaption = { x: cW * 0.06, y: cH * 0.06, width: cW * 0.88, height: cH * 0.18, align: "center" as const };
+  switch (layout) {
+    case "hero": {
+      const w = cW * 0.82;
+      return { caption: topCaption, device: { x: (cW - w) / 2, y: cH * 0.31, width: w, height: w / fa } };
+    }
+    case "device-bottom": {
+      const h = cH * 0.64;
+      return { caption: topCaption, device: { x: (cW - h * fa) / 2, y: cH * 0.96 - h, width: h * fa, height: h } };
+    }
+    case "device-top": {
+      const w = cW * 0.82;
+      const h = w / fa;
+      return {
+        caption: { ...topCaption, y: cH * 0.64 },
+        device: { x: (cW - w) / 2, y: cH * 0.59 - h, width: w, height: h },
+      };
+    }
+    case "split-landscape": {
+      const w = Math.min(cW * 0.58, cH * 0.86 * fa);
+      return {
+        caption: { x: cW * 0.05, y: cH * 0.22, width: cW * 0.33, height: cH * 0.56, align: "left" },
+        device: { x: cW - w - cW * 0.04, y: (cH - w / fa) / 2, width: w, height: w / fa },
+      };
+    }
+    default:
+      return null;
+  }
+}
+
 function getDuoRects(layout: Slide["layout"], device: DuoDevice, cW: number, cH: number): LayoutRects | null {
   const fa = duoGeometry(device).aspect;
   const ca = duoGeometry(DUO_COMPANION[device]).aspect;
@@ -790,33 +839,7 @@ function getDuoRects(layout: Slide["layout"], device: DuoDevice, cW: number, cH:
   }
 
   if (!landscape) return null;
-  switch (layout) {
-    case "hero": {
-      const w = cW * 0.82;
-      return { caption: topCaption, device: { x: (cW - w) / 2, y: cH * 0.31, width: w, height: w / fa } };
-    }
-    case "device-bottom": {
-      const h = cH * 0.64;
-      return { caption: topCaption, device: { x: (cW - h * fa) / 2, y: cH * 0.96 - h, width: h * fa, height: h } };
-    }
-    case "device-top": {
-      const w = cW * 0.82;
-      const h = w / fa;
-      return {
-        caption: { ...topCaption, y: cH * 0.74 },
-        device: { x: (cW - w) / 2, y: cH * 0.69 - h, width: w, height: h },
-      };
-    }
-    case "split-landscape": {
-      const w = Math.min(cW * 0.58, cH * 0.86 * fa);
-      return {
-        caption: { x: cW * 0.05, y: cH * 0.22, width: cW * 0.33, height: cH * 0.56, align: "left" },
-        device: { x: cW - w - cW * 0.04, y: (cH - w / fa) / 2, width: w, height: w / fa },
-      };
-    }
-    default:
-      return null;
-  }
+  return getLandscapeRects(layout, cW, cH, fa);
 }
 
 function rectFor(
@@ -867,11 +890,14 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
   const fwFrac = widthFn(cW, cH);
   const fwSmallFrac = smallWidthFn(cW, cH);
   const duo = isDuoDevice(device) ? getDuoRects(slide.layout, device, cW, cH) : null;
-  const defaults = duo || getDefaultRects(
+  // The landscape iPad composes like the Duo landscape decks: caption across the
+  // top, device as the hero, Hero bleeding off the bottom.
+  const landscape = duo ?? (device === "ipad-landscape" ? getLandscapeRects(slide.layout, cW, cH, frameAspect) : null);
+  const defaults = landscape || getDefaultRects(
     slide.layout, cW, cH, frameAspect, fwFrac, fwSmallFrac,
     CONTAINED_DEVICES.has(device),
   );
-  if (!duo && defaults.device && sceneOf(scene).deviceFinish === "light" && orientation === "portrait" && (device === "iphone" || device === "android")) {
+  if (!landscape && defaults.device && sceneOf(scene).deviceFinish === "light" && orientation === "portrait" && (device === "iphone" || device === "android")) {
     const aspect = LIGHT_PHONE_ASPECT[device];
     defaults.device = { ...defaults.device, height: defaults.device.width / aspect };
     if (defaults.deviceSecondary) {
@@ -879,8 +905,8 @@ function getSlideGeometry(slide: Slide, device: Device, orientation: Orientation
     }
   }
   if (slide.callout && defaults.device) defaults.callout = defaultCalloutRect(defaults.device, cW, cH);
-  // Duo landscape copy runs across the top as one line, so it can be a size smaller.
-  const typeUnit = duo && cW > cH ? cH * 0.86 : undefined;
+  // Landscape copy runs across the top, so it can be a size smaller.
+  const typeUnit = landscape && cW > cH ? cH * 0.86 : undefined;
   return { cW, cH, Frame, frameAspect, defaults, typeUnit };
 }
 
