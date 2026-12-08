@@ -77,18 +77,17 @@ const SessionAnswer = Schema.Struct({
     }),
 });
 
-type PageQuery = (cursor: number, limit: number | undefined) => Promise<PulledPage | null>;
-
-// A null page is a dead session, never a page a smaller retry could finish.
-export const pullPages = async (query: PageQuery): Promise<{ cursor: number; rows: PulledRow[] }> => {
+async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
+    const tables = [...syncedTableNames()];
+    const scope = profileArgs(profileId);
     const rows: PulledRow[] = [];
     let cursor = 0;
     let limit: number | undefined = PULL_PAGE_MAX;
     for (;;) {
-        let page: PulledPage | null;
+        let answer: PulledPage | null;
         try {
             // oxlint-disable-next-line no-await-in-loop -- each page starts at the cursor the last one reached.
-            page = await query(cursor, limit);
+            answer = await client.query(api.sync.pullSinceV2, { cursor, limit, tables, ...scope });
         } catch (error) {
             if (limit === undefined) {
                 throw error;
@@ -97,22 +96,13 @@ export const pullPages = async (query: PageQuery): Promise<{ cursor: number; row
             limit = undefined;
             continue;
         }
-        const pulled = answerOrThrow(page);
-        rows.push(...pulled.rows);
-        ({ cursor } = pulled);
-        if (!pulled.hasMore) {
-            return { cursor, rows };
+        const page = answerOrThrow(answer);
+        rows.push(...page.rows);
+        ({ cursor } = page);
+        if (!page.hasMore) {
+            return { cursor, opening: null, rows };
         }
     }
-};
-
-async function pullLedger(client: ConvexHttpClient, profileId: string | null) {
-    const tables = [...syncedTableNames()];
-    const scope = profileArgs(profileId);
-    const { cursor, rows } = await pullPages((at, limit) =>
-        client.query(api.sync.pullSinceV2, { cursor: at, limit, tables, ...scope })
-    );
-    return { cursor, opening: null, rows };
 }
 
 interface LightLoad {
@@ -163,20 +153,20 @@ const sharedRates = async (client: ConvexHttpClient, rows: readonly PulledRow[])
         .map(publicRateRow);
 };
 
-// A null answer is signed out, never an empty registry that reads as every profile gone.
-export const pullProfiles = async (
-    pull: () => Promise<PulledPage | null>,
-    required: boolean
-): Promise<PulledPage | null> => {
+async function pullProfiles(client: ConvexHttpClient, required: boolean) {
     try {
-        return await pull();
+        return await client.query(api.sync.pullSinceV2, {
+            cursor: 0,
+            limit: PULL_PAGE_MAX,
+            tables: ["profiles"],
+        });
     } catch (error) {
         if (required) {
             throw error;
         }
         return EMPTY_PAGE;
     }
-};
+}
 
 // The same request better-auth's own getToken makes: the visitor's cookies, addressed to the Convex site.
 async function authGet<S extends Schema.ConstraintDecoder<unknown>>(
@@ -218,16 +208,7 @@ export const serverLedger = createIsomorphicFn()
             let registryError: Error | null = null;
             const registry = timed(
                 "profiles",
-                () =>
-                    pullProfiles(
-                        () =>
-                            client.query(api.sync.pullSinceV2, {
-                                cursor: 0,
-                                limit: PULL_PAGE_MAX,
-                                tables: ["profiles"],
-                            }),
-                        requestedProfileId !== null
-                    ),
+                () => pullProfiles(client, requestedProfileId !== null),
                 (page) => `${page?.rows.length ?? 0} rows`
             ).catch((error) => {
                 registryFailed = true;
