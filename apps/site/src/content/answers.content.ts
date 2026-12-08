@@ -6152,8 +6152,8 @@ const answers = {
                 }),
                 meta: {
                     description: t({
-                        en: "Outlayr and six more expense trackers for Mexico, Argentina, and Latin America: pesos and dollars, cuotas, cash, and price. Outlayr is ours.",
-                        es: "Outlayr y otras seis apps para controlar gastos en México, Argentina y Latinoamérica: pesos y dólares, cuotas y precio. Outlayr es nuestra.",
+                        en: "Outlayr and seven more expense trackers for Mexico, Argentina, and Latin America: pesos and dollars, cuotas, cash, and price. Outlayr is ours.",
+                        es: "Outlayr y otras siete apps para controlar gastos en México, Argentina y Latinoamérica: pesos y dólares, cuotas y precio. Outlayr es nuestra.",
                     }),
                     title: t({
                         en: "Best Expense Tracker Apps in Latin America (2026) · Outlayr",
