@@ -32,19 +32,19 @@
           "de": ""
         },
         "headline": {
-          "en": "All your money.\nOne calm place.",
-          "es": "Todo tu dinero.\nEn un solo lugar.",
-          "es-ES": "Todo tu dinero.\nEn un solo sitio.",
-          "fr": "Tout votre argent.\nUn seul endroit.",
-          "pt-BR": "Todo seu dinheiro.\nEm um só lugar.",
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
           "pt-PT": "Todo o dinheiro.\nNum só lugar.",
-          "de": "Dein ganzes Geld.\nAn einem Ort."
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/iphone/{locale}/01.png",
         "backgroundColor": "#F7F2E9",
         "headlineAccentColor": "#C2371B",
         "typography": {
-          "headlineScale": 1.06
+          "headlineScale": 1
         },
         "glow": {
           "color": "#FFC9B3",
@@ -866,13 +866,13 @@
           "de": ""
         },
         "headline": {
-          "en": "All your money.\nOne calm place.",
-          "es": "Todo tu dinero.\nEn un solo lugar.",
-          "es-ES": "Todo tu dinero.\nEn un solo sitio.",
-          "fr": "Tout votre argent.\nUn seul endroit.",
-          "pt-BR": "Todo seu dinheiro.\nEm um só lugar.",
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
           "pt-PT": "Todo o dinheiro.\nNum só lugar.",
-          "de": "Dein ganzes Geld.\nAn einem Ort."
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/android/phone/{locale}/01-log.png",
         "backgroundColor": "#F7F2E9",
@@ -1871,17 +1871,20 @@
           "de": "OUTLAYR"
         },
         "headline": {
-          "en": "Every account.\nOne page.",
-          "es": "Cada cuenta.\nUna página.",
-          "es-ES": "Cada cuenta.\nUna página.",
-          "fr": "Tous vos comptes.\nUne seule page.",
-          "pt-BR": "Todas as contas.\nUma página.",
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
           "pt-PT": "Todas as contas.\nUma página.",
-          "de": "Jedes Konto.\nEine Seite."
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/duo-outer/{locale}/01.png",
         "backgroundColor": "#F7F2E9",
-        "headlineAccentColor": "#C2371B"
+        "headlineAccentColor": "#C2371B",
+        "typography": {
+          "headlineScale": 0.93
+        }
       },
       {
         "id": "duo-out-log",
@@ -2057,13 +2060,13 @@
           "de": "OUTLAYR"
         },
         "headline": {
-          "en": "Every account.\nOne page.",
-          "es": "Cada cuenta.\nUna página.",
-          "es-ES": "Cada cuenta.\nUna página.",
-          "fr": "Tous vos comptes.\nUne seule page.",
-          "pt-BR": "Todas as contas.\nUma página.",
+          "en": "Expense tracker.\nOne calm place.",
+          "es": "Control de gastos.\nEn un solo lugar.",
+          "es-ES": "Control de gastos.\nEn un solo lugar.",
+          "fr": "Suivi des dépenses.\nUn seul endroit.",
+          "pt-BR": "Controle de gastos.\nEm um só lugar.",
           "pt-PT": "Todas as contas.\nUma página.",
-          "de": "Jedes Konto.\nEine Seite."
+          "de": "Dein Haushaltsbuch.\nAn einem Ort."
         },
         "screenshot": "/screenshots/apple/duo-inner-landscape/{locale}/01.png",
         "backgroundColor": "#F7F2E9",
