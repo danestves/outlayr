@@ -131,24 +131,22 @@ const EMBEDDED_PAGES: readonly SettingsPage[] = EMBEDDED.map((entry) => entry.pa
 const FLASH_CLASS =
     Platform.OS === "android" ? "bg-m3-surface-container-high -mx-4 px-4" : "bg-surface-secondary -mx-5 px-5";
 
+// `display: none` keeps the list mounted (and its scroll offset) without taking layout space.
+const HIDDEN = { display: "none" } as const;
+
 function RowAnchor({
     children,
     flash,
     id,
-    onMount,
+    register,
 }: {
     children: ReactNode;
     flash: boolean;
     id: string;
-    onMount: (id: string, node: ViewInstance) => void;
+    register: (id: string, node: ViewInstance | null) => void;
 }) {
-    const register = (node: ViewInstance | null) => {
-        if (node !== null) {
-            onMount(id, node);
-        }
-    };
     return (
-        <View className={flash ? FLASH_CLASS : undefined} collapsable={false} ref={register}>
+        <View className={flash ? FLASH_CLASS : undefined} collapsable={false} ref={(node) => register(id, node)}>
             {children}
         </View>
     );
@@ -246,34 +244,37 @@ export function Settings() {
 
     const searchRef = useRef<SearchBarCommands>(null);
     const timers = useTimers();
-    const pendingRow = useRef<string | null>(null);
+    const nodes = useRef(new Map<string, ViewInstance>());
     const flashTimer = useRef<Cleanup | null>(null);
     const latestReveal = useLatest(reveal);
     const [query, setQuery] = useState("");
     const [flashId, setFlashId] = useState<string | null>(null);
 
-    // Stable so a row's ref callback keeps its identity across renders and only fires when it remounts.
-    const onAnchorMount = (id: string, node: ViewInstance) => {
-        if (pendingRow.current !== id) {
+    const registerRow = (id: string, node: ViewInstance | null) => {
+        if (node === null) {
+            nodes.current.delete(id);
             return;
         }
-        pendingRow.current = null;
-        timers.frame(() => {
-            void latestReveal.current(node);
-            setFlashId(id);
-            flashTimer.current?.();
-            flashTimer.current = timers.after(1000, () => setFlashId(null));
-        });
+        nodes.current.set(id, node);
     };
 
     const focusRow = (id: string) => {
-        pendingRow.current = id;
-        if (Platform.OS === "android") {
-            searchRef.current?.clearText();
-        } else {
-            searchRef.current?.cancelSearch();
-        }
+        searchRef.current?.cancelSearch();
         setQuery("");
+        // The list is still hidden for this commit, so wait two frames for it to lay out before measuring.
+        timers.frame(() => {
+            timers.frame(() => {
+                const node = nodes.current.get(id);
+                if (node === undefined) {
+                    return;
+                }
+                void latestReveal.current(node).then(() => {
+                    setFlashId(id);
+                    flashTimer.current?.();
+                    flashTimer.current = timers.after(1000, () => setFlashId(null));
+                });
+            });
+        });
     };
 
     const isSettingsPage = (href: Href): href is SettingsPage => EMBEDDED_PAGES.some((embedded) => embedded === href);
@@ -327,15 +328,14 @@ export function Settings() {
     }
     const sections = [...groups.entries()].sort(([a], [b]) => (sectionOrder.get(a) ?? 0) - (sectionOrder.get(b) ?? 0));
 
-    const searchBar =
-        wide && selected === "/settings/currency" ? null : (
-            <SettingsSearchBar
-                onChangeText={setQuery}
-                onClear={() => setQuery("")}
-                placeholder={t("nav.search")}
-                ref={searchRef}
-            />
-        );
+    const searchBar = (
+        <SettingsSearchBar
+            onChangeText={setQuery}
+            onClear={() => setQuery("")}
+            placeholder={t("nav.search")}
+            ref={searchRef}
+        />
+    );
 
     const results = (
         <SettingsScreen keyboardShouldPersistTaps="handled">
@@ -391,7 +391,7 @@ export function Settings() {
                     title={t("settings.row.currency")}
                     value={currency}
                 />
-                <RowAnchor flash={flashId === "goal"} id="goal" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "goal"} id="goal" register={registerRow}>
                     <PickerRow
                         icon="Star"
                         onChange={(next: MoneyGoal | typeof UNSET_GOAL) => {
@@ -405,7 +405,7 @@ export function Settings() {
                         value={moneyGoal ?? UNSET_GOAL}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "numberEntry"} id="numberEntry" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "numberEntry"} id="numberEntry" register={registerRow}>
                     <SegmentedRow
                         icon="Calculator01"
                         onChange={(next) => {
@@ -420,7 +420,7 @@ export function Settings() {
                         value={numberEntryType}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "incomeTracking"} id="incomeTracking" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "incomeTracking"} id="incomeTracking" register={registerRow}>
                     <ToggleRow
                         icon="Banknote"
                         onValueChange={(next) => {
@@ -430,7 +430,7 @@ export function Settings() {
                         value={incomeTracking}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "displayCents"} id="displayCents" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "displayCents"} id="displayCents" register={registerRow}>
                     <ToggleRow
                         icon="BadgeCent"
                         onValueChange={(next) => {
@@ -444,7 +444,7 @@ export function Settings() {
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.appearance")}>
-                <RowAnchor flash={flashId === "colorScheme"} id="colorScheme" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "colorScheme"} id="colorScheme" register={registerRow}>
                     <ThemePicker
                         onChange={(next) => {
                             setNumber({ db, key: "colorScheme", value: next });
@@ -456,7 +456,7 @@ export function Settings() {
                         value={colorScheme}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "accent"} id="accent" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "accent"} id="accent" register={registerRow}>
                     <AccentSwatches
                         icon="SwatchBook"
                         onChange={(next) => {
@@ -478,7 +478,7 @@ export function Settings() {
                     />
                 ) : null}
                 {hasSystemLanguageSettings() ? (
-                    <RowAnchor flash={flashId === "language"} id="language" onMount={onAnchorMount}>
+                    <RowAnchor flash={flashId === "language"} id="language" register={registerRow}>
                         <LinkRow
                             external
                             icon="Languages"
@@ -491,7 +491,7 @@ export function Settings() {
                         />
                     </RowAnchor>
                 ) : null}
-                <RowAnchor flash={flashId === "animatedCharts"} id="animatedCharts" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "animatedCharts"} id="animatedCharts" register={registerRow}>
                     <ToggleRow
                         icon="ChartLine"
                         onValueChange={(next) => {
@@ -511,7 +511,7 @@ export function Settings() {
                 }}
                 title={t("settings.section.ledger")}
             >
-                <RowAnchor flash={flashId === "accounts"} id="accounts" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "accounts"} id="accounts" register={registerRow}>
                     <LinkRow
                         icon="Landmark"
                         onPress={() => router.navigate(BALANCES_ACCOUNTS)}
@@ -552,7 +552,7 @@ export function Settings() {
                         }
                     />
                 </View>
-                <RowAnchor flash={flashId === "smartFill"} id="smartFill" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "smartFill"} id="smartFill" register={registerRow}>
                     <ToggleRow
                         icon="WandSparkles"
                         onValueChange={(next) => {
@@ -570,7 +570,7 @@ export function Settings() {
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.privacy")}>
-                <RowAnchor flash={flashId === "authentication"} id="authentication" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "authentication"} id="authentication" register={registerRow}>
                     <ToggleRow
                         icon={BIOMETRIC_ICON}
                         onValueChange={(next) => {
@@ -587,7 +587,7 @@ export function Settings() {
                         value={lockPending ?? biometricLock}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "shareAnalytics"} id="shareAnalytics" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "shareAnalytics"} id="shareAnalytics" register={registerRow}>
                     <ToggleRow
                         icon="ChartBarIncreasing"
                         onValueChange={(next) => {
@@ -597,7 +597,7 @@ export function Settings() {
                         value={shareAnalytics}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "sendToAi"} id="sendToAi" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "sendToAi"} id="sendToAi" register={registerRow}>
                     <ToggleRow
                         icon="Sparkles"
                         onValueChange={(next) => {
@@ -621,7 +621,7 @@ export function Settings() {
                     title={t("settings.row.notifications")}
                     value={t(onOffLabel(showNotifications))}
                 />
-                <RowAnchor flash={flashId === "haptics"} id="haptics" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "haptics"} id="haptics" register={registerRow}>
                     <SegmentedRow
                         icon={HAPTICS_ICON}
                         onChange={(next) => {
@@ -647,14 +647,14 @@ export function Settings() {
                     onPress={() => router.push("/settings/suggest")}
                     title={t("settings.row.suggest")}
                 />
-                <RowAnchor flash={flashId === "contactSupport"} id="contactSupport" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "contactSupport"} id="contactSupport" register={registerRow}>
                     <LinkRow
                         icon="Lifebuoy"
                         onPress={() => emailSupport(t("settings.support.subject"))}
                         title={t("settings.row.contactSupport")}
                     />
                 </RowAnchor>
-                <RowAnchor flash={flashId === "tour"} id="tour" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "tour"} id="tour" register={registerRow}>
                     <LinkRow
                         icon="Tap01"
                         onPress={() => {
@@ -667,7 +667,7 @@ export function Settings() {
             </SettingsSection>
 
             <SettingsSection title={t("settings.section.data")}>
-                <RowAnchor flash={flashId === "import"} id="import" onMount={onAnchorMount}>
+                <RowAnchor flash={flashId === "import"} id="import" register={registerRow}>
                     <DataActions
                         onExport={() => open("/settings/export")}
                         onImport={() => router.push("/import")}
@@ -693,8 +693,8 @@ export function Settings() {
                 />
             </SettingsSection>
 
-            <RowAnchor flash={flashId === "privacy"} id="privacy" onMount={onAnchorMount}>
-                <RowAnchor flash={flashId === "terms"} id="terms" onMount={onAnchorMount}>
+            <RowAnchor flash={flashId === "privacy"} id="privacy" register={registerRow}>
+                <RowAnchor flash={flashId === "terms"} id="terms" register={registerRow}>
                     <SettingsFooterLinks
                         creditsSelected={pageSelected("/settings/about")}
                         onCredits={() => open("/settings/about")}
@@ -723,7 +723,11 @@ export function Settings() {
     const body = (
         <>
             {searchBar}
-            {searching ? results : list}
+            {/* Kept mounted so its scroll offset and onScroll survive a search, but out of the way. */}
+            <View className="flex-1" style={searching ? HIDDEN : undefined}>
+                {list}
+            </View>
+            {searching ? results : null}
         </>
     );
 
